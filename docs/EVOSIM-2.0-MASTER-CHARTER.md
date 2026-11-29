@@ -43,3 +43,38 @@ Use *E. coli* as the initial reference for discovering functions, dependencies, 
 An *E. coli*-informed cell is a benchmark configuration—not the blueprint, default architecture, only supported organism, or limit of the simulation.
 
 Compare other bacteria, archaea, and broader biological systems to identify alternatives. Clearly distinguish established biology, model assumptions, and implementation choices.
+
+## Capability Map
+
+The following are functional domains, not six fixed modules:
+
+1. **Boundary integrity, compartmentalization, and selective exchange**
+2. **Metabolism and energy transformation**
+3. **Biosynthesis of building blocks and cellular components**
+4. **Heritable information, gene expression, protein production, and machinery renewal**
+5. **Regulation, environmental response, homeostasis, and maintenance**
+6. **Growth, genome replication, reproduction, and division**
+
+Material inventory, transport, energy accounting, spatial conditions, and evolutionary processes support multiple capability domains. They are shared foundations and cross-cutting processes, not necessarily separate modules.
+
+## Non-Negotiable Scientific Constraints
+
+1. **Matter conservation:** Matter never appears or disappears.
+2. **Energy accounting:** Work requires an energy source and has a cost; energy is never free.
+3. **Biochemical causality:** Reactions require substrates and catalysts; products cannot be created arbitrarily.
+4. **Finite resources:** Uptake, synthesis, growth, and reproduction are limited by available matter and energy.
+5. **Functional specificity:** Distinct pools and machinery retain their distinct roles.
+6. **Physical constraints:** Transport, diffusion, rates, and spatial interactions obey defined limits.
+7. **Heritable causality:** Evolution arises from inherited variation, not scripted improvement.
+8. **Reproducibility:** Identical initial conditions and random seeds produce repeatable runs.
+
+Abstractions must preserve these constraints at the level relevant to the biological behavior being modeled.
+
+## Project Boundaries
+
+- No artificial evolutionary goals or arbitrary scoring of complexity, intelligence, or efficiency.
+- No predetermined paths or required progression from simple to complex.
+- No free resources or silent replenishment of cellular machinery.
+- No biological shortcuts: growth and reproduction require causal processes.
+- No unnecessary attempt to simulate the entire universe.
+- No fixed biological ceiling, while also avoiding implementation of every known exception.
