@@ -87,7 +87,7 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Establish typed TypeScript/React GUI workspace. [web](../web/) · [package manifest](../web/package.json)
 - [x] Establish separate scientific analysis workspace. [analysis](../analysis/)
 - [x] Establish CI for Rust formatting, Clippy, Rust tests and GUI build. [CI workflow](../.github/workflows/ci.yml)
-- [x] Verify the latest implementation-branch commit with passing CI: commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`, run [46706018162](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46706018162).
+- [x] Verify the audited foundation changes with passing CI: commit `2b478cb94131c22a27e0886ab451e1c522c8e9d4`, run [46707760854](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46707760854) (53 Rust tests passed; Clippy, formatting and GUI build passed).
 - [ ] Add CI coverage for Python analysis checks when the analysis package has executable tests. [analysis](../analysis/) · [CI workflow](../.github/workflows/ci.yml)
 
 ### 0.1.B Canonical identity and quantities
@@ -472,7 +472,7 @@ These apply to every milestone and remain active after earlier steps close.
 
 ## Current project position
 
-At the start of this roadmap revision, the active branch is `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The latest CI run for that exact commit passed: [GitHub Actions run 46706018162](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46706018162).
+At the start of this roadmap revision, the active branch was `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The subsequent foundation audit corrections were verified on commit `2b478cb94131c22a27e0886ab451e1c522c8e9d4`: [GitHub Actions run 46707760854](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46707760854) passed formatting, Clippy, GUI build and all 53 Rust tests.
 
 **Current milestone:** Step 0.1 — Executable software foundation.  
-**Immediate next task:** Audit the existing identity, quantity, material, configuration and spatial-occupancy contracts for correctness and edge cases; do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
+**Immediate next task:** Continue the adversarial audit of spatial occupancy and the remaining quantity/material/configuration contracts, focusing on removal/index consistency, failure atomicity, dimensional edge cases and parameter-schema integrity. Do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
