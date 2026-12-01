@@ -22,7 +22,7 @@ Boundary, catalysis, energy coupling, construction and maintenance are cross-cut
 
 ## World and environment
 
-The world is finite and spatially structured, with a configurable rectangular two-dimensional patch grid, local patch state and configurable eight-directional neighborhood relationships. Environmental materials retain their identities whether or not an organism can use them. Environmental energy sources/gradients, physical and chemical conditions, local material inventories, boundaries, and organism occupancy are represented explicitly.
+The world is finite and spatially structured, with a configurable finite two-dimensional hexagonal patch tessellation, local patch state and six edge-sharing axial neighbor relationships. Environmental materials retain their identities whether or not an organism can use them. Environmental energy sources/gradients, physical and chemical conditions, local material inventories, boundaries, and organism occupancy are represented explicitly.
 
 Organisms may occupy multiple patches through a spatial footprint. Movement, local access, redistribution and condition changes are governed by explicit, causal, spatial rules. No automatic pooling, silent replenishment, hidden external input, edge wraparound or unaccounted matter/energy exchange is allowed. Closed, open and reservoir boundaries have explicit semantics. Environmental transformations use the same shared transformation/accounting framework, not a second reaction engine.
 
@@ -34,7 +34,7 @@ Identical initial conditions, pinned configuration/model/catalog versions, deter
 
 ## Initial Minimum Viable Simulation
 
-The MVS is a reference profile, not a universal biological limit: one genome-configured heterotrophic prokaryotic organism in a finite, spatially structured freshwater environment. The approved reference environment includes a 40 × 40 patch grid; profile dimensions and provisional numerical values must not become universal engine limits. The initial profile uses the approved D1–D10 transformation register across the seven categories.
+The MVS is a reference profile, not a universal biological limit: one genome-configured heterotrophic prokaryotic organism in a finite, spatially structured freshwater environment. The approved reference environment includes a reference count of 40 × 40 patches (not a square geometry requirement); profile dimensions and provisional numerical values must not become universal engine limits. The initial profile uses the approved D1–D10 transformation register across the seven categories.
 
 Baseline viability, damage/repair, reproduction, optional growth, and conditional death/post-death fate are separate test scenarios. Viability does not require growth or reproduction. Inactivity alone is not death. Successful offspring establishment creates a new organism and lineage record; an attempt does not. Death does not automatically erase structures, transfer ATP, free physical space, or recycle material.
 
