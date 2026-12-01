@@ -6,7 +6,7 @@
 
 
 **Status:** Initial typed parameter, environment-configuration and run-configuration contracts implemented and audited. Focused tests cover unit/value compatibility, all provenance scopes, duplicate IDs, unresolved values and every run-version pin. The complete approved initial-world schema remains open.
-**Authority:** Approved developmental board, especially Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts. **Decision IDs:** [EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001].
+**Authority:** Approved developmental board, especially Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts. **Decision IDs:** [EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001].
 
 ## Implemented
 
