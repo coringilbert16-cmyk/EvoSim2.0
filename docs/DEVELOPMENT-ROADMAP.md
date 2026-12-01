@@ -132,6 +132,7 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
 - [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 - [x] Reject duplicate parameter identifiers within a configuration parameter set. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Verify that a parameter vector cannot mix provenance scopes from different profiles. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Complete schema validation for units, ranges, cross-field physical consistency and parameter provenance where rules are approved. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Add immutable configuration version evolution and compatibility tests for schema/model/catalog changes. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 
