@@ -130,6 +130,6 @@ Every new model or implementation decision must record its status, rationale, so
 
 1. Complete Step 0.1's approved initial-world configuration schema without inventing missing fields or values.
 2. Resolve ownership of initial organism-placement records.
-3. Before Step 0.3 implementation, design and approve the environmental transport model and its conservation/edge constraints.
-4. Before biological transformation implementation, define the generic transaction contract and actual D1–D10 equations/interaction rules, including resource competition and atomicity.
+3. Before Step 0.3 implementation, complete the material/source-by-material transport specification matrix: select and approve each law family, equation, coefficient, time dependence and calibration while preserving the established adjacency, driver, barrier and conservation constraints.
+4. Before biological transformation implementation, audit D1–D10 individually, complete any missing executable equations/stoichiometry/rate-law selections/calibration, and reconcile simultaneous-request arbitration/resource-conflict rules. The generic Universal Transformation Specification and kinetic framework are already established.
 5. Preserve the one-boundary membrane software abstraction as provisional. Keep the initial MVS functional/opaque information abstraction established; treat higher-resolution future-profile representation as undecided.
