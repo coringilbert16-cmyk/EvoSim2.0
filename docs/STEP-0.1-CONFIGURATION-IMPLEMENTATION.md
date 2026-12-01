@@ -52,7 +52,9 @@ This is not yet the complete approved initial-world environment profile. The his
 
 The following are deliberately outside the currently completed Step 0.1 schema: scheduler/runtime settings belong to Step 0.2; runtime interventions and transport mechanics belong to Step 0.3. **Ownership of initial organism-placement records is unresolved:** the run-configuration contract mentions initial placement, while this document previously assigned placement to Step 1.1. Reconcile whether configuration stores the initial placement record and Step 1.1 materializes the biological organism profile before implementing either boundary. The generic parameter-set extension point is not proof that the MVS schema is complete.
 
-## Concentration unit correction\n\nThe approved Step 7.2 requires canonical internal concentration storage in `mol/m^3`, referenced to an explicitly defined local volume. `ConcentrationMolPerCubicMetre` now stores that canonical unit. `mol/L` is supported only through explicit boundary conversion (1 mol/L = 1,000 mol/m^3); it is not used as the internal configuration unit. This does not resolve the glucose concentration value or its reference-volume calibration.\n\n## Explicit unresolved values preserved
+## Concentration unit correction
+
+The approved Step 7.2 requires canonical internal concentration storage in `mol/m^3`, referenced to an explicitly defined local volume. `ConcentrationMolPerCubicMetre` now stores that canonical unit. `mol/L` is supported only through explicit boundary conversion (1 mol/L = 1,000 mol/m^3); it is not used as the internal configuration unit. This does not resolve the glucose concentration value or its reference-volume calibration.\n\n## Explicit unresolved values preserved
 
 The test profile contains an unresolved initial glucose concentration with its unit, source, rationale and profile scope. It has no numerical value. This is deliberate: Step 7.11B.3P leaves the concentration and related initial quantities for coupled calibration. No default is substituted to make configuration construction appear complete.
 
@@ -79,4 +81,12 @@ Historical focused configuration-pin evidence: commit `67696775c62f5493151fafaba
 
 ## Next Step 0.1 gate
 
-Complete the checkpoint contract by adding the scheduler/phase boundary, active process state, RNG state, event/ledger positions and integrity metadata when those domains are implemented. Then define the complete initial-world parameter schema from the board, including parameter status, unit/value compatibility, provenance, profile scope and explicit unresolved entries. Only after those contracts exist should durable persistence and GUI configuration workflows be wired.
+Complete the authoritative initial-world configuration schema and its validation/provenance contracts:
+
+1. Recover the missing Step 7.8 — Configuration & Parameters specification, or explicitly approve its retirement/re-homing; do not infer its missing rules from Step 7.3.2.
+2. Resolve ownership of the initial organism-placement record before adding an owner-specific field or API.
+3. Map every approved initial-world field to a typed SI quantity or explicit derivation, including energy-source records, per-patch condition provenance/ranges and complete patch-local material distributions.
+4. Define approved ranges and cross-field physical-consistency checks only where the board provides authority; preserve all other values as explicitly unresolved/provisional.
+5. Add requirement-specific tests, reconcile board/register/roadmap/contracts/source/tests, and run CI on the exact closing commit.
+
+Scheduler/runtime settings, active process state, RNG streams, event/ledger history and durable checkpoint continuation belong to Step 0.2 and later milestones. They are deliberately not Step 0.1 exit requirements and must not be pulled forward merely to make the foundation appear more complete.
