@@ -418,8 +418,8 @@ mod tests {
     use super::*;
     use crate::{
         environment::{
-            BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch,
-            PatchCoordinate, World, WorldGeometry,
+            BoundaryCondition, EnvironmentalConditions, Patch,
+            PatchCoordinate, World, WorldGeometry, WorldOrigin,
         },
         identity::{PatchId, WorldId},
         quantity::{
