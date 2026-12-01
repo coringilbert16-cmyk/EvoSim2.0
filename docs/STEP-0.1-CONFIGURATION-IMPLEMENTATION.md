@@ -1,5 +1,10 @@
 # Step 0.1 — Versioned Configuration and Provenance Contracts
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Decision boundary:** Implemented configuration primitives and passing tests are software facts. The complete scientific field schema and unresolved profile values are still open.
+
+
 **Status:** Initial typed parameter, environment-configuration and run-configuration contracts implemented and audited. Focused tests cover unit/value compatibility, all provenance scopes, duplicate IDs, unresolved values and every run-version pin. The complete approved initial-world schema remains open.
 **Authority:** Approved developmental board, especially Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts.
 
@@ -38,14 +43,14 @@
 
 The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics, patch-local material inventories and explicit typed patch-local temperature, pH and optional pressure. Temperature is stored in kelvin (Celsius conversion is boundary-only); pH is a distinct finite logarithmic dimensionless type. Salinity and water availability are not duplicated as independent fields.
 
-This is not yet the complete approved initial-world environment profile. The following Step 0.1 configuration domains remain to be represented by their own typed contracts:
+This is not yet the complete approved initial-world environment profile. The following **undecided/incomplete schema domains** remain to be represented by their own typed contracts:
 
 - Environmental energy-source definitions, initial local availability and spatial gradients, without introducing a second ATP-like spendable currency.
 - Per-patch condition status and provenance records, approved pH/temperature operating ranges, and physical derivation/consistency checks. Salinity and water availability must be derived from dissolved material, solvent quantity and physical state rather than stored as independent quantities.
 - Complete patch-local environmental material inventory/distribution fields, including explicit quantity basis, material identity/version references and any approved initial distribution parameters.
 - Explicit status/provenance for any unresolved or provisional environment values; no defaults may be supplied to make a profile run-ready.
 
-The following are deliberately outside the Step 0.1 environment schema: biological organism profiles and their initial placement are handled with organism-state implementation in Step 1.1; scheduler/runtime settings belong to Step 0.2; and runtime interventions/transport mechanics belong to Step 0.3. The generic parameter-set extension point is not proof that the MVS schema is complete.
+The following are deliberately outside the currently completed Step 0.1 schema: scheduler/runtime settings belong to Step 0.2; runtime interventions and transport mechanics belong to Step 0.3. **Ownership of initial organism-placement records is unresolved:** the run-configuration contract mentions initial placement, while this document previously assigned placement to Step 1.1. Reconcile whether configuration stores the initial placement record and Step 1.1 materializes the biological organism profile before implementing either boundary. The generic parameter-set extension point is not proof that the MVS schema is complete.
 
 ## Concentration unit correction\n\nThe approved Step 7.2 requires canonical internal concentration storage in `mol/m^3`, referenced to an explicitly defined local volume. `ConcentrationMolPerCubicMetre` now stores that canonical unit. `mol/L` is supported only through explicit boundary conversion (1 mol/L = 1,000 mol/m^3); it is not used as the internal configuration unit. This does not resolve the glucose concentration value or its reference-volume calibration.\n\n## Explicit unresolved values preserved
 
