@@ -195,18 +195,20 @@ impl SimulationSnapshot {
 mod tests {
     use super::*;
     use crate::{
-        configuration::EnvironmentConfiguration,
+        configuration::{ConfigurationParameter, EnvironmentConfiguration, ParameterProvenance, ParameterStatus},
         environment::{
             BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
         },
         identity::{
-            CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, PatchId,
-            SchemaVersion, WorldId,
+            CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
+            PatchId, ProfileId, SchemaVersion, WorldId,
         },
         quantity::LengthMetre,
     };
 
-    fn environment_configuration(schema_version: u32) -> EnvironmentConfiguration<()> {
+    fn environment_configuration(
+        schema_version: u32,
+    ) -> EnvironmentConfiguration<Vec<ConfigurationParameter<()>>> {
         let geometry = WorldGeometry::new(
             1,
             1,
@@ -235,7 +237,21 @@ mod tests {
             ModelVersionId::new("model:v1").unwrap(),
             CatalogVersionId::new("catalog:v1").unwrap(),
             SchemaVersion::new(schema_version),
-            (),
+            ProfileId::new("profile:test").unwrap(),
+            vec![ConfigurationParameter::new(
+                ParameterId::new("parameter:test-profile-marker").unwrap(),
+                ParameterStatus::Approved,
+                Some(()),
+                ParameterProvenance::new(
+                    "1",
+                    "unit test",
+                    "explicit marker proving the test profile is non-empty",
+                    ProfileId::new("profile:test").unwrap(),
+                )
+                .unwrap(),
+                true,
+            )
+            .unwrap()],
             world,
         )
         .unwrap()
