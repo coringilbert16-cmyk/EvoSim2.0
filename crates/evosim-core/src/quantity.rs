@@ -135,7 +135,12 @@ impl PhValue {
 /// Values are stored internally only as mol/m³; mol/L is a scaled boundary unit.
 impl ConcentrationMolPerCubicMetre {
     pub fn from_mol_per_litre(value: f64) -> Result<Self, QuantityError> {
-        Self::new(value * 1_000.0)
+        validate_nonnegative(value)?;
+        let canonical_value = value * 1_000.0;
+        if !canonical_value.is_finite() {
+            return Err(QuantityError::Overflow);
+        }
+        Self::new(canonical_value)
     }
 
     pub const fn as_mol_per_litre(self) -> f64 {
@@ -239,6 +244,67 @@ mod tests {
             count.checked_add(MaterialQuantity::Count(1)),
             Err(QuantityError::Overflow)
         );
+    }
+
+    #[test]
+    fn concentration_conversion_rejects_non_finite_input_and_reports_conversion_overflow() {
+        assert_eq!(
+            ConcentrationMolPerCubicMetre::from_mol_per_litre(f64::NAN),
+            Err(QuantityError::NonFinite)
+        );
+        assert_eq!(
+            ConcentrationMolPerCubicMetre::from_mol_per_litre(-1.0),
+            Err(QuantityError::Negative)
+        );
+        assert_eq!(
+            ConcentrationMolPerCubicMetre::from_mol_per_litre(f64::MAX),
+            Err(QuantityError::Overflow)
+        );
+    }
+
+    #[test]
+    fn concentration_conversion_uses_exact_canonical_scale() {
+        let concentration =
+            ConcentrationMolPerCubicMetre::from_mol_per_litre(0.025).unwrap();
+        assert_eq!(concentration.value(), 25.0);
+        assert_eq!(concentration.as_mol_per_litre(), 0.025);
+    }
+
+    #[test]
+    fn temperature_conversion_rejects_below_absolute_zero() {
+        assert_eq!(
+            TemperatureKelvin::from_celsius(-273.16),
+            Err(QuantityError::Negative)
+        );
+        assert_eq!(
+            TemperatureKelvin::from_celsius(f64::INFINITY),
+            Err(QuantityError::NonFinite)
+        );
+    }
+
+    #[test]
+    fn checked_float_arithmetic_rejects_overflow_and_underflow_without_wrapping() {
+        let huge = MassKg::new(f64::MAX).unwrap();
+        assert_eq!(huge.checked_add(huge), Err(QuantityError::Overflow));
+        assert_eq!(
+            MassKg::new(1.0).unwrap().checked_sub(MassKg::new(2.0).unwrap()),
+            Err(QuantityError::Negative)
+        );
+        assert_eq!(
+            EnergyJoule::new(1.0)
+                .unwrap()
+                .checked_add(EnergyJoule::new(2.0).unwrap())
+                .unwrap()
+                .value(),
+            3.0
+        );
+    }
+
+    #[test]
+    fn floating_material_quantities_keep_zero_distinct_from_absence() {
+        let zero = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap());
+        assert_eq!(zero.checked_add(zero).unwrap(), zero);
+        assert_ne!(Some(zero), None);
     }
 
     #[test]
