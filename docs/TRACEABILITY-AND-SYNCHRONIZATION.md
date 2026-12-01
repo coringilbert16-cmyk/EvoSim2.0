@@ -6,7 +6,7 @@
 **Decision register:** [DECISION-STATUS-REGISTER.md](DECISION-STATUS-REGISTER.md)  
 **Master checklist:** [DEVELOPMENT-ROADMAP.md](DEVELOPMENT-ROADMAP.md)  
 **Architecture map:** [SPECIFICATION-IMPLEMENTATION-MAP.md](SPECIFICATION-IMPLEMENTATION-MAP.md)  
-**Mandatory Step 0.1 audit:** [STEP-0.1-CROSS-ARTIFACT-AUDIT.md](STEP-0.1-CROSS-ARTIFACT-AUDIT.md)  
+**Cross-artifact synchronization audit (separate from Step 0.1 completion):** [STEP-0.1-CROSS-ARTIFACT-AUDIT.md](STEP-0.1-CROSS-ARTIFACT-AUDIT.md)  
 **Active implementation branch:** `implementation/step-0-foundation`
 
 ## 1. One project, distinct authoritative roles
