@@ -1144,6 +1144,124 @@ mod tests {
     }
 
     #[test]
+    fn failed_move_commit_preserves_all_organism_states_and_occupancy() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let moving = OrganismId::new("moving-atomic").unwrap();
+        let blocker = OrganismId::new("blocker-atomic").unwrap();
+        let moving_state = OrganismSpatialState::new(
+            WorldPosition::new(-1.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(0, 0), (1, 0)]),
+        );
+        let blocker_state = OrganismSpatialState::new(
+            WorldPosition::new(2.0, 0.0).unwrap(),
+            OrganismHeading::H180,
+            footprint(&[(2, 0)]),
+        );
+        occupancy
+            .register(&world, moving.clone(), moving_state.clone())
+            .unwrap();
+        occupancy
+            .register(&world, blocker.clone(), blocker_state.clone())
+            .unwrap();
+
+        let proposal = MovementProposal::new(
+            WorldPosition::new(2.0, 0.0).unwrap(),
+            OrganismHeading::H90,
+            vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(1, 0), (2, 0)])],
+        )
+        .unwrap();
+        assert_eq!(
+            occupancy.move_organism(&world, &moving, &proposal),
+            Err(EnvironmentError::SpatialCollision)
+        );
+        assert_eq!(occupancy.state(&moving), Some(&moving_state));
+        assert_eq!(occupancy.state(&blocker), Some(&blocker_state));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), Some(&moving));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), Some(&moving));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), Some(&blocker));
+    }
+
+    #[test]
+    fn movement_with_partial_footprint_overlap_updates_only_changed_patches() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let organism = OrganismId::new("partial-overlap").unwrap();
+        occupancy
+            .register(
+                &world,
+                organism.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(0.0, 0.0).unwrap(),
+                    OrganismHeading::H0,
+                    footprint(&[(0, 0), (1, 0)]),
+                ),
+            )
+            .unwrap();
+        let proposal = MovementProposal::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(1, 0), (2, 0)])],
+        )
+        .unwrap();
+
+        occupancy
+            .move_organism(&world, &organism, &proposal)
+            .unwrap();
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), None);
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(1, 0)),
+            Some(&organism)
+        );
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(2, 0)),
+            Some(&organism)
+        );
+        assert_eq!(
+            occupancy.state(&organism).unwrap().footprint(),
+            &footprint(&[(1, 0), (2, 0)])
+        );
+    }
+
+    #[test]
+    fn removing_an_organism_clears_only_its_occupied_patches() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let removed = OrganismId::new("removed").unwrap();
+        let retained = OrganismId::new("retained").unwrap();
+        let removed_state = OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(0, 0), (1, 0)]),
+        );
+        occupancy
+            .register(&world, removed.clone(), removed_state.clone())
+            .unwrap();
+        occupancy
+            .register(
+                &world,
+                retained.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(2.0, 0.0).unwrap(),
+                    OrganismHeading::H180,
+                    footprint(&[(2, 0)]),
+                ),
+            )
+            .unwrap();
+
+        assert_eq!(occupancy.remove(&removed), Some(removed_state));
+        assert!(occupancy.state(&removed).is_none());
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), None);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), None);
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(2, 0)),
+            Some(&retained)
+        );
+        assert_eq!(occupancy.remove(&removed), None);
+    }
+
+    #[test]
     fn movement_path_must_start_at_registered_footprint() {
         let world = spatial_world();
         let mut occupancy = SpatialOccupancy::new();
