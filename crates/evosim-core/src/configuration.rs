@@ -143,23 +143,32 @@ impl<T> ConfigurationParameter<T> {
 /// A profile-specific parameter set validates every required parameter before
 /// it can be used to initialize a run.
 pub trait RunParameterSet {
+    fn profile_id(&self) -> Result<&ProfileId, ConfigurationError>;
     fn validate_for_run(&self) -> Result<(), ConfigurationError>;
 }
 
-impl RunParameterSet for () {
-    fn validate_for_run(&self) -> Result<(), ConfigurationError> {
-        Ok(())
-    }
-}
-
 impl<T> RunParameterSet for ConfigurationParameter<T> {
+    fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
+        Ok(self.provenance().profile_scope())
+    }
+
     fn validate_for_run(&self) -> Result<(), ConfigurationError> {
         ConfigurationParameter::validate_for_run(self)
     }
 }
 
 impl<T> RunParameterSet for Vec<ConfigurationParameter<T>> {
+    fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
+        let first = self.first().ok_or(ConfigurationError::EmptyParameterSet)?;
+        let profile = first.provenance().profile_scope();
+        if self.iter().any(|parameter| parameter.provenance().profile_scope() != profile) {
+            return Err(ConfigurationError::ProfileScopeMismatch);
+        }
+        Ok(profile)
+    }
+
     fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        self.profile_id()?;
         for parameter in self {
             parameter.validate_for_run()?;
         }
@@ -176,6 +185,7 @@ pub struct EnvironmentConfiguration<P> {
     model_version_id: ModelVersionId,
     catalog_version_id: CatalogVersionId,
     schema_version: SchemaVersion,
+    profile_id: ProfileId,
     parameters: P,
     initial_world: World,
 }
@@ -187,6 +197,7 @@ impl<P> EnvironmentConfiguration<P> {
         model_version_id: ModelVersionId,
         catalog_version_id: CatalogVersionId,
         schema_version: SchemaVersion,
+        profile_id: ProfileId,
         parameters: P,
         initial_world: World,
     ) -> Result<Self, ConfigurationError> {
@@ -199,6 +210,7 @@ impl<P> EnvironmentConfiguration<P> {
             model_version_id,
             catalog_version_id,
             schema_version,
+            profile_id,
             parameters,
             initial_world,
         })
@@ -224,6 +236,10 @@ impl<P> EnvironmentConfiguration<P> {
         self.schema_version
     }
 
+    pub fn profile_id(&self) -> &ProfileId {
+        &self.profile_id
+    }
+
     pub fn parameters(&self) -> &P {
         &self.parameters
     }
@@ -236,6 +252,9 @@ impl<P> EnvironmentConfiguration<P> {
     where
         P: RunParameterSet,
     {
+        if self.parameters.profile_id()? != &self.profile_id {
+            return Err(ConfigurationError::ProfileScopeMismatch);
+        }
         self.parameters.validate_for_run()
     }
 }
@@ -308,6 +327,8 @@ pub enum ConfigurationError {
     UnresolvedParameterHasValue,
     ResolvedParameterMissingValue,
     UnresolvedRequiredParameter(ParameterId),
+    EmptyParameterSet,
+    ProfileScopeMismatch,
     ZeroSchemaVersion,
 }
 
@@ -328,6 +349,8 @@ impl fmt::Display for ConfigurationError {
             Self::UnresolvedRequiredParameter(id) => {
                 write!(f, "required configuration parameter {id} is unresolved")
             }
+            Self::EmptyParameterSet => f.write_str("a run parameter set must not be empty"),
+            Self::ProfileScopeMismatch => f.write_str("parameter provenance does not match the selected profile"),
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
         }
     }
@@ -352,6 +375,10 @@ mod tests {
     }
 
     impl RunParameterSet for InitialWorldParameters {
+        fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
+            Ok(self.glucose_concentration.provenance().profile_scope())
+        }
+
         fn validate_for_run(&self) -> Result<(), ConfigurationError> {
             self.glucose_concentration.validate_for_run()
         }
@@ -404,6 +431,7 @@ mod tests {
             ModelVersionId::new("model:v1").unwrap(),
             CatalogVersionId::new("catalog:v1").unwrap(),
             SchemaVersion::new(1),
+            ProfileId::new("profile:initial-world").unwrap(),
             parameters,
             world,
         )
@@ -579,6 +607,7 @@ mod tests {
                 environment.model_version_id().clone(),
                 environment.catalog_version_id().clone(),
                 SchemaVersion::new(0),
+                environment.profile_id().clone(),
                 environment.parameters().clone(),
                 environment.initial_world().clone(),
             )
