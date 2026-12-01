@@ -1,0 +1,173 @@
+//! Canonical, validated quantities used at domain boundaries.
+//!
+//! Values are stored in SI units. Material inventory quantities retain an
+//! explicit basis; energy remains a distinct physical quantity and is not an
+//! ATP reserve or environmental spendable currency.
+
+use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuantityError {
+    NonFinite,
+    Negative,
+    Overflow,
+}
+
+impl fmt::Display for QuantityError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NonFinite => f.write_str("quantity must be finite"),
+            Self::Negative => f.write_str("quantity must not be negative"),
+            Self::Overflow => f.write_str("quantity arithmetic overflowed"),
+        }
+    }
+}
+
+impl std::error::Error for QuantityError {}
+
+fn validate_nonnegative(value: f64) -> Result<f64, QuantityError> {
+    if !value.is_finite() {
+        return Err(QuantityError::NonFinite);
+    }
+    if value < 0.0 {
+        return Err(QuantityError::Negative);
+    }
+    Ok(value)
+}
+
+macro_rules! define_si_quantity {
+    ($name:ident, $unit:literal) => {
+        #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+        pub struct $name(f64);
+
+        impl $name {
+            pub fn new(value: f64) -> Result<Self, QuantityError> {
+                validate_nonnegative(value).map(Self)
+            }
+
+            pub const fn value(self) -> f64 {
+                self.0
+            }
+
+            pub fn checked_add(self, other: Self) -> Result<Self, QuantityError> {
+                let sum = self.0 + other.0;
+                if !sum.is_finite() {
+                    return Err(QuantityError::Overflow);
+                }
+                Self::new(sum)
+            }
+
+            pub fn checked_sub(self, other: Self) -> Result<Self, QuantityError> {
+                if other.0 > self.0 {
+                    return Err(QuantityError::Negative);
+                }
+                Self::new(self.0 - other.0)
+            }
+
+            pub const fn unit() -> &'static str {
+                $unit
+            }
+        }
+    };
+}
+
+define_si_quantity!(AmountOfSubstanceMol, "mol");
+define_si_quantity!(MassKg, "kg");
+define_si_quantity!(EnergyJoule, "J");
+define_si_quantity!(VolumeCubicMetre, "m^3");
+define_si_quantity!(LengthMetre, "m");
+define_si_quantity!(TemperatureKelvin, "K");
+define_si_quantity!(PressurePascal, "Pa");
+
+/// Explicit basis for a material inventory quantity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MaterialQuantity {
+    Amount(AmountOfSubstanceMol),
+    Mass(MassKg),
+    Count(u64),
+}
+
+impl MaterialQuantity {
+    pub const fn basis(self) -> MaterialQuantityBasis {
+        match self {
+            Self::Amount(_) => MaterialQuantityBasis::AmountOfSubstance,
+            Self::Mass(_) => MaterialQuantityBasis::Mass,
+            Self::Count(_) => MaterialQuantityBasis::Count,
+        }
+    }
+
+    pub fn checked_add(self, other: Self) -> Result<Self, QuantityError> {
+        match (self, other) {
+            (Self::Amount(a), Self::Amount(b)) => Ok(Self::Amount(a.checked_add(b)?)),
+            (Self::Mass(a), Self::Mass(b)) => Ok(Self::Mass(a.checked_add(b)?)),
+            (Self::Count(a), Self::Count(b)) => a
+                .checked_add(b)
+                .map(Self::Count)
+                .ok_or(QuantityError::Overflow),
+            _ => Err(QuantityError::Negative),
+        }
+    }
+
+    pub fn checked_sub(self, other: Self) -> Result<Self, QuantityError> {
+        match (self, other) {
+            (Self::Amount(a), Self::Amount(b)) => Ok(Self::Amount(a.checked_sub(b)?)),
+            (Self::Mass(a), Self::Mass(b)) => Ok(Self::Mass(a.checked_sub(b)?)),
+            (Self::Count(a), Self::Count(b)) => a
+                .checked_sub(b)
+                .map(Self::Count)
+                .map_err(|_| QuantityError::Negative),
+            _ => Err(QuantityError::Negative),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MaterialQuantityBasis {
+    AmountOfSubstance,
+    Mass,
+    Count,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_negative_and_non_finite_si_values() {
+        assert_eq!(MassKg::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(MassKg::new(f64::NAN), Err(QuantityError::NonFinite));
+        assert_eq!(MassKg::new(f64::INFINITY), Err(QuantityError::NonFinite));
+    }
+
+    #[test]
+    fn zero_is_valid_and_distinct_from_absence() {
+        assert_eq!(AmountOfSubstanceMol::new(0.0).unwrap().value(), 0.0);
+        let absent: Option<AmountOfSubstanceMol> = None;
+        assert!(absent.is_none());
+    }
+
+    #[test]
+    fn material_quantity_basis_is_explicit() {
+        let amount = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap());
+        let mass = MaterialQuantity::Mass(MassKg::new(2.0).unwrap());
+        assert_eq!(amount.basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(mass.basis(), MaterialQuantityBasis::Mass);
+        assert!(amount.checked_add(mass).is_err());
+    }
+
+    #[test]
+    fn count_is_integral_and_checked() {
+        let count = MaterialQuantity::Count(u64::MAX);
+        assert_eq!(
+            count.checked_add(MaterialQuantity::Count(1)),
+            Err(QuantityError::Overflow)
+        );
+    }
+
+    #[test]
+    fn energy_is_a_separate_si_quantity() {
+        let energy = EnergyJoule::new(12.5).unwrap();
+        assert_eq!(energy.value(), 12.5);
+        assert_eq!(EnergyJoule::unit(), "J");
+    }
+}
