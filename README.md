@@ -14,7 +14,7 @@ The milestone plan and master checklist are maintained in [docs/DEVELOPMENT-ROAD
 
 The tldraw board includes a dedicated **00 — Governance & Traceability** page that explains the project-wide chain and current reconciliation watchlist. The version-controlled protocol below defines the working rules.
 
-Read [the traceability and synchronization protocol](docs/TRACEABILITY-AND-SYNCHRONIZATION.md) before changing scientific requirements, architecture contracts, implementation scope or acceptance criteria. The [Decision Status Register](docs/DECISION-STATUS-REGISTER.md) distinguishes established, provisional, undecided and superseded decisions. The [pull request template](.github/PULL_REQUEST_TEMPLATE.md) enforces the same cross-reference review for proposed changes.
+Read [the traceability and synchronization protocol](docs/TRACEABILITY-AND-SYNCHRONIZATION.md) before changing scientific requirements, architecture contracts, implementation scope or acceptance criteria. The [Decision Status Register](docs/DECISION-STATUS-REGISTER.md) distinguishes established, provisional, undecided and superseded decisions. Step 0.1 cannot close until the [complete cross-artifact consistency audit](docs/STEP-0.1-CROSS-ARTIFACT-AUDIT.md) is closed. The [pull request template](.github/PULL_REQUEST_TEMPLATE.md) enforces the same cross-reference review for proposed changes.
 
 ## Software foundation
 
