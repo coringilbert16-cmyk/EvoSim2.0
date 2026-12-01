@@ -124,6 +124,30 @@ The following names are the exact Rust unit tests in the active foundation. The 
 | `configuration.rs` · EVO-CONFIG-001, EVO-WORLD-001, EVO-MAT-001, EVO-ENV-001, EVO-ENER-001 | `unresolved_parameters_remain_explicitly_without_values`; `optional_unresolved_parameters_do_not_block_run_configuration`; `resolved_parameter_statuses_require_values`; `rejects_values_on_unresolved_parameters_and_missing_resolved_values`; `parameter_value_type_must_match_declared_unit`; `provenance_requires_units_source_rationale_and_profile_scope`; `environment_configuration_pins_immutable_versions_and_world`; `run_configuration_pins_exact_environment_model_catalog_and_schema_versions`; `unresolved_required_parameter_blocks_run_initialization`; `run_configuration_rejects_each_changed_environment_version_pin`; `selected_profile_must_match_every_parameter_provenance_scope`; `vector_parameter_sets_reject_mixed_provenance_profiles`; `parameter_sets_reject_duplicate_parameter_ids`; `empty_parameter_sets_cannot_initialize_a_run`; `rejects_zero_schema_version` |
 | `lib.rs` · EVO-SW-001, EVO-CONFIG-001 | `new_run_starts_at_zero_and_advances`; `snapshot_round_trip_preserves_run_pins_world_and_clock`; `snapshot_retains_the_exact_environment_configuration_and_profile`; `rejects_unknown_snapshot_schema`; `rejects_snapshot_with_mismatched_configuration_schema`; `rejects_snapshot_when_retained_configuration_does_not_match_run_pins`; `rejects_snapshot_from_another_engine_version`; `rejects_unsupported_environment_configuration_schema`; `rejects_tick_overflow_without_mutating_state` |
 
+### Step 7.2 quantity-to-implementation coverage
+
+This is a gap inventory, not approval to add every wrapper immediately. The missing Step 7.8 configuration contract and incomplete initial-world schema must determine which dimensions are actually admitted in Step 0.1.
+
+| Approved quantity domain | Current representation | Audit disposition |
+|---|---|---|
+| Length (m) | `LengthMetre`; domain geometry fields carry explicit `_m` suffixes. | Implemented for current foundation. |
+| Area (m²) | Derived in `WorldGeometry` as `area_m2`; no standalone `AreaSquareMetre` wrapper. | Decide whether a standalone typed wrapper is required by the final schema. |
+| Volume (m³) | `VolumeCubicMetre`; world geometry also retains explicit `volume_m3`. | Implemented for current foundation. |
+| Mass (kg) | `MassKg`; material inventory supports mass basis. | Implemented for current foundation. |
+| Amount (mol) | `AmountOfSubstanceMol`; material inventory supports amount basis. | Implemented for current foundation. |
+| Molar concentration (mol/m³) | `ConcentrationMolPerCubicMetre`, including mol/L boundary conversion. | Implemented for current foundation. |
+| Mass concentration (kg/m³) | No dedicated wrapper. | Potential schema gap; decide if required for initial analytical totals/heterogeneous materials before configuration admission. |
+| Mass density (kg/m³) | No dedicated wrapper. | Potential schema gap for mineral/particle volume derivation; determine milestone ownership and required profile fields. |
+| Temperature (K) | `TemperatureKelvin`, with Celsius input conversion. | Implemented for current foundation. |
+| Pressure (Pa) | `PressurePascal`. | Implemented for current foundation. |
+| pH (dimensionless/logarithmic) | `PhValue`, finite-only and intentionally not clamped to a universal 0–14 range. | Implemented for current foundation. |
+| Salinity | No dedicated semantic type or basis in the current schema. | Open; basis must be explicitly selected before the field is admitted. |
+| Water availability | No dedicated semantic type; may be derived from accounted water and local conditions or represented as an explicitly defined dimensionless accessibility measure. | Open; do not duplicate water inventory. |
+| Energy (J) | `EnergyJoule`, distinct from material quantity basis and ATP. | Implemented as a physical energy quantity; ATP reserve mechanics are not implemented in Step 0.1. |
+| Time/rates/power | No dedicated wrappers in the current foundation. | Scheduler/process time and rate types belong to Step 0.2; transport kinetics belong to Step 0.3 unless an approved Step 0.1 configuration field requires them. |
+
+No wrapper should be added merely because a unit appears in the general Step 7.2 vocabulary. Conversely, no configuration field may be admitted as an untyped scalar or arbitrary unit string when its dimensional/semantic contract requires a typed quantity. AUD-024 remains open until the final initial-world schema and Step 7.8 authority are reconciled.
+
 **Interpretation limits:** The matrix verifies the current primitive contracts only. It does not claim a complete initial-world configuration schema, durable serialization, scheduler/RNG determinism, material/energy ledgers, environmental transport, physical movement/interpolation, position-to-footprint mapping, transaction execution, or biological behavior. Those are explicitly open or later-milestone work.
 
 Latest interim CI run [46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194) passed formatting, Clippy, all 75 workspace Rust tests and GUI build on commit `01f535f8766dbed2b26892f78c48f29157beeda5`. This includes the direct independence regression test added under AUD-015. The run is interim: later board/document reconciliation changes still require a final CI run on the exact closing commit.
