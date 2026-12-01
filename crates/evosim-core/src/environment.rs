@@ -104,9 +104,15 @@ impl WorldGeometry {
             origin,
         };
         // Validate all derived primary dimensions, including effective volume.
-        if !geometry.patch_area().is_finite()
-            || !geometry.patch_volume().is_finite()
-            || !geometry.side_length().is_finite()
+        let patch_area = geometry.patch_area();
+        let patch_volume = geometry.patch_volume();
+        let side_length = geometry.side_length();
+        if !patch_area.is_finite()
+            || patch_area <= 0.0
+            || !patch_volume.is_finite()
+            || patch_volume <= 0.0
+            || !side_length.is_finite()
+            || side_length <= 0.0
         {
             return Err(EnvironmentError::InvalidGeometry);
         }
@@ -748,6 +754,27 @@ mod tests {
             conditions(),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn geometry_rejects_positive_inputs_whose_derived_dimensions_underflow_to_zero() {
+        let smallest_positive = f64::from_bits(1);
+        assert_eq!(
+            WorldGeometry::new(
+                LengthMetre::new(smallest_positive).unwrap(),
+                LengthMetre::new(1.0).unwrap(),
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+            ),
+            Err(EnvironmentError::InvalidGeometry)
+        );
+        assert_eq!(
+            WorldGeometry::new(
+                LengthMetre::new(0.5).unwrap(),
+                LengthMetre::new(smallest_positive).unwrap(),
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+            ),
+            Err(EnvironmentError::InvalidGeometry)
+        );
     }
 
     #[test]
