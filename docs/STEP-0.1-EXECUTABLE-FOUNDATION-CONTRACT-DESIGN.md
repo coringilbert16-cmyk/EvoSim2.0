@@ -14,7 +14,7 @@
 
 - **ESTABLISHED:** typed stable identities; explicit SI quantity bases; immutable version pins; finite axial-hex world and six edge-neighbor topology; twelve distinct organism headings; independent Cartesian position/heading/footprint; read-only evaluation and atomic state-owner commits; explicit unresolved configuration values.
 - **PROVISIONAL:** one organizational membrane boundary as a software abstraction; generic transaction request/evaluation/commit records as an implementation architecture. **ESTABLISHED FOR INITIAL MVS:** finite heritable information uses the approved functional/opaque abstraction. Resolution beyond the initial MVS is undecided.
-- **UNDECIDED:** environmental transport equations/rates; movement execution and geometric mapping; membrane permeability/transport; transaction equations, coefficients, kinetics and cross-transaction interactions; information encoding, mutation and expression algorithms; initial organism-placement configuration ownership.
+- **UNDECIDED:** exact per-material transport laws/equations and calibration; movement execution and geometric mapping; membrane permeability/transport; per-definition D1–D10 equations/stoichiometry/coefficients/rate-law selection and calibration where not already approved; exact simultaneous-request arbitration; information mutation/expression algorithms; initial organism-placement configuration ownership. The Universal Transformation Specification and Step 7.11.2 kinetic framework are already established.
 
 ## 1. Contract design rules
 
