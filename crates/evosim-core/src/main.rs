@@ -1,11 +1,14 @@
 use evosim_core::{
-    configuration::EnvironmentConfiguration,
+    configuration::{
+        ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
+        ParameterProvenance, ParameterStatus,
+    },
     environment::{
         BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
     },
     identity::{
-        CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, PatchId, RunId,
-        SchemaVersion, WorldId,
+        CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
+        PatchId, ProfileId, RunId, SchemaVersion, WorldId,
     },
     quantity::LengthMetre,
     SimulationConfig, SimulationState,
@@ -31,15 +34,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         BoundaryCondition::Closed,
         vec![patch],
     )?;
-    let environment = EnvironmentConfiguration::new(
+    let profile_id = ProfileId::new("profile:local")?;
+    let parameters = vec![ConfigurationParameter::new(
+        ParameterId::new("parameter:foundation-profile-marker")?,
+        ParameterStatus::Approved,
+        Some(()),
+        ParameterProvenance::new(
+            "1",
+            "local executable example",
+            "explicit marker profile; not a scientific environmental default",
+            profile_id.clone(),
+        )?,
+        true,
+    )?];
+    let metadata = EnvironmentConfigurationMetadata::new(
         ConfigurationId::new("environment:local")?,
         ConfigurationVersionId::new("environment:local:v1")?,
         ModelVersionId::new("model:v1")?,
         CatalogVersionId::new("catalog:v1")?,
         SchemaVersion::new(1),
-        (),
-        world,
+        profile_id,
     )?;
+    let environment = EnvironmentConfiguration::new(metadata, parameters, world);
     let config = SimulationConfig::new(RunId::new("local-run")?, 1, &environment)?;
     let mut simulation = SimulationState::initialize(config);
     simulation.step()?;
