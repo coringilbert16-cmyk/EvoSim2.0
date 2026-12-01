@@ -45,6 +45,19 @@ Use stable IDs so references survive title edits and board rearrangement. Do not
 
 If a board decision is materially changed, create a new decision ID or explicitly supersede the old ID; retain the historical record.
 
+## 2A. Current Rust module crosswalk
+
+| Decision ID(s) | Authoritative implementation module | Current verification home |
+|---|---|---|
+| `EVO-SW-001` | `crates/evosim-core/src/identity.rs` | Identifier unit tests; workspace CI |
+| `EVO-MAT-001` | `crates/evosim-core/src/material.rs`, `quantity.rs` | Material/quantity unit tests; workspace CI |
+| `EVO-WORLD-001`, `EVO-MOVE-001`, `EVO-SPAT-001`, `EVO-ENV-001` | `crates/evosim-core/src/environment.rs` | Geometry, heading, footprint, occupancy and movement-contract tests; workspace CI |
+| `EVO-CONFIG-001` | `crates/evosim-core/src/configuration.rs` | Configuration/provenance/version-pin tests; workspace CI |
+
+The Rust module headers cite these IDs. The roadmap remains the detailed task-by-task progress record; this table is the compact module index, not evidence that future transport or biological mechanics have already been implemented.
+
+
+
 ## 3. Required cross-reference for every checklist task
 
 Every non-trivial checklist item must identify:
@@ -59,6 +72,8 @@ Every non-trivial checklist item must identify:
 A checklist item is not complete merely because code exists. Completion requires the approved contract, implementation, relevant tests, and updated links/evidence. A decision-only task may close when approval and all documentation cross-references are recorded; it must not be described as implemented.
 
 ## 4. Change synchronization protocol
+
+The repository's [pull request template](../.github/PULL_REQUEST_TEMPLATE.md) requires the same decision IDs, board anchors, checklist updates, implementation paths and verification evidence before a PR is considered reconciled.
 
 Any change to a scientific decision, architecture contract, checklist task, code behavior or test expectation triggers a traceability review.
 
