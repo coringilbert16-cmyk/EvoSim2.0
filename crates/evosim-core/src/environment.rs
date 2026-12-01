@@ -961,6 +961,28 @@ mod tests {
         .unwrap()
     }
 
+    fn assert_occupancy_index_consistent(occupancy: &SpatialOccupancy) {
+        let expected_occupied_count: usize = occupancy
+            .organisms
+            .values()
+            .map(|state| state.footprint.patches().len())
+            .sum();
+        assert_eq!(occupancy.occupied_by.len(), expected_occupied_count);
+
+        for (organism_id, state) in &occupancy.organisms {
+            for coordinate in state.footprint.patches() {
+                assert_eq!(occupancy.occupied_by.get(coordinate), Some(organism_id));
+            }
+        }
+        for (coordinate, organism_id) in &occupancy.occupied_by {
+            let state = occupancy
+                .organisms
+                .get(organism_id)
+                .expect("every occupied patch must refer to a registered organism");
+            assert!(state.footprint.contains(*coordinate));
+        }
+    }
+
     fn footprint(coords: &[(i32, i32)]) -> SpatialFootprint {
         SpatialFootprint::new(
             coords
@@ -1415,6 +1437,83 @@ mod tests {
             occupancy.state(&organism).unwrap().footprint(),
             &destination_footprint
         );
+    }
+
+    #[test]
+    fn occupancy_index_remains_consistent_through_adversarial_operation_sequence() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let first = OrganismId::new("sequence-first").unwrap();
+        let second = OrganismId::new("sequence-second").unwrap();
+        let third = OrganismId::new("sequence-third").unwrap();
+
+        occupancy
+            .register(
+                &world,
+                first.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(0.0, 0.0).unwrap(),
+                    OrganismHeading::H0,
+                    footprint(&[(0, 0), (1, 0)]),
+                ),
+            )
+            .unwrap();
+        assert_occupancy_index_consistent(&occupancy);
+
+        occupancy
+            .register(
+                &world,
+                second.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(2.0, 0.0).unwrap(),
+                    OrganismHeading::H180,
+                    footprint(&[(2, 0)]),
+                ),
+            )
+            .unwrap();
+        assert_occupancy_index_consistent(&occupancy);
+
+        assert_eq!(
+            occupancy.register(
+                &world,
+                third.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(0.5, 0.5).unwrap(),
+                    OrganismHeading::H90,
+                    footprint(&[(1, 0), (3, 0)]),
+                ),
+            ),
+            Err(EnvironmentError::SpatialCollision)
+        );
+        assert_occupancy_index_consistent(&occupancy);
+
+        let blocked = MovementProposal::new(
+            WorldPosition::new(2.0, 0.0).unwrap(),
+            OrganismHeading::H60,
+            vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(1, 0), (2, 0)])],
+        )
+        .unwrap();
+        assert_eq!(
+            occupancy.move_organism(&world, &first, &blocked),
+            Err(EnvironmentError::SpatialCollision)
+        );
+        assert_occupancy_index_consistent(&occupancy);
+
+        let clear = MovementProposal::new(
+            WorldPosition::new(0.5, 1.0).unwrap(),
+            OrganismHeading::H30,
+            vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(0, 1), (1, 1)])],
+        )
+        .unwrap();
+        occupancy.move_organism(&world, &first, &clear).unwrap();
+        assert_occupancy_index_consistent(&occupancy);
+
+        assert!(occupancy.remove(&second).is_some());
+        assert_occupancy_index_consistent(&occupancy);
+        assert!(occupancy.remove(&first).is_some());
+        assert_occupancy_index_consistent(&occupancy);
+        assert!(occupancy.organisms.is_empty());
+        assert!(occupancy.occupied_by.is_empty());
     }
 
     #[test]
