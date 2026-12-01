@@ -1,6 +1,6 @@
 # Step 7.8 — Configuration & Parameters: Recovery Record
 
-**Status:** RECOVERY COMPLETE; AUTHORITATIVE SPECIFICATION NOT RECOVERED  
+**Status:** RECOVERY COMPLETE; ORIGINAL WORDING NOT RECOVERED; RECONSTRUCTION APPROVED AND RE-HOMED  
 **Decision authority:** EVO-CONFIG-001  
 **Branch:** `implementation/step-0-foundation`  
 **Date:** 2026-12-01  
@@ -58,14 +58,14 @@ The surviving material indicates that a complete configuration contract must add
 
 No numerical defaults, derivations, parameter owners or new scientific rules are selected by this recovery record.
 
-## 5. Proposed disposition for user decision
+## 5. Approved disposition — 2026-12-01
 
-The evidence supports **re-homing**, rather than pretending to recover the missing original wording:
+The user explicitly approved **re-homing/reconstruction** rather than pretending to recover the missing original wording. The consolidated contract is now [Step 7.8 — Configuration & Parameters](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md).
 
-- Retain Step 7.8 in the canonical index as a traceable legacy/missing-source entry until the user approves a disposition.
-- If approved, designate the configuration portions of MVS Step 6.6 and Step 7.11B.3J as the substantive requirements sources; use Step 7.3.2 for run/configuration record structure; use Step 7.7 for general validation; and use Step 7.6 for persistence/version continuity.
-- Create a single consolidated, explicitly reconstructed **Step 7.8 — Configuration & Parameters** contract that references those sources and states which requirements are general versus initial-MVS-profile-specific.
-- Preserve every undecided item above as an open requirement; do not convert absence from the current schema into a scientific decision.
-- Only after approval should the canonical index, board cross-references, roadmap, decision register and implementation contracts be changed to mark 7.8 re-homed/reconstructed.
+- Step 7.8 remains in the canonical index and is now linked to the consolidated contract.
+- MVS Step 6.6 and Step 7.11B.3J supply the substantive configuration requirements; Step 7.3.2 supports run/configuration record structure; Step 7.7 supplies general validation; Step 7.6 supplies persistence/version continuity.
+- The consolidated contract explicitly separates general requirements from initial-MVS-profile requirements.
+- Every undecided/incomplete item remains open; absence from the current schema is not treated as a scientific decision.
+- The canonical index, board card, roadmap, decision register and implementation records have been cross-referenced to the reconstructed contract.
 
-**Approval required:** This record does not retire 7.8, approve a replacement, change scientific decisions, or authorize implementation of unresolved fields.
+**Boundary:** This disposition does not claim the original wording was recovered, complete the field-level schema, change scientific decisions, or authorize implementation of unresolved fields. The remaining Step 7.8 completion gates are in the reconstructed contract §9.
