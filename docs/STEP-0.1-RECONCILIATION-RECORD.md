@@ -1,0 +1,97 @@
+# Step 0.1 — Specification-to-Architecture Reconciliation Record
+
+**Date:** 2026-12-01  
+**Repository:** `coringilbert16-cmyk/EvoSim2.0`  
+**Branch:** `implementation/step-0-foundation`  
+**Specification authority:** Live EvoSim2.0 developmental board, 19 pages; particularly 05 Environment, 12 Software Architecture, 13 Minimum Viable Simulation and 14 Canonical Data Contracts.
+
+## Scope and method
+
+Inspected the live board page inventory and the relevant approved environment, architecture, MVS, entity-schema, transformation, persistence/configuration, event/observability and acceptance contracts. Compared those decisions with the repository Master Charter, Architecture note and Specification-to-Implementation Map. This was an architecture/contract reconciliation, not a re-audit of every biochemical equation or numerical calibration.
+
+## Findings and resolutions
+
+**Energy-source reconciliation:** The approved initial MVS energy contract (Steps 7.11B.3F, 3H and 3J) defines finite chemical energy as associated with locally available fermentable-substrate material. That substrate remains solely in the material inventory; it is not copied into a second independently spendable environmental-energy quantity or treated as ATP. The organism's ATP reserve is a separate, configurable internal state, and changes only through valid energy-yielding or energy-consuming transformations. No continuous external energy input is assumed for the closed initial scenario. The broader architecture may represent other explicitly configured environmental energy sources/gradients when an approved scenario requires them, but this does not authorize duplicate accounting for chemical energy already represented by material inventories. ATP quantity, substrate loading, yields, costs and dissipation remain uncalibrated.
+
+**Canonical quantity and patch-condition correction:** Step 7.2 specifies mol/m³ as the internal concentration unit; `ConcentrationMolPerCubicMetre` now stores that unit and mol/L is boundary-only. Celsius input is explicitly converted to canonical kelvin. Patch state now carries typed local temperature, pH and optional pressure. The initial MVS reference fixture uses the board-approved 20 °C, pH 7.2 and 101.325 kPa conditions. pH is finite and dimensionless but is not assigned an invented numeric validity range. Per-patch condition status/provenance, derived salinity/water availability, and physical consistency validation remain incomplete. The unresolved glucose concentration and its actual local reference volume remain uncalibrated.
+
+| ID | Finding in repository wording / omission | Governing board decision | Resolution for implementation |
+|---|---|---|---|
+| R01 | Repository Master Charter described six capability domains and omitted the integrated five-foundation architecture. | Five genome-governed foundations: Materials, Reactions, Structures, Energy, Information; seven shared reaction categories. | Reconciled Master Charter to five foundations and seven categories; cross-cutting functions are not extra foundations. |
+| R02 | Mapping did not clearly distinguish the Simulation Engine from the Transformation Engine or define state ownership. | Organism and Environment own their state; Transformation Engine evaluates; Simulation Engine coordinates time, scheduling, conflict resolution and atomic commits. | Explicitly separated owners and both engines in the mapping and architecture note. |
+| R03 | Environmental energy sources/gradients were not sufficiently represented in the map. | Chemical energy remains associated with finite substrate material; ATP is the single internal energy currency. Other environmental sources/gradients require explicit configuration and valid capture transformations. | Clarified source-dependent energy accounting while prohibiting a duplicate spendable chemical-energy pool; the initial closed MVS has no continuous external input. |
+| R04 | Spatial movement and multi-patch footprint were not explicit in the map. | Movement and footprint are required in first working simulation; local patch access; full path/destination validation; no overlap or automatic pooling. | Added spatial footprint, occupancy, movement, path, barrier and local-access requirements. |
+| R05 | Environment mapping underrepresented local dynamics and condition consistency. | Local material redistribution, energy gradients, condition changes and explicit replenishment; closed/open/reservoir semantics; condition variables tied to represented processes. | Added environmental dynamics and physical/chemical consistency constraints. |
+| R06 | Single membrane/support wording could be misread as a universal one-layer limit. | Initial MVS profile has one selective membrane plus external support; general Structures allows ordered multilayer envelopes. | Clarified profile-specific baseline versus extensible structural model. |
+| R07 | Information mapping omitted its R10 material-carrier relationship. | Opaque finite information-bearing payload associated with R10; not sequence/instruction-count encoding or a second inventory. | Added carrier and opacity requirements; separated integrity maintenance from copying/inheritance. |
+| R08 | Mapping did not fully state the initial profile and its status. | Initial MVS is a single heterotrophic prokaryote in finite freshwater world; reference 40×40 grid; initial D1–D10 register. | Clarified reference-profile scope and prevented profile values becoming universal engine limits. |
+| R09 | Lifecycle and population rules needed sharper distinctions. | Baseline viability independent of growth/reproduction; separate damage, reproduction, optional growth, conditional death scenarios; offspring identity only on establishment; death does not automatically clear remains/ATP. | Added separate scenario and post-death/occupancy/lineage constraints. |
+| R10 | Phase scheduling and transaction semantics were too high-level. | Explicit phase order, consistent snapshot evaluation, explicit conflict resolution, atomic commits; request/evaluation does not mutate/reserve. | Added execution contract and no-effect-on-failure invariant. |
+| R11 | Persistence requirements did not enumerate full continuation state. | Persist configuration/model/catalog versions, world/organism/population, active processes, clock/scheduler, RNG state, events, ledgers and integrity metadata. | Added complete checkpoint/recovery requirements; fail closed on unsupported/corrupt state. |
+| R12 | GUI observability requirements did not fully specify read-only semantics and evidence. | Inspect world/local fields, footprints, processes, transactions, pools/ATP, ledgers, events, populations/lineage; visualization cannot alter simulation. | Added observability as correctness obligation and explicit preview/production boundary. |
+
+## Result
+
+The architecture map is now reconciled at the responsibility/invariant level with the approved board decisions above. The repository documents have been updated to make the governing scientific model and software authority boundaries consistent. No biological numerical values, equations, rates, priorities or new mechanisms were invented in this pass.
+
+## Explicitly not yet complete
+
+- Detailed numerical calibration and unresolved parameter choices remain open on the board.
+- The ten initial transformation definitions have a specified test matrix, but test execution/evidence remains pending.
+- The MVS has not been demonstrated to complete baseline viability, reproduction, or any full lifecycle acceptance scenario.
+- The current Rust/GUI skeleton is not yet an implementation of the reconciled contracts.
+
+## Next gate: concrete typed contracts
+
+Before biological mechanics, define and test Rust representations and boundaries for:
+
+1. Immutable, versioned run/environment configuration and provenance.
+2. World geometry, patches, local inventories/energy sources/conditions, boundary semantics, occupancy and spatial footprints.
+3. Organism-owned biological state, R1–R10 pools, ATP and opaque R10-associated information payload.
+4. Transformation definitions, requests, immutable-snapshot evaluations, process instances, transactions and atomic multi-owner commit.
+5. Append-only causal events and material/energy ledgers.
+6. Complete versioned snapshots/checkpoints including clock, scheduler, active processes and RNG state.
+
+Keep all domain fields traceable to the board's Steps 7.1–7.11. Do not assign unresolved numerical defaults merely to make a schema convenient.
+
+
+## Step 0.1 implementation progress — 2026-12-01
+
+The first executable contract slices are now present on implementation/step-0-foundation:
+
+- Typed SI quantities and versioned material identity/inventory entries.
+- Finite world geometry, stable patch identity/coordinates, explicit boundary modes, six-neighbor axial-hex adjacency, finite-edge behavior and patch-local inventories.
+- Parameter status/provenance records, profile-typed immutable environment configuration versions, typed canonical-unit compatibility checks, and run records pinning configuration/model/catalog/schema/profile versions and seed.
+- SimulationState and in-memory snapshots retain the exact immutable environment configuration and its full parameter/provenance records. Restore rejects a snapshot whose retained configuration pins do not match the run record.
+
+The earlier environment foundation and configuration implementation passed GitHub Actions formatting, Clippy, Rust tests, and GUI build checks at that point in development. The current hex-geometry correction and executable API migration require a fresh CI run. See the implementation records:
+- STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md
+- STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md
+- STEP-0.1-CONFIGURATION-IMPLEMENTATION.md
+
+These are contract primitives, not a complete simulation. RunConfiguration is now required by SimulationConfig and retained by SimulationState/Snapshot alongside the exact immutable EnvironmentConfiguration and current World. Durable checkpoint serialization is not yet implemented. The full initial-world parameter schema, environment serialization/recovery, local redistribution and boundary-exchange processes, physical movement execution/interpolation, material ledger and atomic transactions remain unimplemented. Organism continuous position, explicit footprint, exclusive occupancy and caller-supplied path-sample validation/atomic replacement are implemented as spatial-state foundations. Unit/value compatibility is enforced for typed quantity values using exact canonical unit symbols; additional compound quantities require explicit types before use in a profile schema. No biological equations or numerical defaults were added.
+
+### Next implementation gate
+
+Complete the checkpoint contract as the relevant domains are implemented: scheduler/phase boundary, active process state, RNG internal state, event and ledger positions, and integrity metadata. Then encode the complete board-approved initial-world parameter schema, including typed value/unit compatibility, provenance and explicit unresolved values. Durable serialization/recovery follows only when the complete checkpoint boundary is represented. User-facing environment authoring controls remain subject to user review before GUI implementation.
+
+
+## Approved spatial-model change — 2026-12-01
+
+The user approved replacing the square patch grid and four/eight-neighbor spatial model with a finite hexagonal patch tessellation and six edge-sharing patch neighbors. Environmental material redistribution is restricted to adjacent patches and remains explicitly accounted. Organism travel uses twelve distinct headings at 30-degree intervals, represented independently from patch adjacency; movement distance/rate, usable headings, costs and capabilities remain evolvable and physically constrained. Multi-patch footprints, exclusive patch occupancy, full-path/destination validation, local access and conservation invariants remain required. The 40×40 reference is a patch-count reference, not a square-shape requirement.
+
+**Implementation status:** The Rust foundation implements finite axial hex coordinates, six edge-sharing patch neighbors, corrected pointy-top physical geometry, twelve distinct 30-degree headings, continuous Cartesian world positions, explicit multi-patch footprints, exclusive occupancy, and atomic validation/commit of caller-supplied full-footprint path samples. The square-grid/four-or-eight-neighbor description above is superseded. Remaining spatial decisions and implementation include movement distance/rate and how capabilities vary, path interpolation/tolerance, geometric position-to-footprint mapping, detailed boundary/barrier/obstruction interactions, edge-only redistribution and transport conservation. Regression tests cover finite edges/no wraparound, all six physical neighbor distances, twelve unique headings, explicit footprints, missing-patch rejection, occupancy conflicts, path conflict rejection without mutation, and successful occupancy replacement.
+
+**Board recording:** The user approved this change in conversation. The live tldraw board could not be read or edited in this session because editor calls repeatedly timed out; its board record therefore remains pending. The board remains the authoritative scientific specification.
+
+
+### Geometry and executable-entry correction — 2026-12-01
+
+The first physical mapping used a centre basis whose adjacent-coordinate separation was `√3 d`, despite declaring `d` as the centre-to-centre spacing. The mapping is corrected to:
+
+- `X = X₀ + d(q + r/2)`
+- `Y = Y₀ + (√3/2)dr`
+
+Each of the six axial neighbor offsets therefore maps to a physical center exactly `d` away. Regression coverage checks all six offsets. The executable example was also migrated to the current `WorldGeometry` and `World` APIs and no longer refers to the retired `NeighborhoodTopology::EightDirectional` type.
+
+These edits implement the initial spatial-state and occupancy foundation only; they do not yet implement physical movement interpolation/rates, geometric position-to-footprint mapping, barrier semantics, environmental transport, or biological processes. Rust formatting has been applied to the new spatial implementation; a full CI run against the formatted source is being triggered. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
