@@ -32,12 +32,17 @@
 - **ESTABLISHED:** finite axial-hex topology, six edge-sharing neighbors, no wraparound, and twelve distinct headings independent of patch adjacency.
 - **UNDECIDED:** transport laws/rates, movement execution/interpolation, position-to-footprint mapping, swept-volume collision tolerance, detailed boundary/barrier interactions and material/energy ledgers.
 
-## Historical implementation exclusions (superseded where later records say otherwise)
+## Historical implementation exclusions and current boundary
 
-- Continuous organism positions, organism footprints, occupancy, collision/contact tolerance, and movement execution. Spatial Contract 04 governs their design; those belong to the organism/spatial ownership implementation.
-- Environmental transport, redistribution, boundary exchange execution, or material/energy ledgers.
-- Environmental condition dynamics or implicit concentrations, aqueous volumes, replenishment, or material usability.
-- World-shape presets or an implicit default radius. A configured world is the actual explicit patch set.
+The following exclusions describe the earlier geometry-only implementation stage and are superseded for the spatial-state items explicitly listed under **Implemented** above:
+
+- Continuous Cartesian organism positions, explicit footprints, occupancy registration/removal, collision checks, and atomic validation/commit of caller-supplied footprint path samples are now implemented in `environment.rs`.
+- The current movement API validates and commits supplied spatial/footprint samples; it does **not** calculate biological movement, infer intermediate positions, interpolate a trajectory, map a continuous position to a footprint, or define movement speed/cost/capability.
+
+Still outside this foundation slice:
+- Environmental redistribution, transport laws/rates, boundary exchange execution, and material/energy ledgers.
+- Environmental condition dynamics, implicit concentrations, aqueous volumes, replenishment, and material usability.
+- World-shape presets or an implicit default radius; a configured world is the actual explicit patch set.
 - Durable serialization or checkpointing.
 
 ## Tests added or migrated
@@ -51,6 +56,10 @@
 - Nonpositive/non-finite geometry rejection and integer coordinate-edge handling.
 - Patch-local material identity and duplicate-inventory validation.
 
-## Next implementation work
+## Remaining implementation work
 
-Complete continuous organism position/footprint ownership under Spatial Contract 04, then integrate it with explicit finite-world boundary and collision rules. Continue the Step 0.1 acceptance path only after each domain layer is tested against the approved scientific specification.
+- Complete the Step 0.1 adversarial audit of the existing position, footprint, occupancy and path-sample APIs, including all public error paths and index invariants.
+- Keep physical movement execution, trajectory interpolation, position-to-footprint mapping, speed/cost/capability rules and detailed barrier interactions deferred until their approved contracts are ready.
+- Keep environmental redistribution, transport equations/rates, boundary exchange execution and material/energy ledgers in Step 0.3.
+
+The existing spatial-state foundation is not a movement algorithm and does not settle any of those deferred scientific or mechanical questions. See the [Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) for the remaining verification gate.
