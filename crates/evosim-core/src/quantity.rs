@@ -209,6 +209,41 @@ mod tests {
     }
 
     #[test]
+    fn every_si_quantity_wrapper_rejects_negative_and_non_finite_values() {
+        assert_eq!(AmountOfSubstanceMol::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(
+            ConcentrationMolPerCubicMetre::new(f64::INFINITY),
+            Err(QuantityError::NonFinite)
+        );
+        assert_eq!(MassKg::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(EnergyJoule::new(f64::NAN), Err(QuantityError::NonFinite));
+        assert_eq!(
+            VolumeCubicMetre::new(f64::NEG_INFINITY),
+            Err(QuantityError::NonFinite)
+        );
+        assert_eq!(LengthMetre::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(
+            TemperatureKelvin::new(f64::NAN),
+            Err(QuantityError::NonFinite)
+        );
+        assert_eq!(PressurePascal::new(-1.0), Err(QuantityError::Negative));
+    }
+
+    #[test]
+    fn temperature_boundary_conversion_round_trips_without_changing_storage_unit() {
+        let freezing = TemperatureKelvin::from_celsius(0.0).unwrap();
+        assert!((freezing.value() - 273.15).abs() < f64::EPSILON * 273.15);
+        assert!(freezing.as_celsius().abs() < f64::EPSILON * 273.15);
+    }
+
+    #[test]
+    fn ph_is_finite_but_not_artificially_clamped_to_a_conventional_range() {
+        assert_eq!(PhValue::new(-1.0).unwrap().value(), -1.0);
+        assert_eq!(PhValue::new(15.0).unwrap().value(), 15.0);
+        assert_eq!(PhValue::new(f64::INFINITY), Err(QuantityError::NonFinite));
+    }
+
+    #[test]
     fn zero_is_valid_and_distinct_from_absence() {
         assert_eq!(AmountOfSubstanceMol::new(0.0).unwrap().value(), 0.0);
         let absent: Option<AmountOfSubstanceMol> = None;
