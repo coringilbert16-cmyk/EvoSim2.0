@@ -112,7 +112,7 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Add regression coverage proving failed movement commits preserve every organism state and occupancy index. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Add regression coverage for partial footprint overlap during successful movement. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Add regression coverage proving organism removal clears only that organism's occupancy. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [ ] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. [material.rs](../crates/evosim-core/src/material.rs)
+- [x] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. [material.rs](../crates/evosim-core/src/material.rs)
 - [ ] Resolve material ID/version references against a versioned catalog when that catalog owner is implemented; the current entry is a typed reference, not a catalog lookup. [material.rs](../crates/evosim-core/src/material.rs)
 - [ ] Audit occupancy-index consistency under all register, move, remove and failure paths, including adversarial/property-based cases. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
@@ -477,7 +477,7 @@ These apply to every milestone and remain active after earlier steps close.
 
 ## Current project position
 
-At the start of this roadmap revision, the active branch was `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The spatial occupancy audit regression cases passed CI on commit `e6fa8bd12f429c4e52e89e453d493d7e41508a04` (56 Rust tests). Quantity validation and conversion coverage passed formatting, Clippy, GUI build and all 64 Rust tests on commit `8075db79667c1729952df2c44f747f41534af115`: [GitHub Actions run 46709098274](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46709098274). The material version-isolation test has been added and awaits CI.
+At the start of this roadmap revision, the active branch was `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The spatial occupancy audit regression cases passed CI on commit `e6fa8bd12f429c4e52e89e453d493d7e41508a04` (56 Rust tests). Quantity validation and conversion coverage passed formatting, Clippy, GUI build and all 64 Rust tests on commit `8075db79667c1729952df2c44f747f41534af115`: [GitHub Actions run 46709098274](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46709098274). Material definition/version isolation and quantity-basis retention were also verified on commit `3be6199eedb4728a45e2e7a0259ec83521df53c3`: [GitHub Actions run 46709260969](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46709260969) passed formatting, Clippy, GUI build and all 65 Rust tests.
 
 **Current milestone:** Step 0.1 — Executable software foundation.  
 **Immediate next task:** Continue the adversarial audit of spatial occupancy and the remaining quantity/material/configuration contracts, focusing on removal/index consistency, failure atomicity, dimensional edge cases and parameter-schema integrity. Do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
