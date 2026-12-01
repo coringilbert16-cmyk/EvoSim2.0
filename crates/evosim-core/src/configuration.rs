@@ -179,21 +179,18 @@ impl<T> RunParameterSet for Vec<ConfigurationParameter<T>> {
     }
 }
 
-/// A versioned, immutable environment definition. Editing an environment
-/// creates a new configuration version; existing runs retain their pins.
-#[derive(Debug, Clone, PartialEq)]
-pub struct EnvironmentConfiguration<P> {
+/// Immutable identity and schema pins for one environment configuration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EnvironmentConfigurationMetadata {
     id: ConfigurationId,
     version_id: ConfigurationVersionId,
     model_version_id: ModelVersionId,
     catalog_version_id: CatalogVersionId,
     schema_version: SchemaVersion,
     profile_id: ProfileId,
-    parameters: P,
-    initial_world: World,
 }
 
-impl<P> EnvironmentConfiguration<P> {
+impl EnvironmentConfigurationMetadata {
     pub fn new(
         id: ConfigurationId,
         version_id: ConfigurationVersionId,
@@ -201,8 +198,6 @@ impl<P> EnvironmentConfiguration<P> {
         catalog_version_id: CatalogVersionId,
         schema_version: SchemaVersion,
         profile_id: ProfileId,
-        parameters: P,
-        initial_world: World,
     ) -> Result<Self, ConfigurationError> {
         if schema_version.value() == 0 {
             return Err(ConfigurationError::ZeroSchemaVersion);
@@ -214,33 +209,58 @@ impl<P> EnvironmentConfiguration<P> {
             catalog_version_id,
             schema_version,
             profile_id,
+        })
+    }
+}
+
+/// A versioned, immutable environment definition. Editing an environment
+/// creates a new configuration version; existing runs retain their pins.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EnvironmentConfiguration<P> {
+    metadata: EnvironmentConfigurationMetadata,
+    parameters: P,
+    initial_world: World,
+}
+
+impl<P> EnvironmentConfiguration<P> {
+    pub fn new(
+        metadata: EnvironmentConfigurationMetadata,
+        parameters: P,
+        initial_world: World,
+    ) -> Self {
+        Self {
+            metadata,
             parameters,
             initial_world,
-        })
+        }
     }
 
     pub fn id(&self) -> &ConfigurationId {
-        &self.id
+        &self.metadata.id
     }
 
     pub fn version_id(&self) -> &ConfigurationVersionId {
-        &self.version_id
+        &self.metadata.version_id
     }
 
     pub fn model_version_id(&self) -> &ModelVersionId {
-        &self.model_version_id
+        &self.metadata.model_version_id
     }
 
     pub fn catalog_version_id(&self) -> &CatalogVersionId {
-        &self.catalog_version_id
+        &self.metadata.catalog_version_id
     }
 
     pub const fn schema_version(&self) -> SchemaVersion {
-        self.schema_version
+        self.metadata.schema_version
     }
 
     pub fn profile_id(&self) -> &ProfileId {
-        &self.profile_id
+        &self.metadata.profile_id
+    }
+
+    pub fn metadata(&self) -> &EnvironmentConfigurationMetadata {
+        &self.metadata
     }
 
     pub fn parameters(&self) -> &P {
@@ -255,7 +275,7 @@ impl<P> EnvironmentConfiguration<P> {
     where
         P: RunParameterSet,
     {
-        if self.parameters.profile_id()? != &self.profile_id {
+        if self.parameters.profile_id()? != self.profile_id() {
             return Err(ConfigurationError::ProfileScopeMismatch);
         }
         self.parameters.validate_for_run()
@@ -431,16 +451,18 @@ mod tests {
             .unwrap(),
         };
         EnvironmentConfiguration::new(
-            ConfigurationId::new("environment:baseline").unwrap(),
-            ConfigurationVersionId::new("environment:baseline:v1").unwrap(),
-            ModelVersionId::new("model:v1").unwrap(),
-            CatalogVersionId::new("catalog:v1").unwrap(),
-            SchemaVersion::new(1),
-            ProfileId::new("profile:initial-world").unwrap(),
+            EnvironmentConfigurationMetadata::new(
+                ConfigurationId::new("environment:baseline").unwrap(),
+                ConfigurationVersionId::new("environment:baseline:v1").unwrap(),
+                ModelVersionId::new("model:v1").unwrap(),
+                CatalogVersionId::new("catalog:v1").unwrap(),
+                SchemaVersion::new(1),
+                ProfileId::new("profile:initial-world").unwrap(),
+            )
+            .unwrap(),
             parameters,
             world,
         )
-        .unwrap()
     }
 
     fn provenance() -> ParameterProvenance {
@@ -606,16 +628,18 @@ mod tests {
     fn selected_profile_must_match_every_parameter_provenance_scope() {
         let environment = environment_configuration(false);
         let mismatched = EnvironmentConfiguration::new(
-            environment.id().clone(),
-            environment.version_id().clone(),
-            environment.model_version_id().clone(),
-            environment.catalog_version_id().clone(),
-            environment.schema_version(),
-            ProfileId::new("profile:another-world").unwrap(),
+            EnvironmentConfigurationMetadata::new(
+                environment.id().clone(),
+                environment.version_id().clone(),
+                environment.model_version_id().clone(),
+                environment.catalog_version_id().clone(),
+                environment.schema_version(),
+                ProfileId::new("profile:another-world").unwrap(),
+            )
+            .unwrap(),
             environment.parameters().clone(),
             environment.initial_world().clone(),
-        )
-        .unwrap();
+        );
         assert_eq!(
             mismatched.validate_for_run(),
             Err(ConfigurationError::ProfileScopeMismatch)
@@ -626,16 +650,10 @@ mod tests {
     fn empty_parameter_sets_cannot_initialize_a_run() {
         let environment = environment_configuration(false);
         let empty = EnvironmentConfiguration::new(
-            environment.id().clone(),
-            environment.version_id().clone(),
-            environment.model_version_id().clone(),
-            environment.catalog_version_id().clone(),
-            environment.schema_version(),
-            environment.profile_id().clone(),
+            environment.metadata().clone(),
             Vec::<ConfigurationParameter<()>>::new(),
             environment.initial_world().clone(),
-        )
-        .unwrap();
+        );
         assert_eq!(
             empty.validate_for_run(),
             Err(ConfigurationError::EmptyParameterSet)
