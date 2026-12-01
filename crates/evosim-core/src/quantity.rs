@@ -210,7 +210,10 @@ mod tests {
 
     #[test]
     fn every_si_quantity_wrapper_rejects_negative_and_non_finite_values() {
-        assert_eq!(AmountOfSubstanceMol::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(
+            AmountOfSubstanceMol::new(-1.0),
+            Err(QuantityError::Negative)
+        );
         assert_eq!(
             ConcentrationMolPerCubicMetre::new(f64::INFINITY),
             Err(QuantityError::NonFinite)
