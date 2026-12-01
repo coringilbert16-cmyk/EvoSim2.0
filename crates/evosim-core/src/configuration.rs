@@ -303,6 +303,7 @@ pub struct RunConfiguration {
     model_version_id: ModelVersionId,
     catalog_version_id: CatalogVersionId,
     schema_version: SchemaVersion,
+    profile_id: ProfileId,
 }
 
 impl RunConfiguration {
@@ -320,6 +321,7 @@ impl RunConfiguration {
             model_version_id: environment.model_version_id().clone(),
             catalog_version_id: environment.catalog_version_id().clone(),
             schema_version: environment.schema_version(),
+            profile_id: environment.profile_id().clone(),
         })
     }
 
@@ -349,6 +351,19 @@ impl RunConfiguration {
 
     pub const fn schema_version(&self) -> SchemaVersion {
         self.schema_version
+    }
+
+    pub fn profile_id(&self) -> &ProfileId {
+        &self.profile_id
+    }
+
+    pub fn matches_environment<P>(&self, environment: &EnvironmentConfiguration<P>) -> bool {
+        self.configuration_id == *environment.id()
+            && self.configuration_version_id == *environment.version_id()
+            && self.model_version_id == *environment.model_version_id()
+            && self.catalog_version_id == *environment.catalog_version_id()
+            && self.schema_version == environment.schema_version()
+            && self.profile_id == *environment.profile_id()
     }
 }
 
