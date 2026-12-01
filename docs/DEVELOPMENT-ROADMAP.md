@@ -118,11 +118,6 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Audit occupancy-index consistency under all register, move, remove and failure paths, including adversarial/property-based cases. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
-- [ ] Specify movement path interpolation/swept-volume collision semantics from an approved physical model. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
-- [ ] Specify movement distance/rate/capability and costs only when supported by approved scientific decisions. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [ ] Specify barriers, obstructions and detailed world-boundary interaction semantics. [environment.rs](../crates/evosim-core/src/environment.rs) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [ ] Implement adjacent-patch-only environmental redistribution and its conservation checks in the later transport milestone, not as a prerequisite for this foundation. [environment.rs](../crates/evosim-core/src/environment.rs)
 
 ### 0.1.D Immutable configuration and run identity
 
@@ -241,6 +236,10 @@ This document is the project-level source of truth for development progress. Upd
 - [ ] Implement local patch inventory access and transfer constraints.
 - [ ] Implement redistribution only between adjacent hex patches.
 - [ ] Ensure no non-adjacent environmental redistribution bypass.
+- [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Specify movement path interpolation and swept-volume collision semantics from an approved physical model. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Specify movement distance, rate, capability variation and costs only when supported by approved scientific decisions. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Specify barriers, obstructions and detailed world-boundary interaction semantics. [environment.rs](../crates/evosim-core/src/environment.rs) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [ ] Implement boundary semantics for closed, open and reservoir cases as approved.
 - [ ] Record all boundary exchange and explicit replenishment.
 - [ ] Implement environmental energy/material gradients and abiotic dynamics only as approved processes.
