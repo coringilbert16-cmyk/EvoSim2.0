@@ -346,6 +346,12 @@ mod tests {
         glucose_concentration: ConfigurationParameter<f64>,
     }
 
+    impl RunParameterSet for InitialWorldParameters {
+        fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+            self.glucose_concentration.validate_for_run()
+        }
+    }
+
     fn environment_configuration() -> EnvironmentConfiguration<InitialWorldParameters> {
         let geometry = WorldGeometry::new(
             1,
@@ -419,6 +425,19 @@ mod tests {
         .unwrap();
         assert_eq!(parameter.status(), ParameterStatus::Unresolved);
         assert!(parameter.value().is_none());
+    }
+
+    #[test]
+    fn optional_unresolved_parameters_do_not_block_run_configuration() {
+        let parameter = ConfigurationParameter::<f64>::new(
+            ParameterId::new("parameter:optional-reserve").unwrap(),
+            ParameterStatus::Unresolved,
+            None,
+            provenance(),
+            false,
+        )
+        .unwrap();
+        assert!(parameter.validate_for_run().is_ok());
     }
 
     #[test]
@@ -527,6 +546,24 @@ mod tests {
         assert_eq!(run.model_version_id().as_str(), "model:v1");
         assert_eq!(run.catalog_version_id().as_str(), "catalog:v1");
         assert_eq!(run.schema_version().value(), 1);
+    }
+
+    #[test]
+    fn unresolved_required_parameter_blocks_run_initialization() {
+        let environment = environment_configuration();
+        assert_eq!(
+            crate::SimulationConfig::new(
+                RunId::new("blocked-run").unwrap(),
+                1,
+                &environment,
+            )
+            .unwrap_err(),
+            crate::SimulationError::InvalidConfiguration(
+                ConfigurationError::UnresolvedRequiredParameter(
+                    ParameterId::new("parameter:glucose-concentration").unwrap()
+                )
+            )
+        );
     }
 
     #[test]
