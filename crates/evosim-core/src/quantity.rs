@@ -95,6 +95,21 @@ define_si_quantity!(LengthMetre, "m");
 define_si_quantity!(TemperatureKelvin, "K");
 define_si_quantity!(PressurePascal, "Pa");
 
+impl TemperatureKelvin {
+    /// Converts Celsius input to canonical kelvin storage.
+    pub fn from_celsius(value: f64) -> Result<Self, QuantityError> {
+        if !value.is_finite() {
+            return Err(QuantityError::NonFinite);
+        }
+        Self::new(value + 273.15)
+    }
+
+    /// Converts canonical kelvin storage for display only.
+    pub const fn as_celsius(self) -> f64 {
+        self.value() - 273.15
+    }
+}
+
 /// Logarithmic pH is dimensionless but remains a distinct semantic quantity.
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
 pub struct PhValue(f64);
