@@ -7,8 +7,8 @@
 use crate::{
     environment::World,
     identity::{
-        CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId,
-        ParameterId, ProfileId, RunId, SchemaVersion,
+        CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
+        ProfileId, RunId, SchemaVersion,
     },
 };
 use std::fmt;
@@ -197,11 +197,7 @@ pub struct RunConfiguration {
 }
 
 impl RunConfiguration {
-    pub fn new(
-        run_id: RunId,
-        seed: u64,
-        environment: &EnvironmentConfiguration,
-    ) -> Self {
+    pub fn new(run_id: RunId, seed: u64, environment: &EnvironmentConfiguration) -> Self {
         Self {
             run_id,
             seed,
@@ -396,23 +392,13 @@ mod tests {
             ConfigurationError::EmptyUnit
         );
         assert_eq!(
-            ParameterProvenance::new(
-                "m",
-                " ",
-                "reason",
-                ProfileId::new("profile:test").unwrap(),
-            )
-            .unwrap_err(),
+            ParameterProvenance::new("m", " ", "reason", ProfileId::new("profile:test").unwrap(),)
+                .unwrap_err(),
             ConfigurationError::EmptySource
         );
         assert_eq!(
-            ParameterProvenance::new(
-                "m",
-                "board",
-                " ",
-                ProfileId::new("profile:test").unwrap(),
-            )
-            .unwrap_err(),
+            ParameterProvenance::new("m", "board", " ", ProfileId::new("profile:test").unwrap(),)
+                .unwrap_err(),
             ConfigurationError::EmptyRationale
         );
     }
@@ -421,10 +407,7 @@ mod tests {
     fn environment_configuration_pins_immutable_versions_and_world() {
         let environment = environment_configuration();
         assert_eq!(environment.id().as_str(), "environment:baseline");
-        assert_eq!(
-            environment.version_id().as_str(),
-            "environment:baseline:v1"
-        );
+        assert_eq!(environment.version_id().as_str(), "environment:baseline:v1");
         assert_eq!(environment.schema_version().value(), 1);
         assert_eq!(environment.initial_world().patches().len(), 1);
     }
@@ -432,14 +415,13 @@ mod tests {
     #[test]
     fn run_configuration_pins_exact_environment_model_catalog_and_schema_versions() {
         let environment = environment_configuration();
-        let run = RunConfiguration::new(
-            RunId::new("run:001").unwrap(),
-            42,
-            &environment,
-        );
+        let run = RunConfiguration::new(RunId::new("run:001").unwrap(), 42, &environment);
         assert_eq!(run.run_id().as_str(), "run:001");
         assert_eq!(run.seed(), 42);
-        assert_eq!(run.configuration_version_id().as_str(), "environment:baseline:v1");
+        assert_eq!(
+            run.configuration_version_id().as_str(),
+            "environment:baseline:v1"
+        );
         assert_eq!(run.model_version_id().as_str(), "model:v1");
         assert_eq!(run.catalog_version_id().as_str(), "catalog:v1");
         assert_eq!(run.schema_version().value(), 1);
