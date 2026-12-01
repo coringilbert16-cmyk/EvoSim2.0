@@ -10,6 +10,7 @@ use crate::{
         CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
         ProfileId, RunId, SchemaVersion,
     },
+    quantity::UnitTagged,
 };
 use std::fmt;
 
@@ -92,7 +93,16 @@ impl<T> ConfigurationParameter<T> {
         value: Option<T>,
         provenance: ParameterProvenance,
         required: bool,
-    ) -> Result<Self, ConfigurationError> {
+    ) -> Result<Self, ConfigurationError>
+    where
+        T: UnitTagged,
+    {
+        if provenance.unit_symbol() != T::UNIT_SYMBOL {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: provenance.unit_symbol().to_owned(),
+                value: T::UNIT_SYMBOL.to_owned(),
+            });
+        }
         match (status, value.is_some()) {
             (ParameterStatus::Unresolved, true) => {
                 return Err(ConfigurationError::UnresolvedParameterHasValue);
@@ -347,6 +357,7 @@ pub enum ConfigurationError {
     EmptyUnit,
     EmptySource,
     EmptyRationale,
+    UnitValueMismatch { declared: String, value: String },
     UnresolvedParameterHasValue,
     ResolvedParameterMissingValue,
     UnresolvedRequiredParameter(ParameterId),
@@ -363,6 +374,10 @@ impl fmt::Display for ConfigurationError {
             Self::EmptyRationale => {
                 f.write_str("configuration parameter rationale must not be empty")
             }
+            Self::UnitValueMismatch { declared, value } => write!(
+                f,
+                "declared unit {declared} does not match parameter value unit {value}"
+            ),
             Self::UnresolvedParameterHasValue => {
                 f.write_str("an unresolved parameter must not contain a value")
             }
@@ -391,12 +406,12 @@ mod tests {
             BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
         },
         identity::{PatchId, WorldId},
-        quantity::LengthMetre,
+        quantity::{ConcentrationMolPerLitre, LengthMetre},
     };
 
     #[derive(Debug, Clone, PartialEq)]
     struct InitialWorldParameters {
-        glucose_concentration: ConfigurationParameter<f64>,
+        glucose_concentration: ConfigurationParameter<ConcentrationMolPerLitre>,
     }
 
     impl RunParameterSet for InitialWorldParameters {
@@ -477,7 +492,7 @@ mod tests {
 
     #[test]
     fn unresolved_parameters_remain_explicitly_without_values() {
-        let parameter = ConfigurationParameter::<f64>::new(
+        let parameter = ConfigurationParameter::<ConcentrationMolPerLitre>::new(
             ParameterId::new("parameter:glucose-concentration").unwrap(),
             ParameterStatus::Unresolved,
             None,
@@ -491,7 +506,7 @@ mod tests {
 
     #[test]
     fn optional_unresolved_parameters_do_not_block_run_configuration() {
-        let parameter = ConfigurationParameter::<f64>::new(
+        let parameter = ConfigurationParameter::<LengthMetre>::new(
             ParameterId::new("parameter:optional-reserve").unwrap(),
             ParameterStatus::Unresolved,
             None,
@@ -512,12 +527,12 @@ mod tests {
             let parameter = ConfigurationParameter::new(
                 ParameterId::new(format!("parameter:{status:?}")).unwrap(),
                 status,
-                Some(0.5_f64),
+                Some(LengthMetre::new(0.5).unwrap()),
                 provenance(),
                 true,
             )
             .unwrap();
-            assert_eq!(parameter.value(), Some(&0.5));
+            assert_eq!(parameter.value(), Some(&LengthMetre::new(0.5).unwrap()));
         }
     }
 
@@ -527,15 +542,21 @@ mod tests {
             ConfigurationParameter::new(
                 ParameterId::new("parameter:unresolved").unwrap(),
                 ParameterStatus::Unresolved,
-                Some(1.0_f64),
-                provenance(),
+                Some(ConcentrationMolPerLitre::new(1.0).unwrap()),
+                ParameterProvenance::new(
+                    "mol/L",
+                    "unit test",
+                    "concentration value for constructor validation",
+                    ProfileId::new("profile:initial-world").unwrap(),
+                )
+                .unwrap(),
                 true,
             )
             .unwrap_err(),
             ConfigurationError::UnresolvedParameterHasValue
         );
         assert_eq!(
-            ConfigurationParameter::<f64>::new(
+            ConfigurationParameter::<LengthMetre>::new(
                 ParameterId::new("parameter:approved").unwrap(),
                 ParameterStatus::Approved,
                 None,
@@ -544,6 +565,31 @@ mod tests {
             )
             .unwrap_err(),
             ConfigurationError::ResolvedParameterMissingValue
+        );
+    }
+
+    #[test]
+    fn parameter_value_type_must_match_declared_unit() {
+        let error = ConfigurationParameter::new(
+            ParameterId::new("parameter:wrong-unit").unwrap(),
+            ParameterStatus::Approved,
+            Some(LengthMetre::new(1.0).unwrap()),
+            ParameterProvenance::new(
+                "mol/L",
+                "unit test",
+                "deliberately incompatible declared unit",
+                ProfileId::new("profile:initial-world").unwrap(),
+            )
+            .unwrap(),
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(
+            error,
+            ConfigurationError::UnitValueMismatch {
+                declared: "mol/L".into(),
+                value: "m".into(),
+            }
         );
     }
 
@@ -664,15 +710,13 @@ mod tests {
     fn rejects_zero_schema_version() {
         let environment = environment_configuration(true);
         assert_eq!(
-            EnvironmentConfiguration::new(
+            EnvironmentConfigurationMetadata::new(
                 environment.id().clone(),
                 environment.version_id().clone(),
                 environment.model_version_id().clone(),
                 environment.catalog_version_id().clone(),
                 SchemaVersion::new(0),
                 environment.profile_id().clone(),
-                environment.parameters().clone(),
-                environment.initial_world().clone(),
             )
             .unwrap_err(),
             ConfigurationError::ZeroSchemaVersion
