@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PreviewClient } from "./simulation/previewClient";
 import type { SimulationSnapshot } from "./simulation/types";
 
@@ -10,6 +10,14 @@ export default function App() {
     schemaVersion: 1, engineVersion: "preview-adapter", runId: "preview", seed: 1, tick: 0,
   });
   const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => {
+      void client.step().then(setState);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [client, running]);
 
   async function initialize() {
     setRunning(false);
