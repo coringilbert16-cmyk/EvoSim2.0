@@ -86,6 +86,12 @@ Do not copy the entire board into this document. Keep this map concise and stabl
 This map describes target responsibilities and verification obligations, not completed functionality. The current repository is a software skeleton: lifecycle/snapshot scaffolding and a preview GUI exist; the production WASM bridge, environment model/editor, biological state, transformations, accounting, heredity and evolutionary systems remain future implementation work.
 
 
+## Configuration contract cross-reference — 2026-12-01
+
+The consolidated [Step 7.8 — Configuration & Parameters](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) contract now governs the configuration responsibilities in system 1 (run lifecycle/reproducibility), system 2 (environment configuration/scenario library), and system 12 (GUI/experiment workspace). It defines immutable versioned initial configuration, typed parameter provenance, model/catalog pins, pre-run validation, ownership boundaries, persistence/reproducibility, and GUI authoring/inspection obligations. General requirements are separated from the initial-MVS profile overlay.
+
+This is a reconstruction from surviving approved sources; the original Step 7.8 wording was not recovered. The complete field-level schema remains IN PROGRESS. Initial placement ownership, salinity and water-availability semantics, environmental energy-source fields, per-patch condition provenance/ranges, full material distribution/catalog coverage and unapproved numerical/cross-field rules remain open. See the contract's §8–§9 and [Decision Status Register](DECISION-STATUS-REGISTER.md). No implementation is authorized to infer these items.
+
 ## Board reconciliation addendum — 2026-12-01
 
 **Authority:** This addendum reconciles the initial map against the approved live board, especially the integrated architecture (page 12), environment (page 05), MVS acceptance contracts (page 13), and canonical contracts (page 14). Where earlier wording in this map is narrower or ambiguous, this addendum governs. Detailed scientific definitions, equations, and numerical calibration remain on the board.
