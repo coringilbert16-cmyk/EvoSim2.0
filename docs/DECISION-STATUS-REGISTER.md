@@ -92,6 +92,11 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 - Environmental energy-source choices and gradients for profiles beyond the specified closed initial reference case.
 - Ownership and serialization boundary for initial organism placement records (environment/run configuration versus organism initialization).
 
+### Additional explicit implementation-only status notes
+
+- **Empty parameter-set rejection:** the current Rust configuration constructor rejects an empty parameter set. This is a **PROVISIONAL implementation constraint**, not an established scientific rule or an approved requirement that every future profile contain a parameter. See [configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md). Do not generalize it beyond the current constructor.
+- **Salinity and water availability:** their semantic basis and representation/derivation rules are **UNDECIDED**. The current schema's omission of independent fields does not establish that either quantity must be derived, nor does it establish a no-duplication rule. See [configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) and the Step 7.2 coverage matrix in the [cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md).
+
 ## 4. Distinctions every plan must preserve
 
 1. **Adjacency is not a transport algorithm.** “Only adjacent patches” is established; “diffusion with a particular coefficient” is not.
