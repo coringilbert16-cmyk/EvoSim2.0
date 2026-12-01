@@ -1,5 +1,10 @@
 # Step 0.1 — Specification-to-Architecture Reconciliation Record
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Status clarification:** This reconciliation captures approved architecture and constraints. It does not mean detailed transport algorithms, transaction equations, movement mechanics, membrane permeability or information encoding have been designed.
+
+
 **Date:** 2026-12-01  
 **Repository:** `coringilbert16-cmyk/EvoSim2.0`  
 **Branch:** `implementation/step-0-foundation`  
@@ -95,3 +100,11 @@ The first physical mapping used a centre basis whose adjacent-coordinate separat
 Each of the six axial neighbor offsets therefore maps to a physical center exactly `d` away. Regression coverage checks all six offsets. The executable example was also migrated to the current `WorldGeometry` and `World` APIs and no longer refers to the retired `NeighborhoodTopology::EightDirectional` type.
 
 These edits implement the initial spatial-state and occupancy foundation only; they do not yet implement physical movement interpolation/rates, geometric position-to-footprint mapping, barrier semantics, environmental transport, or biological processes. Rust formatting has been applied to the new spatial implementation; a full CI run against the formatted source is being triggered. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
+
+## Decision-status reconciliation — 2026-12-01
+
+- **ESTABLISHED:** finite hex topology, six edge-adjacent patch neighbors, twelve distinct 30-degree organism headings, explicit Cartesian position and footprint, adjacent-only environmental redistribution constraint, material identity/quantity accounting, five integrated foundations, one shared Transformation Engine, and no assumed evolutionary benefit.
+- **PROVISIONAL:** one organizational membrane boundary and opaque initial information payload. The reference MVS membrane/support arrangement is profile-specific; the general Structures foundation permits ordered multilayer structures. Opaque information is an initial abstraction, not a permanent prohibition on more detailed molecular representation.
+- **UNDECIDED:** actual environmental transport laws/rates, membrane permeability and transport, movement distance/rate/cost/interpolation and position-to-footprint mapping, transaction equations/coefficients/kinetics and interactions, detailed information encoding/mutation/expression, and ownership of initial organism-placement records.
+
+Earlier reconciliation text describes target responsibilities and invariants. Where it could be read as selecting a particular transport or transaction algorithm, this status section governs: only the constraints are approved until the mechanism has its own approved design.
