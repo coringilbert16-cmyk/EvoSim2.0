@@ -1,0 +1,476 @@
+# EvoSim2.0 — Development Roadmap and Master Checklist
+
+**Status:** Living implementation checklist  
+**Current implementation branch:** `implementation/step-0-foundation`  
+**Specification authority:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)  
+**Implementation authority:** This repository, with `crates/evosim-core` authoritative for simulation behavior.
+
+This document is the project-level source of truth for development progress. Update it whenever a task is completed, reopened, split, or moved. Do not mark an item complete because it has merely been discussed, approved, documented, or partially scaffolded.
+
+## How to use this checklist
+
+- `[x]` Complete: implementation exists where required, tests/evidence pass, and the linked contract is satisfied.
+- `[ ]` Not complete: not implemented, only partially implemented, or not yet verified.
+- `[~]` In progress: active work exists but the completion condition is not met.
+- `[?]` Decision required: the scientific or product decision is unresolved. Do not invent a default to unblock coding.
+- Each task links to its principal repository location. Links identify the expected home of the work; they do not imply the work is already present.
+- Additional files may be added as a system grows. Keep the task's primary link current.
+- Every completed implementation task must have relevant automated tests and a passing CI run. Scientific acceptance additionally requires evidence appropriate to the claim.
+- A milestone closes only when its exit criteria are satisfied. Do not expand a milestone silently; propose a new milestone or explicitly revise this roadmap.
+- Keep work on the existing implementation branch unless the user explicitly approves a different branch strategy. Avoid unnecessary branches and PRs; group related changes into coherent commits.
+- The scientific model does not prescribe which valid transformation, movement strategy, structure, or evolutionary outcome is beneficial. Do not add hidden optimization targets, preferred pathways, or assumed defaults.
+
+## Project map — primary repository locations
+
+| Area | Primary location |
+|---|---|
+| Scientific-to-software traceability | [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) |
+| Architecture and ownership boundaries | [Architecture](ARCHITECTURE.md) |
+| Project-level principles | [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) |
+| Executable foundation contract | [Step 0.1 contract design](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) |
+| Reconciliation history | [Step 0.1 reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md) |
+| Rust simulation kernel | [crates/evosim-core](../crates/evosim-core/) |
+| Rust core modules | [src](../crates/evosim-core/src/) |
+| GUI | [web](../web/) |
+| GUI simulation boundary | [web/src/simulation](../web/src/simulation/) |
+| Scientific analysis | [analysis](../analysis/) |
+| CI | [CI workflow](../.github/workflows/ci.yml) |
+
+---
+
+# Step 0 — Scientific and architectural readiness
+
+**Purpose:** Establish an approved, internally consistent scientific specification and a traceable software architecture. This step defines what the simulator must represent; it does not require all systems to be implemented.
+
+**Current status:** Substantially complete; maintain as a controlled specification/change-management activity.
+
+### 0.A Scientific specification integrity
+
+- [x] Establish the developmental board as the scientific decision authority. [Board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)
+- [x] Establish ten canonical internal functional resource types R1–R10 and distinguish them from environmental substances. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish ATP as the single abstract intracellular spendable energy currency, distinct from material inventories and energy measured in physical units. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Establish five integrated biological foundations: Materials, Reactions, Structures, Energy and Information. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Establish seven transformation categories as classifications executed by one shared transformation engine, not seven independent engines. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Establish that transformation definitions/equations are mutable through evolution and that validity does not imply benefit. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish opaque information representation rather than calculable DNA instruction sequences. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish the initial minimum-viable-system profile separately from universal engine constraints. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Reconcile energy-source accounting so chemical energy is not duplicated as an independently spendable environmental reserve. [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md)
+- [x] Reconcile the architecture ownership model: Environment and Organism own state; Transformation Engine evaluates; Simulation Engine coordinates. [Architecture](ARCHITECTURE.md)
+- [x] Reconcile scheduler phase order, snapshot evaluation, explicit conflict resolution and atomic commit requirements. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Record the approved twelve-heading / hex-grid spatial change on the authoritative board and verify the board matches the repository contract. [Board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page) · [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md)
+- [ ] Keep unresolved scientific calibrations explicitly listed with their source decision, owner and blocking milestone; never silently turn unknowns into defaults. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+### 0.B Architecture and verification strategy
+
+- [x] Map major systems to responsibilities, governing requirements, inputs/outputs, invariants and correctness tests. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Define Rust as the sole authority for simulation state and behavior. [Architecture](ARCHITECTURE.md)
+- [x] Define GUI and analysis as non-authoritative clients/observers. [Architecture](ARCHITECTURE.md)
+- [x] Define change-control expectations when an approved board decision changes. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Audit every current implementation contract against the latest board and remove superseded assumptions. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Maintain explicit traceability from every implemented scientific behavior to an approved requirement and test. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+**Exit criteria:** The approved model, system ownership, major interfaces, invariants and verification obligations are traceable. Unresolved numerical or mechanistic decisions are explicitly recorded and are not guessed. This step can remain under controlled revision without reopening completed implementation milestones.
+
+---
+
+# Step 0.1 — Executable software foundation
+
+**Purpose:** Build the smallest reliable, tested software foundation on which later systems can be implemented. This is deliberately limited to repository/toolchain foundations, canonical types/identity, world representation, initial spatial state representation, and immutable configuration/run identity contracts.
+
+**Not included:** Full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, complete biological state, transformation mechanics, or a production GUI. Those have their own milestones below.
+
+**Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet.
+
+### 0.1.A Repository and build foundation
+
+- [x] Establish Rust workspace and authoritative simulation crate. [crates/evosim-core](../crates/evosim-core/) · [Cargo workspace](../Cargo.toml)
+- [x] Establish typed TypeScript/React GUI workspace. [web](../web/) · [package manifest](../web/package.json)
+- [x] Establish separate scientific analysis workspace. [analysis](../analysis/)
+- [x] Establish CI for Rust formatting, Clippy, Rust tests and GUI build. [CI workflow](../.github/workflows/ci.yml)
+- [x] Verify the latest implementation-branch commit with passing CI: commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`, run [46706018162](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46706018162).
+- [ ] Add CI coverage for Python analysis checks when the analysis package has executable tests. [analysis](../analysis/) · [CI workflow](../.github/workflows/ci.yml)
+
+### 0.1.B Canonical identity and quantities
+
+- [x] Establish strongly typed, non-interchangeable entity identifiers. [identity.rs](../crates/evosim-core/src/identity.rs)
+- [x] Establish canonical SI quantity types and validation for the currently represented quantities. [quantity.rs](../crates/evosim-core/src/quantity.rs)
+- [ ] Audit dimensional operations, conversions, overflow/underflow and invalid-value handling across every quantity type. [quantity.rs](../crates/evosim-core/src/quantity.rs)
+- [ ] Add explicit types for any additional compound quantities before they are admitted into configuration schemas. [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Configuration contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+
+### 0.1.C Material identity and local world representation
+
+- [x] Establish versioned material identity and typed inventory-entry foundations. [material.rs](../crates/evosim-core/src/material.rs)
+- [x] Establish finite explicit world patch membership and stable axial patch coordinates. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish finite hexagonal patch adjacency with six edge-sharing neighbors and no wraparound. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Correct and test pointy-top hex physical geometry so all six adjacent patch centres are separated by the declared centre spacing. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish twelve distinct organism headings separated by 30 degrees, independent of the six patch-neighbor directions. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish signed continuous Cartesian world positions in metres, independently from axial patch coordinates. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish explicit non-empty, unique multi-patch organism footprints without assuming a footprint shape. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish occupancy registration and collision checks for explicit footprint samples. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [ ] Audit occupancy-index consistency under all register, move, remove and failure paths, including adversarial/property-based cases. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [ ] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Specify movement path interpolation/swept-volume collision semantics from an approved physical model. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Specify movement distance/rate/capability and costs only when supported by approved scientific decisions. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Specify barriers, obstructions and detailed world-boundary interaction semantics. [environment.rs](../crates/evosim-core/src/environment.rs) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Implement adjacent-patch-only environmental redistribution and its conservation checks in the later transport milestone, not as a prerequisite for this foundation. [environment.rs](../crates/evosim-core/src/environment.rs)
+
+### 0.1.D Immutable configuration and run identity
+
+- [x] Establish typed configuration parameter values, provenance and status foundations. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
+- [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [ ] Complete schema validation for units, ranges, cross-field physical consistency and parameter provenance where rules are approved. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [ ] Add immutable configuration version evolution and compatibility tests for schema/model/catalog changes. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+
+### 0.1.E Foundation audit and closure
+
+- [ ] Perform adversarial correctness audit of quantity, material, identity, configuration and spatial foundation implementations. [Rust core](../crates/evosim-core/src/)
+- [ ] Verify all public foundation APIs preserve invariants and reject invalid states without partial mutation. [Rust core](../crates/evosim-core/src/)
+- [ ] Verify test coverage maps to approved contracts, including negative tests and boundary cases. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Remove or explicitly justify unused, duplicated, stale or prematurely introduced foundation abstractions. [Rust core](../crates/evosim-core/src/)
+- [ ] Update implementation records and this checklist to reflect audited facts. [docs](./)
+- [ ] Run full CI on the exact final Step 0.1 commit and record the run. [CI workflow](../.github/workflows/ci.yml)
+
+**Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
+
+---
+
+# Step 0.2 — Deterministic simulation infrastructure
+
+**Purpose:** Implement the execution coordinator and reproducibility machinery. This milestone owns time and process coordination, not biological state or transformation definitions.
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Architecture](ARCHITECTURE.md) · [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.2.A Simulation clock and scheduler
+
+- [ ] Define the versioned simulation clock and cycle/phase representation.
+- [ ] Implement deterministic phase progression using the approved phase order.
+- [ ] Implement process activation, durations, triggers and scheduling contracts without assuming every process runs every cycle.
+- [ ] Represent active process instances and their progress explicitly.
+- [ ] Define deterministic event ordering and stable tie-breaking.
+- [ ] Define concurrency and arbitration only from approved policy; leave unresolved policy explicit.
+- [ ] Ensure rendering frequency and wall-clock speed cannot change biological outcomes.
+
+### 0.2.B Request/evaluation/commit coordination
+
+- [ ] Define typed process/action/movement requests and causal identifiers.
+- [ ] Provide a consistent immutable snapshot for evaluation.
+- [ ] Ensure request generation, evaluation and inspection do not mutate or reserve state.
+- [ ] Implement explicit conflict resolution between competing requests.
+- [ ] Coordinate state-owner commits atomically across all affected owners.
+- [ ] Ensure biological rejection is a normal outcome, not an engine fault.
+- [ ] Ensure invariant violations block commit and integrity failures fail closed.
+- [ ] Test that rejected or failed operations leave all state unchanged.
+
+### 0.2.C Randomness and reproducibility
+
+- [ ] Define explicit RNG ownership and versioned generator identity.
+- [ ] Eliminate ambient/unseeded randomness from simulation behavior.
+- [ ] Capture and restore complete internal RNG state.
+- [ ] Verify identical inputs, engine/schema versions and seed produce identical state/event sequences.
+- [ ] Verify independent runs do not accidentally share mutable RNG state.
+
+### 0.2.D Events and execution provenance
+
+- [ ] Define append-only typed event records with stable IDs and causal references.
+- [ ] Record requests, evaluations, rejections, conflicts, commits and lifecycle events as appropriate.
+- [ ] Preserve origin process/request/transaction and relevant configuration/version provenance.
+- [ ] Ensure event history cannot silently rewrite committed past events.
+- [ ] Define event ordering and integrity checks.
+
+### 0.2.E Durable checkpoints and continuation
+
+- [ ] Define a versioned canonical serialization format for the complete committed state.
+- [ ] Capture world, patches, materials, organisms, populations and lineage references as their owning systems are implemented.
+- [ ] Capture clock, cycle, phase, scheduler queues and active process progress.
+- [ ] Capture complete RNG state.
+- [ ] Capture event and transaction/ledger positions plus integrity metadata.
+- [ ] Capture all configuration/model/schema/catalog versions.
+- [ ] Save only at a coherent committed boundary.
+- [ ] Finalize checkpoint writes atomically.
+- [ ] Validate complete packages and cross-domain references before publishing restored state.
+- [ ] Reject corrupt, incomplete or incompatible checkpoints without silently repairing biology.
+- [ ] Ensure loading never advances a process or triggers biological activity.
+- [ ] Prove restore-and-continue matches uninterrupted execution under identical versions, inputs and RNG state.
+
+**Step 0.2 exit criteria:** Deterministic phase scheduling, conflict coordination, event provenance, complete RNG capture and durable restore-and-continue all pass integration and reproducibility tests.
+
+---
+
+# Step 0.3 — Material transport, ledgers and transaction infrastructure
+
+**Purpose:** Implement auditable accounting and the shared transaction execution substrate. This milestone implements generic execution/accounting mechanics, not prescribed biological equations or preferred pathways.
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Architecture](ARCHITECTURE.md)
+
+### 0.3.A Material and constituent accounting
+
+- [ ] Define canonical material quantities and constituent-composition contracts.
+- [ ] Represent finite inventories with explicit ownership/location.
+- [ ] Define constituent coefficients and tolerances only from approved specification/calibration.
+- [ ] Implement append-only material ledger entries for every creation-by-boundary-input, transfer, conversion, loss and removal.
+- [ ] Reconcile global and local material balances.
+- [ ] Reject negative inventories and unaccounted creation/disappearance.
+- [ ] Keep environmental substances distinct from internal R1–R10 functional pools.
+
+### 0.3.B Energy and ATP accounting
+
+- [ ] Represent physical energy quantities separately from ATP quantity.
+- [ ] Associate chemical energy with the finite substrate/material inventory that carries it.
+- [ ] Represent other environmental energy sources/gradients only when explicitly configured and scientifically approved.
+- [ ] Implement ATP changes only through explicit valid transformations.
+- [ ] Account for energy yields, costs, dissipation and coupling without duplicate spendable reserves.
+- [ ] Test energy balance and reject unaccounted ATP creation or expenditure.
+
+### 0.3.C Environmental transport and local access
+
+- [ ] Implement local patch inventory access and transfer constraints.
+- [ ] Implement redistribution only between adjacent hex patches.
+- [ ] Ensure no non-adjacent environmental redistribution bypass.
+- [ ] Implement boundary semantics for closed, open and reservoir cases as approved.
+- [ ] Record all boundary exchange and explicit replenishment.
+- [ ] Implement environmental energy/material gradients and abiotic dynamics only as approved processes.
+- [ ] Ensure local transport conserves matter and records every transfer.
+- [ ] Test finite-edge behavior, no wraparound and transport conservation.
+
+### 0.3.D Shared transaction model
+
+- [ ] Define typed transaction definitions separately from execution engine mechanics.
+- [ ] Define transaction requests, immutable-snapshot evaluation results and commit records.
+- [ ] Represent required inputs, outputs, coproducts, intermediates and losses.
+- [ ] Represent conditions, capacities, rates/durations and catalysts without hard-coded preferred equations.
+- [ ] Represent ATP coupling and energetic outcomes explicitly.
+- [ ] Validate all affected owner states before commit.
+- [ ] Commit multi-owner changes atomically or apply no changes.
+- [ ] Record complete causal provenance and ledger entries for every committed transaction.
+- [ ] Prove conservation and ATP accounting for generic transaction execution.
+- [ ] Prove a valid transaction can be neutral or harmful; validity must not imply fitness or benefit.
+
+**Step 0.3 exit criteria:** Generic transfers and transactions preserve matter/energy invariants, commit atomically across owners, reject insufficient resources without side effects, and provide complete causal ledgers.
+
+---
+
+# Step 0.4 — Production GUI and experiment workspace
+
+**Purpose:** Replace preview-only interaction with a typed, production connection to the authoritative Rust engine. The GUI visualizes and controls; it never implements independent biology.
+
+**Primary locations:** [GUI](../web/) · [GUI simulation boundary](../web/src/simulation/) · [Rust core](../crates/evosim-core/) · [Architecture](ARCHITECTURE.md)
+
+### 0.4.A Engine bridge and typed client
+
+- [ ] Define and version the production Rust/WASM or equivalent engine bridge.
+- [ ] Generate or maintain typed request/response contracts shared with the GUI.
+- [ ] Ensure all commands pass through engine validation.
+- [ ] Ensure GUI state cannot mutate authoritative biological state directly.
+- [ ] Keep preview adapter clearly labelled and separate from production mode.
+- [ ] Add contract tests between engine and GUI.
+
+### 0.4.B Environment and run authoring
+
+- [ ] Build environment creation, editing, validation, save, duplicate and load workflows.
+- [ ] Expose only approved configurable environmental fields and parameter status/provenance.
+- [ ] Clearly distinguish unresolved values from zero, null and default values.
+- [ ] Build run setup for environment, seed, engine/schema/catalog version and supported options.
+- [ ] Display the exact initial configuration before a run begins.
+- [ ] Support reproducible experiment naming and metadata.
+
+### 0.4.C Live simulation control
+
+- [ ] Implement start, pause, resume, step and stop controls.
+- [ ] Expose supported speed/rendering controls without affecting simulation outcomes.
+- [ ] Apply interventions only through explicit engine-supported commands.
+- [ ] Record every intervention in causal event history.
+- [ ] Surface invalid commands and engine errors without silently rewriting user input.
+
+### 0.4.D Inspection and visualization
+
+- [ ] Visualize finite hex world geometry and patch-local state.
+- [ ] Inspect environmental materials, conditions, gradients and transfers.
+- [ ] Visualize organism Cartesian positions, headings and explicit footprints.
+- [ ] Inspect organism structures, R1–R10 pools, ATP and opaque information state.
+- [ ] Inspect active processes, transformation definitions and transaction history.
+- [ ] Inspect material/energy ledgers and event history.
+- [ ] Visualize population, lineage, inheritance and mutation history.
+- [ ] Ensure every displayed value is derived from engine snapshots/events.
+- [ ] Ensure rendering/inspection frequency cannot advance or alter simulation state.
+
+### 0.4.E Experiment management and usability
+
+- [ ] Save and load versioned run checkpoints through the engine.
+- [ ] Compare runs and configurations without mutating source runs.
+- [ ] Reproduce a run from its recorded configuration and seed.
+- [ ] Add accessibility, responsive layout and error-state tests.
+- [ ] Add end-to-end tests for create/configure/save/load/run/inspect workflows.
+
+**Step 0.4 exit criteria:** A user can author an approved environment, configure and run the authoritative engine, inspect all required state and causal history, and reproduce an experiment without GUI-side simulation logic.
+
+---
+
+# Step 1 — Biological model implementation
+
+**Purpose:** Implement the approved biological system on top of the completed foundations and infrastructure. The five biological foundations are integrated and genome-governed; they are not five isolated mini-simulators.
+
+**Gate:** Do not begin full biological transformation mechanics until Steps 0.1–0.3 provide the necessary contracts and accounting guarantees. GUI work may proceed in parallel only against stable typed contracts.
+
+## Step 1.1 — Organism identity, compartments and structures
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Architecture](ARCHITECTURE.md)
+
+- [ ] Define organism-owned state and stable identity lifecycle.
+- [ ] Implement the approved initial organism profile without turning profile constraints into universal engine limits.
+- [ ] Implement one internal aqueous compartment for the initial profile.
+- [ ] Implement the initial selective membrane boundary and external support layer as specified.
+- [ ] Keep the general Structures foundation capable of approved ordered/multilayer structures; do not hard-code a universal one-layer limit.
+- [ ] Represent structural materials, construction, maintenance, damage and failure through explicit accounted processes.
+- [ ] Enforce inside/outside transfer through approved boundary mechanisms.
+- [ ] Test structural integrity, boundary selectivity, construction cost, maintenance cost and failure.
+
+## Step 1.2 — Five integrated biological foundations
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement Materials foundation and typed internal R1–R10 pools.
+- [ ] Preserve distinction between external compounds/materials and internal functional resources.
+- [ ] Implement Reactions foundation as mutable data interpreted by the shared engine.
+- [ ] Implement Structures foundation and organism architecture.
+- [ ] Implement Energy foundation with ATP as the single abstract intracellular currency.
+- [ ] Implement Information foundation as opaque finite information-bearing state associated with its R10 carrier.
+- [ ] Connect the five foundations through shared transactions and causal state ownership.
+- [ ] Verify that no foundation bypasses material/energy accounting or transaction validation.
+
+## Step 1.3 — Shared transformation engine and approved catalogue
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+- [ ] Implement the single shared Transformation Engine over the generic transaction infrastructure.
+- [ ] Implement the seven approved functional transformation categories as classifications, not separate engines.
+- [ ] Represent the initial D1–D10 definitions as versioned mutable data.
+- [ ] Implement required inputs, outputs, coproducts, intermediates, losses and material constituents.
+- [ ] Implement condition, catalyst, machinery, capacity and rate constraints.
+- [ ] Implement ATP coupling, yield, expenditure and dissipation.
+- [ ] Ensure definitions can evolve to accept different inputs and produce different outputs without breaking generic execution.
+- [ ] Ensure no preferred substrate, product, pathway, equation or complexity level is built into the engine.
+- [ ] Test all D1–D10 against their approved definition-specific acceptance criteria.
+- [ ] Test invalid-input, insufficient-resource, insufficient-ATP, catalyst, condition and capacity rejection.
+- [ ] Test valid but neutral and valid but harmful mutations; do not equate validity with benefit.
+
+## Step 1.4 — Information, inheritance and expression
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement finite opaque information-bearing state with explicit R10 material-carrier accounting.
+- [ ] Implement copying/replication of information through valid resource-consuming processes.
+- [ ] Implement heritable variation without converting information into DNA sequence/instruction-count simulation.
+- [ ] Implement causal expression from inherited information into foundation/transaction definitions and capabilities.
+- [ ] Preserve versioning and integrity of information state.
+- [ ] Test inheritance fidelity, variation, copying costs, causal expression and persistence.
+
+## Step 1.5 — Regulation, maintenance and viability
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement regulation and environmental response through available information, structures and transformations.
+- [ ] Implement maintenance, repair, turnover and damage processes with finite resource/ATP costs.
+- [ ] Implement viability-relevant state and approved observation rules.
+- [ ] Keep viability distinct from growth and reproduction.
+- [ ] Allow resource limitation and environmental perturbation to cause dysfunction or failure.
+- [ ] Avoid a scripted survival guarantee or hidden viability bonus.
+- [ ] Test starvation, damage, repair, perturbation, homeostasis limits and failure conditions.
+
+## Step 1.6 — Growth, replication, reproduction and division
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement the approved minimum viable starting-system acceptance profile.
+- [ ] Implement growth as a distinct, optional process rather than a prerequisite for viability.
+- [ ] Implement reproduction as distinct from viability and growth.
+- [ ] Implement information copying, material acquisition and ATP requirements for division.
+- [ ] Implement daughter-state construction and identity creation only at the approved establishment point.
+- [ ] Implement inheritance and lineage links.
+- [ ] Preserve approved post-death behavior for remains, material pools, ATP and occupancy.
+- [ ] Test resource-limited growth, successful/failed reproduction, daughter accounting and viability/reproduction independence.
+
+## Step 1.7 — Mutation, selection and evolution
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement heritable mutation of approved information and transformation definitions.
+- [ ] Ensure mutation uses explicit, reproducible randomness and records provenance.
+- [ ] Allow variants to be neutral, harmful or beneficial according to modeled consequences.
+- [ ] Implement differential persistence/reproduction through actual modeled outcomes.
+- [ ] Preserve population, ancestry and lineage histories.
+- [ ] Ensure selection is not driven by hard-coded fitness scores, complexity rewards or preferred pathways.
+- [ ] Test neutral/beneficial/deleterious variants and repeatability under fixed seeds.
+- [ ] Audit for hidden evolutionary oracles and unintended preference in engine defaults.
+
+**Step 1 exit criteria:** The initial approved minimum viable system operates through explicit accounted processes, can maintain viability under its defined conditions, and can reproduce with causal inheritance. The engine permits variation without scripting improvement. Passing software tests is not, by itself, evidence of biological validity.
+
+---
+
+# Step 2 — Integrated minimum viable simulation and scientific validation
+
+**Purpose:** Demonstrate the complete initial scenario and establish independent evidence that the implementation behaves as specified.
+
+**Primary locations:** [Analysis workspace](../analysis/) · [Rust core](../crates/evosim-core/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+### 2.A End-to-end acceptance
+
+- [ ] Build the finite initial freshwater environment from the approved profile and calibrated values.
+- [ ] Initialize the approved single-cell heterotrophic prokaryote profile.
+- [ ] Demonstrate all required initial MVS acceptance conditions.
+- [ ] Demonstrate baseline viability without requiring growth or reproduction.
+- [ ] Demonstrate reproduction as a separate conditional process.
+- [ ] Demonstrate resource/ATP limitation and valid failure outcomes.
+- [ ] Demonstrate all ten D1–D10 definitions against their acceptance tests.
+- [ ] Demonstrate environmental transport, organism movement and local patch access.
+- [ ] Demonstrate checkpoint/restore continuation identical to uninterrupted execution.
+- [ ] Demonstrate GUI inspection of world, organisms, processes, ledgers, events and lineage.
+
+### 2.B Independent scientific verification
+
+- [ ] Recompute material and energy balances independently from event/ledger outputs.
+- [ ] Compare model assumptions and outcomes against relevant biological evidence.
+- [ ] Run sensitivity analysis for calibrated parameters and unresolved uncertainties.
+- [ ] Verify that model behavior is not an artifact of numerical defaults or hidden preferences.
+- [ ] Record falsification tests and known limitations.
+- [ ] Separate established biological evidence, explicit model assumptions and implementation choices in reports.
+- [ ] Ensure analysis outputs cannot mutate simulation state or become hidden selection objectives.
+
+### 2.C Reproducibility and release readiness
+
+- [ ] Produce versioned experiment records with engine, schema, catalog, configuration and seed metadata.
+- [ ] Verify repeatability across clean environments and supported platforms.
+- [ ] Document installation, experiment authoring, execution, inspection and recovery.
+- [ ] Document known limitations and unsupported scientific claims.
+- [ ] Complete regression, integration, acceptance and scientific validation suites.
+- [ ] Approve a tagged release only after the acceptance evidence is reviewed.
+
+**Step 2 exit criteria:** The approved initial scenario completes its defined acceptance tests, independent accounting and scientific validation are available, and experiments can be reproduced from recorded inputs and versions.
+
+---
+
+## Ongoing project-wide controls
+
+These apply to every milestone and remain active after earlier steps close.
+
+- [ ] Every new scientific behavior links to an approved board decision and an implementation contract.
+- [ ] Every state mutation has an explicit owner, cause and transaction/event record.
+- [ ] Every material/energy change is accounted for; no implicit replenishment or free work.
+- [ ] Every random choice is seeded, owned and reproducible.
+- [ ] Every failed/rejected operation has defined no-partial-effect behavior.
+- [ ] GUI and analysis remain non-authoritative.
+- [ ] No hidden fitness, complexity, novelty, pathway or preferred-outcome objective is introduced.
+- [ ] Unknown scientific values remain explicitly unresolved until approved.
+- [ ] Completed checklist items are reopened if later changes invalidate their evidence.
+- [ ] Update this checklist in the same coherent implementation change that completes the work.
+
+## Current project position
+
+At the start of this roadmap revision, the active branch is `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The latest CI run for that exact commit passed: [GitHub Actions run 46706018162](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46706018162).
+
+**Current milestone:** Step 0.1 — Executable software foundation.  
+**Immediate next task:** Audit the existing identity, quantity, material, configuration and spatial-occupancy contracts for correctness and edge cases; do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
