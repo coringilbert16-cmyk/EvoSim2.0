@@ -158,6 +158,18 @@ mod tests {
     }
 
     #[test]
+    fn subtraction_distinguishes_underflow_from_incompatible_basis() {
+        assert_eq!(
+            MaterialQuantity::Count(1).checked_sub(MaterialQuantity::Count(2)),
+            Err(QuantityError::Negative)
+        );
+        assert_eq!(
+            MaterialQuantity::Count(1).checked_sub(MaterialQuantity::Mass(MassKg::new(1.0).unwrap())),
+            Err(QuantityError::IncompatibleBasis)
+        );
+    }
+
+    #[test]
     fn count_is_integral_and_checked() {
         let count = MaterialQuantity::Count(u64::MAX);
         assert_eq!(
