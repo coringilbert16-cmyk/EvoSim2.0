@@ -13,7 +13,7 @@
 ## Decision-status boundaries
 
 - **ESTABLISHED:** typed stable identities; explicit SI quantity bases; immutable version pins; finite axial-hex world and six edge-neighbor topology; twelve distinct organism headings; independent Cartesian position/heading/footprint; read-only evaluation and atomic state-owner commits; explicit unresolved configuration values.
-- **PROVISIONAL:** one organizational membrane boundary; opaque initial information payload; generic transaction request/evaluation/commit records as an implementation architecture. These choices must remain extensible.
+- **PROVISIONAL:** one organizational membrane boundary as a software abstraction; generic transaction request/evaluation/commit records as an implementation architecture. **ESTABLISHED FOR INITIAL MVS:** finite heritable information uses the approved functional/opaque abstraction. Resolution beyond the initial MVS is undecided.
 - **UNDECIDED:** environmental transport equations/rates; movement execution and geometric mapping; membrane permeability/transport; transaction equations, coefficients, kinetics and cross-transaction interactions; information encoding, mutation and expression algorithms; initial organism-placement configuration ownership.
 
 ## 1. Contract design rules
@@ -110,7 +110,7 @@ An established organism references:
 - multi-patch spatial footprint and location;
 - viability-relevant physiological state at the approved abstraction.
 
-The finite heritable information-bearing payload is associated with the applicable R10 material carrier and is not a second material inventory. An opaque payload is the provisional initial representation, not a permanent prohibition on more detailed sequence-, component- or molecule-level representations. Information integrity/maintenance is distinct from copying/inheritance.
+The finite heritable information-bearing payload is associated with the applicable R10 material carrier and is not a second material inventory. The functional/opaque payload is the established initial-MVS representation; higher-resolution sequence-, component- or molecule-level representation in future profiles is outside current scope and requires a separate scientific decision. Information integrity/maintenance is distinct from copying/inheritance.
 
 Structures are owned by the organism and retain accounted constituent composition. Material incorporated into a structure is not simultaneously counted as a free resource pool. The initial MVS uses one selective membrane plus an external support layer; the general Structures foundation permits an ordered multilayer envelope.
 
