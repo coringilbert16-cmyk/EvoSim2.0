@@ -127,22 +127,24 @@ impl<T> ConfigurationParameter<T> {
 /// A versioned, immutable environment definition. Editing an environment
 /// creates a new configuration version; existing runs retain their pins.
 #[derive(Debug, Clone, PartialEq)]
-pub struct EnvironmentConfiguration {
+pub struct EnvironmentConfiguration<P> {
     id: ConfigurationId,
     version_id: ConfigurationVersionId,
     model_version_id: ModelVersionId,
     catalog_version_id: CatalogVersionId,
     schema_version: SchemaVersion,
+    parameters: P,
     initial_world: World,
 }
 
-impl EnvironmentConfiguration {
+impl<P> EnvironmentConfiguration<P> {
     pub fn new(
         id: ConfigurationId,
         version_id: ConfigurationVersionId,
         model_version_id: ModelVersionId,
         catalog_version_id: CatalogVersionId,
         schema_version: SchemaVersion,
+        parameters: P,
         initial_world: World,
     ) -> Result<Self, ConfigurationError> {
         if schema_version.value() == 0 {
@@ -154,6 +156,7 @@ impl EnvironmentConfiguration {
             model_version_id,
             catalog_version_id,
             schema_version,
+            parameters,
             initial_world,
         })
     }
@@ -178,6 +181,10 @@ impl EnvironmentConfiguration {
         self.schema_version
     }
 
+    pub fn parameters(&self) -> &P {
+        &self.parameters
+    }
+
     pub fn initial_world(&self) -> &World {
         &self.initial_world
     }
@@ -197,7 +204,7 @@ pub struct RunConfiguration {
 }
 
 impl RunConfiguration {
-    pub fn new(run_id: RunId, seed: u64, environment: &EnvironmentConfiguration) -> Self {
+    pub fn new<P>(run_id: RunId, seed: u64, environment: &EnvironmentConfiguration<P>) -> Self {
         Self {
             run_id,
             seed,
@@ -280,7 +287,12 @@ mod tests {
         quantity::LengthMetre,
     };
 
-    fn environment_configuration() -> EnvironmentConfiguration {
+    #[derive(Debug, Clone, PartialEq)]
+    struct InitialWorldParameters {
+        glucose_concentration: ConfigurationParameter<f64>,
+    }
+
+    fn environment_configuration() -> EnvironmentConfiguration<InitialWorldParameters> {
         let geometry = WorldGeometry::new(
             1,
             1,
@@ -303,12 +315,28 @@ mod tests {
             vec![patch],
         )
         .unwrap();
+        let parameters = InitialWorldParameters {
+            glucose_concentration: ConfigurationParameter::new(
+                ParameterId::new("parameter:glucose-concentration").unwrap(),
+                ParameterStatus::Unresolved,
+                None,
+                ParameterProvenance::new(
+                    "mol/L",
+                    "approved developmental board Step 7.11B.3P",
+                    "initial glucose concentration remains uncalibrated",
+                    ProfileId::new("profile:initial-world").unwrap(),
+                )
+                .unwrap(),
+            )
+            .unwrap(),
+        };
         EnvironmentConfiguration::new(
             ConfigurationId::new("environment:baseline").unwrap(),
             ConfigurationVersionId::new("environment:baseline:v1").unwrap(),
             ModelVersionId::new("model:v1").unwrap(),
             CatalogVersionId::new("catalog:v1").unwrap(),
             SchemaVersion::new(1),
+            parameters,
             world,
         )
         .unwrap()
@@ -410,6 +438,15 @@ mod tests {
         assert_eq!(environment.version_id().as_str(), "environment:baseline:v1");
         assert_eq!(environment.schema_version().value(), 1);
         assert_eq!(environment.initial_world().patches().len(), 1);
+        assert_eq!(
+            environment.parameters().glucose_concentration.status(),
+            ParameterStatus::Unresolved
+        );
+        assert!(environment
+            .parameters()
+            .glucose_concentration
+            .value()
+            .is_none());
     }
 
     #[test]
@@ -437,6 +474,7 @@ mod tests {
                 environment.model_version_id().clone(),
                 environment.catalog_version_id().clone(),
                 SchemaVersion::new(0),
+                environment.parameters().clone(),
                 environment.initial_world().clone(),
             )
             .unwrap_err(),
