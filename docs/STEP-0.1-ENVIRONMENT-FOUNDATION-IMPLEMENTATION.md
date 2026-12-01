@@ -1,6 +1,6 @@
 # Step 0.1 — Environment and Spatial Foundation Implementation
 
-**Status:** Initial environment-owned geometry and patch-state contracts implemented; automated verification pending for this commit series.
+**Status:** Initial environment-owned geometry and patch-state contracts implemented; the formatting, Clippy, Rust test, and GUI build checks passed for the formatted implementation commit.
 **Authority:** Board pages 05 (Environment), 12 (Software Architecture), 13 (Minimum Viable Simulation), and 14 (Canonical Data Contracts).
 
 ## Implemented contracts
@@ -10,7 +10,7 @@
 - `World` validates a complete rectangular patch set: exact patch count, unique patch IDs, unique in-bounds coordinates, and therefore exactly one patch per coordinate.
 - Neighborhood topology is explicit (four- or eight-directional). Neighbor lookup is deterministic and clips at finite edges; it never wraps around.
 - Boundary behavior is explicit: closed, open, or reservoir with a typed boundary-definition reference.
-- Each patch retains its own material inventory entries. Inventory identity, definition version and quantity basis are preserved; duplicate entries for the same material/version/basis are rejected.
+- Each patch retains its own material inventory entries. Inventory identity, definition version and quantity basis are preserved; only one inventory entry per material identity is permitted within a patch, preventing competing quantity bases or definition versions in the same local inventory.
 - A distinct typed `BoundaryDefinitionId` prevents a reservoir definition from being confused with other entity identities.
 
 ## Traceability to the approved board
