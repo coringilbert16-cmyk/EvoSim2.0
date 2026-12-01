@@ -9,7 +9,7 @@
 
 Inspected the live board page inventory and the relevant approved environment, architecture, MVS, entity-schema, transformation, persistence/configuration, event/observability and acceptance contracts. Compared those decisions with the repository Master Charter, Architecture note and Specification-to-Implementation Map. This was an architecture/contract reconciliation, not a re-audit of every biochemical equation or numerical calibration.
 
-## Findings and resolutions
+## Findings and resolutions\n\n**Canonical concentration unit correction:** Step 7.2 specifies mol/m³ as the internal concentration unit. The initial implementation used mol/L. This was corrected in the subsequent 0.1 implementation commit: concentration values now use `ConcentrationMolPerCubicMetre`, while mol/L is an explicit input/output conversion only. The unresolved glucose concentration and its required local reference volume remain uncalibrated.
 
 | ID | Finding in repository wording / omission | Governing board decision | Resolution for implementation |
 |---|---|---|---|
