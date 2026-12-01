@@ -161,7 +161,10 @@ impl<T> RunParameterSet for Vec<ConfigurationParameter<T>> {
     fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
         let first = self.first().ok_or(ConfigurationError::EmptyParameterSet)?;
         let profile = first.provenance().profile_scope();
-        if self.iter().any(|parameter| parameter.provenance().profile_scope() != profile) {
+        if self
+            .iter()
+            .any(|parameter| parameter.provenance().profile_scope() != profile)
+        {
             return Err(ConfigurationError::ProfileScopeMismatch);
         }
         Ok(profile)
@@ -350,7 +353,9 @@ impl fmt::Display for ConfigurationError {
                 write!(f, "required configuration parameter {id} is unresolved")
             }
             Self::EmptyParameterSet => f.write_str("a run parameter set must not be empty"),
-            Self::ProfileScopeMismatch => f.write_str("parameter provenance does not match the selected profile"),
+            Self::ProfileScopeMismatch => {
+                f.write_str("parameter provenance does not match the selected profile")
+            }
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
         }
     }
