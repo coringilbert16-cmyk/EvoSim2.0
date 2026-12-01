@@ -10,6 +10,9 @@
 
 ## Implemented
 
+`SpatialOccupancy` is authoritative only for Environment-owned patch-occupancy membership. It stores the latest validated spatial projection (position, heading and explicit footprint) supplied by the organism owner for collision checking; it is not the organism's authoritative biological/location record. In the integrated architecture, organism-owned state and the Environment occupancy index must be updated through the approved atomic cross-owner commit boundary.
+
+
 - Pointy-top regular hexagonal patches indexed by integer axial coordinates `(q, r)`.
 - The six canonical axial neighbor offsets are implemented in a fixed order. Neighbor lookup returns only patches that exist in the finite world.
 - Cube coordinates `(q, -q-r, r)` and hex distance are derived from axial coordinates.
