@@ -62,7 +62,7 @@ A candidate configuration is validated in full before a run exists. Unsupported 
 
 ### World
 - stable world identity and run reference;
-- configurable finite rectangular 2-D geometry;
+- configurable finite pointy-top hex geometry indexed by axial coordinates `(q, r)`, with six edge-sharing neighbors and explicit center spacing/depth;
 - stable patch identities and coordinates/geometry;
 - six edge-sharing axial patch neighbors; organism travel headings are separately represented as twelve distinct 30-degree directions;
 - explicit boundary mode: closed, open or configured reservoir.
