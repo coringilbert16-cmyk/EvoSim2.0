@@ -195,7 +195,9 @@ impl SimulationSnapshot {
 mod tests {
     use super::*;
     use crate::{
-        configuration::{ConfigurationParameter, EnvironmentConfiguration, ParameterProvenance, ParameterStatus},
+        configuration::{
+            ConfigurationParameter, EnvironmentConfiguration, ParameterProvenance, ParameterStatus,
+        },
         environment::{
             BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
         },
