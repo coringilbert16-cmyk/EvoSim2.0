@@ -57,15 +57,15 @@ The first executable contract slices are now present on implementation/step-0-fo
 
 - Typed SI quantities and versioned material identity/inventory entries.
 - Finite world geometry, stable patch identity/coordinates, explicit boundary modes, configurable four/eight-direction adjacency, finite-edge behavior and patch-local inventories.
-- Parameter status/provenance records, profile-typed immutable environment configuration versions, and run records pinning configuration/model/catalog/schema versions and seed.
+- Parameter status/provenance records, profile-typed immutable environment configuration versions, typed canonical-unit compatibility checks, and run records pinning configuration/model/catalog/schema versions and seed.
 
 The environment foundation implementation and configuration implementation have passed GitHub Actions formatting, Clippy, Rust tests, and GUI build checks. See the implementation records:
 - STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md
 - STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md
 - STEP-0.1-CONFIGURATION-IMPLEMENTATION.md
 
-These are contract primitives, not a complete simulation. RunConfiguration is now required by SimulationConfig and retained by SimulationState/Snapshot with the initial World. Durable checkpoint serialization is not yet implemented. The full initial-world parameter schema, unit/value compatibility checks, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. No biological equations or numerical defaults were added.
+These are contract primitives, not a complete simulation. RunConfiguration is now required by SimulationConfig and retained by SimulationState/Snapshot with the initial World. Durable checkpoint serialization is not yet implemented. The full initial-world parameter schema, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. Unit/value compatibility is now enforced for typed quantity values using exact canonical unit symbols; additional compound quantities require explicit types before use in a profile schema. No biological equations or numerical defaults were added.
 
 ### Next implementation gate
 
-Complete the checkpoint contract as the relevant domains are implemented: scheduler/phase boundary, active process state, RNG internal state, event and ledger positions, and integrity metadata. Then encode the complete board-approved initial-world parameter schema, including unit/value compatibility, provenance and explicit unresolved values. Durable serialization/recovery follows only when the complete checkpoint boundary is represented. User-facing environment authoring controls remain subject to user review before GUI implementation.
+Complete the checkpoint contract as the relevant domains are implemented: scheduler/phase boundary, active process state, RNG internal state, event and ledger positions, and integrity metadata. Then encode the complete board-approved initial-world parameter schema, including typed value/unit compatibility, provenance and explicit unresolved values. Durable serialization/recovery follows only when the complete checkpoint boundary is represented. User-facing environment authoring controls remain subject to user review before GUI implementation.
