@@ -102,6 +102,50 @@ mod tests {
     }
 
     #[test]
+    fn every_persistent_identifier_domain_rejects_blank_values() {
+        macro_rules! assert_blank_rejected {
+            ($($identifier:ident),+ $(,)?) => {
+                $(
+                    assert!($identifier::new("").is_err());
+                    assert!($identifier::new(" \t\n ").is_err());
+                )+
+            };
+        }
+
+        assert_blank_rejected!(
+            RunId,
+            ConfigurationId,
+            ConfigurationVersionId,
+            WorldId,
+            PatchId,
+            OrganismId,
+            GenomeId,
+            StructureId,
+            MaterialDefinitionId,
+            EnergySourceDefinitionId,
+            TransformationDefinitionId,
+            ProcessDefinitionId,
+            ProcessInstanceId,
+            RequestId,
+            EvaluationId,
+            TransactionId,
+            EventId,
+            CheckpointId,
+            ModelVersionId,
+            CatalogVersionId,
+            BoundaryDefinitionId,
+            ParameterId,
+            ProfileId,
+        );
+    }
+
+    #[test]
+    fn identifiers_preserve_nonblank_opaque_values_without_normalizing_them() {
+        let id = PatchId::new(" patch:alpha/01 ").unwrap();
+        assert_eq!(id.as_str(), " patch:alpha/01 ");
+    }
+
+    #[test]
     fn identifiers_preserve_opaque_contents() {
         let id = OrganismId::new("org:alpha/0007").unwrap();
         assert_eq!(id.as_str(), "org:alpha/0007");
