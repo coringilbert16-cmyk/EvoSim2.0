@@ -732,6 +732,37 @@ mod tests {
     }
 
     #[test]
+    fn vector_parameter_sets_reject_mixed_provenance_profiles() {
+        let first = ConfigurationParameter::new(
+            ParameterId::new("parameter:first-profile").unwrap(),
+            ParameterStatus::Approved,
+            Some(LengthMetre::new(1.0).unwrap()),
+            provenance(),
+            true,
+        )
+        .unwrap();
+        let second = ConfigurationParameter::new(
+            ParameterId::new("parameter:second-profile").unwrap(),
+            ParameterStatus::Approved,
+            Some(LengthMetre::new(2.0).unwrap()),
+            ParameterProvenance::new(
+                "m",
+                "approved developmental board",
+                "second profile's independent reference length",
+                ProfileId::new("profile:other").unwrap(),
+            )
+            .unwrap(),
+            true,
+        )
+        .unwrap();
+
+        assert_eq!(
+            vec![first, second].profile_id(),
+            Err(ConfigurationError::ProfileScopeMismatch)
+        );
+    }
+
+    #[test]
     fn parameter_sets_reject_duplicate_parameter_ids() {
         let id = ParameterId::new("parameter:duplicate").unwrap();
         let first = ConfigurationParameter::new(
