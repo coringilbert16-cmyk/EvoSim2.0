@@ -1,7 +1,18 @@
 # Step 0.1 — Executable Foundation Contract Design
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Decision boundary:** This is a software-contract design, not approval of unlisted biology. Typed representation and ownership contracts can be implemented now; missing transport, transaction, membrane or information mechanisms cannot be inferred from these types.
+
+
 **Status:** Contract design draft derived from approved Steps 7.1–7.10. No biological numerical values or unresolved model choices are selected here.  
 **Authority:** The developmental board's canonical data contracts remain authoritative. This document translates them into implementation-ready Rust boundaries for review before biological mechanics are added.
+
+## Decision-status boundaries
+
+- **ESTABLISHED:** typed stable identities; explicit SI quantity bases; immutable version pins; finite axial-hex world and six edge-neighbor topology; twelve distinct organism headings; independent Cartesian position/heading/footprint; read-only evaluation and atomic state-owner commits; explicit unresolved configuration values.
+- **PROVISIONAL:** one organizational membrane boundary; opaque initial information payload; generic transaction request/evaluation/commit records as an implementation architecture. These choices must remain extensible.
+- **UNDECIDED:** environmental transport equations/rates; movement execution and geometric mapping; membrane permeability/transport; transaction equations, coefficients, kinetics and cross-transaction interactions; information encoding, mutation and expression algorithms; initial organism-placement configuration ownership.
 
 ## 1. Contract design rules
 
@@ -50,7 +61,7 @@ A validated immutable configuration version contains:
 - initial environmental material identities, finite quantities and distributions;
 - environmental energy-source definitions, spatial distributions, explicit external-input rules and gradients where configured;
 - environmental condition fields with canonical units and approved ranges;
-- initial organism/profile setup and placement;
+- initial organism/profile setup and placement (**placement ownership remains unresolved pending reconciliation with Step 1.1**);
 - scheduler/runtime controls and explicitly supported interventions;
 - exact schema/model/catalog version pins.
 
@@ -75,7 +86,7 @@ A candidate configuration is validated in full before a run exists. Unsupported 
 - living organism occupancy and physical obstruction references.
 
 ### Environment invariants
-- redistribution moves existing quantities and preserves material identity;
+- redistribution, when implemented, moves existing quantities and preserves material identity (**established invariant; transport law and rate remain undecided**);
 - every external source/sink and boundary exchange is explicit and recorded;
 - no automatic pooling between patches;
 - no wraparound unless explicitly specified by a later approved model change;
