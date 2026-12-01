@@ -10,7 +10,7 @@
 
 ## Implemented
 
-- SI-valued nonnegative finite quantity wrappers: amount of substance (mol), mass (kg), energy (J), volume (m³), length (m), thermodynamic temperature (K), and pressure (Pa).
+- SI-valued nonnegative finite quantity wrappers: amount of substance (mol), mass (kg), energy (J), area (m²), volume (m³), length (m), thermodynamic temperature (K), and pressure (Pa).
 - Material inventory basis is explicit: amount of substance, mass, or integral count.
 - Checked addition/subtraction rejects overflow, negative balances, and incompatible material quantity bases.
 - Zero is a valid quantity. Absence remains represented separately (for example, `Option<T>`).
@@ -36,6 +36,7 @@
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
 ## Tests added
+- Typed square-metre area representation and canonical unit validation.
 
 - Reject negative, NaN, and infinite continuous values.
 - Accept explicit zero and distinguish it from absence.
