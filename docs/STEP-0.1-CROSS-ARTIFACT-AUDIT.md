@@ -171,7 +171,7 @@ No wrapper should be added merely because a unit appears in the general Step 7.2
 
 **Interpretation limits:** The matrix verifies the current primitive contracts only. It does not claim a complete initial-world configuration schema, durable serialization, scheduler/RNG determinism, material/energy ledgers, environmental transport, physical movement/interpolation, position-to-footprint mapping, transaction execution, or biological behavior. Those are explicitly open or later-milestone work.
 
-Latest interim CI run [46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194) passed formatting, Clippy, all 75 workspace Rust tests and GUI build on commit `01f535f8766dbed2b26892f78c48f29157beeda5`. This includes the direct independence regression test added under AUD-015. The run is interim: later board/document reconciliation changes still require a final CI run on the exact closing commit.
+Latest interim CI run [46739711126](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46739711126) passed formatting, Clippy, all 77 workspace Rust tests and GUI build on commit `2441a896c8a880d39795961113601b955965c38c`. This includes the direct independence regression test added under AUD-015. The run is interim: later board/document reconciliation changes still require a final CI run on the exact closing commit.
 
 | Surface | Required coverage | Status |
 |---|---|---|
