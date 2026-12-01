@@ -125,6 +125,10 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
+- [ ] Represent environmental energy-source definitions and initial local availability/gradients with typed, versioned configuration fields, distinct from material inventories and ATP. [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Represent per-patch environmental condition status/provenance and only the approved operating-range/consistency rules. [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [ ] Complete patch-local initial material inventory/distribution fields with explicit material identity/version references and quantity basis. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [material.rs](../crates/evosim-core/src/material.rs)
+- [ ] Ensure unresolved/provisional initial-world values remain explicit and required unresolved values block run initialization without receiving defaults. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 - [x] Reject duplicate parameter identifiers within a configuration parameter set. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Verify that a parameter vector cannot mix provenance scopes from different profiles. [configuration.rs](../crates/evosim-core/src/configuration.rs)
@@ -330,6 +334,7 @@ This document is the project-level source of truth for development progress. Upd
 
 **Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Architecture](ARCHITECTURE.md)
 
+- [ ] Define initial organism placement records using explicit Cartesian position, twelve-way heading and footprint, without inferring organism shape or position-to-footprint mapping. [environment.rs](../crates/evosim-core/src/environment.rs) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [ ] Define organism-owned state and stable identity lifecycle.
 - [ ] Implement the approved initial organism profile without turning profile constraints into universal engine limits.
 - [ ] Implement one internal aqueous compartment for the initial profile.
