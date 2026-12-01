@@ -1,5 +1,10 @@
 # EvoSim 2.0 — Governing Scientific Charter
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Local interpretation:** Five foundations, resource distinctions, energy accounting and evolutionary neutrality are established. The single-boundary membrane and opaque information representation are provisional abstractions, not permanent limits on biological detail.
+
+
 **Status:** Repository summary reconciled to the approved developmental board on 2026-12-01. The live EvoSim2.0 tldraw board and its numbered canonical contracts remain the detailed scientific authority. This file is a concise orientation, not a substitute for those specifications.
 
 ## Central principle
@@ -12,9 +17,9 @@ The model has five interdependent, genome-governed foundations:
 
 1. **Materials** — functional material identities, inventories, transfers and constituent accounting. The ten canonical internal functional resource types R1–R10 remain distinct from environmental compounds and phases.
 2. **Reactions** — one shared, configurable Transformation Engine for all seven functional categories: acquisition/release; breakdown/conversion; energy transformation; synthesis; assembly/construction; information copying/inheritance/reproduction; turnover/recycling/repair.
-3. **Structures** — integrated physical structures with configurable composition, organization, properties, condition and performance. The initial MVS uses one selective membrane and one external support layer; the general model permits ordered multilayer structures.
+3. **Structures** — integrated physical structures with configurable composition, organization, properties, condition and performance. The reference MVS specifies one selective membrane and one external support layer (**established for that profile only**); the general model permits ordered multilayer structures. Representing the membrane as one organizational boundary is **provisional**, not a universal physical-layer limit.
 4. **Energy** — one organismal ATP reserve as the abstract intracellular energy currency. Environmental energy sources and gradients are distinct potential sources, not a second spendable currency. Capture, transfer, work and dissipation are explicit and accounted.
-5. **Information** — one finite, opaque heritable information system that configures capabilities across all five foundations. The payload is associated with its material carrier; it is not represented as decoded DNA/RNA sequences, genes, instruction counts, bits or bytes.
+5. **Information** — one finite, heritable information system that configures capabilities across all five foundations and is associated with its material carrier (**established**). An opaque payload is the **provisional initial abstraction**; it does not permanently prohibit more detailed sequence-, component- or molecule-level representations if later required. Decoded DNA/RNA sequence simulation is not a current requirement.
 
 The genome configures biological capabilities and versioned transformation rules. Capabilities determine what an organism can attempt; the shared engine evaluates whether an operation is currently valid. No preferred pathway, substrate, product, equation, complexity level or evolutionary outcome is hard-coded. A valid mutation or transformation is not necessarily beneficial.
 
@@ -24,7 +29,7 @@ Boundary, catalysis, energy coupling, construction and maintenance are cross-cut
 
 The world is finite and spatially structured, with a configurable finite two-dimensional hexagonal patch tessellation, local patch state and six edge-sharing axial neighbor relationships. Environmental materials retain their identities whether or not an organism can use them. Environmental energy sources/gradients, physical and chemical conditions, local material inventories, boundaries, and organism occupancy are represented explicitly.
 
-Organisms may occupy multiple patches through a spatial footprint. Movement, local access, redistribution and condition changes are governed by explicit, causal, spatial rules. No automatic pooling, silent replenishment, hidden external input, edge wraparound or unaccounted matter/energy exchange is allowed. Closed, open and reservoir boundaries have explicit semantics. Environmental transformations use the same shared transformation/accounting framework, not a second reaction engine.
+Organisms may occupy multiple patches through an explicit spatial footprint. The finite hex topology, twelve distinct headings and adjacent-patch-only redistribution constraint are **established**. Actual transport equations, movement mechanics and condition-dynamics algorithms remain **undecided** and must be separately approved. No automatic pooling, silent replenishment, hidden external input, edge wraparound or unaccounted matter/energy exchange is allowed. Closed, open and reservoir boundaries have explicit semantics. Environmental transformations use the same shared transformation/accounting framework, not a second reaction engine.
 
 ## State ownership and execution
 
