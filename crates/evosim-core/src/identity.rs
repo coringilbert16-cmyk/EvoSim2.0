@@ -3,6 +3,8 @@
 //! Identifier allocation and global uniqueness are owned by the domain that
 //! creates an entity. These wrappers validate representation only; they do
 //! not infer identity from an ID's contents or generate IDs themselves.
+//! Architectural traceability: EVO-SW-001. See
+//! `docs/DECISION-STATUS-REGISTER.md`.
 
 use std::fmt;
 
