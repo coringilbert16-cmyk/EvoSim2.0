@@ -902,6 +902,21 @@ mod tests {
     }
 
     #[test]
+    fn geometry_outputs_preserve_dimensional_quantity_types() {
+        let g = geometry();
+        let side_length: LengthMetre = g.side_length();
+        let area: AreaSquareMetre = g.patch_area();
+        let volume: VolumeCubicMetre = g.patch_volume();
+        let center: WorldPosition = g.patch_center(PatchCoordinate::new(1, 0)).unwrap();
+
+        assert!((side_length.value() - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+        assert!((area.value() - 3.0_f64.sqrt() / 2.0).abs() < 1e-12);
+        assert!((volume.value() - 3.0_f64.sqrt()).abs() < 1e-12);
+        assert_eq!(center.x_metres(), 1.0);
+        assert_eq!(center.y_metres(), 0.0);
+    }
+
+    #[test]
     fn axial_physical_mapping_obeys_origin_and_pointy_top_orientation() {
         let g = WorldGeometry::new(
             LengthMetre::new(2.0).unwrap(),
