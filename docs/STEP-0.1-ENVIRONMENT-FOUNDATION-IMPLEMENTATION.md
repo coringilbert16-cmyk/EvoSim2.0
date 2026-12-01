@@ -1,6 +1,6 @@
 # Step 0.1 — Environment and Spatial Foundation Implementation
 
-**Status:** Initial finite axial-hex geometry and patch-state contracts implemented. CI validation is pending for this migration.
+**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Fresh CI validation is pending for these latest corrections.
 **Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position).
 
 ## Implemented
@@ -17,7 +17,7 @@
   - point-to-point diameter `2d / √3`
   - patch area `(√3 / 2) d²`
   - effective volume `area × h`
-  - centre mapping `X = X₀ + d√3(q + r/2)`, `Y = Y₀ + 3dr/2`
+  - centre mapping `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`; each of the six axial neighbors is exactly distance `d` from its patch center
 - Twelve distinct organism headings at 30° intervals are represented independently of the six patch-neighbor directions.
 - Existing patch-local material inventory identity and quantity-basis rules remain in place.
 - Existing closed/open/reservoir boundary definitions remain explicit. Missing neighbors are world edges; topology does not wrap.
