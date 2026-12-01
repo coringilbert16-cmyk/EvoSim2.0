@@ -34,6 +34,19 @@
 - SimulationSnapshot captures the exact EnvironmentConfiguration as well as run pins, current World, engine/schema versions and tick. Restore rejects unsupported engine/schema versions, mismatched run-configuration schema and any disagreement between the retained environment's identity/version/model/catalog/schema/profile pins and the run record.
 - The run record captures exact provenance rather than relying on display names or a mutable current configuration.
 
+## Initial-world profile schema coverage
+
+The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics and patch-local material inventories. Its parameter records enforce profile identity, status/provenance and exact value/unit compatibility.
+
+This is not yet the complete approved initial-world profile. The following configuration domains remain to be represented by their own typed contracts before a production MVS profile can be declared complete:
+
+- Environmental energy-source definitions, local availability and gradients.
+- Approved per-patch physical/chemical condition fields and their status/provenance.
+- Initial organism profile, placement and spatial footprint.
+- Scheduler/runtime settings and explicitly supported intervention rules.
+
+These are required categories in the executable foundation contract, not permission to invent values or mechanics. Until each is represented and validated, the generic parameter-set extension point must not be treated as proof that the MVS schema is complete.
+
 ## Explicit unresolved values preserved
 
 The test profile contains an unresolved initial glucose concentration with its unit, source, rationale and profile scope. It has no numerical value. This is deliberate: Step 7.11B.3P leaves the concentration and related initial quantities for coupled calibration. No default is substituted to make configuration construction appear complete.
