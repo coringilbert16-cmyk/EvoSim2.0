@@ -3,6 +3,7 @@
 //! This layer deliberately does not classify or prescribe the ten internal
 //! resource types. A material definition identifies a modeled substance;
 //! whether and how it is usable is specified by other approved contracts.
+//! Scientific traceability: EVO-MAT-001. See `docs/DECISION-STATUS-REGISTER.md`.
 
 use crate::{identity::MaterialDefinitionId, quantity::MaterialQuantity};
 use std::fmt;
