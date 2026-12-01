@@ -223,7 +223,10 @@ mod tests {
         );
         assert_eq!(MassKg::new(-1.0), Err(QuantityError::Negative));
         assert_eq!(AreaSquareMetre::new(-1.0), Err(QuantityError::Negative));
-        assert_eq!(AreaSquareMetre::new(f64::INFINITY), Err(QuantityError::NonFinite));
+        assert_eq!(
+            AreaSquareMetre::new(f64::INFINITY),
+            Err(QuantityError::NonFinite)
+        );
         assert_eq!(EnergyJoule::new(f64::NAN), Err(QuantityError::NonFinite));
         assert_eq!(
             VolumeCubicMetre::new(f64::NEG_INFINITY),
