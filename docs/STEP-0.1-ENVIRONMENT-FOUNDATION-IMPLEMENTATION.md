@@ -5,7 +5,7 @@
 **Status clarification:** Geometry/topology facts are established. The record's older “not implemented” list is historical; later spatial implementation and reconciliation records supersede it for continuous position, footprint and occupancy. This file does not approve transport or movement algorithms.
 
 
-**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Rust workspace formatting has been applied. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
+**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. The latest interim full CI run [46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194) passed formatting, Clippy, all 75 workspace Rust tests, and the GUI build on commit `01f535f8766dbed2b26892f78c48f29157beeda5`. This is not the final Step 0.1 closing run.
 **Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position). **Decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-ENV-001]. The live board's Spatial Contract 04 card still contains a stale proposal label and an incorrect patch-center formula; see AUD-010. Until the board card is corrected and read back, use this implementation record and the tested `WorldGeometry::patch_center` formula as the reconciled software contract, not the stale formula on that card.
 
 ## Implemented
