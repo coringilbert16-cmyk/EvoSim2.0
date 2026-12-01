@@ -12,7 +12,7 @@
 - Unresolved parameters cannot carry a value. Approved, derived and provisional parameters cannot omit a value.
 - ParameterProvenance retains unit symbol, source, rationale and typed profile scope.
 - Configuration values implement the `UnitTagged` contract. The declared unit must exactly match the value type's canonical unit symbol at construction; raw untyped floating-point values cannot be used as configuration values.
-- Canonical unit tags are available for the foundation SI quantity types, including concentration in canonical `mol/m^3`; explicit conversion helpers accept/display `mol/L` at input/output boundaries. The explicit dimensionless marker type `()` uses unit `1`.
+- Canonical unit tags are available for the foundation SI quantity types, including concentration in canonical `mol/m^3`; explicit conversion helpers accept/display `mol/L` at input/output boundaries. Temperature is stored in kelvin, with explicit Celsius conversion at boundaries. pH has a distinct finite dimensionless type. The explicit dimensionless marker type `()` uses unit `1`.
 - Parameter and profile identities are distinct opaque IDs.
 - Each immutable environment configuration pins its selected `ProfileId`.
 - A parameter set must be non-empty, and every parameter's provenance profile must match the selected configuration profile. Mixed-profile and mismatched-profile sets fail validation before run creation.
@@ -36,12 +36,12 @@
 
 ## Initial-world profile schema coverage
 
-The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics and patch-local material inventories. Its parameter records enforce profile identity, status/provenance and exact value/unit compatibility.
+The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics, patch-local material inventories and explicit typed patch-local temperature, pH and optional pressure. Temperature is stored in kelvin (Celsius conversion is boundary-only); pH is a distinct finite logarithmic dimensionless type. Salinity and water availability are not duplicated as independent fields.
 
 This is not yet the complete approved initial-world profile. The following configuration domains remain to be represented by their own typed contracts before a production MVS profile can be declared complete:
 
 - Environmental energy-source definitions, local availability and gradients.
-- Approved per-patch physical/chemical condition fields and their status/provenance.
+- Per-patch condition status/provenance records, validated pH/temperature operating ranges, and the physical derivation/consistency checks for environmental conditions. Salinity and water availability must be derived from dissolved material, solvent quantity and physical state rather than stored as independent quantities.
 - Initial organism profile, placement and spatial footprint.
 - Scheduler/runtime settings and explicitly supported intervention rules.
 
