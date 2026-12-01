@@ -95,6 +95,27 @@ define_si_quantity!(LengthMetre, "m");
 define_si_quantity!(TemperatureKelvin, "K");
 define_si_quantity!(PressurePascal, "Pa");
 
+/// Logarithmic pH is dimensionless but remains a distinct semantic quantity.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct PhValue(f64);
+
+impl UnitTagged for PhValue {
+    const UNIT_SYMBOL: &'static str = "1";
+}
+
+impl PhValue {
+    pub fn new(value: f64) -> Result<Self, QuantityError> {
+        if !value.is_finite() {
+            return Err(QuantityError::NonFinite);
+        }
+        Ok(Self(value))
+    }
+
+    pub const fn value(self) -> f64 {
+        self.0
+    }
+}
+
 /// Input/output conversion helpers for the canonical mol/m³ concentration.
 /// Values are stored internally only as mol/m³; mol/L is a scaled boundary unit.
 impl ConcentrationMolPerCubicMetre {
