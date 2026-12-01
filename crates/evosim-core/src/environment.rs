@@ -122,8 +122,8 @@ impl WorldGeometry {
         let q = f64::from(coordinate.q);
         let r = f64::from(coordinate.r);
         let d = self.center_distance.value();
-        let x = self.origin.x + d * 3.0_f64.sqrt() * (q + r / 2.0);
-        let y = self.origin.y + d * 1.5 * r;
+        let x = self.origin.x + d * (q + r / 2.0);
+        let y = self.origin.y + d * (3.0_f64.sqrt() / 2.0) * r;
         if !x.is_finite() || !y.is_finite() {
             return Err(EnvironmentError::CoordinateOverflow);
         }
@@ -385,11 +385,26 @@ mod tests {
             WorldOrigin::new(10.0, -3.0).unwrap()).unwrap();
         assert_eq!(g.patch_center(PatchCoordinate::new(0, 0)).unwrap(), (10.0, -3.0));
         let (x, y) = g.patch_center(PatchCoordinate::new(1, 0)).unwrap();
-        assert!((x - (10.0 + 2.0 * 3.0_f64.sqrt())).abs() < 1e-12);
+        assert_eq!(x, 12.0);
         assert_eq!(y, -3.0);
         let (x, y) = g.patch_center(PatchCoordinate::new(0, 1)).unwrap();
-        assert!((x - 12.0_f64).abs() < 1e-12);
-        assert_eq!(y, 0.0);
+        assert_eq!(x, 11.0);
+        assert!((y - (-3.0 + 3.0_f64.sqrt())).abs() < 1e-12);
+    }
+
+    #[test]
+    fn all_six_axial_neighbors_are_exactly_one_center_spacing_apart() {
+        let g = WorldGeometry::new(
+            LengthMetre::new(2.75).unwrap(),
+            LengthMetre::new(1.0).unwrap(),
+            WorldOrigin::new(-4.0, 8.0).unwrap(),
+        ).unwrap();
+        let center = g.patch_center(PatchCoordinate::new(0, 0)).unwrap();
+        for neighbor in PatchCoordinate::new(0, 0).adjacent_coordinates() {
+            let position = g.patch_center(neighbor).unwrap();
+            let distance = (position.0 - center.0).hypot(position.1 - center.1);
+            assert!((distance - g.center_distance().value()).abs() < 1e-12);
+        }
     }
 
     #[test]
