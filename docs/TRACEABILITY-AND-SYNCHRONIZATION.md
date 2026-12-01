@@ -39,7 +39,7 @@ Use stable IDs so references survive title edits and board rearrangement. Do not
 | `EVO-SPAT-001` | Independent Cartesian position, heading and explicit patch footprint | ESTABLISHED | 05 — Environment; spatial contracts |
 | `EVO-ENV-001` | Adjacent-patch-only environmental redistribution; transfer accounting and driving factors | ESTABLISHED constraint; detailed equations/rates remain UNDECIDED | 05 — Environment; redistribution design and geometry amendment |
 | `EVO-STRUCT-001` | Reference MVS selective membrane and external support; one-boundary software abstraction | Reference profile ESTABLISHED; one-boundary abstraction PROVISIONAL | 04 — Structures & Information; 01 — Project Charter |
-| `EVO-INFO-001` | Finite heritable information associated with its material carrier; opaque internal representation | Heritable role ESTABLISHED; opaque representation PROVISIONAL | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
+| `EVO-INFO-001` | Finite heritable information associated with its material carrier | Heritable role ESTABLISHED; functional/opaque abstraction ESTABLISHED for initial MVS; higher resolution in future profiles UNDECIDED | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
 | `EVO-CONFIG-001` | Reproducible, versioned initial-world configuration with explicit unresolved values/provenance | ESTABLISHED architectural requirement; complete field schema IN PROGRESS | 14.6–14.8 — Persistence, Validation & Configuration; Step 0.1 configuration design |
 
 If a board decision is materially changed, create a new decision ID or explicitly supersede the old ID; retain the historical record.
@@ -110,7 +110,7 @@ At each milestone boundary:
 
 The board's Environment page contains historical cards that still state square/rectangular grids and eight-directional patch neighborhoods. They are superseded only for spatial geometry by the approved hexagonal amendment. They must be visibly labelled SUPERSEDED and linked to `EVO-WORLD-001`; other compatible content on those cards remains valid.
 
-The opaque information representation is provisional. Existing wording that says molecular/sequence detail is never represented must be interpreted as “not required by the initial abstraction”, not a permanent prohibition. Update those cards and repository wording to preserve this distinction.
+The initial MVS functional/opaque information representation is established for that profile: sequence decoding is not part of the MVS. This does not decide the resolution of every future organism profile. Any higher-resolution molecular/sequence representation requires a separate scientific decision; do not treat the MVS abstraction as a universal prohibition or silently broaden the MVS.
 
 The one-boundary membrane representation is provisional. The reference MVS membrane plus external support layer is a profile-specific established choice; the general Structures system must remain capable of ordered multilayer structures.
 
