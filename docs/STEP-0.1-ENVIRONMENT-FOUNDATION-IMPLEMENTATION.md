@@ -65,4 +65,4 @@ Still outside this foundation slice:
 - Keep physical movement execution, trajectory interpolation, position-to-footprint mapping, speed/cost/capability rules and detailed barrier interactions deferred until their approved contracts are ready.
 - Keep environmental redistribution, transport equations/rates, boundary exchange execution and material/energy ledgers in Step 0.3.
 
-The existing spatial-state foundation is not a movement algorithm and does not settle any of those deferred scientific or mechanical questions. See the [Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) for the remaining verification gate.
+The existing spatial-state foundation is not a movement algorithm and does not settle any of those deferred scientific or mechanical questions. The remaining Step 0.1 verification work is the adversarial public-API correctness audit listed in the [Development Roadmap](DEVELOPMENT-ROADMAP.md). The project-wide cross-artifact synchronization audit is tracked separately and is not a Step 0.1 exit gate.
