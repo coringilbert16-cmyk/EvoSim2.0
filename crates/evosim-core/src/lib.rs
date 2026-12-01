@@ -50,13 +50,14 @@ impl std::error::Error for SimulationError {}
 /// Validated run setup. Its environment and version pins are copied from one
 /// immutable environment configuration.
 #[derive(Debug, Clone, PartialEq)]
-pub struct SimulationConfig {
+pub struct SimulationConfig<P> {
     run_configuration: RunConfiguration,
+    environment_configuration: EnvironmentConfiguration<P>,
     initial_world: World,
 }
 
-impl SimulationConfig {
-    pub fn new<P: RunParameterSet>(
+impl<P: RunParameterSet + Clone> SimulationConfig<P> {
+    pub fn new(
         run_id: RunId,
         seed: u64,
         environment: &EnvironmentConfiguration<P>,
@@ -71,26 +72,29 @@ impl SimulationConfig {
         Ok(Self {
             run_configuration: RunConfiguration::new(run_id, seed, environment)
                 .map_err(SimulationError::InvalidConfiguration)?,
+            environment_configuration: environment.clone(),
             initial_world: environment.initial_world().clone(),
         })
     }
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct SimulationState {
+pub struct SimulationState<P> {
     schema_version: u32,
     engine_version: String,
     run_configuration: RunConfiguration,
+    environment_configuration: EnvironmentConfiguration<P>,
     world: World,
     tick: u64,
 }
 
-impl SimulationState {
-    pub fn initialize(config: SimulationConfig) -> Self {
+impl<P: Clone> SimulationState<P> {
+    pub fn initialize(config: SimulationConfig<P>) -> Self {
         Self {
             schema_version: STATE_SCHEMA_VERSION,
             engine_version: ENGINE_VERSION.to_owned(),
             run_configuration: config.run_configuration,
+            environment_configuration: config.environment_configuration,
             world: config.initial_world,
             tick: 0,
         }
@@ -118,6 +122,10 @@ impl SimulationState {
         &self.run_configuration
     }
 
+    pub fn environment_configuration(&self) -> &EnvironmentConfiguration<P> {
+        &self.environment_configuration
+    }
+
     pub fn world(&self) -> &World {
         &self.world
     }
@@ -126,17 +134,22 @@ impl SimulationState {
         self.tick
     }
 
-    pub fn snapshot(&self) -> SimulationSnapshot {
+    pub fn environment_configuration(&self) -> &EnvironmentConfiguration<P> {
+        &self.environment_configuration
+    }
+
+    pub fn snapshot(&self) -> SimulationSnapshot<P> {
         SimulationSnapshot {
             schema_version: self.schema_version,
             engine_version: self.engine_version.clone(),
             run_configuration: self.run_configuration.clone(),
+            environment_configuration: self.environment_configuration.clone(),
             world: self.world.clone(),
             tick: self.tick,
         }
     }
 
-    pub fn restore(snapshot: SimulationSnapshot) -> Result<Self, SimulationError> {
+    pub fn restore(snapshot: SimulationSnapshot<P>) -> Result<Self, SimulationError> {
         if snapshot.schema_version != STATE_SCHEMA_VERSION {
             return Err(SimulationError::InvalidSnapshot(format!(
                 "schema {} is not supported (expected {})",
@@ -146,6 +159,15 @@ impl SimulationState {
         if snapshot.run_configuration.schema_version().value() != snapshot.schema_version {
             return Err(SimulationError::InvalidSnapshot(
                 "run configuration schema does not match snapshot schema".into(),
+            ));
+        }
+        if !snapshot
+            .run_configuration
+            .matches_environment(&snapshot.environment_configuration)
+        {
+            return Err(SimulationError::InvalidSnapshot(
+                "run configuration pins do not match the retained environment configuration"
+                    .into(),
             ));
         }
         if snapshot.engine_version != ENGINE_VERSION {
@@ -158,6 +180,7 @@ impl SimulationState {
             schema_version: snapshot.schema_version,
             engine_version: snapshot.engine_version,
             run_configuration: snapshot.run_configuration,
+            environment_configuration: snapshot.environment_configuration,
             world: snapshot.world,
             tick: snapshot.tick,
         })
@@ -165,15 +188,16 @@ impl SimulationState {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct SimulationSnapshot {
+pub struct SimulationSnapshot<P> {
     schema_version: u32,
     engine_version: String,
     run_configuration: RunConfiguration,
+    environment_configuration: EnvironmentConfiguration<P>,
     world: World,
     tick: u64,
 }
 
-impl SimulationSnapshot {
+impl<P> SimulationSnapshot<P> {
     pub const fn schema_version(&self) -> u32 {
         self.schema_version
     }
