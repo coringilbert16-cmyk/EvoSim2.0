@@ -1480,7 +1480,7 @@ mod tests {
                 OrganismSpatialState::new(
                     WorldPosition::new(0.5, 0.5).unwrap(),
                     OrganismHeading::H90,
-                    footprint(&[(1, 0), (3, 0)]),
+                    footprint(&[(1, 0), (2, 0)]),
                 ),
             ),
             Err(EnvironmentError::SpatialCollision)
