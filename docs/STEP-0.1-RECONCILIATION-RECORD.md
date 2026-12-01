@@ -74,3 +74,12 @@ These are contract primitives, not a complete simulation. RunConfiguration is no
 ### Next implementation gate
 
 Complete the checkpoint contract as the relevant domains are implemented: scheduler/phase boundary, active process state, RNG internal state, event and ledger positions, and integrity metadata. Then encode the complete board-approved initial-world parameter schema, including typed value/unit compatibility, provenance and explicit unresolved values. Durable serialization/recovery follows only when the complete checkpoint boundary is represented. User-facing environment authoring controls remain subject to user review before GUI implementation.
+
+
+## Approved spatial-model change — 2026-12-01
+
+The user approved replacing the square patch grid and four/eight-neighbor spatial model with a finite hexagonal patch tessellation and six edge-sharing patch neighbors. Environmental material redistribution is restricted to adjacent patches and remains explicitly accounted. Organism travel uses twelve distinct headings at 30-degree intervals, represented independently from patch adjacency; movement distance/rate, usable headings, costs and capabilities remain evolvable and physically constrained. Multi-patch footprints, exclusive patch occupancy, full-path/destination validation, local access and conservation invariants remain required. The 40×40 reference is a patch-count reference, not a square-shape requirement.
+
+**Implementation status:** The existing Rust foundation still implements square coordinates and four/eight-neighbor adjacency. That code is now a legacy foundation requiring a deliberate migration; it has not been modified by this approval. No spatial movement or redistribution mechanics are authorized until the unresolved representation/calibration contracts are decided. Open decisions include hex coordinate/indexing, patch physical geometry and volume, world extent/edge shape, organism position representation, movement distance/rate, path discretization/collision tolerance, and boundary interaction. Add regression tests for six-neighbor topology, finite edges/no wraparound, edge-only transport, twelve unique headings, movement independent of patch adjacency, full-footprint movement and collision/path validation.
+
+**Board recording:** The user approved this change in conversation. The live tldraw board could not be read or edited in this session because editor calls repeatedly timed out; its board record therefore remains pending. The board remains the authoritative scientific specification.
