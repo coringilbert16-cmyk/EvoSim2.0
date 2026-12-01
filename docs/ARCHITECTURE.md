@@ -1,5 +1,10 @@
 # EvoSim2.0 software architecture
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Architecture status:** Rust-core authority, single ownership of mutable state, read-only evaluation, atomic commit, and the shared Transformation Engine/Simulation Engine separation are established architectural requirements. Detailed domain algorithms remain open until separately specified.
+
+
 ## Authority boundaries
 
 - `crates/evosim-core` is the sole authoritative simulation engine.
