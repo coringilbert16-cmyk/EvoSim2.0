@@ -45,7 +45,7 @@ A run pins:
 ### Run configuration
 
 A validated immutable configuration version contains:
-- selected initial profile and supported feature flags;
+- selected initial profile identity (`ProfileId`) and supported feature flags; every parameter's provenance scope must match that selected profile, and an empty parameter set is not run-ready;
 - world geometry, patch topology/neighborhood, boundary behavior and spatial units;
 - initial environmental material identities, finite quantities and distributions;
 - environmental energy-source definitions, spatial distributions, explicit external-input rules and gradients where configured;
