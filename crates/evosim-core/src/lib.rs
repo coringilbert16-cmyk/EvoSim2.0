@@ -5,6 +5,7 @@
 
 use std::fmt;
 
+pub mod environment;
 pub mod identity;
 pub mod material;
 pub mod quantity;
