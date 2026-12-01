@@ -101,7 +101,7 @@ The opaque finite information-bearing payload is associated with the applicable 
 
 Structures are owned by the organism and retain accounted constituent composition. Material incorporated into a structure is not simultaneously counted as a free resource pool. The initial MVS uses one selective membrane plus an external support layer; the general Structures foundation permits an ordered multilayer envelope.
 
-The organism owns its movement capability and proposed footprint. Environment validates spatial feasibility, including full path, boundaries, barriers, occupancy and obstruction. Local material access/capture/release is limited to accessible occupied patches; patches are not automatically pooled.
+The organism owns its movement capability and proposed footprint. Position is continuous world-frame Cartesian `(x, y)` in metres; heading is one of twelve distinct 30-degree directions; footprint is an explicit set of axial patch coordinates and is not inferred from either. The Environment spatial-occupancy foundation validates that every footprint patch exists, prevents multiple organisms occupying the same patch, and validates all caller-supplied intermediate full-footprint path samples and the destination before atomic occupancy replacement. Movement rate, path interpolation/tolerance, position-to-footprint mapping, barrier/obstruction semantics and detailed boundary interactions remain explicit unfinished contracts. Local material access/capture/release is limited to accessible occupied patches; patches are not automatically pooled.
 
 ## 6. Transformation and process contracts
 
