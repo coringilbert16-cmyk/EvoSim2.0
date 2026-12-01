@@ -109,6 +109,9 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Establish occupancy registration and collision checks for explicit footprint samples. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Bind spatial occupancy to its originating world identity and reject cross-world registration/movement. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [ ] Add regression coverage proving failed movement commits preserve every organism state and occupancy index. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [ ] Add regression coverage for partial footprint overlap during successful movement. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [ ] Add regression coverage proving organism removal clears only that organism's occupancy. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Audit occupancy-index consistency under all register, move, remove and failure paths, including adversarial/property-based cases. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
@@ -472,7 +475,7 @@ These apply to every milestone and remain active after earlier steps close.
 
 ## Current project position
 
-At the start of this roadmap revision, the active branch was `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The subsequent foundation audit corrections were verified on commit `2b478cb94131c22a27e0886ab451e1c522c8e9d4`: [GitHub Actions run 46707760854](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46707760854) passed formatting, Clippy, GUI build and all 53 Rust tests.
+At the start of this roadmap revision, the active branch was `implementation/step-0-foundation` at commit `9e3eb3aafb1cf58e687e0e863ee478c6c0933aa3`. The initial foundation audit corrections were verified on commit `2b478cb94131c22a27e0886ab451e1c522c8e9d4`: [GitHub Actions run 46707760854](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46707760854) passed formatting, Clippy, GUI build and all 53 Rust tests. Additional occupancy failure/removal regression cases have since been added and are awaiting their full CI run.
 
 **Current milestone:** Step 0.1 — Executable software foundation.  
 **Immediate next task:** Continue the adversarial audit of spatial occupancy and the remaining quantity/material/configuration contracts, focusing on removal/index consistency, failure atomicity, dimensional edge cases and parameter-schema integrity. Do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
