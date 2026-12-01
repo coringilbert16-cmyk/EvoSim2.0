@@ -5,7 +5,9 @@
 
 use std::fmt;
 
-pub mod identity;\npub mod material;\npub mod quantity;
+pub mod identity;
+pub mod material;
+pub mod quantity;
 
 use identity::RunId;
 
