@@ -369,7 +369,8 @@ mod tests {
 
     #[test]
     fn rejects_snapshot_when_retained_configuration_does_not_match_run_pins() {
-        let mut snapshot = SimulationState::initialize(simulation_config(1, "pin-mismatch")).snapshot();
+        let mut snapshot =
+            SimulationState::initialize(simulation_config(1, "pin-mismatch")).snapshot();
         let environment = snapshot.environment_configuration.clone();
         snapshot.environment_configuration = EnvironmentConfiguration::new(
             EnvironmentConfigurationMetadata::new(
