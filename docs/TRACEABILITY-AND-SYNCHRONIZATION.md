@@ -122,7 +122,7 @@ The initial MVS functional/opaque information representation is established for 
 
 The one-boundary membrane representation is provisional. The reference MVS membrane plus external support layer is a profile-specific established choice; the general Structures system must remain capable of ordered multilayer structures.
 
-Initial organism placement ownership remains unresolved until explicitly decided. Do not silently assign it to configuration or organism initialization. The canonical data-contract index lists Step 7.8 — Configuration & Parameters, but no standalone detailed 7.8 contract card is present; recover it or explicitly approve retirement/re-homing before claiming the configuration schema complete (AUD-022). Step 7.2 quantity-to-implementation coverage remains open until every admitted initial-world field maps to a typed quantity or explicit derivation (AUD-024).
+Initial organism placement ownership remains unresolved until explicitly decided. Do not silently assign it to configuration or organism initialization. Step 7.8 — Configuration & Parameters has been reconstructed and re-homed with explicit user approval; its original standalone wording remains unrecovered. The contract separates general requirements from the initial-MVS profile overlay and is cross-referenced in the board, decision register and roadmap. This resolves AUD-022's missing-contract disposition only: the field-level initial-world schema and profile coverage remain IN PROGRESS. Step 7.2 quantity-to-implementation coverage remains open until every admitted initial-world field maps to a typed quantity or explicit derivation (AUD-024).
 
 ## 9. Synchronization is not specification completion
 
