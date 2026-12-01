@@ -145,11 +145,11 @@ Stable patch identity, material definitions and inventories, patch-local conditi
 
 ### Contracts deliberately left open
 
-The hex coordinate/indexing convention (axial `(q, r)`), pointy-top physical mapping, center spacing/depth, and explicit finite patch-set boundary are now specified. This approval does not assign the continuous organism position representation, movement distance/rate calibration, path discretization/collision tolerance, or detailed boundary interaction. These must be specified and tested before implementing spatial movement or transport. Do not infer them from the twelve-heading decision.
+The hex coordinate/indexing convention (axial `(q, r)`), pointy-top physical mapping, center spacing/depth, explicit finite patch-set boundary, and continuous organism position representation are now specified. Organism positions use world-frame Cartesian `(x, y)` coordinates in metres, which may be negative. Footprints are explicit sets of axial patch coordinates and are not inferred from position, heading, or a prescribed body shape. Movement distance/rate calibration, path interpolation/collision tolerance, geometric position-to-footprint mapping, and detailed boundary/barrier interaction remain open. Do not infer them from the twelve-heading decision.
 
 ### Required implementation-map and test changes
 
-The Environment/World/Spatial Transport contract uses hex-patch identity and six-edge adjacency. Organism movement uses a distinct twelve-heading spatial movement contract, not patch-neighbor stepping. The initial topology and heading tests now cover six-neighbor adjacency, finite-edge behavior/no wraparound, and twelve unique 30° headings. Full-footprint translation, path/destination collision and boundary validation, edge-only transport eligibility, and unchanged material conservation/occupancy invariants remain future tests as those mechanics are implemented.
+The Environment/World/Spatial Transport contract uses hex-patch identity and six-edge adjacency. Organism position is continuous world-frame Cartesian `(x, y)` in metres, independent of axial patch identity. Twelve distinct headings remain separate from patch adjacency. The Rust foundation now represents explicit multi-patch footprints, validates finite-world membership and exclusive occupancy, and checks every caller-supplied intermediate footprint and destination before an atomic occupancy update. Movement-rate calibration, path interpolation/tolerance, geometric position-to-footprint mapping, barrier semantics and edge-only redistribution remain future work; no body shape or movement distance is inferred.
 
 
 ## Approved spatial-model supersession — 2026-12-01
