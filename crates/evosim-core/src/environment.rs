@@ -2,8 +2,8 @@
 //!
 //! Axial coordinates define topology only. Physical dimensions are derived
 //! from the configured centre-to-centre spacing and effective depth.
-//! Scientific traceability: EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001,
-//! and EVO-ENV-001. See `docs/DECISION-STATUS-REGISTER.md`.
+//! Scientific traceability: EVO-ARCH-001, EVO-WORLD-001, EVO-MOVE-001,
+//! EVO-SPAT-001 and EVO-ENV-001. See `docs/DECISION-STATUS-REGISTER.md`.
 
 use crate::{
     identity::{BoundaryDefinitionId, OrganismId, PatchId, WorldId},
