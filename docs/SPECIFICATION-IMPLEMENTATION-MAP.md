@@ -125,7 +125,7 @@ This map describes target responsibilities and verification obligations, not com
 
 ## Approved spatial-model amendment — 2026-12-01
 
-**Authority:** User-approved amendment recorded for the developmental board. This supersedes earlier square/rectangular patch-grid and four/eight-direction neighborhood wording wherever it conflicts. It does not change unrelated environmental, material, energy, organism, or accounting decisions.
+**Authority:** User-approved spatial amendment (2026-12-01). The live developmental-board recording is still pending because the board editor did not return a result during this session; this repository text records the approved decision but does not substitute for the board. Once recorded, it supersedes earlier square/rectangular patch-grid and four/eight-direction neighborhood wording wherever it conflicts. It does not change unrelated environmental, material, energy, organism, or accounting decisions.
 
 ### Approved contract
 
