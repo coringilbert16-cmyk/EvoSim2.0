@@ -152,11 +152,7 @@ impl Patch {
     ) -> Result<Self, EnvironmentError> {
         let mut seen = HashSet::new();
         for entry in &material_inventories {
-            let key = (
-                entry.material_id().clone(),
-                entry.material_version(),
-                entry.quantity().basis(),
-            );
+            let key = entry.material_id().clone();
             if !seen.insert(key) {
                 return Err(EnvironmentError::DuplicateMaterialInventoryEntry);
             }
@@ -476,15 +472,21 @@ mod tests {
     }
 
     #[test]
-    fn rejects_duplicate_material_inventory_entries() {
+    fn rejects_multiple_inventory_entries_for_same_material_identity() {
         let id = MaterialDefinitionId::new("material:glucose").unwrap();
-        let entry =
-            || MaterialInventoryEntry::new(id.clone(), 1, MaterialQuantity::Count(1)).unwrap();
+        let count_entry =
+            MaterialInventoryEntry::new(id.clone(), 1, MaterialQuantity::Count(1)).unwrap();
+        let amount_entry = MaterialInventoryEntry::new(
+            id,
+            2,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )
+        .unwrap();
         assert_eq!(
             Patch::new(
                 PatchId::new("patch-0-0").unwrap(),
                 PatchCoordinate::new(0, 0),
-                vec![entry(), entry()]
+                vec![count_entry, amount_entry]
             )
             .unwrap_err(),
             EnvironmentError::DuplicateMaterialInventoryEntry
