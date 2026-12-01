@@ -24,6 +24,9 @@
 ### Run configuration
 
 - RunConfiguration pins run ID, seed, configuration ID/version, model version, catalog version and schema version from the selected environment configuration.
+- SimulationConfig now requires an environment configuration, validates its schema version, and creates the pinned RunConfiguration.
+- SimulationState owns the run pins and initial World; its fields are private and exposed read-only.
+- SimulationSnapshot captures run pins, World, engine/schema versions and tick. Restore rejects unsupported engine/schema versions and mismatched run-configuration schema.
 - The run record captures exact provenance rather than relying on display names or a mutable current configuration.
 
 ## Explicit unresolved values preserved
@@ -45,11 +48,11 @@ CI for the configuration-contract implementation passed formatting, Clippy, Rust
 ## Remaining work — do not overstate completion
 
 - The parameter unit symbol is retained as provenance metadata; profile-specific schemas still need dimensional/unit compatibility validation between each field's value type and declared unit.
-- The current SimulationConfig/SimulationState lifecycle has not yet been migrated to require and retain RunConfiguration pins.
-- Environment configuration serialization, durable save/load, version migration and fail-closed recovery are not implemented.
+- Snapshot is currently an in-memory Rust value, not a durable serialized checkpoint. Save/load, schema migration and recovery from persisted bytes are not implemented.
+- Full continuation state is not yet present: scheduler/phase state, active process instances, RNG internal state, event history and material/energy ledgers remain future checkpoint fields. The seed is retained, but no authoritative RNG stream is implemented.
 - The generic parameter set is a typed extension point; the complete board-approved initial-world parameter schema is not yet encoded.
 - The GUI does not yet expose environment authoring, validation, save/duplicate/load or run setup. Those user-facing controls require the approved parameter schema and your review before implementation.
 
 ## Next Step 0.1 gate
 
-Integrate RunConfiguration into the authoritative simulation lifecycle and snapshots without weakening compatibility checks. Then define the complete initial-world parameter schema from the board, including parameter status, units, provenance, profile scope and explicit unresolved entries. Only after those contracts exist should persistence and GUI configuration workflows be wired.
+Complete the checkpoint contract by adding the scheduler/phase boundary, active process state, RNG state, event/ledger positions and integrity metadata when those domains are implemented. Then define the complete initial-world parameter schema from the board, including parameter status, unit/value compatibility, provenance, profile scope and explicit unresolved entries. Only after those contracts exist should durable persistence and GUI configuration workflows be wired.
