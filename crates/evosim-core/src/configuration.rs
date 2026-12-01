@@ -82,6 +82,7 @@ pub struct ConfigurationParameter<T> {
     status: ParameterStatus,
     value: Option<T>,
     provenance: ParameterProvenance,
+    required: bool,
 }
 
 impl<T> ConfigurationParameter<T> {
@@ -90,6 +91,7 @@ impl<T> ConfigurationParameter<T> {
         status: ParameterStatus,
         value: Option<T>,
         provenance: ParameterProvenance,
+        required: bool,
     ) -> Result<Self, ConfigurationError> {
         match (status, value.is_some()) {
             (ParameterStatus::Unresolved, true) => {
@@ -104,6 +106,7 @@ impl<T> ConfigurationParameter<T> {
             status,
             value,
             provenance,
+            required,
         })
     }
 
@@ -121,6 +124,46 @@ impl<T> ConfigurationParameter<T> {
 
     pub fn provenance(&self) -> &ParameterProvenance {
         &self.provenance
+    }
+
+    pub const fn is_required(&self) -> bool {
+        self.required
+    }
+
+    pub fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        if self.required && self.status == ParameterStatus::Unresolved {
+            return Err(ConfigurationError::UnresolvedRequiredParameter(
+                self.id.clone(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// A profile-specific parameter set validates every required parameter before
+/// it can be used to initialize a run.
+pub trait RunParameterSet {
+    fn validate_for_run(&self) -> Result<(), ConfigurationError>;
+}
+
+impl RunParameterSet for () {
+    fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        Ok(())
+    }
+}
+
+impl<T> RunParameterSet for ConfigurationParameter<T> {
+    fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        ConfigurationParameter::validate_for_run(self)
+    }
+}
+
+impl<T> RunParameterSet for Vec<ConfigurationParameter<T>> {
+    fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        for parameter in self {
+            parameter.validate_for_run()?;
+        }
+        Ok(())
     }
 }
 
@@ -188,6 +231,13 @@ impl<P> EnvironmentConfiguration<P> {
     pub fn initial_world(&self) -> &World {
         &self.initial_world
     }
+
+    pub fn validate_for_run(&self) -> Result<(), ConfigurationError>
+    where
+        P: RunParameterSet,
+    {
+        self.parameters.validate_for_run()
+    }
 }
 
 /// Exact run-time pins for a simulation. The configuration values themselves
@@ -252,6 +302,7 @@ pub enum ConfigurationError {
     EmptyRationale,
     UnresolvedParameterHasValue,
     ResolvedParameterMissingValue,
+    UnresolvedRequiredParameter(ParameterId),
     ZeroSchemaVersion,
 }
 
@@ -268,6 +319,9 @@ impl fmt::Display for ConfigurationError {
             }
             Self::ResolvedParameterMissingValue => {
                 f.write_str("a resolved parameter must contain a value")
+            }
+            Self::UnresolvedRequiredParameter(id) => {
+                write!(f, "required configuration parameter {id} is unresolved")
             }
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
         }
@@ -327,6 +381,7 @@ mod tests {
                     ProfileId::new("profile:initial-world").unwrap(),
                 )
                 .unwrap(),
+                true,
             )
             .unwrap(),
         };
@@ -359,6 +414,7 @@ mod tests {
             ParameterStatus::Unresolved,
             None,
             provenance(),
+            true,
         )
         .unwrap();
         assert_eq!(parameter.status(), ParameterStatus::Unresolved);
@@ -377,6 +433,7 @@ mod tests {
                 status,
                 Some(0.5_f64),
                 provenance(),
+                true,
             )
             .unwrap();
             assert_eq!(parameter.value(), Some(&0.5));
@@ -391,6 +448,7 @@ mod tests {
                 ParameterStatus::Unresolved,
                 Some(1.0_f64),
                 provenance(),
+                true,
             )
             .unwrap_err(),
             ConfigurationError::UnresolvedParameterHasValue
@@ -401,6 +459,7 @@ mod tests {
                 ParameterStatus::Approved,
                 None,
                 provenance(),
+                true,
             )
             .unwrap_err(),
             ConfigurationError::ResolvedParameterMissingValue
@@ -447,6 +506,12 @@ mod tests {
             .glucose_concentration
             .value()
             .is_none());
+        assert_eq!(
+            environment.validate_for_run(),
+            Err(ConfigurationError::UnresolvedRequiredParameter(
+                ParameterId::new("parameter:glucose-concentration").unwrap()
+            ))
+        );
     }
 
     #[test]
