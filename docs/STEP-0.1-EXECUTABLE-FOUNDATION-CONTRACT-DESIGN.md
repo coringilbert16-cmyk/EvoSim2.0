@@ -54,7 +54,7 @@ A validated immutable configuration version contains:
 - scheduler/runtime controls and explicitly supported interventions;
 - exact schema/model/catalog version pins.
 
-A candidate configuration is validated in full before a run exists. Unsupported or missing required settings reject initialization atomically. The generic grid is configurable; the MVS reference 40×40 grid is profile data, not a universal engine limit. Unresolved calibration values remain required inputs or explicitly unresolved profile fields; do not invent defaults.
+A candidate configuration is validated in full before a run exists. Unsupported or missing required settings reject initialization atomically. The finite hex patch set is configurable; the MVS reference 40×40 patch count is profile data, not a square geometry or universal engine limit. Unresolved calibration values remain required inputs or explicitly unresolved profile fields; do not invent defaults.
 
 ## 4. World and Environment ownership contract
 
@@ -64,7 +64,7 @@ A candidate configuration is validated in full before a run exists. Unsupported 
 - stable world identity and run reference;
 - configurable finite rectangular 2-D geometry;
 - stable patch identities and coordinates/geometry;
-- configured adjacency, initially supporting eight-directional neighborhoods;
+- six edge-sharing axial patch neighbors; organism travel headings are separately represented as twelve distinct 30-degree directions;
 - explicit boundary mode: closed, open or configured reservoir.
 
 ### Patch
