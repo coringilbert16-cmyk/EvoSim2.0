@@ -1,0 +1,38 @@
+# Step 0.1 — Canonical Quantity and Material Contracts
+
+**Status:** Initial Rust contract layer implemented; CI verification pending for this commit series.
+
+## Implemented
+
+- SI-valued nonnegative finite quantity wrappers: amount of substance (mol), mass (kg), energy (J), volume (m³), length (m), thermodynamic temperature (K), and pressure (Pa).
+- Material inventory basis is explicit: amount of substance, mass, or integral count.
+- Checked addition/subtraction rejects overflow, negative balances, and incompatible material quantity bases.
+- Zero is a valid quantity. Absence remains represented separately (for example, `Option<T>`).
+- Material definitions have stable typed identity, positive version, and non-empty display label.
+- Inventory entries retain material identity, definition version, and quantity basis.
+- No conversions between mass, amount, and count are inferred. Such conversions require explicit approved material properties and rules.
+
+## Scientific boundaries preserved
+
+- A material definition does not imply biological usability, membership in R1–R10, or participation in any transformation.
+- This implementation does not classify glucose, clay, quartz, or any other named substance into a functional resource category.
+- Energy in joules is a physical quantity, not an ATP reserve and not a spendable environmental energy currency.
+- No stoichiometry, molecular weights, densities, rates, or calibration values are introduced.
+- Quantity wrappers validate representation only; domain owners and transaction logic will enforce conservation and inventory ownership.
+
+## Known limitations / next work
+
+- Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
+- Environmental energy-source potential/state and ATP quantity need separate domain records; this layer only supplies the distinct physical joule quantity.
+- Material catalog provenance and cross-reference validation will be integrated with immutable configuration/run contracts.
+- Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
+
+## Tests added
+
+- Reject negative, NaN, and infinite continuous values.
+- Accept explicit zero and distinguish it from absence.
+- Reject arithmetic across incompatible material quantity bases.
+- Detect integer count overflow.
+- Preserve separate joule-valued energy type.
+- Validate material definition identity, version, and display label.
+- Preserve material identity/version/basis in inventory entries.
