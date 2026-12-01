@@ -61,9 +61,6 @@ impl SimulationConfig {
         seed: u64,
         environment: &EnvironmentConfiguration<P>,
     ) -> Result<Self, SimulationError> {
-        environment
-            .validate_for_run()
-            .map_err(SimulationError::InvalidConfiguration)?;
         let actual_schema = environment.schema_version().value();
         if actual_schema != STATE_SCHEMA_VERSION {
             return Err(SimulationError::UnsupportedConfigurationSchema {
@@ -72,7 +69,8 @@ impl SimulationConfig {
             });
         }
         Ok(Self {
-            run_configuration: RunConfiguration::new(run_id, seed, environment),
+            run_configuration: RunConfiguration::new(run_id, seed, environment)
+                .map_err(SimulationError::InvalidConfiguration)?,
             initial_world: environment.initial_world().clone(),
         })
     }
@@ -293,7 +291,8 @@ mod tests {
             RunId::new("test").unwrap(),
             1,
             &environment_configuration(STATE_SCHEMA_VERSION + 1),
-        );
+        )
+        .unwrap();
         assert!(SimulationState::restore(snapshot).is_err());
     }
 
