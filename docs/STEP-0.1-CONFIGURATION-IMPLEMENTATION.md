@@ -12,7 +12,7 @@
 - Unresolved parameters cannot carry a value. Approved, derived and provisional parameters cannot omit a value.
 - ParameterProvenance retains unit symbol, source, rationale and typed profile scope.
 - Configuration values implement the `UnitTagged` contract. The declared unit must exactly match the value type's canonical unit symbol at construction; raw untyped floating-point values cannot be used as configuration values.
-- Canonical unit tags are available for the foundation SI quantity types, including concentration in `mol/L`; the explicit dimensionless marker type `()` uses unit `1`.
+- Canonical unit tags are available for the foundation SI quantity types, including concentration in canonical `mol/m^3`; explicit conversion helpers accept/display `mol/L` at input/output boundaries. The explicit dimensionless marker type `()` uses unit `1`.
 - Parameter and profile identities are distinct opaque IDs.
 - Each immutable environment configuration pins its selected `ProfileId`.
 - A parameter set must be non-empty, and every parameter's provenance profile must match the selected configuration profile. Mixed-profile and mismatched-profile sets fail validation before run creation.
@@ -47,7 +47,7 @@ This is not yet the complete approved initial-world profile. The following confi
 
 These are required categories in the executable foundation contract, not permission to invent values or mechanics. Until each is represented and validated, the generic parameter-set extension point must not be treated as proof that the MVS schema is complete.
 
-## Explicit unresolved values preserved
+## Concentration unit correction\n\nThe approved Step 7.2 requires canonical internal concentration storage in `mol/m^3`, referenced to an explicitly defined local volume. `ConcentrationMolPerCubicMetre` now stores that canonical unit. `mol/L` is supported only through explicit boundary conversion (1 mol/L = 1,000 mol/m^3); it is not used as the internal configuration unit. This does not resolve the glucose concentration value or its reference-volume calibration.\n\n## Explicit unresolved values preserved
 
 The test profile contains an unresolved initial glucose concentration with its unit, source, rationale and profile scope. It has no numerical value. This is deliberate: Step 7.11B.3P leaves the concentration and related initial quantities for coupled calibration. No default is substituted to make configuration construction appear complete.
 
