@@ -421,12 +421,12 @@ mod tests {
             BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
         },
         identity::{PatchId, WorldId},
-        quantity::{ConcentrationMolPerLitre, LengthMetre},
+        quantity::{ConcentrationMolPerCubicMetre, LengthMetre},
     };
 
     #[derive(Debug, Clone, PartialEq)]
     struct InitialWorldParameters {
-        glucose_concentration: ConfigurationParameter<ConcentrationMolPerLitre>,
+        glucose_concentration: ConfigurationParameter<ConcentrationMolPerCubicMetre>,
     }
 
     impl RunParameterSet for InitialWorldParameters {
@@ -470,7 +470,7 @@ mod tests {
                 ParameterStatus::Unresolved,
                 None,
                 ParameterProvenance::new(
-                    "mol/L",
+                    "mol/m^3",
                     "approved developmental board Step 7.11B.3P",
                     "initial glucose concentration remains uncalibrated",
                     ProfileId::new("profile:initial-world").unwrap(),
@@ -507,7 +507,7 @@ mod tests {
 
     fn concentration_provenance() -> ParameterProvenance {
         ParameterProvenance::new(
-            "mol/L",
+            "mol/m^3",
             "approved developmental board Step 7.11B.3P",
             "initial glucose concentration remains uncalibrated",
             ProfileId::new("profile:initial-world").unwrap(),
@@ -517,7 +517,7 @@ mod tests {
 
     #[test]
     fn unresolved_parameters_remain_explicitly_without_values() {
-        let parameter = ConfigurationParameter::<ConcentrationMolPerLitre>::new(
+        let parameter = ConfigurationParameter::<ConcentrationMolPerCubicMetre>::new(
             ParameterId::new("parameter:glucose-concentration").unwrap(),
             ParameterStatus::Unresolved,
             None,
@@ -567,9 +567,9 @@ mod tests {
             ConfigurationParameter::new(
                 ParameterId::new("parameter:unresolved").unwrap(),
                 ParameterStatus::Unresolved,
-                Some(ConcentrationMolPerLitre::new(1.0).unwrap()),
+                Some(ConcentrationMolPerCubicMetre::new(1.0).unwrap()),
                 ParameterProvenance::new(
-                    "mol/L",
+                    "mol/m^3",
                     "unit test",
                     "concentration value for constructor validation",
                     ProfileId::new("profile:initial-world").unwrap(),
@@ -600,7 +600,7 @@ mod tests {
             ParameterStatus::Approved,
             Some(LengthMetre::new(1.0).unwrap()),
             ParameterProvenance::new(
-                "mol/L",
+                "mol/m^3",
                 "unit test",
                 "deliberately incompatible declared unit",
                 ProfileId::new("profile:initial-world").unwrap(),
@@ -612,7 +612,7 @@ mod tests {
         assert_eq!(
             error,
             ConfigurationError::UnitValueMismatch {
-                declared: "mol/L".into(),
+                declared: "mol/m^3".into(),
                 value: "m".into(),
             }
         );
