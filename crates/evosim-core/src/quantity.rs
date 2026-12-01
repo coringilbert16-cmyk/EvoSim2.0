@@ -11,6 +11,7 @@ pub enum QuantityError {
     NonFinite,
     Negative,
     Overflow,
+    IncompatibleBasis,
 }
 
 impl fmt::Display for QuantityError {
@@ -116,8 +117,8 @@ impl MaterialQuantity {
             (Self::Count(a), Self::Count(b)) => a
                 .checked_sub(b)
                 .map(Self::Count)
-                .map_err(|_| QuantityError::Negative),
-            _ => Err(QuantityError::Negative),
+                .ok_or(QuantityError::Negative),
+            _ => Err(QuantityError::IncompatibleBasis),
         }
     }
 }
