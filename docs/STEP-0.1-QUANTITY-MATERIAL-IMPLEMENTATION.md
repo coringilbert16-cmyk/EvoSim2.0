@@ -6,7 +6,7 @@
 > **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** representation contracts, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implemented types do not approve biological conversion or transport rules.
 
 
-**Status:** Initial Rust contract layer implemented; CI verification pending for this commit series.
+**Status:** Initial Rust contract layer implemented. The current active-branch source is included in full CI run [46722792023](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46722792023), which passed on commit `c1446e0c47cda67bac5522c8a068309607555902`. This verifies the current workspace checks; it does not close the remaining Step 0.1 cross-artifact audit or prove material-ledger conservation, which is not implemented here.
 
 ## Implemented
 
