@@ -64,8 +64,8 @@ The environment foundation implementation and configuration implementation have 
 - STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md
 - STEP-0.1-CONFIGURATION-IMPLEMENTATION.md
 
-These are contract primitives, not a complete simulation. RunConfiguration is not yet wired into SimulationState or checkpoint persistence. The full initial-world parameter schema, unit/value compatibility checks, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. No biological equations or numerical defaults were added.
+These are contract primitives, not a complete simulation. RunConfiguration is now required by SimulationConfig and retained by SimulationState/Snapshot with the initial World. Durable checkpoint serialization is not yet implemented. The full initial-world parameter schema, unit/value compatibility checks, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. No biological equations or numerical defaults were added.
 
 ### Next implementation gate
 
-Integrate RunConfiguration and its exact provenance pins into the authoritative run lifecycle and snapshot contract. Add compatibility/fail-closed tests before implementing durable serialization. Then encode the complete board-approved initial-world parameter schema with unresolved values retained explicitly. User-facing environment authoring controls remain subject to user review before GUI implementation.
+Complete the checkpoint contract as the relevant domains are implemented: scheduler/phase boundary, active process state, RNG internal state, event and ledger positions, and integrity metadata. Then encode the complete board-approved initial-world parameter schema, including unit/value compatibility, provenance and explicit unresolved values. Durable serialization/recovery follows only when the complete checkpoint boundary is represented. User-facing environment authoring controls remain subject to user review before GUI implementation.
