@@ -24,7 +24,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | World topology | Finite explicit pointy-top hexagonal patch set, axial coordinates, six edge-sharing neighbors and no implicit wraparound. | 40×40 is a reference patch count, not a required square geometry or universal world size. |
 | Organism headings | Twelve distinct headings, separated by 30 degrees. | They are not aliases for six patch-neighbor directions. |
 | Spatial representation | Cartesian world position, heading and explicit patch footprint are separate state elements. | Do not infer body shape or footprint from position/heading. |
-| Local redistribution constraint | Environmental redistribution, when implemented, is restricted to edge-adjacent patches. | This does not select a transport equation, rate, direction rule or mechanism. |
+| Environmental redistribution | One configurable, material/energy-specific redistribution system; material movement is limited to edge-adjacent hex patches and obeys material properties, local driving gradients/availability, conditions, barriers and capacity/rate constraints. Transfers conserve material. | High-level drivers and accounting constraints are established; exact per-material laws, equations, coefficients and calibration remain undecided. |
 | Accounting principles | Material identity and quantity must be conserved/accounted; no hidden pooling, replenishment, external input or unrecorded boundary exchange. | Detailed ledger and transfer algorithms remain future work. |
 | State ownership | Organisms and World/Environment own their respective state; engines coordinate/evaluate operations rather than becoming duplicate state owners. | Exact implementation boundaries may evolve while preserving single ownership. |
 | Evaluation and commit | Evaluation is read-only; state changes occur through validated commits, with failed/deferred work having no partial effect. | Detailed scheduler/conflict-resolution algorithms are not all specified. |
@@ -38,12 +38,12 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | Area | Current provisional approach | Required protection |
 |---|---|---|
 | Membrane/boundary | Use one organizational membrane boundary for the initial software model. | Do not equate one software boundary with a universal one-physical-layer law. General Structures must permit ordered multilayer envelopes and later specialized regions/interfaces. |
-| Information/DNA | Begin with finite, opaque, heritable information state associated with its material carrier. | Opaque storage is an initial abstraction, not a permanent ban on sequence-, component- or molecule-level representations if later required. DNA/RNA sequence simulation is not required now. |
+| Information/DNA | The initial MVS uses finite, opaque, functional heritable information state associated with its material carrier. | This abstraction is established for the initial MVS; it does not decide the resolution of every future organism profile. Higher-resolution representation would require separate approval. |
 | Initial MVS structure | Start with the reference selective membrane and external support layer. | Keep the structure schema extensible; do not impose the reference profile as a universal organism limit. |
 | Initial organism profile | Use the reference heterotroph/freshwater scenario as the first integrated test target. | Profile-specific values and structures must not become universal engine defaults. |
 | Generic transaction substrate | Plan a shared, data-driven transaction/evaluation/commit architecture. | This is execution architecture, not approval of particular biochemical equations or kinetic laws. |
-| Information payload encoding | Keep payload internals abstract until information mechanics are designed. | Preserve versioning, inheritance, mutation and causal-expression extension points; do not freeze a byte-string or gene-instruction interpretation prematurely. |
-| Environmental transport implementation | Use local adjacent-patch operations and explicit accounting as the implementation boundary. | Do not select diffusion, active transport, advection, random redistribution or a numerical solver without a separate approved model decision. |
+| Information payload encoding | Use the approved finite abstract information state for the initial MVS; preserve versioning, inheritance, variation and causal-expression extension points. | Mutation operators, copying fidelity and expression/interpretation mechanics remain to be specified; do not silently change the MVS abstraction. |
+| Environmental transport implementation | Implement the established shared configurable redistribution contract without choosing a per-material law prematurely. | Exact law family, equations, coefficients, solver and calibrated rates remain undecided per material/source. |
 
 ## 3. Undecided scientific and algorithmic questions
 
@@ -56,13 +56,13 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 - What are the numerical algorithms, stability constraints, tolerances and calibration values?
 - What are the detailed membrane permeability/transport mechanisms and their relationship to environmental transport?
 
-**Known constraint:** environmental redistribution may only connect edge-adjacent patches and must preserve identity and quantity. The mechanism itself is not yet approved.
+**Known constraints:** environmental redistribution may only connect edge-adjacent patches, must preserve identity and quantity, and must account for material-specific transport properties, local driving conditions, barriers, and capacity/rate. The high-level model is approved; exact per-material transport laws and numerical equations are not yet selected.
 
 ### Transaction mathematics and interactions
 
 **Already established:** the Universal Transformation Specification is approved as the common definition contract (inputs, outputs, validity/conservation, capability requirements, conditions, kinetics/capacity, energy consequences and state changes); all seven categories use one shared execution mechanism. The Step 7.11.2 kinetic specification is approved as a framework: choose a suitable rate-law family per transformation, with limiting factors, capacities, conditions, time/units, justified stochasticity, calibration rationale and validation.
 
-**Still undecided / to be specified per transformation:** the selected executable equation/rule for each D1–D10 definition, exact stoichiometry and coefficients, numerical parameters, calibrated rate/capacity/operating ranges and any process-specific method. Also specify precise scheduling/arbitration and conflict-resolution behavior for simultaneous requests competing for materials, machinery, space or ATP.
+**Still undecided / to be audited per transformation:** the initial D1–D10 catalogue contains definition records and some process-specific pathway decisions, but their level of completion is not uniform. For each definition, verify whether its exact executable equation/rule, stoichiometry, coefficients, numerical method, calibrated rate/capacity and operating ranges are actually approved. Do not label the entire catalogue either “fully designed” or “not designed” without that definition-by-definition audit. Also specify precise scheduling/arbitration and conflict-resolution behavior for simultaneous requests competing for materials, machinery, space or ATP.
 - How are inputs selected, acquired, reserved and consumed?
 - How do outputs, coproducts, intermediates, residuals and losses behave?
 - How do transactions interact when they compete for shared materials, machinery, space or ATP?
