@@ -28,7 +28,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | Accounting principles | Material identity and quantity must be conserved/accounted; no hidden pooling, replenishment, external input or unrecorded boundary exchange. | Detailed ledger and transfer algorithms remain future work. |
 | State ownership | Organisms and World/Environment own their respective state; engines coordinate/evaluate operations rather than becoming duplicate state owners. | Exact implementation boundaries may evolve while preserving single ownership. |
 | Evaluation and commit | Evaluation is read-only; state changes occur through validated commits, with failed/deferred work having no partial effect. | Detailed scheduler/conflict-resolution algorithms are not all specified. |
-| Observation | GUI and analysis are non-authoritative; the Rust core owns simulation behavior. | Visualization must not change outcomes. |
+| Software authority | Rust core owns simulation behavior; GUI and analysis are non-authoritative clients/observers; CI verifies the version-controlled implementation. | Visualization must not change outcomes or become a second simulation implementation. |
 | Boundary classes | Closed, open and reservoir boundary concepts are distinct. | Exact flux/source/sink mechanics remain to be specified. |
 | Reference MVS | Initial reference profile: one genome-configured heterotrophic prokaryotic organism in a finite freshwater environment; 40×40 is a reference patch count. | A starting test profile, not a universal biological or engine limit. |
 | MVS structure | Reference MVS specifies a selective membrane and an external support layer. | This profile choice does not prohibit multilayer structures in the general model. |
