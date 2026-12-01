@@ -103,23 +103,23 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.1.B Canonical identity and quantities
 
-- [x] Establish strongly typed, non-interchangeable entity identifiers. [identity.rs](../crates/evosim-core/src/identity.rs)
-- [x] Audit all persistent identifier domains for blank-value rejection and opaque-value preservation. [identity.rs](../crates/evosim-core/src/identity.rs)
-- [x] Establish canonical SI quantity types and validation for the currently represented quantities. [quantity.rs](../crates/evosim-core/src/quantity.rs)
-- [x] Audit dimensional operations, conversions, overflow/underflow and invalid-value handling across every quantity type. [quantity.rs](../crates/evosim-core/src/quantity.rs)
+- [x] Establish strongly typed, non-interchangeable entity identifiers. **[EVO-CONFIG-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
+- [x] Audit all persistent identifier domains for blank-value rejection and opaque-value preservation. **[EVO-CONFIG-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
+- [x] Establish canonical SI quantity types and validation for the currently represented quantities. **[EVO-MAT-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs)
+- [x] Audit dimensional operations, conversions, overflow/underflow and invalid-value handling across every quantity type. **[EVO-MAT-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs)
 - [ ] Add explicit types for any additional compound quantities before they are admitted into configuration schemas. [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Configuration contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 
 ### 0.1.C Material identity and local world representation
 
-- [x] Establish versioned material identity and typed inventory-entry foundations. [material.rs](../crates/evosim-core/src/material.rs)
-- [x] Establish finite explicit world patch membership and stable axial patch coordinates. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Establish finite hexagonal patch adjacency with six edge-sharing neighbors and no wraparound. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Correct and test pointy-top hex physical geometry so all six adjacent patch centres are separated by the declared centre spacing. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Establish twelve distinct organism headings separated by 30 degrees, independent of the six patch-neighbor directions. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Establish signed continuous Cartesian world positions in metres, independently from axial patch coordinates. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Establish explicit non-empty, unique multi-patch organism footprints without assuming a footprint shape. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Establish occupancy registration and collision checks for explicit footprint samples. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish versioned material identity and typed inventory-entry foundations. **[EVO-MAT-001]** [material.rs](../crates/evosim-core/src/material.rs)
+- [x] Establish finite explicit world patch membership and stable axial patch coordinates. **[EVO-WORLD-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish finite hexagonal patch adjacency with six edge-sharing neighbors and no wraparound. **[EVO-WORLD-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Correct and test pointy-top hex physical geometry so all six adjacent patch centres are separated by the declared centre spacing. **[EVO-WORLD-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish twelve distinct organism headings separated by 30 degrees, independent of the six patch-neighbor directions. **[EVO-MOVE-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish signed continuous Cartesian world positions in metres, independently from axial patch coordinates. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish explicit non-empty, unique multi-patch organism footprints without assuming a footprint shape. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish occupancy registration and collision checks for explicit footprint samples. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Bind spatial occupancy to its originating world identity and reject cross-world registration/movement. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Add regression coverage proving failed movement commits preserve every organism state and occupancy index. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Add regression coverage for partial footprint overlap during successful movement. [environment.rs](../crates/evosim-core/src/environment.rs)
@@ -132,9 +132,9 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.1.D Immutable configuration and run identity
 
-- [x] Establish typed configuration parameter values, provenance and status foundations. [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Establish typed configuration parameter values, provenance and status foundations. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
 - [ ] Represent environmental energy-source definitions and initial local availability/gradients with typed, versioned configuration fields, distinct from material inventories and ATP. [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [ ] Represent per-patch environmental condition status/provenance and only the approved operating-range/consistency rules. [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
