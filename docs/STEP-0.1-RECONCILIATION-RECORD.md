@@ -60,11 +60,11 @@ Keep all domain fields traceable to the board's Steps 7.1–7.11. Do not assign 
 The first executable contract slices are now present on implementation/step-0-foundation:
 
 - Typed SI quantities and versioned material identity/inventory entries.
-- Finite world geometry, stable patch identity/coordinates, explicit boundary modes, configurable four/eight-direction adjacency, finite-edge behavior and patch-local inventories.
+- Finite world geometry, stable patch identity/coordinates, explicit boundary modes, six-neighbor axial-hex adjacency, finite-edge behavior and patch-local inventories.
 - Parameter status/provenance records, profile-typed immutable environment configuration versions, typed canonical-unit compatibility checks, and run records pinning configuration/model/catalog/schema/profile versions and seed.
 - SimulationState and in-memory snapshots retain the exact immutable environment configuration and its full parameter/provenance records. Restore rejects a snapshot whose retained configuration pins do not match the run record.
 
-The environment foundation implementation and configuration implementation have passed GitHub Actions formatting, Clippy, Rust tests, and GUI build checks. See the implementation records:
+The earlier environment foundation and configuration implementation passed GitHub Actions formatting, Clippy, Rust tests, and GUI build checks at that point in development. The current hex-geometry correction and executable API migration require a fresh CI run. See the implementation records:
 - STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md
 - STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md
 - STEP-0.1-CONFIGURATION-IMPLEMENTATION.md
@@ -80,6 +80,18 @@ Complete the checkpoint contract as the relevant domains are implemented: schedu
 
 The user approved replacing the square patch grid and four/eight-neighbor spatial model with a finite hexagonal patch tessellation and six edge-sharing patch neighbors. Environmental material redistribution is restricted to adjacent patches and remains explicitly accounted. Organism travel uses twelve distinct headings at 30-degree intervals, represented independently from patch adjacency; movement distance/rate, usable headings, costs and capabilities remain evolvable and physically constrained. Multi-patch footprints, exclusive patch occupancy, full-path/destination validation, local access and conservation invariants remain required. The 40×40 reference is a patch-count reference, not a square-shape requirement.
 
-**Implementation status:** The existing Rust foundation still implements square coordinates and four/eight-neighbor adjacency. That code is now a legacy foundation requiring a deliberate migration; it has not been modified by this approval. No spatial movement or redistribution mechanics are authorized until the unresolved representation/calibration contracts are decided. Open decisions include hex coordinate/indexing, patch physical geometry and volume, world extent/edge shape, organism position representation, movement distance/rate, path discretization/collision tolerance, and boundary interaction. Add regression tests for six-neighbor topology, finite edges/no wraparound, edge-only transport, twelve unique headings, movement independent of patch adjacency, full-footprint movement and collision/path validation.
+**Implementation status:** The Rust foundation now implements finite axial hex coordinates, six edge-sharing patch neighbors, pointy-top physical geometry, and twelve distinct 30-degree organism headings. The square-grid/four-or-eight-neighbor description above is superseded. Continuous organism movement, footprint/occupancy, collision/path validation and redistribution execution remain unimplemented. Open decisions include hex coordinate/indexing, patch physical geometry and volume, world extent/edge shape, organism position representation, movement distance/rate, path discretization/collision tolerance, and boundary interaction. Add regression tests for six-neighbor topology, finite edges/no wraparound, edge-only transport, twelve unique headings, movement independent of patch adjacency, full-footprint movement and collision/path validation.
 
 **Board recording:** The user approved this change in conversation. The live tldraw board could not be read or edited in this session because editor calls repeatedly timed out; its board record therefore remains pending. The board remains the authoritative scientific specification.
+
+
+### Geometry and executable-entry correction — 2026-12-01
+
+The first physical mapping used a centre basis whose adjacent-coordinate separation was `√3 d`, despite declaring `d` as the centre-to-centre spacing. The mapping is corrected to:
+
+- `X = X₀ + d(q + r/2)`
+- `Y = Y₀ + (√3/2)dr`
+
+Each of the six axial neighbor offsets therefore maps to a physical center exactly `d` away. Regression coverage checks all six offsets. The executable example was also migrated to the current `WorldGeometry` and `World` APIs and no longer refers to the retired `NeighborhoodTopology::EightDirectional` type.
+
+These edits correct the spatial foundation only; they do not implement continuous organism movement, footprints, collision, transport, or biological processes. CI status for these latest commits must be checked separately.
