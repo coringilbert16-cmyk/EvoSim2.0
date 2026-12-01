@@ -1,6 +1,6 @@
 # Step 0.1 — Environment and Spatial Foundation Implementation
 
-**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Rust workspace formatting has been applied; full CI validation of the corrected source is pending.
+**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Rust workspace formatting has been applied. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
 **Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position).
 
 ## Implemented
