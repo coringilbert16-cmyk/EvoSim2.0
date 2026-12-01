@@ -110,7 +110,7 @@ Before marking a task complete:
 
 At each milestone boundary:
 - Run a board-to-register-to-roadmap-to-code/test traceability audit.
-- For Step 0.1, close [the complete cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) as a mandatory exit criterion; do not treat it as optional housekeeping.
+- Keep the [cross-artifact synchronization audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) as a project-wide governance workstream. Its closure is not a Step 0.1 implementation or specification exit criterion; track it separately from milestone completion.
 - List discrepancies explicitly; do not hide them by editing one side only.
 - Close the milestone only when all required items are either verified or explicitly accepted as deferred/out of scope.
 
