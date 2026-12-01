@@ -30,7 +30,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | Evaluation and commit | Evaluation is read-only; state changes occur through validated commits, with failed/deferred work having no partial effect. | Detailed scheduler/conflict-resolution algorithms are not all specified. |
 | Software authority | Rust core owns simulation behavior; GUI and analysis are non-authoritative clients/observers; CI verifies the version-controlled implementation. | Visualization must not change outcomes or become a second simulation implementation. |
 | Boundary classes | Closed, open and reservoir boundary concepts are distinct. | Exact flux/source/sink mechanics remain to be specified. |
-| Reference MVS | Initial reference profile: one genome-configured heterotrophic prokaryotic organism in a finite freshwater environment; 40×40 is a reference patch count. | A starting test profile, not a universal biological or engine limit. |
+| Reference MVS | Initial reference profile: one genome-configured heterotrophic prokaryotic organism in a finite freshwater environment. The historical “40×40” notation is retained but does not yet establish 1,600 patches, a rectangular layout or a radius. | A starting test profile, not a universal biological or engine limit; explicit finite axial-hex patch-set and size migration remain open. |
 | MVS structure | Reference MVS specifies a selective membrane and an external support layer. | This profile choice does not prohibit multilayer structures in the general model. |
 
 ## 2. Provisional decisions and abstractions
