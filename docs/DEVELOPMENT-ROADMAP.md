@@ -71,6 +71,10 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [ ] Keep unresolved scientific calibrations explicitly listed with their source decision, owner and blocking milestone; never silently turn unknowns into defaults. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 
 - [~] Establish and apply the project-wide board → decision register → roadmap → implementation → tests/CI traceability protocol; audit and reconcile all existing references. [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
+- [x] Create a dedicated board governance/navigation page explaining the board → register → checklist → code → tests/CI chain. [Board: 00 — Governance & Traceability](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Assign stable decision IDs and cross-reference them to exact board cards, repository contracts, implementation modules and verification homes. [Decision Status Register](DECISION-STATUS-REGISTER.md)
+- [x] Add decision-ID references to the current Rust foundation modules and a mandatory pull-request traceability template. [Rust core](../crates/evosim-core/src/) · [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
+
 
 ### 0.B Architecture and verification strategy
 
