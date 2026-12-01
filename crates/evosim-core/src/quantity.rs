@@ -18,7 +18,8 @@ impl fmt::Display for QuantityError {
         match self {
             Self::NonFinite => f.write_str("quantity must be finite"),
             Self::Negative => f.write_str("quantity must not be negative"),
-            Self::Overflow => f.write_str("quantity arithmetic overflowed"),\n            Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
+            Self::Overflow => f.write_str("quantity arithmetic overflowed"),
+            Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
         }
     }
 }
