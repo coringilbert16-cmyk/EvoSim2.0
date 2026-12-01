@@ -130,7 +130,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [x] Add regression coverage for partial footprint overlap during successful movement. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Add regression coverage proving organism removal clears only that organism's occupancy. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. **[EVO-MAT-001]** [material.rs](../crates/evosim-core/src/material.rs)
-- [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. **[EVO-WORLD-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Test that failed registration does not bind or mutate occupancy, and that a later invalid movement sample leaves the index unchanged. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Audit occupancy-index consistency across registration, movement, removal and failed operations using adversarial operation-sequence tests. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
