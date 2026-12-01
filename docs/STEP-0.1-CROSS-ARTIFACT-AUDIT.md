@@ -111,9 +111,9 @@ The inventory confirms the 20-page count. The Governance & Traceability page now
 A second live-board pass verified the current cross-reference layer:
 
 - Board inventory: **20 pages, 567 total shapes, 260 geo cards**; 187 cards contain an explicit status term (APPROVED / ESTABLISHED / PROVISIONAL / UNDECIDED / SUPERSEDED / OPEN / PENDING / DRAFT).
-- The Decision Status Register contains **13 unique stable decision IDs**. All 13 appear on the live board; the board contains 66 decision-ID tag occurrences and no unregistered decision IDs.
-- The Decision Status Register contains **35 unique `shape:` references**; all 35 resolve to live shapes on the current board.
-- The Traceability and Synchronization document contains **34 unique `shape:` references**; all 34 resolve to live shapes on the current board.
+- The Decision Status Register contains **13 unique stable decision IDs**. All 13 appear on the live board, and the board contains no unregistered decision IDs.
+- The Decision Status Register contains **37 unique `shape:` references**; all 37 resolve to live shapes on the current board.
+- The Traceability and Synchronization document contains **36 unique `shape:` references**; all 36 resolve to live shapes on the current board.
 
 This proves reference integrity only. It does not prove that every one of the 187 status-bearing cards has been semantically reconciled with every linked decision, contract, source and test. That content-level pass remains open under AUD-006.
 
