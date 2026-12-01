@@ -1,145 +1,153 @@
-//! Environment-owned spatial world state and finite local inventories.
-//! This module defines geometry and patch identity only; it does not invent
-//! environmental concentrations, aqueous volumes, chemistry or biology.
+//! Finite hexagonal environment geometry and patch-local state.
+//!
+//! Axial coordinates define topology only. Physical dimensions are derived
+//! from the configured centre-to-centre spacing and effective depth.
 
 use crate::{
     identity::{BoundaryDefinitionId, PatchId, WorldId},
     material::MaterialInventoryEntry,
-    quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin},
+    quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
 };
 use std::collections::HashSet;
 use std::fmt;
 
+const AXIAL_NEIGHBORS: [(i32, i32); 6] = [
+    (1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1),
+];
+
+/// Integer axial lattice coordinate. A coordinate is not a patch identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct PatchCoordinate {
-    x: u32,
-    y: u32,
+    q: i32,
+    r: i32,
 }
 
 impl PatchCoordinate {
-    pub const fn new(x: u32, y: u32) -> Self {
-        Self { x, y }
+    pub const fn new(q: i32, r: i32) -> Self { Self { q, r } }
+    pub const fn q(self) -> i32 { self.q }
+    pub const fn r(self) -> i32 { self.r }
+
+    pub fn cube(self) -> (i64, i64, i64) {
+        let x = i64::from(self.q);
+        let z = i64::from(self.r);
+        (x, -x - z, z)
     }
 
-    pub const fn x(self) -> u32 {
-        self.x
+    pub fn distance(self, other: Self) -> u64 {
+        let (ax, ay, az) = self.cube();
+        let (bx, by, bz) = other.cube();
+        (ax - bx).unsigned_abs()
+            .max((ay - by).unsigned_abs())
+            .max((az - bz).unsigned_abs())
     }
 
-    pub const fn y(self) -> u32 {
-        self.y
+    pub fn adjacent_coordinates(self) -> [Self; 6] {
+        AXIAL_NEIGHBORS.map(|(dq, dr)| Self::new(self.q + dq, self.r + dr))
     }
 }
 
+/// Continuous world-frame origin, in metres, for axial coordinate (0, 0).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WorldOrigin {
+    x: f64,
+    y: f64,
+}
+
+impl WorldOrigin {
+    pub fn new(x: f64, y: f64) -> Result<Self, EnvironmentError> {
+        if !x.is_finite() || !y.is_finite() {
+            return Err(EnvironmentError::InvalidGeometry);
+        }
+        Ok(Self { x, y })
+    }
+    pub const fn x(self) -> f64 { self.x }
+    pub const fn y(self) -> f64 { self.y }
+}
+
+/// Pointy-top regular hex geometry. Centre spacing d and effective depth h
+/// are the only independent physical dimensions.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WorldGeometry {
-    columns: u32,
-    rows: u32,
-    patch_width: LengthMetre,
-    patch_height: LengthMetre,
+    center_distance: LengthMetre,
     effective_depth: LengthMetre,
+    origin: WorldOrigin,
 }
 
 impl WorldGeometry {
     pub fn new(
-        columns: u32,
-        rows: u32,
-        patch_width: LengthMetre,
-        patch_height: LengthMetre,
+        center_distance: LengthMetre,
         effective_depth: LengthMetre,
+        origin: WorldOrigin,
     ) -> Result<Self, EnvironmentError> {
-        if columns == 0
-            || rows == 0
-            || patch_width.value() <= 0.0
-            || patch_height.value() <= 0.0
-            || effective_depth.value() <= 0.0
+        if center_distance.value() <= 0.0 || effective_depth.value() <= 0.0 {
+            return Err(EnvironmentError::InvalidGeometry);
+        }
+        let geometry = Self { center_distance, effective_depth, origin };
+        // Validate all derived primary dimensions, including effective volume.
+        if !geometry.patch_area().is_finite()
+            || !geometry.patch_volume().is_finite()
+            || !geometry.side_length().is_finite()
         {
             return Err(EnvironmentError::InvalidGeometry);
         }
-        Ok(Self {
-            columns,
-            rows,
-            patch_width,
-            patch_height,
-            effective_depth,
-        })
+        Ok(geometry)
     }
 
-    pub const fn columns(self) -> u32 {
-        self.columns
+    pub const fn center_distance(self) -> LengthMetre { self.center_distance }
+    pub const fn effective_depth(self) -> LengthMetre { self.effective_depth }
+    pub const fn origin(self) -> WorldOrigin { self.origin }
+
+    pub fn side_length(self) -> f64 { self.center_distance.value() / 3.0_f64.sqrt() }
+    pub fn flat_to_flat_diameter(self) -> f64 { self.center_distance.value() }
+    pub fn point_to_point_diameter(self) -> f64 {
+        2.0 * self.center_distance.value() / 3.0_f64.sqrt()
+    }
+    pub fn patch_area(self) -> f64 {
+        3.0_f64.sqrt() * 0.5 * self.center_distance.value().powi(2)
+    }
+    pub fn shared_edge_length(self) -> f64 { self.side_length() }
+    pub fn patch_volume(self) -> f64 {
+        self.patch_area() * self.effective_depth.value()
+    }
+    pub fn patch_volume_quantity(self) -> Result<VolumeCubicMetre, EnvironmentError> {
+        VolumeCubicMetre::new(self.patch_volume()).map_err(|_| EnvironmentError::InvalidGeometry)
     }
 
-    pub const fn rows(self) -> u32 {
-        self.rows
-    }
-
-    pub const fn patch_width(self) -> LengthMetre {
-        self.patch_width
-    }
-
-    pub const fn patch_height(self) -> LengthMetre {
-        self.patch_height
-    }
-
-    pub const fn effective_depth(self) -> LengthMetre {
-        self.effective_depth
-    }
-
-    pub fn patch_count(self) -> usize {
-        (self.columns as usize) * (self.rows as usize)
-    }
-
-    pub const fn contains(self, c: PatchCoordinate) -> bool {
-        c.x < self.columns && c.y < self.rows
-    }
-
-    /// Finite row-major adjacency. Edges never wrap around.
-    pub fn neighbors(
-        self,
-        c: PatchCoordinate,
-        topology: NeighborhoodTopology,
-    ) -> Result<Vec<PatchCoordinate>, EnvironmentError> {
-        if !self.contains(c) {
-            return Err(EnvironmentError::CoordinateOutOfBounds);
+    /// Axial-to-world mapping for pointy-top hexes; +X is east and +Y north.
+    pub fn patch_center(self, coordinate: PatchCoordinate) -> Result<(f64, f64), EnvironmentError> {
+        let q = f64::from(coordinate.q);
+        let r = f64::from(coordinate.r);
+        let d = self.center_distance.value();
+        let x = self.origin.x + d * 3.0_f64.sqrt() * (q + r / 2.0);
+        let y = self.origin.y + d * 1.5 * r;
+        if !x.is_finite() || !y.is_finite() {
+            return Err(EnvironmentError::CoordinateOverflow);
         }
-        let mut result = Vec::with_capacity(match topology {
-            NeighborhoodTopology::FourDirectional => 4,
-            NeighborhoodTopology::EightDirectional => 8,
-        });
-        for dy in -1_i64..=1 {
-            for dx in -1_i64..=1 {
-                if dx == 0 && dy == 0 {
-                    continue;
-                }
-                if topology == NeighborhoodTopology::FourDirectional && dx != 0 && dy != 0 {
-                    continue;
-                }
-                let x = c.x as i64 + dx;
-                let y = c.y as i64 + dy;
-                if x >= 0 && y >= 0 && x < self.columns as i64 && y < self.rows as i64 {
-                    result.push(PatchCoordinate::new(x as u32, y as u32));
-                }
-            }
-        }
-        Ok(result)
+        Ok((x, y))
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum NeighborhoodTopology {
-    FourDirectional,
-    EightDirectional,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BoundaryCondition {
     Closed,
     Open,
     Reservoir { definition_id: BoundaryDefinitionId },
 }
 
-/// Patch-local physical and chemical conditions. Salinity and water
-/// availability are intentionally derived from material inventories and
-/// aqueous volume; they are not independent stored quantities.
+/// Twelve equally spaced organism headings. This is deliberately independent
+/// of the six patch-neighbour directions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum OrganismHeading {
+    H0 = 0, H30 = 1, H60 = 2, H90 = 3, H120 = 4, H150 = 5,
+    H180 = 6, H210 = 7, H240 = 8, H270 = 9, H300 = 10, H330 = 11,
+}
+
+impl OrganismHeading {
+    pub const fn degrees(self) -> u16 { (self as u16) * 30 }
+    pub const fn radians(self) -> f64 { (self as u8 as f64) * std::f64::consts::PI / 6.0 }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EnvironmentalConditions {
     temperature: TemperatureKelvin,
@@ -148,29 +156,12 @@ pub struct EnvironmentalConditions {
 }
 
 impl EnvironmentalConditions {
-    pub const fn new(
-        temperature: TemperatureKelvin,
-        ph: PhValue,
-        pressure: Option<PressurePascal>,
-    ) -> Self {
-        Self {
-            temperature,
-            ph,
-            pressure,
-        }
+    pub const fn new(temperature: TemperatureKelvin, ph: PhValue, pressure: Option<PressurePascal>) -> Self {
+        Self { temperature, ph, pressure }
     }
-
-    pub const fn temperature(self) -> TemperatureKelvin {
-        self.temperature
-    }
-
-    pub const fn ph(self) -> PhValue {
-        self.ph
-    }
-
-    pub const fn pressure(self) -> Option<PressurePascal> {
-        self.pressure
-    }
+    pub const fn temperature(self) -> TemperatureKelvin { self.temperature }
+    pub const fn ph(self) -> PhValue { self.ph }
+    pub const fn pressure(self) -> Option<PressurePascal> { self.pressure }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -190,41 +181,24 @@ impl Patch {
     ) -> Result<Self, EnvironmentError> {
         let mut seen = HashSet::new();
         for entry in &material_inventories {
-            let key = entry.material_id().clone();
-            if !seen.insert(key) {
+            if !seen.insert(entry.material_id().clone()) {
                 return Err(EnvironmentError::DuplicateMaterialInventoryEntry);
             }
         }
-        Ok(Self {
-            id,
-            coordinate,
-            material_inventories,
-            conditions,
-        })
+        Ok(Self { id, coordinate, material_inventories, conditions })
     }
-
-    pub fn id(&self) -> &PatchId {
-        &self.id
-    }
-
-    pub const fn coordinate(&self) -> PatchCoordinate {
-        self.coordinate
-    }
-
-    pub fn material_inventories(&self) -> &[MaterialInventoryEntry] {
-        &self.material_inventories
-    }
-
-    pub const fn conditions(&self) -> EnvironmentalConditions {
-        self.conditions
-    }
+    pub fn id(&self) -> &PatchId { &self.id }
+    pub const fn coordinate(&self) -> PatchCoordinate { self.coordinate }
+    pub fn material_inventories(&self) -> &[MaterialInventoryEntry] { &self.material_inventories }
+    pub const fn conditions(&self) -> EnvironmentalConditions { self.conditions }
 }
 
+/// A world is an explicit finite set. Missing axial coordinates are absent;
+/// no bounding rectangle or implicit patch generation is used.
 #[derive(Debug, Clone, PartialEq)]
 pub struct World {
     id: WorldId,
     geometry: WorldGeometry,
-    topology: NeighborhoodTopology,
     boundary: BoundaryCondition,
     patches: Vec<Patch>,
 }
@@ -233,107 +207,83 @@ impl World {
     pub fn new(
         id: WorldId,
         geometry: WorldGeometry,
-        topology: NeighborhoodTopology,
         boundary: BoundaryCondition,
         patches: Vec<Patch>,
     ) -> Result<Self, EnvironmentError> {
-        if patches.len() != geometry.patch_count() {
-            return Err(EnvironmentError::PatchCountMismatch {
-                expected: geometry.patch_count(),
-                actual: patches.len(),
-            });
-        }
+        if patches.is_empty() { return Err(EnvironmentError::EmptyWorld); }
         let mut ids = HashSet::with_capacity(patches.len());
         let mut coordinates = HashSet::with_capacity(patches.len());
         for patch in &patches {
-            if !geometry.contains(patch.coordinate()) {
-                return Err(EnvironmentError::CoordinateOutOfBounds);
-            }
-            if !ids.insert(patch.id().clone()) {
-                return Err(EnvironmentError::DuplicatePatchId);
-            }
+            if !ids.insert(patch.id().clone()) { return Err(EnvironmentError::DuplicatePatchId); }
             if !coordinates.insert(patch.coordinate()) {
                 return Err(EnvironmentError::DuplicatePatchCoordinate);
             }
+            geometry.patch_center(patch.coordinate())?;
         }
-        Ok(Self {
-            id,
-            geometry,
-            topology,
-            boundary,
-            patches,
-        })
+        Ok(Self { id, geometry, boundary, patches })
     }
 
-    pub fn id(&self) -> &WorldId {
-        &self.id
+    pub fn id(&self) -> &WorldId { &self.id }
+    pub const fn geometry(&self) -> WorldGeometry { self.geometry }
+    pub fn boundary(&self) -> &BoundaryCondition { &self.boundary }
+    pub fn patches(&self) -> &[Patch] { &self.patches }
+    pub fn patch_at(&self, coordinate: PatchCoordinate) -> Option<&Patch> {
+        self.patches.iter().find(|patch| patch.coordinate() == coordinate)
     }
 
-    pub const fn geometry(&self) -> WorldGeometry {
-        self.geometry
+    /// Return only extant adjacent patches, in the contract's canonical order.
+    pub fn neighbor_patches(&self, coordinate: PatchCoordinate) -> Result<Vec<&Patch>, EnvironmentError> {
+        if self.patch_at(coordinate).is_none() { return Err(EnvironmentError::CoordinateNotPresent); }
+        Ok(coordinate.adjacent_coordinates().iter()
+            .filter_map(|neighbor| self.patch_at(*neighbor))
+            .collect())
     }
 
-    pub const fn topology(&self) -> NeighborhoodTopology {
-        self.topology
+    pub fn neighbor_coordinates(&self, coordinate: PatchCoordinate) -> Result<Vec<PatchCoordinate>, EnvironmentError> {
+        if self.patch_at(coordinate).is_none() { return Err(EnvironmentError::CoordinateNotPresent); }
+        Ok(coordinate.adjacent_coordinates().into_iter()
+            .filter(|neighbor| self.patch_at(*neighbor).is_some())
+            .collect())
     }
 
-    pub fn boundary(&self) -> &BoundaryCondition {
-        &self.boundary
-    }
-
-    pub fn patches(&self) -> &[Patch] {
-        &self.patches
-    }
-
-    pub fn patch_at(&self, c: PatchCoordinate) -> Option<&Patch> {
-        self.patches.iter().find(|p| p.coordinate() == c)
-    }
-
-    pub fn neighbor_patches(&self, c: PatchCoordinate) -> Result<Vec<&Patch>, EnvironmentError> {
-        self.geometry
-            .neighbors(c, self.topology)?
-            .into_iter()
-            .map(|neighbor| {
-                self.patch_at(neighbor)
-                    .ok_or(EnvironmentError::IncompleteWorld)
-            })
-            .collect()
+    pub fn is_connected(&self) -> bool {
+        let Some(first) = self.patches.first() else { return false; };
+        let mut visited = HashSet::new();
+        let mut pending = vec![first.coordinate()];
+        while let Some(coordinate) = pending.pop() {
+            if !visited.insert(coordinate) { continue; }
+            if let Ok(neighbors) = self.neighbor_coordinates(coordinate) {
+                pending.extend(neighbors.into_iter().filter(|neighbor| !visited.contains(neighbor)));
+            }
+        }
+        visited.len() == self.patches.len()
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EnvironmentError {
     InvalidGeometry,
-    PatchCountMismatch { expected: usize, actual: usize },
-    CoordinateOutOfBounds,
+    CoordinateOverflow,
+    EmptyWorld,
+    CoordinateNotPresent,
     DuplicatePatchId,
     DuplicatePatchCoordinate,
     DuplicateMaterialInventoryEntry,
-    IncompleteWorld,
 }
 
 impl fmt::Display for EnvironmentError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidGeometry => f.write_str("world geometry dimensions must be positive"),
-            Self::PatchCountMismatch { expected, actual } => {
-                write!(f, "world requires {expected} patches, received {actual}")
-            }
-            Self::CoordinateOutOfBounds => {
-                f.write_str("patch coordinate is outside world geometry")
-            }
+            Self::InvalidGeometry => f.write_str("hex geometry dimensions must be finite and positive"),
+            Self::CoordinateOverflow => f.write_str("axial coordinate maps outside finite physical coordinates"),
+            Self::EmptyWorld => f.write_str("a finite world must contain at least one patch"),
+            Self::CoordinateNotPresent => f.write_str("axial coordinate is not present in this world"),
             Self::DuplicatePatchId => f.write_str("patch identifiers must be unique in a world"),
-            Self::DuplicatePatchCoordinate => {
-                f.write_str("each world coordinate must identify exactly one patch")
-            }
-            Self::DuplicateMaterialInventoryEntry => {
-                f.write_str("patch contains a duplicate material inventory entry")
-            }
-            Self::IncompleteWorld => f.write_str("world is missing a required patch"),
+            Self::DuplicatePatchCoordinate => f.write_str("each axial coordinate may identify only one patch"),
+            Self::DuplicateMaterialInventoryEntry => f.write_str("patch contains a duplicate material inventory entry"),
         }
     }
 }
-
 impl std::error::Error for EnvironmentError {}
 
 #[cfg(test)]
@@ -341,24 +291,17 @@ mod tests {
     use super::*;
     use crate::{
         identity::MaterialDefinitionId,
-        quantity::{
-            AmountOfSubstanceMol, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin,
-        },
+        quantity::{AmountOfSubstanceMol, LengthMetre, MaterialQuantity},
     };
 
-    fn geometry(columns: u32, rows: u32) -> WorldGeometry {
+    fn geometry() -> WorldGeometry {
         WorldGeometry::new(
-            columns,
-            rows,
-            LengthMetre::new(0.5e-6).unwrap(),
-            LengthMetre::new(0.5e-6).unwrap(),
-            LengthMetre::new(5.0e-6).unwrap(),
-        )
-        .unwrap()
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap()
     }
 
-    // Approved Step 7.11B.3J reference-condition fixture (20 °C, pH 7.2,
-    // 101.325 kPa); this is explicit test data, not a constructor default.
     fn conditions() -> EnvironmentalConditions {
         EnvironmentalConditions::new(
             TemperatureKelvin::new(293.15).unwrap(),
@@ -367,202 +310,123 @@ mod tests {
         )
     }
 
-    fn patches(columns: u32, rows: u32) -> Vec<Patch> {
-        let mut result = Vec::new();
-        for y in 0..rows {
-            for x in 0..columns {
-                result.push(
-                    Patch::new(
-                        PatchId::new(format!("patch-{x}-{y}")).unwrap(),
-                        PatchCoordinate::new(x, y),
-                        Vec::new(),
-                        conditions(),
-                    )
-                    .unwrap(),
-                );
-            }
+    fn patch(q: i32, r: i32, id: &str) -> Patch {
+        Patch::new(PatchId::new(id).unwrap(), PatchCoordinate::new(q, r), Vec::new(), conditions()).unwrap()
+    }
+
+    #[test]
+    fn axial_neighbor_offsets_are_exactly_six_and_symmetric() {
+        let origin = PatchCoordinate::new(0, 0);
+        let expected = [
+            PatchCoordinate::new(1, 0), PatchCoordinate::new(1, -1),
+            PatchCoordinate::new(0, -1), PatchCoordinate::new(-1, 0),
+            PatchCoordinate::new(-1, 1), PatchCoordinate::new(0, 1),
+        ];
+        assert_eq!(origin.adjacent_coordinates(), expected);
+        for neighbor in expected {
+            assert!(neighbor.adjacent_coordinates().contains(&origin));
+            assert_eq!(origin.distance(neighbor), 1);
         }
-        result
+        assert_eq!(origin.distance(PatchCoordinate::new(2, -1)), 2);
     }
 
     #[test]
-    fn rejects_zero_or_nonpositive_geometry() {
-        assert_eq!(
-            WorldGeometry::new(
-                0,
-                1,
-                LengthMetre::new(1.0).unwrap(),
-                LengthMetre::new(1.0).unwrap(),
-                LengthMetre::new(1.0).unwrap()
-            ),
-            Err(EnvironmentError::InvalidGeometry)
-        );
-    }
-
-    #[test]
-    fn constructs_complete_finite_world() {
+    fn finite_world_returns_only_present_neighbors_and_never_wraps() {
         let world = World::new(
-            WorldId::new("world-1").unwrap(),
-            geometry(3, 2),
-            NeighborhoodTopology::EightDirectional,
-            BoundaryCondition::Closed,
-            patches(3, 2),
-        )
-        .unwrap();
-        assert_eq!(world.geometry().patch_count(), 6);
-        assert_eq!(world.patches().len(), 6);
-        let conditions = world.patches()[0].conditions();
-        assert!((conditions.temperature().value() - 293.15).abs() < 1e-12);
-        assert_eq!(conditions.ph().value(), 7.2);
-        assert_eq!(conditions.pressure().unwrap().value(), 101_325.0);
+            WorldId::new("world").unwrap(), geometry(), BoundaryCondition::Closed,
+            vec![patch(0, 0, "center"), patch(1, 0, "east"), patch(0, 1, "north")],
+        ).unwrap();
+        assert_eq!(world.neighbor_coordinates(PatchCoordinate::new(0, 0)).unwrap(),
+            vec![PatchCoordinate::new(1, 0), PatchCoordinate::new(0, 1)]);
+        assert!(world.patch_at(PatchCoordinate::new(50, 50)).is_none());
+        assert_eq!(world.neighbor_coordinates(PatchCoordinate::new(50, 50)),
+            Err(EnvironmentError::CoordinateNotPresent));
     }
 
     #[test]
-    fn rejects_missing_duplicate_and_out_of_bounds_patches() {
-        assert!(matches!(
-            World::new(
-                WorldId::new("missing").unwrap(),
-                geometry(2, 2),
-                NeighborhoodTopology::EightDirectional,
-                BoundaryCondition::Closed,
-                patches(2, 2)[..3].to_vec()
-            ),
-            Err(EnvironmentError::PatchCountMismatch { .. })
-        ));
-        let mut duplicate = patches(2, 2);
-        duplicate[3] = Patch::new(
-            PatchId::new("other-id").unwrap(),
-            PatchCoordinate::new(0, 0),
-            Vec::new(),
-            conditions(),
-        )
-        .unwrap();
-        assert_eq!(
-            World::new(
-                WorldId::new("duplicate-coordinate").unwrap(),
-                geometry(2, 2),
-                NeighborhoodTopology::EightDirectional,
-                BoundaryCondition::Closed,
-                duplicate
-            )
-            .unwrap_err(),
-            EnvironmentError::DuplicatePatchCoordinate
-        );
-        let mut outside = patches(2, 2);
-        outside[3] = Patch::new(
-            PatchId::new("outside").unwrap(),
-            PatchCoordinate::new(2, 0),
-            Vec::new(),
-            conditions(),
-        )
-        .unwrap();
-        assert_eq!(
-            World::new(
-                WorldId::new("outside-world").unwrap(),
-                geometry(2, 2),
-                NeighborhoodTopology::EightDirectional,
-                BoundaryCondition::Closed,
-                outside
-            )
-            .unwrap_err(),
-            EnvironmentError::CoordinateOutOfBounds
-        );
+    fn arbitrary_finite_sets_allow_holes_and_disconnected_components() {
+        let world = World::new(
+            WorldId::new("irregular").unwrap(), geometry(), BoundaryCondition::Closed,
+            vec![patch(0, 0, "a"), patch(1, 0, "b"), patch(5, 5, "c")],
+        ).unwrap();
+        assert_eq!(world.patches().len(), 3);
+        assert!(!world.is_connected());
     }
 
     #[test]
-    fn rejects_duplicate_patch_ids() {
-        let mut duplicate = patches(2, 2);
-        duplicate[3] = Patch::new(
-            PatchId::new("patch-0-0").unwrap(),
-            PatchCoordinate::new(1, 1),
-            Vec::new(),
-            conditions(),
-        )
-        .unwrap();
-        assert_eq!(
-            World::new(
-                WorldId::new("duplicate-id").unwrap(),
-                geometry(2, 2),
-                NeighborhoodTopology::EightDirectional,
-                BoundaryCondition::Closed,
-                duplicate
-            )
-            .unwrap_err(),
-            EnvironmentError::DuplicatePatchId
-        );
+    fn rejects_empty_world_and_duplicate_ids_or_coordinates() {
+        assert_eq!(World::new(WorldId::new("empty").unwrap(), geometry(), BoundaryCondition::Closed, vec![]).unwrap_err(),
+            EnvironmentError::EmptyWorld);
+        assert_eq!(World::new(WorldId::new("dup-id").unwrap(), geometry(), BoundaryCondition::Closed,
+            vec![patch(0, 0, "same"), patch(1, 0, "same")]).unwrap_err(), EnvironmentError::DuplicatePatchId);
+        assert_eq!(World::new(WorldId::new("dup-coord").unwrap(), geometry(), BoundaryCondition::Closed,
+            vec![patch(0, 0, "a"), patch(0, 0, "b")]).unwrap_err(), EnvironmentError::DuplicatePatchCoordinate);
     }
 
     #[test]
-    fn neighbors_respect_finite_edges_without_wraparound() {
-        let g = geometry(3, 3);
-        assert_eq!(
-            g.neighbors(
-                PatchCoordinate::new(0, 0),
-                NeighborhoodTopology::EightDirectional
-            )
-            .unwrap(),
-            vec![
-                PatchCoordinate::new(1, 0),
-                PatchCoordinate::new(0, 1),
-                PatchCoordinate::new(1, 1)
-            ]
-        );
-        assert_eq!(
-            g.neighbors(
-                PatchCoordinate::new(0, 0),
-                NeighborhoodTopology::FourDirectional
-            )
-            .unwrap()
-            .len(),
-            2
-        );
+    fn pointy_top_physical_geometry_uses_one_independent_scale() {
+        let g = geometry();
+        assert!((g.side_length() - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+        assert_eq!(g.flat_to_flat_diameter(), 1.0);
+        assert!((g.point_to_point_diameter() - 2.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+        assert!((g.patch_area() - 3.0_f64.sqrt() / 2.0).abs() < 1e-12);
+        assert!((g.patch_volume() - 3.0_f64.sqrt()).abs() < 1e-12);
+        assert!((g.shared_edge_length() - g.side_length()).abs() < 1e-12);
     }
 
     #[test]
-    fn patch_inventory_preserves_material_identity_and_basis() {
+    fn axial_physical_mapping_obeys_origin_and_pointy_top_orientation() {
+        let g = WorldGeometry::new(LengthMetre::new(2.0).unwrap(), LengthMetre::new(1.0).unwrap(),
+            WorldOrigin::new(10.0, -3.0).unwrap()).unwrap();
+        assert_eq!(g.patch_center(PatchCoordinate::new(0, 0)).unwrap(), (10.0, -3.0));
+        let (x, y) = g.patch_center(PatchCoordinate::new(1, 0)).unwrap();
+        assert!((x - (10.0 + 2.0 * 3.0_f64.sqrt())).abs() < 1e-12);
+        assert_eq!(y, -3.0);
+        let (x, y) = g.patch_center(PatchCoordinate::new(0, 1)).unwrap();
+        assert!((x - 12.0_f64).abs() < 1e-12);
+        assert_eq!(y, 0.0);
+    }
+
+    #[test]
+    fn twelve_headings_are_distinct_and_independent_of_patch_neighbors() {
+        let headings = [
+            OrganismHeading::H0, OrganismHeading::H30, OrganismHeading::H60,
+            OrganismHeading::H90, OrganismHeading::H120, OrganismHeading::H150,
+            OrganismHeading::H180, OrganismHeading::H210, OrganismHeading::H240,
+            OrganismHeading::H270, OrganismHeading::H300, OrganismHeading::H330,
+        ];
+        assert_eq!(headings.map(OrganismHeading::degrees),
+            [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]);
+        assert_eq!(PatchCoordinate::new(0, 0).adjacent_coordinates().len(), 6);
+    }
+
+    #[test]
+    fn rejects_nonpositive_or_nonfinite_geometry() {
+        assert!(WorldGeometry::new(LengthMetre::new(0.0).unwrap(), LengthMetre::new(1.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap()).is_err());
+        assert!(LengthMetre::new(f64::INFINITY).is_err());
+        assert!(WorldOrigin::new(f64::NAN, 0.0).is_err());
+    }
+
+    #[test]
+    fn patch_inventory_keeps_material_identity_and_quantity_basis() {
         let id = MaterialDefinitionId::new("material:glucose").unwrap();
         let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
         let entry = MaterialInventoryEntry::new(id.clone(), 2, quantity).unwrap();
-        let patch = Patch::new(
-            PatchId::new("patch-0-0").unwrap(),
-            PatchCoordinate::new(0, 0),
-            vec![entry],
-            conditions(),
-        )
-        .unwrap();
-        assert_eq!(patch.material_inventories().len(), 1);
+        let patch = Patch::new(PatchId::new("patch").unwrap(), PatchCoordinate::new(0, 0),
+            vec![entry], conditions()).unwrap();
         assert_eq!(patch.material_inventories()[0].material_id(), &id);
         assert_eq!(patch.material_inventories()[0].quantity(), quantity);
     }
 
     #[test]
-    fn rejects_multiple_inventory_entries_for_same_material_identity() {
+    fn duplicate_material_inventory_identity_is_rejected() {
         let id = MaterialDefinitionId::new("material:glucose").unwrap();
-        let count_entry =
-            MaterialInventoryEntry::new(id.clone(), 1, MaterialQuantity::Count(1)).unwrap();
-        let amount_entry = MaterialInventoryEntry::new(
-            id,
-            2,
-            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
-        )
-        .unwrap();
-        assert_eq!(
-            Patch::new(
-                PatchId::new("patch-0-0").unwrap(),
-                PatchCoordinate::new(0, 0),
-                vec![count_entry, amount_entry],
-                conditions()
-            )
-            .unwrap_err(),
-            EnvironmentError::DuplicateMaterialInventoryEntry
-        );
-    }
-
-    #[test]
-    fn reference_profile_geometry_is_representable_without_becoming_a_limit() {
-        let reference = geometry(40, 40);
-        assert_eq!(reference.patch_count(), 1_600);
-        assert_eq!(reference.patch_width().value(), 0.5e-6);
-        assert_eq!(reference.effective_depth().value(), 5.0e-6);
+        let first = MaterialInventoryEntry::new(id.clone(), 1, MaterialQuantity::Count(1)).unwrap();
+        let second = MaterialInventoryEntry::new(id, 2,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap();
+        assert_eq!(Patch::new(PatchId::new("patch").unwrap(), PatchCoordinate::new(0, 0),
+            vec![first, second], conditions()).unwrap_err(),
+            EnvironmentError::DuplicateMaterialInventoryEntry);
     }
 }
