@@ -12,7 +12,9 @@ pub mod identity;
 pub mod material;
 pub mod quantity;
 
-use configuration::{EnvironmentConfiguration, RunConfiguration};
+use configuration::{
+    ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
+};
 use environment::World;
 use identity::RunId;
 
@@ -23,6 +25,7 @@ pub const STATE_SCHEMA_VERSION: u32 = 1;
 pub enum SimulationError {
     TickOverflow,
     UnsupportedConfigurationSchema { actual: u32, expected: u32 },
+    InvalidConfiguration(ConfigurationError),
     InvalidSnapshot(String),
 }
 
@@ -34,6 +37,9 @@ impl fmt::Display for SimulationError {
                 f,
                 "configuration schema {actual} is not supported (expected {expected})"
             ),
+            Self::InvalidConfiguration(error) => {
+                write!(f, "invalid run configuration: {error}")
+            }
             Self::InvalidSnapshot(message) => write!(f, "invalid snapshot: {message}"),
         }
     }
@@ -50,11 +56,14 @@ pub struct SimulationConfig {
 }
 
 impl SimulationConfig {
-    pub fn new<P>(
+    pub fn new<P: RunParameterSet>(
         run_id: RunId,
         seed: u64,
         environment: &EnvironmentConfiguration<P>,
     ) -> Result<Self, SimulationError> {
+        environment
+            .validate_for_run()
+            .map_err(SimulationError::InvalidConfiguration)?;
         let actual_schema = environment.schema_version().value();
         if actual_schema != STATE_SCHEMA_VERSION {
             return Err(SimulationError::UnsupportedConfigurationSchema {
