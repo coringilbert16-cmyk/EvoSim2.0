@@ -1,6 +1,6 @@
 # Step 0.1 — Versioned Configuration and Provenance Contracts
 
-**Status:** Initial typed parameter, environment-configuration and run-configuration contracts implemented. CI passed for the implementation commit.
+**Status:** Initial typed parameter, environment-configuration and run-configuration contracts implemented and audited. Focused tests cover unit/value compatibility, all provenance scopes, duplicate IDs, unresolved values and every run-version pin. The complete approved initial-world schema remains open.
 **Authority:** Approved developmental board, especially Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts.
 
 ## Implemented
@@ -38,14 +38,14 @@
 
 The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics, patch-local material inventories and explicit typed patch-local temperature, pH and optional pressure. Temperature is stored in kelvin (Celsius conversion is boundary-only); pH is a distinct finite logarithmic dimensionless type. Salinity and water availability are not duplicated as independent fields.
 
-This is not yet the complete approved initial-world profile. The following configuration domains remain to be represented by their own typed contracts before a production MVS profile can be declared complete:
+This is not yet the complete approved initial-world environment profile. The following Step 0.1 configuration domains remain to be represented by their own typed contracts:
 
-- Environmental energy-source definitions, local availability and gradients.
-- Per-patch condition status/provenance records, validated pH/temperature operating ranges, and the physical derivation/consistency checks for environmental conditions. Salinity and water availability must be derived from dissolved material, solvent quantity and physical state rather than stored as independent quantities.
-- Initial organism profile, placement and spatial footprint.
-- Scheduler/runtime settings and explicitly supported intervention rules.
+- Environmental energy-source definitions, initial local availability and spatial gradients, without introducing a second ATP-like spendable currency.
+- Per-patch condition status and provenance records, approved pH/temperature operating ranges, and physical derivation/consistency checks. Salinity and water availability must be derived from dissolved material, solvent quantity and physical state rather than stored as independent quantities.
+- Complete patch-local environmental material inventory/distribution fields, including explicit quantity basis, material identity/version references and any approved initial distribution parameters.
+- Explicit status/provenance for any unresolved or provisional environment values; no defaults may be supplied to make a profile run-ready.
 
-These are required categories in the executable foundation contract, not permission to invent values or mechanics. Until each is represented and validated, the generic parameter-set extension point must not be treated as proof that the MVS schema is complete.
+The following are deliberately outside the Step 0.1 environment schema: biological organism profiles and their initial placement are handled with organism-state implementation in Step 1.1; scheduler/runtime settings belong to Step 0.2; and runtime interventions/transport mechanics belong to Step 0.3. The generic parameter-set extension point is not proof that the MVS schema is complete.
 
 ## Concentration unit correction\n\nThe approved Step 7.2 requires canonical internal concentration storage in `mol/m^3`, referenced to an explicitly defined local volume. `ConcentrationMolPerCubicMetre` now stores that canonical unit. `mol/L` is supported only through explicit boundary conversion (1 mol/L = 1,000 mol/m^3); it is not used as the internal configuration unit. This does not resolve the glucose concentration value or its reference-volume calibration.\n\n## Explicit unresolved values preserved
 
@@ -56,12 +56,13 @@ The test profile contains an unresolved initial glucose concentration with its u
 Tests cover:
 - all four parameter statuses and required value/absence semantics;
 - required unit/source/rationale/profile provenance;
+- duplicate parameter-ID rejection and mixed-profile rejection;
 - immutable environment version pins and retained initial world;
-- exact run-to-environment/model/catalog/schema version pinning;
+- independent mismatch rejection for configuration ID/version, model version, catalog version, schema version and profile ID;
 - rejection of schema version zero;
 - preservation of an explicitly unresolved glucose parameter.
 
-CI for the canonical concentration and typed patch-condition implementation passed formatting, Clippy, all 43 Rust tests, and GUI build: https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46683157251
+The latest focused configuration-pin test passed as part of commit `67696775c62f5493151fafaba219194c58b142a8`: [GitHub Actions run 46711098821](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46711098821) passed formatting, Clippy, GUI build and all 74 Rust tests.
 
 ## Remaining work — do not overstate completion
 
