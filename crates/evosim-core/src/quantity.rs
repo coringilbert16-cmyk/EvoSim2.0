@@ -123,7 +123,7 @@ impl MaterialQuantity {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MaterialQuantityBasis {
     AmountOfSubstance,
     Mass,
