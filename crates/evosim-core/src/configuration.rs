@@ -3,6 +3,8 @@
 //! This layer records which approved model/catalog/schema and environment
 //! configuration a run uses. It does not assign defaults to unresolved values
 //! or provide a persistence/serialization format.
+//! Scientific traceability: EVO-CONFIG-001, EVO-WORLD-001, EVO-MAT-001,
+//! and EVO-ENV-001. See `docs/DECISION-STATUS-REGISTER.md`.
 
 use crate::{
     environment::World,
