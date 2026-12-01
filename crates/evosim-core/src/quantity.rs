@@ -27,6 +27,15 @@ impl fmt::Display for QuantityError {
 
 impl std::error::Error for QuantityError {}
 
+/// Canonical unit contract for values stored in configuration parameters.
+pub trait UnitTagged {
+    const UNIT_SYMBOL: &'static str;
+}
+
+impl UnitTagged for () {
+    const UNIT_SYMBOL: &'static str = "1";
+}
+
 fn validate_nonnegative(value: f64) -> Result<f64, QuantityError> {
     if !value.is_finite() {
         return Err(QuantityError::NonFinite);
@@ -41,6 +50,10 @@ macro_rules! define_si_quantity {
     ($name:ident, $unit:literal) => {
         #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
         pub struct $name(f64);
+
+        impl UnitTagged for $name {
+            const UNIT_SYMBOL: &'static str = $unit;
+        }
 
         impl $name {
             pub fn new(value: f64) -> Result<Self, QuantityError> {
@@ -74,6 +87,7 @@ macro_rules! define_si_quantity {
 }
 
 define_si_quantity!(AmountOfSubstanceMol, "mol");
+define_si_quantity!(ConcentrationMolPerLitre, "mol/L");
 define_si_quantity!(MassKg, "kg");
 define_si_quantity!(EnergyJoule, "J");
 define_si_quantity!(VolumeCubicMetre, "m^3");
