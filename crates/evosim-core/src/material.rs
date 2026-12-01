@@ -69,7 +69,9 @@ impl MaterialDefinition {
 }
 
 /// Quantity of one specific material definition at a particular owner/location.
-/// This record does not itself mutate an inventory or transfer matter.
+/// This record does not itself mutate an inventory or transfer matter. Its
+/// material ID/version pair is a catalog reference; resolving that reference
+/// requires the catalog owner and is deliberately not guessed here.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MaterialInventoryEntry {
     material_id: MaterialDefinitionId,
@@ -141,6 +143,29 @@ mod tests {
         assert_eq!(entry.material_id(), &id);
         assert_eq!(entry.material_version(), 3);
         assert_eq!(entry.quantity(), quantity);
+    }
+
+    #[test]
+    fn inventory_entries_preserve_material_definition_versions_independently() {
+        let id = MaterialDefinitionId::new("material:water").unwrap();
+        let older = MaterialInventoryEntry::new(
+            id.clone(),
+            1,
+            MaterialQuantity::Count(4),
+        )
+        .unwrap();
+        let newer = MaterialInventoryEntry::new(
+            id,
+            2,
+            MaterialQuantity::Count(7),
+        )
+        .unwrap();
+
+        assert_eq!(older.material_id(), newer.material_id());
+        assert_eq!(older.material_version(), 1);
+        assert_eq!(newer.material_version(), 2);
+        assert_eq!(older.quantity(), MaterialQuantity::Count(4));
+        assert_eq!(newer.quantity(), MaterialQuantity::Count(7));
     }
 
     #[test]
