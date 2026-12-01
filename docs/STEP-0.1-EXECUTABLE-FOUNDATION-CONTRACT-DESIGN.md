@@ -8,6 +8,8 @@
 **Status:** Contract design draft derived from approved Steps 7.1–7.10. No biological numerical values or unresolved model choices are selected here.  
 **Authority:** The developmental board's canonical data contracts remain authoritative. This document translates them into implementation-ready Rust boundaries for review before biological mechanics are added.
 
+**Governing decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-MAT-001, EVO-CONFIG-001]. See the [Decision Status Register](DECISION-STATUS-REGISTER.md) for board-card crosswalks.
+
 ## Decision-status boundaries
 
 - **ESTABLISHED:** typed stable identities; explicit SI quantity bases; immutable version pins; finite axial-hex world and six edge-neighbor topology; twelve distinct organism headings; independent Cartesian position/heading/footprint; read-only evaluation and atomic state-owner commits; explicit unresolved configuration values.
