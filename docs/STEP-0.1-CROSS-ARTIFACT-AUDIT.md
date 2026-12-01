@@ -1,0 +1,107 @@
+# Step 0.1 — Complete Cross-Artifact Consistency Audit
+
+> **Status: IN PROGRESS — NOT A STEP 0.1 EXIT APPROVAL**
+>
+> This audit is a mandatory Step 0.1 completion gate. It verifies consistency among the live developmental board, decision register, roadmap/checklist, repository specifications and contracts, source code, tests, and CI evidence. A matching ID or hyperlink is necessary but is not proof of conformance.
+
+**Active branch:** `implementation/step-0-foundation`  
+**Board:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW)  
+**Governing protocol:** [Traceability and Synchronization](TRACEABILITY-AND-SYNCHRONIZATION.md)  
+**Decision register:** [Decision Status Register](DECISION-STATUS-REGISTER.md)  
+**Roadmap:** [Development Roadmap](DEVELOPMENT-ROADMAP.md)
+
+## 1. Audit objective
+
+For every governing requirement and implementation task, a reader must be able to determine:
+
+1. What the requirement means, including its scientific status: **ESTABLISHED**, **PROVISIONAL**, **UNDECIDED**, or **SUPERSEDED**.
+2. Its origin: exact board page and card/shape, including approval or rationale where relevant.
+3. Its stable decision ID(s), and the current register entry.
+4. Its repository contract and responsible software owner.
+5. Its implementation status and exact source path/API, or why implementation is not yet due.
+6. Its verification evidence: test names/files, acceptance scenarios, and the CI run/commit that exercised them.
+7. What remains open, including explicit blockers and dependencies.
+
+Scientific status and implementation status must remain separate. An undecided mechanism may have an established constraint; a provisional abstraction may be implemented and tested without becoming a universal scientific rule.
+
+## 2. Audit method and disposition vocabulary
+
+Each item is checked board → decision register → roadmap → specification/architecture contract → source → tests → CI. Reverse checks are also required: every non-trivial checklist task, implementation module, and test group must point back to the contract and decision it serves.
+
+- **CONSISTENT / VERIFIED** — all applicable artifacts agree and implementation evidence satisfies the contract.
+- **CONSISTENT / INCOMPLETE** — artifacts agree, but implementation or verification is intentionally outstanding.
+- **CONTRADICTORY** — artifacts make incompatible claims or statuses.
+- **UNTRACEABLE** — a requirement, task, code path, or test lacks a reliable source/target link.
+- **BOARD ACCESS PENDING** — repository evidence can be reviewed, but the authoritative board card could not yet be independently read in this audit session.
+
+No item is closed by inference. Historical material is retained only when clearly marked historical/superseded and linked to the current authority.
+
+## 3. Initial repository findings
+
+| Finding | Artifact(s) | Observation | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-001 | `STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md` | Its current status says continuous Cartesian position, footprints, occupancy and caller-supplied path-sample validation are implemented, but the older “Historical implementation exclusions” and “Next implementation work” still present continuous position/footprint/occupancy as future work. | Rewrite the stale sections as historical and explicitly defer only movement execution/interpolation, position-to-footprint mapping and other still-open mechanics. | OPEN |
+| AUD-002 | `STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md` | The status says CI verification is pending, while subsequent full CI runs on the active branch passed. | Replace stale status with the exact audited commit/run evidence or state that the document describes an earlier point-in-time test. | OPEN |
+| AUD-003 | `TRACEABILITY-AND-SYNCHRONIZATION.md`, `DEVELOPMENT-ROADMAP.md` | The protocol requires every non-trivial checklist task to identify an exact board page/card, but many Step 0.1 tasks currently contain decision IDs and repository paths without an exact board anchor. | Add exact board anchors where a governing card exists; explicitly mark implementation-only tasks as derived from named contract sections where no separate scientific card is appropriate. | OPEN |
+| AUD-004 | `TRACEABILITY-AND-SYNCHRONIZATION.md` | The compact Rust module crosswalk maps `EVO-CONFIG-001` to `configuration.rs`, but in-memory run state/snapshot ownership and pin validation also live in `lib.rs`. | Expand the crosswalk to include all authoritative source modules and distinguish primary configuration records from simulation-state/snapshot integration. | OPEN |
+| AUD-005 | Step 0.1 implementation records and roadmap | Several records cite historical CI runs and test counts without consistently distinguishing the tested commit from the current branch head. | Normalize evidence to commit-specific records; do not imply an earlier CI run verifies later source. | OPEN |
+| AUD-006 | Live board and repository crosswalk | The board could not yet be read through the connected tldraw editor during this audit session; repository crosswalks alone cannot verify that all current cards, page names, or status labels match. | Re-open/read the board, inventory all pages and decision-bearing cards, then verify every ID and stale/superseded marker against the live board. | BOARD ACCESS PENDING |
+
+These are initial findings, not the complete audit result. Additional findings must be appended as the remaining specification, code, and test surfaces are checked.
+
+## 4. Audit coverage register
+
+| Surface | Required coverage | Status |
+|---|---|---|
+| Live tldraw board | All pages; decision-bearing cards; status labels; obsolete/superseded statements; exact shape IDs; links between governance and technical pages. | BOARD ACCESS PENDING |
+| Decision Status Register | Every decision ID; status; scope/boundary; board anchor; open questions; no missing or duplicate IDs. | IN PROGRESS |
+| Development Roadmap | Every task and exit criterion; IDs; board/contract/source/test links; correct completion state; no orphan tasks. | IN PROGRESS |
+| Scientific and architecture specifications | Master Charter, Architecture, Specification-to-Implementation Map, executable foundation contract, reconciliation record, configuration/environment/quantity implementation records. | IN PROGRESS |
+| Rust implementation | All modules and public APIs; ownership; invariants; failure atomicity; no behavior beyond approved contracts. | NOT YET COMPLETE |
+| Tests | Every Step 0.1 requirement has relevant positive, negative, boundary and failure-atomicity coverage where applicable; tests do not encode undecided biology. | NOT YET COMPLETE |
+| CI and evidence | Exact branch head, commit, workflow run, required jobs and test counts; stale run claims corrected. | IN PROGRESS |
+| GUI and analysis boundaries | GUI remains non-authoritative; preview adapter is explicit; analysis remains observer/validator; no duplicated simulation logic. | NOT YET COMPLETE |
+
+## 5. Required audit passes
+
+### Pass A — Scientific authority and board inventory
+- Inventory every board page and decision-bearing card.
+- Verify all stable IDs and exact page/card anchors.
+- Verify established/provisional/undecided/superseded status against the approved board and subsequent explicit approvals.
+- Find obsolete statements that remain visually current.
+- Verify the board's governance page and status watchlist point to the correct current repository locations.
+
+### Pass B — Register and roadmap completeness
+- Reconcile every register decision against the board.
+- Reconcile every non-trivial roadmap task against the register, board and contract.
+- Verify each completed item has implementation/test evidence and each incomplete item has a clear completion condition.
+- Check for orphan decisions, tasks, contracts, code and tests.
+
+### Pass C — Contract and architecture correctness
+- Audit all normative statements in the Master Charter, Architecture, Specification-to-Implementation Map, Step 0.1 contract design and implementation records.
+- Verify ownership, inputs/outputs, invariants, units, provenance, error behavior and scope.
+- Preserve unresolved scientific decisions as unresolved.
+- Resolve contradictory historical wording without erasing decision history.
+
+### Pass D — Source and test conformance
+- Audit every Step 0.1 source module and public API against the contract.
+- Map each invariant to tests, including invalid values, edge cases, failed operations and no-partial-mutation guarantees.
+- Identify untested public APIs, dead/duplicated abstractions and code with no approved requirement.
+- Run relevant tests and full CI only after source/document changes are reconciled.
+
+### Pass E — Final closure
+- Update the board, register, roadmap, contracts, code comments and test references in one coordinated pass.
+- Record exact branch head, commit SHA, CI run URL and results.
+- Close this audit only when all Step 0.1 requirements are verified or explicitly documented as out of scope/deferred by the approved milestone boundary.
+- Do not use Step 0.1 closure to imply Step 0.2, 0.3 or biological mechanics are complete.
+
+## 6. Step 0.1 exit rule
+
+Step 0.1 cannot be marked complete while this audit is open. Audit closure requires:
+- no unresolved contradiction or untraceable Step 0.1 requirement;
+- all established Step 0.1 contracts implemented and verified;
+- provisional implementation choices labelled and protected from universal interpretation;
+- undecided science explicitly excluded from implementation;
+- complete board/register/roadmap/contract/source/test cross-references;
+- passing CI on the exact closing commit.
+
