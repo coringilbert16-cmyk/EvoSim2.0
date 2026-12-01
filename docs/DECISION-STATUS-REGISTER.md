@@ -1,0 +1,120 @@
+# EvoSim2.0 — Decision Status Register
+
+**Purpose:** Distinguish approved scientific requirements from temporary implementation choices and questions that remain open. A convenient software representation must not silently become a permanent biological restriction.
+
+**Authority:** The approved developmental board remains the scientific source of truth. This register reconciles repository plans to decisions explicitly recorded in the board and subsequent user approvals. Where detail is unavailable or wording conflicts, mark the item provisional or undecided rather than guessing.
+
+## Status meanings
+
+- **ESTABLISHED** — An approved scientific or architectural decision. Implementation must preserve it unless the user explicitly approves a change.
+- **PROVISIONAL** — A current reference-profile choice, abstraction, or implementation strategy. It is useful now but must remain revisable and must not become a universal biological rule.
+- **UNDECIDED** — No complete decision has been made. Plans may identify the question and constraints, but implementation must not invent the missing mechanism, equation, value, or default.
+
+A required capability is not necessarily a designed algorithm. A mechanism not yet implemented is not necessarily ruled out scientifically.
+
+## 1. Established decisions
+
+| Area | Established decision | Boundary |
+|---|---|---|
+| Biological architecture | Five integrated foundations: Materials, Reactions, Structures, Energy and Information. | They are not five isolated mini-simulators. |
+| Transformation architecture | Seven functional transformation categories share one Transformation Engine. | Categories are classifications, not seven separate engines. |
+| Resource classification | Ten canonical internal functional resource types R1–R10 remain distinct from environmental compounds/materials. | A named environmental substance is not automatically a new R-type. |
+| Energy currency | ATP is the single abstract intracellular spendable energy currency. | Joule-valued energy and chemical energy in substrates are not duplicate ATP-like reserves. |
+| Evolutionary neutrality | Transformation definitions can change through evolution; mathematical validity does not imply benefit. | No preferred substrate, product, pathway, equation, complexity level or evolutionary outcome may be hard-coded. |
+| World topology | Finite explicit pointy-top hexagonal patch set, axial coordinates, six edge-sharing neighbors and no implicit wraparound. | 40×40 is a reference patch count, not a required square geometry or universal world size. |
+| Organism headings | Twelve distinct headings, separated by 30 degrees. | They are not aliases for six patch-neighbor directions. |
+| Spatial representation | Cartesian world position, heading and explicit patch footprint are separate state elements. | Do not infer body shape or footprint from position/heading. |
+| Local redistribution constraint | Environmental redistribution, when implemented, is restricted to edge-adjacent patches. | This does not select a transport equation, rate, direction rule or mechanism. |
+| Accounting principles | Material identity and quantity must be conserved/accounted; no hidden pooling, replenishment, external input or unrecorded boundary exchange. | Detailed ledger and transfer algorithms remain future work. |
+| State ownership | Organisms and World/Environment own their respective state; engines coordinate/evaluate operations rather than becoming duplicate state owners. | Exact implementation boundaries may evolve while preserving single ownership. |
+| Evaluation and commit | Evaluation is read-only; state changes occur through validated commits, with failed/deferred work having no partial effect. | Detailed scheduler/conflict-resolution algorithms are not all specified. |
+| Observation | GUI and analysis are non-authoritative; the Rust core owns simulation behavior. | Visualization must not change outcomes. |
+| Boundary classes | Closed, open and reservoir boundary concepts are distinct. | Exact flux/source/sink mechanics remain to be specified. |
+| Reference MVS | Initial reference profile: one genome-configured heterotrophic prokaryotic organism in a finite freshwater environment; 40×40 is a reference patch count. | A starting test profile, not a universal biological or engine limit. |
+| MVS structure | Reference MVS specifies a selective membrane and an external support layer. | This profile choice does not prohibit multilayer structures in the general model. |
+
+## 2. Provisional decisions and abstractions
+
+| Area | Current provisional approach | Required protection |
+|---|---|---|
+| Membrane/boundary | Use one organizational membrane boundary for the initial software model. | Do not equate one software boundary with a universal one-physical-layer law. General Structures must permit ordered multilayer envelopes and later specialized regions/interfaces. |
+| Information/DNA | Begin with finite, opaque, heritable information state associated with its material carrier. | Opaque storage is an initial abstraction, not a permanent ban on sequence-, component- or molecule-level representations if later required. DNA/RNA sequence simulation is not required now. |
+| Initial MVS structure | Start with the reference selective membrane and external support layer. | Keep the structure schema extensible; do not impose the reference profile as a universal organism limit. |
+| Initial organism profile | Use the reference heterotroph/freshwater scenario as the first integrated test target. | Profile-specific values and structures must not become universal engine defaults. |
+| Generic transaction substrate | Plan a shared, data-driven transaction/evaluation/commit architecture. | This is execution architecture, not approval of particular biochemical equations or kinetic laws. |
+| Information payload encoding | Keep payload internals abstract until information mechanics are designed. | Preserve versioning, inheritance, mutation and causal-expression extension points; do not freeze a byte-string or gene-instruction interpretation prematurely. |
+| Environmental transport implementation | Use local adjacent-patch operations and explicit accounting as the implementation boundary. | Do not select diffusion, active transport, advection, random redistribution or a numerical solver without a separate approved model decision. |
+
+## 3. Undecided scientific and algorithmic questions
+
+### Environmental transport and material movement
+
+- What transport mechanisms exist for each environmental material?
+- Is movement driven by concentration/potential gradients, random processes, active mechanisms, fluid flow, or combinations?
+- What determines direction, rate, amount transferred and time dependence?
+- Which material-specific transport properties, barriers, local conditions or source/sink rules apply?
+- How are finite patch volumes, phases, dissolved/undissolved states and constituent balances coupled?
+- What are the numerical algorithms, stability constraints, tolerances and calibration values?
+- What are the detailed membrane permeability/transport mechanisms and their relationship to environmental transport?
+
+**Known constraint:** environmental redistribution may only connect edge-adjacent patches and must preserve identity and quantity. The mechanism itself is not yet approved.
+
+### Transaction mathematics and interactions
+
+- What is the complete formal schema for a transformation definition?
+- What are the actual equations, coefficients, stoichiometry, constraints and numerical methods for each initial D1–D10 definition?
+- How are inputs selected, acquired, reserved and consumed?
+- How do outputs, coproducts, intermediates, residuals and losses behave?
+- How do transactions interact when they compete for shared materials, machinery, space or ATP?
+- What are the exact ordering, concurrency, conflict-resolution and retry rules?
+- What determines rates, durations, capacities, catalysts, condition dependence and energy coupling?
+- How are definitions represented so evolution can change inputs/outputs and equations without breaking generic execution?
+
+**Known constraint:** one shared engine and mutable definitions are established architectural requirements. Detailed equations and interaction algorithms are not thereby established.
+
+### Organism movement and physical interaction
+
+- Movement distance, speed/rate, duration, energetic cost and capability rules.
+- Path interpolation, swept-volume collision and collision tolerance.
+- Mapping between continuous Cartesian position and explicit patch footprint.
+- Barrier, obstruction, boundary-crossing and contact semantics.
+- Whether/how headings are enabled or constrained by organism capabilities.
+
+**Known constraint:** twelve distinct headings and explicit footprint representation are established. These do not determine movement mechanics.
+
+### Membranes, structures and information
+
+- Detailed physical membrane layer count, composition, regions, permeability and transport mechanisms beyond the reference profile.
+- Whether later organisms use more complex or multiple compartments.
+- Internal encoding of heritable information, including whether a later level models sequence/component structure.
+- Mutation operators, copying fidelity, rearrangement, expression/interpretation and causal mapping from information to capabilities/transactions.
+- Relationship between information carrier material and internal information payload beyond the approved carrier/accounting contract.
+
+### Configuration and calibration
+
+- Complete initial-world parameter schema, approved units/ranges, physical consistency rules and provenance for every field.
+- Numerical calibration values not explicitly approved.
+- Environmental energy-source choices and gradients for profiles beyond the specified closed initial reference case.
+- Ownership and serialization boundary for initial organism placement records (environment/run configuration versus organism initialization).
+
+## 4. Distinctions every plan must preserve
+
+1. **Adjacency is not a transport algorithm.** “Only adjacent patches” is established; “diffusion with a particular coefficient” is not.
+2. **A transformation category is not an equation.** Seven categories and one shared engine are established; detailed D1–D10 mathematics and transaction-interaction algorithms require their own approved contracts.
+3. **A software boundary is not a physical-layer limit.** One organizational membrane boundary is provisional; multilayer structures remain possible.
+4. **Opaque information is not a permanent prohibition on molecular detail.** It is a provisional abstraction for the initial architecture.
+5. **A reference profile is not a universal organism.** MVS choices must not become hard-coded engine limits.
+6. **A checklist item is not scientific approval.** Tests prove code follows a rule; they cannot approve the rule itself.
+7. **Unresolved is not zero, false, absent or default.** Unknown scientific values remain explicitly unresolved.
+
+## 5. Required plan-maintenance rule
+
+Every new model or implementation decision must record its status, rationale, source/approval reference, affected contracts and tests. A provisional item may become established only after explicit user approval. An undecided item may be implemented only after its governing scientific rule is approved. If a plan contains stronger wording than this register, reconcile it rather than silently choosing the more restrictive interpretation.
+
+## 6. Immediate next design work
+
+1. Complete Step 0.1's approved initial-world configuration schema without inventing missing fields or values.
+2. Resolve ownership of initial organism-placement records.
+3. Before Step 0.3 implementation, design and approve the environmental transport model and its conservation/edge constraints.
+4. Before biological transformation implementation, define the generic transaction contract and actual D1–D10 equations/interaction rules, including resource competition and atomicity.
+5. Preserve membrane and information abstractions as provisional and extensible while their detailed biology is designed.
