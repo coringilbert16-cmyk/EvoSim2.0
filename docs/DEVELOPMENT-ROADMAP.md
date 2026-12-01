@@ -95,7 +95,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 **Not included:** Full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, environmental redistribution, physical movement execution/interpolation, complete biological state, transformation mechanics, or a production GUI. Those have their own milestones below.
 
-**Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet. The exact Rust test names and their governing decision families are mapped in [the Step 0.1 audit test matrix](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-01-requirement-to-test-name-matrix). Latest interim full CI: [run 46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194), commit `01f535f8766dbed2b26892f78c48f29157beeda5` (75 Rust tests, formatting, Clippy and GUI build passed). This is not the final Step 0.1 closing revision.
+**Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet. The exact Rust test names and their governing decision families are mapped in [the Step 0.1 audit test matrix](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-01-requirement-to-test-name-matrix). Latest interim full CI: [run 46739711126](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46739711126), commit `2441a896c8a880d39795961113601b955965c38c` (77 Rust tests, formatting, Clippy and GUI build passed). This is not the final Step 0.1 closing revision.
 
 ### 0.1.A Repository and build foundation
 
@@ -517,7 +517,7 @@ These apply to every milestone and remain active after earlier steps close.
 
 ## Current project position
 
-The active implementation branch is `implementation/step-0-foundation`. The latest full CI run at the time of this roadmap update is [run 46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194) on source commit `01f535f8766dbed2b26892f78c48f29157beeda5`; formatting, Clippy with warnings denied, all 75 Rust tests, and GUI build passed. Subsequent commits have continued documentation/audit reconciliation; the final Step 0.1 close requires another full CI run on the exact closing commit.
+The active implementation branch is `implementation/step-0-foundation`. The latest interim full CI run is [run 46739711126](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46739711126) on source commit `2441a896c8a880d39795961113601b955965c38c`; formatting, Clippy with warnings denied, all 77 Rust tests, and GUI build passed. Subsequent commits have continued documentation/audit reconciliation; the final Step 0.1 close requires another full CI run on the exact closing commit.
 
 Focused correctness audits are complete for canonical quantities, typed identifier domains, material definition/inventory-entry identity, hex geometry, and spatial occupancy/path-sample invariants. Configuration parameter identity, provenance scope and all run-version pins have regression coverage. The full approved initial-world configuration schema is not complete: environmental energy-source fields, per-patch condition provenance/ranges, complete patch inventory/distribution fields and explicit unresolved-value coverage still need typed contracts. Do not supply unapproved numerical defaults or physical rules to fill these gaps.
 
