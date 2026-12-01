@@ -1,26 +1,28 @@
-name: Export rustfmt output
+name: One-time Rust formatting repair
 
 on:
   push:
     branches: ["implementation/**"]
 
+permissions:
+  contents: write
+
 jobs:
-  format-export:
+  format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rust-original
-          path: crates/evosim-core/src/**/*.rs
-          if-no-files-found: error
-          retention-days: 1
-      - name: Format Rust workspace
+      - name: Apply rustfmt
         run: cargo fmt --all
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rustfmt-output
-          path: crates/evosim-core/src/**/*.rs
-          if-no-files-found: error
-          retention-days: 1
+      - name: Commit formatting-only changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crates/evosim-core/src
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply rustfmt formatting"
+            git push
+          fi
