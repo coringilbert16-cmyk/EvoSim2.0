@@ -61,7 +61,7 @@ Tests cover:
 - rejection of schema version zero;
 - preservation of an explicitly unresolved glucose parameter.
 
-CI for the configuration-contract implementation passed formatting, Clippy, Rust tests, and GUI build: https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46673866060
+CI for the canonical concentration and typed patch-condition implementation passed formatting, Clippy, all 43 Rust tests, and GUI build: https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46683157251
 
 ## Remaining work — do not overstate completion
 
