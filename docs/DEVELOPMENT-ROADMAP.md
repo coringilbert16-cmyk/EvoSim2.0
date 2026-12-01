@@ -108,6 +108,7 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Establish explicit non-empty, unique multi-patch organism footprints without assuming a footprint shape. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Establish occupancy registration and collision checks for explicit footprint samples. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Bind spatial occupancy to its originating world identity and reject cross-world registration/movement. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Audit occupancy-index consistency under all register, move, remove and failure paths, including adversarial/property-based cases. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
@@ -123,6 +124,7 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
 - [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Reject duplicate parameter identifiers within a configuration parameter set. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Complete schema validation for units, ranges, cross-field physical consistency and parameter provenance where rules are approved. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Add immutable configuration version evolution and compatibility tests for schema/model/catalog changes. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 
