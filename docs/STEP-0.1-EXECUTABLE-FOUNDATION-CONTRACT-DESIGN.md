@@ -108,7 +108,7 @@ An established organism references:
 - multi-patch spatial footprint and location;
 - viability-relevant physiological state at the approved abstraction.
 
-The opaque finite information-bearing payload is associated with the applicable R10 material carrier. It is not a second material inventory and must not be represented as decoded sequences, genes, instruction counts, bits or bytes. Information integrity/maintenance is distinct from copying/inheritance.
+The finite heritable information-bearing payload is associated with the applicable R10 material carrier and is not a second material inventory. An opaque payload is the provisional initial representation, not a permanent prohibition on more detailed sequence-, component- or molecule-level representations. Information integrity/maintenance is distinct from copying/inheritance.
 
 Structures are owned by the organism and retain accounted constituent composition. Material incorporated into a structure is not simultaneously counted as a free resource pool. The initial MVS uses one selective membrane plus an external support layer; the general Structures foundation permits an ordered multilayer envelope.
 
