@@ -33,7 +33,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 | Area | Primary location |
 |---|---|
-| Scientific-to-software traceability | [Traceability and synchronization protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md) |
+| Scientific-to-software traceability | [Traceability and synchronization protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Complete Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md) |
 | Architecture and ownership boundaries | [Architecture](ARCHITECTURE.md) |
 | Project-level principles | [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) |
 | Executable foundation contract | [Step 0.1 contract design](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) |
@@ -153,6 +153,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.1.E Foundation audit and closure
 
+- [~] Complete the mandatory board → decision register → roadmap → contract → source → tests → CI consistency audit; resolve every contradiction and untraceable Step 0.1 item before milestone closure. **[ALL STEP 0.1 DECISION IDs]** [Audit register](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) · [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Board governance page](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW)
 - [ ] Perform adversarial correctness audit of quantity, material, identity, configuration and spatial foundation implementations. **[EVO-SW-001, EVO-MAT-001, EVO-CONFIG-001, EVO-WORLD-001, EVO-SPAT-001]** [Rust core](../crates/evosim-core/src/)
 - [ ] Verify all public foundation APIs preserve invariants and reject invalid states without partial mutation. **[EVO-SW-001, EVO-CONFIG-001, EVO-SPAT-001]** [Rust core](../crates/evosim-core/src/)
 - [ ] Verify test coverage maps to approved contracts, including negative tests and boundary cases. **[ALL STEP 0.1 DECISION IDs]** [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
@@ -160,7 +161,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [ ] Update implementation records and this checklist to reflect audited facts. **[ALL STEP 0.1 DECISION IDs]** [docs](./)
 - [ ] Run full CI on the exact final Step 0.1 commit and record the run. **[EVO-SW-001]** [CI workflow](../.github/workflows/ci.yml)
 
-**Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
+**Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. The [Complete Cross-Artifact Audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) must be closed on the exact final commit with no unresolved contradiction or untraceable Step 0.1 requirement. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
 
 ---
 
