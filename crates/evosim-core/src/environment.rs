@@ -41,8 +41,12 @@ impl PatchCoordinate {
             .max((az - bz).unsigned_abs())
     }
 
-    pub fn adjacent_coordinates(self) -> [Self; 6] {
-        AXIAL_NEIGHBORS.map(|(dq, dr)| Self::new(self.q + dq, self.r + dr))
+    pub fn adjacent_coordinates(self) -> Vec<Self> {
+        AXIAL_NEIGHBORS.iter().filter_map(|(dq, dr)| {
+            let q = i32::try_from(i64::from(self.q) + i64::from(*dq)).ok()?;
+            let r = i32::try_from(i64::from(self.r) + i64::from(*dr)).ok()?;
+            Some(Self::new(q, r))
+        }).collect()
     }
 }
 
@@ -322,12 +326,13 @@ mod tests {
             PatchCoordinate::new(0, -1), PatchCoordinate::new(-1, 0),
             PatchCoordinate::new(-1, 1), PatchCoordinate::new(0, 1),
         ];
-        assert_eq!(origin.adjacent_coordinates(), expected);
+        assert_eq!(origin.adjacent_coordinates(), expected.to_vec());
         for neighbor in expected {
             assert!(neighbor.adjacent_coordinates().contains(&origin));
             assert_eq!(origin.distance(neighbor), 1);
         }
         assert_eq!(origin.distance(PatchCoordinate::new(2, -1)), 2);
+        assert_eq!(PatchCoordinate::new(i32::MAX, 0).adjacent_coordinates().len(), 5);
     }
 
     #[test]
