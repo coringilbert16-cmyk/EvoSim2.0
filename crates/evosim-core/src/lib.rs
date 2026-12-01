@@ -2,7 +2,7 @@
 //!
 //! This foundation owns run provenance, an initial validated world, and the
 //! simulation clock. It does not yet execute biological or environmental
-//! processes.
+//! processes. Traceability: EVO-SW-001 and EVO-CONFIG-001.
 
 use std::fmt;
 
