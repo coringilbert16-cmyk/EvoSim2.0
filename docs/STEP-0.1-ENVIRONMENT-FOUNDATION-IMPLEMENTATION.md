@@ -16,7 +16,7 @@
 - Patch coordinates are not identities; every patch retains a separate stable `PatchId`.
 - A world is an explicit finite patch set. Irregular outlines, holes, and disconnected components are representable. Missing coordinates are absent, never inferred from a bounding rectangle.
 - Duplicate patch IDs and duplicate axial coordinates are rejected. Empty worlds and non-finite/unusable physical geometry are rejected.
-- Pointy-top physical mapping uses the configured centre-to-centre distance `d` and effective depth `h`; origin is explicit:
+- Pointy-top physical mapping uses the configured centre-to-centre distance `d` and effective depth `h`; derived side length, diameters, patch area and patch volume are exposed as typed SI quantities (`LengthMetre`, `AreaSquareMetre`, `VolumeCubicMetre`); patch-center mapping returns `WorldPosition`; origin is explicit:
   - side length `d / √3`
   - flat-to-flat diameter `d`
   - point-to-point diameter `2d / √3`
