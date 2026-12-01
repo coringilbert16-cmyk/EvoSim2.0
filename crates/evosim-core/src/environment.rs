@@ -1425,7 +1425,7 @@ mod tests {
         assert_eq!(
             proposal.footprint_path(),
             &[
-                initial_footprint,
+                initial_footprint.clone(),
                 initial_footprint,
                 destination_footprint.clone()
             ]
