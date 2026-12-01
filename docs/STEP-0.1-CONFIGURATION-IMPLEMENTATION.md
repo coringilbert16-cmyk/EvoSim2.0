@@ -67,7 +67,7 @@ Tests cover:
 - rejection of schema version zero;
 - preservation of an explicitly unresolved glucose parameter.
 
-Historical focused configuration-pin evidence: commit `67696775c62f5493151fafaba219194c58b142a8`, [run 46711098821](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46711098821), passed formatting, Clippy, GUI build and 74 Rust tests at that revision. Latest interim workspace verification is [run 46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194), commit `01f535f8766dbed2b26892f78c48f29157beeda5`, with 75 Rust tests and GUI build passed; final Step 0.1 CI remains pending the closing commit.
+Historical focused configuration-pin evidence: commit `67696775c62f5493151fafaba219194c58b142a8`, [run 46711098821](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46711098821), passed formatting, Clippy, GUI build and 74 Rust tests at that revision. Latest interim workspace verification is [run 46739711126](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46739711126), commit `2441a896c8a880d39795961113601b955965c38c`, with 77 Rust tests, formatting, Clippy and GUI build passed; final Step 0.1 CI remains pending the closing commit.
 
 ## Remaining work — do not overstate completion
 
