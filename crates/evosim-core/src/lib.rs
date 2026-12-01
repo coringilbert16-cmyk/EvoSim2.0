@@ -368,6 +368,29 @@ mod tests {
     }
 
     #[test]
+    fn rejects_snapshot_when_retained_configuration_does_not_match_run_pins() {
+        let mut snapshot = SimulationState::initialize(simulation_config(1, "pin-mismatch")).snapshot();
+        let environment = snapshot.environment_configuration.clone();
+        snapshot.environment_configuration = EnvironmentConfiguration::new(
+            EnvironmentConfigurationMetadata::new(
+                ConfigurationId::new("environment:other").unwrap(),
+                ConfigurationVersionId::new("environment:other:v1").unwrap(),
+                environment.model_version_id().clone(),
+                environment.catalog_version_id().clone(),
+                environment.schema_version(),
+                environment.profile_id().clone(),
+            )
+            .unwrap(),
+            environment.parameters().clone(),
+            environment.initial_world().clone(),
+        );
+        assert!(matches!(
+            SimulationState::restore(snapshot),
+            Err(SimulationError::InvalidSnapshot(_))
+        ));
+    }
+
+    #[test]
     fn rejects_snapshot_from_another_engine_version() {
         let mut snapshot = SimulationState::initialize(simulation_config(1, "test")).snapshot();
         snapshot.engine_version = "future-engine".into();
