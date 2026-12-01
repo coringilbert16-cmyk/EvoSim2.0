@@ -56,6 +56,6 @@ pip install -e ".[dev]"
 
 ## Current implementation status
 
-Step 0 establishes the repository structure, Rust engine skeleton, GUI foundation, typed client boundary, Python analysis workspace, architecture notes, and CI checks. Biological transformations, material accounting, organism state, and evolutionary processes are not implemented yet.
+Step 0.1 establishes the repository/toolchain foundation and executable primitives: typed persistent identifiers and SI quantities; versioned material identity and inventory entries; a finite axial-hex world with six edge-neighbors; twelve distinct organism headings; independent Cartesian position and explicit patch footprints with occupancy/path-sample validation; and typed, versioned environment configuration/run identity with provenance. These are foundation contracts, not a complete simulation. Full material/energy ledgers, environmental redistribution, physical movement execution, biological transformations and organism state, reproduction, and evolutionary processes are not implemented yet.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the software boundaries and design constraints.
