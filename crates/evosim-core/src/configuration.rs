@@ -490,13 +490,23 @@ mod tests {
         .unwrap()
     }
 
+    fn concentration_provenance() -> ParameterProvenance {
+        ParameterProvenance::new(
+            "mol/L",
+            "approved developmental board Step 7.11B.3P",
+            "initial glucose concentration remains uncalibrated",
+            ProfileId::new("profile:initial-world").unwrap(),
+        )
+        .unwrap()
+    }
+
     #[test]
     fn unresolved_parameters_remain_explicitly_without_values() {
         let parameter = ConfigurationParameter::<ConcentrationMolPerLitre>::new(
             ParameterId::new("parameter:glucose-concentration").unwrap(),
             ParameterStatus::Unresolved,
             None,
-            provenance(),
+            concentration_provenance(),
             true,
         )
         .unwrap();
