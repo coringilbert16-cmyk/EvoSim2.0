@@ -254,8 +254,13 @@ pub struct RunConfiguration {
 }
 
 impl RunConfiguration {
-    pub fn new<P>(run_id: RunId, seed: u64, environment: &EnvironmentConfiguration<P>) -> Self {
-        Self {
+    pub fn new<P: RunParameterSet>(
+        run_id: RunId,
+        seed: u64,
+        environment: &EnvironmentConfiguration<P>,
+    ) -> Result<Self, ConfigurationError> {
+        environment.validate_for_run()?;
+        Ok(Self {
             run_id,
             seed,
             configuration_id: environment.id().clone(),
@@ -263,7 +268,7 @@ impl RunConfiguration {
             model_version_id: environment.model_version_id().clone(),
             catalog_version_id: environment.catalog_version_id().clone(),
             schema_version: environment.schema_version(),
-        }
+        })
     }
 
     pub fn run_id(&self) -> &RunId {
@@ -352,7 +357,9 @@ mod tests {
         }
     }
 
-    fn environment_configuration() -> EnvironmentConfiguration<InitialWorldParameters> {
+    fn environment_configuration(
+        required_glucose: bool,
+    ) -> EnvironmentConfiguration<InitialWorldParameters> {
         let geometry = WorldGeometry::new(
             1,
             1,
@@ -387,7 +394,7 @@ mod tests {
                     ProfileId::new("profile:initial-world").unwrap(),
                 )
                 .unwrap(),
-                true,
+                required_glucose,
             )
             .unwrap(),
         };
@@ -511,7 +518,7 @@ mod tests {
 
     #[test]
     fn environment_configuration_pins_immutable_versions_and_world() {
-        let environment = environment_configuration();
+        let environment = environment_configuration(true);
         assert_eq!(environment.id().as_str(), "environment:baseline");
         assert_eq!(environment.version_id().as_str(), "environment:baseline:v1");
         assert_eq!(environment.schema_version().value(), 1);
@@ -535,8 +542,9 @@ mod tests {
 
     #[test]
     fn run_configuration_pins_exact_environment_model_catalog_and_schema_versions() {
-        let environment = environment_configuration();
-        let run = RunConfiguration::new(RunId::new("run:001").unwrap(), 42, &environment);
+        let environment = environment_configuration(false);
+        let run = RunConfiguration::new(RunId::new("run:001").unwrap(), 42, &environment)
+            .unwrap();
         assert_eq!(run.run_id().as_str(), "run:001");
         assert_eq!(run.seed(), 42);
         assert_eq!(
@@ -550,7 +558,7 @@ mod tests {
 
     #[test]
     fn unresolved_required_parameter_blocks_run_initialization() {
-        let environment = environment_configuration();
+        let environment = environment_configuration(true);
         assert_eq!(
             crate::SimulationConfig::new(RunId::new("blocked-run").unwrap(), 1, &environment,)
                 .unwrap_err(),
@@ -564,7 +572,7 @@ mod tests {
 
     #[test]
     fn rejects_zero_schema_version() {
-        let environment = environment_configuration();
+        let environment = environment_configuration(true);
         assert_eq!(
             EnvironmentConfiguration::new(
                 environment.id().clone(),
