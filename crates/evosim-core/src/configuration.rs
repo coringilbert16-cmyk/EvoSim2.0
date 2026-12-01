@@ -598,6 +598,46 @@ mod tests {
     }
 
     #[test]
+    fn selected_profile_must_match_every_parameter_provenance_scope() {
+        let environment = environment_configuration(false);
+        let mismatched = EnvironmentConfiguration::new(
+            environment.id().clone(),
+            environment.version_id().clone(),
+            environment.model_version_id().clone(),
+            environment.catalog_version_id().clone(),
+            environment.schema_version(),
+            ProfileId::new("profile:another-world").unwrap(),
+            environment.parameters().clone(),
+            environment.initial_world().clone(),
+        )
+        .unwrap();
+        assert_eq!(
+            mismatched.validate_for_run(),
+            Err(ConfigurationError::ProfileScopeMismatch)
+        );
+    }
+
+    #[test]
+    fn empty_parameter_sets_cannot_initialize_a_run() {
+        let environment = environment_configuration(false);
+        let empty = EnvironmentConfiguration::new(
+            environment.id().clone(),
+            environment.version_id().clone(),
+            environment.model_version_id().clone(),
+            environment.catalog_version_id().clone(),
+            environment.schema_version(),
+            environment.profile_id().clone(),
+            Vec::<ConfigurationParameter<()>>::new(),
+            environment.initial_world().clone(),
+        )
+        .unwrap();
+        assert_eq!(
+            empty.validate_for_run(),
+            Err(ConfigurationError::EmptyParameterSet)
+        );
+    }
+
+    #[test]
     fn rejects_zero_schema_version() {
         let environment = environment_configuration(true);
         assert_eq!(
