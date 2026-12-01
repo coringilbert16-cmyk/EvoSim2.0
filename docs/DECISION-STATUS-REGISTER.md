@@ -123,6 +123,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | `EVO-STRUCT-001` | Reference membrane/support profile; extensible multilayer Structures | Reference profile ESTABLISHED; one-boundary software abstraction PROVISIONAL | 04 — Structures & Information; 01 — Project Charter |
 | `EVO-INFO-001` | Finite heritable information associated with R10 carrier | Heritable role ESTABLISHED; functional/opaque abstraction ESTABLISHED for initial MVS; broader molecular detail outside MVS UNDECIDED | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
 | `EVO-CONFIG-001` | Reproducible versioned initial-world configuration and provenance | Requirement ESTABLISHED; complete schema IN PROGRESS | 14.6–14.8 — Persistence, Validation & Configuration; Step 0.1 config design |
+| `EVO-SW-001` | Rust simulation authority; GUI/analysis as non-authoritative clients; CI verification | ESTABLISHED | 12 — Software Architecture; repository CI workflow |
 
 The full change protocol and artifact responsibilities are in [TRACEABILITY-AND-SYNCHRONIZATION.md](TRACEABILITY-AND-SYNCHRONIZATION.md). IDs are stable; never reuse an ID for a different decision. When a decision is replaced, mark the old ID SUPERSEDED and link its successor.
 
