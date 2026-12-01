@@ -134,9 +134,7 @@ pub enum NeighborhoodTopology {
 pub enum BoundaryCondition {
     Closed,
     Open,
-    Reservoir {
-        definition_id: BoundaryDefinitionId,
-    },
+    Reservoir { definition_id: BoundaryDefinitionId },
 }
 
 #[derive(Debug, Clone, PartialEq)]
