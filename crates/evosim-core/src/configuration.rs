@@ -712,12 +712,8 @@ mod tests {
     #[test]
     fn run_configuration_rejects_each_changed_environment_version_pin() {
         let environment = environment_configuration(false);
-        let run = RunConfiguration::new(
-            RunId::new("pin-matrix-run").unwrap(),
-            11,
-            &environment,
-        )
-        .unwrap();
+        let run =
+            RunConfiguration::new(RunId::new("pin-matrix-run").unwrap(), 11, &environment).unwrap();
 
         let variants = [
             EnvironmentConfiguration::new(
