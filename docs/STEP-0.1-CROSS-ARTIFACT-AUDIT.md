@@ -58,6 +58,35 @@ No item is closed by inference. Historical material is retained only when clearl
 
 These are initial findings, not the complete audit result. AUD-003, AUD-005 and AUD-006 remain open. AUD-010 through AUD-014 are newly identified live-board findings and remain open. AUD-009 was resolved by adding the missing decision references. AUD-007 was resolved by clarifying the historical page count. The specification map's system rows have since been given explicit governing decision IDs; that edit is recorded as AUD-008 below. Additional findings must be appended as the remaining specification, code, and test surfaces are checked.
 
+## 3A. Live board inventory — inspected 2026-12-01
+
+The connected board returned 20 pages. The following inventory is the live page list and shape count at inspection time; page/card IDs, not page titles alone, are used in the decision register.
+
+| Board page | Page ID | Shape count |
+|---|---|---:|
+| 00 — Governance & Traceability | `page:l7PvNegLoUW1IjUIKjqn-` | 13 |
+| 00 — Overview & Integrated Model | `page:page` | 53 |
+| 01 — Project Charter & Core Principles | `page:jD1SRy5TgzvLCBaCRtill` | 33 |
+| 02 — Shared Material System | `page:tWSXu_wIgB_4jFGI-6Gzg` | 3 |
+| 03 — Reactions Foundation | `page:r4Q4nGjhl7slx2YnofSbS` | 112 |
+| 04 — Structures & Information | `page:3YIMJzWqoRDHXBwGzB-xt` | 159 |
+| 05 — Environment | `page:pfnCJ-TwEY-4bRZaOgBxz` | 27 |
+| 06 — Growth | `page:FEVtyfYeUiwnY16_3x3Cj` | 7 |
+| 07 — Reproduction | `page:DPYquPYDdGQANfDC8FzsE` | 7 |
+| 08 — Viability & Maintenance | `page:L_M9AzLpnu28AipJG8aBH` | 6 |
+| 09 — Death, Recycling & Population Dynamics | `page:mjAFUCpX6F895OPXl6Nou` | 6 |
+| 12 — Software Architecture | `page:N3qtZBHeISg7E9gsaOInF` | 9 |
+| 13 — Minimum Viable Simulation | `page:c2_M0DWAkGNgsEwJM_of1` | 17 |
+| 14 — Canonical Data Contracts (Index) | `page:HHtyngQ-xa0aQqn7NHtjS` | 3 |
+| 14.1–14.3 — Core Data Contracts & Entity Schemas | `page:Xkcr88FS1YX--HxwXQiJg` | 10 |
+| 14.4–14.5 — Transformations & Processes | `page:V5d3SZx6bRCTviyJZvhlr` | 27 |
+| 14.6–14.8 — Persistence, Validation & Configuration | `page:QmbLi6ts4hUFWm1yyx39c` | 17 |
+| 14.9–14.10 — Events, Observability & Acceptance | `page:3YQNIXpIB1QOYKr0nsbGV` | 18 |
+| 14.11 — Algorithms, Chemistry & Numerical Specifications | `page:GUa5RqwAabti_xHoWm_hG` | 16 |
+| 14.11B — Initial World & Numerical Calibration | `page:ZC6TSbqidzOCXx3vQ1VPn` | 24 |
+
+The inventory confirms the 20-page count, but does not itself close the card-by-card scientific status audit. The high-density Reactions and Structures pages, and the full MVS/calibration sequence, still require systematic card-level reconciliation.
+
 ## 4. Audit coverage register
 
 ### Current Step 0.1 executable test inventory
