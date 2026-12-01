@@ -1,48 +1,46 @@
 # Step 0.1 — Environment and Spatial Foundation Implementation
 
-**Status:** Initial environment-owned geometry and patch-state contracts implemented; the formatting, Clippy, Rust test, and GUI build checks passed for the formatted implementation commit.
-**Authority:** Board pages 05 (Environment), 12 (Software Architecture), 13 (Minimum Viable Simulation), and 14 (Canonical Data Contracts).
+**Status:** Initial finite axial-hex geometry and patch-state contracts implemented. CI validation is pending for this migration.
+**Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position).
 
-## Implemented contracts
+## Implemented
 
-- `WorldGeometry` represents a finite rectangular grid with positive column/row counts and positive SI patch width, height, and effective accounting depth.
-- `PatchCoordinate` is a coordinate, not an identity. Every patch also has a stable typed `PatchId`.
-- `World` validates a complete rectangular patch set: exact patch count, unique patch IDs, unique in-bounds coordinates, and therefore exactly one patch per coordinate.
-- Neighborhood topology is explicit (four- or eight-directional). Neighbor lookup is deterministic and clips at finite edges; it never wraps around.
-- Boundary behavior is explicit: closed, open, or reservoir with a typed boundary-definition reference.
-- Each patch retains its own material inventory entries. Inventory identity, definition version and quantity basis are preserved; only one inventory entry per material identity is permitted within a patch, preventing competing quantity bases or definition versions in the same local inventory.
-- A distinct typed `BoundaryDefinitionId` prevents a reservoir definition from being confused with other entity identities.
+- Pointy-top regular hexagonal patches indexed by integer axial coordinates `(q, r)`.
+- The six canonical axial neighbor offsets are implemented in a fixed order. Neighbor lookup returns only patches that exist in the finite world.
+- Cube coordinates `(q, -q-r, r)` and hex distance are derived from axial coordinates.
+- Patch coordinates are not identities; every patch retains a separate stable `PatchId`.
+- A world is an explicit finite patch set. Irregular outlines, holes, and disconnected components are representable. Missing coordinates are absent, never inferred from a bounding rectangle.
+- Duplicate patch IDs and duplicate axial coordinates are rejected. Empty worlds and non-finite/unusable physical geometry are rejected.
+- Pointy-top physical mapping uses the configured centre-to-centre distance `d` and effective depth `h`; origin is explicit:
+  - side length `d / √3`
+  - flat-to-flat diameter `d`
+  - point-to-point diameter `2d / √3`
+  - patch area `(√3 / 2) d²`
+  - effective volume `area × h`
+  - centre mapping `X = X₀ + d√3(q + r/2)`, `Y = Y₀ + 3dr/2`
+- Twelve distinct organism headings at 30° intervals are represented independently of the six patch-neighbor directions.
+- Existing patch-local material inventory identity and quantity-basis rules remain in place.
+- Existing closed/open/reservoir boundary definitions remain explicit. Missing neighbors are world edges; topology does not wrap.
 
-## Traceability to the approved board
+## Deliberately not implemented
 
-- The reference 40 × 40 world, 0.5 μm × 0.5 μm patch footprint, and 5 μm effective accounting depth are representable as profile data, not universal engine limits.
-- Eight-directional neighborhoods are supported as an explicit topology.
-- The world is finite; edge adjacency does not wrap.
-- Local inventories remain attached to patches. This layer does not pool or redistribute them.
-- Closed/open/reservoir are distinct boundary semantics. Actual exchanges must be explicit engine processes and recorded transactions.
-- Material identities and quantity bases remain intact.
+- Continuous organism positions, organism footprints, occupancy, collision/contact tolerance, and movement execution. Spatial Contract 04 governs their design; those belong to the organism/spatial ownership implementation.
+- Environmental transport, redistribution, boundary exchange execution, or material/energy ledgers.
+- Environmental condition dynamics or implicit concentrations, aqueous volumes, replenishment, or material usability.
+- World-shape presets or an implicit default radius. A configured world is the actual explicit patch set.
+- Durable serialization or checkpointing.
 
-## Deliberately not implemented or inferred
+## Tests added or migrated
 
-- No default aqueous volume or water fraction per patch.
-- No environmental concentration, nutrient quantity, mineral loading, dissolved species or PHREEQC output.
-- No energy-source amount, energy potential, or ATP-like environmental currency.
-- No condition dynamics, transport/redistribution process, boundary exchange execution or material ledger.
-- No organism occupancy, multi-patch footprint, movement, barriers or path validation yet.
-- No silent replenishment, automatic pooling, or implicit boundary transfer.
+- Exact six-neighbor axial offsets, symmetric adjacency, and hex distance.
+- Finite irregular world neighbor lookup; absent coordinates do not create patches or wrap.
+- Explicit holes/disconnected components.
+- Duplicate IDs/coordinates and empty-world rejection.
+- Pointy-top physical dimensions and axial-to-world coordinate mapping.
+- Twelve-heading enumeration independent of patch topology.
+- Nonpositive/non-finite geometry rejection and integer coordinate-edge handling.
+- Patch-local material identity and duplicate-inventory validation.
 
-These are separate contracts and require their approved board inputs. In particular, the approved nominal geometry is not a declaration that every patch is entirely aqueous.
+## Next implementation work
 
-## Tests included
-
-- Reject zero grid dimensions and nonpositive physical dimensions.
-- Construct a complete finite world.
-- Reject incomplete patch sets, duplicate patch IDs, duplicate coordinates and out-of-bounds coordinates.
-- Verify finite edge adjacency and absence of wraparound.
-- Verify patch-local material identity/version/quantity-basis preservation.
-- Reject duplicate material inventory entries.
-- Confirm the reference 40 × 40 geometry is representable without making it a hard engine ceiling.
-
-## Next Step 0.1 contract gate
-
-Proceed to immutable, versioned run/environment configuration and provenance. It must preserve parameter status (approved, derived, provisional, unresolved), exact schema/model/catalog references, and fail closed when required unresolved inputs are absent. It must not silently supply initial quantities or environmental conditions.
+Complete continuous organism position/footprint ownership under Spatial Contract 04, then integrate it with explicit finite-world boundary and collision rules. Continue the Step 0.1 acceptance path only after each domain layer is tested against the approved scientific specification.
