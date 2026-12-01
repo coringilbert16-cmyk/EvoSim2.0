@@ -94,12 +94,12 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.1.A Repository and build foundation
 
-- [x] Establish Rust workspace and authoritative simulation crate. [crates/evosim-core](../crates/evosim-core/) · [Cargo workspace](../Cargo.toml)
-- [x] Establish typed TypeScript/React GUI workspace. [web](../web/) · [package manifest](../web/package.json)
-- [x] Establish separate scientific analysis workspace. [analysis](../analysis/)
-- [x] Establish CI for Rust formatting, Clippy, Rust tests and GUI build. [CI workflow](../.github/workflows/ci.yml)
+- [x] Establish Rust workspace and authoritative simulation crate. **[EVO-SW-001]** [crates/evosim-core](../crates/evosim-core/) · [Cargo workspace](../Cargo.toml)
+- [x] Establish typed TypeScript/React GUI workspace. **[EVO-SW-001]** [web](../web/) · [package manifest](../web/package.json)
+- [x] Establish separate scientific analysis workspace. **[EVO-SW-001]** [analysis](../analysis/)
+- [x] Establish CI for Rust formatting, Clippy, Rust tests and GUI build. **[EVO-SW-001]** [CI workflow](../.github/workflows/ci.yml)
 - [x] Verify the audited foundation changes with passing CI: commit `2b478cb94131c22a27e0886ab451e1c522c8e9d4`, run [46707760854](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46707760854) (53 Rust tests passed; Clippy, formatting and GUI build passed).
-- [ ] Add CI coverage for Python analysis checks when the analysis package has executable tests. [analysis](../analysis/) · [CI workflow](../.github/workflows/ci.yml)
+- [ ] Add CI coverage for Python analysis checks when the analysis package has executable tests. **[EVO-SW-001]** [analysis](../analysis/) · [CI workflow](../.github/workflows/ci.yml)
 
 ### 0.1.B Canonical identity and quantities
 
@@ -107,7 +107,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [x] Audit all persistent identifier domains for blank-value rejection and opaque-value preservation. **[EVO-CONFIG-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
 - [x] Establish canonical SI quantity types and validation for the currently represented quantities. **[EVO-MAT-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs)
 - [x] Audit dimensional operations, conversions, overflow/underflow and invalid-value handling across every quantity type. **[EVO-MAT-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs)
-- [ ] Add explicit types for any additional compound quantities before they are admitted into configuration schemas. [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Configuration contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [ ] Add explicit types for any additional compound quantities before they are admitted into configuration schemas. **[EVO-MAT-001, EVO-CONFIG-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Configuration contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 
 ### 0.1.C Material identity and local world representation
 
@@ -120,15 +120,15 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [x] Establish explicit non-empty, unique multi-patch organism footprints without assuming a footprint shape. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Establish occupancy registration and collision checks for explicit footprint samples. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Bind spatial occupancy to its originating world identity and reject cross-world registration/movement. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Add regression coverage proving failed movement commits preserve every organism state and occupancy index. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Add regression coverage for partial footprint overlap during successful movement. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Add regression coverage proving organism removal clears only that organism's occupancy. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. [material.rs](../crates/evosim-core/src/material.rs)
-- [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Test that failed registration does not bind or mutate occupancy, and that a later invalid movement sample leaves the index unchanged. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Audit occupancy-index consistency across registration, movement, removal and failed operations using adversarial operation-sequence tests. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Bind spatial occupancy to its originating world identity and reject cross-world registration/movement. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Add regression coverage proving failed movement commits preserve every organism state and occupancy index. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Add regression coverage for partial footprint overlap during successful movement. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Add regression coverage proving organism removal clears only that organism's occupancy. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. **[EVO-MAT-001]** [material.rs](../crates/evosim-core/src/material.rs)
+- [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Test that failed registration does not bind or mutate occupancy, and that a later invalid movement sample leaves the index unchanged. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Audit occupancy-index consistency across registration, movement, removal and failed operations using adversarial operation-sequence tests. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
+- [x] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. **[EVO-SPAT-001]** [environment.rs](../crates/evosim-core/src/environment.rs)
 
 ### 0.1.D Immutable configuration and run identity
 
@@ -136,15 +136,15 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
-- [ ] Represent environmental energy-source definitions and initial local availability/gradients with typed, versioned configuration fields, distinct from material inventories and ATP. [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [ ] Represent per-patch environmental condition status/provenance and only the approved operating-range/consistency rules. [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
-- [ ] Complete patch-local initial material inventory/distribution fields with explicit material identity/version references and quantity basis. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [material.rs](../crates/evosim-core/src/material.rs)
-- [ ] Ensure unresolved/provisional initial-world values remain explicit and required unresolved values block run initialization without receiving defaults. [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [ ] Represent environmental energy-source definitions and initial local availability/gradients with typed, versioned configuration fields, distinct from material inventories and ATP. **[EVO-CONFIG-001, EVO-ENER-001]** [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Represent per-patch environmental condition status/provenance and only the approved operating-range/consistency rules. **[EVO-CONFIG-001]** [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [ ] Complete patch-local initial material inventory/distribution fields with explicit material identity/version references and quantity basis. **[EVO-CONFIG-001, EVO-MAT-001, EVO-ENV-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [material.rs](../crates/evosim-core/src/material.rs)
+- [ ] Ensure unresolved/provisional initial-world values remain explicit and required unresolved values block run initialization without receiving defaults. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 - [x] Reject duplicate parameter identifiers within a configuration parameter set. [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Verify that a parameter vector cannot mix provenance scopes from different profiles. [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [ ] Complete schema validation for units, ranges, cross-field physical consistency and parameter provenance where rules are approved. [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [ ] Add immutable configuration version evolution and compatibility tests for schema/model/catalog changes. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [ ] Complete schema validation for units, ranges, cross-field physical consistency and parameter provenance where rules are approved. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [ ] Add immutable configuration version evolution and compatibility tests for schema/model/catalog changes. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 
 ### 0.1.E Foundation audit and closure
 
