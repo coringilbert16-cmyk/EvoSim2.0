@@ -122,3 +122,31 @@ This map describes target responsibilities and verification obligations, not com
 - **Verified:** the environment and configuration foundation commits passed Rust formatting, Clippy, workspace tests, and GUI build checks. The implementation records document exact scope and limitations.
 - **Not yet implemented:** complete checkpoint continuation state (scheduler/phase, active processes, RNG internal state, event/ledger positions and integrity metadata); complete board-approved initial-world parameter schema and unit/value compatibility checks (canonical concentration is mol/m³; mol/L is boundary-only); actual environmental energy-source state; patch-local temperature, pH and optional pressure values are now typed, but condition provenance/range and derived salinity/water availability remain incomplete; local redistribution and boundary exchange processes; organism occupancy/footprint/movement; material and energy ledgers; process/request/evaluation/transaction and atomic multi-owner commit; causal events; durable serialization/recovery; biological mechanisms; MVS acceptance and scientific validation.
 - **Next implementation gate:** complete the checkpoint continuation contract as scheduler, process, RNG, event and ledger domains are introduced, with fail-closed schema/version compatibility and regression tests. Then complete the profile-specific initial-world parameter schema and dimensional/unit compatibility. Do not add biological equations or GUI controls before their required contracts are represented and tested.
+
+## Approved spatial-model amendment — 2026-12-01
+
+**Authority:** User-approved amendment recorded for the developmental board. This supersedes earlier square/rectangular patch-grid and four/eight-direction neighborhood wording wherever it conflicts. It does not change unrelated environmental, material, energy, organism, or accounting decisions.
+
+### Approved contract
+
+- **World geometry:** finite two-dimensional hexagonal tessellation of environmental patches.
+- **Patch adjacency:** six edge-sharing neighbors for an interior patch; fewer at finite boundaries; no wraparound.
+- **Environmental redistribution:** material redistribution may occur only between edge-adjacent patches, subject to material-specific transport properties, local gradients, barriers and environmental conditions. Transfers conserve quantities; no automatic pooling.
+- **Organism movement:** twelve distinct base travel headings, evenly spaced at 30° intervals (0°, 30°, …, 330°) in a defined world reference frame. These are distinct headings, not twelve modes mapped onto the six patch neighbors.
+- **Spatial separation:** organism position and movement displacement are represented independently of patch identity and the six-neighbor environmental transport graph. Organisms may travel at any of the twelve headings across patch boundaries.
+- **Biological governance:** usable headings, movement distance/rate, energetic cost and other movement capabilities remain genome-governed/evolvable and physically constrained. The model does not prescribe a preferred heading or guaranteed movement advantage.
+- **Footprints and occupancy:** movement translates the full organism footprint; occupancy is recomputed from the resulting footprint. Preserve existing requirements: organisms may cover multiple patches, each patch has at most one occupant, organisms cannot overlap, and the full path and destination must be checked against boundaries, barriers and other organisms. ATP costs are explicitly accounted where required by the mechanism.
+- **Local interaction:** acquisition, release and energy capture remain local to accessible occupied patches; no automatic pooling across an organism footprint.
+- **Reference scale:** the existing 40×40 reference patch count, where used, is a patch-count reference only and does not imply square geometry.
+
+### Preserved architecture
+
+Stable patch identity, material definitions and inventories, patch-local conditions, finite-world boundary modes, configuration provenance and run-version pins, material/energy accounting, organism identity and footprint ownership, and all non-spatial biological abstractions remain in force. The Environment owns patch state and occupancy validation/application; Organisms own biological state and footprint intent; the Simulation Engine coordinates atomic cross-owner commits.
+
+### Contracts deliberately left open
+
+This approval does not assign numerical or representation choices for the hex coordinate/indexing convention, physical patch dimensions/area/volume interpretation, world extent/edge shape, organism position coordinate representation, movement distance/rate calibration, path discretization/collision tolerance, or detailed boundary interaction. These must be specified and tested before implementing spatial movement or transport. Do not infer them from the twelve-heading decision.
+
+### Required implementation-map and test changes
+
+The Environment/World/Spatial Transport contract must replace square-grid coordinates and configurable four/eight-neighbor adjacency with hex-patch identity and six-edge adjacency. Organism movement must use a distinct twelve-heading spatial movement contract, not patch-neighbor stepping. Add tests for six-neighbor interior adjacency, finite-edge neighbor counts/no wraparound, edge-only transport eligibility, twelve unique 30° headings, movement independent of patch adjacency, full-footprint translation, path/destination collision and boundary validation, and unchanged material conservation/occupancy invariants. No spatial mechanics implementation is authorized merely by this specification update; numerical and representation contracts remain prerequisites.
