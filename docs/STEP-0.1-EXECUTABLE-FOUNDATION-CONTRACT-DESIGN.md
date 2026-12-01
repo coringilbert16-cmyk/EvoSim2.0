@@ -1,0 +1,208 @@
+# Step 0.1 — Executable Foundation Contract Design
+
+**Status:** Contract design draft derived from approved Steps 7.1–7.10. No biological numerical values or unresolved model choices are selected here.  
+**Authority:** The developmental board's canonical data contracts remain authoritative. This document translates them into implementation-ready Rust boundaries for review before biological mechanics are added.
+
+## 1. Contract design rules
+
+1. One authoritative owner per mutable state domain. Persistence, GUI, analysis and derived views do not become competing owners.
+2. Persistent identities are stable, typed, opaque and never reused. Display names, array indices and coordinates are not identities.
+3. Quantities carry canonical SI units and an explicit material/quantity basis. Unlabelled physical scalars are not accepted at domain boundaries.
+4. Reusable definitions are distinct from run-specific instances, requests, evaluations, committed transactions and resulting state.
+5. Configuration versions are immutable once pinned to a run. Editing creates a new version; it does not rewrite an active or historical run.
+6. Evaluation is read-only against a consistent snapshot. A proposal does not reserve or debit resources. State changes only through validated atomic commit by the relevant owners.
+7. Required, optional, nullable, zero and absent values remain distinct. Missing required data is an error, not a silent default.
+8. Persist only coherent committed boundaries. Loading/recovery has no biological side effects and fails closed on invalid or incompatible state.
+9. The schema defines capability to represent approved model state; it does not introduce biological equations, rates, defaults or mechanisms absent from the board.
+
+## 2. Version and identity layer
+
+Every persistent record carries the applicable entity type, schema version, typed stable ID, owner, and relevant run/model/catalog provenance.
+
+Initial Rust boundary types should use distinct newtypes rather than interchangeable strings:
+
+- `RunId`, `ConfigurationId`, `ConfigurationVersionId`
+- `WorldId`, `PatchId`, `OrganismId`, `GenomeId`, `StructureId`
+- `MaterialDefinitionId`, `EnergySourceDefinitionId`
+- `TransformationDefinitionId`, `ProcessDefinitionId`, `ProcessInstanceId`
+- `RequestId`, `EvaluationId`, `TransactionId`, `EventId`, `CheckpointId`
+- `ModelVersionId`, `CatalogVersionId`, `SchemaVersion`
+
+IDs are opaque; code must not infer time, type, order or location from their character content. IDs are assigned only when the corresponding entity is successfully established/created. A proposed offspring has no committed `OrganismId` until establishment commits.
+
+## 3. Run and immutable configuration contracts
+
+### Run record
+
+A run pins:
+- run identity and lifecycle status;
+- exact configuration/version, model version, schema version and material/catalog versions;
+- simulation clock/cycle/phase boundary;
+- random seed and complete random-generator state/provenance;
+- references to authoritative World and population records;
+- execution and checkpoint history references.
+
+### Run configuration
+
+A validated immutable configuration version contains:
+- selected initial profile and supported feature flags;
+- world geometry, patch topology/neighborhood, boundary behavior and spatial units;
+- initial environmental material identities, finite quantities and distributions;
+- environmental energy-source definitions, spatial distributions, explicit external-input rules and gradients where configured;
+- environmental condition fields with canonical units and approved ranges;
+- initial organism/profile setup and placement;
+- scheduler/runtime controls and explicitly supported interventions;
+- exact schema/model/catalog version pins.
+
+A candidate configuration is validated in full before a run exists. Unsupported or missing required settings reject initialization atomically. The generic grid is configurable; the MVS reference 40×40 grid is profile data, not a universal engine limit. Unresolved calibration values remain required inputs or explicitly unresolved profile fields; do not invent defaults.
+
+## 4. World and Environment ownership contract
+
+**Owner:** World/Environment domain.
+
+### World
+- stable world identity and run reference;
+- configurable finite rectangular 2-D geometry;
+- stable patch identities and coordinates/geometry;
+- configured adjacency, initially supporting eight-directional neighborhoods;
+- explicit boundary mode: closed, open or configured reservoir.
+
+### Patch
+- stable patch/world references;
+- local environmental material inventories, retaining material identity and quantity basis;
+- environmental energy sources/availability/gradients, represented as potential and source state, not a spendable ATP-like currency;
+- local physical/chemical condition state (only approved/configured fields);
+- living organism occupancy and physical obstruction references.
+
+### Environment invariants
+- redistribution moves existing quantities and preserves material identity;
+- every external source/sink and boundary exchange is explicit and recorded;
+- no automatic pooling between patches;
+- no wraparound unless explicitly specified by a later approved model change;
+- closed boundaries exchange nothing; open boundaries record explicit losses; reservoir boundaries record configured sources and sinks;
+- environmental condition changes arise from represented processes and remain consistent with water quantity, chemistry, dissolved materials, energy exchange and represented physical processes;
+- environmental state does not own organism biology or internal resource pools.
+
+## 5. Organism-owned biological state contract
+
+**Owner:** Organism domain.
+
+An established organism references:
+- stable organism/run identity and lifecycle/biological condition;
+- genome identity/version and heritable instruction content;
+- genome-configured capabilities and their current availability/condition;
+- internal functional resource pools R1–R10;
+- one ATP reserve;
+- structures and structural condition/composition;
+- multi-patch spatial footprint and location;
+- viability-relevant physiological state at the approved abstraction.
+
+The opaque finite information-bearing payload is associated with the applicable R10 material carrier. It is not a second material inventory and must not be represented as decoded sequences, genes, instruction counts, bits or bytes. Information integrity/maintenance is distinct from copying/inheritance.
+
+Structures are owned by the organism and retain accounted constituent composition. Material incorporated into a structure is not simultaneously counted as a free resource pool. The initial MVS uses one selective membrane plus an external support layer; the general Structures foundation permits an ordered multilayer envelope.
+
+The organism owns its movement capability and proposed footprint. Environment validates spatial feasibility, including full path, boundaries, barriers, occupancy and obstruction. Local material access/capture/release is limited to accessible occupied patches; patches are not automatically pooled.
+
+## 6. Transformation and process contracts
+
+Keep these records separate:
+
+### Transformation definition
+A reusable, immutable-versioned description of a possible operation: identity/version, one of seven functional categories, typed inputs/outputs, preconditions, capability requirements, environment/organism constraints, kinetics/capacity, energy consequences, accounting rules and permitted state-change targets. Definitions remain mutable through evolution by creating provenance-linked versions; old versions remain interpretable.
+
+### Process definition and instance
+A process definition describes activation/scheduling behavior and references supported operations. A process instance has a stable ID, exact definition version, authorized owner, lifecycle state, activation/trigger conditions, timing/progress and concurrency context. Organism-level processes are owned by the organism; environmental processes are owned by Environment. Simulation Engine owns global time/scheduling.
+
+### Execution request
+An attempt submitted by an authorized process/owner, with target entities, requested operation/version, requested extent/inputs, location/context and source snapshot. It is not a reservation or state change.
+
+### Evaluation
+An immutable, deterministic evaluation against one consistent snapshot, referencing request, definition/version, model/parameter versions and random context where relevant. It returns feasibility/outcome, proposed extent/rate, validated material/energy deltas, owner-specific state-change proposals and structured reasons. Evaluation never mutates state or reserves resources.
+
+### Transaction and commit
+A transaction links causal request/evaluation references, exact rule versions, all participating owners, input/output quantities and proposed owner deltas. Owners revalidate current versions/preconditions. The Simulation Engine resolves conflicts deterministically and coordinates atomic all-or-none commit across owners. Stale evaluations are rejected/deferred/reevaluated per explicit policy. Failed commit leaves every owner unchanged; retries cannot duplicate effects.
+
+The same Transformation Engine evaluates organism-initiated and explicitly modeled abiotic environmental transformations. Biological capability checks apply only when a biological actor is required. No second environmental reaction engine is introduced.
+
+## 7. Material, energy, event and diagnostic records
+
+### Material ledger
+Record constituent/material identity and version, quantity and canonical unit/basis, source/destination owner and location (patch, organism, pool, structure, intermediate, residual or output), transaction/event references and reconciliation status.
+
+### Energy ledger
+Keep distinct:
+- ATP quantity in the organism's single ATP reserve;
+- energetic value in joules where the approved model requires it;
+- environmental energy potential/source state;
+- explicit external energy inputs, transfers, capture and dissipation.
+
+Do not treat substrate as ATP, create an environmental ATP-like currency, or allow energy to disappear on dissipation/death. ATP remaining at death stays in the recorded final organism state until an explicit supported process changes it.
+
+### Events
+Append-only immutable facts with event ID/type/schema version, run/time/cycle/sequence, causal references, source subsystem, affected typed entities, model/catalog versions and typed payload. Distinguish attempt, evaluation, rejection/deferment, committed transformation, lifecycle, environmental/spatial, population, checkpoint and diagnostic events. Only committed events describe authoritative state changes and link to successful transactions.
+
+### Diagnostics
+Structured code/category/severity, affected entity/field, run/model/schema versions, time/phase, originating process/request/transaction and causal context. Biological rejection/blocking is not an engine fault. Invariant violations block commit; committed-state integrity failure halts/quarantines execution rather than silently repairing biology.
+
+## 8. Simulation coordination contract
+
+The Simulation Engine owns clock, deterministic scheduling, phase coordination, conflict resolution, consistent state commits and execution provenance—not organism or environment state.
+
+Approved phase order:
+1. Environmental dynamics.
+2. Organism state assessment.
+3. Organism action and movement requests.
+4. Request evaluation against a consistent snapshot.
+5. Explicit conflict resolution.
+6. Atomic state-owner commits.
+7. Applicable population/lifecycle processes.
+
+Not every process runs each cycle. Rates, durations, triggers, capacities and concurrency are process-specific. Rendering frequency and wall-clock speed cannot alter biological outcomes. Exact timestep, activation, arbitration and concurrency parameters remain open until the approved calibration decision selects them.
+
+## 9. Persistence and checkpoint contract
+
+A persisted package/checkpoint captures one coherent committed boundary and includes:
+- run/configuration/model/schema/catalog versions;
+- world, patches, environmental material and energy-source state;
+- organisms, genome/capability versions, R1–R10 pools, ATP, structures, footprints and lifecycle state;
+- population membership and lineage or a validated deterministic reconstruction basis;
+- active process instances and valid progress;
+- clock/cycle/phase, scheduler and pending deterministic execution context;
+- complete random-generator state;
+- committed transactions, events and material/energy ledgers;
+- checkpoint identity, integrity metadata and event/transaction positions.
+
+Save capture occurs only at a consistent boundary and is finalized atomically. Loading validates the complete package and all cross-domain references/invariants before publishing the reconstructed run. Loading does not trigger transformations, growth, maintenance, redistribution, reproduction, death or process advancement. Corrupt, incomplete or incompatible required data fails closed. Restore-and-continue must match uninterrupted execution under the same versions, inputs and random state.
+
+## 10. GUI and analysis contracts
+
+The GUI submits versioned typed configuration/commands and renders read-only committed snapshots/events. It cannot own biological rules, silently correct configuration, mutate state directly, advance time through rendering, or bypass engine validation. Environment authoring, run setup/control, world/organism/process/ledger/lineage inspection and experiment comparison must be supported through the engine contract. Until the production Rust/WASM bridge exists, preview behavior remains explicitly non-biological.
+
+Analysis tooling consumes versioned snapshots/events and independently recomputes balances and validation metrics. It cannot mutate authoritative state. Derived measurements and scientific metrics never become hidden evolutionary objectives.
+
+## 11. Contract test gates
+
+Before biological equations are introduced, add executable tests for:
+- typed-ID non-interchangeability, stable identity and reference integrity;
+- immutable configuration versioning, full validation and atomic run initialization;
+- SI quantity dimensional validity and explicit missing/null/zero semantics;
+- finite local inventories, boundary behavior, local patch access and occupancy/footprint validity;
+- distinct environmental energy potential, ATP quantity and joule-valued energy;
+- one-owner-per-state and no mutation during request/evaluation/inspection;
+- deterministic phase order, arbitration, atomic multi-owner commit and zero partial effects;
+- append-only event causality and ledger reconciliation;
+- complete checkpoint round-trip and uninterrupted-vs-restored continuation, including RNG/scheduler/process state;
+- fail-closed handling of unknown schemas, missing references, corruption and incompatible versions;
+- rendering/inspection frequency independence.
+
+The board's MVS acceptance contracts additionally require definition-by-definition D1–D10 coverage and independent scenario acceptance. Specifying those tests is not evidence that they have passed.
+
+## 12. Explicitly unresolved / not to be guessed
+
+- Numerical environmental and organism inventories, process rates/capacities, ATP budgets and machinery quantities.
+- Exact timestep policy, viability observation window, activation frequencies, arbitration/fairness and concurrency settings.
+- Exact abiotic process set and calibrated condition-change equations.
+- Exact material constituent coefficients/tolerances and any unresolved initial-profile fields.
+- Storage backend, compression and retention strategy; these are implementation choices only after canonical serialization and recovery semantics are preserved.
+
+These values and policies must be sourced from the relevant approved board contracts/calibration decisions. This design does not authorize defaults for unresolved parameters.
