@@ -418,10 +418,10 @@ mod tests {
     use super::*;
     use crate::{
         environment::{
-            BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
+            BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch,\n            PatchCoordinate, World, WorldGeometry,
         },
         identity::{PatchId, WorldId},
-        quantity::{ConcentrationMolPerCubicMetre, LengthMetre, PressurePascal, TemperatureKelvin, PhValue},
+        quantity::{\n            ConcentrationMolPerCubicMetre, LengthMetre, PhValue, PressurePascal, TemperatureKelvin,\n        },
     };
 
     #[derive(Debug, Clone, PartialEq)]
