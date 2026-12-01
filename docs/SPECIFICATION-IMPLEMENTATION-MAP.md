@@ -150,3 +150,8 @@ This approval does not assign numerical or representation choices for the hex co
 ### Required implementation-map and test changes
 
 The Environment/World/Spatial Transport contract must replace square-grid coordinates and configurable four/eight-neighbor adjacency with hex-patch identity and six-edge adjacency. Organism movement must use a distinct twelve-heading spatial movement contract, not patch-neighbor stepping. Add tests for six-neighbor interior adjacency, finite-edge neighbor counts/no wraparound, edge-only transport eligibility, twelve unique 30° headings, movement independent of patch adjacency, full-footprint translation, path/destination collision and boundary validation, and unchanged material conservation/occupancy invariants. No spatial mechanics implementation is authorized merely by this specification update; numerical and representation contracts remain prerequisites.
+
+
+## Approved spatial-model supersession — 2026-12-01
+
+Any earlier mapping language that describes a square patch grid or four/eight-direction patch adjacency is superseded. The approved environment is a finite pointy-top hexagonal tessellation indexed by axial coordinates `(q, r)`, with six edge-sharing neighbors. Organism movement has twelve distinct 30-degree headings, independently represented from patch adjacency. The physical center mapping is `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`, where `d` is the center-to-center spacing. Environmental redistribution, when implemented, is limited to adjacent patches and must preserve material identity and quantity. This supersession does not imply movement, occupancy, collision, or transport execution is complete.
