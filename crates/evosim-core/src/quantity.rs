@@ -3,6 +3,8 @@
 //! Values are stored in SI units. Material inventory quantities retain an
 //! explicit basis; energy remains a distinct physical quantity and is not an
 //! ATP reserve or environmental spendable currency.
+//! Scientific traceability: EVO-MAT-001 and EVO-ENV-001. See
+//! `docs/DECISION-STATUS-REGISTER.md`.
 
 use std::fmt;
 
