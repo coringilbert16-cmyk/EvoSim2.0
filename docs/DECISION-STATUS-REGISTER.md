@@ -17,7 +17,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | Area | Established decision | Boundary |
 |---|---|---|
 | Biological architecture | Five integrated foundations: Materials, Reactions, Structures, Energy and Information. | They are not five isolated mini-simulators. |
-| Transformation architecture | Seven functional transformation categories share one Transformation Engine. | Categories are classifications, not seven separate engines. |
+| Transformation architecture | Seven functional transformation categories share one Transformation Engine; the Universal Transformation Specification defines the common transformation contract and the kinetic framework is approved. | Categories are classifications, not seven separate engines. Individual transformation definitions still require definition-by-definition completion and calibration. |
 | Resource classification | Ten canonical internal functional resource types R1–R10 remain distinct from environmental compounds/materials. | A named environmental substance is not automatically a new R-type. |
 | Energy currency | ATP is the single abstract intracellular spendable energy currency. | Joule-valued energy and chemical energy in substrates are not duplicate ATP-like reserves. |
 | Evolutionary neutrality | Transformation definitions can change through evolution; mathematical validity does not imply benefit. | No preferred substrate, product, pathway, equation, complexity level or evolutionary outcome may be hard-coded. |
@@ -37,13 +37,8 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 
 | Area | Current provisional approach | Required protection |
 |---|---|---|
-| Membrane/boundary | Use one organizational membrane boundary for the initial software model. | Do not equate one software boundary with a universal one-physical-layer law. General Structures must permit ordered multilayer envelopes and later specialized regions/interfaces. |
-| Information/DNA | The initial MVS uses finite, opaque, functional heritable information state associated with its material carrier. | This abstraction is established for the initial MVS; it does not decide the resolution of every future organism profile. Higher-resolution representation would require separate approval. |
-| Initial MVS structure | Start with the reference selective membrane and external support layer. | Keep the structure schema extensible; do not impose the reference profile as a universal organism limit. |
-| Initial organism profile | Use the reference heterotroph/freshwater scenario as the first integrated test target. | Profile-specific values and structures must not become universal engine defaults. |
-| Generic transaction substrate | Plan a shared, data-driven transaction/evaluation/commit architecture. | This is execution architecture, not approval of particular biochemical equations or kinetic laws. |
-| Information payload encoding | Use the approved finite abstract information state for the initial MVS; preserve versioning, inheritance, variation and causal-expression extension points. | Mutation operators, copying fidelity and expression/interpretation mechanics remain to be specified; do not silently change the MVS abstraction. |
-| Environmental transport implementation | Implement the established shared configurable redistribution contract without choosing a per-material law prematurely. | Exact law family, equations, coefficients, solver and calibrated rates remain undecided per material/source. |
+| Membrane/boundary software representation | Use one organizational membrane boundary in the initial software abstraction. | This is not a universal physical-layer rule. The reference MVS physical profile is one selective membrane plus a distinct external support layer; the general Structures foundation permits ordered multilayer envelopes and specialized regions/interfaces. |
+| Reference-profile numerical anchors | Use explicitly labelled reference geometry/comparator-derived ranges where approved for calibration (for example, the provisional 3L geometry and evidence-derived membrane/support anchors). | These are profile-scoped reference/calibration values, not universal biological constants. Preserve uncertainty, evidence and status for each value; do not turn provisional estimates into fixed defaults. |
 
 ## 3. Undecided scientific and algorithmic questions
 
