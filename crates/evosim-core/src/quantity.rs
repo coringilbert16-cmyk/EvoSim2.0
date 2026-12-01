@@ -164,7 +164,8 @@ mod tests {
             Err(QuantityError::Negative)
         );
         assert_eq!(
-            MaterialQuantity::Count(1).checked_sub(MaterialQuantity::Mass(MassKg::new(1.0).unwrap())),
+            MaterialQuantity::Count(1)
+                .checked_sub(MaterialQuantity::Mass(MassKg::new(1.0).unwrap())),
             Err(QuantityError::IncompatibleBasis)
         );
     }
