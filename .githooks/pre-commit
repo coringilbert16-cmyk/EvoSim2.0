@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+# Auto-format the Rust workspace before a commit.
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "Rust formatting skipped: cargo is not installed." >&2
+  exit 1
+fi
+
+# Remember which Rust files were staged before formatting. Only those files
+# are re-staged, so unrelated unstaged Rust files are not added to the commit.
+staged_rust_files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.rs')
+if [ -z "$staged_rust_files" ]; then
+  exit 0
+fi
+
+cargo fmt --all
+
+printf '%s\n' "$staged_rust_files" | while IFS= read -r file; do
+  [ -n "$file" ] && git add -- "$file"
+done
