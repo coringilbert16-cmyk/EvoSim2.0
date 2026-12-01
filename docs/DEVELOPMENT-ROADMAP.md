@@ -515,7 +515,7 @@ These apply to every milestone and remain active after earlier steps close.
 
 ## Current project position
 
-The active implementation branch is `implementation/step-0-foundation`. The latest full CI run for roadmap revision `3cc962dbdbcf86369ce56e5aca28721470f05f6a` passed Rust formatting, Clippy with warnings denied, all 74 Rust tests, and the GUI build: [GitHub Actions run 46711686302](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46711686302).
+The active implementation branch is `implementation/step-0-foundation`. The latest full CI run at the time of this roadmap update is [run 46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194) on source commit `01f535f8766dbed2b26892f78c48f29157beeda5`; formatting, Clippy with warnings denied, all 75 Rust tests, and GUI build passed. Subsequent commits have continued documentation/audit reconciliation; the final Step 0.1 close requires another full CI run on the exact closing commit.
 
 Focused correctness audits are complete for canonical quantities, typed identifier domains, material definition/inventory-entry identity, hex geometry, and spatial occupancy/path-sample invariants. Configuration parameter identity, provenance scope and all run-version pins have regression coverage. The full approved initial-world configuration schema is not complete: environmental energy-source fields, per-patch condition provenance/ranges, complete patch inventory/distribution fields and explicit unresolved-value coverage still need typed contracts. Do not supply unapproved numerical defaults or physical rules to fill these gaps.
 
