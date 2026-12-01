@@ -114,10 +114,8 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Add regression coverage for partial footprint overlap during successful movement. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Add regression coverage proving organism removal clears only that organism's occupancy. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. [material.rs](../crates/evosim-core/src/material.rs)
-- [ ] Resolve material ID/version references against a versioned catalog when that catalog owner is implemented; the current entry is a typed reference, not a catalog lookup. [material.rs](../crates/evosim-core/src/material.rs)
 - [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Test that failed registration does not bind or mutate occupancy, and that a later invalid movement sample leaves the index unchanged. [environment.rs](../crates/evosim-core/src/environment.rs)
-- [x] Define path samples as ordered vector entries; repeated footprints are permitted and carry no implied duration. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Audit occupancy-index consistency across registration, movement, removal and failed operations using adversarial operation-sequence tests. [environment.rs](../crates/evosim-core/src/environment.rs)
 - [x] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. [environment.rs](../crates/evosim-core/src/environment.rs)
 
@@ -217,6 +215,7 @@ This document is the project-level source of truth for development progress. Upd
 ### 0.3.A Material and constituent accounting
 
 - [ ] Define canonical material quantities and constituent-composition contracts.
+- [ ] Implement versioned material catalog lookup and reject unresolved or mismatched material ID/version references at inventory admission. [material.rs](../crates/evosim-core/src/material.rs)
 - [ ] Represent finite inventories with explicit ownership/location.
 - [ ] Define constituent coefficients and tolerances only from approved specification/calibration.
 - [ ] Implement append-only material ledger entries for every creation-by-boundary-input, transfer, conversion, loss and removal.
