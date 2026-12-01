@@ -361,8 +361,10 @@ impl OrganismSpatialState {
 }
 
 /// Each entry is the complete occupied-patch footprint at one point in a
-/// proposed path. The caller supplies the path trace; the engine does not
-/// invent a movement rate, interpolation rule or body shape.
+/// proposed path. Vector order is path-sample order; no elapsed time or sample
+/// duration is implied. Repeated footprints are allowed and represent repeated
+/// occupancy samples, not a movement-rate or pause rule. The caller supplies
+/// the path trace; the engine does not invent interpolation or body shape.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MovementProposal {
     destination_position: WorldPosition,
@@ -1295,6 +1297,124 @@ mod tests {
             Some(&retained)
         );
         assert_eq!(occupancy.remove(&removed), None);
+    }
+
+    #[test]
+    fn failed_registration_does_not_bind_or_mutate_occupancy() {
+        let world = spatial_world();
+        let other_world = World::new(
+            WorldId::new("registration-after-failure").unwrap(),
+            geometry(),
+            BoundaryCondition::Closed,
+            vec![patch(0, 0, "other-patch")],
+        )
+        .unwrap();
+        let mut occupancy = SpatialOccupancy::new();
+        let invalid_state = OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(99, 99)]),
+        );
+        assert_eq!(
+            occupancy.register(
+                &world,
+                OrganismId::new("invalid-first").unwrap(),
+                invalid_state,
+            ),
+            Err(EnvironmentError::CoordinateNotPresent)
+        );
+
+        let valid_id = OrganismId::new("valid-after-failure").unwrap();
+        let valid_state = OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            footprint(&[(0, 0)]),
+        );
+        occupancy
+            .register(&other_world, valid_id.clone(), valid_state.clone())
+            .unwrap();
+        assert_eq!(occupancy.state(&valid_id), Some(&valid_state));
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(0, 0)),
+            Some(&valid_id)
+        );
+    }
+
+    #[test]
+    fn invalid_patch_in_a_later_movement_sample_leaves_occupancy_unchanged() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let organism = OrganismId::new("invalid-path-patch").unwrap();
+        let initial = OrganismSpatialState::new(
+            WorldPosition::new(-0.5, 0.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(0, 0)]),
+        );
+        occupancy
+            .register(&world, organism.clone(), initial.clone())
+            .unwrap();
+        let proposal = MovementProposal::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            vec![footprint(&[(0, 0)]), footprint(&[(99, 99)])],
+        )
+        .unwrap();
+
+        assert_eq!(
+            occupancy.move_organism(&world, &organism, &proposal),
+            Err(EnvironmentError::CoordinateNotPresent)
+        );
+        assert_eq!(occupancy.state(&organism), Some(&initial));
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(0, 0)),
+            Some(&organism)
+        );
+    }
+
+    #[test]
+    fn movement_path_preserves_sample_order_and_allows_repeated_footprints() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let organism = OrganismId::new("repeated-path-sample").unwrap();
+        let initial_footprint = footprint(&[(0, 0)]);
+        let destination_footprint = footprint(&[(1, 0)]);
+        occupancy
+            .register(
+                &world,
+                organism.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(0.0, 0.0).unwrap(),
+                    OrganismHeading::H0,
+                    initial_footprint.clone(),
+                ),
+            )
+            .unwrap();
+        let proposal = MovementProposal::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            vec![
+                initial_footprint.clone(),
+                initial_footprint.clone(),
+                destination_footprint.clone(),
+            ],
+        )
+        .unwrap();
+
+        assert_eq!(
+            proposal.footprint_path(),
+            &[
+                initial_footprint,
+                initial_footprint,
+                destination_footprint.clone()
+            ]
+        );
+        occupancy
+            .move_organism(&world, &organism, &proposal)
+            .unwrap();
+        assert_eq!(
+            occupancy.state(&organism).unwrap().footprint(),
+            &destination_footprint
+        );
     }
 
     #[test]
