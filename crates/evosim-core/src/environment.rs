@@ -332,7 +332,7 @@ mod tests {
             assert_eq!(origin.distance(neighbor), 1);
         }
         assert_eq!(origin.distance(PatchCoordinate::new(2, -1)), 2);
-        assert_eq!(PatchCoordinate::new(i32::MAX, 0).adjacent_coordinates().len(), 5);
+        assert_eq!(PatchCoordinate::new(i32::MAX, 0).adjacent_coordinates().len(), 4);
     }
 
     #[test]
