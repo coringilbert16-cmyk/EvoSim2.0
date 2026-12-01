@@ -1,0 +1,464 @@
+//! Immutable configuration provenance and parameter-status contracts.
+//!
+//! This layer records which approved model/catalog/schema and environment
+//! configuration a run uses. It does not assign defaults to unresolved values
+//! or provide a persistence/serialization format.
+
+use crate::{
+    environment::World,
+    identity::{
+        CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId,
+        ParameterId, ProfileId, RunId, SchemaVersion,
+    },
+};
+use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParameterStatus {
+    Approved,
+    Derived,
+    Provisional,
+    Unresolved,
+}
+
+/// Provenance and dimensional metadata for one typed configuration parameter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParameterProvenance {
+    unit_symbol: String,
+    source: String,
+    rationale: String,
+    profile_scope: ProfileId,
+}
+
+impl ParameterProvenance {
+    pub fn new(
+        unit_symbol: impl Into<String>,
+        source: impl Into<String>,
+        rationale: impl Into<String>,
+        profile_scope: ProfileId,
+    ) -> Result<Self, ConfigurationError> {
+        let unit_symbol = unit_symbol.into();
+        let source = source.into();
+        let rationale = rationale.into();
+        if unit_symbol.trim().is_empty() {
+            return Err(ConfigurationError::EmptyUnit);
+        }
+        if source.trim().is_empty() {
+            return Err(ConfigurationError::EmptySource);
+        }
+        if rationale.trim().is_empty() {
+            return Err(ConfigurationError::EmptyRationale);
+        }
+        Ok(Self {
+            unit_symbol,
+            source,
+            rationale,
+            profile_scope,
+        })
+    }
+
+    pub fn unit_symbol(&self) -> &str {
+        &self.unit_symbol
+    }
+
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    pub fn rationale(&self) -> &str {
+        &self.rationale
+    }
+
+    pub fn profile_scope(&self) -> &ProfileId {
+        &self.profile_scope
+    }
+}
+
+/// A parameter retains its approval state and provenance even when its value
+/// is unresolved. Resolved statuses require a value; Unresolved forbids one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConfigurationParameter<T> {
+    id: ParameterId,
+    status: ParameterStatus,
+    value: Option<T>,
+    provenance: ParameterProvenance,
+}
+
+impl<T> ConfigurationParameter<T> {
+    pub fn new(
+        id: ParameterId,
+        status: ParameterStatus,
+        value: Option<T>,
+        provenance: ParameterProvenance,
+    ) -> Result<Self, ConfigurationError> {
+        match (status, value.is_some()) {
+            (ParameterStatus::Unresolved, true) => {
+                return Err(ConfigurationError::UnresolvedParameterHasValue);
+            }
+            (ParameterStatus::Unresolved, false) => {}
+            (_, false) => return Err(ConfigurationError::ResolvedParameterMissingValue),
+            (_, true) => {}
+        }
+        Ok(Self {
+            id,
+            status,
+            value,
+            provenance,
+        })
+    }
+
+    pub fn id(&self) -> &ParameterId {
+        &self.id
+    }
+
+    pub const fn status(&self) -> ParameterStatus {
+        self.status
+    }
+
+    pub fn value(&self) -> Option<&T> {
+        self.value.as_ref()
+    }
+
+    pub fn provenance(&self) -> &ParameterProvenance {
+        &self.provenance
+    }
+}
+
+/// A versioned, immutable environment definition. Editing an environment
+/// creates a new configuration version; existing runs retain their pins.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EnvironmentConfiguration {
+    id: ConfigurationId,
+    version_id: ConfigurationVersionId,
+    model_version_id: ModelVersionId,
+    catalog_version_id: CatalogVersionId,
+    schema_version: SchemaVersion,
+    initial_world: World,
+}
+
+impl EnvironmentConfiguration {
+    pub fn new(
+        id: ConfigurationId,
+        version_id: ConfigurationVersionId,
+        model_version_id: ModelVersionId,
+        catalog_version_id: CatalogVersionId,
+        schema_version: SchemaVersion,
+        initial_world: World,
+    ) -> Result<Self, ConfigurationError> {
+        if schema_version.value() == 0 {
+            return Err(ConfigurationError::ZeroSchemaVersion);
+        }
+        Ok(Self {
+            id,
+            version_id,
+            model_version_id,
+            catalog_version_id,
+            schema_version,
+            initial_world,
+        })
+    }
+
+    pub fn id(&self) -> &ConfigurationId {
+        &self.id
+    }
+
+    pub fn version_id(&self) -> &ConfigurationVersionId {
+        &self.version_id
+    }
+
+    pub fn model_version_id(&self) -> &ModelVersionId {
+        &self.model_version_id
+    }
+
+    pub fn catalog_version_id(&self) -> &CatalogVersionId {
+        &self.catalog_version_id
+    }
+
+    pub const fn schema_version(&self) -> SchemaVersion {
+        self.schema_version
+    }
+
+    pub fn initial_world(&self) -> &World {
+        &self.initial_world
+    }
+}
+
+/// Exact run-time pins for a simulation. The configuration values themselves
+/// remain in the immutable EnvironmentConfiguration record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunConfiguration {
+    run_id: RunId,
+    seed: u64,
+    configuration_id: ConfigurationId,
+    configuration_version_id: ConfigurationVersionId,
+    model_version_id: ModelVersionId,
+    catalog_version_id: CatalogVersionId,
+    schema_version: SchemaVersion,
+}
+
+impl RunConfiguration {
+    pub fn new(
+        run_id: RunId,
+        seed: u64,
+        environment: &EnvironmentConfiguration,
+    ) -> Self {
+        Self {
+            run_id,
+            seed,
+            configuration_id: environment.id().clone(),
+            configuration_version_id: environment.version_id().clone(),
+            model_version_id: environment.model_version_id().clone(),
+            catalog_version_id: environment.catalog_version_id().clone(),
+            schema_version: environment.schema_version(),
+        }
+    }
+
+    pub fn run_id(&self) -> &RunId {
+        &self.run_id
+    }
+
+    pub const fn seed(&self) -> u64 {
+        self.seed
+    }
+
+    pub fn configuration_id(&self) -> &ConfigurationId {
+        &self.configuration_id
+    }
+
+    pub fn configuration_version_id(&self) -> &ConfigurationVersionId {
+        &self.configuration_version_id
+    }
+
+    pub fn model_version_id(&self) -> &ModelVersionId {
+        &self.model_version_id
+    }
+
+    pub fn catalog_version_id(&self) -> &CatalogVersionId {
+        &self.catalog_version_id
+    }
+
+    pub const fn schema_version(&self) -> SchemaVersion {
+        self.schema_version
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConfigurationError {
+    EmptyUnit,
+    EmptySource,
+    EmptyRationale,
+    UnresolvedParameterHasValue,
+    ResolvedParameterMissingValue,
+    ZeroSchemaVersion,
+}
+
+impl fmt::Display for ConfigurationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::EmptyUnit => f.write_str("configuration parameter unit must not be empty"),
+            Self::EmptySource => f.write_str("configuration parameter source must not be empty"),
+            Self::EmptyRationale => {
+                f.write_str("configuration parameter rationale must not be empty")
+            }
+            Self::UnresolvedParameterHasValue => {
+                f.write_str("an unresolved parameter must not contain a value")
+            }
+            Self::ResolvedParameterMissingValue => {
+                f.write_str("a resolved parameter must contain a value")
+            }
+            Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
+        }
+    }
+}
+
+impl std::error::Error for ConfigurationError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        environment::{
+            BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
+        },
+        identity::{PatchId, WorldId},
+        quantity::LengthMetre,
+    };
+
+    fn environment_configuration() -> EnvironmentConfiguration {
+        let geometry = WorldGeometry::new(
+            1,
+            1,
+            LengthMetre::new(0.5e-6).unwrap(),
+            LengthMetre::new(0.5e-6).unwrap(),
+            LengthMetre::new(5.0e-6).unwrap(),
+        )
+        .unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            Vec::new(),
+        )
+        .unwrap();
+        let world = World::new(
+            WorldId::new("world-1").unwrap(),
+            geometry,
+            NeighborhoodTopology::EightDirectional,
+            BoundaryCondition::Closed,
+            vec![patch],
+        )
+        .unwrap();
+        EnvironmentConfiguration::new(
+            ConfigurationId::new("environment:baseline").unwrap(),
+            ConfigurationVersionId::new("environment:baseline:v1").unwrap(),
+            ModelVersionId::new("model:v1").unwrap(),
+            CatalogVersionId::new("catalog:v1").unwrap(),
+            SchemaVersion::new(1),
+            world,
+        )
+        .unwrap()
+    }
+
+    fn provenance() -> ParameterProvenance {
+        ParameterProvenance::new(
+            "m",
+            "approved developmental board",
+            "reference patch width",
+            ProfileId::new("profile:initial-world").unwrap(),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn unresolved_parameters_remain_explicitly_without_values() {
+        let parameter = ConfigurationParameter::<f64>::new(
+            ParameterId::new("parameter:glucose-concentration").unwrap(),
+            ParameterStatus::Unresolved,
+            None,
+            provenance(),
+        )
+        .unwrap();
+        assert_eq!(parameter.status(), ParameterStatus::Unresolved);
+        assert!(parameter.value().is_none());
+    }
+
+    #[test]
+    fn resolved_parameter_statuses_require_values() {
+        for status in [
+            ParameterStatus::Approved,
+            ParameterStatus::Derived,
+            ParameterStatus::Provisional,
+        ] {
+            let parameter = ConfigurationParameter::new(
+                ParameterId::new(format!("parameter:{status:?}")).unwrap(),
+                status,
+                Some(0.5_f64),
+                provenance(),
+            )
+            .unwrap();
+            assert_eq!(parameter.value(), Some(&0.5));
+        }
+    }
+
+    #[test]
+    fn rejects_values_on_unresolved_parameters_and_missing_resolved_values() {
+        assert_eq!(
+            ConfigurationParameter::new(
+                ParameterId::new("parameter:unresolved").unwrap(),
+                ParameterStatus::Unresolved,
+                Some(1.0_f64),
+                provenance(),
+            )
+            .unwrap_err(),
+            ConfigurationError::UnresolvedParameterHasValue
+        );
+        assert_eq!(
+            ConfigurationParameter::<f64>::new(
+                ParameterId::new("parameter:approved").unwrap(),
+                ParameterStatus::Approved,
+                None,
+                provenance(),
+            )
+            .unwrap_err(),
+            ConfigurationError::ResolvedParameterMissingValue
+        );
+    }
+
+    #[test]
+    fn provenance_requires_units_source_rationale_and_profile_scope() {
+        assert_eq!(
+            ParameterProvenance::new(
+                " ",
+                "board",
+                "reason",
+                ProfileId::new("profile:test").unwrap(),
+            )
+            .unwrap_err(),
+            ConfigurationError::EmptyUnit
+        );
+        assert_eq!(
+            ParameterProvenance::new(
+                "m",
+                " ",
+                "reason",
+                ProfileId::new("profile:test").unwrap(),
+            )
+            .unwrap_err(),
+            ConfigurationError::EmptySource
+        );
+        assert_eq!(
+            ParameterProvenance::new(
+                "m",
+                "board",
+                " ",
+                ProfileId::new("profile:test").unwrap(),
+            )
+            .unwrap_err(),
+            ConfigurationError::EmptyRationale
+        );
+    }
+
+    #[test]
+    fn environment_configuration_pins_immutable_versions_and_world() {
+        let environment = environment_configuration();
+        assert_eq!(environment.id().as_str(), "environment:baseline");
+        assert_eq!(
+            environment.version_id().as_str(),
+            "environment:baseline:v1"
+        );
+        assert_eq!(environment.schema_version().value(), 1);
+        assert_eq!(environment.initial_world().patches().len(), 1);
+    }
+
+    #[test]
+    fn run_configuration_pins_exact_environment_model_catalog_and_schema_versions() {
+        let environment = environment_configuration();
+        let run = RunConfiguration::new(
+            RunId::new("run:001").unwrap(),
+            42,
+            &environment,
+        );
+        assert_eq!(run.run_id().as_str(), "run:001");
+        assert_eq!(run.seed(), 42);
+        assert_eq!(run.configuration_version_id().as_str(), "environment:baseline:v1");
+        assert_eq!(run.model_version_id().as_str(), "model:v1");
+        assert_eq!(run.catalog_version_id().as_str(), "catalog:v1");
+        assert_eq!(run.schema_version().value(), 1);
+    }
+
+    #[test]
+    fn rejects_zero_schema_version() {
+        let environment = environment_configuration();
+        assert_eq!(
+            EnvironmentConfiguration::new(
+                environment.id().clone(),
+                environment.version_id().clone(),
+                environment.model_version_id().clone(),
+                environment.catalog_version_id().clone(),
+                SchemaVersion::new(0),
+                environment.initial_world().clone(),
+            )
+            .unwrap_err(),
+            ConfigurationError::ZeroSchemaVersion
+        );
+    }
+}
