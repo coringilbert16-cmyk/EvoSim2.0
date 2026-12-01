@@ -1,8 +1,8 @@
-# Step 0.1 — Complete Cross-Artifact Consistency Audit
+# EvoSim2.0 — Cross-Artifact Synchronization Audit
 
-> **Status: IN PROGRESS — NOT A STEP 0.1 EXIT APPROVAL**
+> **Status: IN PROGRESS — SYNCHRONIZATION ONLY; NOT A SPECIFICATION OR STEP 0.1 COMPLETION GATE**
 >
-> This audit is a mandatory Step 0.1 completion gate. It verifies consistency among the live developmental board, decision register, roadmap/checklist, repository specifications and contracts, source code, tests, and CI evidence. A matching ID or hyperlink is necessary but is not proof of conformance.
+> This audit verifies that the live developmental board, decision register, roadmap/checklist, repository specifications and implementation contracts use consistent wording/statuses and cross-reference their governing sources. It records missing or conflicting material without resolving scientific questions. It does not certify model completeness, code correctness, test sufficiency, or milestone completion. Those remain separate workstreams.
 
 **Active branch:** `implementation/step-0-foundation`  
 **Board:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW)  
@@ -12,15 +12,15 @@
 
 ## 1. Audit objective
 
-For every governing requirement and implementation task, a reader must be able to determine:
+For every governing decision and non-trivial checklist/contract item, a reader must be able to determine:
 
 1. What the requirement means, including its scientific status: **ESTABLISHED**, **PROVISIONAL**, **UNDECIDED**, or **SUPERSEDED**.
 2. Its origin: exact board page and card/shape, including approval or rationale where relevant.
 3. Its stable decision ID(s), and the current register entry.
 4. Its repository contract and responsible software owner.
 5. Its implementation status and exact source path/API, or why implementation is not yet due.
-6. Its verification evidence: test names/files, acceptance scenarios, and the CI run/commit that exercised them.
-7. What remains open, including explicit blockers and dependencies.
+6. Its verification reference (test/source/CI location) where applicable, without treating that evidence as scientific authority.
+7. What remains open, including explicit source gaps, conflicts and dependencies.
 
 Scientific status and implementation status must remain separate. An undecided mechanism may have an established constraint; a provisional abstraction may be implemented and tested without becoming a universal scientific rule.
 
@@ -33,6 +33,7 @@ Each item is checked board → decision register → roadmap → specification/a
 - **CONTRADICTORY** — artifacts make incompatible claims or statuses.
 - **UNTRACEABLE** — a requirement, task, code path, or test lacks a reliable source/target link.
 - **BOARD ACCESS PENDING** — repository evidence can be reviewed, but the authoritative board card could not yet be independently read in this audit session.
+- **SPECIFICATION GAP — TRACKED** — the source or rule is missing/undecided, but all artifacts consistently preserve that gap; it is not a synchronization blocker.
 
 No item is closed by inference. Historical material is retained only when clearly marked historical/superseded and linked to the current authority.
 
@@ -52,6 +53,8 @@ No item is closed by inference. Historical material is retained only when clearl
 | AUD-023 | 14.1–14.3 · `shape:recovered-step7-3-2`, `shape:recovered-step7-3-3`, `shape:recovered-step7-3-4`; Decision Register §5 | The RunConfiguration schema could be read as assigning initial organism placement to configuration, while placement-record ownership is explicitly undecided. The canonical world/configuration/organism schema cards were also not cross-referenced to their governing decision IDs. | Added explicit text that the RunConfiguration record does not settle placement ownership, tagged the run/config, world/environment and organism schema cards with EVO-CONFIG-001, EVO-WORLD-001/EVO-ENV-001 and EVO-SPAT-001/EVO-INFO-001 respectively, and added exact board anchors to the register. | RESOLVED — BOARD/REGISTER RECONCILED |
 | AUD-022 | 14 — Canonical Data Contracts Index · `shape:canonical-contracts-step-index`; 14.1–14.3; 14.6–14.8; Step 0.1 configuration contracts | The canonical index lists Step 7.8 — Configuration & Parameters, but no standalone Step 7.8 specification card exists in the current 20-page board. Step 7.3.2 provides only a high-level RunConfiguration schema and is not clearly approved as a complete replacement. | Flagged the missing contract on the index card and added a decision-required Step 0.1 checklist item: recover the authoritative content or explicitly approve retirement/re-homing. Until resolved, do not claim the configuration contract/schema is complete. | OPEN — SCIENTIFIC/CONTRACT AUTHORITY REQUIRED |
 | AUD-037 | `STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md`; Development Roadmap §§0.1–0.3; audit exit gate | The executable-foundation contract design contains target contracts for scheduler, transaction execution, ledgers, events and durable checkpoints under a Step 0.1 filename. Without an explicit staging note, these sections could be mistaken for Step 0.1 exit requirements, contradicting the roadmap's later milestone allocation. | Added a milestone-scope statement: this document describes the project-wide target contract, while the roadmap controls implementation sequencing; later execution/ledger/event/checkpoint contracts do not expand the Step 0.1 exit gate. | RESOLVED — CONTRACT SCOPE CLARIFIED |
+| AUD-039 | `STEP-0.1-CONFIGURATION-IMPLEMENTATION.md`, `DECISION-STATUS-REGISTER.md`, Step 7.2 quantity matrix | A statement that salinity and water availability must be derived from dissolved material/solvent/physical state was not supported by an explicit approved decision in the current register. | Reclassified both semantic definitions and their representation/derivation rules as UNDECIDED. The absence of independent fields in the current schema is described only as implementation status, not scientific authority. | RESOLVED — STATUS WORDING CORRECTED |
+| AUD-038 | `configuration.rs`, `STEP-0.1-CONFIGURATION-IMPLEMENTATION.md`, `DECISION-STATUS-REGISTER.md` | The current constructor rejects empty parameter sets, but this was written as if every run-ready scientific profile must contain a parameter record. | Classified empty-set rejection as a PROVISIONAL implementation constraint only. It is not an established scientific or universal profile requirement; code behavior remains documented as current implementation. | RESOLVED — IMPLEMENTATION CHOICE SCOPED |
 | AUD-036 | Step 0.1 roadmap §0.1.D; `configuration.rs`; `lib.rs` | The open versioning checklist item could imply that exact version-pin mismatch rejection was not implemented, even though current tests cover it. The actual missing work is version evolution/migration policy and a compatibility matrix, not basic pinning or mismatch rejection. | Reworded the open task to distinguish implemented exact-version pinning/mismatch rejection from unimplemented version registry, migration policy and cross-version compatibility matrix. | RESOLVED — VERSIONING SCOPE CLARIFIED |
 | AUD-035 | `SPECIFICATION-IMPLEMENTATION-MAP.md` system 2; `STEP-0.1-CONFIGURATION-IMPLEMENTATION.md`; 00 Governance; MVS Step 6.6 and Step 7.3.2; EVO-CONFIG-001 | The specification map described environment configuration as owning versioned initial organism placement, while the approved board and roadmap leave the placement-record owner undecided. The configuration implementation record also risked conflating MVS placement inputs with the Rust RunConfiguration fields. | Removed the ownership assignment from the system map and clarified that MVS schema mentions placement inputs while the Rust RunConfiguration currently pins identity/version/profile/seed only. The configuration-versus-organism-profile boundary remains explicitly UNDECIDED. | RESOLVED — PLACEMENT OWNERSHIP PRESERVED AS UNDECIDED |
 | AUD-034 | 13 — MVS · `shape:mvs-step6-1-unified-state-domains-ownership`, `shape:mvs-step6-2-world-environmental-patch-schema`; `environment.rs` · `SpatialOccupancy` and module traceability; Step 0.1 environment implementation record; Specification-to-Implementation Map | The code described `SpatialOccupancy` as an authoritative occupancy index while retaining organism position, heading and footprint. Without an explicit ownership note, this could be mistaken for a second authoritative organism-state store. | Clarified that the Environment index is authoritative only for occupancy membership and retains a validated spatial projection supplied by the organism owner; it is not the organism's authoritative biological/location record. Documented that integrated cross-owner changes require the atomic owner commit boundary. | RESOLVED — OWNERSHIP BOUNDARY EXPLICIT |
@@ -78,11 +81,11 @@ No item is closed by inference. Historical material is retained only when clearl
 | AUD-007 | `STEP-0.1-RECONCILIATION-RECORD.md` | Its board inventory says 19 pages, while the current board inventory includes the later-added Governance & Traceability page (20 pages). | Clarified that the reconciliation record reviewed 19 technical pages at the time and that the current 20th governance page was added later. | RESOLVED — DOC UPDATED |
 | AUD-006 | Live tldraw board | Inventory: 20 pages, 567 shapes, 260 geo cards and 187 status-bearing cards. All 13 stable decision IDs appear on the board; all 37 Decision Register and 36 Traceability shape references resolve to live shapes. Relevant spatial/MVS cards and known geometry conflicts were inspected and corrected. The semantic pass over all 187 status-bearing cards is not complete; the editor disconnected/timed out during the latest read pass. | Resume the semantic card-by-card scan when the editor connection is responsive; reconcile each remaining decision-bearing card against status, register, roadmap, contract, source and tests. Do not close Step 0.1 until complete. | IN PROGRESS — CONTENT AUDIT OPEN |
 
-These are initial findings, not the complete audit result. AUD-006, AUD-022 and AUD-024 remain open: the complete 20-page card-level scan is not complete, the missing Step 7.8 configuration contract needs authority resolution, and Step 7.2 quantity coverage needs a schema-to-type matrix. AUD-010 through AUD-014, AUD-018, AUD-019 and AUD-025 were resolved through live board/read-back and crosswalk updates; AUD-026 resolved a stale implementation-record statement; AUD-027 resolved untyped physical geometry outputs; AUD-028 resolved the integrated overview's generic-grid wording; AUD-029 expanded MVS/data-contract card cross-references; AUD-030 completed configuration source traceability; AUD-031 removed residual legacy numerical ambiguity; AUD-032 reconciled the Step 0.1/0.2 boundary; AUD-033 reconciled implemented configuration primitives against remaining profile-schema work; AUD-034 clarified spatial occupancy ownership; AUD-035 preserved initial-placement ownership as undecided; AUD-036 clarified versioning/migration scope; AUD-037 clarified target-contract versus Step 0.1 scope; AUD-014 and AUD-015 are resolved. AUD-009 was resolved by adding the missing decision references. AUD-007 was resolved by clarifying the historical page count. The specification map's system rows have since been given explicit governing decision IDs; that edit is recorded as AUD-008 below. Additional findings must be appended as the remaining specification, code, and test surfaces are checked.
+These are initial findings, not the complete audit result. AUD-006 remains the outstanding synchronization item because the complete board status/card scan has not been completed in this session. AUD-022 (missing Step 7.8 contract) and AUD-024 (initial-world quantity/schema coverage) are specification-completion gaps, not synchronization blockers: their status, impact and links are retained explicitly below and in the roadmap. AUD-010 through AUD-014, AUD-018, AUD-019 and AUD-025 were resolved through live board/read-back and crosswalk updates; AUD-026 resolved a stale implementation-record statement; AUD-027 resolved untyped physical geometry outputs; AUD-028 resolved the integrated overview's generic-grid wording; AUD-029 expanded MVS/data-contract card cross-references; AUD-030 completed configuration source traceability; AUD-031 removed residual legacy numerical ambiguity; AUD-032 reconciled the Step 0.1/0.2 boundary; AUD-033 reconciled implemented configuration primitives against remaining profile-schema work; AUD-034 clarified spatial occupancy ownership; AUD-035 preserved initial-placement ownership as undecided; AUD-036 clarified versioning/migration scope; AUD-037 clarified target-contract versus Step 0.1 scope; AUD-014 and AUD-015 are resolved. AUD-009 was resolved by adding the missing decision references. AUD-007 was resolved by clarifying the historical page count. The specification map's system rows have since been given explicit governing decision IDs; that edit is recorded as AUD-008 below. Additional findings must be appended as the remaining specification, code, and test surfaces are checked.
 
 ## 3A. Live board inventory — inspected 2026-12-01
 
-The connected board returned 20 pages. The following inventory is the live page list and shape count at inspection time; page/card IDs, not page titles alone, are used in the decision register.
+The prior connected-board inspection returned 20 pages. The following is a dated inventory from that inspection, not a claim of a fresh read-back in the current session; page/card IDs, not page titles alone, are used in the decision register.
 
 | Board page | Page ID | Shape count |
 |---|---|---:|
@@ -107,7 +110,7 @@ The connected board returned 20 pages. The following inventory is the live page 
 | 14.11 — Algorithms, Chemistry & Numerical Specifications | `page:GUa5RqwAabti_xHoWm_hG` | 16 |
 | 14.11B — Initial World & Numerical Calibration | `page:ZC6TSbqidzOCXx3vQ1VPn` | 24 |
 
-The inventory confirms the 20-page count. The Governance & Traceability page now also has a dedicated linked Step 0.1 audit exit-gate card (`shape:traceability-audit-gate`) pointing to this audit register. This does not itself close the card-by-card scientific status audit. The high-density Reactions and Structures pages, and the full MVS/calibration sequence, still require systematic card-level reconciliation.
+The prior inventory records a 20-page board. The Governance & Traceability page was previously reported to contain a linked audit card (`shape:traceability-audit-gate`). This historical inventory does not establish current board state. The high-density Reactions and Structures pages, and the full MVS/calibration sequence, still require a fresh status/content reconciliation.
 
 ### 3B. Live decision-ID and board-reference integrity — inspected 2026-12-01
 
@@ -118,7 +121,7 @@ A second live-board pass verified the current cross-reference layer:
 - The Decision Status Register contains **37 unique `shape:` references**; all 37 resolve to live shapes on the current board.
 - The Traceability and Synchronization document contains **36 unique `shape:` references**; all 36 resolve to live shapes on the current board.
 
-This proves reference integrity only. It does not prove that every one of the 187 status-bearing cards has been semantically reconciled with every linked decision, contract, source and test. That content-level pass remains open under AUD-006.
+This historical read-back proves reference integrity only at the time it was performed. It does not prove that every one of the 187 status-bearing cards has been semantically reconciled with every linked decision, contract, source and test. A fresh content-level pass remains open under AUD-006.
 
 ## 4. Audit coverage register
 
@@ -150,7 +153,7 @@ The following names are the exact Rust unit tests in the active foundation. The 
 
 ### Step 0.1 requirements with no complete test coverage yet
 
-The following roadmap requirements are intentionally not counted as verified by the 77-test inventory. They either have no executable schema/API yet, depend on unresolved scientific authority, or have only partial foundation coverage.
+The following roadmap requirements are intentionally not counted as verified by the historical 77-test inventory. They either have no executable schema/API yet, depend on unresolved scientific authority, or have only partial foundation coverage. This table records specification/implementation gaps, not synchronization blockers when those gaps are consistently cross-referenced.
 
 | Step 0.1 requirement | Existing evidence | Test disposition / blocker |
 |---|---|---|
@@ -181,12 +184,12 @@ This is a gap inventory, not approval to add every wrapper immediately. The miss
 | Temperature (K) | `TemperatureKelvin`, with Celsius input conversion. | Implemented for current foundation. |
 | Pressure (Pa) | `PressurePascal`. | Implemented for current foundation. |
 | pH (dimensionless/logarithmic) | `PhValue`, finite-only and intentionally not clamped to a universal 0–14 range. | Implemented for current foundation. |
-| Salinity | No dedicated semantic type or basis in the current schema. | Open; basis must be explicitly selected before the field is admitted. |
-| Water availability | No dedicated semantic type; may be derived from accounted water and local conditions or represented as an explicitly defined dimensionless accessibility measure. | Open; do not duplicate water inventory. |
+| Salinity | No dedicated semantic type or basis in the current schema. | UNDECIDED; neither an independent-field rule nor a derivation rule is approved. Do not infer either. |
+| Water availability | No dedicated semantic type or approved semantic definition in the current schema. | UNDECIDED; whether it is derived, independently represented, or otherwise defined requires an authoritative decision. |
 | Energy (J) | `EnergyJoule`, distinct from material quantity basis and ATP. | Implemented as a physical energy quantity; ATP reserve mechanics are not implemented in Step 0.1. |
 | Time/rates/power | No dedicated wrappers in the current foundation. | Scheduler/process time and rate types belong to Step 0.2; transport kinetics belong to Step 0.3 unless an approved Step 0.1 configuration field requires them. |
 
-No wrapper should be added merely because a unit appears in the general Step 7.2 vocabulary. Conversely, no configuration field may be admitted as an untyped scalar or arbitrary unit string when its dimensional/semantic contract requires a typed quantity. AUD-024 remains open until the final initial-world schema and Step 7.8 authority are reconciled.
+No wrapper should be added merely because a unit appears in the general Step 7.2 vocabulary. Conversely, no configuration field may be admitted as an untyped scalar or arbitrary unit string when its dimensional/semantic contract requires a typed quantity. AUD-024 remains open as specification-completion work until the final initial-world schema and Step 7.8 authority are reconciled; it is not a synchronization blocker.
 
 **Interpretation limits:** The matrix verifies the current primitive contracts only. It does not claim a complete initial-world configuration schema, durable serialization, scheduler/RNG determinism, material/energy ledgers, environmental transport, physical movement/interpolation, position-to-footprint mapping, transaction execution, or biological behavior. Those are explicitly open or later-milestone work.
 
@@ -203,7 +206,7 @@ Latest interim CI run [46739711126](https://github.com/coringilbert16-cmyk/EvoSi
 | CI and evidence | Exact branch head, commit, workflow run, required jobs and test counts; stale run claims corrected. | IN PROGRESS |
 | GUI and analysis boundaries | GUI remains non-authoritative; preview adapter is explicit; analysis remains observer/validator; no duplicated simulation logic. | NOT YET COMPLETE |
 
-## 5. Required audit passes
+## 5. Required synchronization passes
 
 ### Pass A — Scientific authority and board inventory
 - Inventory every board page and decision-bearing card.
@@ -224,25 +227,27 @@ Latest interim CI run [46739711126](https://github.com/coringilbert16-cmyk/EvoSi
 - Preserve unresolved scientific decisions as unresolved.
 - Resolve contradictory historical wording without erasing decision history.
 
-### Pass D — Source and test conformance
-- Audit every Step 0.1 source module and public API against the contract.
-- Map each invariant to tests, including invalid values, edge cases, failed operations and no-partial-mutation guarantees.
-- Identify untested public APIs, dead/duplicated abstractions and code with no approved requirement.
-- Run relevant tests and full CI only after source/document changes are reconciled.
+### Pass D — Implementation/test reference alignment
+- Check that each implementation contract names the source modules and relevant test/CI evidence where they exist.
+- Check that source/module headers point back to governing contracts and decision IDs.
+- Record missing implementation or test coverage as separate development work; do not expand this synchronization audit into a code-correctness or test-design audit.
+- CI is not a synchronization exit requirement.
 
-### Pass E — Final closure
-- Update the board, register, roadmap, contracts, code comments and test references in one coordinated pass.
-- Record exact branch head, commit SHA, CI run URL and results.
-- Close this audit only when all Step 0.1 requirements are verified or explicitly documented as out of scope/deferred by the approved milestone boundary.
-- Do not use Step 0.1 closure to imply Step 0.2, 0.3 or biological mechanics are complete.
+### Pass E — Synchronization closure
+- Update the board, register, roadmap, contracts and implementation/test references so all affected artifacts agree.
+- Record exact branch head and commit SHA for the documentation synchronization changes.
+- Close this audit when every in-scope artifact has consistent wording/status and governing links, and every missing/conflicting item is explicitly tracked with no invented resolution.
+- Do not require the scientific specification, initial-world schema, implementation, tests, CI, Step 0.1, Step 0.2, Step 0.3 or biological mechanics to be complete.
 
-## 6. Step 0.1 exit rule
+## 6. Synchronization exit rule (not a Step 0.1 exit rule)
 
-Step 0.1 cannot be marked complete while this audit is open. Audit closure requires:
-- no unresolved contradiction or untraceable Step 0.1 requirement;
-- all established Step 0.1 contracts implemented and verified;
-- provisional implementation choices labelled and protected from universal interpretation;
-- undecided science explicitly excluded from implementation;
-- complete board/register/roadmap/contract/source/test cross-references;
-- passing CI on the exact closing commit.
+Synchronization closure requires:
+- every established decision has one authoritative register entry/status and consistent wording in linked artifacts;
+- provisional and undecided items are labeled consistently and scoped correctly;
+- every relevant checklist item, implementation contract and board decision card links to its governing source through the stable decision-ID crosswalk;
+- missing or conflicting material is explicitly recorded, linked and left unresolved where authority is absent;
+- no assistant-selected implementation choice is represented as a scientific decision;
+- no scientific decision is silently invented, inferred or forced to closure.
+
+This audit's closure does not imply that any specification gap, Step 0.1 implementation gate, code/test gate or CI gate is complete.
 
