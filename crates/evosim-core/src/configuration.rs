@@ -12,7 +12,7 @@ use crate::{
     },
     quantity::UnitTagged,
 };
-use std::fmt;
+use std::{collections::HashSet, fmt};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParameterStatus {
@@ -171,11 +171,14 @@ impl<T> RunParameterSet for Vec<ConfigurationParameter<T>> {
     fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
         let first = self.first().ok_or(ConfigurationError::EmptyParameterSet)?;
         let profile = first.provenance().profile_scope();
-        if self
-            .iter()
-            .any(|parameter| parameter.provenance().profile_scope() != profile)
-        {
-            return Err(ConfigurationError::ProfileScopeMismatch);
+        let mut parameter_ids = HashSet::with_capacity(self.len());
+        for parameter in self {
+            if !parameter_ids.insert(parameter.id().clone()) {
+                return Err(ConfigurationError::DuplicateParameterId(parameter.id().clone()));
+            }
+            if parameter.provenance().profile_scope() != profile {
+                return Err(ConfigurationError::ProfileScopeMismatch);
+            }
         }
         Ok(profile)
     }
@@ -377,6 +380,7 @@ pub enum ConfigurationError {
     ResolvedParameterMissingValue,
     UnresolvedRequiredParameter(ParameterId),
     EmptyParameterSet,
+    DuplicateParameterId(ParameterId),
     ProfileScopeMismatch,
     ZeroSchemaVersion,
 }
@@ -403,6 +407,9 @@ impl fmt::Display for ConfigurationError {
                 write!(f, "required configuration parameter {id} is unresolved")
             }
             Self::EmptyParameterSet => f.write_str("a run parameter set must not be empty"),
+            Self::DuplicateParameterId(id) => {
+                write!(f, "configuration parameter identifier {id} is duplicated")
+            }
             Self::ProfileScopeMismatch => {
                 f.write_str("parameter provenance does not match the selected profile")
             }
@@ -719,6 +726,32 @@ mod tests {
         assert_eq!(
             mismatched.validate_for_run(),
             Err(ConfigurationError::ProfileScopeMismatch)
+        );
+    }
+
+    #[test]
+    fn parameter_sets_reject_duplicate_parameter_ids() {
+        let id = ParameterId::new("parameter:duplicate").unwrap();
+        let first = ConfigurationParameter::new(
+            id.clone(),
+            ParameterStatus::Approved,
+            Some(LengthMetre::new(1.0).unwrap()),
+            provenance(),
+            true,
+        )
+        .unwrap();
+        let second = ConfigurationParameter::new(
+            id.clone(),
+            ParameterStatus::Derived,
+            Some(LengthMetre::new(2.0).unwrap()),
+            provenance(),
+            true,
+        )
+        .unwrap();
+        let parameters = vec![first, second];
+        assert_eq!(
+            parameters.profile_id(),
+            Err(ConfigurationError::DuplicateParameterId(id))
         );
     }
 
