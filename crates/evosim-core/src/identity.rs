@@ -61,17 +61,22 @@ define_id!(WorldId);
 define_id!(PatchId);
 define_id!(OrganismId);
 define_id!(GenomeId);
+define_id!(GenomeVersionId);
+define_id!(CapabilityId);
 define_id!(StructureId);
 define_id!(MaterialDefinitionId);
 define_id!(EnergySourceDefinitionId);
 define_id!(TransformationDefinitionId);
 define_id!(ProcessDefinitionId);
 define_id!(ProcessInstanceId);
+define_id!(SnapshotId);
 define_id!(RequestId);
 define_id!(EvaluationId);
 define_id!(TransactionId);
 define_id!(EventId);
 define_id!(CheckpointId);
+define_id!(PopulationId);
+define_id!(PopulationMembershipId);
 define_id!(ModelVersionId);
 define_id!(CatalogVersionId);
 define_id!(BoundaryDefinitionId);
@@ -122,17 +127,22 @@ mod tests {
             PatchId,
             OrganismId,
             GenomeId,
+            GenomeVersionId,
+            CapabilityId,
             StructureId,
             MaterialDefinitionId,
             EnergySourceDefinitionId,
             TransformationDefinitionId,
             ProcessDefinitionId,
             ProcessInstanceId,
+            SnapshotId,
             RequestId,
             EvaluationId,
             TransactionId,
             EventId,
             CheckpointId,
+            PopulationId,
+            PopulationMembershipId,
             ModelVersionId,
             CatalogVersionId,
             BoundaryDefinitionId,
