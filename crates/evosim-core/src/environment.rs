@@ -1030,17 +1030,20 @@ mod tests {
     fn organism_position_heading_and_explicit_footprint_are_independent() {
         let position = WorldPosition::new(-0.25, 0.5).unwrap();
         let heading = OrganismHeading::H30;
-        let footprint = footprint(&[(0, 0), (1, 0)]);
+        let initial_footprint = footprint(&[(0, 0), (1, 0)]);
 
         let baseline =
-            OrganismSpatialState::new(position, heading, footprint.clone());
+            OrganismSpatialState::new(position, heading, initial_footprint.clone());
         let moved_position = OrganismSpatialState::new(
             WorldPosition::new(4.0, -2.0).unwrap(),
             heading,
-            footprint.clone(),
+            initial_footprint.clone(),
         );
-        let changed_heading =
-            OrganismSpatialState::new(position, OrganismHeading::H210, footprint.clone());
+        let changed_heading = OrganismSpatialState::new(
+            position,
+            OrganismHeading::H210,
+            initial_footprint.clone(),
+        );
         let changed_footprint =
             OrganismSpatialState::new(position, heading, footprint(&[(0, 1)]));
 
