@@ -4,8 +4,7 @@ use evosim_core::{
         ParameterProvenance, ParameterStatus,
     },
     environment::{
-        BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch, PatchCoordinate,
-        World, WorldGeometry,
+        BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World, WorldGeometry,
     },
     identity::{
         CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
@@ -17,11 +16,9 @@ use evosim_core::{
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let geometry = WorldGeometry::new(
-        1,
-        1,
-        LengthMetre::new(0.5e-6)?,
         LengthMetre::new(0.5e-6)?,
         LengthMetre::new(5.0e-6)?,
+        evosim_core::environment::WorldOrigin::new(0.0, 0.0)?,
     )?;
     let patch = Patch::new(
         PatchId::new("patch-0-0")?,
@@ -36,7 +33,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let world = World::new(
         WorldId::new("world:local")?,
         geometry,
-        NeighborhoodTopology::EightDirectional,
         BoundaryCondition::Closed,
         vec![patch],
     )?;
