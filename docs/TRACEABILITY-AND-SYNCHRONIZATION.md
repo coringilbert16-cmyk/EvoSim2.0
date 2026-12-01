@@ -29,19 +29,19 @@ Use stable IDs so references survive title edits and board rearrangement. Do not
 
 | Decision ID | Subject | Current status | Board location |
 |---|---|---|---|
-| `EVO-ARCH-001` | Five integrated biological foundations | ESTABLISHED | 01 — Project Charter & Core Principles |
-| `EVO-TRANS-001` | Seven functional transformation categories; one shared Transformation Engine | ESTABLISHED | 03 — Reactions Foundation |
-| `EVO-MAT-001` | Ten internal functional resource types R1–R10; distinct from environmental compounds | ESTABLISHED | 02 — Shared Material System |
-| `EVO-ENER-001` | ATP as the single abstract intracellular spendable energy currency | ESTABLISHED | 00 — Overview & Integrated Model; 03 — Reactions Foundation |
-| `EVO-EVOL-001` | Evolutionary neutrality; validity does not imply benefit | ESTABLISHED | 01 — Project Charter & Core Principles; 03 — Reactions Foundation |
-| `EVO-WORLD-001` | Finite pointy-top hex patch topology, axial coordinates, six edge-neighbors, no wraparound | ESTABLISHED | 05 — Environment; approved spatial geometry amendment |
+| `EVO-ARCH-001` | Five integrated biological foundations | ESTABLISHED | 01 — Project Charter & Core Principles · `shape:unified-genome-configured-system-architecture` |
+| `EVO-TRANS-001` | Seven functional transformation categories; one shared Transformation Engine | ESTABLISHED | 03 — Reactions Foundation · `shape:universal-transformation-specification-draft` |
+| `EVO-MAT-001` | Ten internal functional resource types R1–R10; distinct from environmental compounds | ESTABLISHED | 02 — Shared Material System · `shape:materials-resource-families` |
+| `EVO-ENER-001` | ATP as the single abstract intracellular spendable energy currency | ESTABLISHED | 00 — Overview & Integrated Model · `shape:evosim-energy`; 03 — Reactions Foundation |
+| `EVO-EVOL-001` | Evolutionary neutrality; validity does not imply benefit | ESTABLISHED | 01 — Project Charter & Core Principles; 03 — Reactions Foundation · `shape:reactions-principle-1` |
+| `EVO-WORLD-001` | Finite pointy-top hex patch topology, axial coordinates, six edge-neighbors, no wraparound | ESTABLISHED | 05 — Environment · `shape:environment-hex-12-heading-approved-amendment` |
 | `EVO-MOVE-001` | Twelve distinct organism headings at 30° intervals | ESTABLISHED | 05 — Environment; approved spatial geometry amendment |
 | `EVO-SPAT-001` | Independent Cartesian position, heading and explicit patch footprint | ESTABLISHED | 05 — Environment; spatial contracts |
-| `EVO-ENV-001` | Adjacent-patch-only environmental redistribution; transfer accounting and driving factors | ESTABLISHED constraint; detailed equations/rates remain UNDECIDED | 05 — Environment; redistribution design and geometry amendment |
-| `EVO-STRUCT-001` | Reference MVS selective membrane and external support; one-boundary software abstraction | Reference profile ESTABLISHED; one-boundary abstraction PROVISIONAL | 04 — Structures & Information; 01 — Project Charter |
-| `EVO-INFO-001` | Finite heritable information associated with its material carrier | Heritable role ESTABLISHED; functional/opaque abstraction ESTABLISHED for initial MVS; higher resolution in future profiles UNDECIDED | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
-| `EVO-CONFIG-001` | Reproducible, versioned initial-world configuration with explicit unresolved values/provenance | ESTABLISHED architectural requirement; complete field schema IN PROGRESS | 14.6–14.8 — Persistence, Validation & Configuration; Step 0.1 configuration design |
-| `EVO-SW-001` | Rust simulation authority; GUI/analysis as non-authoritative clients; CI verification | ESTABLISHED | 12 — Software Architecture; repository CI workflow |
+| `EVO-ENV-001` | Adjacent-patch-only environmental redistribution; transfer accounting and driving factors | ESTABLISHED constraint; detailed equations/rates remain UNDECIDED | 05 — Environment · `shape:environment-step2-redistribution`; `shape:environment-hex-12-heading-approved-amendment` |
+| `EVO-STRUCT-001` | Reference MVS selective membrane and external support; one-boundary software abstraction | Reference profile ESTABLISHED; one-boundary abstraction PROVISIONAL | 04 — Structures & Information · `shape:information-foundation-approved`; 00 — Overview & Integrated Model · `shape:uAkBo7pN_5T3Aq359jGqq` |
+| `EVO-INFO-001` | Finite heritable information associated with its material carrier | Heritable role ESTABLISHED; functional/opaque abstraction ESTABLISHED for initial MVS; higher resolution in future profiles UNDECIDED | 04 — Structures & Information · `shape:information-foundation-approved`; 14.11B · `shape:mvs-step-7-11-3g-initial-organism-configuration` |
+| `EVO-CONFIG-001` | Reproducible, versioned initial-world configuration with explicit unresolved values/provenance | ESTABLISHED architectural requirement; complete field schema IN PROGRESS | 14.11B — Initial World & Numerical Calibration · `shape:mvs-step-7-11-3h-initial-world-organism-integration`; 14.6–14.8 · `shape:mvs-step7-7-1-validation-model-rules` |
+| `EVO-SW-001` | Rust simulation authority; GUI/analysis as non-authoritative clients; CI verification | ESTABLISHED | 12 — Software Architecture · `shape:architecture-state-ownership-and-commit`; repository CI workflow |
 
 If a board decision is materially changed, create a new decision ID or explicitly supersede the old ID; retain the historical record.
 
