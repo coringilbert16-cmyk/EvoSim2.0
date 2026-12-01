@@ -37,3 +37,19 @@ Snapshots must carry schema and engine versions. Restore must reject unsupported
 ## Scientific constraints
 
 All implemented processes must preserve the project's approved principles: finite inventories, explicit material transfers, explicit ATP accounting, causal transformations, mutable evolutionary rules without prescribed benefit, and reproducible runs. A successful build is not evidence of biological validity.
+
+## Environment creation and control
+
+Environment setup is a first-class GUI capability and a separate domain from organism setup. The intended workflow must let users create an environment, configure it, save it as a reusable scenario, duplicate or modify it, and select it when starting a run. Users should also be able to inspect the active environment during a run.
+
+The environment editor should grow to expose the model's approved environmental variables, including:
+- finite starting inventories and spatial distributions of environmental materials;
+- relevant physical and chemical conditions, with explicit units and valid ranges;
+- spatial structure, boundaries, and any environmental exchange or transport rules supported by the model;
+- initial conditions and any permitted time-dependent environmental inputs or interventions.
+
+This is a capability target, not a decision to introduce unsupported environmental mechanics. The exact fields, units, ranges, and spatial features must come from the scientific model specification and its calibration, not arbitrary GUI defaults.
+
+The GUI submits a versioned environment configuration to the Rust engine. The engine validates and owns the authoritative environment state and all subsequent changes. The GUI must not silently replenish inventories, create energy, or apply biological/environmental rules itself. Any permitted intervention during a run must be an explicit engine operation recorded in the run's event history so that experiments remain reproducible.
+
+Environment configurations and run snapshots must preserve enough information to reproduce a run, including schema/engine versions and the relevant initial conditions. Validation must reject invalid or unsupported configurations clearly rather than silently altering them.
