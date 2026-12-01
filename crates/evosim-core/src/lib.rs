@@ -223,13 +223,14 @@ mod tests {
             ParameterProvenance, ParameterStatus,
         },
         environment::{
-            BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
+            BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch, PatchCoordinate,
+            World, WorldGeometry,
         },
         identity::{
             CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
             PatchId, ProfileId, SchemaVersion, WorldId,
         },
-        quantity::LengthMetre,
+        quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin},
     };
 
     fn environment_configuration(
@@ -247,6 +248,11 @@ mod tests {
             PatchId::new("patch-0-0").unwrap(),
             PatchCoordinate::new(0, 0),
             Vec::new(),
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.2).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
         )
         .unwrap();
         let world = World::new(
