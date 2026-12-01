@@ -1,5 +1,8 @@
 # EvoSim2.0 software architecture
 
+> **Traceability:** This architecture is governed by [EVO-SW-001, EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-ENV-001, EVO-STRUCT-001 and EVO-INFO-001](DECISION-STATUS-REGISTER.md). The [Traceability and Synchronization Protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) defines how board decisions, checklist tasks, implementation and tests remain aligned.
+
+
 > **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
 
 **Architecture status:** Rust-core authority, single ownership of mutable state, read-only evaluation, atomic commit, and the shared Transformation Engine/Simulation Engine separation are established architectural requirements. Detailed domain algorithms remain open until separately specified.
