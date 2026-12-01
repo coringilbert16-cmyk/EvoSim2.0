@@ -8,7 +8,7 @@
 **Date:** 2026-12-01  
 **Repository:** `coringilbert16-cmyk/EvoSim2.0`  
 **Branch:** `implementation/step-0-foundation`  
-**Specification authority:** Live EvoSim2.0 developmental board, 19 pages; particularly 05 Environment, 12 Software Architecture, 13 Minimum Viable Simulation and 14 Canonical Data Contracts.
+**Specification authority:** Live EvoSim2.0 developmental board. This reconciliation inspected the 19 technical pages present at the time; the later-added **00 — Governance & Traceability** page brings the current board inventory to 20 pages and adds the project-wide cross-reference protocol. The technical pages remain the scientific decision authority.
 
 ## Scope and method
 
