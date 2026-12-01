@@ -5,7 +5,7 @@
 use crate::{
     identity::{BoundaryDefinitionId, PatchId, WorldId},
     material::MaterialInventoryEntry,
-    quantity::LengthMetre,
+    quantity::{LengthMetre, PressurePascal, TemperatureKelvin, PhValue},
 };
 use std::collections::HashSet;
 use std::fmt;
@@ -137,11 +137,48 @@ pub enum BoundaryCondition {
     Reservoir { definition_id: BoundaryDefinitionId },
 }
 
+/// Patch-local physical and chemical conditions. Salinity and water
+/// availability are intentionally derived from material inventories and
+/// aqueous volume; they are not independent stored quantities.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EnvironmentalConditions {
+    temperature: TemperatureKelvin,
+    ph: PhValue,
+    pressure: Option<PressurePascal>,
+}
+
+impl EnvironmentalConditions {
+    pub const fn new(
+        temperature: TemperatureKelvin,
+        ph: PhValue,
+        pressure: Option<PressurePascal>,
+    ) -> Self {
+        Self {
+            temperature,
+            ph,
+            pressure,
+        }
+    }
+
+    pub const fn temperature(self) -> TemperatureKelvin {
+        self.temperature
+    }
+
+    pub const fn ph(self) -> PhValue {
+        self.ph
+    }
+
+    pub const fn pressure(self) -> Option<PressurePascal> {
+        self.pressure
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Patch {
     id: PatchId,
     coordinate: PatchCoordinate,
     material_inventories: Vec<MaterialInventoryEntry>,
+    conditions: EnvironmentalConditions,
 }
 
 impl Patch {
@@ -149,6 +186,7 @@ impl Patch {
         id: PatchId,
         coordinate: PatchCoordinate,
         material_inventories: Vec<MaterialInventoryEntry>,
+        conditions: EnvironmentalConditions,
     ) -> Result<Self, EnvironmentError> {
         let mut seen = HashSet::new();
         for entry in &material_inventories {
@@ -161,6 +199,7 @@ impl Patch {
             id,
             coordinate,
             material_inventories,
+            conditions,
         })
     }
 
@@ -174,6 +213,10 @@ impl Patch {
 
     pub fn material_inventories(&self) -> &[MaterialInventoryEntry] {
         &self.material_inventories
+    }
+
+    pub const fn conditions(&self) -> EnvironmentalConditions {
+        self.conditions
     }
 }
 
