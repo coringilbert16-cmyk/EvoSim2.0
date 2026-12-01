@@ -102,7 +102,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 1. **Adjacency is not a transport algorithm.** “Only adjacent patches” is established; “diffusion with a particular coefficient” is not.
 2. **A transformation category is not an equation.** Seven categories and one shared engine are established; detailed D1–D10 mathematics and transaction-interaction algorithms require their own approved contracts.
 3. **A software boundary is not a physical-layer limit.** One organizational membrane boundary is provisional; multilayer structures remain possible.
-4. **Opaque information is not a permanent prohibition on molecular detail.** It is a provisional abstraction for the initial architecture.
+4. **The initial MVS information abstraction is profile-scoped.** Functional/opaque heritable information is established for the initial MVS; higher-resolution representation in future profiles is undecided and requires separate approval.
 5. **A reference profile is not a universal organism.** MVS choices must not become hard-coded engine limits.
 6. **A checklist item is not scientific approval.** Tests prove code follows a rule; they cannot approve the rule itself.
 7. **Unresolved is not zero, false, absent or default.** Unknown scientific values remain explicitly unresolved.
@@ -137,4 +137,4 @@ Every new model or implementation decision must record its status, rationale, so
 2. Resolve ownership of initial organism-placement records.
 3. Before Step 0.3 implementation, design and approve the environmental transport model and its conservation/edge constraints.
 4. Before biological transformation implementation, define the generic transaction contract and actual D1–D10 equations/interaction rules, including resource competition and atomicity.
-5. Preserve membrane and information abstractions as provisional and extensible while their detailed biology is designed.
+5. Preserve the one-boundary membrane software abstraction as provisional. Keep the initial MVS functional/opaque information abstraction established; treat higher-resolution future-profile representation as undecided.
