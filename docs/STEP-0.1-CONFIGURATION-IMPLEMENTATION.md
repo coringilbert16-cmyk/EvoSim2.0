@@ -43,7 +43,7 @@
 
 The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics, patch-local material inventories and explicit typed patch-local temperature, pH and optional pressure. Temperature is stored in kelvin (Celsius conversion is boundary-only); pH is a distinct finite logarithmic dimensionless type. Salinity and water availability are not duplicated as independent fields.
 
-This is not yet the complete approved initial-world environment profile. The following **undecided/incomplete schema domains** remain to be represented by their own typed contracts:
+This is not yet the complete approved initial-world environment profile. The historical “40×40” reference must not be silently interpreted as a rectangular grid or 1,600 patches; the approved world is an explicit finite axial-hex patch set, and the reference patch-count/radius migration remains unresolved. Legacy square 0.5 μm patch area/volume calculations and 4×2 patch-footprint projections are not valid current geometry. The following **undecided/incomplete schema domains** remain to be represented by their own typed contracts:
 
 - Environmental energy-source definitions, initial local availability and spatial gradients, without introducing a second ATP-like spendable currency.
 - Per-patch condition status and provenance records, approved pH/temperature operating ranges, and physical derivation/consistency checks. Salinity and water availability must be derived from dissolved material, solvent quantity and physical state rather than stored as independent quantities.
