@@ -20,8 +20,8 @@
 - Canonical unit tags are available for the foundation SI quantity types, including concentration in canonical `mol/m^3`; explicit conversion helpers accept/display `mol/L` at input/output boundaries. Temperature is stored in kelvin, with explicit Celsius conversion at boundaries. pH has a distinct finite dimensionless type. The explicit dimensionless marker type `()` uses unit `1`.
 - Parameter and profile identities are distinct opaque IDs.
 - Each immutable environment configuration pins its selected `ProfileId`.
-- A parameter set must be non-empty, and every parameter's provenance profile must match the selected configuration profile. Mixed-profile and mismatched-profile sets fail validation before run creation.
-- Empty `()` parameter sets are not accepted as run-ready profiles; even foundation/test profiles must declare an explicit parameter record.
+- Every represented parameter's provenance profile must match the selected configuration profile. Mixed-profile and mismatched-profile sets fail validation before run creation.
+- **PROVISIONAL implementation constraint (not a scientific/configuration requirement):** the current Rust constructor rejects an empty parameter set. This is a software policy selected for the current implementation; no approved scientific source establishes that every valid profile must contain at least one parameter. Keep this behavior visibly provisional and revisit it when the authoritative profile schema is settled.
 
 ### Environment configuration
 
@@ -41,12 +41,12 @@
 
 ## Initial-world profile schema coverage
 
-The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics, patch-local material inventories and explicit typed patch-local temperature, pH and optional pressure. Temperature is stored in kelvin (Celsius conversion is boundary-only); pH is a distinct finite logarithmic dimensionless type. Salinity and water availability are not duplicated as independent fields.
+The current `EnvironmentConfiguration` pins a validated `World` containing finite geometry, neighborhood topology, boundary semantics, patch-local material inventories and explicit typed patch-local temperature, pH and optional pressure. Temperature is stored in kelvin (Celsius conversion is boundary-only); pH is a distinct finite logarithmic dimensionless type. Salinity and water availability are not currently represented as independent fields. Their semantic basis, and whether either is derived or separately represented, remain **UNDECIDED** pending an authoritative specification; no derivation rule is assumed here.
 
 This is not yet the complete approved initial-world environment profile. The historical “40×40” reference must not be silently interpreted as a rectangular grid or 1,600 patches; the approved world is an explicit finite axial-hex patch set, and the reference patch-count/radius migration remains unresolved. Legacy square 0.5 μm patch area/volume calculations and 4×2 patch-footprint projections are not valid current geometry. The canonical contract index also lists Step 7.8 — Configuration & Parameters, but no standalone 7.8 specification card was found on the current board; Step 7.3.2 is only a high-level run/configuration schema. Recover the 7.8 contract or explicitly approve its retirement/re-homing before claiming the initial-world configuration contract is complete. The following **undecided/incomplete schema domains** remain to be represented by their own typed contracts:
 
 - Environmental energy-source definitions, initial local availability and spatial gradients, without introducing a second ATP-like spendable currency.
-- Per-patch condition status and provenance records, approved pH/temperature operating ranges, and physical derivation/consistency checks. Salinity and water availability must be derived from dissolved material, solvent quantity and physical state rather than stored as independent quantities.
+- Per-patch condition status and provenance records, approved pH/temperature operating ranges, and physical derivation/consistency checks. Salinity basis/representation and water-availability semantics (including whether they are derived or independently represented) remain **UNDECIDED**. Do not impose a derivation or duplicate-field rule without an approved source.
 - The base patch-local inventory entry is implemented: each patch can retain material ID, definition version and typed quantity basis through its `material_inventories` list. Still missing are the complete profile-specific initial material field set, approved distribution parameters/provenance and catalog resolution. Do not treat the base entry type as a complete initial inventory profile.
 - Explicit status/provenance for any unresolved or provisional environment values; no defaults may be supplied to make a profile run-ready.
 
@@ -85,10 +85,10 @@ Historical focused configuration-pin evidence: commit `67696775c62f5493151fafaba
 
 Complete the authoritative initial-world configuration schema and its validation/provenance contracts:
 
-1. Recover the missing Step 7.8 — Configuration & Parameters specification, or explicitly approve its retirement/re-homing; do not infer its missing rules from Step 7.3.2.
+1. Keep the missing Step 7.8 — Configuration & Parameters entry recorded as an unresolved source/contract gap. Do not infer its rules from Step 7.3.2. Recovery or retirement/re-homing is specification governance work, separate from this synchronization record and not a synchronization exit blocker.
 2. Resolve ownership of the initial organism-placement record before adding an owner-specific field or API.
 3. Map every approved initial-world field to a typed SI quantity or explicit derivation, including energy-source records, per-patch condition provenance/ranges and complete patch-local material distributions.
 4. Define approved ranges and cross-field physical-consistency checks only where the board provides authority; preserve all other values as explicitly unresolved/provisional.
-5. Add requirement-specific tests, reconcile board/register/roadmap/contracts/source/tests, and run CI on the exact closing commit.
+5. Add requirement-specific tests only after the governing schema is approved. Keep the artifact links and status labels synchronized in the meantime; specification completion and its CI gate are separate from synchronization closure.
 
 Scheduler/runtime settings, active process state, RNG streams, event/ledger history and durable checkpoint continuation belong to Step 0.2 and later milestones. They are deliberately not Step 0.1 exit requirements and must not be pulled forward merely to make the foundation appear more complete.
