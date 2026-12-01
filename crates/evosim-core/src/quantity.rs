@@ -92,6 +92,7 @@ define_si_quantity!(AmountOfSubstanceMol, "mol");
 define_si_quantity!(ConcentrationMolPerCubicMetre, "mol/m^3");
 define_si_quantity!(MassKg, "kg");
 define_si_quantity!(EnergyJoule, "J");
+define_si_quantity!(AreaSquareMetre, "m^2");
 define_si_quantity!(VolumeCubicMetre, "m^3");
 define_si_quantity!(LengthMetre, "m");
 define_si_quantity!(TemperatureKelvin, "K");
@@ -221,6 +222,8 @@ mod tests {
             Err(QuantityError::NonFinite)
         );
         assert_eq!(MassKg::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(AreaSquareMetre::new(-1.0), Err(QuantityError::Negative));
+        assert_eq!(AreaSquareMetre::new(f64::INFINITY), Err(QuantityError::NonFinite));
         assert_eq!(EnergyJoule::new(f64::NAN), Err(QuantityError::NonFinite));
         assert_eq!(
             VolumeCubicMetre::new(f64::NEG_INFINITY),
@@ -232,6 +235,13 @@ mod tests {
             Err(QuantityError::NonFinite)
         );
         assert_eq!(PressurePascal::new(-1.0), Err(QuantityError::Negative));
+    }
+
+    #[test]
+    fn area_uses_canonical_square_metre_unit() {
+        let area = AreaSquareMetre::new(2.5).unwrap();
+        assert_eq!(area.value(), 2.5);
+        assert_eq!(AreaSquareMetre::unit(), "m^2");
     }
 
     #[test]
