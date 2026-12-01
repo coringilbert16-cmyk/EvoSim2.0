@@ -1,5 +1,10 @@
 # EvoSim2.0 — Development Roadmap and Master Checklist
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Roadmap status rule:** Checklist completion means implementation evidence exists; it does not by itself approve a scientific mechanism. Each item inherits the status in the [Decision Status Register](DECISION-STATUS-REGISTER.md) unless explicitly marked.
+
+
 **Status:** Living implementation checklist  
 **Current implementation branch:** `implementation/step-0-foundation`  
 **Specification authority:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)  
@@ -52,7 +57,7 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Establish five integrated biological foundations: Materials, Reactions, Structures, Energy and Information. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [x] Establish seven transformation categories as classifications executed by one shared transformation engine, not seven independent engines. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [x] Establish that transformation definitions/equations are mutable through evolution and that validity does not imply benefit. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
-- [x] Establish opaque information representation rather than calculable DNA instruction sequences. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish finite heritable information as a model concept. **[PROVISIONAL]** Use an opaque initial representation without making decoded DNA/RNA sequence simulation mandatory or permanently forbidden. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
 - [x] Establish the initial minimum-viable-system profile separately from universal engine constraints. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [x] Reconcile energy-source accounting so chemical energy is not duplicated as an independently spendable environmental reserve. [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md)
 - [x] Reconcile the architecture ownership model: Environment and Organism own state; Transformation Engine evaluates; Simulation Engine coordinates. [Architecture](ARCHITECTURE.md)
@@ -238,9 +243,11 @@ This document is the project-level source of truth for development progress. Upd
 
 ### 0.3.C Environmental transport, physical movement and local access
 
+**Decision status:** Adjacent-patch-only redistribution and twelve-heading/explicit-footprint representations are established. Transport laws, movement rates/costs, interpolation, position-to-footprint mapping and detailed collision/boundary mechanics remain undecided.
+
 - [ ] Implement local patch inventory access and transfer constraints.
-- [ ] Implement redistribution only between adjacent hex patches.
-- [ ] Ensure no non-adjacent environmental redistribution bypass.
+- [ ] Implement redistribution only between adjacent hex patches. **[ESTABLISHED CONSTRAINT; TRANSPORT MECHANISM UNDECIDED]** Do not select a diffusion/flow/active/random transport law, rate or coefficient without approval.
+- [ ] Ensure no non-adjacent environmental redistribution bypass. **[ESTABLISHED]**
 - [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
 - [ ] Specify movement path interpolation and swept-volume collision semantics from an approved physical model. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
 - [ ] Specify movement distance, rate, capability variation and costs only when supported by approved scientific decisions. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
@@ -253,10 +260,12 @@ This document is the project-level source of truth for development progress. Upd
 
 ### 0.3.D Shared transaction model
 
+**Decision status:** One shared engine and mutable transformation definitions are established architectural requirements. Detailed D1–D10 equations, transaction schema, kinetic algorithms, resource-conflict rules and transaction-interaction semantics remain undecided until approved.
+
 - [ ] Define typed transaction definitions separately from execution engine mechanics.
 - [ ] Define transaction requests, immutable-snapshot evaluation results and commit records.
 - [ ] Represent required inputs, outputs, coproducts, intermediates and losses.
-- [ ] Represent conditions, capacities, rates/durations and catalysts without hard-coded preferred equations.
+- [ ] Represent conditions, capacities, rates/durations and catalysts without hard-coded preferred equations. **[GENERIC CONTRACT PLANNED; ACTUAL EQUATIONS/INTERACTION RULES UNDECIDED]**
 - [ ] Represent ATP coupling and energetic outcomes explicitly.
 - [ ] Validate all affected owner states before commit.
 - [ ] Commit multi-owner changes atomically or apply no changes.
@@ -332,13 +341,15 @@ This document is the project-level source of truth for development progress. Upd
 
 ## Step 1.1 — Organism identity, compartments and structures
 
+**Decision status:** The reference MVS membrane/support profile is established for that profile only. A single organizational boundary is provisional; multilayer structures remain permitted in the general model. Detailed permeability and membrane-transport mechanisms are undecided.
+
 **Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Architecture](ARCHITECTURE.md)
 
-- [ ] Define initial organism placement records using explicit Cartesian position, twelve-way heading and footprint, without inferring organism shape or position-to-footprint mapping. [environment.rs](../crates/evosim-core/src/environment.rs) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Define initial organism placement records using explicit Cartesian position, twelve-way heading and footprint, without inferring organism shape or position-to-footprint mapping. **[REPRESENTATION ESTABLISHED; CONFIGURATION OWNERSHIP UNDECIDED]** [environment.rs](../crates/evosim-core/src/environment.rs) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [ ] Define organism-owned state and stable identity lifecycle.
 - [ ] Implement the approved initial organism profile without turning profile constraints into universal engine limits.
 - [ ] Implement one internal aqueous compartment for the initial profile.
-- [ ] Implement the initial selective membrane boundary and external support layer as specified.
+- [ ] Implement the reference MVS selective membrane and external support layer as specified. **[ESTABLISHED FOR REFERENCE PROFILE; ONE-BOUNDARY SOFTWARE ABSTRACTION PROVISIONAL]**
 - [ ] Keep the general Structures foundation capable of approved ordered/multilayer structures; do not hard-code a universal one-layer limit.
 - [ ] Represent structural materials, construction, maintenance, damage and failure through explicit accounted processes.
 - [ ] Enforce inside/outside transfer through approved boundary mechanisms.
@@ -353,7 +364,7 @@ This document is the project-level source of truth for development progress. Upd
 - [ ] Implement Reactions foundation as mutable data interpreted by the shared engine.
 - [ ] Implement Structures foundation and organism architecture.
 - [ ] Implement Energy foundation with ATP as the single abstract intracellular currency.
-- [ ] Implement Information foundation as opaque finite information-bearing state associated with its R10 carrier.
+- [ ] Implement the Information foundation as finite heritable information associated with its R10 carrier. **[OPAQUE INITIAL REPRESENTATION PROVISIONAL; INTERNAL ENCODING AND EXPRESSION MECHANICS UNDECIDED]**
 - [ ] Connect the five foundations through shared transactions and causal state ownership.
 - [ ] Verify that no foundation bypasses material/energy accounting or transaction validation.
 
@@ -375,11 +386,13 @@ This document is the project-level source of truth for development progress. Upd
 
 ## Step 1.4 — Information, inheritance and expression
 
+**Decision status:** Finite heritable information and its causal role are established. Opaque payload representation is provisional. Internal encoding, mutation operators, copying fidelity and expression/interpretation algorithms are undecided.
+
 **Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 
 - [ ] Implement finite opaque information-bearing state with explicit R10 material-carrier accounting.
 - [ ] Implement copying/replication of information through valid resource-consuming processes.
-- [ ] Implement heritable variation without converting information into DNA sequence/instruction-count simulation.
+- [ ] Implement heritable variation through an extensible information representation. **[UNDECIDED]** Specify mutation operators, encoding, copying fidelity and expression semantics before implementation; do not require sequence-level simulation as an initial prerequisite.
 - [ ] Implement causal expression from inherited information into foundation/transaction definitions and capabilities.
 - [ ] Preserve versioning and integrity of information state.
 - [ ] Test inheritance fidelity, variation, copying costs, causal expression and persistence.
