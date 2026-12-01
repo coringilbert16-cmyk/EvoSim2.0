@@ -4,13 +4,13 @@ use evosim_core::{
         ParameterProvenance, ParameterStatus,
     },
     environment::{
-        BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
+        BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
     },
     identity::{
         CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
         PatchId, ProfileId, RunId, SchemaVersion, WorldId,
     },
-    quantity::LengthMetre,
+    quantity::{LengthMetre, PressurePascal, TemperatureKelvin, PhValue},
     SimulationConfig, SimulationState,
 };
 
@@ -26,6 +26,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         PatchId::new("patch-0-0")?,
         PatchCoordinate::new(0, 0),
         Vec::new(),
+        EnvironmentalConditions::new(
+            TemperatureKelvin::new(293.15)?,
+            PhValue::new(7.2)?,
+            Some(PressurePascal::new(101_325.0)?),
+        ),
     )?;
     let world = World::new(
         WorldId::new("world:local")?,
