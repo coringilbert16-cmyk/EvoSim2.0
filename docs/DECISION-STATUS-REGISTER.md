@@ -49,10 +49,9 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 
 ### Environmental transport and material movement
 
-- What transport mechanisms exist for each environmental material?
-- Is movement driven by concentration/potential gradients, random processes, active mechanisms, fluid flow, or combinations?
-- What determines direction, rate, amount transferred and time dependence?
-- Which material-specific transport properties, barriers, local conditions or source/sink rules apply?
+**Already established at the guiding-principle level:** one configurable redistribution system applies material/energy-specific rules; material transfer depends on configurable transport properties and local concentration/availability differences; material mobility/constraints differ; conditions and barriers may affect/prevent transfer; transfer accounts for driving conditions, capacity/rate and resulting state; transfers conserve each material and are restricted to edge-adjacent hex patches. Energy availability is source-dependent and not governed by one universal redistribution rule.
+
+**Still undecided / to be specified per mechanism:** which exact transport law or rule family applies to each material/source; how the driving gradient is calculated; direction and amount per update; time integration; parameter values and calibration; numerical stability/tolerances; fluid-flow or other higher-resolution mechanisms where justified.
 - How are finite patch volumes, phases, dissolved/undissolved states and constituent balances coupled?
 - What are the numerical algorithms, stability constraints, tolerances and calibration values?
 - What are the detailed membrane permeability/transport mechanisms and their relationship to environmental transport?
@@ -61,8 +60,9 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 
 ### Transaction mathematics and interactions
 
-- What is the complete formal schema for a transformation definition?
-- What are the actual equations, coefficients, stoichiometry, constraints and numerical methods for each initial D1–D10 definition?
+**Already established:** the Universal Transformation Specification is approved as the common definition contract (inputs, outputs, validity/conservation, capability requirements, conditions, kinetics/capacity, energy consequences and state changes); all seven categories use one shared execution mechanism. The Step 7.11.2 kinetic specification is approved as a framework: choose a suitable rate-law family per transformation, with limiting factors, capacities, conditions, time/units, justified stochasticity, calibration rationale and validation.
+
+**Still undecided / to be specified per transformation:** the selected executable equation/rule for each D1–D10 definition, exact stoichiometry and coefficients, numerical parameters, calibrated rate/capacity/operating ranges and any process-specific method. Also specify precise scheduling/arbitration and conflict-resolution behavior for simultaneous requests competing for materials, machinery, space or ATP.
 - How are inputs selected, acquired, reserved and consumed?
 - How do outputs, coproducts, intermediates, residuals and losses behave?
 - How do transactions interact when they compete for shared materials, machinery, space or ATP?
@@ -107,11 +107,30 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 6. **A checklist item is not scientific approval.** Tests prove code follows a rule; they cannot approve the rule itself.
 7. **Unresolved is not zero, false, absent or default.** Unknown scientific values remain explicitly unresolved.
 
-## 5. Required plan-maintenance rule
+## 5. Stable decision IDs and board crosswalk
+
+| Decision ID | Subject | Status | Board location |
+|---|---|---|---|
+| `EVO-ARCH-001` | Five integrated foundations | ESTABLISHED | 01 — Project Charter & Core Principles |
+| `EVO-TRANS-001` | Seven categories / one shared Transformation Engine | ESTABLISHED | 03 — Reactions Foundation |
+| `EVO-MAT-001` | Ten internal resource types R1–R10 | ESTABLISHED | 02 — Shared Material System |
+| `EVO-ENER-001` | ATP as single intracellular spendable energy currency | ESTABLISHED | 00 — Overview & Integrated Model; 03 — Reactions Foundation |
+| `EVO-EVOL-001` | Evolutionary neutrality and mutable transformation definitions | ESTABLISHED | 01 — Project Charter & Core Principles; 03 — Reactions Foundation |
+| `EVO-WORLD-001` | Finite hex patch topology, six edge-neighbors, no wraparound | ESTABLISHED | 05 — Environment; approved spatial geometry amendment |
+| `EVO-MOVE-001` | Twelve distinct organism headings at 30° | ESTABLISHED | 05 — Environment; approved spatial geometry amendment |
+| `EVO-SPAT-001` | Independent Cartesian position, heading and explicit footprint | ESTABLISHED | 05 — Environment; spatial contracts |
+| `EVO-ENV-001` | Adjacent-only redistribution and high-level transport accounting/drivers | ESTABLISHED constraints; exact laws/rates UNDECIDED | 05 — Environment; redistribution design and geometry amendment |
+| `EVO-STRUCT-001` | Reference membrane/support profile; extensible multilayer Structures | Reference profile ESTABLISHED; one-boundary software abstraction PROVISIONAL | 04 — Structures & Information; 01 — Project Charter |
+| `EVO-INFO-001` | Finite heritable information associated with R10 carrier | Heritable role ESTABLISHED; opaque internal representation PROVISIONAL | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
+| `EVO-CONFIG-001` | Reproducible versioned initial-world configuration and provenance | Requirement ESTABLISHED; complete schema IN PROGRESS | 14.6–14.8 — Persistence, Validation & Configuration; Step 0.1 config design |
+
+The full change protocol and artifact responsibilities are in [TRACEABILITY-AND-SYNCHRONIZATION.md](TRACEABILITY-AND-SYNCHRONIZATION.md). IDs are stable; never reuse an ID for a different decision. When a decision is replaced, mark the old ID SUPERSEDED and link its successor.
+
+## 6. Required plan-maintenance rule
 
 Every new model or implementation decision must record its status, rationale, source/approval reference, affected contracts and tests. A provisional item may become established only after explicit user approval. An undecided item may be implemented only after its governing scientific rule is approved. If a plan contains stronger wording than this register, reconcile it rather than silently choosing the more restrictive interpretation.
 
-## 6. Immediate next design work
+## 7. Immediate next design work
 
 1. Complete Step 0.1's approved initial-world configuration schema without inventing missing fields or values.
 2. Resolve ownership of initial organism-placement records.
