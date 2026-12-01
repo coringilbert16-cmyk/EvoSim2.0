@@ -87,13 +87,25 @@ macro_rules! define_si_quantity {
 }
 
 define_si_quantity!(AmountOfSubstanceMol, "mol");
-define_si_quantity!(ConcentrationMolPerLitre, "mol/L");
+define_si_quantity!(ConcentrationMolPerCubicMetre, "mol/m^3");
 define_si_quantity!(MassKg, "kg");
 define_si_quantity!(EnergyJoule, "J");
 define_si_quantity!(VolumeCubicMetre, "m^3");
 define_si_quantity!(LengthMetre, "m");
 define_si_quantity!(TemperatureKelvin, "K");
 define_si_quantity!(PressurePascal, "Pa");
+
+/// Input/output conversion helpers for the canonical mol/m³ concentration.
+/// Values are stored internally only as mol/m³; mol/L is a scaled boundary unit.
+impl ConcentrationMolPerCubicMetre {
+    pub fn from_mol_per_litre(value: f64) -> Result<Self, QuantityError> {
+        Self::new(value * 1_000.0)
+    }
+
+    pub const fn as_mol_per_litre(self) -> f64 {
+        self.value() / 1_000.0
+    }
+}
 
 /// Explicit basis for a material inventory quantity.
 #[derive(Debug, Clone, Copy, PartialEq)]
