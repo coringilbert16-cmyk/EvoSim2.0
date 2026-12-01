@@ -1,0 +1,121 @@
+# EvoSim2.0 — Traceability and Synchronization Protocol
+
+**Purpose:** Keep the scientific specification, tldraw board, decision register, development checklist, implementation and verification evidence mutually consistent and understandable.
+
+**Board:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW)  
+**Decision register:** [DECISION-STATUS-REGISTER.md](DECISION-STATUS-REGISTER.md)  
+**Master checklist:** [DEVELOPMENT-ROADMAP.md](DEVELOPMENT-ROADMAP.md)  
+**Architecture map:** [SPECIFICATION-IMPLEMENTATION-MAP.md](SPECIFICATION-IMPLEMENTATION-MAP.md)  
+**Active implementation branch:** `implementation/step-0-foundation`
+
+## 1. One project, distinct authoritative roles
+
+These artifacts are complementary, not competing copies:
+
+| Artifact | Authority / responsibility | Must answer |
+|---|---|---|
+| tldraw developmental board | Scientific model authority: approved requirements, rationale, diagrams, scope and open scientific questions. | What is the model supposed to mean? |
+| Decision Status Register | Version-controlled index of approved, provisional and undecided decisions. It points to the exact board page/card and records stable decision IDs. | What is the current status of each decision, and where was it approved? |
+| Development Roadmap / checklist | Implementation progress authority. Each task links to decision IDs, specification location, code and verification evidence. | What are we building, what remains, and what proves completion? |
+| Specification-to-Implementation Map and architecture docs | Translate scientific requirements into system responsibilities, inputs/outputs, ownership, invariants and test obligations. | Where does each requirement live in the software? |
+| Source code | Executable implementation authority. It must implement the approved contract, not silently redefine it. | What does the software actually do? |
+| Tests and CI | Verification evidence, not scientific authority. Tests establish conformance to specified rules; they do not approve the rules themselves. | What has been verified, and on which revision? |
+
+No artifact may silently overrule another artifact's authority. If a conflict is found, stop the affected implementation, record the discrepancy, resolve it against the approved board/user decision, then update all affected references.
+
+## 2. Stable decision IDs
+
+Use stable IDs so references survive title edits and board rearrangement. Do not reuse an ID for a different decision.
+
+| Decision ID | Subject | Current status | Board location |
+|---|---|---|---|
+| `EVO-ARCH-001` | Five integrated biological foundations | ESTABLISHED | 01 — Project Charter & Core Principles |
+| `EVO-TRANS-001` | Seven functional transformation categories; one shared Transformation Engine | ESTABLISHED | 03 — Reactions Foundation |
+| `EVO-MAT-001` | Ten internal functional resource types R1–R10; distinct from environmental compounds | ESTABLISHED | 02 — Shared Material System |
+| `EVO-ENER-001` | ATP as the single abstract intracellular spendable energy currency | ESTABLISHED | 00 — Overview & Integrated Model; 03 — Reactions Foundation |
+| `EVO-EVOL-001` | Evolutionary neutrality; validity does not imply benefit | ESTABLISHED | 01 — Project Charter & Core Principles; 03 — Reactions Foundation |
+| `EVO-WORLD-001` | Finite pointy-top hex patch topology, axial coordinates, six edge-neighbors, no wraparound | ESTABLISHED | 05 — Environment; approved spatial geometry amendment |
+| `EVO-MOVE-001` | Twelve distinct organism headings at 30° intervals | ESTABLISHED | 05 — Environment; approved spatial geometry amendment |
+| `EVO-SPAT-001` | Independent Cartesian position, heading and explicit patch footprint | ESTABLISHED | 05 — Environment; spatial contracts |
+| `EVO-ENV-001` | Adjacent-patch-only environmental redistribution; transfer accounting and driving factors | ESTABLISHED constraint; detailed equations/rates remain UNDECIDED | 05 — Environment; redistribution design and geometry amendment |
+| `EVO-STRUCT-001` | Reference MVS selective membrane and external support; one-boundary software abstraction | Reference profile ESTABLISHED; one-boundary abstraction PROVISIONAL | 04 — Structures & Information; 01 — Project Charter |
+| `EVO-INFO-001` | Finite heritable information associated with its material carrier; opaque internal representation | Heritable role ESTABLISHED; opaque representation PROVISIONAL | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
+| `EVO-CONFIG-001` | Reproducible, versioned initial-world configuration with explicit unresolved values/provenance | ESTABLISHED architectural requirement; complete field schema IN PROGRESS | 14.6–14.8 — Persistence, Validation & Configuration; Step 0.1 configuration design |
+
+If a board decision is materially changed, create a new decision ID or explicitly supersede the old ID; retain the historical record.
+
+## 3. Required cross-reference for every checklist task
+
+Every non-trivial checklist item must identify:
+
+1. **Decision ID(s):** one or more stable IDs from the register.
+2. **Board location:** page name and card/shape title (or explicit open-question reference).
+3. **Repository contract:** the specification, architecture or configuration document.
+4. **Implementation location:** source path/module, or state clearly that implementation is not yet due.
+5. **Verification:** test names/paths, acceptance scenario, or state clearly that verification is pending.
+6. **Status:** not started, in progress, blocked/decision required, implemented, verified. Scientific status (established/provisional/undecided) is recorded separately.
+
+A checklist item is not complete merely because code exists. Completion requires the approved contract, implementation, relevant tests, and updated links/evidence. A decision-only task may close when approval and all documentation cross-references are recorded; it must not be described as implemented.
+
+## 4. Change synchronization protocol
+
+Any change to a scientific decision, architecture contract, checklist task, code behavior or test expectation triggers a traceability review.
+
+**For a scientific decision change:**
+1. Record the proposed change and rationale on the board.
+2. Obtain explicit approval where required.
+3. Update the board's status and mark any superseded cards visibly; preserve history rather than leaving obsolete instructions looking current.
+4. Update the Decision Status Register and stable decision ID references.
+5. Update affected architecture/specification documents and roadmap tasks.
+6. Update implementation and tests only after the approved contract is clear.
+7. Run relevant tests and CI; record the commit and run URL in the checklist.
+8. Audit for stale wording, broken links, orphaned checklist tasks and unreferenced code.
+
+**For an implementation-only change:** update code/tests and the roadmap evidence; verify that the scientific contract and board remain unchanged. If implementation reveals a missing or contradictory scientific rule, stop and raise a decision item rather than choosing a rule in code.
+
+**For a board-only clarification:** add/update its stable ID and sync the register and repository contract in the same work session before calling the change reconciled.
+
+## 5. Status vocabulary
+
+Scientific status:
+- **ESTABLISHED** — explicitly approved requirement.
+- **PROVISIONAL** — useful reference choice or abstraction that must remain revisable.
+- **UNDECIDED** — no approved complete rule; do not invent an implementation default.
+- **SUPERSEDED** — retained for history but no longer governing; must link to the replacing decision.
+
+Implementation status:
+- **NOT STARTED**, **IN PROGRESS**, **BLOCKED / DECISION REQUIRED**, **IMPLEMENTED — UNVERIFIED**, **VERIFIED**.
+
+Never merge these two status systems. For example, a provisional design can be implemented and tested without becoming an established scientific rule.
+
+## 6. Review gates
+
+Before starting a task:
+- Confirm its decision IDs and board card.
+- Confirm the register and repository contract agree with the board.
+- Confirm the task is within the current milestone and has no unresolved prerequisite.
+
+Before marking a task complete:
+- Confirm implementation and tests match the approved contract.
+- Update the checklist with source/test links and commit/CI evidence.
+- Confirm no affected board card, decision ID or architecture map is stale.
+- Confirm no provisional choice was accidentally promoted to a universal rule.
+
+At each milestone boundary:
+- Run a board-to-register-to-roadmap-to-code/test traceability audit.
+- List discrepancies explicitly; do not hide them by editing one side only.
+- Close the milestone only when all required items are either verified or explicitly accepted as deferred/out of scope.
+
+## 7. Known reconciliation work at adoption
+
+The board's Environment page contains historical cards that still state square/rectangular grids and eight-directional patch neighborhoods. They are superseded only for spatial geometry by the approved hexagonal amendment. They must be visibly labelled SUPERSEDED and linked to `EVO-WORLD-001`; other compatible content on those cards remains valid.
+
+The opaque information representation is provisional. Existing wording that says molecular/sequence detail is never represented must be interpreted as “not required by the initial abstraction”, not a permanent prohibition. Update those cards and repository wording to preserve this distinction.
+
+The one-boundary membrane representation is provisional. The reference MVS membrane plus external support layer is a profile-specific established choice; the general Structures system must remain capable of ordered multilayer structures.
+
+Initial organism placement ownership remains unresolved until explicitly decided. Do not silently assign it to configuration or organism initialization.
+
+## 8. Operating rule
+
+**No project change is considered reconciled until every affected artifact has been checked and its cross-references updated.** The board, register, checklist, implementation and tests are reviewed as one connected project, while retaining their distinct authority and purpose.
