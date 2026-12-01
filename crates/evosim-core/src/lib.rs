@@ -166,8 +166,7 @@ impl<P: Clone> SimulationState<P> {
             .matches_environment(&snapshot.environment_configuration)
         {
             return Err(SimulationError::InvalidSnapshot(
-                "run configuration pins do not match the retained environment configuration"
-                    .into(),
+                "run configuration pins do not match the retained environment configuration".into(),
             ));
         }
         if snapshot.engine_version != ENGINE_VERSION {
@@ -337,7 +336,10 @@ mod tests {
             "parameter:test-profile-marker"
         );
         assert_eq!(
-            environment.parameters()[0].provenance().profile_scope().as_str(),
+            environment.parameters()[0]
+                .provenance()
+                .profile_scope()
+                .as_str(),
             "profile:test"
         );
         assert_eq!(
