@@ -1032,20 +1032,15 @@ mod tests {
         let heading = OrganismHeading::H30;
         let initial_footprint = footprint(&[(0, 0), (1, 0)]);
 
-        let baseline =
-            OrganismSpatialState::new(position, heading, initial_footprint.clone());
+        let baseline = OrganismSpatialState::new(position, heading, initial_footprint.clone());
         let moved_position = OrganismSpatialState::new(
             WorldPosition::new(4.0, -2.0).unwrap(),
             heading,
             initial_footprint.clone(),
         );
-        let changed_heading = OrganismSpatialState::new(
-            position,
-            OrganismHeading::H210,
-            initial_footprint.clone(),
-        );
-        let changed_footprint =
-            OrganismSpatialState::new(position, heading, footprint(&[(0, 1)]));
+        let changed_heading =
+            OrganismSpatialState::new(position, OrganismHeading::H210, initial_footprint.clone());
+        let changed_footprint = OrganismSpatialState::new(position, heading, footprint(&[(0, 1)]));
 
         assert_ne!(baseline.position(), moved_position.position());
         assert_eq!(baseline.heading(), moved_position.heading());
