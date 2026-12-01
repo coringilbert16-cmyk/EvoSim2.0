@@ -1178,9 +1178,18 @@ mod tests {
         );
         assert_eq!(occupancy.state(&moving), Some(&moving_state));
         assert_eq!(occupancy.state(&blocker), Some(&blocker_state));
-        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), Some(&moving));
-        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), Some(&moving));
-        assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), Some(&blocker));
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(0, 0)),
+            Some(&moving)
+        );
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(1, 0)),
+            Some(&moving)
+        );
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(2, 0)),
+            Some(&blocker)
+        );
     }
 
     #[test]
