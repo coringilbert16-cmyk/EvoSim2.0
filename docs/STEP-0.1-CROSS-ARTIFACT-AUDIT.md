@@ -42,7 +42,7 @@ No item is closed by inference. Historical material is retained only when clearl
 |---|---|---|---|---|
 | AUD-001 | `STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md` | Older text presented implemented continuous position/footprint/occupancy work as future work. | Rewrote the stale sections to distinguish implemented spatial-state/path-sample validation from deferred physical movement/interpolation and transport mechanics. | RESOLVED — DOC UPDATED |
 | AUD-002 | `STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md` | The status said CI verification was pending despite later full CI runs passing. | Updated the record to cite full CI run 46722792023 and its exact tested commit; explicitly limited the claim to the primitive contract layer. | RESOLVED — DOC UPDATED |
-| AUD-003 | `TRACEABILITY-AND-SYNCHRONIZATION.md`, `DEVELOPMENT-ROADMAP.md` | The protocol requires every non-trivial checklist task to identify an exact board page/card, but many Step 0.1 tasks currently contain decision IDs and repository paths without an exact board anchor. | Add exact board anchors where a governing card exists; explicitly mark implementation-only tasks as derived from named contract sections where no separate scientific card is appropriate. | OPEN |
+| AUD-003 | `TRACEABILITY-AND-SYNCHRONIZATION.md`, `DEVELOPMENT-ROADMAP.md` | The protocol requires every non-trivial checklist task to identify an exact board page/card, but many Step 0.1 tasks currently contain decision IDs and repository paths without an exact board anchor. | Step 0.1 decision IDs are now clickable links to Register §5, which supplies the exact board page/card shape IDs. Implementation-only tasks are identified through their contract links. The live board/card IDs still require direct verification when the board connection is available. | PARTIALLY RESOLVED — BOARD CHECK PENDING |
 | AUD-004 | `TRACEABILITY-AND-SYNCHRONIZATION.md` | The compact module crosswalk omitted `lib.rs` from configuration/run-state ownership and did not clearly delimit the partial scope of existing modules. | Expanded the crosswalk to include `lib.rs`, distinguish configuration primitives from state/snapshot integration, and state explicitly which biological/transport systems are not yet implemented. | RESOLVED — DOC UPDATED |
 | AUD-005 | Step 0.1 implementation records and roadmap | Several records cite historical CI runs and test counts without consistently distinguishing the tested commit from the current branch head. | Normalize evidence to commit-specific records; do not imply an earlier CI run verifies later source. | OPEN |
 | AUD-009 | Step 0.1 contract and Rust module headers | The executable contract's governing ID list omitted software/environment decisions, and the configuration/run-state source headers did not fully expose their traceability. | Added the missing governing IDs to the contract and source headers, including the explicit note that energy-source schema fields remain open. | RESOLVED — DOC UPDATED |
@@ -53,6 +53,21 @@ No item is closed by inference. Historical material is retained only when clearl
 These are initial findings, not the complete audit result. AUD-003, AUD-005 and AUD-006 remain open. AUD-009 was resolved by adding the missing decision references. AUD-007 was resolved by clarifying the historical page count. The specification map's system rows have since been given explicit governing decision IDs; that edit is recorded as AUD-008 below. Additional findings must be appended as the remaining specification, code, and test surfaces are checked.
 
 ## 4. Audit coverage register
+
+### Current Step 0.1 executable test inventory
+
+The active Rust foundation currently contains 74 unit tests across the six implementation modules below. This is an inventory, not yet a claim that every approved requirement has complete test coverage.
+
+| Source module | Test count | Current coverage represented | Known coverage boundary |
+|---|---:|---|---|
+| `identity.rs` | 6 | Typed ID separation, blank rejection, opaque-value preservation, schema-version distinction. | Does not establish lifecycle/creation semantics for domain entities not yet implemented. |
+| `quantity.rs` | 14 | Finite/nonnegative SI values, zero/absence distinction, arithmetic overflow/underflow, temperature/concentration conversions, explicit material basis, joule energy separation, pH finite-only behavior. | Precision/serialization policy and unrepresented compound dimensions remain open. |
+| `material.rs` | 5 | Versioned material identity, display-name validity, inventory identity/version/quantity-basis retention. | No catalog resolution, constituent ledger, R1–R10 pool mechanics or conservation ledger. |
+| `environment.rs` | 25 | Finite axial-hex world, six-neighbor symmetry/no-wrap, physical mapping, twelve headings, continuous position, explicit footprints, occupancy/path validation and atomicity, patch inventory identity. | No physical movement/interpolation, position-to-footprint mapping, transport execution, boundary flux, condition provenance or material ledger. |
+| `configuration.rs` | 15 | Typed parameter status/value/provenance, unit compatibility, profile scope, immutable pins, unresolved required/optional behavior, initial-world reference. | Complete initial-world field schema, per-patch condition provenance/ranges, environmental energy-source records and initial placement ownership remain open. |
+| `lib.rs` | 9 | Run initialization/tick shell, in-memory snapshot retention, version/pin mismatch rejection, tick overflow atomicity. | No scheduler, RNG stream, event/ledger history, durable serialization or restore-and-continue. |
+
+CI run [46728877769](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46728877769) passed formatting, Clippy, all workspace Rust tests and GUI build on commit `6ebb02b9f7945d7dc4cfef1f06b521083b43e1c1`. Later source-header and traceability updates are being verified by CI separately; use the latest successful run on the final audit commit before Step 0.1 closure.
 
 | Surface | Required coverage | Status |
 |---|---|---|
