@@ -72,9 +72,10 @@ define_id!(EventId);
 define_id!(CheckpointId);
 define_id!(ModelVersionId);
 define_id!(CatalogVersionId);
+define_id!(BoundaryDefinitionId);
 
-/// Version of a persisted or exchanged schema, distinct from model/catalog
-/// versions and from the engine's package version.
+/// Version of a persisted or exchanged schema, distinct from entity,
+/// model/catalog, and engine package versions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct SchemaVersion(u32);
 
@@ -109,8 +110,6 @@ mod tests {
     fn different_id_domains_are_distinct_types() {
         fn accepts_run_id(_: RunId) {}
         accepts_run_id(RunId::new("run-1").unwrap());
-        // A PatchId cannot be passed to accepts_run_id: this is enforced by
-        // Rust's type checker rather than by a runtime conversion.
         let patch = PatchId::new("patch-1").unwrap();
         assert_eq!(patch.as_str(), "patch-1");
     }
