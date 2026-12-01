@@ -450,3 +450,4 @@ mod tests {
             EnvironmentError::DuplicateMaterialInventoryEntry);
     }
 }
+
