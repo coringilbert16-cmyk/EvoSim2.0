@@ -375,7 +375,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [ ] Implement Reactions foundation as mutable data interpreted by the shared engine.
 - [ ] Implement Structures foundation and organism architecture.
 - [ ] Implement Energy foundation with ATP as the single abstract intracellular currency.
-- [ ] Implement the Information foundation as finite heritable information associated with its R10 carrier. **[OPAQUE INITIAL REPRESENTATION PROVISIONAL; INTERNAL ENCODING AND EXPRESSION MECHANICS UNDECIDED]**
+- [ ] Implement the Information foundation as finite heritable information associated with its R10 carrier. **[INITIAL MVS FUNCTIONAL/OPAQUE ABSTRACTION ESTABLISHED; FUTURE-PROFILE RESOLUTION UNDECIDED; MUTATION/EXPRESSION MECHANICS UNDECIDED]**
 - [ ] Connect the five foundations through shared transactions and causal state ownership.
 - [ ] Verify that no foundation bypasses material/energy accounting or transaction validation.
 
@@ -397,11 +397,11 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ## Step 1.4 — Information, inheritance and expression
 
-**Decision status:** Finite heritable information and its causal role are established. Opaque payload representation is provisional. Internal encoding, mutation operators, copying fidelity and expression/interpretation algorithms are undecided.
+**Decision status:** Finite heritable information and its causal role are established. The functional/opaque representation is established for the initial MVS; resolution beyond that profile is undecided. Mutation operators, copying fidelity and expression/interpretation algorithms remain undecided.
 
 **Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 
-- [ ] Implement finite heritable information-bearing state with explicit R10 material-carrier accounting. **[OPAQUE INTERNAL REPRESENTATION PROVISIONAL]**
+- [ ] Implement finite heritable information-bearing state with explicit R10 material-carrier accounting. **[INITIAL MVS FUNCTIONAL/OPAQUE ABSTRACTION ESTABLISHED; FUTURE-PROFILE RESOLUTION UNDECIDED]**
 - [ ] Implement copying/replication of information through valid resource-consuming processes.
 - [ ] Implement heritable variation through an extensible information representation. **[UNDECIDED]** Specify mutation operators, encoding, copying fidelity and expression semantics before implementation; do not require sequence-level simulation as an initial prerequisite.
 - [ ] Implement causal expression from inherited information into foundation/transaction definitions and capabilities.
