@@ -1,10 +1,13 @@
 //! Authoritative, UI-independent EvoSim2.0 simulation kernel.
 //!
-//! This first skeleton deliberately models only a deterministic clock and
-//! serializable world identity. Biological rules will be introduced through
-//! explicit, testable domain modules rather than GUI code.
+//! This foundation currently provides a clock and typed run identity only.
+//! Biological rules will be introduced through explicit domain modules.
 
-use std::fmt;\n\npub mod identity;\n\nuse identity::RunId;
+use std::fmt;
+
+pub mod identity;
+
+use identity::RunId;
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const STATE_SCHEMA_VERSION: u32 = 1;
@@ -33,11 +36,8 @@ pub struct SimulationConfig {
 }
 
 impl SimulationConfig {
-    pub fn new(seed: u64, run_id: impl Into<String>) -> Self {
-        Self {
-            seed,
-            run_id: run_id.into(),
-        }
+    pub fn new(seed: u64, run_id: RunId) -> Self {
+        Self { seed, run_id }
     }
 }
 
@@ -61,8 +61,8 @@ impl SimulationState {
         }
     }
 
-    /// Advance the simulation clock by one discrete tick.
-    /// Domain systems will later execute in a documented, deterministic order.
+    /// Advance the foundation clock by one discrete tick.
+    /// This does not yet execute biological or environmental processes.
     pub fn step(&mut self) -> Result<(), SimulationError> {
         self.tick = self
             .tick
@@ -88,11 +88,6 @@ impl SimulationState {
                 snapshot.schema_version, STATE_SCHEMA_VERSION
             )));
         }
-        if snapshot.run_id.trim().is_empty() {
-            return Err(SimulationError::InvalidSnapshot(
-                "run_id cannot be empty".into(),
-            ));
-        }
         Ok(Self {
             schema_version: snapshot.schema_version,
             engine_version: snapshot.engine_version,
@@ -107,7 +102,7 @@ impl SimulationState {
 pub struct SimulationSnapshot {
     pub schema_version: u32,
     pub engine_version: String,
-    pub run_id: String,
+    pub run_id: RunId,
     pub seed: u64,
     pub tick: u64,
 }
@@ -118,7 +113,8 @@ mod tests {
 
     #[test]
     fn new_run_starts_at_zero_and_advances() {
-        let mut state = SimulationState::initialize(SimulationConfig::new(42, RunId::new("test-run").unwrap()));
+        let config = SimulationConfig::new(42, RunId::new("test-run").unwrap());
+        let mut state = SimulationState::initialize(config);
         assert_eq!(state.tick, 0);
         state.step().unwrap();
         assert_eq!(state.tick, 1);
@@ -126,7 +122,8 @@ mod tests {
 
     #[test]
     fn snapshot_round_trip_preserves_state() {
-        let mut state = SimulationState::initialize(SimulationConfig::new(7, RunId::new("round-trip").unwrap()));
+        let config = SimulationConfig::new(7, RunId::new("round-trip").unwrap());
+        let mut state = SimulationState::initialize(config);
         state.step().unwrap();
         state.step().unwrap();
         let restored = SimulationState::restore(state.snapshot()).unwrap();
@@ -143,5 +140,15 @@ mod tests {
             tick: 0,
         };
         assert!(SimulationState::restore(snapshot).is_err());
+    }
+
+    #[test]
+    fn rejects_tick_overflow_without_mutating_state() {
+        let config = SimulationConfig::new(1, RunId::new("overflow").unwrap());
+        let mut state = SimulationState::initialize(config);
+        state.tick = u64::MAX;
+        let before = state.clone();
+        assert_eq!(state.step(), Err(SimulationError::TickOverflow));
+        assert_eq!(state, before);
     }
 }
