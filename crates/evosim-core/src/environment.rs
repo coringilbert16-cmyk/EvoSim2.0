@@ -341,7 +341,9 @@ mod tests {
     use super::*;
     use crate::{
         identity::MaterialDefinitionId,
-        quantity::{\n            AmountOfSubstanceMol, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin,\n        },
+        quantity::{
+            AmountOfSubstanceMol, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin,
+        },
     };
 
     fn geometry(columns: u32, rows: u32) -> WorldGeometry {
