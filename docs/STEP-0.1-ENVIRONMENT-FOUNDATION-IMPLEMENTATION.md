@@ -1,6 +1,6 @@
 # Step 0.1 — Environment and Spatial Foundation Implementation
 
-**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Fresh CI validation is pending for these latest corrections.
+**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Rust workspace formatting has been applied; full CI validation of the corrected source is pending.
 **Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position).
 
 ## Implemented
