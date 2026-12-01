@@ -168,7 +168,10 @@ impl WorldGeometry {
     }
 
     /// Axial-to-world mapping for pointy-top hexes; +X is east and +Y north.
-    pub fn patch_center(self, coordinate: PatchCoordinate) -> Result<WorldPosition, EnvironmentError> {
+    pub fn patch_center(
+        self,
+        coordinate: PatchCoordinate,
+    ) -> Result<WorldPosition, EnvironmentError> {
         let q = f64::from(coordinate.q);
         let r = f64::from(coordinate.r);
         let d = self.center_distance.value();
