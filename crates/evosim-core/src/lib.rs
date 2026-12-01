@@ -223,8 +223,8 @@ mod tests {
             ParameterProvenance, ParameterStatus,
         },
         environment::{
-            BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch, PatchCoordinate,
-            World, WorldGeometry,
+            BoundaryCondition, EnvironmentalConditions, NeighborhoodTopology, Patch,
+            PatchCoordinate, World, WorldGeometry,
         },
         identity::{
             CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
