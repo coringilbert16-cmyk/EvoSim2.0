@@ -8,7 +8,7 @@ use crate::{
     material::MaterialInventoryEntry,
     quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
 };
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 const AXIAL_NEIGHBORS: [(i32, i32); 6] = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)];
@@ -266,6 +266,215 @@ impl Patch {
     }
 }
 
+
+/// Continuous world-frame Cartesian position in metres. Coordinates may be
+/// negative; this is a location, not a nonnegative physical length.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WorldPosition {
+    x: f64,
+    y: f64,
+}
+
+impl WorldPosition {
+    pub fn new(x_metres: f64, y_metres: f64) -> Result<Self, EnvironmentError> {
+        if !x_metres.is_finite() || !y_metres.is_finite() {
+            return Err(EnvironmentError::InvalidPosition);
+        }
+        Ok(Self { x: x_metres, y: y_metres })
+    }
+
+    pub const fn x_metres(self) -> f64 { self.x }
+    pub const fn y_metres(self) -> f64 { self.y }
+}
+
+/// Explicit set of patches occupied by an organism. No shape or adjacency
+/// rule is inferred from this set.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpatialFootprint {
+    patches: Vec<PatchCoordinate>,
+}
+
+impl SpatialFootprint {
+    pub fn new(mut patches: Vec<PatchCoordinate>) -> Result<Self, EnvironmentError> {
+        if patches.is_empty() {
+            return Err(EnvironmentError::EmptyFootprint);
+        }
+        patches.sort_unstable();
+        if patches.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(EnvironmentError::DuplicateFootprintPatch);
+        }
+        Ok(Self { patches })
+    }
+
+    pub fn patches(&self) -> &[PatchCoordinate] { &self.patches }
+    pub fn contains(&self, coordinate: PatchCoordinate) -> bool {
+        self.patches.binary_search(&coordinate).is_ok()
+    }
+}
+
+/// Spatial state is split into continuous position, twelve-way heading and
+/// explicit occupied-patch footprint. The footprint is not derived from
+/// position or heading.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismSpatialState {
+    position: WorldPosition,
+    heading: OrganismHeading,
+    footprint: SpatialFootprint,
+}
+
+impl OrganismSpatialState {
+    pub const fn new(
+        position: WorldPosition,
+        heading: OrganismHeading,
+        footprint: SpatialFootprint,
+    ) -> Self {
+        Self { position, heading, footprint }
+    }
+
+    pub const fn position(&self) -> WorldPosition { self.position }
+    pub const fn heading(&self) -> OrganismHeading { self.heading }
+    pub fn footprint(&self) -> &SpatialFootprint { &self.footprint }
+}
+
+/// Each entry is the complete occupied-patch footprint at one point in a
+/// proposed path. The caller supplies the path trace; the engine does not
+/// invent a movement rate, interpolation rule or body shape.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MovementProposal {
+    destination_position: WorldPosition,
+    destination_heading: OrganismHeading,
+    footprint_path: Vec<SpatialFootprint>,
+}
+
+impl MovementProposal {
+    pub fn new(
+        destination_position: WorldPosition,
+        destination_heading: OrganismHeading,
+        footprint_path: Vec<SpatialFootprint>,
+    ) -> Result<Self, EnvironmentError> {
+        if footprint_path.is_empty() {
+            return Err(EnvironmentError::EmptyMovementPath);
+        }
+        Ok(Self { destination_position, destination_heading, footprint_path })
+    }
+
+    pub const fn destination_position(&self) -> WorldPosition { self.destination_position }
+    pub const fn destination_heading(&self) -> OrganismHeading { self.destination_heading }
+    pub fn footprint_path(&self) -> &[SpatialFootprint] { &self.footprint_path }
+}
+
+/// Authoritative patch occupancy index. Registration and movement are
+/// all-or-nothing: validation completes before any occupancy is changed.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SpatialOccupancy {
+    organisms: HashMap<OrganismId, OrganismSpatialState>,
+    occupied_by: HashMap<PatchCoordinate, OrganismId>,
+}
+
+impl SpatialOccupancy {
+    pub fn new() -> Self { Self::default() }
+
+    fn validate_footprint(
+        world: &World,
+        footprint: &SpatialFootprint,
+    ) -> Result<(), EnvironmentError> {
+        for coordinate in footprint.patches() {
+            if world.patch_at(*coordinate).is_none() {
+                return Err(EnvironmentError::CoordinateNotPresent);
+            }
+        }
+        Ok(())
+    }
+
+    pub fn register(
+        &mut self,
+        world: &World,
+        organism_id: OrganismId,
+        state: OrganismSpatialState,
+    ) -> Result<(), EnvironmentError> {
+        if self.organisms.contains_key(&organism_id) {
+            return Err(EnvironmentError::DuplicateOrganismId);
+        }
+        Self::validate_footprint(world, &state.footprint)?;
+        if state.footprint.patches().iter().any(|p| self.occupied_by.contains_key(p)) {
+            return Err(EnvironmentError::SpatialCollision);
+        }
+        for coordinate in state.footprint.patches() {
+            self.occupied_by.insert(*coordinate, organism_id.clone());
+        }
+        self.organisms.insert(organism_id, state);
+        Ok(())
+    }
+
+    /// Validate every explicitly supplied intermediate footprint, including
+    /// the destination. Existing occupancy by the moving organism is allowed;
+    /// occupancy by any other organism blocks the proposal.
+    pub fn validate_movement(
+        &self,
+        world: &World,
+        organism_id: &OrganismId,
+        proposal: &MovementProposal,
+    ) -> Result<OrganismSpatialState, EnvironmentError> {
+        let current = self.organisms.get(organism_id)
+            .ok_or(EnvironmentError::OrganismNotRegistered)?;
+        if proposal.footprint_path.first() != Some(&current.footprint) {
+            return Err(EnvironmentError::MovementPathDoesNotStartAtCurrentFootprint);
+        }
+        for footprint in &proposal.footprint_path {
+            Self::validate_footprint(world, footprint)?;
+            for coordinate in footprint.patches() {
+                if self.occupied_by.get(coordinate).is_some_and(|owner| owner != organism_id) {
+                    return Err(EnvironmentError::SpatialCollision);
+                }
+            }
+        }
+        let destination_footprint = proposal.footprint_path.last()
+            .expect("constructor rejects an empty movement path").clone();
+        Ok(OrganismSpatialState::new(
+            proposal.destination_position,
+            proposal.destination_heading,
+            destination_footprint,
+        ))
+    }
+
+    /// Commit a previously validated proposal. The full path is revalidated
+    /// against current occupancy before any mutation, preventing stale checks.
+    pub fn move_organism(
+        &mut self,
+        world: &World,
+        organism_id: &OrganismId,
+        proposal: &MovementProposal,
+    ) -> Result<(), EnvironmentError> {
+        let destination = self.validate_movement(world, organism_id, proposal)?;
+        let old = self.organisms.get(organism_id)
+            .ok_or(EnvironmentError::OrganismNotRegistered)?;
+        for coordinate in old.footprint.patches() {
+            self.occupied_by.remove(coordinate);
+        }
+        for coordinate in destination.footprint.patches() {
+            self.occupied_by.insert(*coordinate, organism_id.clone());
+        }
+        self.organisms.insert(organism_id.clone(), destination);
+        Ok(())
+    }
+
+    pub fn state(&self, organism_id: &OrganismId) -> Option<&OrganismSpatialState> {
+        self.organisms.get(organism_id)
+    }
+
+    pub fn occupant(&self, coordinate: PatchCoordinate) -> Option<&OrganismId> {
+        self.occupied_by.get(&coordinate)
+    }
+
+    pub fn remove(&mut self, organism_id: &OrganismId) -> Option<OrganismSpatialState> {
+        let state = self.organisms.remove(organism_id)?;
+        for coordinate in state.footprint.patches() {
+            self.occupied_by.remove(coordinate);
+        }
+        Some(state)
+    }
+}
+
 /// A world is an explicit finite set. Missing axial coordinates are absent;
 /// no bounding rectangle or implicit patch generation is used.
 #[derive(Debug, Clone, PartialEq)]
@@ -383,6 +592,14 @@ pub enum EnvironmentError {
     DuplicatePatchId,
     DuplicatePatchCoordinate,
     DuplicateMaterialInventoryEntry,
+    InvalidPosition,
+    EmptyFootprint,
+    DuplicateFootprintPatch,
+    EmptyMovementPath,
+    DuplicateOrganismId,
+    OrganismNotRegistered,
+    MovementPathDoesNotStartAtCurrentFootprint,
+    SpatialCollision,
 }
 
 impl fmt::Display for EnvironmentError {
@@ -402,6 +619,14 @@ impl fmt::Display for EnvironmentError {
             Self::DuplicatePatchCoordinate => {
                 f.write_str("each axial coordinate may identify only one patch")
             }
+            Self::InvalidPosition => f.write_str("world position coordinates must be finite"),
+            Self::EmptyFootprint => f.write_str("organism footprint must occupy at least one patch"),
+            Self::DuplicateFootprintPatch => f.write_str("organism footprint cannot contain a patch more than once"),
+            Self::EmptyMovementPath => f.write_str("movement path must include at least its current footprint"),
+            Self::DuplicateOrganismId => f.write_str("organism is already registered in spatial occupancy"),
+            Self::OrganismNotRegistered => f.write_str("organism is not registered in spatial occupancy"),
+            Self::MovementPathDoesNotStartAtCurrentFootprint => f.write_str("movement path must begin at the organism's current footprint"),
+            Self::SpatialCollision => f.write_str("movement or registration overlaps another organism"),
             Self::DuplicateMaterialInventoryEntry => {
                 f.write_str("patch contains a duplicate material inventory entry")
             }
@@ -611,6 +836,130 @@ mod tests {
             [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
         );
         assert_eq!(PatchCoordinate::new(0, 0).adjacent_coordinates().len(), 6);
+    }
+
+    fn spatial_world() -> World {
+        World::new(
+            WorldId::new("spatial-world").unwrap(),
+            geometry(),
+            BoundaryCondition::Closed,
+            (-2..=2).flat_map(|q| (-2..=2).map(move |r| (q, r)))
+                .enumerate().map(|(i, (q, r))| patch(q, r, &format!("p{i}"))).collect(),
+        ).unwrap()
+    }
+
+    fn footprint(coords: &[(i32, i32)]) -> SpatialFootprint {
+        SpatialFootprint::new(coords.iter().map(|(q, r)| PatchCoordinate::new(*q, *r)).collect()).unwrap()
+    }
+
+    #[test]
+    fn spatial_position_accepts_negative_world_coordinates_but_rejects_nonfinite() {
+        let position = WorldPosition::new(-3.5, 2.25).unwrap();
+        assert_eq!(position.x_metres(), -3.5);
+        assert_eq!(position.y_metres(), 2.25);
+        assert!(WorldPosition::new(f64::NAN, 0.0).is_err());
+        assert!(WorldPosition::new(0.0, f64::INFINITY).is_err());
+    }
+
+    #[test]
+    fn explicit_footprint_is_unique_nonempty_and_not_shape_inferred() {
+        assert_eq!(SpatialFootprint::new(vec![]).unwrap_err(), EnvironmentError::EmptyFootprint);
+        assert_eq!(
+            SpatialFootprint::new(vec![PatchCoordinate::new(0, 0), PatchCoordinate::new(0, 0)]).unwrap_err(),
+            EnvironmentError::DuplicateFootprintPatch
+        );
+        let f = footprint(&[(1, 0), (0, 0), (0, 1)]);
+        assert_eq!(f.patches(), &[PatchCoordinate::new(0, 0), PatchCoordinate::new(0, 1), PatchCoordinate::new(1, 0)]);
+    }
+
+    #[test]
+    fn occupancy_registration_rejects_missing_patches_and_overlap() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let first = OrganismId::new("org-a").unwrap();
+        let second = OrganismId::new("org-b").unwrap();
+        let state = OrganismSpatialState::new(
+            WorldPosition::new(-0.25, 0.5).unwrap(),
+            OrganismHeading::H30,
+            footprint(&[(0, 0), (1, 0)]),
+        );
+        occupancy.register(&world, first.clone(), state.clone()).unwrap();
+        assert_eq!(occupancy.register(&world, first.clone(), state.clone()).unwrap_err(), EnvironmentError::DuplicateOrganismId);
+        let overlap = OrganismSpatialState::new(
+            WorldPosition::new(1.0, 1.0).unwrap(),
+            OrganismHeading::H90,
+            footprint(&[(1, 0), (1, 1)]),
+        );
+        assert_eq!(occupancy.register(&world, second.clone(), overlap).unwrap_err(), EnvironmentError::SpatialCollision);
+        let outside = OrganismSpatialState::new(
+            WorldPosition::new(10.0, 10.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(99, 99)]),
+        );
+        assert_eq!(occupancy.register(&world, second, outside).unwrap_err(), EnvironmentError::CoordinateNotPresent);
+    }
+
+    #[test]
+    fn movement_checks_every_supplied_full_footprint_before_atomic_commit() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let moving = OrganismId::new("moving").unwrap();
+        let blocker = OrganismId::new("blocker").unwrap();
+        occupancy.register(&world, moving.clone(), OrganismSpatialState::new(
+            WorldPosition::new(-1.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(0, 0), (1, 0)]),
+        )).unwrap();
+        occupancy.register(&world, blocker.clone(), OrganismSpatialState::new(
+            WorldPosition::new(2.0, 0.0).unwrap(),
+            OrganismHeading::H180,
+            footprint(&[(2, 0)]),
+        )).unwrap();
+
+        let proposal = MovementProposal::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            vec![
+                footprint(&[(0, 0), (1, 0)]),
+                footprint(&[(1, 0), (2, 0)]),
+            ],
+        ).unwrap();
+        assert_eq!(occupancy.validate_movement(&world, &moving, &proposal).unwrap_err(), EnvironmentError::SpatialCollision);
+        assert_eq!(occupancy.state(&moving).unwrap().footprint(), &footprint(&[(0, 0), (1, 0)]));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), Some(&moving));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), Some(&blocker));
+
+        let clear_proposal = MovementProposal::new(
+            WorldPosition::new(0.5, 0.5).unwrap(),
+            OrganismHeading::H30,
+            vec![
+                footprint(&[(0, 0), (1, 0)]),
+                footprint(&[(0, 1), (1, 1)]),
+            ],
+        ).unwrap();
+        occupancy.move_organism(&world, &moving, &clear_proposal).unwrap();
+        assert_eq!(occupancy.state(&moving).unwrap().position(), WorldPosition::new(0.5, 0.5).unwrap());
+        assert_eq!(occupancy.state(&moving).unwrap().heading(), OrganismHeading::H30);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), None);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 1)), Some(&moving));
+    }
+
+    #[test]
+    fn movement_path_must_start_at_registered_footprint() {
+        let world = spatial_world();
+        let mut occupancy = SpatialOccupancy::new();
+        let id = OrganismId::new("org").unwrap();
+        occupancy.register(&world, id.clone(), OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            footprint(&[(0, 0)]),
+        )).unwrap();
+        let proposal = MovementProposal::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H60,
+            vec![footprint(&[(1, 0)])],
+        ).unwrap();
+        assert_eq!(occupancy.validate_movement(&world, &id, &proposal).unwrap_err(), EnvironmentError::MovementPathDoesNotStartAtCurrentFootprint);
     }
 
     #[test]
