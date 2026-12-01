@@ -390,7 +390,7 @@ This document is the project-level source of truth for development progress. Upd
 
 **Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 
-- [ ] Implement finite opaque information-bearing state with explicit R10 material-carrier accounting.
+- [ ] Implement finite heritable information-bearing state with explicit R10 material-carrier accounting. **[OPAQUE INTERNAL REPRESENTATION PROVISIONAL]**
 - [ ] Implement copying/replication of information through valid resource-consuming processes.
 - [ ] Implement heritable variation through an extensible information representation. **[UNDECIDED]** Specify mutation operators, encoding, copying fidelity and expression semantics before implementation; do not require sequence-level simulation as an initial prerequisite.
 - [ ] Implement causal expression from inherited information into foundation/transaction definitions and capabilities.
