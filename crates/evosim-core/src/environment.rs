@@ -452,6 +452,7 @@ mod tests {
             PatchId::new("outside").unwrap(),
             PatchCoordinate::new(2, 0),
             Vec::new(),
+            conditions(),
         )
         .unwrap();
         assert_eq!(
@@ -474,6 +475,7 @@ mod tests {
             PatchId::new("patch-0-0").unwrap(),
             PatchCoordinate::new(1, 1),
             Vec::new(),
+            conditions(),
         )
         .unwrap();
         assert_eq!(
