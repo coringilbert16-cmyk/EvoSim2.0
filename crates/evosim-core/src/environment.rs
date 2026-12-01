@@ -109,17 +109,12 @@ impl WorldGeometry {
         let sqrt_three = 3.0_f64.sqrt();
         let side_length = LengthMetre::new(center_distance.value() / sqrt_three)
             .map_err(|_| EnvironmentError::InvalidGeometry)?;
-        let point_to_point_diameter =
-            LengthMetre::new(2.0 * center_distance.value() / sqrt_three)
-                .map_err(|_| EnvironmentError::InvalidGeometry)?;
-        let patch_area = AreaSquareMetre::new(
-            sqrt_three * 0.5 * center_distance.value().powi(2),
-        )
-        .map_err(|_| EnvironmentError::InvalidGeometry)?;
-        let patch_volume = VolumeCubicMetre::new(
-            patch_area.value() * effective_depth.value(),
-        )
-        .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        let point_to_point_diameter = LengthMetre::new(2.0 * center_distance.value() / sqrt_three)
+            .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        let patch_area = AreaSquareMetre::new(sqrt_three * 0.5 * center_distance.value().powi(2))
+            .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        let patch_volume = VolumeCubicMetre::new(patch_area.value() * effective_depth.value())
+            .map_err(|_| EnvironmentError::InvalidGeometry)?;
         if side_length.value() <= 0.0
             || point_to_point_diameter.value() <= 0.0
             || patch_area.value() <= 0.0
