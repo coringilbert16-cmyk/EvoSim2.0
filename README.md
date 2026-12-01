@@ -1,2 +1,47 @@
 # EvoSim2.0
-An evolutionary simulator beginning from the necessary functions of single celllular life with emergent evolution growing into a whole ecosystem
+
+An evolutionary simulator beginning from the necessary functions of single-cellular life, with emergent evolution capable of growing into a whole ecosystem.
+
+## Software foundation
+
+The implementation is organized as a Rust simulation engine, a TypeScript/React interactive GUI, and Python-based scientific analysis tools.
+
+### Repository layout
+
+- `crates/evosim-core/` — authoritative, UI-independent simulation kernel.
+- `web/` — interactive GUI and typed simulation-client boundary.
+- `analysis/` — independent scientific analysis and validation.
+- `docs/` — architecture and implementation contracts.
+
+### Getting started
+
+**Rust engine**
+
+```sh
+cargo test --workspace
+cargo run -p evosim-core
+```
+
+**GUI**
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+The GUI currently uses a clearly labeled preview adapter for interface development. It is not a biological simulation and is not authoritative. The Rust engine is the sole source of simulation behavior.
+
+**Python analysis tools**
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+## Current implementation status
+
+Step 0 establishes the repository structure, Rust engine skeleton, GUI foundation, typed client boundary, Python analysis workspace, architecture notes, and CI checks. Biological transformations, material accounting, organism state, and evolutionary processes are not implemented yet.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the software boundaries and design constraints.

@@ -1,0 +1,72 @@
+import { useMemo, useState } from "react";
+import { PreviewClient } from "./simulation/previewClient";
+import type { SimulationSnapshot } from "./simulation/types";
+
+const STORAGE_KEY = "evosim2-preview-snapshot";
+
+export default function App() {
+  const client = useMemo(() => new PreviewClient(), []);
+  const [state, setState] = useState<SimulationSnapshot>({
+    schemaVersion: 1, engineVersion: "preview-adapter", runId: "preview", seed: 1, tick: 0,
+  });
+  const [running, setRunning] = useState(false);
+
+  async function initialize() {
+    setRunning(false);
+    setState(await client.initialize(state.seed, crypto.randomUUID()));
+  }
+  async function step() {
+    setState(await client.step());
+  }
+  async function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(await client.snapshot()));
+  }
+  async function load() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    setRunning(false);
+    setState(await client.restore(JSON.parse(raw) as SimulationSnapshot));
+  }
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <div><p className="eyebrow">ARTIFICIAL LIFE RESEARCH ENVIRONMENT</p><h1>EvoSim<span>2.0</span></h1></div>
+        <div className="status"><i /> ENGINE SKELETON</div>
+      </header>
+      <section className="hero">
+        <div><p className="eyebrow">SIMULATION WORKSPACE</p><h2>World overview</h2>
+          <p className="muted">The interface foundation is in place. Biological systems are not implemented yet.</p></div>
+        <div className="actions">
+          <button onClick={initialize}>New run</button>
+          <button className="secondary" onClick={step}>Step forward</button>
+          <button className="secondary" onClick={() => setRunning(!running)}>{running ? "Pause" : "Run"}</button>
+        </div>
+      </section>
+      <section className="metrics">
+        <article><label>SIMULATION TICK</label><strong>{state.tick.toLocaleString()}</strong><small>Discrete time index</small></article>
+        <article><label>RANDOM SEED</label><strong>{state.seed}</strong><small>Reproducibility key</small></article>
+        <article><label>RUN IDENTIFIER</label><strong className="compact">{state.runId}</strong><small>Current experiment</small></article>
+      </section>
+      <section className="workspace">
+        <article className="panel world">
+          <div className="panel-heading"><div><p className="eyebrow">01 / ENVIRONMENT</p><h3>World state</h3></div><span className="tag">EMPTY WORLD</span></div>
+          <div className="world-placeholder"><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="core" /><p>World visualization will connect to spatial state</p></div>
+          <p className="muted note">No environment, materials, or organisms have been initialized.</p>
+        </article>
+        <article className="panel inspector">
+          <div className="panel-heading"><div><p className="eyebrow">02 / INSPECTOR</p><h3>Simulation state</h3></div></div>
+          <dl>
+            <div><dt>Engine adapter</dt><dd>{state.engineVersion}</dd></div>
+            <div><dt>Schema version</dt><dd>{state.schemaVersion}</dd></div>
+            <div><dt>Run ID</dt><dd>{state.runId}</dd></div>
+            <div><dt>Tick</dt><dd>{state.tick}</dd></div>
+          </dl>
+          <div className="actions bottom"><button className="secondary" onClick={save}>Save snapshot</button><button className="secondary" onClick={load}>Load snapshot</button></div>
+          <p className="muted note">Preview adapter only. The Rust engine remains authoritative; the WASM bridge is a later integration task.</p>
+        </article>
+      </section>
+      <footer>EVOSIM2.0 · SOFTWARE FOUNDATION · NOT A BIOLOGICAL SIMULATION YET</footer>
+    </main>
+  );
+}

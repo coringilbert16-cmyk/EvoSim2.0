@@ -1,0 +1,10 @@
+/target/
+/web/node_modules/
+/web/dist/
+/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+.env
+.DS_Store
