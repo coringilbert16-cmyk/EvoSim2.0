@@ -264,8 +264,7 @@ mod tests {
 
     #[test]
     fn concentration_conversion_uses_exact_canonical_scale() {
-        let concentration =
-            ConcentrationMolPerCubicMetre::from_mol_per_litre(0.025).unwrap();
+        let concentration = ConcentrationMolPerCubicMetre::from_mol_per_litre(0.025).unwrap();
         assert_eq!(concentration.value(), 25.0);
         assert_eq!(concentration.as_mol_per_litre(), 0.025);
     }
@@ -287,7 +286,9 @@ mod tests {
         let huge = MassKg::new(f64::MAX).unwrap();
         assert_eq!(huge.checked_add(huge), Err(QuantityError::Overflow));
         assert_eq!(
-            MassKg::new(1.0).unwrap().checked_sub(MassKg::new(2.0).unwrap()),
+            MassKg::new(1.0)
+                .unwrap()
+                .checked_sub(MassKg::new(2.0).unwrap()),
             Err(QuantityError::Negative)
         );
         assert_eq!(
