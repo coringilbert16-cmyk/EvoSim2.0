@@ -57,14 +57,15 @@ The first executable contract slices are now present on implementation/step-0-fo
 
 - Typed SI quantities and versioned material identity/inventory entries.
 - Finite world geometry, stable patch identity/coordinates, explicit boundary modes, configurable four/eight-direction adjacency, finite-edge behavior and patch-local inventories.
-- Parameter status/provenance records, profile-typed immutable environment configuration versions, typed canonical-unit compatibility checks, and run records pinning configuration/model/catalog/schema versions and seed.
+- Parameter status/provenance records, profile-typed immutable environment configuration versions, typed canonical-unit compatibility checks, and run records pinning configuration/model/catalog/schema/profile versions and seed.
+- SimulationState and in-memory snapshots retain the exact immutable environment configuration and its full parameter/provenance records. Restore rejects a snapshot whose retained configuration pins do not match the run record.
 
 The environment foundation implementation and configuration implementation have passed GitHub Actions formatting, Clippy, Rust tests, and GUI build checks. See the implementation records:
 - STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md
 - STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md
 - STEP-0.1-CONFIGURATION-IMPLEMENTATION.md
 
-These are contract primitives, not a complete simulation. RunConfiguration is now required by SimulationConfig and retained by SimulationState/Snapshot with the initial World. Durable checkpoint serialization is not yet implemented. The full initial-world parameter schema, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. Unit/value compatibility is now enforced for typed quantity values using exact canonical unit symbols; additional compound quantities require explicit types before use in a profile schema. No biological equations or numerical defaults were added.
+These are contract primitives, not a complete simulation. RunConfiguration is now required by SimulationConfig and retained by SimulationState/Snapshot alongside the exact immutable EnvironmentConfiguration and current World. Durable checkpoint serialization is not yet implemented. The full initial-world parameter schema, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. Unit/value compatibility is now enforced for typed quantity values using exact canonical unit symbols; additional compound quantities require explicit types before use in a profile schema. No biological equations or numerical defaults were added.
 
 ### Next implementation gate
 
