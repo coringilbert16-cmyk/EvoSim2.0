@@ -286,7 +286,10 @@ mod tests {
         )
     }
 
-    fn simulation_config(seed: u64, run_id: &str) -> SimulationConfig {
+    fn simulation_config(
+        seed: u64,
+        run_id: &str,
+    ) -> SimulationConfig<Vec<ConfigurationParameter<()>>> {
         SimulationConfig::new(
             RunId::new(run_id).unwrap(),
             seed,
@@ -319,6 +322,27 @@ mod tests {
                 .configuration_version_id()
                 .as_str(),
             "environment:test:v1"
+        );
+    }
+
+    #[test]
+    fn snapshot_retains_the_exact_environment_configuration_and_profile() {
+        let state = SimulationState::initialize(simulation_config(9, "configuration-retention"));
+        let snapshot = state.snapshot();
+        let environment = snapshot.environment_configuration();
+        assert_eq!(environment.id().as_str(), "environment:test");
+        assert_eq!(environment.profile_id().as_str(), "profile:test");
+        assert_eq!(
+            environment.parameters()[0].id().as_str(),
+            "parameter:test-profile-marker"
+        );
+        assert_eq!(
+            environment.parameters()[0].provenance().profile_scope().as_str(),
+            "profile:test"
+        );
+        assert_eq!(
+            snapshot.run_configuration().profile_id().as_str(),
+            environment.profile_id().as_str()
         );
     }
 
