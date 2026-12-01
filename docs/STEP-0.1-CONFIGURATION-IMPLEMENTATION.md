@@ -30,8 +30,8 @@
 
 - RunConfiguration pins run ID, seed, configuration ID/version, model version, catalog version and schema version from the selected environment configuration.
 - SimulationConfig now requires an environment configuration, validates its schema version, and creates the pinned RunConfiguration.
-- SimulationState owns the run pins and initial World; its fields are private and exposed read-only.
-- SimulationSnapshot captures run pins, World, engine/schema versions and tick. Restore rejects unsupported engine/schema versions and mismatched run-configuration schema.
+- SimulationState owns the run pins, the exact immutable EnvironmentConfiguration (including every typed parameter/status/provenance record), the current World and clock; its fields are private and exposed read-only.
+- SimulationSnapshot captures the exact EnvironmentConfiguration as well as run pins, current World, engine/schema versions and tick. Restore rejects unsupported engine/schema versions, mismatched run-configuration schema and any disagreement between the retained environment's identity/version/model/catalog/schema/profile pins and the run record.
 - The run record captures exact provenance rather than relying on display names or a mutable current configuration.
 
 ## Explicit unresolved values preserved
@@ -53,7 +53,7 @@ CI for the configuration-contract implementation passed formatting, Clippy, Rust
 ## Remaining work — do not overstate completion
 
 - Unit compatibility is enforced at the typed parameter constructor using exact canonical unit symbols. Compound dimensions not yet represented by a dedicated quantity type must not be approximated with raw scalars; they require an explicit typed quantity before being admitted to a profile schema.
-- Snapshot is currently an in-memory Rust value, not a durable serialized checkpoint. Save/load, schema migration and recovery from persisted bytes are not implemented.
+- Snapshot is currently an in-memory Rust value, not a durable serialized checkpoint. Save/load, schema migration and recovery from persisted bytes are not implemented. Exact configuration retention is now covered for in-memory state/snapshot round-trips.
 - Full continuation state is not yet present: scheduler/phase state, active process instances, RNG internal state, event history and material/energy ledgers remain future checkpoint fields. The seed is retained, but no authoritative RNG stream is implemented.
 - The generic parameter set is a typed extension point; the complete board-approved initial-world parameter schema is not yet encoded. Profile identity, cross-parameter provenance scope and value/unit compatibility are enforced, but completeness of the scientific field list remains a separate gate.
 - The GUI does not yet expose environment authoring, validation, save/duplicate/load or run setup. Those user-facing controls require the approved parameter schema and your review before implementation.
