@@ -196,7 +196,8 @@ mod tests {
     use super::*;
     use crate::{
         configuration::{
-            ConfigurationParameter, EnvironmentConfiguration, ParameterProvenance, ParameterStatus,
+            ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
+            ParameterProvenance, ParameterStatus,
         },
         environment::{
             BoundaryCondition, NeighborhoodTopology, Patch, PatchCoordinate, World, WorldGeometry,
@@ -234,12 +235,15 @@ mod tests {
         )
         .unwrap();
         EnvironmentConfiguration::new(
-            ConfigurationId::new("environment:test").unwrap(),
-            ConfigurationVersionId::new("environment:test:v1").unwrap(),
-            ModelVersionId::new("model:v1").unwrap(),
-            CatalogVersionId::new("catalog:v1").unwrap(),
-            SchemaVersion::new(schema_version),
-            ProfileId::new("profile:test").unwrap(),
+            EnvironmentConfigurationMetadata::new(
+                ConfigurationId::new("environment:test").unwrap(),
+                ConfigurationVersionId::new("environment:test:v1").unwrap(),
+                ModelVersionId::new("model:v1").unwrap(),
+                CatalogVersionId::new("catalog:v1").unwrap(),
+                SchemaVersion::new(schema_version),
+                ProfileId::new("profile:test").unwrap(),
+            )
+            .unwrap(),
             vec![ConfigurationParameter::new(
                 ParameterId::new("parameter:test-profile-marker").unwrap(),
                 ParameterStatus::Approved,
@@ -256,7 +260,6 @@ mod tests {
             .unwrap()],
             world,
         )
-        .unwrap()
     }
 
     fn simulation_config(seed: u64, run_id: &str) -> SimulationConfig {
