@@ -237,11 +237,9 @@ mod tests {
         schema_version: u32,
     ) -> EnvironmentConfiguration<Vec<ConfigurationParameter<()>>> {
         let geometry = WorldGeometry::new(
-            1,
-            1,
-            LengthMetre::new(0.5e-6).unwrap(),
             LengthMetre::new(0.5e-6).unwrap(),
             LengthMetre::new(5.0e-6).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
         )
         .unwrap();
         let patch = Patch::new(
@@ -258,7 +256,6 @@ mod tests {
         let world = World::new(
             WorldId::new("world-1").unwrap(),
             geometry,
-            NeighborhoodTopology::EightDirectional,
             BoundaryCondition::Closed,
             vec![patch],
         )
