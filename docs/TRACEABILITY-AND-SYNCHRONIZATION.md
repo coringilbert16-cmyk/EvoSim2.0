@@ -124,7 +124,7 @@ At each milestone boundary:
 
 ## 7. Known reconciliation work at adoption
 
-The board's Environment page contains historical cards that still state square/rectangular grids and eight-directional patch neighborhoods. They are superseded only for spatial geometry by the approved hexagonal amendment. They must be visibly labelled SUPERSEDED and linked to `EVO-WORLD-001`; other compatible content on those cards remains valid. The transport design card already establishes high-level drivers and conservation constraints; only exact per-material laws/equations and numerical calibration remain open.
+The board's Environment page contains historical cards that still state square/rectangular grids and eight-directional patch neighborhoods. They are superseded only for spatial geometry by the approved hexagonal amendment. They have now been visibly labelled PARTIALLY SUPERSEDED and linked to `EVO-WORLD-001`; other compatible content on those cards remains valid. The transport design card already establishes high-level drivers and conservation constraints; only exact per-material laws/equations and numerical calibration remain open.
 
 The initial MVS functional/opaque information representation is established for that profile: sequence decoding is not part of the MVS. This does not decide the resolution of every future organism profile. Any higher-resolution molecular/sequence representation requires a separate scientific decision; do not treat the MVS abstraction as a universal prohibition or silently broaden the MVS.
 
