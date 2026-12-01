@@ -94,4 +94,4 @@ The first physical mapping used a centre basis whose adjacent-coordinate separat
 
 Each of the six axial neighbor offsets therefore maps to a physical center exactly `d` away. Regression coverage checks all six offsets. The executable example was also migrated to the current `WorldGeometry` and `World` APIs and no longer refers to the retired `NeighborhoodTopology::EightDirectional` type.
 
-These edits correct the spatial foundation only; they do not implement continuous organism movement, footprints, collision, transport, or biological processes. CI status for these latest commits must be checked separately.
+These edits correct the spatial foundation only; they do not implement continuous organism movement, footprints, collision, transport, or biological processes. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
