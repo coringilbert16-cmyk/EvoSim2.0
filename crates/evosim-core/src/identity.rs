@@ -73,6 +73,8 @@ define_id!(CheckpointId);
 define_id!(ModelVersionId);
 define_id!(CatalogVersionId);
 define_id!(BoundaryDefinitionId);
+define_id!(ParameterId);
+define_id!(ProfileId);
 
 /// Version of a persisted or exchanged schema, distinct from entity,
 /// model/catalog, and engine package versions.
