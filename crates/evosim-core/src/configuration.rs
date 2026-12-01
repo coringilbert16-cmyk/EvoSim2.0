@@ -710,6 +710,103 @@ mod tests {
     }
 
     #[test]
+    fn run_configuration_rejects_each_changed_environment_version_pin() {
+        let environment = environment_configuration(false);
+        let run = RunConfiguration::new(
+            RunId::new("pin-matrix-run").unwrap(),
+            11,
+            &environment,
+        )
+        .unwrap();
+
+        let variants = [
+            EnvironmentConfiguration::new(
+                EnvironmentConfigurationMetadata::new(
+                    ConfigurationId::new("environment:other").unwrap(),
+                    environment.version_id().clone(),
+                    environment.model_version_id().clone(),
+                    environment.catalog_version_id().clone(),
+                    environment.schema_version(),
+                    environment.profile_id().clone(),
+                )
+                .unwrap(),
+                environment.parameters().clone(),
+                environment.initial_world().clone(),
+            ),
+            EnvironmentConfiguration::new(
+                EnvironmentConfigurationMetadata::new(
+                    environment.id().clone(),
+                    ConfigurationVersionId::new("environment:baseline:v2").unwrap(),
+                    environment.model_version_id().clone(),
+                    environment.catalog_version_id().clone(),
+                    environment.schema_version(),
+                    environment.profile_id().clone(),
+                )
+                .unwrap(),
+                environment.parameters().clone(),
+                environment.initial_world().clone(),
+            ),
+            EnvironmentConfiguration::new(
+                EnvironmentConfigurationMetadata::new(
+                    environment.id().clone(),
+                    environment.version_id().clone(),
+                    ModelVersionId::new("model:v2").unwrap(),
+                    environment.catalog_version_id().clone(),
+                    environment.schema_version(),
+                    environment.profile_id().clone(),
+                )
+                .unwrap(),
+                environment.parameters().clone(),
+                environment.initial_world().clone(),
+            ),
+            EnvironmentConfiguration::new(
+                EnvironmentConfigurationMetadata::new(
+                    environment.id().clone(),
+                    environment.version_id().clone(),
+                    environment.model_version_id().clone(),
+                    CatalogVersionId::new("catalog:v2").unwrap(),
+                    environment.schema_version(),
+                    environment.profile_id().clone(),
+                )
+                .unwrap(),
+                environment.parameters().clone(),
+                environment.initial_world().clone(),
+            ),
+            EnvironmentConfiguration::new(
+                EnvironmentConfigurationMetadata::new(
+                    environment.id().clone(),
+                    environment.version_id().clone(),
+                    environment.model_version_id().clone(),
+                    environment.catalog_version_id().clone(),
+                    SchemaVersion::new(2),
+                    environment.profile_id().clone(),
+                )
+                .unwrap(),
+                environment.parameters().clone(),
+                environment.initial_world().clone(),
+            ),
+            EnvironmentConfiguration::new(
+                EnvironmentConfigurationMetadata::new(
+                    environment.id().clone(),
+                    environment.version_id().clone(),
+                    environment.model_version_id().clone(),
+                    environment.catalog_version_id().clone(),
+                    environment.schema_version(),
+                    ProfileId::new("profile:other").unwrap(),
+                )
+                .unwrap(),
+                environment.parameters().clone(),
+                environment.initial_world().clone(),
+            ),
+        ];
+
+        assert!(run.matches_environment(&environment));
+        for variant in variants {
+            assert!(!run.matches_environment(&variant));
+        }
+    }
+
+    #[test]
     fn selected_profile_must_match_every_parameter_provenance_scope() {
         let environment = environment_configuration(false);
         let mismatched = EnvironmentConfiguration::new(
