@@ -6,6 +6,7 @@
 **Decision register:** [DECISION-STATUS-REGISTER.md](DECISION-STATUS-REGISTER.md)  
 **Master checklist:** [DEVELOPMENT-ROADMAP.md](DEVELOPMENT-ROADMAP.md)  
 **Architecture map:** [SPECIFICATION-IMPLEMENTATION-MAP.md](SPECIFICATION-IMPLEMENTATION-MAP.md)  
+**Mandatory Step 0.1 audit:** [STEP-0.1-CROSS-ARTIFACT-AUDIT.md](STEP-0.1-CROSS-ARTIFACT-AUDIT.md)  
 **Active implementation branch:** `implementation/step-0-foundation`
 
 ## 1. One project, distinct authoritative roles
@@ -119,6 +120,7 @@ Before marking a task complete:
 
 At each milestone boundary:
 - Run a board-to-register-to-roadmap-to-code/test traceability audit.
+- For Step 0.1, close [the complete cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) as a mandatory exit criterion; do not treat it as optional housekeeping.
 - List discrepancies explicitly; do not hide them by editing one side only.
 - Close the milestone only when all required items are either verified or explicitly accepted as deferred/out of scope.
 
