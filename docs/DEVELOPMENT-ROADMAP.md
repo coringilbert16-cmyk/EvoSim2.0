@@ -257,6 +257,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 **Decision status:** Adjacent-patch-only redistribution and its high-level drivers (material-specific transport properties, local gradients/availability, conditions, barriers and capacity/rate) are established. Exact per-material transport laws/equations and numerical calibration remain undecided. Twelve headings and explicit footprints are established; movement rates/costs, interpolation, position-to-footprint mapping and detailed collision/boundary mechanics remain undecided.
 
 - [ ] Implement local patch inventory access and transfer constraints.
+- [ ] Build a material/source-by-material transport specification matrix: approved properties and drivers, barrier/condition effects, candidate law family, equation/coefficients, time dependence, calibration evidence and acceptance tests; keep unresolved fields explicit. **[EVO-ENV-001]** [Board: 05 — Environment / Step 2](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
 - [ ] Implement the approved configurable redistribution contract between adjacent hex patches. **[EVO-ENV-001; HIGH-LEVEL DRIVERS ESTABLISHED, EXACT PER-MATERIAL LAWS/EQUATIONS/CALIBRATION UNDECIDED]** Do not choose a particular law, coefficient or rate without definition-specific approval.
 - [ ] Ensure no non-adjacent environmental redistribution bypass. **[ESTABLISHED]**
 - [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
@@ -273,10 +274,11 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 **Decision status:** One shared engine, mutable transformation definitions, the Universal Transformation Specification and the Step 7.11.2 kinetic framework are established. The initial D1–D10 catalogue exists, but definition-level completion varies; audit each definition for its executable equation, stoichiometry, coefficients, selected rate-law family, calibrated parameters and acceptance criteria. Exact simultaneous-request arbitration and conflict policies also require reconciliation.
 
+- [ ] Audit D1–D10 definition by definition, linking each board definition to its approved inputs/outputs, equation/stoichiometry, rate-law family, parameters, conditions, ATP consequences and acceptance tests; mark missing decisions explicitly rather than treating the catalogue as uniformly complete. **[EVO-TRANS-001, EVO-EVOL-001]** [Board: 03 — Reactions Foundation; 14.4–14.5 — Transformations & Processes](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
 - [ ] Define typed transaction definitions separately from execution engine mechanics.
 - [ ] Define transaction requests, immutable-snapshot evaluation results and commit records.
 - [ ] Represent required inputs, outputs, coproducts, intermediates and losses.
-- [ ] Represent conditions, capacities, rates/durations and catalysts without hard-coded preferred equations. **[GENERIC CONTRACT PLANNED; ACTUAL EQUATIONS/INTERACTION RULES UNDECIDED]**
+- [ ] Implement the approved Universal Transformation Specification and Step 7.11.2 kinetic framework without hard-coding preferred equations; bind each D1–D10 definition only to its individually approved rule and parameters. **[EVO-TRANS-001; GENERIC CONTRACT ESTABLISHED, PER-DEFINITION COMPLETION VARIES]**
 - [ ] Represent ATP coupling and energetic outcomes explicitly.
 - [ ] Validate all affected owner states before commit.
 - [ ] Commit multi-owner changes atomically or apply no changes.
