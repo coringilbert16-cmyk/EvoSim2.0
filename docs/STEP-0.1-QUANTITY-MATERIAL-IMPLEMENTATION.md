@@ -18,8 +18,6 @@
 - Inventory entries retain material identity, definition version, and quantity basis.
 - No conversions between mass, amount, and count are inferred. Such conversions require explicit approved material properties and rules.
 
-## ESTABLISHED representation boundaries
-
 ## Scientific boundaries preserved
 
 - A material definition does not imply biological usability, membership in R1–R10, or participation in any transformation.
@@ -36,7 +34,7 @@
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
 ## Tests added
-- Typed square-metre area representation and canonical unit validation.
+- Typed square-metre area representation and canonical unit validation (`area_uses_canonical_square_metre_unit`).
 
 - Reject negative, NaN, and infinite continuous values.
 - Accept explicit zero and distinguish it from absence.
