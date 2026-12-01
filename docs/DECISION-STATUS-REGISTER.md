@@ -10,6 +10,8 @@
 - **PROVISIONAL** — A current reference-profile choice, abstraction, or implementation strategy. It is useful now but must remain revisable and must not become a universal biological rule.
 - **UNDECIDED** — No complete decision has been made. Plans may identify the question and constraints, but implementation must not invent the missing mechanism, equation, value, or default.
 
+**Approval/workflow labels are not scientific statuses.** On the board, `APPROVED` identifies an approval action or approved scope; it does not mean every value, equation, parameter or sub-question in that card is established. `CLOSED` records closure of a design/work item, not universal scientific completeness. `OPEN` and `PENDING` identify unresolved sub-questions or implementation work; classify the underlying scientific item as PROVISIONAL or UNDECIDED as appropriate. Where a card contains both approved framework content and open details, preserve both scopes explicitly.
+
 A required capability is not necessarily a designed algorithm. A mechanism not yet implemented is not necessarily ruled out scientifically.
 
 ## 1. Established decisions
