@@ -1,0 +1,51 @@
+# Step 0.1 — Specification-to-Architecture Reconciliation Record
+
+**Date:** 2026-12-01  
+**Repository:** `coringilbert16-cmyk/EvoSim2.0`  
+**Branch:** `implementation/step-0-foundation`  
+**Specification authority:** Live EvoSim2.0 developmental board, 19 pages; particularly 05 Environment, 12 Software Architecture, 13 Minimum Viable Simulation and 14 Canonical Data Contracts.
+
+## Scope and method
+
+Inspected the live board page inventory and the relevant approved environment, architecture, MVS, entity-schema, transformation, persistence/configuration, event/observability and acceptance contracts. Compared those decisions with the repository Master Charter, Architecture note and Specification-to-Implementation Map. This was an architecture/contract reconciliation, not a re-audit of every biochemical equation or numerical calibration.
+
+## Findings and resolutions
+
+| ID | Finding in repository wording / omission | Governing board decision | Resolution for implementation |
+|---|---|---|---|
+| R01 | Repository Master Charter described six capability domains and omitted the integrated five-foundation architecture. | Five genome-governed foundations: Materials, Reactions, Structures, Energy, Information; seven shared reaction categories. | Reconciled Master Charter to five foundations and seven categories; cross-cutting functions are not extra foundations. |
+| R02 | Mapping did not clearly distinguish the Simulation Engine from the Transformation Engine or define state ownership. | Organism and Environment own their state; Transformation Engine evaluates; Simulation Engine coordinates time, scheduling, conflict resolution and atomic commits. | Explicitly separated owners and both engines in the mapping and architecture note. |
+| R03 | Environmental energy sources/gradients were not sufficiently represented in the map. | Environmental energy potential is distinct from material inventories and ATP; capture updates the single ATP reserve through valid capabilities/transformations. | Added source-dependent environmental energy and transfer/dissipation accounting without a second spendable currency. |
+| R04 | Spatial movement and multi-patch footprint were not explicit in the map. | Movement and footprint are required in first working simulation; local patch access; full path/destination validation; no overlap or automatic pooling. | Added spatial footprint, occupancy, movement, path, barrier and local-access requirements. |
+| R05 | Environment mapping underrepresented local dynamics and condition consistency. | Local material redistribution, energy gradients, condition changes and explicit replenishment; closed/open/reservoir semantics; condition variables tied to represented processes. | Added environmental dynamics and physical/chemical consistency constraints. |
+| R06 | Single membrane/support wording could be misread as a universal one-layer limit. | Initial MVS profile has one selective membrane plus external support; general Structures allows ordered multilayer envelopes. | Clarified profile-specific baseline versus extensible structural model. |
+| R07 | Information mapping omitted its R10 material-carrier relationship. | Opaque finite information-bearing payload associated with R10; not sequence/instruction-count encoding or a second inventory. | Added carrier and opacity requirements; separated integrity maintenance from copying/inheritance. |
+| R08 | Mapping did not fully state the initial profile and its status. | Initial MVS is a single heterotrophic prokaryote in finite freshwater world; reference 40×40 grid; initial D1–D10 register. | Clarified reference-profile scope and prevented profile values becoming universal engine limits. |
+| R09 | Lifecycle and population rules needed sharper distinctions. | Baseline viability independent of growth/reproduction; separate damage, reproduction, optional growth, conditional death scenarios; offspring identity only on establishment; death does not automatically clear remains/ATP. | Added separate scenario and post-death/occupancy/lineage constraints. |
+| R10 | Phase scheduling and transaction semantics were too high-level. | Explicit phase order, consistent snapshot evaluation, explicit conflict resolution, atomic commits; request/evaluation does not mutate/reserve. | Added execution contract and no-effect-on-failure invariant. |
+| R11 | Persistence requirements did not enumerate full continuation state. | Persist configuration/model/catalog versions, world/organism/population, active processes, clock/scheduler, RNG state, events, ledgers and integrity metadata. | Added complete checkpoint/recovery requirements; fail closed on unsupported/corrupt state. |
+| R12 | GUI observability requirements did not fully specify read-only semantics and evidence. | Inspect world/local fields, footprints, processes, transactions, pools/ATP, ledgers, events, populations/lineage; visualization cannot alter simulation. | Added observability as correctness obligation and explicit preview/production boundary. |
+
+## Result
+
+The architecture map is now reconciled at the responsibility/invariant level with the approved board decisions above. The repository documents have been updated to make the governing scientific model and software authority boundaries consistent. No biological numerical values, equations, rates, priorities or new mechanisms were invented in this pass.
+
+## Explicitly not yet complete
+
+- Detailed numerical calibration and unresolved parameter choices remain open on the board.
+- The ten initial transformation definitions have a specified test matrix, but test execution/evidence remains pending.
+- The MVS has not been demonstrated to complete baseline viability, reproduction, or any full lifecycle acceptance scenario.
+- The current Rust/GUI skeleton is not yet an implementation of the reconciled contracts.
+
+## Next gate: concrete typed contracts
+
+Before biological mechanics, define and test Rust representations and boundaries for:
+
+1. Immutable, versioned run/environment configuration and provenance.
+2. World geometry, patches, local inventories/energy sources/conditions, boundary semantics, occupancy and spatial footprints.
+3. Organism-owned biological state, R1–R10 pools, ATP and opaque R10-associated information payload.
+4. Transformation definitions, requests, immutable-snapshot evaluations, process instances, transactions and atomic multi-owner commit.
+5. Append-only causal events and material/energy ledgers.
+6. Complete versioned snapshots/checkpoints including clock, scheduler, active processes and RNG state.
+
+Keep all domain fields traceable to the board's Steps 7.1–7.11. Do not assign unresolved numerical defaults merely to make a schema convenient.
