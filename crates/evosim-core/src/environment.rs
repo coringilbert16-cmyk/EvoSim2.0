@@ -8,7 +8,9 @@
 use crate::{
     identity::{BoundaryDefinitionId, OrganismId, PatchId, WorldId},
     material::MaterialInventoryEntry,
-    quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
+    quantity::{
+        AreaSquareMetre, LengthMetre, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
+    },
 };
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -89,6 +91,10 @@ pub struct WorldGeometry {
     center_distance: LengthMetre,
     effective_depth: LengthMetre,
     origin: WorldOrigin,
+    side_length: LengthMetre,
+    point_to_point_diameter: LengthMetre,
+    patch_area: AreaSquareMetre,
+    patch_volume: VolumeCubicMetre,
 }
 
 impl WorldGeometry {
@@ -100,25 +106,36 @@ impl WorldGeometry {
         if center_distance.value() <= 0.0 || effective_depth.value() <= 0.0 {
             return Err(EnvironmentError::InvalidGeometry);
         }
-        let geometry = Self {
-            center_distance,
-            effective_depth,
-            origin,
-        };
-        // Validate all derived primary dimensions, including effective volume.
-        let patch_area = geometry.patch_area();
-        let patch_volume = geometry.patch_volume();
-        let side_length = geometry.side_length();
-        if !patch_area.is_finite()
-            || patch_area <= 0.0
-            || !patch_volume.is_finite()
-            || patch_volume <= 0.0
-            || !side_length.is_finite()
-            || side_length <= 0.0
+        let sqrt_three = 3.0_f64.sqrt();
+        let side_length = LengthMetre::new(center_distance.value() / sqrt_three)
+            .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        let point_to_point_diameter =
+            LengthMetre::new(2.0 * center_distance.value() / sqrt_three)
+                .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        let patch_area = AreaSquareMetre::new(
+            sqrt_three * 0.5 * center_distance.value().powi(2),
+        )
+        .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        let patch_volume = VolumeCubicMetre::new(
+            patch_area.value() * effective_depth.value(),
+        )
+        .map_err(|_| EnvironmentError::InvalidGeometry)?;
+        if side_length.value() <= 0.0
+            || point_to_point_diameter.value() <= 0.0
+            || patch_area.value() <= 0.0
+            || patch_volume.value() <= 0.0
         {
             return Err(EnvironmentError::InvalidGeometry);
         }
-        Ok(geometry)
+        Ok(Self {
+            center_distance,
+            effective_depth,
+            origin,
+            side_length,
+            point_to_point_diameter,
+            patch_area,
+            patch_volume,
+        })
     }
 
     pub const fn center_distance(self) -> LengthMetre {
@@ -131,39 +148,33 @@ impl WorldGeometry {
         self.origin
     }
 
-    pub fn side_length(self) -> f64 {
-        self.center_distance.value() / 3.0_f64.sqrt()
+    pub const fn side_length(self) -> LengthMetre {
+        self.side_length
     }
-    pub fn flat_to_flat_diameter(self) -> f64 {
-        self.center_distance.value()
+    pub const fn flat_to_flat_diameter(self) -> LengthMetre {
+        self.center_distance
     }
-    pub fn point_to_point_diameter(self) -> f64 {
-        2.0 * self.center_distance.value() / 3.0_f64.sqrt()
+    pub const fn point_to_point_diameter(self) -> LengthMetre {
+        self.point_to_point_diameter
     }
-    pub fn patch_area(self) -> f64 {
-        3.0_f64.sqrt() * 0.5 * self.center_distance.value().powi(2)
+    pub const fn patch_area(self) -> AreaSquareMetre {
+        self.patch_area
     }
-    pub fn shared_edge_length(self) -> f64 {
-        self.side_length()
+    pub const fn shared_edge_length(self) -> LengthMetre {
+        self.side_length
     }
-    pub fn patch_volume(self) -> f64 {
-        self.patch_area() * self.effective_depth.value()
-    }
-    pub fn patch_volume_quantity(self) -> Result<VolumeCubicMetre, EnvironmentError> {
-        VolumeCubicMetre::new(self.patch_volume()).map_err(|_| EnvironmentError::InvalidGeometry)
+    pub const fn patch_volume(self) -> VolumeCubicMetre {
+        self.patch_volume
     }
 
     /// Axial-to-world mapping for pointy-top hexes; +X is east and +Y north.
-    pub fn patch_center(self, coordinate: PatchCoordinate) -> Result<(f64, f64), EnvironmentError> {
+    pub fn patch_center(self, coordinate: PatchCoordinate) -> Result<WorldPosition, EnvironmentError> {
         let q = f64::from(coordinate.q);
         let r = f64::from(coordinate.r);
         let d = self.center_distance.value();
         let x = self.origin.x + d * (q + r / 2.0);
         let y = self.origin.y + d * (3.0_f64.sqrt() / 2.0) * r;
-        if !x.is_finite() || !y.is_finite() {
-            return Err(EnvironmentError::CoordinateOverflow);
-        }
-        Ok((x, y))
+        WorldPosition::new(x, y).map_err(|_| EnvironmentError::CoordinateOverflow)
     }
 }
 
@@ -882,12 +893,12 @@ mod tests {
     #[test]
     fn pointy_top_physical_geometry_uses_one_independent_scale() {
         let g = geometry();
-        assert!((g.side_length() - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
-        assert_eq!(g.flat_to_flat_diameter(), 1.0);
-        assert!((g.point_to_point_diameter() - 2.0 / 3.0_f64.sqrt()).abs() < 1e-12);
-        assert!((g.patch_area() - 3.0_f64.sqrt() / 2.0).abs() < 1e-12);
-        assert!((g.patch_volume() - 3.0_f64.sqrt()).abs() < 1e-12);
-        assert!((g.shared_edge_length() - g.side_length()).abs() < 1e-12);
+        assert!((g.side_length().value() - 1.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+        assert_eq!(g.flat_to_flat_diameter().value(), 1.0);
+        assert!((g.point_to_point_diameter().value() - 2.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+        assert!((g.patch_area().value() - 3.0_f64.sqrt() / 2.0).abs() < 1e-12);
+        assert!((g.patch_volume().value() - 3.0_f64.sqrt()).abs() < 1e-12);
+        assert!((g.shared_edge_length().value() - g.side_length().value()).abs() < 1e-12);
     }
 
     #[test]
@@ -900,14 +911,14 @@ mod tests {
         .unwrap();
         assert_eq!(
             g.patch_center(PatchCoordinate::new(0, 0)).unwrap(),
-            (10.0, -3.0)
+            WorldPosition::new(10.0, -3.0).unwrap()
         );
-        let (x, y) = g.patch_center(PatchCoordinate::new(1, 0)).unwrap();
-        assert_eq!(x, 12.0);
-        assert_eq!(y, -3.0);
-        let (x, y) = g.patch_center(PatchCoordinate::new(0, 1)).unwrap();
-        assert_eq!(x, 11.0);
-        assert!((y - (-3.0 + 3.0_f64.sqrt())).abs() < 1e-12);
+        let east = g.patch_center(PatchCoordinate::new(1, 0)).unwrap();
+        assert_eq!(east.x_metres(), 12.0);
+        assert_eq!(east.y_metres(), -3.0);
+        let north_east = g.patch_center(PatchCoordinate::new(0, 1)).unwrap();
+        assert_eq!(north_east.x_metres(), 11.0);
+        assert!((north_east.y_metres() - (-3.0 + 3.0_f64.sqrt())).abs() < 1e-12);
     }
 
     #[test]
@@ -921,7 +932,8 @@ mod tests {
         let center = g.patch_center(PatchCoordinate::new(0, 0)).unwrap();
         for neighbor in PatchCoordinate::new(0, 0).adjacent_coordinates() {
             let position = g.patch_center(neighbor).unwrap();
-            let distance = (position.0 - center.0).hypot(position.1 - center.1);
+            let distance = (position.x_metres() - center.x_metres())
+                .hypot(position.y_metres() - center.y_metres());
             assert!((distance - g.center_distance().value()).abs() < 1e-12);
         }
     }
