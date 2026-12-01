@@ -410,8 +410,13 @@ impl MovementProposal {
     }
 }
 
-/// Authoritative patch occupancy index. Registration and movement are
-/// all-or-nothing: validation completes before any occupancy is changed.
+/// Authoritative for patch-occupancy membership only. This index retains the
+/// latest validated spatial projection supplied by the organism owner
+/// (position, heading and explicit footprint) for collision checking; it is
+/// not the organism's authoritative biological/location record. Integrated
+/// cross-owner changes must be committed atomically by the relevant owners.
+/// Registration and movement are all-or-nothing: validation completes before
+/// any occupancy is changed.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SpatialOccupancy {
     world_id: Option<WorldId>,
@@ -539,6 +544,8 @@ impl SpatialOccupancy {
         Ok(())
     }
 
+    /// Return the validated spatial projection held by this occupancy index,
+    /// not an authoritative organism-domain state record.
     pub fn state(&self, organism_id: &OrganismId) -> Option<&OrganismSpatialState> {
         self.organisms.get(organism_id)
     }
@@ -547,6 +554,9 @@ impl SpatialOccupancy {
         self.occupied_by.get(&coordinate)
     }
 
+    /// Remove the organism's spatial projection and its occupancy entries.
+    /// The caller remains responsible for coordinating the organism owner's
+    /// authoritative lifecycle/state transition.
     pub fn remove(&mut self, organism_id: &OrganismId) -> Option<OrganismSpatialState> {
         let state = self.organisms.remove(organism_id)?;
         for coordinate in state.footprint.patches() {
