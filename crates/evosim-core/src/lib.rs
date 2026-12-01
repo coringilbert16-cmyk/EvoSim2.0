@@ -34,7 +34,10 @@ pub struct SimulationConfig {
 
 impl SimulationConfig {
     pub fn new(seed: u64, run_id: impl Into<String>) -> Self {
-        Self {\n            seed,\n            run_id: run_id.into(),\n        }
+        Self {
+            seed,
+            run_id: run_id.into(),
+        }
     }
 }
 
@@ -61,7 +64,10 @@ impl SimulationState {
     /// Advance the simulation clock by one discrete tick.
     /// Domain systems will later execute in a documented, deterministic order.
     pub fn step(&mut self) -> Result<(), SimulationError> {
-        self.tick = self\n            .tick\n            .checked_add(1)\n            .ok_or(SimulationError::TickOverflow)?;
+        self.tick = self
+            .tick
+            .checked_add(1)
+            .ok_or(SimulationError::TickOverflow)?;
         Ok(())
     }
 
@@ -83,7 +89,9 @@ impl SimulationState {
             )));
         }
         if snapshot.run_id.trim().is_empty() {
-            return Err(SimulationError::InvalidSnapshot(\n                "run_id cannot be empty".into(),\n            ));
+            return Err(SimulationError::InvalidSnapshot(
+                "run_id cannot be empty".into(),
+            ));
         }
         Ok(Self {
             schema_version: snapshot.schema_version,
