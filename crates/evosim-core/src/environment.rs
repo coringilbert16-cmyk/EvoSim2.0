@@ -410,6 +410,10 @@ mod tests {
         .unwrap();
         assert_eq!(world.geometry().patch_count(), 6);
         assert_eq!(world.patches().len(), 6);
+        let conditions = world.patches()[0].conditions();
+        assert!((conditions.temperature().value() - 293.15).abs() < 1e-12);
+        assert_eq!(conditions.ph().value(), 7.2);
+        assert_eq!(conditions.pressure().unwrap().value(), 101_325.0);
     }
 
     #[test]
