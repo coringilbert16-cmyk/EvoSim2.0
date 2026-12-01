@@ -552,12 +552,8 @@ mod tests {
     fn unresolved_required_parameter_blocks_run_initialization() {
         let environment = environment_configuration();
         assert_eq!(
-            crate::SimulationConfig::new(
-                RunId::new("blocked-run").unwrap(),
-                1,
-                &environment,
-            )
-            .unwrap_err(),
+            crate::SimulationConfig::new(RunId::new("blocked-run").unwrap(), 1, &environment,)
+                .unwrap_err(),
             crate::SimulationError::InvalidConfiguration(
                 ConfigurationError::UnresolvedRequiredParameter(
                     ParameterId::new("parameter:glucose-concentration").unwrap()
