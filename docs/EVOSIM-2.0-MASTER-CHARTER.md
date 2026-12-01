@@ -1,80 +1,54 @@
-# EvoSim 2.0 Master Charter
+# EvoSim 2.0 — Governing Scientific Charter
 
-## Central Principle
+**Status:** Repository summary reconciled to the approved developmental board on 2026-12-01. The live EvoSim2.0 tldraw board and its numbered canonical contracts remain the detailed scientific authority. This file is a concise orientation, not a substitute for those specifications.
 
-Build a biologically credible artificial world in which living systems maintain themselves, reproduce, and evolve through material and energy processes.
+## Central principle
 
-EvoSim provides the mechanisms and conditions for this to happen. It does not script organisms, species, ecosystems, or evolutionary outcomes.
+Build a biologically credible artificial world in which living systems maintain themselves, reproduce, and evolve through material and energy processes. EvoSim supplies mechanisms and conditions; it does not script organisms, species, ecosystems, or evolutionary outcomes.
 
-## Purpose and Long-Term Scope
+## Integrated biological architecture
 
-The world may contain individual cells, competing populations, heredity, mutation, natural selection, adaptation, organism–environment interactions, material cycling, ecosystems, new forms of life, and increasing biological complexity.
+The model has five interdependent, genome-governed foundations:
 
-Model enough physical and chemical reality to support credible behavior. Do not attempt to simulate the entire universe or every chemical interaction.
+1. **Materials** — functional material identities, inventories, transfers and constituent accounting. The ten canonical internal functional resource types R1–R10 remain distinct from environmental compounds and phases.
+2. **Reactions** — one shared, configurable Transformation Engine for all seven functional categories: acquisition/release; breakdown/conversion; energy transformation; synthesis; assembly/construction; information copying/inheritance/reproduction; turnover/recycling/repair.
+3. **Structures** — integrated physical structures with configurable composition, organization, properties, condition and performance. The initial MVS uses one selective membrane and one external support layer; the general model permits ordered multilayer structures.
+4. **Energy** — one organismal ATP reserve as the abstract intracellular energy currency. Environmental energy sources and gradients are distinct potential sources, not a second spendable currency. Capture, transfer, work and dissipation are explicit and accounted.
+5. **Information** — one finite, opaque heritable information system that configures capabilities across all five foundations. The payload is associated with its material carrier; it is not represented as decoded DNA/RNA sequences, genes, instruction counts, bits or bytes.
 
-## Core Requirement: Generative Configuration Space
+The genome configures biological capabilities and versioned transformation rules. Capabilities determine what an organism can attempt; the shared engine evaluates whether an operation is currently valid. No preferred pathway, substrate, product, equation, complexity level or evolutionary outcome is hard-coded. A valid mutation or transformation is not necessarily beneficial.
 
-Represent a broad, extensible space of plausible cellular configurations—not one prescribed cell, membrane, metabolism, genome, or reproductive architecture.
+Boundary, catalysis, energy coupling, construction and maintenance are cross-cutting functions, not additional foundations or separate engines.
 
-For every necessary capability, define:
+## World and environment
 
-1. **Function:** What must be accomplished, independent of implementation.
-2. **Mechanisms:** Useful biological alternatives, including compatible combinations.
-3. **Properties:** Configurable variables, ranges, trade-offs, and physical or chemical limits.
-4. **Evolution:** How mechanisms, components, regulation, and properties can be inherited, modified, gained, lost, or reorganized.
+The world is finite and spatially structured, with a configurable rectangular two-dimensional patch grid, local patch state and configurable eight-directional neighborhood relationships. Environmental materials retain their identities whether or not an organism can use them. Environmental energy sources/gradients, physical and chemical conditions, local material inventories, boundaries, and organism occupancy are represented explicitly.
 
-## Simplicity and Abstraction Rule
+Organisms may occupy multiple patches through a spatial footprint. Movement, local access, redistribution and condition changes are governed by explicit, causal, spatial rules. No automatic pooling, silent replenishment, hidden external input, edge wraparound or unaccounted matter/energy exchange is allowed. Closed, open and reservoir boundaries have explicit semantics. Environmental transformations use the same shared transformation/accounting framework, not a second reaction engine.
 
-Find the smallest coherent set of general mechanisms that reproduces the important functions and behaviors.
+## State ownership and execution
 
-- Prefer one unified mechanism with dynamic properties over many specialized implementations.
-- Accept incomplete coverage when omitted cases are rare, peripheral, or do not change modeled behavior.
-- Add a distinct mechanism only when the general model cannot represent an important capability or would become misleading.
-- Do not add special cases merely to increase coverage. Document the limitation instead.
-- Choose abstractions for their explanatory and simulation value, not their catalog size. Keep them extensible.
-- Do not redesign or duplicate chemistry. Chemistry is the shared foundation for materials, reactions, constraints, and energy accounting.
+Each organism owns its genome/information, configured capabilities, internal resource pools, ATP, structures, footprint/location and biological condition. World/Environment owns patches, environmental inventories and sources, conditions, boundaries, occupancy and environmental dynamics. The Transformation Engine evaluates proposed operations and returns validated changes; it does not own state. The Simulation Engine coordinates time, phase scheduling, conflict resolution and atomic cross-owner commits. Observation and visualization are read-only.
 
-“Every possible” means the plausible configuration space expressible by the chosen mechanisms, not exhaustive enumeration. Do not impose an arbitrary biological ceiling.
+Identical initial conditions, pinned configuration/model/catalog versions, deterministic random inputs and engine version must reproduce identical execution. Checkpoints preserve complete committed state, active process/scheduler state, random-generator state, event history and ledgers. Unsupported or corrupt state is rejected rather than silently reinterpreted.
 
-## Reference Biology
+## Initial Minimum Viable Simulation
 
-Use *E. coli* as the initial reference for discovering functions, dependencies, mechanisms, properties, ranges, and validation tests.
+The MVS is a reference profile, not a universal biological limit: one genome-configured heterotrophic prokaryotic organism in a finite, spatially structured freshwater environment. The approved reference environment includes a 40 × 40 patch grid; profile dimensions and provisional numerical values must not become universal engine limits. The initial profile uses the approved D1–D10 transformation register across the seven categories.
 
-An *E. coli*-informed cell is a benchmark configuration—not the blueprint, default architecture, only supported organism, or limit of the simulation.
+Baseline viability, damage/repair, reproduction, optional growth, and conditional death/post-death fate are separate test scenarios. Viability does not require growth or reproduction. Inactivity alone is not death. Successful offspring establishment creates a new organism and lineage record; an attempt does not. Death does not automatically erase structures, transfer ATP, free physical space, or recycle material.
 
-Compare other bacteria, archaea, and broader biological systems to identify alternatives. Clearly distinguish established biology, model assumptions, and implementation choices.
+## Non-negotiable constraints
 
-## Capability Map
+- Matter and material constituents are conserved across environmental pools, organism pools, structures, intermediates, outputs and residuals.
+- All work and energy transfers have explicit sources, ATP consequences and accounting; ATP remains distinct from material inventories and joule-valued energy.
+- Transformations require compatible inputs, capabilities, conditions and capacity; failed or deferred work has no committed effect.
+- Inventories, machinery, transport, growth and reproduction are finite and causally constrained.
+- Spatial access, movement, occupancy and environmental dynamics obey defined limits.
+- Heritable variation and selection arise from modeled consequences, not scripted improvement.
+- No artificial evolutionary goals, complexity rewards, required progression or fixed biological ceiling.
+- Reproducibility, immutable provenance, observability and independent scientific validation are required; software tests alone do not establish biological validity.
 
-The following are functional domains, not six fixed modules:
+## Governing specification
 
-1. **Boundary integrity, compartmentalization, and selective exchange**
-2. **Metabolism and energy transformation**
-3. **Biosynthesis of building blocks and cellular components**
-4. **Heritable information, gene expression, protein production, and machinery renewal**
-5. **Regulation, environmental response, homeostasis, and maintenance**
-6. **Growth, genome replication, reproduction, and division**
-
-Material inventory, transport, energy accounting, spatial conditions, and evolutionary processes support multiple capability domains. They are shared foundations and cross-cutting processes, not necessarily separate modules.
-
-## Non-Negotiable Scientific Constraints
-
-1. **Matter conservation:** Matter never appears or disappears.
-2. **Energy accounting:** Work requires an energy source and has a cost; energy is never free.
-3. **Biochemical causality:** Reactions require substrates and catalysts; products cannot be created arbitrarily.
-4. **Finite resources:** Uptake, synthesis, growth, and reproduction are limited by available matter and energy.
-5. **Functional specificity:** Distinct pools and machinery retain their distinct roles.
-6. **Physical constraints:** Transport, diffusion, rates, and spatial interactions obey defined limits.
-7. **Heritable causality:** Evolution arises from inherited variation, not scripted improvement.
-8. **Reproducibility:** Identical initial conditions and random seeds produce repeatable runs.
-
-Abstractions must preserve these constraints at the level relevant to the biological behavior being modeled.
-
-## Project Boundaries
-
-- No artificial evolutionary goals or arbitrary scoring of complexity, intelligence, or efficiency.
-- No predetermined paths or required progression from simple to complex.
-- No free resources or silent replenishment of cellular machinery.
-- No biological shortcuts: growth and reproduction require causal processes.
-- No unnecessary attempt to simulate the entire universe.
-- No fixed biological ceiling, while also avoiding implementation of every known exception.
+See the [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) and the canonical contract index (Steps 7.1–7.11) for authoritative entity schemas, units, transformations, scheduling, persistence, validation, configuration, events, acceptance tests, algorithms and numerical calibration. This repository translates those approved decisions into versioned implementation contracts; it does not silently redefine them.
