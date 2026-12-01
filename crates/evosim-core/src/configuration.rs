@@ -543,8 +543,7 @@ mod tests {
     #[test]
     fn run_configuration_pins_exact_environment_model_catalog_and_schema_versions() {
         let environment = environment_configuration(false);
-        let run = RunConfiguration::new(RunId::new("run:001").unwrap(), 42, &environment)
-            .unwrap();
+        let run = RunConfiguration::new(RunId::new("run:001").unwrap(), 42, &environment).unwrap();
         assert_eq!(run.run_id().as_str(), "run:001");
         assert_eq!(run.seed(), 42);
         assert_eq!(
