@@ -103,8 +103,8 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.1.B Canonical identity and quantities
 
-- [x] Establish strongly typed, non-interchangeable entity identifiers. **[EVO-CONFIG-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
-- [x] Audit all persistent identifier domains for blank-value rejection and opaque-value preservation. **[EVO-CONFIG-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
+- [x] Establish strongly typed, non-interchangeable entity identifiers. **[EVO-SW-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
+- [x] Audit all persistent identifier domains for blank-value rejection and opaque-value preservation. **[EVO-SW-001]** [identity.rs](../crates/evosim-core/src/identity.rs)
 - [x] Establish canonical SI quantity types and validation for the currently represented quantities. **[EVO-MAT-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs)
 - [x] Audit dimensional operations, conversions, overflow/underflow and invalid-value handling across every quantity type. **[EVO-MAT-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs)
 - [ ] Add explicit types for any additional compound quantities before they are admitted into configuration schemas. **[EVO-MAT-001, EVO-CONFIG-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Configuration contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
@@ -135,25 +135,25 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [x] Establish typed configuration parameter values, provenance and status foundations. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. [lib.rs](../crates/evosim-core/src/lib.rs)
+- [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. **[EVO-CONFIG-001]** [lib.rs](../crates/evosim-core/src/lib.rs)
 - [ ] Represent environmental energy-source definitions and initial local availability/gradients with typed, versioned configuration fields, distinct from material inventories and ATP. **[EVO-CONFIG-001, EVO-ENER-001]** [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [ ] Represent per-patch environmental condition status/provenance and only the approved operating-range/consistency rules. **[EVO-CONFIG-001]** [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 - [ ] Complete patch-local initial material inventory/distribution fields with explicit material identity/version references and quantity basis. **[EVO-CONFIG-001, EVO-MAT-001, EVO-ENV-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [material.rs](../crates/evosim-core/src/material.rs)
 - [ ] Ensure unresolved/provisional initial-world values remain explicit and required unresolved values block run initialization without receiving defaults. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
-- [x] Reject duplicate parameter identifiers within a configuration parameter set. [configuration.rs](../crates/evosim-core/src/configuration.rs)
-- [x] Verify that a parameter vector cannot mix provenance scopes from different profiles. [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Reject duplicate parameter identifiers within a configuration parameter set. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
+- [x] Verify that a parameter vector cannot mix provenance scopes from different profiles. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Complete schema validation for units, ranges, cross-field physical consistency and parameter provenance where rules are approved. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 - [ ] Add immutable configuration version evolution and compatibility tests for schema/model/catalog changes. **[EVO-CONFIG-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs)
 
 ### 0.1.E Foundation audit and closure
 
-- [ ] Perform adversarial correctness audit of quantity, material, identity, configuration and spatial foundation implementations. [Rust core](../crates/evosim-core/src/)
-- [ ] Verify all public foundation APIs preserve invariants and reject invalid states without partial mutation. [Rust core](../crates/evosim-core/src/)
-- [ ] Verify test coverage maps to approved contracts, including negative tests and boundary cases. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [ ] Remove or explicitly justify unused, duplicated, stale or prematurely introduced foundation abstractions. [Rust core](../crates/evosim-core/src/)
-- [ ] Update implementation records and this checklist to reflect audited facts. [docs](./)
-- [ ] Run full CI on the exact final Step 0.1 commit and record the run. [CI workflow](../.github/workflows/ci.yml)
+- [ ] Perform adversarial correctness audit of quantity, material, identity, configuration and spatial foundation implementations. **[EVO-SW-001, EVO-MAT-001, EVO-CONFIG-001, EVO-WORLD-001, EVO-SPAT-001]** [Rust core](../crates/evosim-core/src/)
+- [ ] Verify all public foundation APIs preserve invariants and reject invalid states without partial mutation. **[EVO-SW-001, EVO-CONFIG-001, EVO-SPAT-001]** [Rust core](../crates/evosim-core/src/)
+- [ ] Verify test coverage maps to approved contracts, including negative tests and boundary cases. **[ALL STEP 0.1 DECISION IDs]** [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Remove or explicitly justify unused, duplicated, stale or prematurely introduced foundation abstractions. **[ALL STEP 0.1 DECISION IDs]** [Rust core](../crates/evosim-core/src/)
+- [ ] Update implementation records and this checklist to reflect audited facts. **[ALL STEP 0.1 DECISION IDs]** [docs](./)
+- [ ] Run full CI on the exact final Step 0.1 commit and record the run. **[EVO-SW-001]** [CI workflow](../.github/workflows/ci.yml)
 
 **Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
 
