@@ -6,7 +6,7 @@
 
 
 **Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. The latest interim full CI run [46732165194](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46732165194) passed formatting, Clippy, all 75 workspace Rust tests, and the GUI build on commit `01f535f8766dbed2b26892f78c48f29157beeda5`. This is not the final Step 0.1 closing run.
-**Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position). **Decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-ENV-001]. The live board's Spatial Contract 04 card still contains a stale proposal label and an incorrect patch-center formula; see AUD-010. Until the board card is corrected and read back, use this implementation record and the tested `WorldGeometry::patch_center` formula as the reconciled software contract, not the stale formula on that card.
+**Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position). **Decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-ENV-001]. The live board's Spatial Contract 04 card was corrected to APPROVED [EVO-SPAT-001], its patch-center formula was corrected to use centre-to-centre spacing `d`, and the corrected status/formula were verified by read-back under AUD-010. The board, decision register, executable contract and tested `WorldGeometry::patch_center` formula now agree.
 
 ## Implemented
 
