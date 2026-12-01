@@ -145,7 +145,7 @@ Stable patch identity, material definitions and inventories, patch-local conditi
 
 ### Contracts deliberately left open
 
-This approval does not assign numerical or representation choices for the hex coordinate/indexing convention, physical patch dimensions/area/volume interpretation, world extent/edge shape, organism position coordinate representation, movement distance/rate calibration, path discretization/collision tolerance, or detailed boundary interaction. These must be specified and tested before implementing spatial movement or transport. Do not infer them from the twelve-heading decision.
+The hex coordinate/indexing convention (axial `(q, r)`), pointy-top physical mapping, center spacing/depth, and explicit finite patch-set boundary are now specified. This approval does not assign the continuous organism position representation, movement distance/rate calibration, path discretization/collision tolerance, or detailed boundary interaction. These must be specified and tested before implementing spatial movement or transport. Do not infer them from the twelve-heading decision.
 
 ### Required implementation-map and test changes
 
