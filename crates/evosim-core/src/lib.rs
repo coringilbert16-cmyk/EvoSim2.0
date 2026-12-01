@@ -134,10 +134,6 @@ impl<P: Clone> SimulationState<P> {
         self.tick
     }
 
-    pub fn environment_configuration(&self) -> &EnvironmentConfiguration<P> {
-        &self.environment_configuration
-    }
-
     pub fn snapshot(&self) -> SimulationSnapshot<P> {
         SimulationSnapshot {
             schema_version: self.schema_version,
@@ -203,6 +199,10 @@ impl<P> SimulationSnapshot<P> {
 
     pub fn run_configuration(&self) -> &RunConfiguration {
         &self.run_configuration
+    }
+
+    pub fn environment_configuration(&self) -> &EnvironmentConfiguration<P> {
+        &self.environment_configuration
     }
 
     pub fn world(&self) -> &World {
