@@ -136,6 +136,21 @@ The one-boundary membrane representation is provisional. The reference MVS membr
 
 Initial organism placement ownership remains unresolved until explicitly decided. Do not silently assign it to configuration or organism initialization. The canonical data-contract index lists Step 7.8 — Configuration & Parameters, but no standalone detailed 7.8 contract card is present; recover it or explicitly approve retirement/re-homing before claiming the configuration schema complete (AUD-022). Step 7.2 quantity-to-implementation coverage remains open until every admitted initial-world field maps to a typed quantity or explicit derivation (AUD-024).
 
+## 9. Synchronization is not specification completion
+
+Synchronization is complete when every artifact accurately records the current authority, status, scope, links and known gaps. It does **not** require resolving scientific questions, recovering missing specifications, completing schemas, implementing deferred behavior, or passing a milestone's implementation CI gate.
+
+For an unresolved or missing source:
+- retain the item as **UNDECIDED / SOURCE GAP** (or the applicable status);
+- link the canonical index entry, affected contracts and audit finding;
+- state exactly what is missing and what must not be inferred;
+- keep the item in the specification-completion backlog;
+- do not make it a synchronization blocker once all artifacts consistently describe it.
+
+For implementation choices not explicitly approved as scientific rules, label them **PROVISIONAL — IMPLEMENTATION CHOICE**, identify the current code behavior and tests, and state that the choice does not govern the scientific model.
+
+The synchronization audit checks traceability and consistency of statements. It does not certify the scientific completeness or correctness of the model, implementation, tests or CI.
+
 ## 8. Operating rule
 
 **No project change is considered reconciled until every affected artifact has been checked and its cross-references updated.** The board, register, checklist, implementation and tests are reviewed as one connected project, while retaining their distinct authority and purpose.
