@@ -49,3 +49,23 @@ Before biological mechanics, define and test Rust representations and boundaries
 6. Complete versioned snapshots/checkpoints including clock, scheduler, active processes and RNG state.
 
 Keep all domain fields traceable to the board's Steps 7.1–7.11. Do not assign unresolved numerical defaults merely to make a schema convenient.
+
+
+## Step 0.1 implementation progress — 2026-12-01
+
+The first executable contract slices are now present on implementation/step-0-foundation:
+
+- Typed SI quantities and versioned material identity/inventory entries.
+- Finite world geometry, stable patch identity/coordinates, explicit boundary modes, configurable four/eight-direction adjacency, finite-edge behavior and patch-local inventories.
+- Parameter status/provenance records, profile-typed immutable environment configuration versions, and run records pinning configuration/model/catalog/schema versions and seed.
+
+The environment foundation implementation and configuration implementation have passed GitHub Actions formatting, Clippy, Rust tests, and GUI build checks. See the implementation records:
+- STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md
+- STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md
+- STEP-0.1-CONFIGURATION-IMPLEMENTATION.md
+
+These are contract primitives, not a complete simulation. RunConfiguration is not yet wired into SimulationState or checkpoint persistence. The full initial-world parameter schema, unit/value compatibility checks, environment serialization/recovery, local redistribution and boundary-exchange processes, organism footprint/occupancy, material ledger and atomic transactions remain unimplemented. No biological equations or numerical defaults were added.
+
+### Next implementation gate
+
+Integrate RunConfiguration and its exact provenance pins into the authoritative run lifecycle and snapshot contract. Add compatibility/fail-closed tests before implementing durable serialization. Then encode the complete board-approved initial-world parameter schema with unresolved values retained explicitly. User-facing environment authoring controls remain subject to user review before GUI implementation.
