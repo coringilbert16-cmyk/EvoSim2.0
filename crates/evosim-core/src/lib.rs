@@ -4,7 +4,7 @@
 //! serializable world identity. Biological rules will be introduced through
 //! explicit, testable domain modules rather than GUI code.
 
-use std::fmt;
+use std::fmt;\n\npub mod identity;\n\nuse identity::RunId;
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const STATE_SCHEMA_VERSION: u32 = 1;
@@ -29,7 +29,7 @@ impl std::error::Error for SimulationError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SimulationConfig {
     pub seed: u64,
-    pub run_id: String,
+    pub run_id: RunId,
 }
 
 impl SimulationConfig {
@@ -45,7 +45,7 @@ impl SimulationConfig {
 pub struct SimulationState {
     pub schema_version: u32,
     pub engine_version: String,
-    pub run_id: String,
+    pub run_id: RunId,
     pub seed: u64,
     pub tick: u64,
 }
@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn new_run_starts_at_zero_and_advances() {
-        let mut state = SimulationState::initialize(SimulationConfig::new(42, "test-run"));
+        let mut state = SimulationState::initialize(SimulationConfig::new(42, RunId::new("test-run").unwrap()));
         assert_eq!(state.tick, 0);
         state.step().unwrap();
         assert_eq!(state.tick, 1);
@@ -126,7 +126,7 @@ mod tests {
 
     #[test]
     fn snapshot_round_trip_preserves_state() {
-        let mut state = SimulationState::initialize(SimulationConfig::new(7, "round-trip"));
+        let mut state = SimulationState::initialize(SimulationConfig::new(7, RunId::new("round-trip").unwrap()));
         state.step().unwrap();
         state.step().unwrap();
         let restored = SimulationState::restore(state.snapshot()).unwrap();
@@ -138,7 +138,7 @@ mod tests {
         let snapshot = SimulationSnapshot {
             schema_version: STATE_SCHEMA_VERSION + 1,
             engine_version: "future".into(),
-            run_id: "test".into(),
+            run_id: RunId::new("test").unwrap(),
             seed: 1,
             tick: 0,
         };
