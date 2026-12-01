@@ -1,5 +1,8 @@
 # Step 0.1 — Canonical Quantity and Material Contracts
 
+> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** representation contracts, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implemented types do not approve biological conversion or transport rules.
+
+
 **Status:** Initial Rust contract layer implemented; CI verification pending for this commit series.
 
 ## Implemented
@@ -12,12 +15,14 @@
 - Inventory entries retain material identity, definition version, and quantity basis.
 - No conversions between mass, amount, and count are inferred. Such conversions require explicit approved material properties and rules.
 
+## ESTABLISHED representation boundaries
+
 ## Scientific boundaries preserved
 
 - A material definition does not imply biological usability, membership in R1–R10, or participation in any transformation.
 - This implementation does not classify glucose, clay, quartz, or any other named substance into a functional resource category.
 - Energy in joules is a physical quantity, not an ATP reserve and not a spendable environmental energy currency.
-- No stoichiometry, molecular weights, densities, rates, or calibration values are introduced.
+- No stoichiometry, molecular weights, densities, rates, or calibration values are introduced. These remain **UNDECIDED** until their scientific contracts are approved.
 - Quantity wrappers validate representation only; domain owners and transaction logic will enforce conservation and inventory ownership.
 
 ## Known limitations / next work
