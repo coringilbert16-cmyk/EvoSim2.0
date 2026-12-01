@@ -1027,6 +1027,37 @@ mod tests {
     }
 
     #[test]
+    fn organism_position_heading_and_explicit_footprint_are_independent() {
+        let position = WorldPosition::new(-0.25, 0.5).unwrap();
+        let heading = OrganismHeading::H30;
+        let footprint = footprint(&[(0, 0), (1, 0)]);
+
+        let baseline =
+            OrganismSpatialState::new(position, heading, footprint.clone());
+        let moved_position = OrganismSpatialState::new(
+            WorldPosition::new(4.0, -2.0).unwrap(),
+            heading,
+            footprint.clone(),
+        );
+        let changed_heading =
+            OrganismSpatialState::new(position, OrganismHeading::H210, footprint.clone());
+        let changed_footprint =
+            OrganismSpatialState::new(position, heading, footprint(&[(0, 1)]));
+
+        assert_ne!(baseline.position(), moved_position.position());
+        assert_eq!(baseline.heading(), moved_position.heading());
+        assert_eq!(baseline.footprint(), moved_position.footprint());
+
+        assert_eq!(baseline.position(), changed_heading.position());
+        assert_ne!(baseline.heading(), changed_heading.heading());
+        assert_eq!(baseline.footprint(), changed_heading.footprint());
+
+        assert_eq!(baseline.position(), changed_footprint.position());
+        assert_eq!(baseline.heading(), changed_footprint.heading());
+        assert_ne!(baseline.footprint(), changed_footprint.footprint());
+    }
+
+    #[test]
     fn occupancy_registration_rejects_missing_patches_and_overlap() {
         let world = spatial_world();
         let mut occupancy = SpatialOccupancy::new();
