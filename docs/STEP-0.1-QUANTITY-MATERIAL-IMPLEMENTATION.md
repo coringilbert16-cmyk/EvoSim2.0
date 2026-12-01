@@ -1,6 +1,6 @@
 # Step 0.1 — Canonical Quantity and Material Contracts
 
-> **Decision IDs:** [EVO-MAT-001, EVO-ENV-001, EVO-ENER-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md). These types establish representation and validation boundaries; they do not approve unlisted transport or biochemical equations.
+> **Decision IDs:** [EVO-MAT-001, EVO-ENV-001, EVO-ENER-001, EVO-WORLD-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md). These types establish representation and validation boundaries; they do not approve unlisted transport or biochemical equations.
 
 
 > **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** representation contracts, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implemented types do not approve biological conversion or transport rules.
