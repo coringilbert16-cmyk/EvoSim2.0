@@ -341,7 +341,7 @@ mod tests {
     use super::*;
     use crate::{
         identity::MaterialDefinitionId,
-        quantity::{AmountOfSubstanceMol, MaterialQuantity},
+        quantity::{AmountOfSubstanceMol, MaterialQuantity, PressurePascal, TemperatureKelvin, PhValue},
     };
 
     fn geometry(columns: u32, rows: u32) -> WorldGeometry {
@@ -355,6 +355,17 @@ mod tests {
         .unwrap()
     }
 
+
+    // Approved Step 7.11B.3J reference-condition fixture (20 °C, pH 7.2,
+    // 101.325 kPa); this is explicit test data, not a constructor default.
+    fn conditions() -> EnvironmentalConditions {
+        EnvironmentalConditions::new(
+            TemperatureKelvin::new(293.15).unwrap(),
+            PhValue::new(7.2).unwrap(),
+            Some(PressurePascal::new(101_325.0).unwrap()),
+        )
+    }
+
     fn patches(columns: u32, rows: u32) -> Vec<Patch> {
         let mut result = Vec::new();
         for y in 0..rows {
@@ -364,6 +375,7 @@ mod tests {
                         PatchId::new(format!("patch-{x}-{y}")).unwrap(),
                         PatchCoordinate::new(x, y),
                         Vec::new(),
+                        conditions(),
                     )
                     .unwrap(),
                 );
@@ -417,6 +429,7 @@ mod tests {
             PatchId::new("other-id").unwrap(),
             PatchCoordinate::new(0, 0),
             Vec::new(),
+            conditions(),
         )
         .unwrap();
         assert_eq!(
@@ -507,6 +520,7 @@ mod tests {
             PatchId::new("patch-0-0").unwrap(),
             PatchCoordinate::new(0, 0),
             vec![entry],
+            conditions(),
         )
         .unwrap();
         assert_eq!(patch.material_inventories().len(), 1);
@@ -529,7 +543,8 @@ mod tests {
             Patch::new(
                 PatchId::new("patch-0-0").unwrap(),
                 PatchCoordinate::new(0, 0),
-                vec![count_entry, amount_entry]
+                vec![count_entry, amount_entry],
+                conditions()
             )
             .unwrap_err(),
             EnvironmentError::DuplicateMaterialInventoryEntry
