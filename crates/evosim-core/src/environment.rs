@@ -5,7 +5,7 @@
 use crate::{
     identity::{BoundaryDefinitionId, PatchId, WorldId},
     material::MaterialInventoryEntry,
-    quantity::{LengthMetre, PressurePascal, TemperatureKelvin, PhValue},
+    quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin},
 };
 use std::collections::HashSet;
 use std::fmt;
@@ -341,7 +341,7 @@ mod tests {
     use super::*;
     use crate::{
         identity::MaterialDefinitionId,
-        quantity::{AmountOfSubstanceMol, MaterialQuantity, PressurePascal, TemperatureKelvin, PhValue},
+        quantity::{\n            AmountOfSubstanceMol, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin,\n        },
     };
 
     fn geometry(columns: u32, rows: u32) -> WorldGeometry {
@@ -354,7 +354,6 @@ mod tests {
         )
         .unwrap()
     }
-
 
     // Approved Step 7.11B.3J reference-condition fixture (20 °C, pH 7.2,
     // 101.325 kPa); this is explicit test data, not a constructor default.
