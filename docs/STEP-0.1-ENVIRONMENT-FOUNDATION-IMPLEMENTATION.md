@@ -54,7 +54,7 @@ Still outside this foundation slice:
 - Finite irregular world neighbor lookup; absent coordinates do not create patches or wrap.
 - Explicit holes/disconnected components.
 - Duplicate IDs/coordinates and empty-world rejection.
-- Pointy-top physical dimensions and axial-to-world coordinate mapping using `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`; this agrees with the implemented `WorldGeometry::patch_center` and the approved definition of d as centre-to-centre spacing.
+- Pointy-top physical dimensions and axial-to-world coordinate mapping using `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`; this agrees with the implemented `WorldGeometry::patch_center` and the approved definition of d as centre-to-centre spacing (`pointy_top_physical_geometry_uses_one_independent_scale`, `geometry_outputs_preserve_dimensional_quantity_types`, `axial_physical_mapping_obeys_origin_and_pointy_top_orientation`, `all_six_axial_neighbors_are_exactly_one_center_spacing_apart`).
 - Twelve-heading enumeration independent of patch topology.
 - Nonpositive/non-finite geometry rejection and integer coordinate-edge handling.
 - Patch-local material identity and duplicate-inventory validation.
