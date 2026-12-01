@@ -4,7 +4,7 @@
 //! from the configured centre-to-centre spacing and effective depth.
 
 use crate::{
-    identity::{BoundaryDefinitionId, PatchId, WorldId},
+    identity::{BoundaryDefinitionId, OrganismId, PatchId, WorldId},
     material::MaterialInventoryEntry,
     quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
 };
