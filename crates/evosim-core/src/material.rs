@@ -4,10 +4,7 @@
 //! resource types. A material definition identifies a modeled substance;
 //! whether and how it is usable is specified by other approved contracts.
 
-use crate::{
-    identity::MaterialDefinitionId,
-    quantity::MaterialQuantity,
-};
+use crate::{identity::MaterialDefinitionId, quantity::MaterialQuantity};
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,7 +17,9 @@ impl fmt::Display for MaterialDefinitionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::EmptyDisplayName => f.write_str("material display name must not be empty"),
-            Self::ZeroVersion => f.write_str("material definition version must be greater than zero"),
+            Self::ZeroVersion => {
+                f.write_str("material definition version must be greater than zero")
+            }
         }
     }
 }
@@ -137,9 +136,7 @@ mod tests {
     #[test]
     fn inventory_entry_retains_material_version_and_quantity_basis() {
         let id = MaterialDefinitionId::new("material:glucose").unwrap();
-        let quantity = MaterialQuantity::Amount(
-            AmountOfSubstanceMol::new(0.25).unwrap(),
-        );
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap());
         let entry = MaterialInventoryEntry::new(id.clone(), 3, quantity).unwrap();
         assert_eq!(entry.material_id(), &id);
         assert_eq!(entry.material_version(), 3);
