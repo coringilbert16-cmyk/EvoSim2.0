@@ -159,9 +159,9 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [ ] Complete approved range validation and cross-field physical-consistency checks for every field in the final initial-world schema; do not invent ranges or constraints. **[EVO-CONFIG-001]** [Governing source: Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
 - [ ] Define configuration/model/catalog/schema version evolution and migration policy, including a compatibility matrix. Current foundation pins exact version IDs and rejects mismatches; it does not provide migration or a version registry. **[Governing source: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [lib.rs](../crates/evosim-core/src/lib.rs)
 
-### 0.1.E Foundation audit and closure
+### 0.1.E Foundation implementation audit and closure
 
-- [~] Complete the board → decision register → roadmap → contract/source/test-reference synchronization audit. This checks consistent wording, status and links only; it does not replace Step 0.1 specification, implementation, test-coverage or CI exit gates. **[Governing source: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Audit register](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) · [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Board governance page](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW)
+
 - [ ] Perform adversarial correctness audit of quantity, material, identity, configuration and spatial foundation implementations. **[Governing source: EVO-SW-001, EVO-MAT-001, EVO-CONFIG-001, EVO-WORLD-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Rust core](../crates/evosim-core/src/)
 - [ ] Verify all public foundation APIs preserve invariants and reject invalid states without partial mutation. **[Governing source: EVO-SW-001, EVO-CONFIG-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Rust core](../crates/evosim-core/src/)
 - [ ] Verify test coverage maps to approved contracts, including negative tests and boundary cases. **[Governing source: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
@@ -169,7 +169,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [ ] Update implementation records and this checklist to reflect audited facts. **[Governing source: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [docs](./)
 - [ ] Run full CI on the exact final Step 0.1 commit and record the run. **[Governing source: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [CI workflow](../.github/workflows/ci.yml)
 
-**Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. The [Complete Cross-Artifact Audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) must be closed on the exact final commit with no unresolved contradiction or untraceable Step 0.1 requirement. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
+**Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
 
 ---
 
