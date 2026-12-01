@@ -77,7 +77,7 @@ This document is the project-level source of truth for development progress. Upd
 
 **Purpose:** Build the smallest reliable, tested software foundation on which later systems can be implemented. This is deliberately limited to repository/toolchain foundations, canonical types/identity, world representation, initial spatial state representation, and immutable configuration/run identity contracts.
 
-**Not included:** Full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, complete biological state, transformation mechanics, or a production GUI. Those have their own milestones below.
+**Not included:** Full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, environmental redistribution, physical movement execution/interpolation, complete biological state, transformation mechanics, or a production GUI. Those have their own milestones below.
 
 **Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet.
 
@@ -231,7 +231,7 @@ This document is the project-level source of truth for development progress. Upd
 - [ ] Account for energy yields, costs, dissipation and coupling without duplicate spendable reserves.
 - [ ] Test energy balance and reject unaccounted ATP creation or expenditure.
 
-### 0.3.C Environmental transport and local access
+### 0.3.C Environmental transport, physical movement and local access
 
 - [ ] Implement local patch inventory access and transfer constraints.
 - [ ] Implement redistribution only between adjacent hex patches.
