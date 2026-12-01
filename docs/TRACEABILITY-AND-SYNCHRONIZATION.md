@@ -41,6 +41,7 @@ Use stable IDs so references survive title edits and board rearrangement. Do not
 | `EVO-STRUCT-001` | Reference MVS selective membrane and external support; one-boundary software abstraction | Reference profile ESTABLISHED; one-boundary abstraction PROVISIONAL | 04 — Structures & Information; 01 — Project Charter |
 | `EVO-INFO-001` | Finite heritable information associated with its material carrier | Heritable role ESTABLISHED; functional/opaque abstraction ESTABLISHED for initial MVS; higher resolution in future profiles UNDECIDED | 04 — Structures & Information; 14.11B — Initial World & Numerical Calibration |
 | `EVO-CONFIG-001` | Reproducible, versioned initial-world configuration with explicit unresolved values/provenance | ESTABLISHED architectural requirement; complete field schema IN PROGRESS | 14.6–14.8 — Persistence, Validation & Configuration; Step 0.1 configuration design |
+| `EVO-SW-001` | Rust simulation authority; GUI/analysis as non-authoritative clients; CI verification | ESTABLISHED | 12 — Software Architecture; repository CI workflow |
 
 If a board decision is materially changed, create a new decision ID or explicitly supersede the old ID; retain the historical record.
 
