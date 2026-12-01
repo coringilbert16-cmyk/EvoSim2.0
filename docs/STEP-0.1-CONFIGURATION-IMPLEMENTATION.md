@@ -11,6 +11,8 @@
 - ConfigurationParameter<T> preserves a typed value when resolved and explicitly stores None when unresolved.
 - Unresolved parameters cannot carry a value. Approved, derived and provisional parameters cannot omit a value.
 - ParameterProvenance retains unit symbol, source, rationale and typed profile scope.
+- Configuration values implement the `UnitTagged` contract. The declared unit must exactly match the value type's canonical unit symbol at construction; raw untyped floating-point values cannot be used as configuration values.
+- Canonical unit tags are available for the foundation SI quantity types, including concentration in `mol/L`; the explicit dimensionless marker type `()` uses unit `1`.
 - Parameter and profile identities are distinct opaque IDs.
 - Each immutable environment configuration pins its selected `ProfileId`.
 - A parameter set must be non-empty, and every parameter's provenance profile must match the selected configuration profile. Mixed-profile and mismatched-profile sets fail validation before run creation.
@@ -18,7 +20,7 @@
 
 ### Environment configuration
 
-- EnvironmentConfiguration<P> is versioned by configuration ID/version and pins model, catalog and schema versions.
+- EnvironmentConfiguration<P> is versioned by configuration ID/version and pins model, catalog and schema versions through a separate immutable EnvironmentConfigurationMetadata record.
 - P is a profile-specific typed parameter set, so different approved profiles can define their own typed fields without flattening everything into untyped strings.
 - The configuration owns a validated initial World.
 - Fields are private and exposed through read-only accessors. Editing is represented by creating a new version, not mutating the version already referenced by a run.
@@ -50,10 +52,10 @@ CI for the configuration-contract implementation passed formatting, Clippy, Rust
 
 ## Remaining work — do not overstate completion
 
-- The parameter unit symbol is retained as provenance metadata; profile-specific schemas still need dimensional/unit compatibility validation between each field's value type and declared unit. The current generic value type does not yet prove that `mol/L`, `m`, `J`, etc. match the stored Rust value type.
+- Unit compatibility is enforced at the typed parameter constructor using exact canonical unit symbols. Compound dimensions not yet represented by a dedicated quantity type must not be approximated with raw scalars; they require an explicit typed quantity before being admitted to a profile schema.
 - Snapshot is currently an in-memory Rust value, not a durable serialized checkpoint. Save/load, schema migration and recovery from persisted bytes are not implemented.
 - Full continuation state is not yet present: scheduler/phase state, active process instances, RNG internal state, event history and material/energy ledgers remain future checkpoint fields. The seed is retained, but no authoritative RNG stream is implemented.
-- The generic parameter set is a typed extension point; the complete board-approved initial-world parameter schema is not yet encoded. Profile identity and cross-parameter provenance scope are enforced, but completeness of the scientific field list remains a separate gate.
+- The generic parameter set is a typed extension point; the complete board-approved initial-world parameter schema is not yet encoded. Profile identity, cross-parameter provenance scope and value/unit compatibility are enforced, but completeness of the scientific field list remains a separate gate.
 - The GUI does not yet expose environment authoring, validation, save/duplicate/load or run setup. Those user-facing controls require the approved parameter schema and your review before implementation.
 
 ## Next Step 0.1 gate
