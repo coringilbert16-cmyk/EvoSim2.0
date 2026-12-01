@@ -1,7 +1,8 @@
-use evosim_core::{SimulationConfig, SimulationState};
+use evosim_core::{identity::RunId, SimulationConfig, SimulationState};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut simulation = SimulationState::initialize(SimulationConfig::new(1, "local-run"));
+    let run_id = RunId::new("local-run")?;
+    let mut simulation = SimulationState::initialize(SimulationConfig::new(1, run_id));
     simulation.step()?;
     println!(
         "EvoSim2.0 engine {} | run={} | seed={} | tick={}",
