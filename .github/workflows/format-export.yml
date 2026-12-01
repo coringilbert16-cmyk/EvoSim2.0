@@ -10,6 +10,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-original
+          path: crates/evosim-core/src/**/*.rs
+          if-no-files-found: error
+          retention-days: 1
       - name: Format Rust workspace
         run: cargo fmt --all
       - uses: actions/upload-artifact@v4
