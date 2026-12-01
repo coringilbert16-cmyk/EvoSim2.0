@@ -2,7 +2,7 @@
 
 > **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
 
-**Local interpretation:** Five foundations, resource distinctions, energy accounting and evolutionary neutrality are established. The single-boundary membrane and opaque information representation are provisional abstractions, not permanent limits on biological detail.
+**Local interpretation:** Five foundations, resource distinctions, energy accounting and evolutionary neutrality are established. The single-boundary membrane software abstraction is provisional. The functional/opaque information representation is established for the initial MVS profile; it does not prescribe the resolution of every future organism profile.
 
 
 **Status:** Repository summary reconciled to the approved developmental board on 2026-12-01. The live EvoSim2.0 tldraw board and its numbered canonical contracts remain the detailed scientific authority. This file is a concise orientation, not a substitute for those specifications.
@@ -19,7 +19,7 @@ The model has five interdependent, genome-governed foundations:
 2. **Reactions** — one shared, configurable Transformation Engine for all seven functional categories: acquisition/release; breakdown/conversion; energy transformation; synthesis; assembly/construction; information copying/inheritance/reproduction; turnover/recycling/repair.
 3. **Structures** — integrated physical structures with configurable composition, organization, properties, condition and performance. The reference MVS specifies one selective membrane and one external support layer (**established for that profile only**); the general model permits ordered multilayer structures. Representing the membrane as one organizational boundary is **provisional**, not a universal physical-layer limit.
 4. **Energy** — one organismal ATP reserve as the abstract intracellular energy currency. Environmental energy sources and gradients are distinct potential sources, not a second spendable currency. Capture, transfer, work and dissipation are explicit and accounted.
-5. **Information** — one finite, heritable information system that configures capabilities across all five foundations and is associated with its material carrier (**established**). An opaque payload is the **provisional initial abstraction**; it does not permanently prohibit more detailed sequence-, component- or molecule-level representations if later required. Decoded DNA/RNA sequence simulation is not a current requirement.
+5. **Information** — one finite, heritable information system that configures capabilities across all five foundations and is associated with its material carrier (**established**). An opaque payload is the **established initial-MVS abstraction**; higher-resolution sequence-, component- or molecule-level representation in future profiles is outside current scope and requires a separate scientific decision. Decoded DNA/RNA sequence simulation is not a current requirement.
 
 The genome configures biological capabilities and versioned transformation rules. Capabilities determine what an organism can attempt; the shared engine evaluates whether an operation is currently valid. No preferred pathway, substrate, product, equation, complexity level or evolutionary outcome is hard-coded. A valid mutation or transformation is not necessarily beneficial.
 
