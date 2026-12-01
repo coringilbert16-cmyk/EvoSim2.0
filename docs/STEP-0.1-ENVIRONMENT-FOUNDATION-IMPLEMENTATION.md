@@ -6,7 +6,7 @@
 
 
 **Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. Rust workspace formatting has been applied. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
-**Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position). **Decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-ENV-001].
+**Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position). **Decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-ENV-001]. The live board's Spatial Contract 04 card still contains a stale proposal label and an incorrect patch-center formula; see AUD-010. Until the board card is corrected and read back, use this implementation record and the tested `WorldGeometry::patch_center` formula as the reconciled software contract, not the stale formula on that card.
 
 ## Implemented
 
@@ -51,7 +51,7 @@ Still outside this foundation slice:
 - Finite irregular world neighbor lookup; absent coordinates do not create patches or wrap.
 - Explicit holes/disconnected components.
 - Duplicate IDs/coordinates and empty-world rejection.
-- Pointy-top physical dimensions and axial-to-world coordinate mapping.
+- Pointy-top physical dimensions and axial-to-world coordinate mapping using `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`; this agrees with the implemented `WorldGeometry::patch_center` and the approved definition of d as centre-to-centre spacing.
 - Twelve-heading enumeration independent of patch topology.
 - Nonpositive/non-finite geometry rejection and integer coordinate-edge handling.
 - Patch-local material identity and duplicate-inventory validation.
