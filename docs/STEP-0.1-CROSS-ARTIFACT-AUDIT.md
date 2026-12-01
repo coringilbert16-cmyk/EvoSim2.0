@@ -133,7 +133,7 @@ This is a gap inventory, not approval to add every wrapper immediately. The miss
 
 | Approved quantity domain | Current representation | Audit disposition |
 |---|---|---|
-| Length (m) | `LengthMetre`; domain geometry fields carry explicit `_m` suffixes. | Implemented for current foundation. |
+| Length (m) | `LengthMetre`; `WorldGeometry` exposes side length, flat-to-flat/point-to-point diameters and shared edge length as typed values. Axial patch-center coordinates return `WorldPosition` with metre-labelled accessors. | Implemented for current geometry API. |
 | Area (m²) | `AreaSquareMetre`; `WorldGeometry::patch_area()` returns the typed value. | Implemented for current geometry API; no independent area configuration field is introduced. |
 | Volume (m³) | `VolumeCubicMetre`; `WorldGeometry::patch_volume()` returns the typed value. | Implemented for current geometry API. |
 | Mass (kg) | `MassKg`; material inventory supports mass basis. | Implemented for current foundation. |
