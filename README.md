@@ -6,6 +6,10 @@ An evolutionary simulator beginning from the necessary functions of single-cellu
 
 The live developmental specification and decision board is maintained in [tldraw — EvoSim2.0](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page). The board is the working visual specification; this repository is the version-controlled implementation. Approved decisions should be translated into concise, traceable implementation contracts here. The board and repository are linked references, not an automatic bidirectional sync.
 
+## Development roadmap
+
+The milestone plan and live master checklist are maintained in [docs/DEVELOPMENT-ROADMAP.md](docs/DEVELOPMENT-ROADMAP.md). Completed tasks are marked there only after implementation and verification. The current active milestone is Step 0.1 — Executable software foundation.
+
 ## Software foundation
 
 The implementation is organized as a Rust simulation engine, a TypeScript/React interactive GUI, and Python-based scientific analysis tools.
