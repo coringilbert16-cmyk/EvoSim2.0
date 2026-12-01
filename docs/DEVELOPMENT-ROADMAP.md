@@ -271,7 +271,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.3.D Shared transaction model
 
-**Decision status:** One shared engine and mutable transformation definitions are established architectural requirements. Detailed D1–D10 equations, transaction schema, kinetic algorithms, resource-conflict rules and transaction-interaction semantics remain undecided until approved.
+**Decision status:** One shared engine, mutable transformation definitions, the Universal Transformation Specification and the Step 7.11.2 kinetic framework are established. The initial D1–D10 catalogue exists, but definition-level completion varies; audit each definition for its executable equation, stoichiometry, coefficients, selected rate-law family, calibrated parameters and acceptance criteria. Exact simultaneous-request arbitration and conflict policies also require reconciliation.
 
 - [ ] Define typed transaction definitions separately from execution engine mechanics.
 - [ ] Define transaction requests, immutable-snapshot evaluation results and commit records.
