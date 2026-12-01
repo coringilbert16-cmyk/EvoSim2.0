@@ -249,10 +249,10 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.3.C Environmental transport, physical movement and local access
 
-**Decision status:** Adjacent-patch-only redistribution and twelve-heading/explicit-footprint representations are established. Transport laws, movement rates/costs, interpolation, position-to-footprint mapping and detailed collision/boundary mechanics remain undecided.
+**Decision status:** Adjacent-patch-only redistribution and its high-level drivers (material-specific transport properties, local gradients/availability, conditions, barriers and capacity/rate) are established. Exact per-material transport laws/equations and numerical calibration remain undecided. Twelve headings and explicit footprints are established; movement rates/costs, interpolation, position-to-footprint mapping and detailed collision/boundary mechanics remain undecided.
 
 - [ ] Implement local patch inventory access and transfer constraints.
-- [ ] Implement redistribution only between adjacent hex patches. **[ESTABLISHED CONSTRAINT; TRANSPORT MECHANISM UNDECIDED]** Do not select a diffusion/flow/active/random transport law, rate or coefficient without approval.
+- [ ] Implement the approved configurable redistribution contract between adjacent hex patches. **[EVO-ENV-001; HIGH-LEVEL DRIVERS ESTABLISHED, EXACT PER-MATERIAL LAWS/EQUATIONS/CALIBRATION UNDECIDED]** Do not choose a particular law, coefficient or rate without definition-specific approval.
 - [ ] Ensure no non-adjacent environmental redistribution bypass. **[ESTABLISHED]**
 - [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
 - [ ] Specify movement path interpolation and swept-volume collision semantics from an approved physical model. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
