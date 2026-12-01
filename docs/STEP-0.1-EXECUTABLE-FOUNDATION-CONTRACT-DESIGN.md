@@ -67,7 +67,7 @@ A validated immutable configuration version contains:
 - scheduler/runtime controls and explicitly supported interventions;
 - exact schema/model/catalog version pins.
 
-A candidate configuration is validated in full before a run exists. Unsupported or missing required settings reject initialization atomically. The finite hex patch set is configurable; the MVS reference 40×40 patch count is profile data, not a square geometry or universal engine limit. Unresolved calibration values remain required inputs or explicitly unresolved profile fields; do not invent defaults.
+A candidate configuration is validated in full before a run exists. Unsupported or missing required settings reject initialization atomically. The finite hex patch set is configurable. The historical MVS “40×40” notation does not yet establish a numeric total of 1,600 patches or a radius and must not be encoded as a rectangular grid; the reference-size migration remains unresolved. Unresolved calibration values remain required inputs or explicitly unresolved profile fields; do not invent defaults.
 
 ## 4. World and Environment ownership contract
 
