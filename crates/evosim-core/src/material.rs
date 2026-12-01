@@ -148,18 +148,8 @@ mod tests {
     #[test]
     fn inventory_entries_preserve_material_definition_versions_independently() {
         let id = MaterialDefinitionId::new("material:water").unwrap();
-        let older = MaterialInventoryEntry::new(
-            id.clone(),
-            1,
-            MaterialQuantity::Count(4),
-        )
-        .unwrap();
-        let newer = MaterialInventoryEntry::new(
-            id,
-            2,
-            MaterialQuantity::Count(7),
-        )
-        .unwrap();
+        let older = MaterialInventoryEntry::new(id.clone(), 1, MaterialQuantity::Count(4)).unwrap();
+        let newer = MaterialInventoryEntry::new(id, 2, MaterialQuantity::Count(7)).unwrap();
 
         assert_eq!(older.material_id(), newer.material_id());
         assert_eq!(older.material_version(), 1);
