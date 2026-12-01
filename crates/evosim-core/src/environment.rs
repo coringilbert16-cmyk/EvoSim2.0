@@ -423,7 +423,11 @@ impl SpatialOccupancy {
         organism_id: OrganismId,
         state: OrganismSpatialState,
     ) -> Result<(), EnvironmentError> {
-        if self.world_id.as_ref().is_some_and(|world_id| world_id != world.id()) {
+        if self
+            .world_id
+            .as_ref()
+            .is_some_and(|world_id| world_id != world.id())
+        {
             return Err(EnvironmentError::WorldMismatch);
         }
         if self.organisms.contains_key(&organism_id) {
@@ -455,7 +459,11 @@ impl SpatialOccupancy {
         organism_id: &OrganismId,
         proposal: &MovementProposal,
     ) -> Result<OrganismSpatialState, EnvironmentError> {
-        if self.world_id.as_ref().is_some_and(|world_id| world_id != world.id()) {
+        if self
+            .world_id
+            .as_ref()
+            .is_some_and(|world_id| world_id != world.id())
+        {
             return Err(EnvironmentError::WorldMismatch);
         }
         let current = self

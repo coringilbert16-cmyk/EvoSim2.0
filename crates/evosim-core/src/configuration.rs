@@ -174,7 +174,9 @@ impl<T> RunParameterSet for Vec<ConfigurationParameter<T>> {
         let mut parameter_ids = HashSet::with_capacity(self.len());
         for parameter in self {
             if !parameter_ids.insert(parameter.id().clone()) {
-                return Err(ConfigurationError::DuplicateParameterId(parameter.id().clone()));
+                return Err(ConfigurationError::DuplicateParameterId(
+                    parameter.id().clone(),
+                ));
             }
             if parameter.provenance().profile_scope() != profile {
                 return Err(ConfigurationError::ProfileScopeMismatch);
