@@ -395,6 +395,7 @@ impl MovementProposal {
 /// all-or-nothing: validation completes before any occupancy is changed.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SpatialOccupancy {
+    world_id: Option<WorldId>,
     organisms: HashMap<OrganismId, OrganismSpatialState>,
     occupied_by: HashMap<PatchCoordinate, OrganismId>,
 }
@@ -422,6 +423,9 @@ impl SpatialOccupancy {
         organism_id: OrganismId,
         state: OrganismSpatialState,
     ) -> Result<(), EnvironmentError> {
+        if self.world_id.as_ref().is_some_and(|world_id| world_id != world.id()) {
+            return Err(EnvironmentError::WorldMismatch);
+        }
         if self.organisms.contains_key(&organism_id) {
             return Err(EnvironmentError::DuplicateOrganismId);
         }
@@ -438,6 +442,7 @@ impl SpatialOccupancy {
             self.occupied_by.insert(*coordinate, organism_id.clone());
         }
         self.organisms.insert(organism_id, state);
+        self.world_id.get_or_insert_with(|| world.id().clone());
         Ok(())
     }
 
@@ -450,6 +455,9 @@ impl SpatialOccupancy {
         organism_id: &OrganismId,
         proposal: &MovementProposal,
     ) -> Result<OrganismSpatialState, EnvironmentError> {
+        if self.world_id.as_ref().is_some_and(|world_id| world_id != world.id()) {
+            return Err(EnvironmentError::WorldMismatch);
+        }
         let current = self
             .organisms
             .get(organism_id)
@@ -646,6 +654,7 @@ pub enum EnvironmentError {
     OrganismNotRegistered,
     MovementPathDoesNotStartAtCurrentFootprint,
     SpatialCollision,
+    WorldMismatch,
 }
 
 impl fmt::Display for EnvironmentError {
@@ -686,6 +695,9 @@ impl fmt::Display for EnvironmentError {
             }
             Self::SpatialCollision => {
                 f.write_str("movement or registration overlaps another organism")
+            }
+            Self::WorldMismatch => {
+                f.write_str("spatial occupancy cannot be used with a different world identity")
             }
             Self::DuplicateMaterialInventoryEntry => {
                 f.write_str("patch contains a duplicate material inventory entry")
@@ -1070,6 +1082,56 @@ mod tests {
         assert_eq!(
             occupancy.occupant(PatchCoordinate::new(0, 1)),
             Some(&moving)
+        );
+    }
+
+    #[test]
+    fn occupancy_is_bound_to_the_world_where_it_was_created() {
+        let world = spatial_world();
+        let other_world = World::new(
+            WorldId::new("different-world").unwrap(),
+            geometry(),
+            BoundaryCondition::Closed,
+            vec![patch(0, 0, "same-coordinate")],
+        )
+        .unwrap();
+        let mut occupancy = SpatialOccupancy::new();
+        let organism = OrganismId::new("world-bound-organism").unwrap();
+        occupancy
+            .register(
+                &world,
+                organism.clone(),
+                OrganismSpatialState::new(
+                    WorldPosition::new(0.0, 0.0).unwrap(),
+                    OrganismHeading::H0,
+                    footprint(&[(0, 0)]),
+                ),
+            )
+            .unwrap();
+
+        let state = OrganismSpatialState::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            footprint(&[(0, 0)]),
+        );
+        assert_eq!(
+            occupancy.register(&other_world, OrganismId::new("other").unwrap(), state),
+            Err(EnvironmentError::WorldMismatch)
+        );
+
+        let proposal = MovementProposal::new(
+            WorldPosition::new(1.0, 0.0).unwrap(),
+            OrganismHeading::H30,
+            vec![footprint(&[(0, 0)])],
+        )
+        .unwrap();
+        assert_eq!(
+            occupancy.validate_movement(&other_world, &organism, &proposal),
+            Err(EnvironmentError::WorldMismatch)
+        );
+        assert_eq!(
+            occupancy.occupant(PatchCoordinate::new(0, 0)),
+            Some(&organism)
         );
     }
 
