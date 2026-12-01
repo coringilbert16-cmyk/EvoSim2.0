@@ -1,6 +1,6 @@
 # EvoSim2.0 — Development Roadmap and Master Checklist
 
-> **Decision status:** See [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+> **Traceability protocol:** Follow [TRACEABILITY-AND-SYNCHRONIZATION.md](TRACEABILITY-AND-SYNCHRONIZATION.md) for every change. See the [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
 
 **Roadmap status rule:** Checklist completion means implementation evidence exists; it does not by itself approve a scientific mechanism. Each item inherits the status in the [Decision Status Register](DECISION-STATUS-REGISTER.md) unless explicitly marked.
 
@@ -10,7 +10,11 @@
 **Specification authority:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)  
 **Implementation authority:** This repository, with `crates/evosim-core` authoritative for simulation behavior.
 
-This document is the project-level source of truth for development progress. Update it whenever a task is completed, reopened, split, or moved. Do not mark an item complete because it has merely been discussed, approved, documented, or partially scaffolded.
+This document is the project-level source of truth for development progress. Update it whenever a task is completed, reopened, split, or moved. Each task must cross-reference stable decision ID(s), exact board page/card, repository contract, implementation path and verification evidence. Do not mark an item complete because it has merely been discussed, approved, documented, or partially scaffolded. A task is reconciled only when every affected artifact agrees.
+
+## Mandatory task traceability
+
+Every non-trivial checklist item must identify: **Decision ID(s)**, **board page/card**, **repository contract**, **implementation path**, and **test/acceptance evidence**. If implementation or verification is not yet due, say so explicitly. Scientific status (ESTABLISHED / PROVISIONAL / UNDECIDED / SUPERSEDED) is separate from implementation status. See the [full synchronization protocol](TRACEABILITY-AND-SYNCHRONIZATION.md).
 
 ## How to use this checklist
 
@@ -29,7 +33,7 @@ This document is the project-level source of truth for development progress. Upd
 
 | Area | Primary location |
 |---|---|
-| Scientific-to-software traceability | [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) |
+| Scientific-to-software traceability | [Traceability and synchronization protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md) |
 | Architecture and ownership boundaries | [Architecture](ARCHITECTURE.md) |
 | Project-level principles | [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) |
 | Executable foundation contract | [Step 0.1 contract design](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) |
@@ -51,19 +55,21 @@ This document is the project-level source of truth for development progress. Upd
 
 ### 0.A Scientific specification integrity
 
-- [x] Establish the developmental board as the scientific decision authority. [Board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)
-- [x] Establish ten canonical internal functional resource types R1–R10 and distinguish them from environmental substances. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
-- [x] Establish ATP as the single abstract intracellular spendable energy currency, distinct from material inventories and energy measured in physical units. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [x] Establish five integrated biological foundations: Materials, Reactions, Structures, Energy and Information. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [x] Establish seven transformation categories as classifications executed by one shared transformation engine, not seven independent engines. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [x] Establish that transformation definitions/equations are mutable through evolution and that validity does not imply benefit. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
-- [x] Establish finite heritable information as a model concept. **[PROVISIONAL]** Use an opaque initial representation without making decoded DNA/RNA sequence simulation mandatory or permanently forbidden. [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish the developmental board as the scientific decision authority. **[EVO-ARCH-001]** [Board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)
+- [x] Establish ten canonical internal functional resource types R1–R10 and distinguish them from environmental substances. **[EVO-MAT-001]** [Board: 02 — Shared Material System](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish ATP as the single abstract intracellular spendable energy currency, distinct from material inventories and energy measured in physical units. **[EVO-ENER-001]** [Board: 00 — Overview & Integrated Model](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Establish five integrated biological foundations: Materials, Reactions, Structures, Energy and Information. **[EVO-ARCH-001]** [Board: 01 — Project Charter & Core Principles](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Establish seven transformation categories as classifications executed by one shared transformation engine, not seven independent engines. **[EVO-TRANS-001]** [Board: 03 — Reactions Foundation](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Establish that transformation definitions/equations are mutable through evolution and that validity does not imply benefit. **[EVO-EVOL-001]** [Board: 03 — Reactions Foundation](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
+- [x] Establish finite heritable information as a model concept. **[EVO-INFO-001; opaque internal representation PROVISIONAL]** Use a functional initial representation without making decoded DNA/RNA sequence simulation mandatory or permanently forbidden. [Board: 04 — Structures & Information](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Master charter](EVOSIM-2.0-MASTER-CHARTER.md)
 - [x] Establish the initial minimum-viable-system profile separately from universal engine constraints. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 - [x] Reconcile energy-source accounting so chemical energy is not duplicated as an independently spendable environmental reserve. [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md)
 - [x] Reconcile the architecture ownership model: Environment and Organism own state; Transformation Engine evaluates; Simulation Engine coordinates. [Architecture](ARCHITECTURE.md)
 - [x] Reconcile scheduler phase order, snapshot evaluation, explicit conflict resolution and atomic commit requirements. [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
-- [ ] Record the approved twelve-heading / hex-grid spatial change on the authoritative board and verify the board matches the repository contract. [Board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page) · [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md)
+- [x] Record the approved twelve-heading / hex-grid spatial change on the authoritative board and verify its primary contract. **[EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001]** [Board: 05 — Environment](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md). **Follow-up:** visibly mark all retained square/eight-neighbor cards SUPERSEDED and complete the full cross-artifact audit.
 - [ ] Keep unresolved scientific calibrations explicitly listed with their source decision, owner and blocking milestone; never silently turn unknowns into defaults. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [~] Establish and apply the project-wide board → decision register → roadmap → implementation → tests/CI traceability protocol; audit and reconcile all existing references. [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
 
 ### 0.B Architecture and verification strategy
 
@@ -71,8 +77,8 @@ This document is the project-level source of truth for development progress. Upd
 - [x] Define Rust as the sole authority for simulation state and behavior. [Architecture](ARCHITECTURE.md)
 - [x] Define GUI and analysis as non-authoritative clients/observers. [Architecture](ARCHITECTURE.md)
 - [x] Define change-control expectations when an approved board decision changes. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [ ] Audit every current implementation contract against the latest board and remove superseded assumptions. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
-- [ ] Maintain explicit traceability from every implemented scientific behavior to an approved requirement and test. [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Audit every current implementation contract against the latest board and remove or visibly supersede stale assumptions. **[ALL DECISION IDs]** [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Maintain explicit traceability from every implemented scientific behavior to an approved requirement and test. **[ALL IMPLEMENTED DECISION IDs]** [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md)
 
 **Exit criteria:** The approved model, system ownership, major interfaces, invariants and verification obligations are traceable. Unresolved numerical or mechanistic decisions are explicitly recorded and are not guessed. This step can remain under controlled revision without reopening completed implementation milestones.
 
