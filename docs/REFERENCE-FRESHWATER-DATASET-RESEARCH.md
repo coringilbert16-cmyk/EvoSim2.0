@@ -963,3 +963,34 @@ The accessible evidence now supports a more precise research approach:
 7. Keep direct observations, harmonized derivatives, remote-sensing estimates and model extrapolations in separate evidence classes.
 
 No nominal concentration, oxygen inclusion requirement, nutrient partition, waterbody weighting scheme, salinity formula, or new dynamic reaction has been approved. Existing architecture and decision statuses remain unchanged.
+
+
+## 2026-12-02 — lake-like reference profile: new source assessment
+
+The source assessment is recorded in [LAKE-REFERENCE-DATA-COVERAGE-ASSESSMENT.md](research/LAKE-REFERENCE-DATA-COVERAGE-ASSESSMENT.md). It adds SWatCh, the global lake water-quality database of Naderian et al. (2024), and explicit reservoir classification/coverage considerations. The assessment is based on published dataset documentation and coverage tables; it is not a substitute for extracting and analyzing the raw sample records.
+
+### Additional candidate datasets
+
+#### 8. SWatCh — Surface Water Chemistry database
+- **Waterbody class:** lakes/ponds and reservoirs are explicitly separated from riverine sites.
+- **Scale:** 33,722 sites and 5,062,980 samples across seven continents, 24 chemistry variables, 1960–2022.
+- **Coverage:** Ca, Mg, K, Na, alkalinity, ANC, carbonate, bicarbonate, sulfate, nitrate, nitrite, chloride, fluoride, phosphorus, phosphate, ammonium, pH, temperature, CO2, TIC, DIC, TOC and DOC, with multiple sample fractions.
+- **Strengths:** standardized names/units, sample fractions/speciation, censoring and detection-limit fields, method and sample metadata; duplicate sites/samples and flagged low-quality data addressed.
+- **Limitations:** built for acidification research; global spatial coverage is uneven and concentrated in North/South America and Europe. Lake/pond and reservoir site counts are much smaller than river counts; coverage falls sharply for multi-parameter combinations and long time series. Not every record has analytical method metadata. Its source datasets overlap GEMStat, GLORICH and Waterbase; avoid double counting.
+- **Source:** Rotteveel et al. (2022), https://doi.org/10.5194/essd-14-4667-2022; data DOI https://doi.org/10.5281/zenodo.6484939.
+
+#### 9. A Water Quality Database for Global Lakes (AWQDFGL)
+- **Waterbody class:** global lakes; source paper describes lakes and lake datasets, with some lake/reservoir classification ambiguity to verify at record level.
+- **Scale:** 866,390 water-quality records from 13,876 lakes in 77 countries, 1933–2022, plus 55,629 morphometric records.
+- **Coverage:** strong nutrient/trophic and lake context coverage, including chlorophyll-a, total phosphorus, total nitrogen, ammonium, nitrate/nitrite, dissolved oxygen/saturation, DOC, TOC, TON, TSS, total iron, turbidity, lake surface-water temperature and morphology.
+- **Strengths:** broad lake-specific geographic and temporal reach; lake-level identifiers and morphology enable contextual stratification.
+- **Limitations:** chlorophyll-a and nutrient/ecological status are prominent; it is not a complete major-ion/carbonate chemistry source. Many constituent values are sparse or uneven. It compiles multiple published/governmental sources; source lineage and duplication must be audited before combining with those component sources. Licensing/access conditions need confirmation before redistribution.
+- **Sources:** Naderian et al. (2024), https://doi.org/10.1016/j.resconrec.2023.107401; repository https://github.com/roohollahnoori/AWQDFGL.
+
+#### 10. LAGOS-US RESERVOIR extension
+- **Waterbody class:** classifies a subset of conterminous-US lakes >=4 ha as natural lakes or reservoirs.
+- **Scale:** 137,465 classified lake polygons; classification accuracy approximately 80%, improved by comparison to hydrography codes and other methods.
+- **Role:** contextual classifier for reservoir status in the LAGOS-US framework; not itself a chemistry dataset. Link its lake IDs to LAGOS-US LIMNO chemistry when compatible.
+- **Source:** LAGOS-US platform and RESERVOIR module, https://lagoslakes.org/lagos-research-platforms/lagos-us/; DOI https://doi.org/10.6073/pasta/f9aa935329a95dfd69bf895015bc5161.
+
+No numerical reference chemistry or source weighting is approved by this assessment.
