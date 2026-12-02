@@ -157,25 +157,25 @@ These exclusions do not prevent later extensions when a defined simulation requi
 
 ## 8. Open design gates before numerical research
 
-The environment's conceptual identity is now defined. The following are still open and must be resolved before they can become required schema fields or research targets:
+The environment's conceptual identity, spatial representation principles, material catalogue and eight recipe structures are now established. The following details remain open; they constrain final schema and profile selection but do not all block broad evidence gathering:
 
-1. **Patch-domain mapping:** finalize how water, sediment and shoreline context are represented on the existing 2D hex world; one aggregated water column, nonuniform per-patch depth, and model-configured (not externally measured) bathymetry are established, while exact schema and domain mapping remain to be specified.
-2. **Water-flow mechanics:** define the water-surface elevation gradient, adjacent-patch transfer rule, rate/capacity, wetting/drying behavior, update timing and numerical stability for the approved equalization principle.
-3. **Essential organism dependency map:** map the active initial organism capabilities and transformations to the minimum environmental materials, conditions and phases they actually require.
-4. **Material-pool granularity:** decide which major pools need separate identities versus composition members or derived properties, using the dependency map.
+1. **Patch-domain mapping:** water, sediment and shoreline domains are conceptually distinguished on the existing 2D hex world. Exact field/schema mapping and the allocation of every material domain to patches remain open.
+2. **Water-flow mechanics:** the water-surface elevation equalization target is approved. The gradient calculation, adjacent-patch transfer rule, rate/capacity, wetting/drying behavior, update timing and numerical stability remain runtime mechanics for a later milestone.
+3. **Essential organism dependency map:** map the active initial organism capabilities and transformations to the minimum environmental materials, conditions and phases they actually require. This is needed before finalizing which constituents are mandatory in the numerical profile.
+4. **Material-pool granularity:** Levels 1–12 establish the conceptual catalogue and recipe structures. The final profile-specific material fields, composition members and derived properties still need to be mapped against the dependency requirements.
 5. **High-productivity evidence interpretation:** identify defensible ecological indicators for the selected high-productivity character without equating it automatically with blooms, hypoxia or a fixed trophic class.
-6. **Boundary applicability:** reconcile the closed finite-world MVS overlay with the selected lake-like reference profile; no external inflow, atmospheric exchange or energy input is implied unless separately approved.
+6. **Boundary applicability:** preserve the closed finite-world MVS overlay and its explicit boundary semantics; do not imply external inflow, atmospheric exchange or energy input without an approved profile rule.
 7. **Initial map layout:** decide which spatial patterns are required for the first profile; retain user-authored recipe flexibility and do not force a single lake morphology.
 
-## 9. Next workflow — no numerical values yet
+## 9. Next workflow — evidence gathering and calibration
 
-1. Resolve the open structural gates above, prioritizing the organism dependency map and vertical/spatial representation.
-2. Freeze the minimum set of environmental state domains and the required/optional status of each.
-3. Produce a research-variable matrix mapping each required variable to its simulation purpose, required phase/basis, likely source evidence and uncertainty needs.
-4. Only then extract and compare numerical data for those variables. Retain provenance, waterbody class, source lineage, sampling context and uncertainty.
-5. Convert evidence into profile-specific ranges, nominal values and proportions only where the data support them. Do not research or model unused detail.
+1. Continue the organism-to-environment dependency map and remaining structural decisions so the final required/optional variable set is grounded in the configured organism.
+2. In parallel, continue source-level evidence retrieval and constituent-by-source coverage analysis for the approved lake-like target. The limited AWQDFGL extraction is already recorded; NLA 2022, SWatCh, PHALK and other complementary sources remain to be extracted or resolved.
+3. For each candidate constituent, preserve source identity, lake/reservoir/river class, lineage, sampling context, phase/fraction, analytical method, reporting limits, censoring and uncertainty.
+4. Compare class-stratified and lake-balanced distributions; do not treat pooled rows or derivative datasets as independent observations.
+5. Select profile-specific ranges, nominal values and proportions only after the evidence and organism dependency map support them. No numerical baseline or recipe proportions are approved yet.
 
-**Current status:** Environment identity and conceptual domains are defined. The structural gates and organism-to-environment dependency mapping remain to be completed. Numerical resource research is deliberately not started by this blueprint.
+**Current status:** Environment identity and Levels 1–12 conceptual material structures are established. The organism-to-environment dependency map, detailed schema mapping and selected runtime mechanics remain open. Freshwater source research and limited raw-data extraction are underway; no calibrated numerical environmental profile has been approved.
 
 
 ## 10. Approved environmental material catalogue and composition architecture — Levels 1–11 (2026-12-02)
