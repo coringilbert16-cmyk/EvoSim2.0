@@ -26,6 +26,10 @@
 - No stoichiometry, molecular weights, densities, rates, or calibration values are introduced. These remain **UNDECIDED** until their scientific contracts are approved.
 - Quantity wrappers validate representation only; domain owners and transaction logic will enforce conservation and inventory ownership.
 
+## Initial-world quantity-to-schema mapping
+
+The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-72-quantity-to-schema-matrix--initial-world-profile). It distinguishes canonical quantity dimensions from field semantics and records which types are implemented, conditionally required, or still unresolved. In particular, mass concentration and material density share kg/m³ dimensions but are not interchangeable semantic fields; salinity requires an explicit basis; water availability must not duplicate the water inventory; and alkalinity requires a separate equivalent-concentration definition if a profile enables that chemical resolution. No additional wrapper is approved solely by this mapping.
+
 ## Known limitations / next work
 
 - Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
