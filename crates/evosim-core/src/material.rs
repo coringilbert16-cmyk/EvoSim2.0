@@ -336,7 +336,10 @@ mod tests {
         assert_eq!(property.material_id().as_str(), "material:quartz");
         assert_eq!(property.material_version(), 3);
         assert_eq!(property.density().value(), 2_650.0);
-        assert_eq!(property.basis(), MaterialDensityBasis::PureSubstanceReference);
+        assert_eq!(
+            property.basis(),
+            MaterialDensityBasis::PureSubstanceReference
+        );
         assert_eq!(property.phase(), MaterialPhase::Solid);
         assert_eq!(property.reference_temperature().value(), 293.15);
         assert_eq!(property.reference_pressure().value(), 101_325.0);
