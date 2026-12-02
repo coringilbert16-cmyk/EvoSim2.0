@@ -84,6 +84,14 @@ Organism spatial state remains distinct from patch topology:
 
 The twelve organism headings are not the six patch-neighbor directions. Position, heading and footprint must not be inferred from one another.
 
+### 3.2A Lake-like water-column depth and equalization — APPROVED PRINCIPLE; IMPLEMENTATION OPEN
+
+For the environment-first lake-like reference, each patch has one aggregated water column and a patch-specific local water depth. There are no explicit vertical layers in the initial 2D representation. Bed elevation is distinct from water depth; water-surface elevation is derived from bed elevation plus depth. The existing world-geometry nominal effective depth h used by V=A h is not this local bathymetric field.
+
+Connected water-bearing patches exchange water across adjacent hex edges in response to differences in water-surface elevation, tending toward a common surface elevation. Local depth and water volume may differ because bed elevations differ. Internal transfers conserve total water in a closed world; separately configured boundary fluxes remain explicit and accounted. Disconnected water components and explicit barriers do not exchange water.
+
+This is a conceptual/runtime behavior approval only. It does not select the flow equation, gradient discretization, rate/capacity, timestep, wetting/drying behavior, stability method or hydrodynamic solver. It does not authorize runtime flow implementation in Step 0.1 or automatic water movement during initial configuration generation. Existing aqueous phase-volume ledger support does not yet constitute bathymetry or water-flow support.
+
 ### 3.2 Patch as the environmental spatial unit
 
 A patch is the local accounting and environmental-state unit. It may contain:
