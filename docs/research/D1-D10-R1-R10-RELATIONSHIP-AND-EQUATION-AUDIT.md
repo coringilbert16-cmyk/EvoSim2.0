@@ -260,3 +260,12 @@ Recommended order:
 The shared mathematical framework is now explicit: each committed transformation has a defined extent and signed state-change vector across environmental materials, R1–R10 pools, structures/information and ATP. The sum of those state changes determines system evolution, subject to capability, condition, capacity, atomicity and conservation constraints.
 
 The next substantive task is not to invent ten equations from their labels. It is to retrieve the approved D1–D10 definitions and map each one into this common framework, then verify the resulting D-to-R dependencies and equations against the canonical decisions.
+
+
+## 13. Canonical source retrieval attempt — 2026-12-02
+
+The canonical EvoSim2.0 tldraw board was located at https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW and opened twice through the board integration. Both attempts returned an opening request, but the editor view did not connect: the open-board listing remained empty/loading and execution returned “That board is not open.” No board content was read, edited or synchronized.
+
+A targeted search of the accessible GitHub repository for D1, D10, transformation definitions, the seven categories and the R1/R2 resource labels returned no matching canonical definition records. Existing repository documentation therefore remains a secondary framework/reference, not a substitute for the approved board cards.
+
+**Disposition:** D1–D10 definitions, exact card IDs/versions and their definition-specific equations remain unverified. R1–R10 functional identities already transcribed from the approved material board record remain the working resource register, but must be checked against the canonical cards during the same source read-back. Do not populate any D-row or assign coefficients until that read-back succeeds. Retry board access before requesting the user to reproduce or re-enter decisions.
