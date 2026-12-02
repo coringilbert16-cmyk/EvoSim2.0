@@ -645,3 +645,61 @@ All findings are to be translated into EvoSim's existing architecture:
 - do not create a separate salinity inventory or duplicate DIC as a second carbon pool;
 - do not infer accessibility from concentration or composition;
 - keep initial values and provenance in the static reference profile, not as invented runtime stochasticity.
+
+
+---
+
+## Research continuation — source-version and retrieval-path correction (2026-12-02)
+
+**Status:** documentation and retrieval-method update only. No raw observations have been extracted, no dataset has been selected, and no scientific decision or concentration has been approved.
+
+### 1. HydroNUTS latest version corrected
+
+The current record located during this pass is **HydroNUTS v1.1**, DOI [10.5281/zenodo.23584078](https://doi.org/10.5281/zenodo.23584078), published 2026-10-23. It retains the stated compilation of more than 2.7 million TN/TP observations from more than 50,000 stations in 79 countries. Version 1.1 specifically adds 858 lake monitoring stations and restores four lake station IDs omitted from v1.0.
+
+The v1.1 record lists approximately 434.2 MB of files, including:
+- lake and river station tables;
+- separate lake and river TN/TP concentration tables;
+- a source-provenance workbook;
+- a metadata workbook; and
+- a station-allocation script.
+
+**Correction to the earlier register:** v1.0 (DOI 10.5281/zenodo.18626619) is no longer the latest version and must not be treated as the extraction target. Use v1.1 unless a later version is identified at extraction time. The v1.1 record still describes its associated manuscript as under review. Retain record-level source licenses and original measurement provenance. This dataset remains a TN/TP aggregate cross-check, not evidence of individual dissolved nutrient species.
+
+Sources: [HydroNUTS v1.1](https://zenodo.org/records/23584078); [HydroNUTS v1.0](https://zenodo.org/records/18626619).
+
+### 2. GLORICH/PANGAEA retrieval procedure clarified
+
+PANGAEA's current data-access documentation confirms that a DOI landing page exposes machine-readable metadata and data representations through standard HTTP content negotiation. The documented tabular download route requests `text/tab-separated-values` or uses the dataset landing page's `?format=textfile` representation. PANGAEA also documents the `pangaeapy` Python client, whose dataset object exposes both tabular data and parameter metadata.
+
+For GLORICH (DOI 10.1594/PANGAEA.902360), the next retrieval attempt should therefore:
+1. resolve the DOI landing page and inspect its available representations;
+2. retrieve the four linked archive tables and associated documentation together, rather than downloading only the hydrochemistry table;
+3. retain the station, sampling-location, catchment and reference-table joins;
+4. verify checksums/file sizes and preserve the source archive unchanged;
+5. inspect the original units, qualifiers, methods, and derived-value flags before harmonization.
+
+The PANGAEA documentation establishes the supported access mechanism, but the analysis runtime's earlier DNS/network failure remains unresolved. This is a retrieval procedure, not a claim that the GLORICH payload has now been downloaded.
+
+Sources: [PANGAEA Data Access and Reuse](https://wiki.pangaea.de/wiki/Data_Access_and_Reuse); [PANGAEA tools and retrieval clients](https://www.pangaea.de/tools/); [GLORICH dataset DOI](https://doi.org/10.1594/PANGAEA.902360).
+
+### 3. LAGOS-US package retrieval target retained
+
+The LAGOS-US LIMNO v5 EDI package remains the target for lake-surface chemistry inspection (package identifier EDI 1439.5; DOI 10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c). The package is described as containing 47 lake physics, chemistry and biology parameters from surface/epilimnetic observations. The general LAGOSUS R package's public-module access limitation must not be interpreted as proof that the EDI package itself is unavailable.
+
+At retrieval, inspect the EML metadata and the observation table together. Establish the actual parameter definitions, units, sample identifiers, depth/layer, analytical method, source programme, and parameter-specific completeness. Do not extrapolate from the 47-parameter count to assume that all 47 are chemical constituents relevant to the EvoSim reference profile.
+
+Sources: [LAGOS-US LIMNO EDI package](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c); [LAGOS research platform module index](https://lagoslakes.org/lagos-research-platforms/).
+
+### 4. Revised immediate extraction order
+
+1. Attempt GLORICH retrieval through the documented PANGAEA content-negotiation route; preserve all linked tables and documentation.
+2. Retrieve the LAGOS-US LIMNO v5 EDI package and EML metadata; verify the package revision and files.
+3. Retrieve GEMStat v3 with its station, parameter, method and README metadata.
+4. Retrieve HydroNUTS v1.1, not v1.0, and inspect its source workbook before using its measurements.
+5. Keep measured observations separate from modeled daily estimates and extrapolations in the Peters et al. river nutrient product.
+6. Only after raw access succeeds, compute constituent-level counts, sample co-occurrence, lake/river strata, region/season/depth coverage, qualifier/method breakdowns, and source-lineage duplicate checks.
+
+### 5. Status boundary
+
+This update changes only research-source versioning and the documented retrieval procedure. Dataset admissibility, reference concentrations, nominal-value estimators, salinity metric/basis, and comparability thresholds remain **UNDECIDED**. No new chemical species, environmental material, organism capability, reaction, or runtime default is introduced or approved.
