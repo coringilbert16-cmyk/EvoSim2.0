@@ -863,6 +863,185 @@ mod tests {
         .unwrap()
     }
 
+    fn environment_configuration_with_absent_pressure(
+        pressure_required: bool,
+    ) -> EnvironmentConfiguration<InitialWorldParameters> {
+        let base = environment_configuration(false);
+        let original = &base.initial_world().patches()[0];
+        let patch = Patch::new(
+            original.id().clone(),
+            original.coordinate(),
+            original.material_inventories().to_vec(),
+            EnvironmentalConditions::new(
+                original.conditions().temperature(),
+                original.conditions().ph(),
+                None,
+            ),
+        )
+        .unwrap();
+        let world = World::new(
+            base.initial_world().id().clone(),
+            base.initial_world().geometry(),
+            BoundaryCondition::Closed,
+            vec![patch],
+        )
+        .unwrap();
+        let profile_id = base.profile_id().clone();
+        let mut metadata = patch_condition_metadata(&profile_id);
+        metadata[2] = PatchConditionMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchConditionField::Pressure,
+            ParameterStatus::Unresolved,
+            ParameterProvenance::new(
+                "Pa",
+                "test fixture",
+                "pressure is intentionally absent in this test",
+                profile_id,
+            )
+            .unwrap(),
+            pressure_required,
+        )
+        .unwrap();
+        EnvironmentConfiguration::new(
+            base.metadata().clone(),
+            base.parameters().clone(),
+            world,
+        )
+        .with_patch_condition_metadata(metadata)
+    }
+
+    #[test]
+    fn run_configuration_requires_status_and_provenance_for_each_patch_condition() {
+        let mut configuration = environment_configuration(false);
+        let mut metadata = configuration.patch_condition_metadata().to_vec();
+        metadata.pop();
+        configuration = configuration.with_patch_condition_metadata(metadata);
+
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::MissingPatchConditionMetadata {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchConditionField::Pressure,
+            })
+        );
+    }
+
+    #[test]
+    fn patch_condition_metadata_rejects_duplicate_patch_field_records() {
+        let mut configuration = environment_configuration(false);
+        let mut metadata = configuration.patch_condition_metadata().to_vec();
+        metadata.push(metadata[0].clone());
+        configuration = configuration.with_patch_condition_metadata(metadata);
+
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::DuplicatePatchConditionMetadata {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchConditionField::Temperature,
+            })
+        );
+    }
+
+    #[test]
+    fn patch_condition_metadata_must_match_configuration_profile() {
+        let mut configuration = environment_configuration(false);
+        let mut metadata = configuration.patch_condition_metadata().to_vec();
+        metadata[0] = PatchConditionMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchConditionField::Temperature,
+            ParameterStatus::Provisional,
+            ParameterProvenance::new(
+                "K",
+                "test fixture",
+                "wrong profile scope test",
+                ProfileId::new("profile:other").unwrap(),
+            )
+            .unwrap(),
+            true,
+        )
+        .unwrap();
+        configuration = configuration.with_patch_condition_metadata(metadata);
+
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::PatchConditionProfileScopeMismatch {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchConditionField::Temperature,
+            })
+        );
+    }
+
+    #[test]
+    fn optional_unresolved_patch_condition_is_allowed_when_value_is_absent() {
+        let configuration = environment_configuration_with_absent_pressure(false);
+        assert!(configuration.validate_for_run().is_ok());
+    }
+
+    #[test]
+    fn required_unresolved_patch_condition_blocks_run_configuration() {
+        let configuration = environment_configuration_with_absent_pressure(true);
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::UnresolvedRequiredPatchCondition {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchConditionField::Pressure,
+            })
+        );
+    }
+
+    #[test]
+    fn patch_condition_status_must_match_value_presence() {
+        let mut configuration = environment_configuration_with_absent_pressure(false);
+        let mut metadata = configuration.patch_condition_metadata().to_vec();
+        metadata[2] = PatchConditionMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchConditionField::Pressure,
+            ParameterStatus::Approved,
+            ParameterProvenance::new(
+                "Pa",
+                "test fixture",
+                "resolved pressure metadata without a pressure value",
+                ProfileId::new("profile:initial-world").unwrap(),
+            )
+            .unwrap(),
+            false,
+        )
+        .unwrap();
+        configuration = configuration.with_patch_condition_metadata(metadata);
+
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::PatchConditionStatusValueMismatch {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchConditionField::Pressure,
+            })
+        );
+    }
+
+    #[test]
+    fn patch_condition_metadata_rejects_wrong_units() {
+        assert_eq!(
+            PatchConditionMetadata::new(
+                PatchId::new("patch-0-0").unwrap(),
+                PatchConditionField::Temperature,
+                ParameterStatus::Provisional,
+                ParameterProvenance::new(
+                    "C",
+                    "test fixture",
+                    "wrong unit test",
+                    ProfileId::new("profile:initial-world").unwrap(),
+                )
+                .unwrap(),
+                true,
+            )
+            .unwrap_err(),
+            ConfigurationError::UnitValueMismatch {
+                declared: "C".to_owned(),
+                value: "K".to_owned(),
+            }
+        );
+    }
+
     #[test]
     fn configuration_validates_material_references_against_exact_catalog_version() {
         let configuration = environment_configuration_with_inventory("material:glucose", 2);
