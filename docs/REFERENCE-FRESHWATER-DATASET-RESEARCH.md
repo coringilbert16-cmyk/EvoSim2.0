@@ -865,12 +865,13 @@ These are evidence conclusions, not new model decisions:
 The following remain explicitly UNDECIDED:
 - final admissible source set and source weighting;
 - exact parameter/species mapping and cross-source equivalence rules;
-- whether any lake/reservoir distinction should be reflected in the initial reference population;
+- lake subtype, trophic context, geographic/climatic class, depth/layer and seasonal window;
+- the explicit rule/weight by which eligible reservoir observations contribute alongside lake observations;
 - numeric initial concentrations and uncertainty ranges;
 - statistical estimator for any nominal reference value;
 - salinity metric and basis;
 - data-quality/comparability thresholds;
-- whether a static profile should represent a central tendency, a defined reference waterbody class, or a deliberately selected scenario within the observed freshwater envelope.
+- how the deliberately selected scientifically plausible baseline should be operationalized for each constituent (including any sensitivity cases), without treating it as a global mean/median.
 
 No evidence in this pass resolves those choices by itself. No decision is silently promoted to established.
 
@@ -994,3 +995,78 @@ The source assessment is recorded in [LAKE-REFERENCE-DATA-COVERAGE-ASSESSMENT.md
 - **Source:** LAGOS-US platform and RESERVOIR module, https://lagoslakes.org/lagos-research-platforms/lagos-us/; DOI https://doi.org/10.6073/pasta/f9aa935329a95dfd69bf895015bc5161.
 
 No numerical reference chemistry or source weighting is approved by this assessment.
+
+## 2026-12-02 — PHALK, SWatCH and NLA source-level verification
+
+This pass expands the source comparison using the published source papers, Zenodo records, EPA data catalogue and laboratory documentation. It is documentation-level verification, not yet a new raw-row extraction. No candidate concentration or dataset weighting is approved.
+
+### 1. PHALK — publication, site-summary structure and licensing discrepancy
+
+The PHALK article is now confirmed as published: Batalla, Martínez-Artero & Catalan, *Global basin-scale mapping of pH and alkalinity in inland waters*, Scientific Data 13:686 (published 14 March 2026; version of record 1 May 2026), DOI 10.1038/s41597-026-07028-2. It compiles 18 source databases and 55 publications. Its measured-site files contain 107,896 pH sites and 50,916 alkalinity sites; repeated observations were summarized by the median within each site. The compilation covers 1883–2022, with underlying source periods varying by site. It separately provides random-forest estimates for 1,034,083 HydroBASINS level-12 basins, with bootstrap and environmental-differentiation uncertainty indicators.
+
+**EvoSim interpretation:**
+- The measured-site files are site-level summaries, not the original repeated sample rows. They can support site-balanced pH/alkalinity cross-checks, not raw sample-level distribution reconstruction.
+- The evidence population mixes rivers, lakes/reservoirs and wetlands. A lake-like reference analysis must identify and retain waterbody class before use; the paper's basin-level map is not a lake-only sample distribution.
+- PHALK performs source deduplication and an alkalinity ionic-balance quality process. For observations with incomplete quality metadata, the authors use a Gaussian Naive Bayes classifier; reported test accuracy is 78%. Treat its quality labels as a harmonized research product, not ground truth or an EvoSim threshold.
+- PHALK reuses source archives already in our evidence graph (including GLORICH, GEMStat, Waterbase and WQP). It is a lineage-linked synthesis, not an independent pool of additional observations.
+- The article and Zenodo record metadata state CC BY 4.0, but the bundled Zenodo README states CC BY-NC-SA 4.0. **Dataset-file reuse terms are unresolved.** Do not redistribute or assume unrestricted reuse until the authors/data repository clarify which license governs the data files.
+
+The Zenodo record identifies measured-site files of 15.2 MB (pH) and 8.1 MB (alkalinity), a source-reference crosswalk, and a 160.1 MB modeled basin file. The CSV files have not yet been downloaded or parsed in this pass; class counts and source-reference lineage therefore remain to be extracted.
+
+Sources:
+- [Published PHALK article](https://doi.org/10.1038/s41597-026-07028-2)
+- [PHALK Zenodo record and file inventory](https://zenodo.org/records/15591825)
+- [PHALK bundled README / data description](https://zenodo.org/records/15591825/preview/readme.txt)
+
+### 2. SWatCh v2 — published sample-level coverage and extraction constraints
+
+The published SWatCh paper and current Zenodo v2 record confirm 5,062,980 samples from 33,722 sites across 24 variables and four fractions, collected 1960–2022. It includes untreated streams, rivers, canals, ponds, lakes and reservoirs. Variables include Ca, Mg, K, Na; alkalinity, ANC, carbonate and bicarbonate; sulfate, nitrate, nitrite, chloride and fluoride; P, phosphate and ammonium; pH and temperature; CO2, TIC, DIC, TOC and DOC; and Al and Fe. Fractions include filtered, unfiltered and extracted, with unspecified fraction retained where source metadata do not define it.
+
+Important quality/coverage details:
+- The paper reports 79,910 suspect/rejected records (1.48%) and flags 13,309 potential outliers (0.27%) using a 4× median-absolute-deviation screen. The latter are potential outlier flags, not a license to discard natural extremes automatically; neither this screen nor its thresholds are adopted as EvoSim rules.
+- Duplicate samples were identified using site ID, date, variable, fraction, speciation and value. This is useful lineage practice, but upstream sources and independent archives still need crosswalks.
+- Coverage is concentrated in North America, South America and Europe, with substantial gaps in Africa and Asia. Reservoir sites are concentrated in equatorial and arid regions in this release.
+- The published lake/pond and reservoir site counts decline sharply as more parameter groups and longer time series are required. For at least one year, the paper reports 6,490 lake/pond sites with pH and 2,474 with the “basicity” group, compared with 210 reservoir pH sites and 33 reservoir basicity sites. For at least five years, these counts fall to 1,635 and 408 lake/pond sites, and 137 and 27 reservoir sites, respectively. These are site counts and cumulative parameter-group requirements, not sample counts or proof that every parameter was measured on the same sample.
+- “Basicity” combines alkalinity, hardness, ANC, carbonate, bicarbonate, Ca and Mg; it must not be mistaken for one analyte or a fully co-measured set at every site.
+- The CSV is approximately 1.5 GB. The dataset license is CC BY-NC-SA 4.0; the article's separate publication license must not be confused with the dataset license.
+
+**EvoSim interpretation:** SWatCh remains the strongest broad standardized chemistry backbone for lake/reservoir comparison, but its lake-only joint coverage is much smaller than the headline global totals. Its variable/fraction/method/lineage fields must be retained. Raw v2 CSV extraction and lake/reservoir-specific co-measured coverage analysis remain outstanding.
+
+Sources:
+- [SWatCh published paper](https://doi.org/10.5194/essd-14-4667-2022)
+- [SWatCh v2 Zenodo record](https://zenodo.org/records/6484939)
+
+### 3. EPA National Lakes Assessment 2022 — highest-priority coherent US lake/reservoir sample source
+
+EPA's NLA 2022 is a probabilistic national survey of lakes, ponds and reservoirs in the conterminous United States, with field sampling in summer 2022 at approximately 1,000 sites. EPA publishes a dedicated water-chemistry CSV and metadata file, plus separate site-information, sample-grid and hydrographic-profile files. These are linkable through the survey's UID/Unique ID fields.
+
+The NLA 2022 laboratory manual states that 20 water-chemistry parameters are determined from each bulk chemistry sample. The set includes conductivity, pH, turbidity, ANC, DOC, ammonia-N, nitrate-nitrite, TN, TP, supplemental TDN and TDP, sulfate, chloride, nitrate, Ca, Mg, Na, K, silica and true color. The manual documents separate filtered and unfiltered aliquots; major cations are filtered through 0.4 μm filters, while TN/TP are unfiltered and dissolved nutrient measures are filtered. The survey's QA includes sample-condition checks, laboratory performance objectives, ion-balance checks and conductivity checks.
+
+**EvoSim interpretation:**
+- This is a strong first sample-level source for internally coherent lake/reservoir chemistry and a well-defined summer surface-water snapshot. Its probabilistic design makes it valuable for a deliberately selected plausible reference context.
+- It is US-only and one-season, so it cannot alone establish a global or year-round lake profile. Retain regional and seasonal scope.
+- NLA reports ANC, not a generic interchangeable “alkalinity” field. Preserve the measured quantity and basis; do not silently equate ANC with total alkalinity.
+- TN/TP and dissolved totals remain aggregates, not direct allocations to nitrate, ammonium or phosphate species. The ammonia-N method measures ammonia/ammonium together; their relative proportions depend on pH. Nitrate-nitrite may require method-aware separation.
+- Its QA rules (including ion-balance acceptance ranges) are survey-specific quality controls, not universal EvoSim data-admissibility thresholds.
+- NLA's co-measured sample structure is particularly valuable for checking chemical coherence without synthesizing a profile from unrelated marginal distributions.
+
+The public EPA data catalogue was verified and the exact NLA 2022 water-chemistry CSV and metadata links were identified. The CSV bytes have not yet been retrieved or parsed in this pass.
+
+Sources:
+- [EPA NLA 2022 reports and data](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2022)
+- [EPA NARS downloadable data catalogue](https://www.epa.gov/national-aquatic-resource-surveys/data-national-aquatic-resource-surveys)
+- [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf)
+- [NLA 2022 dataset catalogue record](https://catalog.data.gov/dataset/national-lakes-assessment-2022-datafiles-for-report-national-lakes-assessment-the-fourth-c)
+
+### 4. Current cross-source comparison
+
+| Evidence source | Unit represented | Waterbody scope | Strongest contribution | Main limitation for the lake-like reference |
+|---|---|---|---|---|
+| AWQDFGL pH extraction | Individual observations, plus derived lake summaries | Global lakes | Broad lake-only pH observations; physical/ecological context | pH sparse relative to all rows; date/depth/method incomplete; source lineage/licence unresolved |
+| PHALK | Median per site | Rivers, lakes/reservoirs, wetlands | Broad pH and alkalinity site-summary cross-check | Mixed classes; not raw repeats; source overlap; dataset license conflict |
+| SWatCh v2 | Individual sample records | Rivers, lakes/ponds, reservoirs | Broad multi-constituent chemistry with fractions/speciation and source metadata | 1.5 GB; class-specific joint coverage small; geographic and method gaps; NC-SA license |
+| NLA 2022 | Survey sample / site | US lakes, ponds, reservoirs | Co-measured sample chemistry, probabilistic survey, documented methods and QA | US-only, summer 2022 snapshot; some species represented only as aggregates |
+| GEMStat v3 | Monitoring measurements | Mixed freshwater; station type required | Large primary monitoring archive and 2025 submissions | 201.3 MB; open subset only; lake coverage must be queried; overlaps derivatives |
+| LAGOS-US LIMNO | Harmonized lake sample records | US lakes, epilimnetic/surface | Detailed lake-specific chemistry and context | Access to LIMNO raw module still unresolved; overlaps NLA/WQP/NEON |
+
+The next quantitative gate is to obtain and parse the NLA 2022 water-chemistry CSV first, then compare its co-measured lake/reservoir observations with SWatCh and AWQDFGL while preserving source lineage. PHALK should enter as a site-summary cross-check after its class and license issues are resolved. No numeric reference profile is selected here.
