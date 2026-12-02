@@ -425,3 +425,13 @@ The repository's `LSWT.csv` was retrieved and parsed in full (420,726 bytes).
 Sources:
 - [AWQDFGL repository and raw data files](https://github.com/roohollahnoori/AWQDFGL)
 - [Naderian et al. (2024) paper and data description](https://doi.org/10.1016/j.resconrec.2023.107401)
+
+
+### 11.5 Retrieval status for the other core archives
+
+- **LAGOS-US LIMNO v5:** The EDI data citation and package are documented, but current LAGOSUS package documentation says only LOCUS and DEPTH are publicly downloadable through the general-user interface; LIMNO and GEO are unreleased modules requiring team access/local exports. Attempts to open the EDI package data endpoint through the available retrieval path were unsuccessful. Thus, LIMNO remains a high-priority target but no raw LIMNO rows have been extracted here. This is an access limitation, not a reason to downgrade its scientific relevance.
+- **SWatCh v2:** Zenodo confirms the public `SWatCh_v2.csv` is approximately 1.5 GB, alongside a metadata ODS file and site shapefile. The dataset is publicly available, but the current connector cannot stream or filter this large binary archive into a record-level lake/reservoir subset. The published paper and metadata have been assessed; no raw SWatCh rows have been extracted in this session.
+- **GEMStat v3:** The public archive is a roughly 201 MB ZIP with 80 parameter-group CSVs and station, parameter and analytical-method metadata. It is a viable next archive if a binary download/streaming route is available; no raw GEMStat rows have been extracted here.
+- **AWQDFGL:** Full raw-file extraction succeeded for `pH.csv` and `LSWT.csv`. Remaining tables include the 3.67 MB `Lake_Metadata.zip`, 21.44 MB `Measurement_Method.csv`, morphology, altitude, turbidity and Secchi-depth files. Their extraction and lineage audit remain outstanding.
+
+This retrieval audit supersedes any implication that the first three datasets have all been extracted. At this point only two AWQDFGL CSV tables have been directly parsed; the other core datasets are still represented by published documentation and repository/archive metadata.
