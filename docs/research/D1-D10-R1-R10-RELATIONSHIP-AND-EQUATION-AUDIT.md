@@ -117,8 +117,7 @@ If ATP costs and yields are represented as explicit inputs/outputs in a definiti
 Key constraints:
 
 - ATP is the one intracellular spendable energy currency.
-- Substrate chemical energy is not a second ATP-like pool.
-- Energy transformation definitions must account for substrate/material changes and ATP consequences together.
+- Substrate chemical energy is not a second ATP-like pool.- Energy transformation definitions must account for substrate/material changes and ATP consequences together.
 - No ATP is generated from a material merely because it is present; a valid configured transformation must produce it.
 - No ATP is transferred between organisms or environmental pools unless an explicit approved mechanism says so.
 - Joule-valued energy, if represented for a particular process, is distinct from ATP and must not duplicate the same energy accounting.
@@ -237,7 +236,6 @@ At minimum, the eventual executable contracts should test:
 - Evolutionary changes to a individual transformation rule remain validatable by the same common engine contract.
 - A mathematically balanced transformation that lacks capability, conditions, machinery or capacity is rejected/deferred.
 - A transformation may affect state without changing R-pools, and this must be represented explicitly rather than forced into a false resource conversion.
-
 ## 12. Audit sequence and current limitations
 
 Recommended order:
@@ -352,3 +350,15 @@ The project does **not** establish a ten-item D1–D10 transformation catalogue.
 The generic accounting equations remain useful, but their index now denotes however many individual transformation rules are actually defined (n), not an assumed ten. The next audit stage is to inventory the actual named/defined rules from the authoritative Reactions specification and map those real rules to the category/resource framework. Where only a category-level example exists, retain it at that level and do not fabricate a rule record.
 
 The tldraw editor could not be read during this session, so this correction is grounded in the user's direct clarification and the supplied canonical Reactions foundation extract. It does not claim a fresh board read-back or board synchronization.
+
+## 15. Source consolidation and identifier correction — 2026-12-02
+
+The complete supplied material/transformation foundations are now consolidated in [Shared Material and Transformation Architecture — Consolidated Record](SHARED-MATERIAL-AND-TRANSFORMATION-ARCHITECTURE.md). That source record is the reference for the four material-accounting locations, packet/interface distinction, R1–R10 identities, ATP separation, seven category descriptions, Category 1 transport strategies, universal transformation contract, Step 7.4 transaction boundary, Structures and Information foundations, evolutionary mutability and invariant validation.
+
+**Important correction to this audit's historical framing:** there is no established D1–D10 catalogue and no fixed count of individual transformation rules established by the supplied page. Any earlier wording in this document that refers to “D1–D10 records,” a ten-row D/R matrix, or a requirement to retrieve ten D-labelled definitions is withdrawn. The seven numbered categories are functional categories, not individual transformation identifiers.
+
+The source mentions “all ten initial-profile transformation definitions” in its Step 7.4 overview but does not include ten definition records or assign D-style identifiers. Do not treat that phrase as evidence for a D1–D10 catalogue. Inventory only individual rules that actually exist in the authoritative specification, using their real identifiers or source locations. Until those are available, retain the general accounting equations below using the actual number n of rules eventually inventoried, and leave definition-specific coefficients, equations, ATP effects, kinetic laws and capacities unpopulated.
+
+The category-level R1–R10 map in this document remains a functional relationship map only. Its arrows are examples, not complete chemical equations, mandatory pathways or evidence that every organism expresses each route. The shared mathematical framework remains valid independently of any individual-rule catalogue.
+
+This correction supersedes the earlier D1–D10 catalogue framing and the D-specific retrieval sequence in §12. It records the supplied source and repository reconciliation; it does not claim a direct tldraw editor read-back or board synchronization.
