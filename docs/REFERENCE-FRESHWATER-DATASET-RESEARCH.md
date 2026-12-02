@@ -214,3 +214,117 @@ No raw observations have been extracted in this second pass. No sample counts, d
 - [EDI access methods and REST API documentation](https://web-x.edirepository.org/resources/accessing-data)
 - [LAGOSUS current `lagosus_get()` source](https://github.com/cont-limno/LAGOSUS/blob/master/R/get.R)
 - [LAGOS-US LIMNO package DOI](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c)
+
+
+## Expanded multi-source evidence pass (2026-12-02)
+
+**Status:** expanded documentation/source reconnaissance only. The web research interface exposed source records, papers, archive inventories and access methods. Raw payload retrieval from the execution runtime still fails at DNS resolution. No new raw observation rows or concentration statistics were extracted. No scientific decision or source selection is approved by this section.
+
+### Newly identified global synthesis datasets
+
+#### Caravan-Qual (2026)
+- Global **stream/river** integration, not a lake dataset.
+- Approximately 96 million observations across 100 constituents, coupled to streamflow, meteorological forcing and catchment attributes; daily time dimension 1980-01-01 to 2025-09-30.
+- Zarr format supports chunked/lazy spatial and temporal queries. Observations include detection limits and flags.
+- Full data DOI: [10.24416/UU01-39ZXC4](https://doi.org/10.24416/UU01-39ZXC4); lite DOI: [10.5281/zenodo.17787065](https://doi.org/10.5281/zenodo.17787065); [paper](https://www.nature.com/articles/s41597-026-07352-7); [code/notebook](https://github.com/SustainableWaterSystems/Caravan-Qual).
+- Sources include GEMStat, GRQA, GLORICH, Waterbase, WQP, CESI, CNEMC, UK Environment Agency, NORMAN EMPODAT and other regional datasets.
+- **Assessment:** highest-priority integrated stream product identified in this pass. Daily time structure, flags, detection limits and catchment context are useful. It is a derivative integration, not 96 million independent observations. Trace source lineage and deduplicate; do not use as lake evidence. The paper notes geographic and temporal sampling imbalance and inherited source uncertainty.
+
+#### Global river nutrient concentrations, loads and streamflow (2026)
+- River-focused compilation of total nitrogen (TN), total phosphorus (TP) and streamflow from 17 databases.
+- Approximately 20,000 unique TN sites, 40,000 TP sites and 32,000 streamflow sites.
+- Separates (1) harmonized observational site data, (2) WRTDS daily concentration estimates for 1,292 TN and 2,302 TP sites, and (3) random-forest extrapolated concentration/load estimates.
+- Data DOI [10.25400/lincolnuninz.30546371](https://doi.org/10.25400/lincolnuninz.30546371); [paper](https://www.nature.com/articles/s41597-026-07625-1); [full-text index](https://pmc.ncbi.nlm.nih.gov/articles/PMC13631266/).
+- Uses GEMStat, GRQA and regional/national sources including Waterbase, WQA, Naïades, HMS, ECCC, USGS, Australian and New Zealand monitoring sources. Some source records cannot be redistributed under their original licences.
+- **Assessment:** valuable for measured TN/TP coverage and river nutrient context, but TN/TP are bulk analytical totals, not dissolved species. Use observational output for measurement summaries; keep WRTDS and random-forest outputs in a distinct modelled-data layer.
+
+#### PHALK — global inland-water pH and alkalinity (2026)
+- Compiles pH and alkalinity from 18 source databases and 55 scientific publications; inland waters include rivers, lakes/reservoirs and wetlands.
+- Quality-screened coverage: 50,916 alkalinity sites and 107,896 pH sites (site counts, not sample counts).
+- Also collates conductivity, Ca, Mg, K, Na, ammonium, chloride, nitrate forms and sulfate for quality checks.
+- Includes source-linked measured/site CSVs, references, and basin-scale estimated pH/alkalinity for 1,034,083 HydroBASINS level-12 basins. The basin predictions include bootstrap variation and environmental-similarity uncertainty indicators.
+- Zenodo DOI [10.5281/zenodo.15591825](https://doi.org/10.5281/zenodo.15591825), CC BY 4.0; [paper](https://doi.org/10.1038/s41597-026-07028-2).
+- Methods include harmonization, duplicate-site detection/removal, ionic-balance quality control for alkalinity, and bootstrap assessment.
+- **Assessment:** high-value synthesis for pH/alkalinity and broad spatial comparisons. Use source-linked measured/site files for empirical summaries. Treat basin predictions as model outputs, never as measurements or unqualified nominal values. Keep waterbody classes separate.
+
+#### SWatCh v2 — standardized global surface-water chemistry
+- Streams, rivers, canals, ponds, lakes and reservoirs; 24 variables, 33,722 sites, over 5 million samples, 1960–2022, seven continents.
+- v2 Zenodo DOI [10.5281/zenodo.6484939](https://zenodo.org/records/6484939); [peer-reviewed ESSD paper](https://doi.org/10.5194/essd-14-4667-2022); [source code](https://github.com/LobkeRotteveel/SWatCh).
+- Archive contains a ~1.5 GB CSV, site GIS data and metadata. It standardizes names/units and screens suspect/rejected values. Variables are not all available at every site.
+- Published spatial gaps include Africa and Asia. Standardization does not remove original method differences or reporting ambiguity.
+- Older v1 DOI 10.5281/zenodo.4559696 is superseded.
+- **Assessment:** high-priority cross-waterbody chemistry source, but compiled/overlapping source data must not be counted as independent replication.
+
+### Newly identified lake-focused datasets and literature
+
+#### Global lake water-quality database (2024)
+- 866,390 water-quality data points from 13,876 lakes in 77 countries, 1933–2022, plus 55,629 morphometric data points.
+- Compiled from repositories, publications, maps and government/private reports; authors report avoiding unconventional/non-standard methods.
+- [Paper](https://doi.org/10.1016/j.resconrec.2023.107401).
+- **Assessment:** important lake-specific candidate that helps counter river-heavy global sources. Still inspect constituent list, sample/site semantics, depth/layer, units and source lineage before use; the total point count is not the count for any one constituent.
+
+#### Global lake chlorophyll and water-chemistry database (2020)
+- 11,959 freshwater lakes across 72 countries, compiled from systematic review of 3,322 manuscripts plus repositories.
+- Includes chlorophyll-a, total phosphorus, total nitrogen, dissolved organic carbon, dissolved oxygen, lake morphometry and pH where available.
+- Data metadata DOI [10.6084/m9.figshare.12928352](https://doi.org/10.6084/m9.figshare.12928352); [paper](https://www.nature.com/articles/s41597-020-00648-2).
+- **Assessment:** useful lake nutrient/ecosystem context; not a major-ion or detailed dissolved-species reference. Total N/P and DOC must not be mistaken for dissolved inorganic nutrient species. Source methods vary and lineage needs review.
+
+#### Global lake/reservoir hydrochemistry review (2023)
+- Reviews 1,508 lakes/reservoirs using 485 peer-reviewed publications and five online databases.
+- Focuses on Ca, Mg, Na, K, bicarbonate, carbonate, chloride and sulfate.
+- [Open paper](https://doi.org/10.3389/frwa.2023.1084050).
+- **Assessment:** valuable major-ion literature map and independent cross-check; individual extracted literature observations still need source/method verification.
+
+### Regional and targeted sources added
+
+- **Canada ECCC:** official freshwater data index links National Long-term Water Quality Monitoring, Great Lakes monitoring, automated freshwater monitoring and additional regional datasets. [Official index](https://www.canada.ca/en/environment-climate-change/services/freshwater-quality-monitoring/online-data.html). Use for primary regional observations and checking copies in global derivatives.
+- **China CNEMC:** identified as a source in Caravan-Qual and in a published 1980–2022 Chinese surface-water compilation. [CNEMC](https://www.cnemc.cn/); [four-decade dataset paper](https://essd.copernicus.org/articles/16/1137/2024/essd-16-1137-2024.html). Important for Asia coverage; parameter definitions, access and original station/sample metadata require inspection.
+- **Germany QUADICA:** regional river water-quality/discharge/catchment data; current RDF conversion includes catchment attributes, monthly climate and discharge/nutrient WRTDS series. [Zenodo](https://zenodo.org/records/17290249); [AquaFetch catalogue](https://water-datasets.readthedocs.io/en/latest/wq.html). Not a global/lake-complete chemistry source.
+- **US CAMELS-Chem:** AquaFetch lists 18 variables and 1980–2018 for continental US; useful catchment-context and regional river cross-check. Inspect exact variables and lineage before inclusion.
+- **US WQP / USGS Samples API:** primary discrete sample access from USGS, EPA and 400+ state/federal/tribal/local agencies. [API documentation](https://api.waterdata.usgs.gov/docs/).
+- **EEA Waterbase/DISCODATA:** current Water Quality ICM release reports 1900–2025 and offers direct download plus filtering endpoint; filter waterbody type and inspect method metadata. [Current release](https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1); [DISCODATA](https://discodata.eea.europa.eu/).
+- **Australia and New Zealand:** Victoria Water Measurement Information System, Western Australia DWER, River Murray, LAWA and NRWQN appear in 2026 river nutrient/Caravan-Qual source integrations. Retrieve originals where possible to improve regional coverage without double-counting derivatives.
+- **Lake LTER, Florida LAKEWATCH, Lake Myvatn LTREB and Estonian high-frequency lake chemistry:** useful targeted/seasonal context, not global representative sources. PHALK's source inventory identifies Estonia high-frequency CO2, temperature, dissolved oxygen, salinity and pH for eight lakes (2014), plus Lake Myvatn long-term limnology.
+- **Existing LAGOS-US and LAGOS-NE LIMNO:** retain as key US lake sources; preserve epilimnetic/surface sampling distinction and do not generalize sampled subsets to every mapped lake.
+
+### Cross-source comparison
+
+| Evidence family | Strongest use | Main limitation | Synthesis treatment |
+|---|---|---|---|
+| GLORICH | River major ions, carbon, nutrient species and detailed metadata | Rivers; literature averages mixed with samples | Primary river chemistry candidate |
+| GEMStat v3 | Global breadth and monitoring history | Provider policy, regional imbalance, groundwater filtering | Broad global monitoring source |
+| SWatCh v2 | Standardized chemistry across lakes and rivers | Multi-source overlap; regional gaps | Cross-source standardized comparison |
+| Caravan-Qual | Very large river observation set, 100 constituents, flags/detection limits and catchment context | River-only derivative, temporal sampling bias | Integrated river evidence; lineage-aware |
+| GRQA v1.4 | Harmonized river nutrients, carbon, oxygen and sediment | Reuses GEMStat, GLORICH, WQP, Waterbase and CESI | Secondary cross-check, not independent replicate |
+| PHALK | Global pH/alkalinity and quality control | Focused variables; site summaries and basin predictions | pH/alkalinity synthesis; measured vs modelled separate |
+| Global lake datasets/LAGOS | Lentic chemistry, nutrients and morphometry | Variable/depth coverage and regional bias | Essential separate lake stratum |
+| TN/TP 2026 compilation | Broad river total nutrient site coverage and flow pairing | Bulk totals; includes modelled outputs | TN/TP totals only; separate observed/estimated |
+| Regional agency sources | Recent/local observations and geographic gap filling | Different access, methods, units and licences | Targeted validation and gap filling |
+
+### Required synthesis design
+
+Do not concatenate all sources and compute a single global mean. Maintain separate linked layers:
+
+1. **Original observations:** immutable source rows, original values/units/codes, method, fraction, qualifiers, detection/quantification limits, station, coordinates, date/time, depth/layer, waterbody type, provider, licence and source IDs.
+2. **Harmonized observations:** canonical parameter mapping and unit conversion with original values and conversion provenance retained. Separate dissolved species from total, particulate, organic, inorganic, unfiltered and aggregate analytical forms.
+3. **Lineage and duplicate links:** preserve source-to-source ancestry and stable identifiers; detect exact and probable same-sample duplicates. A derivative copy is not an independent observation.
+4. **Derived/model layer:** calculated alkalinity/speciation, WRTDS, random-forest estimates and basin extrapolations stored separately with inputs, method and uncertainty.
+5. **Analysis strata:** first lakes/reservoirs versus rivers/streams; then region/climate, waterbody type/size, depth/layer, season, period, method and quality. Pool only constituent by constituent when comparability is supported.
+6. **Coverage:** calculate per-parameter counts, unique sites, geographic/time coverage, paired-variable co-occurrence, censoring, method diversity and missingness. Dataset total rows are not useful sample size.
+7. **Statistics:** inspect skew, censoring and within-site temporal replication before choosing an estimator. Compare robust summaries and quantiles; evaluate site/region weighting so densely monitored sites do not dominate.
+8. **Reference profile:** separate static representative profile from regional distributions and dynamic/seasonal context. Report uncertainty and source composition.
+
+### Retrieval status and next steps
+
+Web research exposed authoritative metadata and archive previews, but not the large raw CSV/Zarr payloads. A direct runtime test against Zenodo and Figshare again failed with DNS name-resolution errors. Thus **no new raw observations or concentration statistics were obtained in this pass**.
+
+Priority retrieval sequence when outbound HTTP is available:
+1. PHALK measured site CSVs and references (small and focused).
+2. Caravan-Qual lite Zarr (test chunked subset retrieval; streams only).
+3. 2026 TN/TP Figshare observational files; keep observed, WRTDS and random-forest products distinct.
+4. SWatCh v2 selected variables plus metadata.
+5. Global lake chemistry database and lake chlorophyll/chemistry data.
+6. GEMStat v3 selected parameter CSVs and metadata; GLORICH filtered PANGAEA retrieval; LAGOS-US EDI entities.
+7. ECCC, CNEMC, EEA, WQP/USGS, Australia, New Zealand and Germany where they fill measured geographic/constituent gaps.
+
+**No source is finally selected, no raw-data-derived concentration is approved, and no estimator or comparability threshold is selected.** Previously approved chemistry scope, inland lake/river target, static initial-condition framing, provenance/uncertainty requirements and preservation of conflicts remain unchanged.
