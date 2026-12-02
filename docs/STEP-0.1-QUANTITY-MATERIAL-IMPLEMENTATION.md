@@ -15,6 +15,7 @@
 - Checked addition/subtraction rejects overflow, negative balances, and incompatible material quantity bases.
 - Zero is a valid quantity. Absence remains represented separately (for example, `Option<T>`).
 - Material definitions have stable typed identity, positive version, and non-empty display label.
+- `MaterialDensityProperty` records a material ID/version, positive typed density, explicit density basis (pure-substance reference, particulate bulk, effective aggregate, or mixture/solution), physical phase, reference temperature/pressure, source and uncertainty/range. It is a version-pinned property record, not yet integrated into a complete material catalog.
 - Inventory entries retain material identity, definition version, and quantity basis.
 - No conversions between mass, amount, and count are inferred. Such conversions require explicit approved material properties and rules.
 
@@ -23,7 +24,7 @@
 - A material definition does not imply biological usability, membership in R1–R10, or participation in any transformation.
 - This implementation does not classify glucose, clay, quartz, or any other named substance into a functional resource category.
 - Energy in joules is a physical quantity, not an ATP reserve and not a spendable environmental energy currency.
-- No material-specific density values, density-basis selections, material-property records, mass-to-volume conversions, stoichiometry, molecular weights, rates or calibration values are introduced. The new `MassDensityKgPerCubicMetre` type validates the dimension and positivity only; it does not make a density usable without material identity, phase, reference conditions, provenance, uncertainty and an explicit volume basis.
+- No material-specific density values, density-basis selections, material-property records, mass-to-volume conversions, stoichiometry, molecular weights, rates or calibration values are introduced. The `MassDensityKgPerCubicMetre` type validates the dimension and positivity; `MaterialDensityProperty` now records the associated identity/version, phase, explicit basis, reference conditions, source and uncertainty/range. Catalog integration, composition metadata, profile status/provenance, and any mass-to-volume conversion rule remain open.
 - Quantity wrappers validate representation only; domain owners and transaction logic will enforce conservation and inventory ownership.
 
 ## Initial-world quantity-to-schema mapping
@@ -35,12 +36,13 @@ The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cro
 - Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
 - Environmental energy-source potential/state and ATP quantity need separate domain records; this layer only supplies the distinct physical joule quantity.
 - Material catalog provenance and cross-reference validation will be integrated with immutable configuration/run contracts.
-- `MassDensityKgPerCubicMetre` is a quantity primitive only. A versioned material-density property record still needs to retain material identity, physical phase, density/volume basis (pure-substance reference, particulate bulk, effective aggregate, or mixture/solution as applicable), reference temperature and pressure, source and uncertainty/range. The exact property schema and any mass-to-volume derivation remain open; pure crystal density must not be substituted for particulate bulk or effective aggregate density.
+- `MaterialDensityProperty` is currently a standalone version-pinned record, not yet integrated into a material catalog or the initial-MVS parameter schema. Composition metadata, configuration status/provenance, and mass-to-volume derivation remain open. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
 ## Tests added
 - Typed square-metre area representation and canonical unit validation (`area_uses_canonical_square_metre_unit`).
 - Positive finite material mass-density representation, distinct from mass concentration (`material_density_is_positive_finite_and_distinctly_typed`).
+- Version-pinned material density property metadata, basis/phase distinction, reference conditions, source, and explicit uncertainty/range state (`density_property_retains_material_version_basis_phase_conditions_and_source`, `density_basis_categories_remain_distinct`, `density_property_requires_nonzero_version_and_nonempty_source`, `density_uncertainty_must_contain_the_stated_density_or_explain_absence`).
 
 - Reject negative, NaN, and infinite continuous values.
 - Accept explicit zero and distinguish it from absence.
