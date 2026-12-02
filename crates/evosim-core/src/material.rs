@@ -234,7 +234,7 @@ impl HeterogeneousComposition {
 
 /// Immutable catalog definition. A changed definition receives a new version;
 /// historical runs retain their original ID/version reference.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct MaterialDefinition {
     id: MaterialDefinitionId,
     version: u32,
