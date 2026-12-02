@@ -274,3 +274,9 @@ Synchronization closure requires:
 
 This audit's closure does not imply that any specification gap, Step 0.1 implementation gate, code/test gate or CI gate is complete.
 
+
+## 2026-12-01 approval reconciliation — material composition, distribution and energy
+
+The user explicitly approved: (a) separate material identity, composition and inventory allocation; (b) no universal material-level usability fraction, with organism accessibility governed by actual capabilities and valid transformations; (c) multiple environmental distribution recipe kinds with GUI-supported customization and explicit reproducible per-patch outputs preserving totals; and (d) environmental energy-source records distinct from substrate inventories and ATP, with no implicit external energy input in the closed initial MVS.
+
+Composition basis/representation, recipe families/parameters/randomization, and general-profile energy-source types remain undecided. No numerical composition, material-specific usability, recipe, source type or default is authorized by these approvals. The material-schema implementation must wait for those lower-level contracts while continuing with the approved architecture and metadata/provenance boundaries.
