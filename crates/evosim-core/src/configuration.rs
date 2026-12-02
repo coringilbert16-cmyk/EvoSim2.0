@@ -663,8 +663,7 @@ mod tests {
 
     #[test]
     fn configuration_rejects_unknown_patch_material_references() {
-        let configuration =
-            environment_configuration_with_inventory("material:glucose", 2);
+        let configuration = environment_configuration_with_inventory("material:glucose", 2);
         let catalog = MaterialCatalog::new(
             CatalogVersionId::new("catalog:v1").unwrap(),
             Vec::new(),
