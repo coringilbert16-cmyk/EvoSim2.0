@@ -16,7 +16,7 @@
 
 - **ESTABLISHED:** typed stable identities; explicit SI quantity bases; immutable version pins; finite axial-hex world and six edge-neighbor topology; twelve distinct organism headings; independent Cartesian position/heading/footprint; read-only evaluation and atomic state-owner commits; explicit unresolved configuration values.
 - **PROVISIONAL:** one organizational membrane boundary as a software abstraction; generic transaction request/evaluation/commit records as an implementation architecture. **ESTABLISHED FOR INITIAL MVS:** finite heritable information uses the approved functional/opaque abstraction. Resolution beyond the initial MVS is undecided.
-- **UNDECIDED:** exact per-material transport laws/equations and calibration; movement execution and geometric mapping; membrane permeability/transport; per-definition D1–D10 equations/stoichiometry/coefficients/rate-law selection and calibration where not already approved; exact simultaneous-request arbitration; information mutation/expression algorithms. The Universal Transformation Specification and Step 7.11.2 kinetic framework are already established.
+- **UNDECIDED:** exact per-material transport laws/equations and calibration; movement execution and geometric mapping; membrane permeability/transport; definition-specific equations/stoichiometry/coefficients/rate-law selection and calibration where not already approved; no fixed individual-rule catalogue is assumed; exact simultaneous-request arbitration; information mutation/expression algorithms. The Universal Transformation Specification and Step 7.11.2 kinetic framework are already established.
 - **ESTABLISHED:** initial organism-placement ownership. Immutable run configuration owns initial placement inputs; organism initialization materializes initial state; Environment owns occupancy/collision indexing.
 
 ## 1. Contract design rules
@@ -211,7 +211,7 @@ Before biological equations are introduced, add executable tests for:
 - fail-closed handling of unknown schemas, missing references, corruption and incompatible versions;
 - rendering/inspection frequency independence.
 
-The board's MVS acceptance contracts additionally require definition-by-definition D1–D10 coverage and independent scenario acceptance. Specifying those tests is not evidence that they have passed.
+The MVS acceptance contracts require coverage of each actual approved individual transformation definition and independent scenario acceptance; they do not establish a D1–D10 catalogue or fixed rule count. Specifying those tests is not evidence that they have passed.
 
 ## 12. Explicitly unresolved / not to be guessed
 
