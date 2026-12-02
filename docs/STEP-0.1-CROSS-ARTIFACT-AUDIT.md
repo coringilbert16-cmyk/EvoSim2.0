@@ -1,6 +1,6 @@
 # EvoSim2.0 — Cross-Artifact Synchronization Audit
 
-> **Status: COMPLETE — SYNCHRONIZATION ONLY; NOT A SPECIFICATION OR STEP 0.1 COMPLETION GATE**
+> **Status: COMPLETE THROUGH AUD-041; POST-AUDIT ITEM AUD-042 OPEN — SYNCHRONIZATION ONLY; NOT A SPECIFICATION OR STEP 0.1 COMPLETION GATE**
 >
 > This audit verifies that the live developmental board, decision register, roadmap/checklist, repository specifications and implementation contracts use consistent wording/statuses and cross-reference their governing sources. It records missing or conflicting material without resolving scientific questions. It does not certify model completeness, code correctness, test sufficiency, or milestone completion. Those remain separate workstreams.
 
@@ -386,3 +386,18 @@ Use [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESE
 ## 2026-12-02 — cross-artifact evidence mapping audit
 
 Reconcile the approved reference chemistry/evidence contract against [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). In particular, ensure that GLORICH's censored half-detection-limit convention is not mistaken for an ordinary direct measurement; calculated alkalinity and oxygen saturation are traceable; aggregate and species quantities are not double-counted; pCO2 is not treated as dissolved CO2 concentration; lake surface/epilimnetic observations are not generalized to whole-water-column conditions; and overlapping GRQA/source records are not treated as independent without duplicate/lineage checks. No raw sample rows or concentrations have yet been analysed.
+
+
+## 2026-12-02 post-audit delta — environmental specification and placement ownership
+
+### Environmental specification contract
+
+Added [Step 0.1 — Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md) as the consolidated repository contract for the approved environmental model and configuration-time generation framework. Linked it from the Development Roadmap, configuration implementation record, specification-to-implementation map and Decision Status Register. The document distinguishes established requirements, provisional abstractions, undecided values/algorithms, and later runtime-dynamics scope. It does not claim a complete numerical lake chemistry profile or implemented recipe generator.
+
+### AUD-042 — initial placement ownership board read-back
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-042 | Decision Status Register `EVO-CONFIG-001`; Development Roadmap §0.1.D; board 00 `shape:traceability-known-conflicts`; board 13 `shape:mvs-step6-6-reproducibility-configuration-schema` | The 2026-12-02 approval establishes that immutable run configuration owns the initial placement record, but the register's board crosswalk identifies two cards whose earlier wording described placement ownership as undecided. The roadmap had also retained the earlier undecided checklist item. | Updated the roadmap to reflect the approval; updated the register to identify the historical board wording and explicitly retain board read-back as open. Do not claim full synchronization until both board cards are inspected, corrected if needed, and read back. | **OPEN — BOARD READ-BACK REQUIRED** |
+
+The tldraw board could not be read back in this pass because the editor view did not finish opening. No board edits are claimed. This is a narrow synchronization follow-up and does not invalidate the repository record of the explicit 2026-12-02 approval.
