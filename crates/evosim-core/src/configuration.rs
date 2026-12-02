@@ -62,28 +62,28 @@ impl MaterialDistributionRecipeFamily {
 /// A configuration may select multiple initial material-distribution recipe
 /// families for the same material allocation.
 ///
-/// The stored sequence records selected recipe components only. It does not
-/// define evaluation order, layering, additive/overwriting behavior, blending,
-/// quantity reconciliation, or any family-specific algorithm. Those semantics
-/// require separate approved contracts. Repeated families are retained rather
-/// than silently deduplicated because distinct configured instances may later
-/// carry different parameters.
+/// The stored sequence is an ordered sequence of recipe-family layers. Sequential
+/// layering is established: order is meaningful and layers are evaluated one
+/// after another. This type records the ordered family sequence but does not
+/// execute layers or define each layer's operation on the preceding allocation
+/// (for example, add, replace or modify), quantity reconciliation, blending,
+/// or any family-specific algorithm. Those details require separate contracts.
+/// Repeated families are retained rather than silently deduplicated because
+/// distinct configured instances may carry different parameters.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MaterialDistributionRecipePlan {
     families: Vec<MaterialDistributionRecipeFamily>,
 }
 
 impl MaterialDistributionRecipePlan {
-    /// Records the selected recipe-family components without assigning
-    /// execution semantics to their sequence.
+    /// Records the ordered recipe-family layers without executing them or
+    /// assigning an operation to any layer.
     pub fn new(families: Vec<MaterialDistributionRecipeFamily>) -> Self {
         Self { families }
     }
 
-    /// Returns the selected family components in their stored order.
-    ///
-    /// Stored order is not an approved execution precedence.
-    pub fn families(&self) -> &[MaterialDistributionRecipeFamily] {
+    /// Returns the recipe-family layers in their approved evaluation order.
+    pub fn layers(&self) -> &[MaterialDistributionRecipeFamily] {
         &self.families
     }
 }
@@ -2027,7 +2027,7 @@ mod tests {
     }
 
     #[test]
-    fn material_distribution_recipe_plan_can_combine_families_without_execution_order() {
+    fn material_distribution_recipe_plan_preserves_sequential_layer_order() {
         use super::{MaterialDistributionRecipeFamily as Family, MaterialDistributionRecipePlan};
 
         let plan = MaterialDistributionRecipePlan::new(vec![
@@ -2037,7 +2037,7 @@ mod tests {
         ]);
 
         assert_eq!(
-            plan.families(),
+            plan.layers(),
             &[
                 Family::Uniform,
                 Family::LocalizedDeposit,
