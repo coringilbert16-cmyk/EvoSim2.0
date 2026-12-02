@@ -522,4 +522,4 @@ Runtime redistribution, boundary flux execution, chemical kinetics, biological a
 
 ---
 
-**Specification status:** Consolidated environmental model and generation contract drafted and undergoing focused cross-artifact reconciliation. The approved patch-overrides-uniform-default rule, existing phase-volume implementation boundary and full initial-MVS overlay are reflected here. The unresolved items in §10 remain open; this document does not claim that the environment generator or runtime transport is implemented.
+**Specification status:** Consolidated environmental model and generation draft; document-level cross-artifact reconciliation completed 2026-12-02. The approved patch-overrides-uniform-default rule, existing phase-volume implementation boundary and full initial-MVS overlay are reflected here. Unresolved items in §10 remain open. The separate developmental-board read-back remains open as AUD-042; this draft does not claim that the full specification, environment generator or runtime transport is complete.
