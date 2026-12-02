@@ -5,7 +5,12 @@
 //! whether and how it is usable is specified by other approved contracts.
 //! Scientific traceability: EVO-MAT-001. See `docs/DECISION-STATUS-REGISTER.md`.
 
-use crate::{identity::MaterialDefinitionId, quantity::MaterialQuantity};
+use crate::{
+    identity::MaterialDefinitionId,
+    quantity::{
+        MassDensityKgPerCubicMetre, MaterialQuantity, PressurePascal, TemperatureKelvin,
+    },
+};
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -127,7 +132,9 @@ impl DensityUncertainty {
         Ok(Self::Range { minimum, maximum })
     }
 
-    pub fn not_reported(rationale: impl Into<String>) -> Result<Self, MaterialDefinitionError> {
+    pub fn not_reported(
+        rationale: impl Into<String>,
+    ) -> Result<Self, MaterialDefinitionError> {
         let rationale = rationale.into();
         if rationale.trim().is_empty() {
             return Err(MaterialDefinitionError::EmptyUncertaintyRationale);
@@ -334,7 +341,10 @@ mod tests {
         assert_eq!(property.reference_temperature().value(), 293.15);
         assert_eq!(property.reference_pressure().value(), 101_325.0);
         assert_eq!(property.source(), "approved mineral reference");
-        assert!(matches!(property.uncertainty(), DensityUncertainty::Range { .. }));
+        assert!(matches!(
+            property.uncertainty(),
+            DensityUncertainty::Range { .. }
+        ));
     }
 
     #[test]
@@ -356,7 +366,8 @@ mod tests {
     #[test]
     fn density_property_requires_nonzero_version_and_nonempty_source() {
         let density = MassDensityKgPerCubicMetre::new(1.0).unwrap();
-        let uncertainty = DensityUncertainty::not_reported("source gives no uncertainty").unwrap();
+        let uncertainty =
+            DensityUncertainty::not_reported("source gives no uncertainty").unwrap();
         assert_eq!(
             MaterialDensityProperty::new(
                 MaterialDefinitionId::new("material:test").unwrap(),
