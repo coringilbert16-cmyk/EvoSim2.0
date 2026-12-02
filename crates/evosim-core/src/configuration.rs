@@ -639,8 +639,7 @@ mod tests {
 
     #[test]
     fn configuration_rejects_a_catalog_version_mismatch() {
-        let configuration =
-            environment_configuration_with_inventory("material:glucose", 2);
+        let configuration = environment_configuration_with_inventory("material:glucose", 2);
         let catalog = MaterialCatalog::new(
             CatalogVersionId::new("catalog:v2").unwrap(),
             vec![MaterialDefinition::new(
