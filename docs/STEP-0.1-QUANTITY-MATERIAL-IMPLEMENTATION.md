@@ -14,7 +14,8 @@
 - Material inventory basis is explicit: amount of substance, mass, or integral count.
 - Checked addition/subtraction rejects overflow, negative balances, and incompatible material quantity bases.
 - Zero is a valid quantity. Absence remains represented separately (for example, `Option<T>`).
-- Material definitions have stable typed identity, positive version, and non-empty display label.
+- Material definitions have stable typed identity, positive version, and non-empty display label. They may carry a versioned composition description separate from inventory allocation.
+- Chemically defined compositions retain a required chemical identity and optional elemental stoichiometry; molecular detail is not mandatory unless the selected profile needs it. Heterogeneous compositions retain exact-version constituent material references and mass fractions. Complete characterization requires the characterized fractions to account for the whole mass; partial characterization explicitly permits an uncharacterized remainder and does not force known fractions to sum to 100%. Catalog construction validates heterogeneous constituent references against exact material definition versions.
 - `MaterialDensityProperty` records a material ID/version, positive typed density, explicit density basis (pure-substance reference, particulate bulk, effective aggregate, or mixture/solution), physical phase, reference temperature/pressure, source and uncertainty/range. It is stored in a version-pinned `MaterialCatalog` and must reference an exact material definition version.
 - Inventory entries retain material identity, definition version, and quantity basis.
 - No conversions between mass, amount, and count are inferred. Such conversions require explicit approved material properties and rules.
@@ -24,7 +25,7 @@
 - A material definition does not imply biological usability, membership in R1–R10, or participation in any transformation.
 - This implementation does not classify glucose, clay, quartz, or any other named substance into a functional resource category.
 - Energy in joules is a physical quantity, not an ATP reserve and not a spendable environmental energy currency.
-- No material-specific density values, density-basis selections, material-property records, mass-to-volume conversions, stoichiometry, molecular weights, rates or calibration values are introduced. The `MassDensityKgPerCubicMetre` type validates the dimension and positivity; `MaterialDensityProperty` now records the associated identity/version, phase, explicit basis, reference conditions, source and uncertainty/range. Exact catalog integration and version/reference validation are implemented. Composition metadata, material-profile status/provenance, and any mass-to-volume conversion rule remain open.
+- No material-specific density values, density-basis selections, mass-to-volume conversions, molecular weights, reaction stoichiometry, rates or calibration values are introduced. The `MassDensityKgPerCubicMetre` type validates the dimension and positivity; `MaterialDensityProperty` records identity/version, phase, explicit basis, reference conditions, source and uncertainty/range. Chemical elemental stoichiometry is optional composition metadata only; it does not define reaction stoichiometry. Exact catalog integration and version/reference validation are implemented. Composition status/provenance, profile-specific inventory fields and any mass-to-volume conversion rule remain open.
 - Quantity wrappers validate representation only; domain owners and transaction logic will enforce conservation and inventory ownership.
 
 ## Initial-world quantity-to-schema mapping
@@ -35,8 +36,8 @@ The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cro
 
 - Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
 - Environmental energy-source potential/state and ATP quantity need separate domain records; this layer only supplies the distinct physical joule quantity.
-- `MaterialCatalog` now pins an immutable catalog version, resolves exact material ID/version pairs, validates density-property references against exact definitions, and resolves patch inventory entries without latest-version fallback. `EnvironmentConfiguration::validate_against_catalog` checks the catalog version pinned by the configuration and every patch-local material reference. Complete composition metadata, profile-specific inventory/distribution fields and material-property authoring remain open.
-- `MaterialDensityProperty` is integrated into the immutable version-pinned `MaterialCatalog`; configuration validation checks its exact material definition reference. It is not yet admitted by the initial-MVS parameter schema. Composition metadata, per-field status/provenance for material inventory/composition fields, and mass-to-volume derivation remain open. Phase-volume status/provenance is implemented separately in the configuration sidecar. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
+- `MaterialCatalog` now pins an immutable catalog version, resolves exact material ID/version pairs, validates density-property references against exact definitions, and resolves patch inventory entries without latest-version fallback. `EnvironmentConfiguration::validate_against_catalog` checks the catalog version pinned by the configuration and every patch-local material reference. Composition status/provenance, profile-specific inventory/distribution fields and material-property authoring remain open.
+- `MaterialDensityProperty` is integrated into the immutable version-pinned `MaterialCatalog`; configuration validation checks its exact material definition reference. It is not yet admitted by the initial-MVS parameter schema. Per-field status/provenance for material inventory/composition/distribution fields and mass-to-volume derivation remain open. Phase-volume status/provenance is implemented separately in the configuration sidecar. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
 ## Latest verification
@@ -55,6 +56,8 @@ The phase-volume ledger, positive finite material-density quantity, and version-
 - Detect integer count overflow.
 - Preserve separate joule-valued energy type.
 - Validate material definition identity, version, and display label.
+- Allow chemical identity without unnecessary molecular detail and optional elemental stoichiometry.
+- Validate heterogeneous constituent mass fractions, explicit complete/partial characterization, and exact-version catalog references.
 - Preserve material identity/version/basis in inventory entries.
 
 
@@ -66,10 +69,12 @@ The user approved a three-way distinction:
 - **Material composition:** the constituent materials and their composition within that definition.
 - **Inventory allocation:** the quantity of the defined material assigned to a particular patch or organism-owned structure.
 
+The user further approved the two-part composition representation: chemically defined compounds carry only the chemical detail required by the selected profile (identity alone is valid; elemental stoichiometry is optional), while heterogeneous materials identify constituent materials and their mass fractions. Partially characterized heterogeneous compositions are explicitly supported; known fractions need not sum to 100% when characterization is partial. The implementation represents complete versus partial characterization separately and validates exact-version constituent references.
+
 Composition does not confer biological usability. Whether an organism can access or process a constituent depends on that organism's actual acquisition capabilities and valid transformation definitions. Do not encode a universal usable fraction or fixed material-level usability flag.
 
 Environmental distribution must support multiple recipe kinds, with the GUI participating in environment customization. A recipe produces an explicit, inspectable patch allocation; configured totals must be preserved and generation reproducible. Exact recipe families, parameters, stochastic semantics and composition basis remain undecided. Density metadata remains separate and does not authorize mass-to-volume or composition derivation.
 
 Environmental energy-source records, where needed by a profile, remain distinct from substrate material inventories and intracellular ATP. ATP remains the single intracellular spendable currency; the closed initial MVS has no implicit external energy input.
 
-**Next implementation gate:** select the composition representation/basis and the recipe contract boundaries before adding numeric composition fields or concrete recipe implementations. The approved separation and extensible architecture can be represented in contracts now; no scientific fraction, recipe family or energy-source type is inferred.
+**Next implementation gate:** add field-level status/provenance for material composition and inventory records, complete the profile-specific initial inventory fields, and specify the recipe contract boundaries for GUI-authored environment customization. Recipe families, parameters, stochastic semantics, biological accessibility rules and energy-source types remain undecided; no numerical values or scientific usability fractions are inferred.
