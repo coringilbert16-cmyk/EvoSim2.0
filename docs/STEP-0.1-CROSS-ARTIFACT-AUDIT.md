@@ -436,3 +436,12 @@ The repository record confirms the conceptual approvals only. It does not claim 
 
 This approval does not establish a numerical composition, require organic material in every patch, introduce an external ecosystem, or authorize spontaneous biological-organic replenishment. No tldraw update is claimed.
 
+
+
+### AUD-049 — Level 12 shoreline and carbonate sediment recipe approvals
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-049 | Environment-First Blueprint; Step 0.1 Environmental Model and Generation Specification; Decision Status Register; Development Roadmap; tldraw developmental board | User approved Recipe 7 (shoreline substrate) and Recipe 8 (carbonate-rich sediment), completing conceptual approval of all eight Level 12 recipe assessments. | Record Recipe 7's four mineral substrate components and shoreline state/erosion/transport/deposition principles. Record Recipe 8's four carbonate/mineral-mixture components, conditional occurrence of aragonite and dolomite, distinction between geological/abiotic and biological carbonate, and no-double-counting rule for mineral versus dissolved inventories. Apply the existing evolutionary-origin constraint to biological carbonate. Mark both recipes approved in the roadmap; retain numerical calibration and board synchronization/read-back as pending. | **REPOSITORY DOCUMENTATION UPDATED; BOARD SYNCHRONIZATION PENDING; NUMERICAL RESEARCH OPEN** |
+
+This approval completes the conceptual Level 12 recipe assessments only. It does not establish numerical composition, proportions, precipitation/dissolution rates, runtime mechanics or implementation. No tldraw update is claimed.
