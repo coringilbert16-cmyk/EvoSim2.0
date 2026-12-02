@@ -229,3 +229,14 @@ The user approved all four reference-data decisions:
 - **Conflicting evidence (B) — ESTABLISHED:** retain conflicting published measurements and document the basis for selecting nominal values. Do not conceal disagreement or automatically exclude a constituent solely because sources disagree.
 
 These decisions define the target population, evidence strategy and initial temporal scope. They do not select publications, datasets, locations, constituents, concentrations, aggregation statistics, acceptance thresholds, or salinity metric/basis. Source quality, comparability, sampling conditions and conflict handling still require explicit methodology. The initial reference-profile salinity metric/basis remains undecided pending finalization of chemistry.
+
+## 2026-12-02 approval — reference freshwater dataset comparability
+
+The user approved all four dataset-methodology decisions:
+
+- **Geographic coverage (C) — ESTABLISHED:** include datasets from multiple geographic regions and retain climate/geographic context so regional differences can be evaluated. Do not assume geographic context is irrelevant.
+- **Sampling conditions (B) — ESTABLISHED:** require documented sampling conditions and exclude measurements that cannot be interpreted reliably. The exact minimum metadata and reliability criteria remain undecided.
+- **Nominal-value calculation (C) — ESTABLISHED:** choose the statistical method separately for each constituent based on its distribution and available evidence. No particular statistic or decision rule is selected yet.
+- **Outlier handling (B) — ESTABLISHED:** retain observations unless there is a documented measurement or data-quality reason for exclusion. An unusual natural value is not, by itself, grounds for exclusion.
+
+These decisions refine the evidence-selection and aggregation methodology. They do not establish specific datasets, statistical estimators, sampling metadata requirements, reliability thresholds, outlier tests or exclusion criteria. Retain source observations, provenance, sampling context and any documented exclusions so nominal values remain traceable. The initial reference-profile salinity metric/basis remains undecided pending finalization of chemistry.
