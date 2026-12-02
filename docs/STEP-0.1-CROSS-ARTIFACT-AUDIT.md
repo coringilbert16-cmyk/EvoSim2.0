@@ -366,3 +366,13 @@ Audit the configuration contract, register and board against these **ESTABLISHED
 4. Characterized nutrients are individual dissolved species; aggregate analytical nutrient measurements are separately recorded observations.
 
 Required checks: species inventory versus analytical-observation separation; aggregate derivation traceability; no double counting; explicit absent/zero/unresolved/omitted semantics; optional-field behavior; field-level provenance/status; and negative tests for inconsistent aggregate accounting. Do not treat this approval as selecting a full species list, concentrations, analytical methods, chemical equilibrium solver, constants or tolerances. The initial reference-profile salinity metric/basis remains undecided.
+
+## 2026-12-02 approval reconciliation — reference freshwater data admissibility
+
+Audit the evidence workflow for these **ESTABLISHED** requirements:
+1. Prefer direct measurements; admit derived values only when method, inputs and uncertainty are documented.
+2. Preserve lake/river context; pool observations only with constituent-specific comparability justification.
+3. Preserve sampling dates and seasonal context and use them in comparability assessment; do not infer a seasonal runtime model from this requirement.
+4. Permit peer-reviewed publications, government monitoring datasets and other documented scientific datasets that satisfy the evidence requirements.
+
+Verify traceability from source observation through transformations/derivations, source type, waterbody class, sampling context, uncertainty, pooling rationale and exclusion rationale. No particular dataset, estimator, temporal window or numerical admissibility threshold is approved.
