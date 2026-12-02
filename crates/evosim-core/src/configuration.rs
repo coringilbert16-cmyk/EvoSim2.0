@@ -62,12 +62,13 @@ impl MaterialDistributionRecipeFamily {
 /// A configuration may select multiple initial material-distribution recipe
 /// families for the same material allocation.
 ///
-/// The stored sequence is an ordered sequence of recipe-family layers. Sequential
-/// layering is established: order is meaningful and layers are evaluated one
-/// after another. This type records the ordered family sequence but does not
-/// execute layers or define each layer's operation on the preceding allocation
-/// (for example, add, replace or modify), quantity reconciliation, blending,
-/// or any family-specific algorithm. Those details require separate contracts.
+/// The stored sequence contains recipe-family layers. Additive layering is
+/// established: each layer contributes to the combined distribution, and
+/// contributions accumulate rather than replacing or taking precedence over
+/// earlier contributions. Stored sequence order is for configuration/provenance
+/// and does not imply evaluation precedence. This type does not execute layers
+/// or define contribution formulas, quantity reconciliation, total constraints,
+/// blending, or family-specific algorithms. Those details require contracts.
 /// Repeated families are retained rather than silently deduplicated because
 /// distinct configured instances may carry different parameters.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -82,7 +83,7 @@ impl MaterialDistributionRecipePlan {
         Self { families }
     }
 
-    /// Returns the recipe-family layers in their approved evaluation order.
+    /// Returns the recipe-family layers in their stored configuration order.
     pub fn layers(&self) -> &[MaterialDistributionRecipeFamily] {
         &self.families
     }
@@ -2027,7 +2028,7 @@ mod tests {
     }
 
     #[test]
-    fn material_distribution_recipe_plan_preserves_sequential_layer_order() {
+    fn material_distribution_recipe_plan_preserves_configured_layer_sequence() {
         use super::{MaterialDistributionRecipeFamily as Family, MaterialDistributionRecipePlan};
 
         let plan = MaterialDistributionRecipePlan::new(vec![
