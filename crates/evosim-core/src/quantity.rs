@@ -12,6 +12,7 @@ use std::fmt;
 pub enum QuantityError {
     NonFinite,
     Negative,
+    NonPositive,
     Overflow,
     IncompatibleBasis,
 }
@@ -21,6 +22,7 @@ impl fmt::Display for QuantityError {
         match self {
             Self::NonFinite => f.write_str("quantity must be finite"),
             Self::Negative => f.write_str("quantity must not be negative"),
+            Self::NonPositive => f.write_str("density must be greater than zero"),
             Self::Overflow => f.write_str("quantity arithmetic overflowed"),
             Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
         }
@@ -97,6 +99,37 @@ define_si_quantity!(VolumeCubicMetre, "m^3");
 define_si_quantity!(LengthMetre, "m");
 define_si_quantity!(TemperatureKelvin, "K");
 define_si_quantity!(PressurePascal, "Pa");
+
+/// Mass density is a material/phase property, not mass concentration. The
+/// density basis and reference conditions belong to the versioned material
+/// property record; this primitive alone does not authorize mass-to-volume
+/// conversion.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct MassDensityKgPerCubicMetre(f64);
+
+impl UnitTagged for MassDensityKgPerCubicMetre {
+    const UNIT_SYMBOL: &'static str = "kg/m^3";
+}
+
+impl MassDensityKgPerCubicMetre {
+    pub fn new(value: f64) -> Result<Self, QuantityError> {
+        if !value.is_finite() {
+            return Err(QuantityError::NonFinite);
+        }
+        if value <= 0.0 {
+            return Err(QuantityError::NonPositive);
+        }
+        Ok(Self(value))
+    }
+
+    pub const fn value(self) -> f64 {
+        self.0
+    }
+
+    pub const fn unit() -> &'static str {
+        "kg/m^3"
+    }
+}
 
 impl TemperatureKelvin {
     /// Converts Celsius input to canonical kelvin storage.
@@ -238,6 +271,29 @@ mod tests {
             Err(QuantityError::NonFinite)
         );
         assert_eq!(PressurePascal::new(-1.0), Err(QuantityError::Negative));
+    }
+
+    #[test]
+    fn material_density_is_positive_finite_and_distinctly_typed() {
+        let density = MassDensityKgPerCubicMetre::new(998.2).unwrap();
+        assert_eq!(density.value(), 998.2);
+        assert_eq!(MassDensityKgPerCubicMetre::unit(), "kg/m^3");
+        assert_eq!(
+            MassDensityKgPerCubicMetre::new(0.0),
+            Err(QuantityError::NonPositive)
+        );
+        assert_eq!(
+            MassDensityKgPerCubicMetre::new(-1.0),
+            Err(QuantityError::NonPositive)
+        );
+        assert_eq!(
+            MassDensityKgPerCubicMetre::new(f64::NAN),
+            Err(QuantityError::NonFinite)
+        );
+        assert_eq!(
+            MassDensityKgPerCubicMetre::new(f64::INFINITY),
+            Err(QuantityError::NonFinite)
+        );
     }
 
     #[test]
