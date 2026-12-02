@@ -554,3 +554,24 @@ The user approved a **high-productivity** ecological character, **mixed** physic
 ## 2026-12-02 approval — per-patch water depth and connected-water equalization
 
 The lake-like environment uses one aggregated water column per 2D hex patch, with nonuniform patch-specific water depth and bed elevation. Connected water-bearing patches exchange water across adjacent edges and tend toward equal water-surface elevation; local depths and volumes may differ. Bathymetry is model-configured rather than sourced from exact real-lake depth measurements. Internal transfers conserve total water in a closed world. The equalization target is approved; bathymetry schema and water-flow mechanics remain open. See [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md). Runtime water flow is not Step 0.1 implementation work.
+
+
+## 2026-12-02 approval — environmental material catalogue and composition framework (Levels 1–11)
+
+**Scientific status:** The conceptual decisions below are ESTABLISHED by explicit user approval. **Implementation status:** Documentation recorded; schema implementation and research-backed composition values are not thereby complete. The tldraw board update is pending access and is not claimed as synchronized.
+
+- [x] Level 1 — Define environmental base material families, separate from internal R1–R10 resources. [Blueprint §10.1](ENVIRONMENT-FIRST-BLUEPRINT.md#10-approved-environmental-material-catalogue-and-composition-architecture--levels-111-2026-12-02) · [Specification §11](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md#11-approved-environmental-material-catalogue-and-recipe-generation-framework--levels-111)
+- [x] Level 2 — Define reusable basic environmental composite families.
+- [x] Level 3 — Define higher-level environmental formations and distributions.
+- [x] Level 4 — Define patch coexistence domains and prevent double-counting water/material inventories.
+- [x] Level 5 — Establish patch material accounting descriptors: identity, composition, quantity, physical state, location and organism-relative usability.
+- [x] Level 6 — Approve eight reusable environmental material recipe templates.
+- [x] Level 7 — Approve patch-level, regional and procedural recipe assignment methods.
+- [x] Level 8 — Approve six representative patch-profile templates.
+- [x] Level 9 — Establish heterogeneous spatial transition principles, adjacent material-specific transfer and conservation constraints.
+- [x] Level 10 — Establish the conceptual initial-environment generation order.
+- [x] Level 11 — Distinguish core biological inputs, environmental structure/context materials and conditional materials.
+
+**Checklist interpretation:** The boxes above record approval and documentary capture of conceptual decisions only. They do not indicate that field-level schemas, recipe allocation algorithms, numeric profiles, runtime environmental processes or tests have been implemented or verified. See the [Decision Status Register](DECISION-STATUS-REGISTER.md), [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Step 0.1 specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md).
+
+**Next research activity — Level 12:** Assess the eight recipes individually against empirical evidence, beginning with typical lake water. Preserve lake/reservoir provenance and uncertainty. No numerical baseline is approved yet.
