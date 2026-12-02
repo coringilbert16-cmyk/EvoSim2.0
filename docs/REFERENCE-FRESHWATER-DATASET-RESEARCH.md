@@ -412,3 +412,13 @@ The official v1.1 Zenodo record exposes `Caravan-Qual_zarr_variables.csv`, which
 6. Build source-lineage links and duplicate diagnostics before pooling any records.
 
 **Only the global-lake pH CSV has been numerically summarized in this pass. No pH value is approved as the initial profile value; no other constituent has been numerically summarized here; no dataset or estimator is finally selected.**
+
+
+### Global lake pH method linkage — successful extraction
+
+The companion `Measurement_Method.csv` was also retrieved and joined to pH observations by `Unique ID`:
+- 264,061 method rows and 17 columns, including `method pH`.
+- Of 38,880 numeric pH observations, 9,557 (24.6%) have a non-NA pH method description; 29,323 (75.4%) do not.
+- The largest documented method group is `pH-POT`, electrometric method, APHA 2012 / SM 4500-H+ B (5,503 observations); in-situ electrometric APHA 2012 / SM 4500-H+ B accounts for 557; EPA AERP 05 (electrometric) accounts for 411; MZWQL-WI-7_8_2 accounts for 249; SFS321_1979 accounts for 32 and SFS3NA21_1979 for 14. Numerous single-record ISO-labelled method strings also occur.
+- This is strong evidence that method provenance exists for a subset but is missing for most numeric pH rows. A method-stratified comparison should therefore report both known-method and unknown-method strata; it must not assume all pH values were measured by the dominant method.
+- Method file blob SHA: `478d9a0d29529edc6bda1640acb483ed327e1488`. The pH file blob SHA is recorded above.
