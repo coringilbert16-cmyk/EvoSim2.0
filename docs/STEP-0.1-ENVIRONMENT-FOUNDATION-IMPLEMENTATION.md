@@ -62,6 +62,10 @@ Still outside this foundation slice:
 - Patch-local material identity and duplicate-inventory validation.
 - Phase-volume ledger category retention, explicit optional unoccupied-space accounting, arithmetic overflow rejection, per-world geometric-capacity validation, and preservation of the missing-ledger state.
 
+## Verification
+
+The phase-volume ledger code commit `0b2b974f9581ba748d515eef712a7d19592fb015` passed the repository CI workflow: [run 46777418924](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46777418924). The workflow includes `cargo fmt --all -- --check`, workspace Clippy with warnings denied, all workspace Rust tests, and the GUI build. A later full workflow on the documentation-updated branch head `ff49d682503999702356eb5c118bf7e721003820` also passed: [run 46777513790](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46777513790).
+
 ## Remaining implementation work
 
 - Complete the Step 0.1 adversarial audit of the existing position, footprint, occupancy and path-sample APIs, including all public error paths and index invariants.
