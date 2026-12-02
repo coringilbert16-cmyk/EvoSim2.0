@@ -337,7 +337,7 @@ Approval scope:
 - Level 10: conceptual initial-environment generation order.
 - Level 11: core biological inputs, environmental structure/context and conditional material categories.
 
-These are **ESTABLISHED conceptual decisions** for the initial lake-like environmental model. They do not approve numerical composition, fixed proportions, mandatory presence of all recipe materials, detailed chemical pathways, transport equations/rates or implementation completion. Level 12 research-backed composition assessment remains the next activity, beginning with typical lake water. The tldraw board was not updated as part of this repository change; board synchronization is pending access.
+These are **ESTABLISHED conceptual decisions** for the initial lake-like environmental model. They do not approve numerical composition, fixed proportions, mandatory presence of all recipe materials, detailed chemical pathways, transport equations/rates or implementation completion. Level 12's eight recipe assessments have since been completed and conceptually approved. The next activity is numerical composition research and calibration, beginning with Recipe 1 (typical lake water). No numerical baseline or recipe proportions are approved. The tldraw board was not updated as part of this repository change; board synchronization is pending access.
 
 
 
