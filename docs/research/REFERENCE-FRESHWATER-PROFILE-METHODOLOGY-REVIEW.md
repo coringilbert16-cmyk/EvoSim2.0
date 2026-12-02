@@ -187,7 +187,7 @@ Every selected value should link to:
 
 | Topic | Research recommendation | Status |
 |---|---|---|
-| Broad target population | Retain the established inland surface-water scope (lakes and rivers), but do not pool all records before stratification | Provisional methodological recommendation |
+| Reference-profile target | Lake-like initial reference profile; retain the broader inland-water evidence frame but keep lakes, reservoirs and rivers stratified | Established target; class handling remains a research requirement |
 | Waterbody classes | Keep rivers, natural lakes, and reservoirs distinguishable in evidence and analysis | Provisional methodological recommendation |
 | Sampling unit | Aggregate repeated samples within site/waterbody before across-waterbody summaries | Provisional methodological recommendation |
 | Weighting | Use waterbody-level weighting as a candidate description of a typical system; report volume weighting separately if relevant | Provisional methodological recommendation |
@@ -195,15 +195,16 @@ Every selected value should link to:
 | Chemical coherence | Validate joint plausibility; do not independently combine incompatible marginal averages | Provisional methodological recommendation |
 | Static initialization | Select one explicit coherent scenario; preserve evidence ranges and alternatives as metadata/sensitivity cases | Provisional methodological recommendation |
 | Runtime stochasticity | Do not convert metadata uncertainty into runtime randomness | Consistent with established decision |
+| Baseline meaning | Deliberately selected, scientifically plausible baseline; not a global mean or a claim of the statistically most common waterbody | Established by user approval |
 
 ## 10. Open questions that still require project-owner decisions
 
-1. **Reference scenario identity:** Should the first-world chemistry be based on a river-like, lake-like, or explicitly defined mixed/transition freshwater scenario? The evidence supports preserving class distinctions; it does not select the simulation scenario for us.
-2. **Reservoir treatment:** Should reservoirs be included only as a separately reported evidence class, or may they contribute to the initial lake-like scenario if their context is compatible?
-3. **Typicality target:** Is the desired starting condition intended to resemble a typical waterbody, a typical microbial habitat, or a deliberately selected scientifically plausible baseline? These are not identical targets.
-4. **Sensitivity cases:** Which alternative scenarios, if any, should be retained for later calibration? This can wait until data coverage and candidate values are known.
+1. **Lake-like scenario subtype:** Which lake subtype, trophic context, climate/geographic reference class, depth/layer and seasonal window should define the baseline evidence stratum?
+2. **Reservoir contribution:** Reservoir observations are eligible to contribute when context is compatible and retained; the exact inclusion/weighting rule remains open.
+3. **Constituent-specific estimator:** Which site/sample weighting and estimator should be selected for each constituent after its distribution, measurement basis, censoring and chemical coherence are assessed?
+4. **Sensitivity cases:** Which alternative scenarios, if any, should be retained for later calibration?
 
-No answer is assumed in this document.
+The lake-like target, reservoir eligibility and deliberate-baseline meaning are established by later project-owner approval. The remaining questions concern how to operationalize those decisions from the evidence; no numerical profile or estimator is assumed.
 
 ## 11. Relationship to existing project records
 
