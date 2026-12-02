@@ -252,3 +252,14 @@ The user approved the following **ESTABLISHED** reference-chemistry scope:
 - **Nutrients:** represent individual dissolved nutrient species where characterized; optional aggregate analytical nutrient measurements may also be recorded separately. Aggregate measurements are observations, not additional species inventory.
 
 These choices establish constituent coverage and representation only. They do not select exact nutrient species, analytical methods, concentrations, equilibrium/speciation algorithms, constants, tolerances, or the initial reference-profile salinity metric/basis. Preserve provenance and unresolved/absent/zero distinctions, and prevent double counting between species inventories and analytical aggregates.
+
+## 2026-12-02 approval reconciliation — reference-data admissibility
+
+The user approved the following **ESTABLISHED** evidence/admissibility requirements for reference freshwater chemistry:
+
+- Prefer directly measured constituent values. Derived values are admissible when their methods, inputs and uncertainty are documented.
+- Preserve lake-versus-river population context. Combine observations only when constituent-specific comparability is justified.
+- Retain sampling dates and seasonal context and account for them in comparability assessment. The initial profile remains a static condition; this does not require seasonal runtime simulation.
+- Accept peer-reviewed publications, government monitoring datasets and other documented scientific datasets when they satisfy the evidence requirements.
+
+These decisions establish evidence handling, not a specific dataset, source list, statistical estimator, season, comparability threshold or exclusion threshold. Preserve provenance and rationale for derived values and any pooling of observations.
