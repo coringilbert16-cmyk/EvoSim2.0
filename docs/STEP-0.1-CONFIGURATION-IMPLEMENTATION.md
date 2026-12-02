@@ -4,6 +4,8 @@
 
 **Decision boundary:** Implemented configuration primitives and passing tests are software facts. The complete scientific field schema and unresolved profile values are still open.
 
+**Environmental specification:** The consolidated domain and generation contract is maintained in [Step 0.1 — Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md). This implementation record documents existing code and tests; the new specification defines the wider target and preserves unresolved items.
+
 
 **Status:** Initial typed parameter, environment-configuration and run-configuration contracts implemented and audited. Focused tests cover unit/value compatibility, all provenance scopes, duplicate IDs, unresolved values and every run-version pin. The complete approved initial-world schema remains open.
 **Authority:** Approved developmental board, especially the reconstructed [Step 7.8 Configuration & Parameters contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md), Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts. **Decision IDs:** [EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001].
