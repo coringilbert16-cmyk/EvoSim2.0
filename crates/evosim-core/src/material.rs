@@ -518,6 +518,10 @@ pub enum MaterialCatalogError {
         material_id: MaterialDefinitionId,
         material_version: u32,
     },
+    CompositionCycle {
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
 }
 
 impl fmt::Display for MaterialCatalogError {
@@ -548,11 +552,59 @@ impl fmt::Display for MaterialCatalogError {
                 f,
                 "composition references unknown material definition {material_id} version {material_version}"
             ),
+            Self::CompositionCycle { material_id, material_version } => write!(
+                f,
+                "material composition contains a cycle through {material_id} version {material_version}"
+            ),
         }
     }
 }
 
 impl std::error::Error for MaterialCatalogError {}
+
+
+/// Validates the composition-reference graph without flattening its hierarchy.
+/// Exact (ID, version) pairs are graph nodes; an active-path revisit is a cycle.
+fn validate_composition_acyclic(
+    definition: &MaterialDefinition,
+    definitions: &[MaterialDefinition],
+    active_path: &mut HashSet<(MaterialDefinitionId, u32)>,
+    fully_checked: &mut HashSet<(MaterialDefinitionId, u32)>,
+) -> Result<(), MaterialCatalogError> {
+    let key = (definition.id().clone(), definition.version());
+    if fully_checked.contains(&key) {
+        return Ok(());
+    }
+    if !active_path.insert(key.clone()) {
+        return Err(MaterialCatalogError::CompositionCycle {
+            material_id: key.0,
+            material_version: key.1,
+        });
+    }
+
+    if let Some(MaterialComposition::Heterogeneous(composition)) = definition.composition() {
+        for constituent in composition.constituents() {
+            let child_key = (
+                constituent.material_id().clone(),
+                constituent.material_version(),
+            );
+            if fully_checked.contains(&child_key) {
+                continue;
+            }
+            let child = definitions
+                .iter()
+                .find(|candidate| {
+                    candidate.id() == &child_key.0 && candidate.version() == child_key.1
+                })
+                .expect("composition references were validated before cycle checking");
+            validate_composition_acyclic(child, definitions, active_path, fully_checked)?;
+        }
+    }
+
+    active_path.remove(&key);
+    fully_checked.insert(key);
+    Ok(())
+}
 
 impl MaterialCatalog {
     pub fn new(
@@ -604,6 +656,17 @@ impl MaterialCatalog {
                     }
                 }
             }
+        }
+
+        let mut fully_checked = HashSet::with_capacity(definitions.len());
+        let mut active_path = HashSet::new();
+        for definition in &definitions {
+            validate_composition_acyclic(
+                definition,
+                &definitions,
+                &mut active_path,
+                &mut fully_checked,
+            )?;
         }
 
         Ok(Self {
@@ -764,6 +827,117 @@ mod tests {
                 .unwrap_err(),
             MaterialDefinitionError::PartialCompositionExceedsOne
         );
+    }
+
+    #[test]
+    fn material_catalog_allows_nested_compositions_without_flattening() {
+        let quartz_id = MaterialDefinitionId::new("material:quartz").unwrap();
+        let mineral_mix_id = MaterialDefinitionId::new("material:mineral-mix").unwrap();
+        let clay_id = MaterialDefinitionId::new("material:clay").unwrap();
+
+        let quartz = MaterialDefinition::new(quartz_id.clone(), 1, "Quartz").unwrap()
+            .with_composition(MaterialComposition::ChemicallyDefined(
+                ChemicalComposition::new("quartz", None).unwrap(),
+            ));
+        let mineral_mix = MaterialDefinition::new(mineral_mix_id.clone(), 1, "Mineral mix")
+            .unwrap()
+            .with_composition(MaterialComposition::Heterogeneous(
+                HeterogeneousComposition::new(
+                    CompositionCharacterization::Complete,
+                    vec![MaterialConstituentFraction::new(
+                        quartz_id.clone(),
+                        1,
+                        MaterialMassFraction::new(1.0).unwrap(),
+                    ).unwrap()],
+                ).unwrap(),
+            ));
+        let clay = MaterialDefinition::new(clay_id.clone(), 1, "Clay")
+            .unwrap()
+            .with_composition(MaterialComposition::Heterogeneous(
+                HeterogeneousComposition::new(
+                    CompositionCharacterization::Partial,
+                    vec![MaterialConstituentFraction::new(
+                        mineral_mix_id.clone(),
+                        1,
+                        MaterialMassFraction::new(0.6).unwrap(),
+                    ).unwrap()],
+                ).unwrap(),
+            ));
+
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:nested").unwrap(),
+            vec![clay, mineral_mix, quartz],
+            Vec::new(),
+        ).unwrap();
+
+        let clay = catalog.resolve_definition(&clay_id, 1).unwrap();
+        let MaterialComposition::Heterogeneous(clay_composition) = clay.composition().unwrap() else {
+            panic!("clay should retain its heterogeneous composition");
+        };
+        let mineral_mix = catalog.resolve_definition(
+            clay_composition.constituents()[0].material_id(),
+            clay_composition.constituents()[0].material_version(),
+        ).unwrap();
+        let MaterialComposition::Heterogeneous(mineral_composition) = mineral_mix.composition().unwrap() else {
+            panic!("nested mineral mix should retain its own composition");
+        };
+        assert_eq!(mineral_composition.constituents()[0].material_id(), &quartz_id);
+    }
+
+    #[test]
+    fn material_catalog_rejects_self_referential_composition() {
+        let id = MaterialDefinitionId::new("material:self").unwrap();
+        let definition = MaterialDefinition::new(id.clone(), 1, "Self").unwrap()
+            .with_composition(MaterialComposition::Heterogeneous(
+                HeterogeneousComposition::new(
+                    CompositionCharacterization::Complete,
+                    vec![MaterialConstituentFraction::new(
+                        id.clone(),
+                        1,
+                        MaterialMassFraction::new(1.0).unwrap(),
+                    ).unwrap()],
+                ).unwrap(),
+            ));
+        assert_eq!(
+            MaterialCatalog::new(
+                CatalogVersionId::new("catalog:self-cycle").unwrap(),
+                vec![definition],
+                Vec::new(),
+            ).unwrap_err(),
+            MaterialCatalogError::CompositionCycle {
+                material_id: id,
+                material_version: 1,
+            }
+        );
+    }
+
+    #[test]
+    fn material_catalog_rejects_multi_definition_composition_cycle() {
+        let a_id = MaterialDefinitionId::new("material:a").unwrap();
+        let b_id = MaterialDefinitionId::new("material:b").unwrap();
+        let make_composite = |id: MaterialDefinitionId, child: MaterialDefinitionId, name: &str| {
+            MaterialDefinition::new(id, 1, name).unwrap()
+                .with_composition(MaterialComposition::Heterogeneous(
+                    HeterogeneousComposition::new(
+                        CompositionCharacterization::Complete,
+                        vec![MaterialConstituentFraction::new(
+                            child,
+                            1,
+                            MaterialMassFraction::new(1.0).unwrap(),
+                        ).unwrap()],
+                    ).unwrap(),
+                ))
+        };
+        let a = make_composite(a_id.clone(), b_id.clone(), "A");
+        let b = make_composite(b_id, a_id, "B");
+        assert!(matches!(
+            MaterialCatalog::new(
+                CatalogVersionId::new("catalog:multi-cycle").unwrap(),
+                vec![a, b],
+                Vec::new(),
+            ),
+            Err(MaterialCatalogError::CompositionCycle { .. })
+        ));
     }
 
     #[test]
