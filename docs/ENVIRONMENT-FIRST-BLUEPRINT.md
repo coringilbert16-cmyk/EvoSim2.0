@@ -176,3 +176,149 @@ The environment's conceptual identity is now defined. The following are still op
 5. Convert evidence into profile-specific ranges, nominal values and proportions only where the data support them. Do not research or model unused detail.
 
 **Current status:** Environment identity and conceptual domains are defined. The structural gates and organism-to-environment dependency mapping remain to be completed. Numerical resource research is deliberately not started by this blueprint.
+
+
+## 10. Approved environmental material catalogue and composition architecture — Levels 1–11 (2026-12-02)
+
+**Status:** Levels 1–11 are explicitly user-approved conceptual decisions. They establish a reusable environmental material-description, recipe, patch-profile and generation framework. They do **not** establish numerical concentrations, fixed recipe proportions, mandatory inclusion of every listed material, detailed chemical pathways, or runtime transport equations. The next phase is the separate research-backed composition assessment (Level 12), beginning with typical lake water.
+
+### Level 1 — Environmental base materials
+
+Environmental base materials are independently existing environmental identities/families, not R1–R10 internal resource types.
+
+**Biologically relevant candidate families**
+- Water (H₂O).
+- Fermentable organic compounds, including glucose and other compatible carbohydrates.
+- Nitrogen-bearing compounds, including ammonium, nitrate and amino-containing compounds.
+- Phosphorus-bearing compounds, including phosphate and phosphorus-containing organic compounds.
+- Sulfur-bearing compounds, including sulfate and sulfur-containing organic compounds.
+- Other essential inorganic constituents, such as calcium, magnesium, potassium and iron in suitable compounds.
+
+**Other environmental base-material families**
+- Dissolved background minerals and ions, including sodium, chloride and bicarbonate.
+- Carbonate minerals, including calcite and dolomite.
+- Silicate minerals, including quartz and feldspar.
+- Fine mineral particles, including clay minerals and fine silt.
+- Coarse mineral particles, including sand, gravel and larger mineral grains.
+- Dissolved organic matter.
+- Organic particulate matter, including detritus, dead biomass and organic fragments.
+- Dissolved gases, including oxygen, carbon dioxide and nitrogen where relevant.
+
+These are candidate families, not claims that every material is required or usable by the initial organism. Organism-specific acquisition and processing capabilities govern usability. Describe materials at simulation-appropriate resolution; do not track every ion, molecule or mineral species unless a distinction affects chemical validity, physical behavior, accessibility, transformation compatibility, behavior or conservation.
+
+### Level 2 — Basic environmental composites
+
+The reusable composite families are:
+1. Mineral sediment — mixtures of mineral particles such as sand, silt, clay and grains.
+2. Mixed sediment — mineral sediment combined with organic material or other constituents.
+3. Carbonate-rich sediment — sediment with a significant carbonate-mineral component.
+4. Suspended particulate material — suspended mineral particles, organic fragments, or both.
+5. Dissolved material mixture — mixtures of dissolved mineral and/or organic constituents.
+
+These are compositional groupings, not new irreducible substances, mandatory ingredients or mutually exclusive labels. A composite retains its constituent identities and can participate in other classifications.
+
+### Level 3 — Higher-level environmental material formations
+
+Reusable arrangements are:
+1. Lakebed sediment formation — accumulated mineral sediment, potentially carbonate-rich and/or organic.
+2. Shoreline substrate formation — coarse/fine mineral materials, potentially organic, in shallow-margin and water/land transition areas.
+3. Organic-rich sediment deposit — mineral sediment with accumulated detritus/organic particulate matter.
+4. Water-column particulate distribution — suspended particulate material distributed through the patch water column.
+5. Dissolved water-column composition — water containing dissolved mineral and organic constituents.
+
+These describe arrangement and distribution, not new material identities. Composition and extent remain configurable.
+
+### Level 4 — Patch coexistence and material organization
+
+A patch supports the following related domains/descriptors:
+- **Water column:** patch water inventory and local depth.
+- **Dissolved constituents:** materials dissolved within the water column.
+- **Suspended particles:** particulate materials carried within the water column.
+- **Bed substrate:** solid materials accumulated beneath the water.
+- **Shoreline/nearshore substrate:** solid materials in shallow-water and water-edge zones, including areas that may become exposed.
+
+Dissolved constituents and suspended particles are descriptions of material within the water column, not additional water inventories. Shoreline status is determined by the relationship between substrate elevation and water level; it is not an independently additive inventory. Material can move between domains without changing identity, and transfers remain subject to the established conservation and adjacency constraints. Do not double-count water or material across descriptors.
+
+### Level 5 — Patch material accounting
+
+Each patch material entry distinguishes, as relevant:
+1. Identity.
+2. Composition at simulation-appropriate resolution.
+3. Quantity.
+4. Physical state (for example dissolved, suspended, solid, gaseous or bound).
+5. Location/domain (water column, bed or shoreline substrate).
+6. Organism-relative biological usability, including whether configured organisms can acquire and process it.
+
+Not every entry requires every descriptor at maximum detail. Representation is proportional to what affects the simulation. Environmental presence does not imply usability. Internal R1–R10 pools arise only through compatible acquisition/transformation; environmental identities are not forced into R1–R10 categories.
+
+### Level 6 — Representative environmental material recipe library
+
+The initial reusable recipe templates are:
+1. Typical lake water.
+2. Nutrient-bearing water.
+3. Suspended particulate mixture.
+4. Mineral lakebed sediment.
+5. Mixed lakebed sediment.
+6. Organic-rich sediment.
+7. Shoreline substrate.
+8. Carbonate-rich sediment.
+
+Recipes are configurable and composable, not mutually exclusive patch types or fixed compositions. Constituents retain their identities for accounting and valid transformations. Quantities and compositions will be evidence-based and remain unselected until the research assessment.
+
+### Level 7 — Spatial assignment of recipes
+
+The generation system supports three complementary assignment methods:
+1. Direct patch-level assignment.
+2. Regional assignment across selected patches, optionally with variation.
+3. Procedural spatial distribution.
+
+Procedural distribution may use the already-approved recipe families: uniform, spatial gradient, localized deposit, explicit patch-by-patch and seeded stochastic distribution. A regional rule does not imply identical quantities in every patch. These are assignment mechanisms, not new material types.
+
+### Level 8 — Representative patch-profile library
+
+The initial reusable patch profiles are:
+1. Deep-water patch.
+2. Shallow-water patch.
+3. Open-water patch.
+4. Sediment-rich patch.
+5. Shoreline patch.
+6. Exposed-bed patch.
+
+Profiles are configurable templates, not mutually exclusive environmental categories. Actual composition follows assigned recipes, local water depth and environmental conditions. A profile does not require every possible material domain to be populated.
+
+### Level 9 — Environmental transitions between patches
+
+- Neighboring patches may differ gradually in depth, sediment composition and dissolved-material concentrations.
+- Sharp spatial boundaries are permitted where supported by geography or localized material deposits.
+- Materials may transfer between adjacent patches according to material-specific physical properties and applicable processes.
+- Lake-wide uniformity is not assumed; heterogeneous inventories are allowed.
+- Transfers obey material conservation unless an explicitly modeled source, sink or transformation applies.
+
+These principles do not select transport laws, coefficients, rates or runtime algorithms. Existing adjacency and conservation constraints remain authoritative.
+
+### Level 10 — Initial environmental generation order
+
+The conceptual construction sequence is:
+1. Generate finite hex-world geometry and patch elevations.
+2. Establish initial water distribution.
+3. Assign substrate materials.
+4. Assign dissolved water composition.
+5. Assign suspended materials.
+6. Apply spatial variation and recipe-assignment rules.
+7. Validate material accounting, conservation, physical states and consistency between water depth and geometry.
+
+This is a dependency/order contract, not a requirement for separate software subsystems. Initial-world generation remains distinct from runtime environmental dynamics.
+
+### Level 11 — Environmental material requirement categories
+
+The initial environmental inventory distinguishes:
+- **Core biological inputs:** materials needed by the configured organism's biology.
+- **Environmental structure and context:** materials establishing the lake's physical and chemical character.
+- **Conditional materials:** materials included when supported by the selected environmental or organism configuration.
+
+Environmental presence does not imply biological usability. A biological requirement does not dictate one universal environmental compound as its source if a valid acquisition and transformation pathway exists. The configured organism's actual biomass composition and active capabilities determine the required sources; do not invent an exhaustive universal list.
+
+### Scope and unresolved items
+
+The approved framework does not select concentrations, quantities, composition fractions, recipe proportions, sediment thicknesses, exact mineralogy, comprehensive ion/species inventories, numerical environmental ranges, optional metabolism, detailed chemical pathways or runtime transport laws. These remain open for research or later specification. The eight recipes and six profiles are templates, not a claim that all must appear in every generated world.
+
