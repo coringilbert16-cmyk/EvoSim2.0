@@ -488,9 +488,9 @@ The following items remain open. Their presence here is deliberate and is not pe
 | ENV-SPEC-011 | Closed/open/reservoir executable boundary contracts | Define flux accounting, finite/infinite reservoir behavior, direction, rate and time dependence | Runtime boundary exchange |
 | ENV-SPEC-012 | Dissolved/particulate/solid phase and chemical-speciation coupling | Define only the required profile-specific phase/species behavior and derivations | Higher-resolution chemistry/phase dynamics |
 | ENV-SPEC-013 | Generation precision and numeric error policy | Define canonical arithmetic/rounding, overflow and tolerance policy consistent with reproducibility | Production-grade deterministic generation |
+| ENV-SPEC-014 | Reconcile existing initial-MVS overlay with lake-like reference-profile decision | Verify the Step 7.8 §4.1 board crosswalk and determine whether its 20 °C, 101.325 kPa, pH 7.2 and closed-boundary entries remain MVS-only or apply to the lake-like reference profile; do not generalize them by inference | Reconciled initial reference-profile contract |
 | ENV-SPEC-015 | Per-patch bathymetry and water-level schema | Define bed-elevation datum, per-patch depth representation, water-surface derivation, wet/dry state and reconciliation with aqueous phase volume and nominal world geometry | Validated patch-specific lake depth and water quantity |
 | ENV-SPEC-016 | Connected-water equalization and flow mechanics | Confirm equalization target (recommended: water-surface elevation); define connected-water topology, adjacent-patch flow rule, gradient, rate/capacity, timestep, wetting/drying and numerical stability while preserving water accounting | Runtime water redistribution/equalization |
-| ENV-SPEC-014 | Reconcile existing initial-MVS overlay with lake-like reference-profile decision | Verify the Step 7.8 §4.1 board crosswalk and determine whether its 20 °C, 101.325 kPa, pH 7.2 and closed-boundary entries remain MVS-only or apply to the lake-like reference profile; do not generalize them by inference | Reconciled initial reference-profile contract |
 
 ### 10.1 Decision discipline
 
