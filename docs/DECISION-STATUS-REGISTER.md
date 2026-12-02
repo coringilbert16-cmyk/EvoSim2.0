@@ -273,3 +273,14 @@ Candidate-source reconnaissance is recorded in [REFERENCE-FRESHWATER-DATASET-RES
 ## 2026-12-02 — freshwater chemistry research update
 
 The documentation-level parameter/metadata mapping and the GEMStat v3 version correction are recorded in [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). This is not raw sample extraction or statistical analysis; no values or source datasets have been approved.
+
+
+## 2026-12-02 approval — lake-like reference scenario and typicality target
+
+The user approved the following **ESTABLISHED** reference-profile decisions:
+
+- **Initial reference class — ESTABLISHED:** the initial freshwater reference scenario is lake-like.
+- **Reservoir evidence — ESTABLISHED:** reservoir observations may contribute to the lake-like reference evidence base. Reservoirs are not automatically excluded, but their origin/type and relevant context must remain traceable so inclusion is scientifically justified rather than assumed.
+- **Meaning of typical — ESTABLISHED:** the initial condition is a deliberately selected, scientifically plausible baseline. It is not required to equal a literal global mean, pooled median, or statistically average real-world lake.
+
+These decisions select the reference scenario concept and target of typicality. They do not select a lake subtype, trophic state, climate/geographic class, depth/stratification state, reservoir inclusion weight, constituent value, estimator, or numerical chemistry. Those remain open pending source-level coverage and evidence analysis. The baseline remains static under the prior established decision.
