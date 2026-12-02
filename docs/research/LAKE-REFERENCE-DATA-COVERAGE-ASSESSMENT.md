@@ -275,13 +275,13 @@ Source:
 
 ## 5. Critical interpretation of reservoir evidence
 
-Reservoir observations are eligible to contribute under the user's established decision, but eligibility is not equivalent to automatic pooling.
+Reservoir observations contribute to the lake-like evidence base as a distinct, traceable stratum. This established contribution does not mean automatic pooling or unweighted mixing with natural-lake observations.
 
 Evidence supports three safeguards:
 
 1. **Preserve identity:** retain the source classification as natural lake, reservoir, lake/pond unresolved, or other. Do not relabel a reservoir as a natural lake in the source data.
 2. **Compare context:** assess residence time, depth/morphometry, mixing/stratification, catchment and climate context where metadata permit. Reservoir chemistry can be influenced by operational drawdown, inflow/outflow, age, and artificial mixing; compatibility must be assessed rather than assumed.
-3. **Control influence:** do not let reservoir record volume or repeated sampling frequency determine the reference scenario by accident. Any contribution rule/weight must be explicit and supported by the chosen target scenario.
+3. **Control influence:** do not let reservoir record volume or repeated sampling frequency determine the reference scenario by accident. The reservoir stratum's weighting and constituent-specific comparability rules must be explicit and supported by the chosen target scenario; the fact that reservoirs contribute is already established.
 
 LAGOS-US RESERVOIR offers a useful natural-lake/reservoir classifier for a large US subset, but its published classification accuracy is approximately 80%; its label is therefore useful metadata, not unquestionable ground truth. SWatCh explicitly separates reservoir sites and provides a direct lake/pond-versus-reservoir comparison, but the reservoir sample is much smaller and geographically concentrated in the current release.
 
@@ -355,8 +355,9 @@ A dataset's headline total is not a sufficient coverage measure. A 5-million-row
 - Retain geographic, waterbody, seasonal, sampling, measurement/derivation and provenance context.
 
 ### Provisional research recommendations
-- Use LAGOS-US LIMNO, SWatCh and AWQDFGL as complementary first-pass core datasets.
-- Use GEMStat, PHALK, WQP, EEA Waterbase and regional studies for targeted corroboration.
+- Use NLA 2022 as the first coherent co-measured lake/reservoir source, with NLA 2017/2012 as matched temporal comparisons.
+- Use WQP WQX 3.0, SWatCh, GEMStat, LAGOS-US/LAGOS-NE and AWQDFGL as complementary primary/global/regional sources according to access and coverage.
+- Use PHALK as a site-summary cross-check after class/lineage review and resolution of the file-license discrepancy; use EEA Waterbase and river studies for targeted corroboration.
 - Keep natural lake and reservoir identity visible through analysis.
 - Build a source-lineage/deduplication graph before pooling.
 
