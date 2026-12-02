@@ -281,7 +281,10 @@ impl PatchPhaseVolumeField {
 
     fn has_value(self, volumes: Option<&PatchPhaseVolumes>) -> bool {
         match (self, volumes) {
-            (Self::Aqueous | Self::MineralSolid | Self::OrganicParticles | Self::OtherOccupied, Some(_)) => true,
+            (
+                Self::Aqueous | Self::MineralSolid | Self::OrganicParticles | Self::OtherOccupied,
+                Some(_),
+            ) => true,
             (Self::UnoccupiedNonLiquid, Some(volumes)) => volumes.unoccupied_non_liquid().is_some(),
             _ => false,
         }
@@ -313,14 +316,30 @@ impl PatchPhaseVolumeMetadata {
                 value: field.unit_symbol().to_owned(),
             });
         }
-        Ok(Self { patch_id, field, status, provenance, required })
+        Ok(Self {
+            patch_id,
+            field,
+            status,
+            provenance,
+            required,
+        })
     }
 
-    pub fn patch_id(&self) -> &PatchId { &self.patch_id }
-    pub const fn field(&self) -> PatchPhaseVolumeField { self.field }
-    pub const fn status(&self) -> ParameterStatus { self.status }
-    pub fn provenance(&self) -> &ParameterProvenance { &self.provenance }
-    pub const fn is_required(&self) -> bool { self.required }
+    pub fn patch_id(&self) -> &PatchId {
+        &self.patch_id
+    }
+    pub const fn field(&self) -> PatchPhaseVolumeField {
+        self.field
+    }
+    pub const fn status(&self) -> ParameterStatus {
+        self.status
+    }
+    pub fn provenance(&self) -> &ParameterProvenance {
+        &self.provenance
+    }
+    pub const fn is_required(&self) -> bool {
+        self.required
+    }
 
     fn validate_against(
         &self,
@@ -575,9 +594,11 @@ impl<P> EnvironmentConfiguration<P> {
                 .patches()
                 .iter()
                 .find(|patch| patch.id() == metadata.patch_id())
-                .ok_or_else(|| ConfigurationError::UnknownPatchPhaseVolumeMetadataPatch {
-                    patch_id: metadata.patch_id().clone(),
-                })?;
+                .ok_or_else(
+                    || ConfigurationError::UnknownPatchPhaseVolumeMetadataPatch {
+                        patch_id: metadata.patch_id().clone(),
+                    },
+                )?;
             if metadata.provenance().profile_scope() != self.profile_id() {
                 return Err(ConfigurationError::PatchPhaseVolumeProfileScopeMismatch {
                     patch_id: metadata.patch_id().clone(),
@@ -766,12 +787,29 @@ pub enum ConfigurationError {
         patch_id: PatchId,
         field: PatchConditionField,
     },
-    UnknownPatchPhaseVolumeMetadataPatch { patch_id: PatchId },
-    MissingPatchPhaseVolumeMetadata { patch_id: PatchId, field: PatchPhaseVolumeField },
-    DuplicatePatchPhaseVolumeMetadata { patch_id: PatchId, field: PatchPhaseVolumeField },
-    PatchPhaseVolumeProfileScopeMismatch { patch_id: PatchId, field: PatchPhaseVolumeField },
-    PatchPhaseVolumeStatusValueMismatch { patch_id: PatchId, field: PatchPhaseVolumeField },
-    UnresolvedRequiredPatchPhaseVolume { patch_id: PatchId, field: PatchPhaseVolumeField },
+    UnknownPatchPhaseVolumeMetadataPatch {
+        patch_id: PatchId,
+    },
+    MissingPatchPhaseVolumeMetadata {
+        patch_id: PatchId,
+        field: PatchPhaseVolumeField,
+    },
+    DuplicatePatchPhaseVolumeMetadata {
+        patch_id: PatchId,
+        field: PatchPhaseVolumeField,
+    },
+    PatchPhaseVolumeProfileScopeMismatch {
+        patch_id: PatchId,
+        field: PatchPhaseVolumeField,
+    },
+    PatchPhaseVolumeStatusValueMismatch {
+        patch_id: PatchId,
+        field: PatchPhaseVolumeField,
+    },
+    UnresolvedRequiredPatchPhaseVolume {
+        patch_id: PatchId,
+        field: PatchPhaseVolumeField,
+    },
     ZeroSchemaVersion,
 }
 
@@ -928,7 +966,11 @@ mod tests {
             PatchPhaseVolumeMetadata::new(
                 patch_id.clone(),
                 field,
-                if has_value { ParameterStatus::Provisional } else { ParameterStatus::Unresolved },
+                if has_value {
+                    ParameterStatus::Provisional
+                } else {
+                    ParameterStatus::Unresolved
+                },
                 ParameterProvenance::new(
                     "m^3",
                     "test fixture",
@@ -1123,17 +1165,23 @@ mod tests {
         let patch_volumes = world.patches()[0].phase_volumes();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
             .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
-            .with_patch_phase_volume_metadata(patch_phase_volume_metadata(&profile_id, patch_volumes))
+            .with_patch_phase_volume_metadata(patch_phase_volume_metadata(
+                &profile_id,
+                patch_volumes,
+            ))
     }
 
     #[test]
     fn absent_phase_volume_ledger_is_distinct_from_explicit_zero_ledger() {
         let absent = environment_configuration(false);
-        assert!(absent.initial_world().patches()[0].phase_volumes().is_none());
+        assert!(absent.initial_world().patches()[0]
+            .phase_volumes()
+            .is_none());
         assert!(absent.validate_for_run().is_ok());
-        assert!(absent.patch_phase_volume_metadata().iter().all(|item| {
-            item.status() == ParameterStatus::Unresolved && !item.is_required()
-        }));
+        assert!(absent
+            .patch_phase_volume_metadata()
+            .iter()
+            .all(|item| { item.status() == ParameterStatus::Unresolved && !item.is_required() }));
 
         let zero = PatchPhaseVolumes::new(
             VolumeCubicMetre::new(0.0).unwrap(),
@@ -1144,13 +1192,17 @@ mod tests {
         )
         .unwrap();
         let explicit_zero = environment_configuration_with_phase_volumes(zero);
-        let ledger = explicit_zero.initial_world().patches()[0].phase_volumes().unwrap();
+        let ledger = explicit_zero.initial_world().patches()[0]
+            .phase_volumes()
+            .unwrap();
         assert_eq!(ledger.aqueous().value(), 0.0);
         assert_eq!(ledger.unoccupied_non_liquid(), None);
         assert!(explicit_zero.validate_for_run().is_ok());
-        assert!(explicit_zero.patch_phase_volume_metadata().iter().filter(|item| {
-            item.field() != PatchPhaseVolumeField::UnoccupiedNonLiquid
-        }).all(|item| item.status() == ParameterStatus::Provisional));
+        assert!(explicit_zero
+            .patch_phase_volume_metadata()
+            .iter()
+            .filter(|item| { item.field() != PatchPhaseVolumeField::UnoccupiedNonLiquid })
+            .all(|item| item.status() == ParameterStatus::Provisional));
     }
 
     #[test]
@@ -1164,7 +1216,9 @@ mod tests {
         )
         .unwrap();
         let configuration = environment_configuration_with_phase_volumes(volumes);
-        let unoccupied = configuration.patch_phase_volume_metadata().iter()
+        let unoccupied = configuration
+            .patch_phase_volume_metadata()
+            .iter()
             .find(|item| item.field() == PatchPhaseVolumeField::UnoccupiedNonLiquid)
             .unwrap();
         assert_eq!(unoccupied.status(), ParameterStatus::Provisional);
