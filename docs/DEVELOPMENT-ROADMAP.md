@@ -598,3 +598,42 @@ The lake-like environment uses one aggregated water column per 2D hex patch, wit
 
 All eight Level 12 recipe assessments are conceptually approved. These checkmarks record approval/documentation only, not numerical calibration, implementation, or runtime validation.
 
+
+
+## 2026-12-02 session reconciliation — current research and synchronization position
+
+**Review record:** See [AUD-054 in the cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#aud-054--2026-12-02-session-wide-decision-and-documentation-reconciliation). The approvals below were already captured in the active-branch scientific documents; this entry consolidates their checklist interpretation and immediate next gate.
+
+### Approved conceptual environmental specification — documentation recorded
+
+- [x] Lake-like initial reference scenario; lake observations primary, reservoir observations a distinct traceable evidence stratum, river observations comparative only unless constituent-specific comparability supports use.
+- [x] Deliberately selected scientifically plausible baseline as the meaning of typical; not a literal global mean or pooled median.
+- [x] High-productivity reference character, mixed water-column/sediment/shoreline domains, and essential-only research/model scope.
+- [x] One aggregated water column per 2D hex patch; nonuniform local water depth; bed elevation distinct from water depth; connected water-bearing patches tend toward equal water-surface elevation with conservation in a closed world.
+- [x] Environmental material catalogue Levels 1–11 and conceptual Level 12 assessment of all eight recipes.
+- [x] Biological organic matter must originate within the simulated evolutionary tree; no imported pre-existing biological biomass, detritus, biological waste or biological deposits in the initial environment. Abiotic organic compounds remain distinct and conditionally permitted. Recipe 6 is emergent rather than seeded.
+
+**Interpretation:** These checkmarks mean explicit conceptual approval and documentary capture only. They do not mean numerical composition/calibration, complete initial-world field schema, transport equations/rates, water-flow implementation, material ledger, environmental runtime implementation or validation are complete.
+
+### D1–D10 / R1–R10 definition-level audit — next research gate
+
+- [x] Common accounting framework recorded in [D1–D10 / R1–R10 Relationship and Equation Audit](research/D1-D10-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md).
+- [ ] Retrieve canonical definitions for D1–D10 from the live board; record exact card IDs and versions.
+- [ ] Read back and verify canonical R1–R10 definitions and their accounting boundaries.
+- [ ] Populate the ten transformation rows individually; do not infer function from D-number or assume one-to-one D/R mapping.
+- [ ] For each D, record material inputs/outputs and source domains, constituent changes, R-pool deltas, structure/information effects, ATP effect, capabilities, conditions, capacity and lifecycle relevance.
+- [ ] Distinguish balanced stoichiometry/state transitions from kinetic laws, rate parameters and calibration.
+- [ ] Build the dependency graph and reconcile the environmental input requirements only after the ten records are mapped.
+
+**Blocker:** Canonical tldraw editor access did not become available during the 2026-12-02 audit. No D/R definitions were read or changed on the board. Keep the matrix unpopulated until the source is accessible.
+
+### Remaining environment research and implementation work
+
+- [ ] Research and calibrate the eight approved environmental recipes using traceable lake-primary/reservoir-distinct evidence; retain uncertainty and comparability limitations.
+- [ ] Resolve recipe proportions, initial material quantities and patch distributions without treating templates as mandatory contents.
+- [ ] Complete field-level environmental schema and provenance coverage; do not invent unresolved numerical defaults.
+- [ ] Specify bathymetry representation, model-relative vertical datum, water-flow/equalization mechanics, wetting/drying and numerical stability separately from the approved high-level behavior.
+- [ ] Keep environmental material redistribution, boundary exchange, physical movement and all associated conservation/ledger execution as unimplemented until their contracts and verification are complete.
+- [ ] Complete board↔register↔roadmap↔specification read-back when board access is restored.
+
+**Branch note:** The working documentation reviewed for this session is on `implementation/step-0-foundation`. The repository default branch `main` does not yet contain the active documentation set. This roadmap is not a claim that the two branches have been merged.
