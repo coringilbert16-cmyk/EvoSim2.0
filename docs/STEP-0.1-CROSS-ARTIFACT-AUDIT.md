@@ -290,3 +290,12 @@ The user approved fully customizable environmental recipe quantities, without im
 ## 2026-12-02 approval reconciliation — initial organism placement ownership
 
 The user approved this split: immutable run configuration owns the initial placement record (world location, initial position, heading and explicit footprint); organism initialization consumes it to create initial biological and spatial state; the organism owns live state; Environment maintains occupancy/collision indexing. This resolves ownership only. Placement values, biomass, structural proportions and initialization algorithms remain separate and are not set by this approval.
+
+
+## 2026-12-02 approved configuration refinements — audit implications
+
+- **Salinity:** the schema must carry a profile-declared derived metric and basis, with traceability to dissolved-composition inputs and derivation version. There is no universal metric/basis. Audit chemical-species accounting for double-counting. No salinity field or derivation implementation is currently implied by this policy alone.
+- **Environmental energy sources:** schema coverage must accommodate static initial availability and optional temporal availability/input profiles. Temporal records are opt-in; source identities, values, schedule semantics, external boundary behavior and runtime consumers remain open. Keep environmental sources distinct from substrate inventories and organism ATP.
+- **Initial environmental conditions:** schema must support both uniform and patch-specific values. Test both representations and preserve patch/field provenance. No gradient, interpolation, stochastic assignment or preset values are established by this approval.
+
+These policies expand schema coverage requirements; they do not mark the schema or Step 0.1 complete.
