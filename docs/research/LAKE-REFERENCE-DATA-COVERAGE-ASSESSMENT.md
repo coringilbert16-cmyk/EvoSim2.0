@@ -349,3 +349,79 @@ No source has been approved as an exclusive authority. No concentration, species
 8. [Water Quality Portal](https://www.waterqualitydata.us/).
 9. [EEA Waterbase — Water Quality ICM](https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1).
 10. [GLORICH overview](https://www.geo.uni-hamburg.de/en/geologie/forschung/aquatische-geochemie/glorich.html).
+
+
+## 11. First raw-file extraction — AWQDFGL pH and lake-surface-temperature tables
+
+**Extraction status:** First direct record-level inspection completed on 2026-12-02 using the public AWQDFGL GitHub repository. This is a limited raw-file extraction, not a complete AWQDFGL audit and not a selected reference condition.
+
+### 11.1 pH table
+
+The repository's `pH.csv` was retrieved and parsed in full (11,331,211 bytes).
+
+| Measure | Result |
+|---|---:|
+| Total table rows | 264,062 |
+| Rows with numeric pH | 38,880 |
+| Rows with missing/non-numeric pH | 225,182 |
+| Unique lake identifiers among valid pH rows | 4,688 |
+| Valid pH rows with parseable sample dates | 30,415 |
+| Valid pH rows with a numeric depth entry | 25,690 |
+| Valid pH rows with a non-empty pH flag | 1 |
+| Valid pH observation years represented | 1956–2022 |
+
+The 264,062 table rows must **not** be reported as pH sample count: only 38,880 rows contain numeric pH. The high missingness reflects the repository's broad lake-observation identifier structure and reinforces the need for variable-specific counts.
+
+**Pooled valid-observation pH distribution** (all valid pH rows weighted equally):
+- Minimum 2.00; 5th percentile 6.60; 25th percentile 7.57; median 8.10; 75th percentile 8.50; 95th percentile 9.20; maximum 11.74.
+
+**Lake-balanced distribution** (calculate each lake's median across its valid pH rows, then summarize those 4,688 lake medians):
+- Minimum lake median 4.50; 5th percentile 6.30; 25th percentile 7.50; median 8.10; 75th percentile 8.50; 95th percentile 9.10; maximum lake median 10.40.
+- Median number of valid pH observations per lake: 1; 95th percentile: 25; maximum: 2,552.
+- 939 lakes have at least five valid pH observations; 534 have at least ten.
+
+**Interpretation and caveats**
+- The close pooled and lake-balanced medians are a useful first descriptive check, but they do not establish the correct baseline pH. The dataset's observation distribution is highly uneven: most lakes have one valid record, while a small number have many repeated observations.
+- The 2,552-observation maximum for one lake makes an unweighted pooled sample statistic vulnerable to repeat-sampling dominance. Lake-balanced summaries are therefore useful diagnostics, not yet an approved estimator.
+- The numeric depth field is present, but its units and exact meaning were not established from the CSV header alone (`deepth sample`). Depth-specific use is blocked until the paper/data dictionary and source-level definitions are checked.
+- The pH table contains both exact sample dates and a separate sample-year field; 255 rows lacked a parseable year under the extraction parser. Date/year normalization needs a documented rule.
+- The pH table includes one non-empty flag among valid pH records. Flag semantics and original-source quality codes still need examination.
+- The full source table includes extreme observations (2.00 and 11.74). These are not automatically errors; retain them pending method, lake, date, and source review rather than clipping them.
+
+### 11.2 Lake surface-water temperature table
+
+The repository's `LSWT.csv` was retrieved and parsed in full (420,726 bytes).
+
+| Measure | Result |
+|---|---:|
+| Rows | 11,966 |
+| Numeric temperature values | 11,966 |
+| Unique lake identifiers | 1,240 |
+| Observation years represented | 1973–2022 |
+| Minimum | 0.1 °C |
+| 5th percentile | 15.0 °C |
+| Median | 25.8 °C |
+| 95th percentile | 34.3 °C |
+| Maximum | 48.7 °C |
+
+**Interpretation and caveats**
+- This is a distinct lake-surface-water-temperature table, not a demonstrated equivalent of in-situ epilimnetic temperature. Its measurement/derivation method, temporal aggregation, spatial source and quality-control rules must be checked before comparison with field measurements.
+- The 48.7 °C maximum requires source-level validation; it is not to be silently discarded or treated as a plausible generic lake baseline.
+- The table is useful as a candidate lake-surface temperature evidence source, but it cannot yet define the simulation's temperature.
+
+### 11.3 Extraction limits and next checks
+
+- The AWQDFGL repository contains a 3.67 MB `Lake_Metadata.zip`, a 21.44 MB `Measurement_Method.csv`, and additional lake morphology, turbidity, Secchi depth, altitude and history tables. These were identified in the repository inventory but have not yet been fully extracted and audited. A connector decoding error occurred while fetching the morphology table as UTF-8; this is a transport/encoding limitation, not evidence that the data are absent.
+- The paper describes additional nutrient, oxygen, organic-carbon and trophic variables, but the repository inventory indicates that some are bundled in `Lake_Metadata.zip`. Their exact table schemas and variable-specific valid counts remain to be extracted.
+- The AWQDFGL paper's data acquisition relies heavily on prior lake databases and published sources. Its lake identifiers and original source lineage must be connected before combining its pH observations with LAGOS, SWatCh, GEMStat, PHALK or primary records.
+- The repository is publicly readable, but the associated publisher rights/licensing information should be checked before redistributing raw records or incorporating them into a public project data bundle.
+
+### 11.4 Current extraction disposition
+
+**Completed:** Full-file descriptive parsing of AWQDFGL `pH.csv` and `LSWT.csv`, including row counts, valid-value counts, unique lake identifiers, date coverage, depth-field presence, and descriptive quantiles.
+
+**Not completed:** Raw-file extraction or statistical comparison for SWatCh, LAGOS-US LIMNO, GEMStat, AWQDFGL nutrient/oxygen/carbon tables, or the other supporting sources. No cross-dataset deduplication, source weighting, seasonal/depth filtering, or baseline-value selection has been performed.
+
+Sources:
+- [AWQDFGL repository and raw data files](https://github.com/roohollahnoori/AWQDFGL)
+- [Naderian et al. (2024) paper and data description](https://doi.org/10.1016/j.resconrec.2023.107401)
