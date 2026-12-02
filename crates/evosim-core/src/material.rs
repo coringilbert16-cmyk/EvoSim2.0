@@ -862,8 +862,10 @@ mod tests {
                         mineral_mix_id.clone(),
                         1,
                         MaterialMassFraction::new(0.6).unwrap(),
-                    ).unwrap()],
-                ).unwrap(),
+                    )
+                    .unwrap()],
+                )
+                .unwrap(),
             ));
 
         let catalog = MaterialCatalog::new(
