@@ -282,7 +282,7 @@ The documentation-level parameter/metadata mapping and the GEMStat v3 version co
 The user approved the following **ESTABLISHED** reference-profile decisions:
 
 - **Initial reference class — ESTABLISHED:** the initial freshwater reference scenario is lake-like.
-- **Reservoir evidence — ESTABLISHED:** reservoir observations may contribute to the lake-like reference evidence base. Reservoirs are not automatically excluded, but their origin/type and relevant context must remain traceable so inclusion is scientifically justified rather than assumed.
+- **Reservoir evidence — ESTABLISHED:** reservoir observations contribute to the lake-like reference evidence base as a distinct, traceable stratum. Preserve reservoir origin/type and relevant context; do not relabel reservoirs as natural lakes. The exact weighting and constituent-specific comparability rules remain open.
 - **Meaning of typical — ESTABLISHED:** the initial condition is a deliberately selected, scientifically plausible baseline. It is not required to equal a literal global mean, pooled median, or statistically average real-world lake.
 
 These decisions select the reference scenario concept and target of typicality. They do not select a lake subtype, trophic state, climate/geographic class, depth/stratification state, reservoir inclusion weight, constituent value, estimator, or numerical chemistry. Those remain open pending source-level coverage and evidence analysis. The baseline remains static under the prior established decision.
@@ -293,7 +293,7 @@ These decisions select the reference scenario concept and target of typicality. 
 The lake-like reference-scenario approval narrows how the earlier inland-surface-water evidence decision is applied:
 
 - The **profile being constructed is lake-like**; lake observations are the primary evidence population.
-- **Reservoir observations may contribute** to the lake-like evidence base when reservoir origin/type and relevant context are retained and their inclusion is scientifically justified.
+- **Reservoir observations contribute** to the lake-like evidence base as a distinct, traceable stratum. Preserve reservoir origin/type and relevant context; exact weighting and constituent-specific comparability rules remain open.
 - River datasets remain useful comparative evidence. They must retain river identity and must not be silently relabelled or pooled into the lake-like profile. Constituent-specific pooling is permitted only where documented comparability justifies it.
 
 This clarification preserves the earlier requirements for multiple sources, geographic/contextual coverage, direct-measurement preference, seasonal metadata and explicit comparability/conflict handling. It does not select datasets, lake subtype, reservoir weights, constituents, estimators or concentrations.
