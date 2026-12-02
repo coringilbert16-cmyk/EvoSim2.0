@@ -345,3 +345,19 @@ The user approved:
 4. Retain observations unless there is a documented measurement or data-quality reason for exclusion. Natural extremes are not automatically outliers to discard.
 
 This defines evidence handling, not the statistical methods, metadata thresholds, exclusion criteria or source datasets. Preserve traceability from source observations through exclusions and nominal-value selection. The reference-profile salinity metric/basis remains undecided until chemistry is finalized.
+
+
+## 2026-12-02 approval — reference chemistry constituent scope
+
+**ESTABLISHED configuration requirements**
+
+- Cover major dissolved ions, dissolved inorganic carbon species, and dissolved nutrients in the initial reference-profile scope.
+- Represent dissolved CO2, bicarbonate and carbonate as identified species, with a separately derived aggregate dissolved-inorganic-carbon total. The aggregate is derived metadata/quantity, not a second inventory contribution.
+- Permit dissolved oxygen as an optional profile constituent; it is not universally required.
+- Represent characterized nutrients as individual dissolved chemical species. Permit separately recorded aggregate analytical nutrient measurements where available.
+
+**Schema and validation implications**
+
+Keep identified-species quantities separate from bulk analytical observations and derived aggregates. Validate derivation/accounting links so aggregates cannot be double-counted as inventory. Preserve distinctions among omitted, unresolved, explicitly absent and explicit zero values. Optional profile constituents do not become zero or absent merely because they are not configured.
+
+**Not decided:** complete species catalogue, nutrient species selection, concentrations, units/analytical methods for particular datasets, equilibrium/speciation solver, constants, tolerances, and initial reference-profile salinity metric/basis. This approval defines scope and representation, not chemistry values or an executable chemical model.
