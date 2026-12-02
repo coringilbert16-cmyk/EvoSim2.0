@@ -98,3 +98,12 @@ Complete the authoritative initial-world configuration schema and its validation
 5. Add requirement-specific tests only after the governing schema is approved. Keep the artifact links and status labels synchronized in the meantime; specification completion and its CI gate are separate from synchronization closure.
 
 Scheduler/runtime settings, active process state, RNG streams, event/ledger history and durable checkpoint continuation belong to Step 0.2 and later milestones. They are deliberately not Step 0.1 exit requirements and must not be pulled forward merely to make the foundation appear more complete.
+
+
+## Newly approved environment-customization contract directions — 2026-12-01
+
+The user approved that material identity, composition and inventory allocation are distinct; biological accessibility is determined by organism acquisition/transformation capabilities rather than a universal material usability flag; environmental distributions support multiple recipe kinds; and the GUI participates in authoring and inspecting environment customization. Generated allocations must be explicit, reproducible and world-total-preserving. Recipe families, composition basis and stochastic semantics remain undecided.
+
+The user also approved separating any profile-specific environmental energy-source records from substrate inventories and ATP. ATP remains the single intracellular spendable currency. The closed initial MVS receives no implicit external energy input and no invented external source.
+
+These approvals constrain the future configuration schema and GUI. They do not yet authorize composition fractions, recipe algorithms, source types, or numerical values. The complete field-level schema remains in progress.
