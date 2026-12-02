@@ -549,3 +549,8 @@ The general composition representation is approved and implemented. The five ini
 ## 2026-12-02 approval — environment-first definition
 
 The user approved a **high-productivity** ecological character, **mixed** physical structure (water column, sediment and shoreline/nearshore variation), and **essential-only** research scope for the lake-like initial reference environment. These are environment-character decisions, not numerical profile values. The [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) now defines the conceptual environment and records unresolved structural gates. Complete those gates and the organism-to-environment dependency map before narrowing numerical research to the essential variable list. No numerical resource research or values are approved by this decision.
+
+
+## 2026-12-02 approval — per-patch water depth and connected-water equalization
+
+The lake-like environment uses one aggregated water column per 2D hex patch, with patch-specific water depth and bed elevation. Connected water-bearing patches exchange water across adjacent edges in response to water-surface elevation differences, tending toward equal surface elevation while allowing different local depths and volumes. Internal transfers conserve total water in a closed world. This is a high-level behavior approval only; bathymetry schema and water-flow mechanics remain open. See [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md). Runtime water flow is not Step 0.1 implementation work.
