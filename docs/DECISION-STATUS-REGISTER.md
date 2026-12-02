@@ -440,3 +440,10 @@ The record explicitly preserves:
 **Identifier correction:** there is no established D1–D10 catalogue. The seven category numbers identify functional categories only. The source's reference to ten initial-profile transformation definitions does not supply ten definition records or D-style identifiers. No fixed individual-rule count, fabricated identifiers, rule-specific equations or coefficients are to be inferred. Actual individual rules must be inventoried only from definitions that are genuinely present in the authoritative specification.
 
 This is a documentation consolidation, not a new scientific approval. Rule-specific stoichiometry, coefficients, ATP consequences, kinetics, capacities, operating ranges and numerical calibration remain unresolved unless separately specified and approved. No tldraw edit or direct board read-back is claimed.
+
+
+## 2026-12-02 — documentation navigation and consistency review
+
+The repository now has a central [Documentation Guide](README.md), linked from the root README. It defines the distinct authority and purpose of the board, Decision Status Register, scientific specifications, roadmap, audit log, research documents, source code and tests. It also provides a categorized index of the current documents.
+
+The repository-wide documentation cleanup and link/heading verification are recorded in [AUD-059](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#aud-059--repository-documentation-structure-and-consistency-cleanup). This maintenance entry does not change scientific decisions or mark implementation work complete.
