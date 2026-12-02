@@ -367,6 +367,34 @@ All **biological organic matter** in the simulated environment must originate fr
 - Recipe 6 is an emergent sediment formation, not an independently seeded initial recipe. Organic-rich deposits can accumulate only through permitted, traceable sources and transformations.
 - This rule does not prohibit inorganic mineral material or scientifically justified abiotic organic compounds.
 
+### Recipe 7 — Shoreline substrate — APPROVED
+
+Shoreline substrate represents geological material at the submerged, partially submerged and exposed transition around the lake. Shoreline is a physical location/condition, not a separate biological ecosystem.
+
+Four components:
+1. **Consolidated mineral substrate:** exposed rock and bedrock.
+2. **Coarse unconsolidated mineral material:** boulders, cobbles, gravel and sand.
+3. **Fine unconsolidated mineral material:** silt and clay.
+4. **Mixed mineral deposits:** mixtures of the preceding mineral materials.
+
+Particle size, compaction, slope and exposure are descriptors, not additional inventories. Component distribution depends on local geology, wave exposure, fetch, slope, shelter and water-level variation; sheltered settings may accumulate finer material while exposed settings may retain coarser material, but these are tendencies rather than universal rules.
+
+The shoreline may be submerged, partially submerged or exposed according to bed elevation and water-surface elevation. Material may exchange with adjacent lakebed and suspended inventories through erosion, transport and deposition. No separate terrestrial ecosystem or initial vegetation/biological debris is assumed. Biological material remains subject to the approved evolutionary-origin rule. No universal shoreline composition or numerical proportions are established.
+
+### Recipe 8 — Carbonate-rich sediment — APPROVED
+
+Carbonate-rich sediment is an optional geological/environmental formation, not a mandatory feature of every lakebed and not inherently a biological deposit.
+
+Four components:
+1. **Calcite-rich material:** calcite and magnesium-bearing calcite, including fine carbonate mud and larger mineral grains.
+2. **Other calcium carbonate forms:** aragonite, included conditionally where the environmental chemistry and geological setting justify it.
+3. **Calcium-magnesium carbonate material:** dolomite and related forms, conditional rather than assumed in every freshwater setting.
+4. **Mixed carbonate sediment:** carbonate minerals combined with silicate, clay and other inorganic sediment, including marl-like mixtures.
+
+Mineral identity and particle size are descriptors of these components, not additional inventories. Carbonate may enter as detrital geological material or form through abiotic precipitation under suitable chemical conditions. Dissolution and precipitation transfer material between solid sediment and dissolved environmental inventories; the same material must not be double-counted as both mineral and dissolved ions. Carbonate minerals may influence water chemistry and buffering through modeled dissolution/precipitation, but alkalinity or dissolved ions are not duplicate sediment inventories.
+
+Geological/detrital and abiotic carbonate are permitted where scientifically justified. Biological carbonate, including shells and skeletal structures, is excluded from the initial environment and may appear only if produced by organisms in the simulated evolutionary tree. No universal carbonate composition, precipitation mechanism/rate or numerical proportion is established.
+
 ### Shared accounting and scope constraints
 
 - Material identity, composition, quantity, physical state, location and organism-relative usability remain distinct as applicable.
