@@ -268,3 +268,8 @@ These decisions establish evidence handling, not a specific dataset, source list
 ## 2026-12-02 — reference freshwater dataset research
 
 Candidate-source reconnaissance is recorded in [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). This is an evidence-gathering register, not an approval of source datasets, sample values, species mapping, estimators or thresholds. No nominal concentrations are selected.
+
+
+## 2026-12-02 — freshwater chemistry research update
+
+The documentation-level parameter/metadata mapping and the GEMStat v3 version correction are recorded in [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). This is not raw sample extraction or statistical analysis; no values or source datasets have been approved.
