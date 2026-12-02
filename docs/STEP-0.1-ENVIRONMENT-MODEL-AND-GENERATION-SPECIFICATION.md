@@ -222,12 +222,6 @@ No concentrations, estimator, source weights, lake subtype, salinity metric or p
 
 
 
-### 4.5 Environment-first identity and conceptual structure
-
-The approved ecological character is **high productivity**, the approved physical structure is **mixed** (water column, sediment and shoreline/nearshore variation), and the approved research scope is **essential only**. These approvals define the target environment without assigning numerical resource values. They do not establish a named trophic class, bloom/hypoxia condition, lake subtype, vertical layering, organism community or numerical concentrations.
-
-The authoritative conceptual definition, proposed minimum environmental state taxonomy, exclusions and remaining structural gates are maintained in the [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). That blueprint must be completed at the conceptual/schema level before numerical resource extraction is narrowed to a final variable list. The established lake-like reference class and reservoir evidence stratum in §4.1 remain in force.
-
 ### 4.4 Baseline profile record requirements
 
 Each profile field/value must retain:
@@ -242,6 +236,12 @@ Each profile field/value must retain:
 - rationale for inclusion, transformation, aggregation or exclusion.
 
 The profile must not hide a pooled estimate behind a single number. Where a value is selected from a distribution, preserve the underlying evidence summary and selection rationale. Where joint co-occurrence is unavailable, do not claim a matched profile.
+
+### 4.5 Environment-first identity and conceptual structure
+
+The approved ecological character is **high productivity**, the approved physical structure is **mixed** (water column, sediment and shoreline/nearshore variation), and the approved research scope is **essential only**. These approvals define the target environment without assigning numerical resource values. They do not establish a named trophic class, bloom/hypoxia condition, lake subtype, vertical layering, organism community or numerical concentrations.
+
+The authoritative conceptual definition, proposed minimum environmental state taxonomy, exclusions and remaining structural gates are maintained in the [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). That blueprint must be completed at the conceptual/schema level before numerical resource extraction is narrowed to a final variable list. The established lake-like reference class and reservoir evidence stratum in §4.1 remain in force.
 
 ## 5. Initial environment configuration and generation
 
