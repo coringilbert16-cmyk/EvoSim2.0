@@ -329,7 +329,7 @@ Priority retrieval sequence when outbound HTTP is available:
 6. GEMStat v3 selected parameter CSVs and metadata; GLORICH filtered PANGAEA retrieval; LAGOS-US EDI entities.
 7. ECCC, CNEMC, EEA, WQP/USGS, Australia, New Zealand and Germany where they fill measured geographic/constituent gaps.
 
-**No source is finally selected, no raw-data-derived concentration is approved, and no estimator or comparability threshold is selected.** Previously approved chemistry scope, lake-like reference target (lakes primary; reservoirs may contribute with retained context; rivers remain comparative), static initial-condition framing, provenance/uncertainty requirements and preservation of conflicts remain in force.
+**No source is finally selected, no raw-data-derived concentration is approved, and no estimator or comparability threshold is selected.** Previously approved chemistry scope, lake-like reference target (lakes primary; reservoirs contribute as a distinct, traceable stratum; rivers remain comparative), static initial-condition framing, provenance/uncertainty requirements and preservation of conflicts remain in force.
 
 
 ### Follow-up verification — current release and metadata corrections (2026-12-02)
@@ -868,7 +868,7 @@ The following remain explicitly UNDECIDED:
 - final admissible source set and source weighting;
 - exact parameter/species mapping and cross-source equivalence rules;
 - lake subtype, trophic context, geographic/climatic class, depth/layer and seasonal window;
-- the explicit rule/weight by which eligible reservoir observations contribute alongside lake observations;
+- reservoir weighting and constituent-specific comparability rules for combining the contributing reservoir stratum with lake observations;
 - numeric initial concentrations and uncertainty ranges;
 - statistical estimator for any nominal reference value;
 - salinity metric and basis;
