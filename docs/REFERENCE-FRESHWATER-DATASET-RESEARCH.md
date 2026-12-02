@@ -422,3 +422,19 @@ The companion `Measurement_Method.csv` was also retrieved and joined to pH obser
 - The largest documented method group is `pH-POT`, electrometric method, APHA 2012 / SM 4500-H+ B (5,503 observations); in-situ electrometric APHA 2012 / SM 4500-H+ B accounts for 557; EPA AERP 05 (electrometric) accounts for 411; MZWQL-WI-7_8_2 accounts for 249; SFS321_1979 accounts for 32 and SFS3NA21_1979 for 14. Numerous single-record ISO-labelled method strings also occur.
 - This is strong evidence that method provenance exists for a subset but is missing for most numeric pH rows. A method-stratified comparison should therefore report both known-method and unknown-method strata; it must not assume all pH values were measured by the dominant method.
 - Method file blob SHA: `478d9a0d29529edc6bda1640acb483ed327e1488`. The pH file blob SHA is recorded above.
+
+
+### Additional raw physical-condition extracts from the same global lake repository
+
+Three more public CSVs were retrieved and summarized. These are physical/optical context variables, not dissolved-species chemistry; they are useful for later environment-profile context and checking temperature/depth effects.
+
+| Variable | Valid observations | Lakes | Sample-level median (5th–95th percentile) | Median of per-lake medians (5th–95th percentile) |
+|---|---:|---:|---:|---:|
+| Lake surface water temperature | 11,966 | 1,240 | 25.8 °C (15.0–34.3) | 24.0 °C (15.2–32.0) |
+| Turbidity | 14,614 | 1,011 | 6.21 NTU (0.70–99.7) | 4.90 NTU (0.47–87.3) |
+| Secchi depth | 199,944 | 9,954 | 2.30 m (0.42–6.7056) | 2.00 m (0.33528–6.30) |
+
+- `LSWT.csv` (blob SHA `c5601147cb75afb15c779fbc8dc64196b3bf97d1`): 11,966 observations; range 0.1–48.7 °C; dates from 1973–2022.
+- `Turb.csv` (blob SHA `ab0d6d42dc59545137d7421a3688f65965e39335`): 14,614 observations; range 0–3,100 NTU; dates from 1980–2022. The strongly right-skewed tail should be investigated, not automatically removed.
+- `SDD.csv` (blob SHA `420326de2748a9f0c61e318ebb2bc1b29507e902`): 199,944 observations; range 0–61.7 m; dates from 1937–2022.
+- These summaries are descriptive only. The dataset is geographically and methodologically heterogeneous; the lake-balanced summaries differ from sample-weighted summaries. No temperature, turbidity or Secchi nominal value is approved for the simulation.
