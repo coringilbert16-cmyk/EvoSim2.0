@@ -109,7 +109,7 @@ Configuration/run provenance owns immutable initial conditions, parameter sets, 
 
 Live state remains with its authoritative owner: Environment owns live environmental state; each Organism owns its live biological state; Population Dynamics owns its defined population state/derived membership; the Core Simulation Engine owns live clock, phase, scheduler and evolving random state; historical/event records own committed event and intervention history. Persistence coordinates coherent capture but does not become a competing state owner.
 
-**Initial organism placement-record ownership remains UNDECIDED.** Existing configuration schemas mention placement inputs but do not settle whether the authoritative placement record belongs to configuration/run initialization or organism initialization. Implementations and documents must preserve that open boundary.
+**Initial organism placement ownership — ESTABLISHED (2026-12-02).** Immutable run configuration owns the initial placement record (world location, initial position, heading and explicit footprint). Organism initialization consumes that record to create initial biological and spatial state. Thereafter, the organism owns its live state and Environment maintains the corresponding occupancy/collision index. Configuration does not duplicate live state.
 
 ### 2.8 Persistence, compatibility and replay
 
@@ -166,7 +166,7 @@ The profile's capability intent includes local acquisition, glucose fermentation
 
 Initialize finite environmental material quantities with reproducible, configurable distributions that preserve world totals. Organism location, explicit footprint, occupied volume and accessible local resources must be mutually consistent. Prevent double counting between environmental pools, organism pools and incorporated structures.
 
-The exact initial biomass, structural proportions, footprint, internal reserves and ATP quantities remain unresolved until jointly calibrated. Initial placement-record ownership remains undecided as stated in §2.7.
+The exact initial biomass, structural proportions, placement values, footprint, internal reserves and ATP quantities remain unresolved until jointly calibrated. Placement-record ownership is established as stated in §2.7.
 
 ### 4.4 Profile parameter readiness
 
@@ -206,7 +206,7 @@ A conforming configuration system preserves all of the following:
 3. **No hidden inputs:** scientifically meaningful parameters, defaults, units and provenance are explicit or version-pinned.
 4. **No inferred science:** unresolved values and rules remain unresolved; no arbitrary defaults, zeroes or derivations are substituted.
 5. **Single state ownership:** configuration stores initial conditions/provenance, not duplicate live state.
-6. **Placement neutrality:** initial placement-record ownership remains undecided until separately approved.
+6. **Placement ownership:** immutable run configuration owns initial placement inputs; organism initialization materializes initial state; live state remains with its authoritative owner.
 7. **Finite accounting:** configured initial material and energy quantities and explicit boundary/source rules reconcile; no implicit replenishment or creation.
 8. **Capability consistency:** initial organism capabilities must be supported by the selected genome/model configuration.
 9. **Atomic initialization:** invalid/incomplete required configuration cannot create a partially valid run.
@@ -235,7 +235,7 @@ Implementation/test locations are cross-referenced in the roadmap, configuration
 
 | Item | Status | Constraint on planning/implementation |
 |---|---|---|
-| Initial organism placement-record ownership | **UNDECIDED** | Do not assign to Configuration or Organisms by inference. |
+| Initial organism placement-record ownership | **ESTABLISHED** | Run configuration owns immutable initial placement inputs (location, position, heading, explicit footprint); organism initialization creates initial biological/spatial state; Environment maintains occupancy/collision indexing. |
 | Salinity semantic basis and representation/derivation | **UNDECIDED** | Do not invent an independent field or a derivation rule. |
 | Water-availability semantics and representation/derivation | **UNDECIDED** | Do not invent an independent field or a derivation rule. |
 | Complete initial-world field/quantity schema and profile coverage | **INCOMPLETE** | Complete field-by-field coverage and units/bases before declaring schema complete. |
@@ -256,7 +256,7 @@ The contract may be marked **SPECIFICATION COMPLETE** only when:
 - the general configuration schema is field-complete and cross-referenced to its governing sources;
 - each field has a declared owner, type, unit/basis, requiredness, status and provenance policy;
 - the initial-MVS profile overlay is complete for all admitted quantities and catalog references, or explicitly records a justified unresolved dependency that prevents run readiness;
-- initial placement ownership, salinity and water-availability semantics are resolved where needed for the target profile, or remain explicit blockers rather than guessed;
+- initial placement ownership is established; salinity and water-availability semantics are resolved where needed for the target profile, or remain explicit blockers rather than guessed;
 - approved ranges, cross-field rules and environmental energy-source fields are sourced or remain explicitly open;
 - GUI requirements are cross-referenced to the approved GUI specification;
 - validation, persistence, versioning and acceptance contracts are linked and consistent;
