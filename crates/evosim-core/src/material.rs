@@ -12,6 +12,9 @@ use std::fmt;
 pub enum MaterialDefinitionError {
     EmptyDisplayName,
     ZeroVersion,
+    EmptyDensitySource,
+    EmptyUncertaintyRationale,
+    InvalidDensityRange,
 }
 
 impl fmt::Display for MaterialDefinitionError {
@@ -20,6 +23,13 @@ impl fmt::Display for MaterialDefinitionError {
             Self::EmptyDisplayName => f.write_str("material display name must not be empty"),
             Self::ZeroVersion => {
                 f.write_str("material definition version must be greater than zero")
+            }
+            Self::EmptyDensitySource => f.write_str("material density source must not be empty"),
+            Self::EmptyUncertaintyRationale => {
+                f.write_str("unreported density uncertainty requires an explicit rationale")
+            }
+            Self::InvalidDensityRange => {
+                f.write_str("density uncertainty range must contain the stated density")
             }
         }
     }
@@ -66,6 +76,157 @@ impl MaterialDefinition {
 
     pub fn display_name(&self) -> &str {
         &self.display_name
+    }
+}
+
+/// The declared semantic basis of a density value. These bases are not
+/// interchangeable: pure-substance reference density is not particulate bulk
+/// density, packing fraction, or mixture/solution density.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MaterialDensityBasis {
+    PureSubstanceReference,
+    ParticulateBulk,
+    EffectiveAggregate,
+    MixtureOrSolution,
+}
+
+/// Physical phase to which a material density value applies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MaterialPhase {
+    Aqueous,
+    Liquid,
+    Gas,
+    Solid,
+    Mixed,
+}
+
+/// Explicit uncertainty metadata for a sourced density value.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DensityUncertainty {
+    Range {
+        minimum: MassDensityKgPerCubicMetre,
+        maximum: MassDensityKgPerCubicMetre,
+    },
+    NotReported {
+        rationale: String,
+    },
+}
+
+impl DensityUncertainty {
+    pub fn range(
+        minimum: MassDensityKgPerCubicMetre,
+        maximum: MassDensityKgPerCubicMetre,
+        stated_density: MassDensityKgPerCubicMetre,
+    ) -> Result<Self, MaterialDefinitionError> {
+        if minimum.value() > maximum.value()
+            || stated_density.value() < minimum.value()
+            || stated_density.value() > maximum.value()
+        {
+            return Err(MaterialDefinitionError::InvalidDensityRange);
+        }
+        Ok(Self::Range { minimum, maximum })
+    }
+
+    pub fn not_reported(rationale: impl Into<String>) -> Result<Self, MaterialDefinitionError> {
+        let rationale = rationale.into();
+        if rationale.trim().is_empty() {
+            return Err(MaterialDefinitionError::EmptyUncertaintyRationale);
+        }
+        Ok(Self::NotReported { rationale })
+    }
+}
+
+/// Version-pinned material density metadata. This record does not itself
+/// authorize a mass-to-volume conversion: callers must select a compatible
+/// density basis and apply the profile's approved volume convention.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MaterialDensityProperty {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    density: MassDensityKgPerCubicMetre,
+    basis: MaterialDensityBasis,
+    phase: MaterialPhase,
+    reference_temperature: TemperatureKelvin,
+    reference_pressure: PressurePascal,
+    source: String,
+    uncertainty: DensityUncertainty,
+}
+
+impl MaterialDensityProperty {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        density: MassDensityKgPerCubicMetre,
+        basis: MaterialDensityBasis,
+        phase: MaterialPhase,
+        reference_temperature: TemperatureKelvin,
+        reference_pressure: PressurePascal,
+        source: impl Into<String>,
+        uncertainty: DensityUncertainty,
+    ) -> Result<Self, MaterialDefinitionError> {
+        let source = source.into();
+        if material_version == 0 {
+            return Err(MaterialDefinitionError::ZeroVersion);
+        }
+        if source.trim().is_empty() {
+            return Err(MaterialDefinitionError::EmptyDensitySource);
+        }
+        if let DensityUncertainty::Range { minimum, maximum } = uncertainty {
+            if minimum.value() > density.value()
+                || density.value() > maximum.value()
+                || minimum.value() > maximum.value()
+            {
+                return Err(MaterialDefinitionError::InvalidDensityRange);
+            }
+        }
+        Ok(Self {
+            material_id,
+            material_version,
+            density,
+            basis,
+            phase,
+            reference_temperature,
+            reference_pressure,
+            source,
+            uncertainty,
+        })
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId {
+        &self.material_id
+    }
+
+    pub const fn material_version(&self) -> u32 {
+        self.material_version
+    }
+
+    pub const fn density(&self) -> MassDensityKgPerCubicMetre {
+        self.density
+    }
+
+    pub const fn basis(&self) -> MaterialDensityBasis {
+        self.basis
+    }
+
+    pub const fn phase(&self) -> MaterialPhase {
+        self.phase
+    }
+
+    pub const fn reference_temperature(&self) -> TemperatureKelvin {
+        self.reference_temperature
+    }
+
+    pub const fn reference_pressure(&self) -> PressurePascal {
+        self.reference_pressure
+    }
+
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    pub fn uncertainty(&self) -> &DensityUncertainty {
+        &self.uncertainty
     }
 }
 
@@ -134,6 +295,117 @@ mod tests {
             MaterialDefinition::new(id, 0, "X").unwrap_err(),
             MaterialDefinitionError::ZeroVersion
         );
+    }
+
+    fn density_property(
+        basis: MaterialDensityBasis,
+        uncertainty: DensityUncertainty,
+    ) -> MaterialDensityProperty {
+        MaterialDensityProperty::new(
+            MaterialDefinitionId::new("material:quartz").unwrap(),
+            3,
+            MassDensityKgPerCubicMetre::new(2_650.0).unwrap(),
+            basis,
+            MaterialPhase::Solid,
+            TemperatureKelvin::new(293.15).unwrap(),
+            PressurePascal::new(101_325.0).unwrap(),
+            "approved mineral reference",
+            uncertainty,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn density_property_retains_material_version_basis_phase_conditions_and_source() {
+        let density = MassDensityKgPerCubicMetre::new(2_650.0).unwrap();
+        let uncertainty = DensityUncertainty::range(
+            MassDensityKgPerCubicMetre::new(2_640.0).unwrap(),
+            MassDensityKgPerCubicMetre::new(2_660.0).unwrap(),
+            density,
+        )
+        .unwrap();
+        let property = density_property(MaterialDensityBasis::PureSubstanceReference, uncertainty);
+
+        assert_eq!(property.material_id().as_str(), "material:quartz");
+        assert_eq!(property.material_version(), 3);
+        assert_eq!(property.density().value(), 2_650.0);
+        assert_eq!(property.basis(), MaterialDensityBasis::PureSubstanceReference);
+        assert_eq!(property.phase(), MaterialPhase::Solid);
+        assert_eq!(property.reference_temperature().value(), 293.15);
+        assert_eq!(property.reference_pressure().value(), 101_325.0);
+        assert_eq!(property.source(), "approved mineral reference");
+        assert!(matches!(property.uncertainty(), DensityUncertainty::Range { .. }));
+    }
+
+    #[test]
+    fn density_basis_categories_remain_distinct() {
+        assert_ne!(
+            MaterialDensityBasis::PureSubstanceReference,
+            MaterialDensityBasis::ParticulateBulk
+        );
+        assert_ne!(
+            MaterialDensityBasis::ParticulateBulk,
+            MaterialDensityBasis::EffectiveAggregate
+        );
+        assert_ne!(
+            MaterialDensityBasis::EffectiveAggregate,
+            MaterialDensityBasis::MixtureOrSolution
+        );
+    }
+
+    #[test]
+    fn density_property_requires_nonzero_version_and_nonempty_source() {
+        let density = MassDensityKgPerCubicMetre::new(1.0).unwrap();
+        let uncertainty = DensityUncertainty::not_reported("source gives no uncertainty").unwrap();
+        assert_eq!(
+            MaterialDensityProperty::new(
+                MaterialDefinitionId::new("material:test").unwrap(),
+                0,
+                density,
+                MaterialDensityBasis::EffectiveAggregate,
+                MaterialPhase::Mixed,
+                TemperatureKelvin::new(293.15).unwrap(),
+                PressurePascal::new(101_325.0).unwrap(),
+                "source",
+                uncertainty.clone(),
+            ),
+            Err(MaterialDefinitionError::ZeroVersion)
+        );
+        assert_eq!(
+            MaterialDensityProperty::new(
+                MaterialDefinitionId::new("material:test").unwrap(),
+                1,
+                density,
+                MaterialDensityBasis::EffectiveAggregate,
+                MaterialPhase::Mixed,
+                TemperatureKelvin::new(293.15).unwrap(),
+                PressurePascal::new(101_325.0).unwrap(),
+                "  ",
+                uncertainty,
+            ),
+            Err(MaterialDefinitionError::EmptyDensitySource)
+        );
+    }
+
+    #[test]
+    fn density_uncertainty_must_contain_the_stated_density_or_explain_absence() {
+        let stated = MassDensityKgPerCubicMetre::new(10.0).unwrap();
+        assert_eq!(
+            DensityUncertainty::range(
+                MassDensityKgPerCubicMetre::new(1.0).unwrap(),
+                MassDensityKgPerCubicMetre::new(5.0).unwrap(),
+                stated,
+            ),
+            Err(MaterialDefinitionError::InvalidDensityRange)
+        );
+        assert_eq!(
+            DensityUncertainty::not_reported(" "),
+            Err(MaterialDefinitionError::EmptyUncertaintyRationale)
+        );
+        assert!(matches!(
+            DensityUncertainty::not_reported("uncertainty not supplied by source").unwrap(),
+            DensityUncertainty::NotReported { .. }
+        ));
     }
 
     #[test]
