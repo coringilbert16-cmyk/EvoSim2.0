@@ -322,3 +322,14 @@ The approved reference-chemistry representation establishes the following audit 
 - The specified initial composition is retained as configuration input. A speciation-validation result is separate; no equilibrium solver is required or implied by this decision.
 
 Implementation audit must verify typed representation, field-level status/provenance, consistency between species inventory and any recorded analytical totals, and negative tests for ambiguous omissions and double-counting. No species list, concentrations, analytical method, equilibrium constants, solver, algorithm or tolerances were approved. The initial reference-profile salinity metric remains undecided until the reference chemistry is finalized.
+
+## 2026-12-02 approval reconciliation — reference chemistry scope and uncertainty
+
+Add the following to the configuration and cross-artifact audit:
+
+- **Hybrid representation:** selected dissolved species have explicit quantities; bulk analytical measurements may be recorded separately and must not be counted again as species inventory.
+- **Major/trace distinction:** specify major constituents in the initial profile; trace constituents remain unresolved unless later required. Test that unresolved is not silently interpreted as absent or zero.
+- **Empirical basis:** the representative natural freshwater profile must be grounded in published measurements, without binding the project to one specific water body. Capture source provenance and limitations.
+- **Uncertainty:** nominal values may have optional uncertainty metadata (e.g. ranges or reported measurement uncertainty). Verify that metadata does not implicitly cause runtime random sampling.
+
+Audit the typed representation, provenance, no-double-counting invariants, unresolved-state handling and deterministic behavior. No species, quantities, analytical methods, publications, uncertainty values or reference-profile salinity metric/basis have been selected. The latter remains undecided pending final chemistry selection.
