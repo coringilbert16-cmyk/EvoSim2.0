@@ -323,3 +323,14 @@ The user approved the following:
 4. Store nominal values with optional uncertainty metadata (for example, ranges or reported measurement uncertainty). Metadata alone does not trigger runtime sampling.
 
 This does not approve any specific species, concentration, analytical measurement, publication/source, uncertainty value, or salinity metric/basis. Those remain open. The reference-profile salinity metric/basis remains undecided until the chemistry values and composition are finalized.
+
+## 2026-12-02 approval — reference freshwater data selection
+
+The user approved:
+
+1. Anchor the reference population in inland surface waters (lakes and rivers), not an unspecified mixture of all freshwater types.
+2. Derive nominal values by aggregating measurements from multiple comparable published datasets. The statistical aggregation method and dataset-comparability criteria remain open.
+3. Represent a static initial reference condition; seasonal or dynamic chemistry is outside this initial profile decision.
+4. Retain conflicting published measurements and document how nominal values are selected. Do not automatically discard constituents because sources disagree.
+
+This establishes the evidence and scope strategy, not specific datasets, sources, values, statistical methods, quality thresholds, constituents or salinity metric/basis. Those remain open. The concrete reference-profile salinity metric/basis remains undecided until chemistry is finalized.
