@@ -34,7 +34,7 @@ Sources:
 
 ## 3. Reference population and waterbody classes
 
-The established target population includes both lakes and rivers. That is a valid broad evidence population, but it does not imply that every observation should be pooled into one undifferentiated distribution.
+The broader evidence frame includes both lakes and rivers, but the user-approved initial reference profile is lake-like. Lake observations are primary; reservoir observations may contribute when their identity and context are retained and compatibility is justified; river observations remain comparative evidence and are not silently pooled into the lake-like profile.
 
 ### 3.1 Separate evidence by class before considering synthesis
 
