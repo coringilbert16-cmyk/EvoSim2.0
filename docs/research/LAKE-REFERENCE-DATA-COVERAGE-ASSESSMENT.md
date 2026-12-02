@@ -189,9 +189,11 @@ Sources:
 ### 3.6 EPA National Lakes Assessment 2022 — priority A for co-measured US lake/reservoir chemistry
 
 **Coverage and structure**
-- Probabilistic survey of lakes, ponds and reservoirs in the conterminous United States; summer 2022 field season; approximately 1,000 sites.
+- Probabilistic survey selected 904 lakes/reservoirs across nine aggregated ecoregions and targeted 1,000 visits including QA revisits; summer 2022 field season. About half of the selected lakes were resampled from NLA 2017.
+- Sample frame: freshwater waters larger than 1 ha, at least 1 m deep and at least 0.1 ha open water; excludes Great Lakes, mine ponds, retention basins, cooling ponds and tidally influenced lakes.
+- EPA's derived LAKE_ORIGIN field (NATURAL/MAN-MADE) and field hydrologic class (seepage/drainage/reservoir) support classification. LAKE_ORIGIN is a weight-of-evidence assignment, not perfect ground truth; preserve original class and uncertainty. Keep ponds separately classified.
 - EPA publishes a dedicated water-chemistry CSV and metadata, plus site-information, sample-grid and hydrographic-profile files linked by UID/Unique ID.
-- Twenty parameters are measured from each bulk water-chemistry sample, including pH, conductivity, ANC, DOC, ammonia-N, nitrate-nitrite, TN, TP, TDN, TDP, sulfate, chloride, nitrate, Ca, Mg, Na, K, silica and turbidity/true color.
+- Twenty parameters are measured from each bulk water-chemistry sample, including pH, conductivity, ANC, DOC, ammonia-N, nitrate-nitrite, TN, TP, TDN, TDP, sulfate, chloride, nitrate, Ca, Mg, Na, K, silica and turbidity/true color. Dissolved oxygen and temperature are in the separate hydrographic-profile data, not the 20-analyte bulk panel.
 
 **Strengths**
 - Strong sample-level co-measurement design and a probability-based survey frame.
@@ -206,13 +208,14 @@ Sources:
 - The ammonia-N method measures ammonia and ammonium together; the relative proportion depends on pH. Nitrate/nitrite separation is method-dependent.
 - Survey-specific QA thresholds are not universal EvoSim data-admissibility rules.
 - Raw data bytes have not yet been parsed in this research pass.
+- NLA 2012/2017 water-chemistry and site files provide temporal/subtype comparisons. Matched 2022/2017 sites are repeat observations, not independent confirmation; compare only compatible analytes, methods, fractions and reporting limits.
 
 **Assessment:** Highest-priority sample-level extraction for the US lake/reservoir stratum and a key chemical-coherence anchor; use global sources for comparison, not as a substitute for its co-measured sample structure.
 
 Sources:
 - [EPA NLA 2022 reports and data](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2022)
 - [EPA NARS data catalogue](https://www.epa.gov/national-aquatic-resource-surveys/data-national-aquatic-resource-surveys)
-- [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf)
+- [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf) · [NLA 2022 Technical Support Document](https://www.epa.gov/system/files/documents/2024-11/national-lakes-assessment-2022_tsd_august2024.pdf) · [NLA 2022 Field Operations Manual](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1015CVC.TXT)
 
 ### 3.7 LAGOS-NE LIMNO — priority B for regional lake corroboration
 
