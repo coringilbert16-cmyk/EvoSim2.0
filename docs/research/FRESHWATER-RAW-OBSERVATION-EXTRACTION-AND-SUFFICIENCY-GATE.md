@@ -55,6 +55,19 @@ Dataset: [SWatCh v2](https://doi.org/10.5281/zenodo.6484939).
 - PHALK provides pH and alkalinity site summaries and source lineage, but repeated samples are reduced to site medians and it overlaps GEMStat, WQP, Waterbase and other sources. Use it for cross-checking, not as an independent sample pool. Its file-level license conflict remains unresolved.
 - AWQDFGL's public GitHub repository exposes lake-linked pH, turbidity and lake-surface-water-temperature CSVs, plus lake-name/coordinate data. Its pH CSV was scanned row-by-row: 264,062 records, with 85.3% missing or non-numeric values; the numeric values range from pH 2.0 to 11.74, and the coarse distribution has a median near 8.0. Missingness is strongly position-dependent, so this raw file-level distribution must not be treated as representative or used to define a scenario. The repository does not expose a corresponding major-ion/alkalinity suite; AWQDFGL cannot alone define a complete chemistry profile. Preserve flags, source lineage and sampling metadata in any later use.
 
+### WQP live-service reconnaissance — first confirmed lake station
+
+A concrete WQP lake station was identified through the current portal: **Pug Hole**, station ID `LEECHLAK_WQX-MH-04000300-PH`, maintained by the Leech Lake Band of Ojibwe in Beltrami County, Minnesota. The portal identifies its monitoring-location type as **Lake** (not merely the combined lake/reservoir/impoundment filter) and reports 2025 records in major inorganics, minor metals, nutrients, physical and biological groups. This is useful as a known-station test case for checking the WQX3 result and activity schemas and retaining waterbody classification. The portal's site page does not expose individual result values in its indexed summary, so this is not yet a chemistry profile.
+
+The WQP WQX3 guide confirms:
+- Result endpoint: `/wqx3/Result/search`; station endpoint: `/wqx3/Station/search`.
+- Result profiles: `narrow`, `basicPhysChem`, and `fullPhysChem`; sampling activities have their own endpoint.
+- Filters include site ID, site type, characteristic name, sample medium, date range, provider, and output format.
+- A result request can be checked with a temporary request-status receipt; retain the request ID and provider counts as extraction provenance.
+- WQX3 remains a beta/in-development service, so validate returned counts and schema before treating it as complete.
+
+Known test station: [Pug Hole WQP record](https://www.waterqualitydata.us/provider/STORET/LEECHLAK_WQX/LEECHLAK_WQX-MH-04000300-PH/). The current WQP portal search result provides station metadata and characteristic-group date coverage, but this research session has not retrieved the raw WQX3 result rows. Do not describe this as completed observation extraction.
+
 ### Extraction execution notes
 
 WQP's documentation confirms separate Result, Station and Activity endpoints and a WQX 3.0 ResultWQX3 service with fullPhysChem, basicPhysChem and narrow profiles. The legacy service supports CSV and site-type filters; the WQX3 guide documents the current beta result schema. Query one characteristic at a time, then join using station and activity identifiers. This is the planned extraction route; no WQP observation rows have yet been retrieved in this audit.
