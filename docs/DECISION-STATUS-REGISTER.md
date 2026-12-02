@@ -308,3 +308,15 @@ The user approved the following **ESTABLISHED** environment-character decisions:
 - **Research scope — Essential:** research and model representation are limited to variables and processes necessary for the simulation's environmental state, active organism capabilities, survival/resource use/interactions, required derivations and accounting. Nonessential ecological detail is excluded.
 
 The environment-first conceptual model and its unresolved structural gates are recorded in [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). These approvals do not authorize numerical resource values or close the open structural decisions listed in that blueprint.
+
+
+## 2026-12-02 approval — 2D aggregated water column, per-patch depth and equalization
+
+The user approved the following environment representation and high-level behavior for the lake-like reference:
+
+- **One aggregated water column per hex patch.** No explicit vertical water layers are required in the initial 2D representation.
+- **Per-patch water depth.** Each patch has its own local bathymetric water depth, allowing different depths and water volumes across the world. Bed elevation is distinct from depth; water-surface elevation is derived from bed elevation plus local depth.
+- **Connected-water equalization.** Water-bearing patches exchange water across adjacent hex edges in response to water-surface elevation differences, tending toward a common water-surface elevation across each connected water body. Equalized surface elevation does not imply equal depth or equal water volume.
+- **Conservation.** Internal water transfers conserve total water in a closed world. Explicit boundary fluxes, if configured under an applicable profile, remain separately accounted. Disconnected components and explicit barriers do not exchange water.
+
+This approval is a high-level physical/hydrological behavior, not a selected flow equation or runtime implementation. Exact bed-elevation/depth schema, vertical datum, water-surface gradient, flow rate/capacity, timestep, wetting/drying, numerical stability and implementation milestone remain OPEN. The existing world-geometry nominal effective depth h and formula V=A h are not the same as the new per-patch bathymetric depth. Existing phase-volume ledger support is not by itself bathymetry or water-flow support. The initial configuration remains a static initial condition; equalization is a runtime process and does not automatically flatten initial water-depth assignments.
