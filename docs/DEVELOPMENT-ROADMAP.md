@@ -575,3 +575,21 @@ The lake-like environment uses one aggregated water column per 2D hex patch, wit
 **Checklist interpretation:** The boxes above record approval and documentary capture of conceptual decisions only. They do not indicate that field-level schemas, recipe allocation algorithms, numeric profiles, runtime environmental processes or tests have been implemented or verified. See the [Decision Status Register](DECISION-STATUS-REGISTER.md), [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Step 0.1 specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md).
 
 **Next research activity — Level 12:** Assess the eight recipes individually against empirical evidence, beginning with typical lake water. Preserve lake/reservoir provenance and uncertainty. No numerical baseline is approved yet.
+
+
+## Level 12 research checklist — approvals recorded (2026-12-02)
+
+- [x] Recipe 1 — Typical lake water: conceptual background composition and accounting distinctions approved; numerical baseline remains open.
+- [x] Recipe 2 — Nutrient-bearing water: additive nutrient-enrichment structure approved; availability and total-versus-dissolved distinctions retained.
+- [x] Recipe 3 — Suspended particulate mixture: mineral, organic detrital, biological particulate and aggregate categories approved, subject to evolutionary-origin rule.
+- [x] Recipe 4 — Mineral lakebed sediment: four mineral groups approved; particle size remains a descriptor.
+- [x] Recipe 5 — Mixed lakebed sediment: mineral, coarse/fine organic and organomineral categories approved, subject to evolutionary-origin rule.
+- [x] Recipe 6 — Organic-rich sediment: revised as an emergent formation, not a required/pre-populated initial recipe.
+- [x] Governing rule: all biological organic matter must originate from organisms in the simulated evolutionary tree; external/pre-existing biological biomass and detritus are excluded from the initial environment.
+- [ ] Recipe 7 — Shoreline substrate: research assessment and approval pending.
+- [ ] Recipe 8 — Carbonate-rich sediment: research assessment and approval pending.
+- [ ] Numerical composition research and calibration for approved recipes: pending.
+- [ ] Tldraw board synchronization/read-back: pending.
+
+These checkmarks record conceptual approval/documentation only, not numerical calibration, implementation, or runtime validation.
+
