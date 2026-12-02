@@ -320,3 +320,22 @@ The user approved the following environment representation and high-level behavi
 - **Conservation.** Internal water transfers conserve total water in a closed world. Explicit boundary fluxes, if configured under an applicable profile, remain separately accounted. Disconnected components and explicit barriers do not exchange water.
 
 This approval establishes the equalization target and high-level physical behavior, not a selected flow equation or runtime implementation. Exact bed-elevation/depth schema, model-relative vertical datum, selected depth ranges, water-surface gradient, flow rate/capacity, timestep, wetting/drying, numerical stability and implementation milestone remain OPEN. The existing world-geometry nominal effective depth h and formula V=A h are not the same as the new per-patch bathymetric depth. Existing phase-volume ledger support is not by itself bathymetry or water-flow support. The initial configuration remains a static initial condition; equalization is a runtime process and does not automatically flatten initial water-depth assignments.
+
+
+## 9. Explicit approvals recorded 2026-12-02 — environmental material catalogue Levels 1–11
+
+The user explicitly approved the eleven-level environmental material and composition framework. The full approved content and definitions are recorded in [Environment-First Blueprint §10](ENVIRONMENT-FIRST-BLUEPRINT.md#10-approved-environmental-material-catalogue-and-composition-architecture--levels-111-2026-12-02) and translated into the [Step 0.1 Environmental Model and Generation Specification §11](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md#11-approved-environmental-material-catalogue-and-recipe-generation-framework--levels-111).
+
+Approval scope:
+- Levels 1–3: base environmental material families, basic composites and higher-level environmental formations.
+- Level 4: patch coexistence model distinguishing water column, dissolved constituents, suspended particles, bed substrate and shoreline/nearshore substrate without double-counting.
+- Level 5: patch material accounting by identity, composition, quantity, physical state, location and organism-relative usability.
+- Level 6: eight reusable environmental recipe templates.
+- Level 7: patch-level, regional and procedural spatial assignment methods, using the five established distribution recipe families.
+- Level 8: six reusable representative patch profiles.
+- Level 9: spatial transition principles, including heterogeneous neighboring patches, justified sharp boundaries, adjacent material-specific transfers and conservation.
+- Level 10: conceptual initial-environment generation order.
+- Level 11: core biological inputs, environmental structure/context and conditional material categories.
+
+These are **ESTABLISHED conceptual decisions** for the initial lake-like environmental model. They do not approve numerical composition, fixed proportions, mandatory presence of all recipe materials, detailed chemical pathways, transport equations/rates or implementation completion. Level 12 research-backed composition assessment remains the next activity, beginning with typical lake water. The tldraw board was not updated as part of this repository change; board synchronization is pending access.
+
