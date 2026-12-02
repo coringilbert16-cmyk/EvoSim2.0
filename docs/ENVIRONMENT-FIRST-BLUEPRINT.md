@@ -49,16 +49,16 @@ The categories describe environmental context, not a required fixed map layout. 
 ### 3.2 Water-column and depth representation — ESTABLISHED AT THE CONCEPTUAL LEVEL
 
 - Each hex patch has **one aggregated water column**; there are no explicit vertical water layers in the initial two-dimensional representation.
-- Each patch has its own **local water depth**. Different patches may therefore have different water volumes and depths.
+- Each patch has its own **local water depth**, and the configuration must support nonuniform depths across patches. Different patches may therefore have different water volumes and depths.
 - The patch's bottom/bed elevation is represented separately from its water depth. Water-surface elevation is derived from bed elevation plus local water depth. This permits a shared/equalizing water surface while preserving different depths over uneven bottom topography.
 - Local water quantity/volume is accounted for per patch. The existing world-wide nominal effective depth used by the regular-hex geometry/capacity calculation is **not** the new patch-specific bathymetric depth field and must not be conflated with it.
 - Water depth is a physical property, not a separate accessibility score.
 
-The conceptual choice of one aggregated column and per-patch depth is approved. Connected-water equalization/flow is also approved at the principle level; the exact equalization target is pending confirmation. Equalizing water-surface elevation is the recommended interpretation, not yet a separately approved scientific detail. Exact schema, vertical datum, bed-elevation source, water-surface handling, and capacity/phase-volume reconciliation remain to be specified. Existing aqueous phase-volume ledger support is not by itself a complete bathymetry or water-flow model.
+The conceptual choice of one aggregated column, nonuniform per-patch depth, and connected-water equalization by water-surface elevation is approved. Exact schema, model-relative vertical datum, depth ranges, water-surface handling, and capacity/phase-volume reconciliation remain to be specified. The model does not need exact measured bathymetry from a particular real lake: bed elevations/depths are configurable environmental parameters selected to create the variation needed by the simulation. Existing aqueous phase-volume ledger support is not by itself a complete bathymetry or water-flow model.
 
 ### 3.3 Connected-water equalization and hydrological scope — ESTABLISHED PRINCIPLE; MECHANICS OPEN
 
-Water-bearing patches that are connected through adjacent hex edges exchange water and tend toward equalization. **Working interpretation, pending user confirmation:** the equalized quantity is water-surface elevation, not equal water volume in every patch. Under that interpretation, differences in water-surface elevation drive flow toward a common surface elevation across the connected water body, subject to bed elevations and any explicitly modeled barriers or disconnected components. Local depths and per-patch water volumes can therefore differ.
+Water-bearing patches that are connected through adjacent hex edges exchange water and tend toward equalization of **water-surface elevation**. Connected patches in the same water body tend toward a common surface elevation, subject to bed elevations and any explicitly modeled barriers or disconnected components. Local depths and per-patch water volumes can therefore differ.
 
 Water transfers must:
 - occur only between adjacent patches under the existing spatial-transfer constraint;
@@ -66,7 +66,7 @@ Water transfers must:
 - change the donor and receiving patches' local water quantities/depths consistently;
 - respect whether patches are water-connected and any explicit barriers or dry/land state.
 
-This is an approved high-level hydrological behavior (water exchange/equalization), **not** approval of the proposed water-surface-elevation target or a particular flow equation, rate, timestep, stability method, or fluid-dynamics model. The exact surface-gradient calculation, flow capacity/rate, update order, wetting/drying behavior and numerical treatment remain open. Do not silently select a detailed hydrodynamic solver.
+This is an approved high-level hydrological behavior and equalization target, **not** approval of a particular flow equation, rate, timestep, stability method, or fluid-dynamics model. The exact surface-gradient calculation, flow capacity/rate, update order, wetting/drying behavior and numerical treatment remain open. Do not silently select a detailed hydrodynamic solver.
 
 The reference environment remains a static **initial condition** at generation time. Water equalization is a runtime environmental process to be specified for the appropriate simulation milestone; it does not mean the initial recipe must automatically flatten all water depths or mutate the world during configuration. Seasonal succession, storms, lake-level schedules and external inflow/outflow remain outside this initial definition unless separately approved. The existing boundary-condition contracts remain authoritative; no implicit external replenishment or atmospheric exchange is authorized.
 
@@ -159,7 +159,7 @@ These exclusions do not prevent later extensions when a defined simulation requi
 
 The environment's conceptual identity is now defined. The following are still open and must be resolved before they can become required schema fields or research targets:
 
-1. **Patch-domain mapping:** finalize how water, sediment and shoreline context are represented on the existing 2D hex world; one aggregated water column and per-patch depth are established, while exact bed-elevation/depth schema and domain mapping remain to be specified.
+1. **Patch-domain mapping:** finalize how water, sediment and shoreline context are represented on the existing 2D hex world; one aggregated water column, nonuniform per-patch depth, and model-configured (not externally measured) bathymetry are established, while exact schema and domain mapping remain to be specified.
 2. **Water-flow mechanics:** define the water-surface elevation gradient, adjacent-patch transfer rule, rate/capacity, wetting/drying behavior, update timing and numerical stability for the approved equalization principle.
 3. **Essential organism dependency map:** map the active initial organism capabilities and transformations to the minimum environmental materials, conditions and phases they actually require.
 4. **Material-pool granularity:** decide which major pools need separate identities versus composition members or derived properties, using the dependency map.
