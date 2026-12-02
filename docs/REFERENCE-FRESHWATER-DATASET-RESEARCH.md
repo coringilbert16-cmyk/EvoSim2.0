@@ -84,13 +84,15 @@ This register records dataset-level metadata and observed parameter coverage sta
 
 ## Recommended evidence-gathering sequence (not a scientific approval)
 
-1. Use GLORICH as the first river-chemistry candidate and LAGOS-US LIMNO as the first lake-chemistry candidate.
-2. Inspect GEMStat's station, parameter and analytical-method metadata to identify suitable lake and river records from multiple regions and determine whether it adds coverage not already represented.
-3. Use WQP for targeted US sample-level retrievals and method/detection-limit review; explicitly select the correct WQX/NWIS profile version.
-4. Use GRQA v1.4 as a derived river-data cross-check, while tracing its source lineage to avoid treating reused records as independent observations.
-5. Use EEA Waterbase and LAGOS-NE as regional and historical corroboration where their parameter coverage is suitable.
-6. Build a constituent-by-source inventory before selecting any values. For each candidate observation preserve source identifier, station, waterbody class, location/region, date/season, sample depth or layer, parameter name and fraction, value, unit, analytical method, direct/derived status, derivation inputs, detection/quantitation limits, qualifier/censor flag, uncertainty if reported, and source lineage.
-7. Resolve duplicate records and incompatible units/fractions/methods before statistical summaries. Keep lake and river summaries distinct unless constituent-specific evidence justifies pooling. Preserve conflicting observations and unusual natural values; do not silently remove them.
+1. Extract EPA NLA 2022 first as the strongest currently identified co-measured lake/reservoir sample source; preserve the survey frame, sample IDs, QA flags, class and site/visit crosswalks.
+2. Use NLA 2017 and 2012 as matched temporal/subtype comparisons, not independent replication where the same lakes are resampled.
+3. Use WQP WQX 3.0 for targeted primary US lake observations and current USGS data; retain its beta/service and station-class limitations.
+4. Extract SWatCh v2 by chunked processing for global lake/pond and reservoir strata; retain fractions, methods, censoring and source lineage.
+5. Use GEMStat v3 and LAGOS-NE for global and regional corroboration; retain station classes, parameter/method metadata and access/licence restrictions. LAGOS-US LIMNO remains a high-value lake source but requires authenticated EDI access or a user-provided data package.
+6. Use AWQDFGL for lake-linked pH and physical-context evidence, preserving its high structured pH missingness and marginal-only limitation. Use PHALK as a site-median pH/alkalinity cross-check only after class filtering, source-lineage audit and resolution of its file-license discrepancy.
+7. Use EEA Waterbase, GLORICH and other river datasets for geographic/constituent gap analysis and river/catchment comparison; do not silently pool them into the lake-like profile.
+8. Build a constituent-by-source inventory before selecting any values. For each candidate observation preserve source identifier, station, waterbody class, location/region, date/season, sample depth or layer, parameter name and fraction, value, unit, analytical method, direct/derived status, derivation inputs, detection/quantitation limits, qualifier/censor flag, uncertainty if reported, and source lineage.
+9. Resolve duplicate records and incompatible units/fractions/methods before statistical summaries. Keep lake, reservoir, pond and river summaries distinct unless constituent-specific evidence justifies pooling. Preserve conflicting observations and unusual natural values; do not silently remove them.
 
 ## Explicitly unresolved
 
@@ -327,7 +329,7 @@ Priority retrieval sequence when outbound HTTP is available:
 6. GEMStat v3 selected parameter CSVs and metadata; GLORICH filtered PANGAEA retrieval; LAGOS-US EDI entities.
 7. ECCC, CNEMC, EEA, WQP/USGS, Australia, New Zealand and Germany where they fill measured geographic/constituent gaps.
 
-**No source is finally selected, no raw-data-derived concentration is approved, and no estimator or comparability threshold is selected.** Previously approved chemistry scope, inland lake/river target, static initial-condition framing, provenance/uncertainty requirements and preservation of conflicts remain unchanged.
+**No source is finally selected, no raw-data-derived concentration is approved, and no estimator or comparability threshold is selected.** Previously approved chemistry scope, lake-like reference target (lakes primary; reservoirs may contribute with retained context; rivers remain comparative), static initial-condition framing, provenance/uncertainty requirements and preservation of conflicts remain in force.
 
 
 ### Follow-up verification — current release and metadata corrections (2026-12-02)
