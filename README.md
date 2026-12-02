@@ -4,6 +4,8 @@ An evolutionary simulator beginning from the necessary functions of single-cellu
 
 ## Project specification
 
+Start with the [Documentation Guide](docs/README.md) for a map of the repository's scientific specifications, decision records, implementation contracts and research documents.
+
 The live developmental specification and decision board is maintained in [tldraw — EvoSim2.0](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page). The board is the scientific decision authority; this repository is the version-controlled decision register, implementation contracts and code. The artifacts are not automatically synchronized: the mandatory controlled process is defined in [docs/TRACEABILITY-AND-SYNCHRONIZATION.md](docs/TRACEABILITY-AND-SYNCHRONIZATION.md). Every scientific decision and implementation task must use stable decision IDs and cross-reference the board, register, checklist, code and tests. A change is not reconciled until every affected artifact is reviewed and updated.
 
 ## Development roadmap
@@ -25,7 +27,7 @@ The implementation is organized as a Rust simulation engine, a TypeScript/React 
 - `crates/evosim-core/` — authoritative, UI-independent simulation kernel.
 - `web/` — interactive GUI and typed simulation-client boundary.
 - `analysis/` — independent scientific analysis and validation.
-- `docs/` — architecture and implementation contracts.
+- `docs/` — documentation index, scientific specifications, decision records, implementation contracts and research.
 
 ### Getting started
 
