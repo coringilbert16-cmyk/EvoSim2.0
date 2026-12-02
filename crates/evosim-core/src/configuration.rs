@@ -59,6 +59,35 @@ impl MaterialDistributionRecipeFamily {
     }
 }
 
+/// A configuration may select multiple initial material-distribution recipe
+/// families for the same material allocation.
+///
+/// The stored sequence records selected recipe components only. It does not
+/// define evaluation order, layering, additive/overwriting behavior, blending,
+/// quantity reconciliation, or any family-specific algorithm. Those semantics
+/// require separate approved contracts. Repeated families are retained rather
+/// than silently deduplicated because distinct configured instances may later
+/// carry different parameters.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MaterialDistributionRecipePlan {
+    families: Vec<MaterialDistributionRecipeFamily>,
+}
+
+impl MaterialDistributionRecipePlan {
+    /// Records the selected recipe-family components without assigning
+    /// execution semantics to their sequence.
+    pub fn new(families: Vec<MaterialDistributionRecipeFamily>) -> Self {
+        Self { families }
+    }
+
+    /// Returns the selected family components in their stored order.
+    ///
+    /// Stored order is not an approved execution precedence.
+    pub fn families(&self) -> &[MaterialDistributionRecipeFamily] {
+        &self.families
+    }
+}
+
 /// Provenance and dimensional metadata for one typed configuration parameter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParameterProvenance {
@@ -1995,5 +2024,25 @@ mod tests {
             "explicit_patch_allocation"
         );
         assert_eq!(Family::SeededStochastic.key(), "seeded_stochastic");
+    }
+
+    #[test]
+    fn material_distribution_recipe_plan_can_combine_families_without_execution_order() {
+        use super::{MaterialDistributionRecipeFamily as Family, MaterialDistributionRecipePlan};
+
+        let plan = MaterialDistributionRecipePlan::new(vec![
+            Family::Uniform,
+            Family::LocalizedDeposit,
+            Family::SeededStochastic,
+        ]);
+
+        assert_eq!(
+            plan.families(),
+            &[
+                Family::Uniform,
+                Family::LocalizedDeposit,
+                Family::SeededStochastic,
+            ]
+        );
     }
 }
