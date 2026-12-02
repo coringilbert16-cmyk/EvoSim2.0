@@ -312,3 +312,14 @@ The user approved the following configuration directions:
 3. Preserve the specified initial species composition as the configuration input and support a separate speciation-validation result. Do not require an equilibrium solver merely to represent the initial composition, and do not imply that such a solver is implemented.
 
 This approval does not select the constituent list, concentrations, analytical methods, equilibrium constants, speciation algorithm, numerical tolerances or reference-profile salinity metric. The latter remains undecided until reference chemistry is finalized. Typed fields, status/provenance coverage and validation tests are still required before this contract is implemented completely.
+
+## 2026-12-02 approval — reference freshwater chemistry scope and uncertainty
+
+The user approved the following:
+
+1. Use a hybrid profile: explicitly quantify selected dissolved species and separately record useful bulk analytical measurements. Do not double-count measurements as additional species inventory.
+2. Specify major constituents in the initial reference profile. Leave trace constituents unresolved unless required later; unresolved must not be interpreted as absent or zero.
+3. Ground the representative natural freshwater reference environment in published measurements without selecting one specific real-world water body. Preserve provenance and source limitations.
+4. Store nominal values with optional uncertainty metadata (for example, ranges or reported measurement uncertainty). Metadata alone does not trigger runtime sampling.
+
+This does not approve any specific species, concentration, analytical measurement, publication/source, uncertainty value, or salinity metric/basis. Those remain open. The reference-profile salinity metric/basis remains undecided until the chemistry values and composition are finalized.
