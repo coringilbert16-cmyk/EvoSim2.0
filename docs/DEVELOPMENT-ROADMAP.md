@@ -552,6 +552,8 @@ The user approved a **high-productivity** ecological character, **mixed** physic
 
 The preliminary [Initial Organism–Environment Dependency Audit](research/INITIAL-ORGANISM-ENVIRONMENT-DEPENDENCY-AUDIT.md) now identifies the coarse required environmental inputs and separates them from internal R1–R10 resources. It is not a finalized species/pathway specification. The next audit pass is the genome/capability and D1–D10 definition-by-definition crosswalk; exact chemical forms, elemental ratios, rates and numerical values remain open.
 
+The higher-priority [D1–D10 / R1–R10 Relationship and Equation Audit](research/D1-D10-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md) now establishes the shared state domains, resource-balance equations, ATP accounting, material conservation, feasibility/atomicity constraints and the definition-by-definition mapping template. The next action is canonical read-back and population of that matrix; no D-number functions or per-definition equations have been invented.
+
 
 ## 2026-12-02 approval — per-patch water depth and connected-water equalization
 
