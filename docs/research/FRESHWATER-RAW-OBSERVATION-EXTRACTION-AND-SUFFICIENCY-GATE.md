@@ -71,17 +71,18 @@ A candidate layout is an observed environmental profile or scenario family, not 
 
 A profile may have gaps in less central constituents, but gaps must be explicit. Do not fill missing chemistry with global means and describe the result as an observed natural profile.
 
-## 2.1 Preliminary raw-row inspection — AWQDFGL
+## 2.1 Raw-row inspection — AWQDFGL
 
-A first limited row-level inspection was completed against the public [AWQDFGL repository](https://github.com/roohollahnoori/AWQDFGL). This is an access/schema and missingness screen, not a representative statistical analysis.
+The full public AWQDFGL pH CSV was inspected by line-range reads rather than downloading the 11 MB file. The scan covered 264,052 data rows across the file.
 
-- The pH CSV was inspected in ten 5,000-line blocks distributed across the file (49,999 data rows in total). The inspected blocks contained 6,260 numeric pH values and 43,739 missing/non-numeric entries (87.5% missing in this selected row sample). The numeric subset ranged from pH 4.5 to 11.0, with sample median 8.1, 5th percentile 6.8 and 95th percentile 9.2.
-- The inspected rows covered 2,208 distinct lake identifiers and 17 country-code prefixes, but about 80% of the selected rows were from the USA. The file is ordered by source identifiers, and the blocks are a systematic positional screen rather than a probability sample. These quantiles must **not** be presented as a global lake pH distribution or used to set EvoSim values.
-- The pH schema preserves unique sample ID, lake ID, sample date/year, sampled depth and a value-flag field. Initial rows include both numeric and missing pH entries; missingness and flags cannot be discarded.
-- The LSWT and turbidity files have distinct lake-linked sample records and include date; turbidity also includes sample depth and value flags. Their identifiers make cross-file matching worth testing, but matching a lake ID alone does not establish same-date/same-depth co-occurrence.
-- The inspected public repository inventory contains no evident major-ion/alkalinity dataset table. AWQDFGL therefore cannot independently define a complete water chemistry profile.
+- 38,880 rows contained numeric pH values; 225,172 were missing or non-numeric: **85.3% missing**.
+- Numeric values ranged from pH 2.0 to 11.74. A half-unit-bin summary places the median in the 8.0 bin, the interquartile range in the 7.5–8.5 bins, and the 5th–95th percentile bands in the 6.5–9.0 bins. These are coarse bin-derived summaries, not exact quantiles.
+- Missingness is strongly position-dependent: in successive 50,000-row blocks, numeric coverage ranged from about 0.8% to 55.6%; the final partial block had about 42.2% numeric coverage. The file is grouped by source/country identifiers, so missingness is likely structured by source or region rather than random.
+- The schema preserves unique sample ID, lake ID, sample date/year, sampled depth and a value-flag field. Missing values and flags must be retained in any later extraction.
+- Initial row-range checks of the separate lake-surface-water-temperature and turbidity CSVs confirm lake-linked sample records with dates; turbidity also carries sample depth and value flags. A shared lake identifier alone does not establish same-date/same-depth co-occurrence.
+- The public repository inventory does not expose a corresponding major-ion/alkalinity suite. AWQDFGL cannot independently define a complete chemistry profile.
 
-**Conclusion:** AWQDFGL is a useful raw-data source for pH, surface temperature, turbidity and lake context, but its missingness, source composition and chemistry gaps prevent profile selection at this stage. The sampled pH quantiles are recorded only as a diagnostic of the inspected slice.
+**Conclusion:** AWQDFGL provides substantial pH row volume but high, structured missingness and insufficient carbonate/major-ion coverage. Its current pH file cannot be treated as a representative global pH distribution without source-stratified missingness analysis and validation against primary source records. It is a useful secondary pH/context source, not a basis for selecting an EvoSim starting profile.
 
 ## 3. Working sufficiency threshold
 
