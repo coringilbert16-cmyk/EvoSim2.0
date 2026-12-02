@@ -6,7 +6,7 @@
 
 ## 1. Assessment objective
 
-Identify which available datasets can support construction of the initial lake-like freshwater reference condition, where reservoir observations may contribute when their chemistry and context are compatible.
+Identify which available datasets can support construction of the initial lake-like freshwater reference condition, and how reservoir observations contribute as a distinct evidence stratum while preserving chemistry and context.
 
 The target is not a pooled global mean. It is a deliberately selected, chemically coherent static baseline supported by multiple comparable sources. The established aggregate-inventory model remains unchanged: source chemistry is evidence for the selected environmental materials and identified dissolved species, not a requirement to model every measured parameter or ion.
 
@@ -348,7 +348,7 @@ A dataset's headline total is not a sufficient coverage measure. A 5-million-row
 
 ### Established by user approval
 - Lake-like initial reference scenario.
-- Reservoir observations may contribute to lake-like reference evidence.
+- Reservoir observations contribute to lake-like reference evidence as a distinct, traceable stratum.
 - “Typical” means a deliberately selected, scientifically plausible baseline.
 - Static initial condition; evidence uncertainty does not automatically create runtime randomness.
 - Use multiple comparable published datasets, preserve source conflict, and choose nominal-value methods per constituent.
@@ -362,7 +362,7 @@ A dataset's headline total is not a sufficient coverage measure. A 5-million-row
 
 ### Still undecided
 - Lake subtype, trophic context, climate/geographic reference class, depth/layer and seasonal sampling window.
-- Reservoir contribution/weighting rule.
+- Reservoir weighting and constituent-specific comparability rules.
 - Exact constituent species and numerical values.
 - Variable-specific inclusion, comparability and censoring rules.
 - Final estimators and any sensitivity scenarios.
