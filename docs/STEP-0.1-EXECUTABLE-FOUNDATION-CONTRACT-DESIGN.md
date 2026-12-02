@@ -65,7 +65,7 @@ A validated immutable configuration version contains:
 - initial environmental material identities, finite quantities and distributions;
 - environmental energy-source definitions, spatial distributions, explicit external-input rules and gradients where configured;
 - environmental condition fields with canonical units and approved ranges;
-- initial organism/profile setup and placement (**placement ownership remains unresolved pending reconciliation with Step 1.1**);
+- initial organism/profile setup and placement (**ownership ESTABLISHED: immutable run configuration owns initial placement inputs; organism initialization materializes live state; Environment owns occupancy/collision indexing**);
 - scheduler/runtime controls and explicitly supported interventions;
 - exact schema/model/catalog version pins.
 
