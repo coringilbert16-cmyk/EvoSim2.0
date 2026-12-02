@@ -75,7 +75,7 @@ These systems must be compatible with this contract, but their implementation be
 
 The world is a **finite explicit set of pointy-top hexagonal patches** using axial coordinates. Interior patches have up to six edge-sharing neighbors. There is no implicit wraparound. Patch identity and membership are explicit; the world is not defined as a rectangular grid.
 
-The historical “40×40” notation does not establish 1,600 patches, a rectangular shape or a radius. The reference patch count/radius and numerical geometry calibration remain UNDECIDED. The approved pointy-top hex geometry uses the relationships \\(A=(\\sqrt{3}/2)d^2\\) and \\(V=A h\\), where `d` is the approved centre-spacing parameter and `h` is effective patch depth. The numerical values of `d` and `h` remain unresolved. The former 5 μm effective-depth value is only a provisional, profile-scoped calibration anchor if explicitly retained. Do not revive legacy square-patch area, volume or footprint calculations.
+The historical “40×40” notation does not establish 1,600 patches, a rectangular shape or a radius. The reference patch count/radius and numerical geometry calibration remain UNDECIDED. The approved pointy-top hex geometry uses the relationships \(A=(\\sqrt{3}/2)d^2\) and \(V=A h\), where `d` is the approved centre-spacing parameter and `h` is effective patch depth. The numerical values of `d` and `h` remain unresolved. The former 5 μm effective-depth value is only a provisional, profile-scoped calibration anchor if explicitly retained. Do not revive legacy square-patch area, volume or footprint calculations.
 
 Organism spatial state remains distinct from patch topology:
 - continuous Cartesian position;
@@ -177,7 +177,7 @@ The initial freshwater reference scenario is **lake-like**. Reservoir observatio
 
 The reference scenario is static at initialization. It is a profile-scoped starting condition, not a universal ecological or engine constraint.
 
-**Existing MVS overlay — preserve its complete scope:** [Step 7.8 §4.1](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) records the initial-MVS overlay, not universal defaults. It specifies the finite axial-hex world and six-neighbor/no-wrap topology; the geometry relationships \\(A=(\\sqrt{3}/2)d^2\\) and \\(V=A h\\); unresolved numerical `d` and `h`; the former 5 μm effective depth only as a provisional profile-scoped calibration anchor; temperate near-neutral freshwater at 20 °C, 101.325 kPa and pH 7.2; and a closed finite-world boundary with no implicit replenishment, atmospheric oxygen exchange or energy input. Concentration-based quantities use actual local aqueous volume, distinct from nominal patch volume, organism occupancy and aggregate solid occupancy. A finite dissolved-oxygen reference is retained only if an active MVS process uses oxygen; the fermentative organism must not silently depend on aerobic metabolism. The overlay also requires environmental material pools only as needed by active capabilities, with essential nutrient supply and substrate/ATP accounting kept distinct. This environmental specification does not silently supersede or generalize any of these entries. Their applicability to the lake-like reference profile must be reconciled explicitly; keep them scoped to the existing MVS overlay unless the governing board explicitly changes that scope.
+**Existing MVS overlay — preserve its complete scope:** [Step 7.8 §4.1](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) records the initial-MVS overlay, not universal defaults. It specifies the finite axial-hex world and six-neighbor/no-wrap topology; the geometry relationships \(A=(\\sqrt{3}/2)d^2\) and \(V=A h\); unresolved numerical `d` and `h`; the former 5 μm effective depth only as a provisional profile-scoped calibration anchor; temperate near-neutral freshwater at 20 °C, 101.325 kPa and pH 7.2; and a closed finite-world boundary with no implicit replenishment, atmospheric oxygen exchange or energy input. Concentration-based quantities use actual local aqueous volume, distinct from nominal patch volume, organism occupancy and aggregate solid occupancy. A finite dissolved-oxygen reference is retained only if an active MVS process uses oxygen; the fermentative organism must not silently depend on aerobic metabolism. The overlay also requires environmental material pools only as needed by active capabilities, with essential nutrient supply and substrate/ATP accounting kept distinct. This environmental specification does not silently supersede or generalize any of these entries. Their applicability to the lake-like reference profile must be reconciled explicitly; keep them scoped to the existing MVS overlay unless the governing board explicitly changes that scope.
 
 The initially suggested water-based presets are editable starting layouts: lakebed, puddle, tide pool and deep-sea hydrothermal vent. These do not imply that the lake reference profile has been numerically completed, nor do they make the presets fixed ecological templates.
 
@@ -185,7 +185,7 @@ The initially suggested water-based presets are editable starting layouts: lakeb
 
 Reference chemistry evidence must:
 - prefer directly measured constituent values; derived values are admissible only with documented methods, inputs and uncertainty;
-- preserve lake-versus-river population context;
+- use lake observations as the primary profile evidence; retain reservoir identity/origin and relevant context where reservoir observations contribute; retain river identity as comparative evidence and pool river observations into the lake-like profile only where constituent-specific comparability is documented;
 - retain reservoir class/origin and justify its inclusion rather than silently treating all reservoirs as natural lakes;
 - retain sampling dates and seasonal context, even though the initial profile itself is static;
 - include multiple geographic regions and retain geographic/climate context;
@@ -463,9 +463,9 @@ The following items remain open. Their presence here is deliberate and is not pe
 | ENV-SPEC-002 | Required constituent/species list and profile field requiredness | Reconcile active profile behavior with chemistry evidence; distinguish species from analytical aggregates | Complete profile material schema |
 | ENV-SPEC-003 | Initial reference salinity metric/basis and derivation | Select metric, species inputs, method and uncertainty treatment | Derived salinity value |
 | ENV-SPEC-004 | World patch count/radius and numerical geometry (d,h) | Calibrate against world/organism scales and explicit finite topology | Reference world geometry |
-| ENV-SPEC-005 | Patch volume/phase/aqueous-volume schema | Define applicable volume basis and material phase representation; avoid deriving from mass without density | Concentration and capacity validation where needed |
+| ENV-SPEC-005 | Profile-specific phase/aqueous-volume admission and physical semantics | Define which of the implemented phase-volume categories apply to the selected profile, requiredness, aqueous-volume basis and any supported physical consistency rules; do not infer density or phase fractions | Profile-specific concentration/capacity validation where required |
 | ENV-SPEC-006 | Five recipe-family parameter schemas and allocation algorithms | Define target selection, parameters, units, equations, stochastic distributions and validation | Executable material recipe generation |
-| ENV-SPEC-007 | Assignment/override and recipe merge semantics | Define interactions among defaults, reusable assignments, explicit patch overrides and additive recipe layers | Deterministic configuration resolution |
+| ENV-SPEC-007 | Remaining assignment/recipe merge semantics | Define conflicts among overlapping reusable spatial assignments and their interaction with recipe-derived allocations; preserve the established patch-override-over-uniform-default rule and independent additive recipe layering | Deterministic configuration resolution |
 | ENV-SPEC-008 | Material inventory/composition status and provenance coverage | Complete field-level schema and profile-specific requiredness | Fully traceable run-ready material profile |
 | ENV-SPEC-009 | Environmental energy-source schema | Define source identity, quantity, spatial/temporal profile and external exchange semantics | Configured energy-source behavior |
 | ENV-SPEC-010 | Runtime material transport law per material | Select and calibrate law, gradients, rates, timestep coupling and numerical method | Environmental redistribution implementation |
@@ -498,7 +498,7 @@ The following are acceptance criteria for the configuration/generation slice, no
 9. Water quantity is represented physically; no independent environmental accessibility field is introduced.
 10. Optional energy-source records, if used, remain distinct from materials and organism ATP.
 11. All five recipe families can be represented in configuration without pretending their algorithms are already specified.
-12. Multiple recipe layers accumulate; no precedence, normalization or target-total scaling is silently introduced.
+12. Multiple recipe layers accumulate; no recipe-layer precedence, normalization or target-total scaling is silently introduced.
 13. World totals are calculated from resulting patch allocations.
 14. Stochastic generation is reproducible from pinned seed/algorithm/version.
 15. Initial condition defaults, reusable spatial assignments and patch overrides retain provenance; their merge semantics are explicit before execution.
