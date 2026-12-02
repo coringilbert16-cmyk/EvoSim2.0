@@ -381,3 +381,8 @@ Verify traceability from source observation through transformations/derivations,
 ## 2026-12-02 — evidence research cross-reference
 
 Use [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md) as the current candidate-source inventory. Audit subsequent sample-level work against the approved evidence requirements; source selection, parameter mapping, comparability thresholds, estimators and nominal values remain undecided.
+
+
+## 2026-12-02 — cross-artifact evidence mapping audit
+
+Reconcile the approved reference chemistry/evidence contract against [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). In particular, ensure that GLORICH's censored half-detection-limit convention is not mistaken for an ordinary direct measurement; calculated alkalinity and oxygen saturation are traceable; aggregate and species quantities are not double-counted; pCO2 is not treated as dissolved CO2 concentration; lake surface/epilimnetic observations are not generalized to whole-water-column conditions; and overlapping GRQA/source records are not treated as independent without duplicate/lineage checks. No raw sample rows or concentrations have yet been analysed.
