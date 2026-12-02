@@ -775,7 +775,12 @@ mod tests {
             .with_composition(MaterialComposition::Heterogeneous(
                 HeterogeneousComposition::new(
                     CompositionCharacterization::Partial,
-                    vec![MaterialConstituentFraction::new(quartz_id.clone(), 2, MaterialMassFraction::new(0.35).unwrap()).unwrap()],
+                    vec![MaterialConstituentFraction::new(
+                        quartz_id.clone(),
+                        2,
+                        MaterialMassFraction::new(0.35).unwrap(),
+                    )
+                    .unwrap()],
                 )
                 .unwrap(),
             ));
