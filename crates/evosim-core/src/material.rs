@@ -44,18 +44,29 @@ impl fmt::Display for MaterialDefinitionError {
             }
             Self::EmptyChemicalIdentity => f.write_str("chemical identity must not be empty"),
             Self::EmptyElementSymbol => f.write_str("element symbol must not be empty"),
-            Self::EmptyElementalStoichiometry => f.write_str("elemental stoichiometry must contain at least one element"),
-            Self::InvalidStoichiometricAmount => f.write_str("elemental stoichiometric amount must be finite and positive"),
-            Self::EmptyHeterogeneousComposition => f.write_str("heterogeneous composition must contain at least one characterized constituent"),
-            Self::InvalidConstituentMassFraction => f.write_str("constituent mass fraction must be finite and within [0, 1]"),
-            Self::CompleteCompositionDoesNotSumToOne => f.write_str("complete heterogeneous composition must sum to one by mass"),
-            Self::PartialCompositionExceedsOne => f.write_str("characterized constituent mass fractions must not exceed one"),
+            Self::EmptyElementalStoichiometry => {
+                f.write_str("elemental stoichiometry must contain at least one element")
+            }
+            Self::InvalidStoichiometricAmount => {
+                f.write_str("elemental stoichiometric amount must be finite and positive")
+            }
+            Self::EmptyHeterogeneousComposition => f.write_str(
+                "heterogeneous composition must contain at least one characterized constituent",
+            ),
+            Self::InvalidConstituentMassFraction => {
+                f.write_str("constituent mass fraction must be finite and within [0, 1]")
+            }
+            Self::CompleteCompositionDoesNotSumToOne => {
+                f.write_str("complete heterogeneous composition must sum to one by mass")
+            }
+            Self::PartialCompositionExceedsOne => {
+                f.write_str("characterized constituent mass fractions must not exceed one")
+            }
         }
     }
 }
 
 impl std::error::Error for MaterialDefinitionError {}
-
 
 /// Composition detail is deliberately profile-appropriate: chemical identity
 /// may be sufficient, while heterogeneous materials identify versioned
