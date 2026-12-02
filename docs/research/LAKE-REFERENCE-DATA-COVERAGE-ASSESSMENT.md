@@ -189,7 +189,7 @@ Sources:
 ### 3.6 EPA National Lakes Assessment 2022 — priority A for co-measured US lake/reservoir chemistry
 
 **Coverage and structure**
-- Probabilistic survey selected 904 lakes/reservoirs across nine aggregated ecoregions and targeted 1,000 visits including QA revisits; summer 2022 field season. About half of the selected lakes were resampled from NLA 2017.
+- Probability-based GRTS survey selected 904 unique lakes across nine aggregated ecoregions and targeted 1,000 visits: 96 sites were revisited within 2022 for QA (808 single visits plus 96 double visits). Of the 904 unique sites, 451 were previously sampled in NLA 2017 and 453 were new. Index period: June–September 2022. National estimates represent the survey target population, not individual lake conditions.
 - Sample frame: freshwater waters larger than 1 ha, at least 1 m deep and at least 0.1 ha open water; excludes Great Lakes, mine ponds, retention basins, cooling ponds and tidally influenced lakes.
 - EPA's derived LAKE_ORIGIN field (NATURAL/MAN-MADE) and field hydrologic class (seepage/drainage/reservoir) support classification. LAKE_ORIGIN is a weight-of-evidence assignment, not perfect ground truth; preserve original class and uncertainty. Keep ponds separately classified.
 - EPA publishes a dedicated water-chemistry CSV and metadata, plus site-information, sample-grid and hydrographic-profile files linked by UID/Unique ID.
@@ -215,7 +215,7 @@ Sources:
 Sources:
 - [EPA NLA 2022 reports and data](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2022)
 - [EPA NARS data catalogue](https://www.epa.gov/national-aquatic-resource-surveys/data-national-aquatic-resource-surveys)
-- [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf) · [NLA 2022 Technical Support Document](https://www.epa.gov/system/files/documents/2024-11/national-lakes-assessment-2022_tsd_august2024.pdf) · [NLA 2022 Field Operations Manual](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1015CVC.TXT)
+- [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf) · [NLA 2022 Technical Support Document](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P101BEJB.txt) · [NLA 2022 Quality Assurance Project Plan](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1015CPN.txt) · [NLA 2022 Field Operations Manual](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1015CVC.TXT)
 
 ### 3.7 LAGOS-NE LIMNO — priority B for regional lake corroboration
 
