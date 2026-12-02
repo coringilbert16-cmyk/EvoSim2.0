@@ -574,7 +574,7 @@ The lake-like environment uses one aggregated water column per 2D hex patch, wit
 
 **Checklist interpretation:** The boxes above record approval and documentary capture of conceptual decisions only. They do not indicate that field-level schemas, recipe allocation algorithms, numeric profiles, runtime environmental processes or tests have been implemented or verified. See the [Decision Status Register](DECISION-STATUS-REGISTER.md), [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Step 0.1 specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md).
 
-**Next research activity — Level 12:** Assess the eight recipes individually against empirical evidence, beginning with typical lake water. Preserve lake/reservoir provenance and uncertainty. No numerical baseline is approved yet.
+**Next research activity:** Begin numerical composition research and calibration for the eight approved recipes. Preserve lake/reservoir provenance, analytical comparability and uncertainty. No numerical baseline or recipe proportions are approved yet. Tldraw synchronization/read-back remains pending.
 
 
 ## Level 12 research checklist — approvals recorded (2026-12-02)
@@ -586,10 +586,11 @@ The lake-like environment uses one aggregated water column per 2D hex patch, wit
 - [x] Recipe 5 — Mixed lakebed sediment: mineral, coarse/fine organic and organomineral categories approved, subject to evolutionary-origin rule.
 - [x] Recipe 6 — Organic-rich sediment: revised as an emergent formation, not a required/pre-populated initial recipe.
 - [x] Governing rule: all biological organic matter must originate from organisms in the simulated evolutionary tree; external/pre-existing biological biomass and detritus are excluded from the initial environment.
-- [ ] Recipe 7 — Shoreline substrate: research assessment and approval pending.
-- [ ] Recipe 8 — Carbonate-rich sediment: research assessment and approval pending.
-- [ ] Numerical composition research and calibration for approved recipes: pending.
+- [x] Recipe 7 — Shoreline substrate: four mineral substrate components and shoreline-state/transfer rules approved.
+- [x] Recipe 8 — Carbonate-rich sediment: conditional geological/abiotic carbonate components approved; biological carbonate remains subject to the evolutionary-origin rule.
+- [x] Governing evolutionary-origin rule: biological carbonate (e.g. shells/skeletal material) may enter only through organisms in the simulated evolutionary tree; initial external biological material remains excluded.
+- [ ] Numerical composition research and calibration for all eight approved recipes: pending.
 - [ ] Tldraw board synchronization/read-back: pending.
 
-These checkmarks record conceptual approval/documentation only, not numerical calibration, implementation, or runtime validation.
+All eight Level 12 recipe assessments are conceptually approved. These checkmarks record approval/documentation only, not numerical calibration, implementation, or runtime validation.
 
