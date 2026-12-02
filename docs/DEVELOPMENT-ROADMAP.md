@@ -550,6 +550,8 @@ The general composition representation is approved and implemented. The five ini
 
 The user approved a **high-productivity** ecological character, **mixed** physical structure (water column, sediment and shoreline/nearshore variation), and **essential-only** research scope for the lake-like initial reference environment. These are environment-character decisions, not numerical profile values. The [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) now defines the conceptual environment and records unresolved structural gates. Continue the organism-to-environment dependency map and remaining structural gates before finalizing the required/optional numerical variable list. Source-level evidence gathering may proceed in parallel and has begun; the partial AWQDFGL extraction is documented separately. No numerical resource values are approved by this decision.
 
+The preliminary [Initial Organism–Environment Dependency Audit](research/INITIAL-ORGANISM-ENVIRONMENT-DEPENDENCY-AUDIT.md) now identifies the coarse required environmental inputs and separates them from internal R1–R10 resources. It is not a finalized species/pathway specification. The next audit pass is the genome/capability and D1–D10 definition-by-definition crosswalk; exact chemical forms, elemental ratios, rates and numerical values remain open.
+
 
 ## 2026-12-02 approval — per-patch water depth and connected-water equalization
 
