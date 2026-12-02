@@ -1,0 +1,522 @@
+# Step 0.1 — Environmental Model and Generation Specification
+
+> **Decision status:** This contract translates approved decisions into an implementable environmental model boundary. It does not approve new scientific values, equations, transport laws, defaults or biological requirements. Scientific status is governed by the [Decision Status Register](DECISION-STATUS-REGISTER.md).
+>
+> **Milestone scope:** This document specifies the environmental data model and initial-world generation contract needed to complete the Step 0.1 configuration foundation. Runtime transport and environmental dynamics are specified as later work and are not pulled into Step 0.1 implementation scope.
+>
+> **Governing decisions:** `EVO-ENV-001`, `EVO-WORLD-001`, `EVO-MAT-001`, `EVO-ENER-001`, `EVO-CONFIG-001`, `EVO-SW-001`.
+>
+> **Status:** Specification IN PROGRESS. Established architecture and generation semantics are consolidated below; field-level schemas, profile values, allocation algorithms and several physical/chemical derivations remain explicitly unresolved.
+
+## 1. Purpose and design objective
+
+Define the environmental representation and configuration-time generation contract for EvoSim 2.0. The model must represent enough physical, chemical and spatial detail to support meaningful material availability, organism-environment interaction and later environmental dynamics, without simulating every ion or molecule as an individual entity.
+
+The environment is a spatially distributed, finite world. It contains explicit patches, patch-local physical quantities, material inventories and environmental conditions. Organisms interact with these state domains through their own capabilities and valid transformations. The environment does not decide whether a material is biologically usable.
+
+The implementation must support:
+- scientifically traceable reference profiles and alternative profiles;
+- heterogeneous spatial distributions and user-authored environments;
+- aggregate material quantities with explicit composition where needed;
+- derived environmental properties without duplicated independent state;
+- reproducible generation from a versioned configuration and random seed;
+- conservation/accounting constraints that later runtime systems can enforce;
+- a clean separation between configuration-time initialization and runtime environmental change.
+
+The governing design principle is **minimum sufficient scientific representation**: retain the information required to calculate or validate model behavior; do not add molecular-resolution state unless a separately approved behavior requires it.
+
+## 2. Authority, scope and status vocabulary
+
+### 2.1 Authority order
+
+1. The approved developmental board is the scientific decision authority.
+2. The [Decision Status Register](DECISION-STATUS-REGISTER.md) records the current status and exact board-card crosswalk for stable decision IDs.
+3. This document translates those decisions into an environmental contract; it cannot broaden them.
+4. The [Development Roadmap](DEVELOPMENT-ROADMAP.md) controls milestone sequencing and implementation progress.
+5. Rust core is the sole authority for simulation behavior. GUI and analysis tools are clients/observers.
+
+If this contract conflicts with the board or register, stop the affected work and reconcile the discrepancy. Do not resolve it by choosing the most convenient implementation.
+
+### 2.2 Status meanings
+
+- **ESTABLISHED** — explicitly approved requirement; implementation must preserve it.
+- **PROVISIONAL** — a scoped reference choice or software abstraction that must remain revisable.
+- **UNDECIDED** — no complete rule/value has been approved; do not invent one.
+- **IMPLEMENTED / VERIFIED** describe software status only and never upgrade scientific status.
+
+A field can have an established meaning while its numerical value, derivation or requiredness remains undecided.
+
+### 2.3 In scope
+
+- Environmental domain boundaries and ownership.
+- World/patch representation as used by environment configuration.
+- Environmental material identity, composition and aggregate inventory.
+- Physical water quantity and patch-local conditions.
+- Derived quantities, especially salinity.
+- Optional environmental energy-source records.
+- Initial condition assignment and the five approved distribution recipe families.
+- Additive recipe layering, reproducibility, provenance and generation validation.
+- Requirements and acceptance tests for configuration-time generation.
+
+### 2.4 Explicitly outside Step 0.1 implementation scope
+
+- Runtime material redistribution or fluid-flow execution.
+- Runtime energy transfer, replenishment, depletion or source scheduling.
+- Organism acquisition, membrane transport, metabolism or material usability.
+- Biological transformation execution and ATP generation/consumption.
+- Physical movement execution, collision response or organism-environment interaction mechanics.
+- Scheduler, runtime interventions and full simulation-time advancement.
+
+These systems must be compatible with this contract, but their implementation belongs to later milestones. The roadmap remains authoritative for sequencing.
+
+## 3. Environmental state model
+
+### 3.1 World and patches — ESTABLISHED
+
+The world is a **finite explicit set of pointy-top hexagonal patches** using axial coordinates. Interior patches have up to six edge-sharing neighbors. There is no implicit wraparound. Patch identity and membership are explicit; the world is not defined as a rectangular grid.
+
+The historical “40×40” notation does not establish 1,600 patches, a rectangular shape or a radius. The reference patch count/radius and numerical geometry calibration remain UNDECIDED. Patch geometry uses the approved centre-spacing parameter (d) and the approved pointy-top axial mapping; do not revive legacy square-patch area, volume or footprint calculations.
+
+Organism spatial state remains distinct from patch topology:
+- continuous Cartesian position;
+- one of twelve distinct headings separated by 30 degrees;
+- explicit axial-patch footprint.
+
+The twelve organism headings are not the six patch-neighbor directions. Position, heading and footprint must not be inferred from one another.
+
+### 3.2 Patch as the environmental spatial unit
+
+A patch is the local accounting and environmental-state unit. It may contain:
+- finite material inventories;
+- physical water quantity and, where represented, phase/volume information;
+- local environmental condition values;
+- derived quantities computed from the appropriate underlying state;
+- optional source/sink or boundary-related state when explicitly configured.
+
+A patch is not required to represent every material in every profile. Absence, explicit zero, unresolved and not-applicable are distinct states. A missing record must not be interpreted as zero.
+
+Patch capacity/volume constraints apply only where the selected physical representation defines the relevant quantities and their basis. Do not derive occupied volume from mass without an applicable density/phase relationship. Do not invent aqueous fraction, density or universal patch depth.
+
+### 3.3 Material identity, composition and quantity — ESTABLISHED
+
+Environmental compounds and heterogeneous materials are represented through the shared material system. They are not additional canonical internal resource types R1–R10. Material identity, material composition and inventory allocation are separate concepts.
+
+- A chemically defined material may carry elemental stoichiometry and only the chemical detail required by the selected profile.
+- A heterogeneous material identifies constituent materials by mass fraction and may be explicitly partially characterized.
+- Nested heterogeneous composition preserves its hierarchy; circular composition references are invalid.
+- A patch inventory entry identifies a material definition/version and a typed quantity with an explicit basis/unit.
+- Composition does not imply biological accessibility or a universal usable fraction. Access depends on organism capabilities and valid acquisition/transformations.
+
+The model is aggregate: a quantity of a material is represented as a typed amount, not as individually tracked molecules. Species-level chemical records are retained where a profile or derived property requires them.
+
+### 3.4 Physical water quantity — ESTABLISHED
+
+Water availability in the environment means **physical water quantity only**. There is no separate environmental “accessibility” score or field. Whether an organism can access or acquire water is determined by its capabilities and later interaction mechanics.
+
+Water quantity, aqueous volume and total patch volume are not interchangeable. The relevant basis must be explicit wherever a concentration or phase-volume calculation uses them.
+
+### 3.5 Environmental conditions
+
+Conditions are patch-local state or derived properties. The current foundation has typed representations for temperature, pH and optional pressure, with field/status/provenance sidecars. Their presence in the code does not mean every profile must supply every field.
+
+The following rules apply:
+- Temperature is stored canonically in kelvin; Celsius is an input/display conversion.
+- pH uses its distinct finite logarithmic dimensionless type; it is not an additive material quantity.
+- Pressure, where represented, has an explicit pressure unit and provenance.
+- Requiredness is supplied by the selected profile; no universal condition-field set is assumed.
+- Validation enforces universal physical validity only unless a profile-specific scientifically supported rule is separately approved.
+- Biological preferred ranges, ecological suitability thresholds and cross-field rules are not silently added as universal constraints.
+
+The initial lake-like profile is a static initial condition. This does not require seasonal or diurnal runtime simulation.
+
+### 3.6 Salinity — ESTABLISHED meaning; derivation UNDECIDED
+
+Salinity is derived from dissolved material composition using a profile-declared metric and basis. It is not an independent arbitrary field competing with the dissolved inventory.
+
+Still UNDECIDED:
+- the initial reference profile's salinity metric and basis;
+- exact species/constituent inputs;
+- the composition-to-salinity calculation;
+- treatment of incomplete speciation and uncertainty;
+- any profile-specific numerical value.
+
+Until those are approved, preserve the dissolved composition and record salinity as unresolved/not yet derivable. Do not substitute a generic “total dissolved solids” calculation or a conductivity conversion without an approved basis.
+
+### 3.7 Dissolved and non-dissolved material
+
+The model distinguishes the chemical identity/composition of a material from its physical phase or location. A dissolved species inventory is not interchangeable with a bulk or total analytical measurement.
+
+Where both are recorded:
+- measured/analytical aggregates remain observations or derived summaries, not additional species inventory;
+- aggregate totals must not be counted again as independent constituents;
+- dissolved, particulate, suspended, sediment-associated and other phases remain distinct where the profile requires them;
+- an uncharacterized fraction is not automatically assigned to a known species.
+
+Exact phase schema, speciation/equilibrium calculations and cross-phase conversion mechanisms remain UNDECIDED unless already explicitly defined by a governing contract.
+
+### 3.8 Environmental energy sources — optional capability ESTABLISHED; schema UNDECIDED
+
+The configuration may contain optional environmental energy-source records. They support static initial availability and temporal profiles, and distinguish external supply from environmental consumption/depletion.
+
+These records are not a second intracellular spendable energy currency. ATP remains the single abstract intracellular spendable energy currency. Chemical energy in substrates is not duplicated as an independent ATP-like reserve.
+
+UNDECIDED:
+- source categories and identities;
+- source-specific units/quantities and spatial representation;
+- gradients and temporal-profile schema;
+- source conversion/capture mechanics;
+- external flux and depletion equations.
+
+No fixed source-category list or universal environmental energy field is established. An absent source record, zero availability and unresolved availability must remain distinguishable.
+
+## 4. Initial reference environment and scientific evidence
+
+### 4.1 Reference scenario — ESTABLISHED
+
+The initial freshwater reference scenario is **lake-like**. Reservoir observations may contribute to its evidence base, but reservoir identity/origin and relevant context must remain traceable. “Typical” means a deliberately selected, scientifically plausible baseline, not a literal global mean or pooled median.
+
+The reference scenario is static at initialization. It is a profile-scoped starting condition, not a universal ecological or engine constraint.
+
+The initially suggested water-based presets are editable starting layouts: lakebed, puddle, tide pool and deep-sea hydrothermal vent. These do not imply that the lake reference profile has been numerically completed, nor do they make the presets fixed ecological templates.
+
+### 4.2 Evidence requirements — ESTABLISHED
+
+Reference chemistry evidence must:
+- prefer directly measured constituent values; derived values are admissible only with documented methods, inputs and uncertainty;
+- preserve lake-versus-river population context;
+- retain reservoir class/origin and justify its inclusion rather than silently treating all reservoirs as natural lakes;
+- retain sampling dates and seasonal context, even though the initial profile itself is static;
+- include multiple geographic regions and retain geographic/climate context;
+- require documented sampling conditions and exclude measurements that cannot be interpreted reliably;
+- choose the statistical method separately for each constituent based on its distribution and available evidence;
+- retain unusual natural observations unless a documented measurement/data-quality reason justifies exclusion;
+- preserve source, method, unit, fraction/speciation, depth, date, waterbody class and relevant quality flags;
+- distinguish raw observations, site summaries, harmonized data products and modelled estimates;
+- identify source overlap and provenance before pooling records.
+
+For dissolved inorganic carbon, dissolved CO2, bicarbonate and carbonate are separately identified species with a separately derived aggregate total. The aggregate must not be counted as another independent constituent.
+
+Dissolved oxygen is an optional profile constituent, not a universal requirement. Omission, explicit absence, zero and unresolved remain distinct.
+
+Nutrients are represented as individual dissolved species where characterized. Optional analytical aggregate nutrient measurements may be retained as observations, not additional species inventory.
+
+### 4.3 Research status and evidence boundary
+
+The research workstream has identified and audited candidate sources, schemas, provenance, source overlap and licensing constraints. The freshwater research PR is [PR #1 — freshwater dataset access and schema audit](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/1). Its research records distinguish source reconnaissance from raw-observation extraction.
+
+The evidence currently supports selection of a lake-like reference concept and an evidence strategy. It does **not yet establish** a completed, validated joint chemistry profile or numerical concentrations. In particular, source-level marginal distributions from different sites/dates must not be combined into a synthetic joint profile. A source's total record count is not proof of lake-only coverage or independent evidence.
+
+Current extraction priorities:
+1. EPA National Lakes Assessment (NLA) 2022 as the first coherent co-measured lake/reservoir chemistry dataset, subject to obtaining and analyzing its observation rows and metadata.
+2. LAGOS-US LIMNO if access to the relevant release is confirmed; retain access/release limitations.
+3. NLA 2017/2012 for temporal/subtype comparisons.
+4. Water Quality Portal WQX 3.0 as an expansion route.
+5. GEMStat v3 and SWatCh v2 as global cross-checks with class, method, fraction and lineage controls.
+6. PHALK as a harmonized site-summary cross-check, not an independent raw replicate; resolve its license discrepancy before redistributing extracts.
+7. GLORICH for river-specific comparisons, not silent pooling into the lake baseline.
+8. AWQDFGL for lake-linked physical/contextual measurements where method and missingness limitations permit; its pooled marginal distributions do not establish joint chemistry.
+
+No concentrations, estimator, source weights, lake subtype, salinity metric or profile-specific chemistry values are approved by this specification.
+
+### 4.4 Baseline profile record requirements
+
+Each profile field/value must retain:
+- stable field/parameter identity and schema version;
+- typed value or explicit unresolved/absent state;
+- canonical unit and quantity/speciation basis where applicable;
+- profile scope;
+- status (approved, derived, provisional or unresolved);
+- source citation/record lineage;
+- measurement or derivation method;
+- sampling context and applicable uncertainty;
+- rationale for inclusion, transformation, aggregation or exclusion.
+
+The profile must not hide a pooled estimate behind a single number. Where a value is selected from a distribution, preserve the underlying evidence summary and selection rationale. Where joint co-occurrence is unavailable, do not claim a matched profile.
+
+## 5. Initial environment configuration and generation
+
+### 5.1 Configuration ownership and immutability — ESTABLISHED
+
+The immutable versioned environment configuration owns initial environmental conditions, world geometry/topology, material distributions, parameter status/provenance, profile selection, model/catalog/schema pins and random seed/setup as applicable. It describes the initial world, not live evolving state.
+
+The World/Environment owns live environmental state. Organisms own their live biological state. Engines coordinate/evaluate operations; they do not become duplicate state owners.
+
+A run pins the exact configuration and relevant model/catalog/schema versions. Editing configuration creates a new immutable version. Validation of a candidate configuration occurs before run creation and fails atomically when required data are invalid or unresolved.
+
+### 5.2 Initial condition assignment — ESTABLISHED
+
+Initial conditions support:
+1. uniform defaults;
+2. reusable spatial assignment definitions;
+3. explicit patch-level overrides.
+
+The resolution/precedence semantics among these layers must be defined without contradicting recipe additive layering. Patch overrides are an initial-condition assignment mechanism; they must not be assumed to silently replace additive material recipe contributions unless an explicit approved rule says so.
+
+The exact merge order, conflict behavior and provenance semantics between default assignments, reusable spatial assignments, explicit patch overrides and recipe layers remain to be specified before implementation. Preserve each contribution/source so the final patch value can be explained.
+
+### 5.3 Five material distribution recipe families — ESTABLISHED
+
+The initial recipe framework supports:
+
+1. **Uniform** — contributes material allocation across its selected target patch set without assuming a particular numeric value or target scope.
+2. **Spatial gradient** — contributes a spatially varying allocation according to a configured gradient definition.
+3. **Localized deposit** — contributes material to a configured localized target region/patch set.
+4. **Explicit patch-by-patch allocation** — contributes user-authored quantities for identified patches.
+5. **Seeded stochastic** — contributes a reproducible stochastic allocation using the run/configuration seed and an explicitly versioned algorithm/parameters.
+
+These are family semantics, not completed algorithms. The exact target-selection language, family parameters, equations, stochastic distribution, random-stream policy, quantity-entry modes and validation rules remain UNDECIDED.
+
+The GUI must ultimately expose these families through comprehensible authoring controls, but the GUI must not define or execute the scientific allocation behavior. Rust core owns validation and generation.
+
+### 5.4 Additive layering — ESTABLISHED
+
+A material distribution may combine multiple recipe layers. Every selected layer contributes to the combined distribution; contributions accumulate rather than replacing or taking precedence over earlier layers.
+
+For material (m) and patch (p), the intended high-level accounting relationship is:
+
+[
+Q_{m,p}^{generated} = sum_{k=1}^{n} C_{m,p,k}
+]
+
+where (C_{m,p,k}) is the non-negative contribution of layer (k) to that material/patch, once its family-specific algorithm is approved. This is an accounting expression of additive layering, not an approved recipe formula.
+
+The generated world total is calculated from the resulting patch allocations:
+
+[
+Q_{m,world}^{generated} = sum_{p in P} Q_{m,p}^{generated}
+]
+
+No predetermined total is required. No automatic normalization, scaling or redistribution is performed to force a target total. An optional user-defined world-total limit is UNDECIDED and must not be silently imposed.
+
+The layer sequence is retained for provenance/configuration identity. Sequence order does not imply precedence. The exact numeric representation, rounding, overflow behavior and quantity reconciliation remain implementation details to specify without changing additive semantics.
+
+### 5.5 Reproducibility and provenance
+
+Generation must be reproducible for an identical immutable configuration, model/catalog/schema versions, seed, generator algorithm/version and execution policy. A stochastic recipe must not depend on uncontrolled ambient randomness.
+
+Every generated patch/material allocation must be traceable to:
+- the selected profile and configuration version;
+- source material definition/version;
+- contributing recipe layer(s);
+- recipe family and parameter set/version;
+- explicit seed/random-stream identity for stochastic contributions;
+- any direct patch override or assignment source;
+- the resulting aggregate quantity and unit/basis.
+
+Preserve recipe contributions or an equivalent auditable derivation record. Do not retain only a final quantity if that makes the result impossible to explain or reproduce.
+
+### 5.6 Initial presets and customization
+
+The initial suggested preset families are lakebed, puddle, tide pool and deep-sea hydrothermal vent. They are editable starting configurations, not fixed ecological restrictions.
+
+The first completed numerical reference profile is lake-like. Other presets may remain templates with unresolved values until their own evidence/configuration is available. The environment authoring model must permit custom profiles and user-authored spatial allocations; it must not require users to accept a preset's quantities or layout.
+
+Terrestrial presets are outside the initial preset set. This is a scope boundary for the initial presets, not a claim that the general engine can never represent terrestrial environments.
+
+## 6. Runtime environmental dynamics — specified constraints, not Step 0.1 implementation
+
+### 6.1 Redistribution architecture — ESTABLISHED
+
+One configurable redistribution system handles material/energy-specific movement rules. It is not one universal equation applied to all materials or sources.
+
+Material movement is restricted to edge-adjacent hex patches. Transfers account for:
+- material-specific transport properties and mobility;
+- local driving gradients/availability;
+- relevant environmental conditions;
+- barriers and constraints;
+- capacity and rate limits;
+- the resulting source and destination state.
+
+Each material transfer conserves the identity and quantity of that material unless a separately recorded external boundary flux or valid transformation changes the accounting domain.
+
+### 6.2 Not yet selected
+
+The following remain UNDECIDED and must be selected per material/mechanism with scientific and numerical justification:
+- transport law/rule family;
+- definition of the driving gradient;
+- direction and quantity per update;
+- time integration and timestep coupling;
+- transport coefficients and calibration;
+- phase coupling, dissolution/precipitation and speciation coupling;
+- numerical stability, tolerances and error handling;
+- fluid-flow or higher-resolution mechanisms, if justified.
+
+Adjacency is not a transport algorithm. Do not silently choose Fickian diffusion, Darcy flow, advection, a cellular automaton rule or a fixed per-tick transfer percentage as a universal default.
+
+### 6.3 Boundaries — ESTABLISHED classes; mechanics UNDECIDED
+
+Closed, open and reservoir boundary concepts are distinct.
+
+- A **closed** boundary permits no unrecorded external material/energy exchange.
+- An **open** boundary permits exchange only through explicitly represented and accounted fluxes.
+- A **reservoir** boundary represents a separately defined external domain/source/sink with explicit exchange accounting; it is not simply an unlimited concentration clamp unless that behavior is separately approved.
+
+These are conceptual distinctions, not complete executable contracts. Flux direction, source/sink identity, finite/infinite reservoir treatment, rates, driving conditions, temporal behavior and conservation-ledger representation remain UNDECIDED.
+
+Do not confuse reservoir observations contributing to the lake-like reference evidence with a runtime reservoir boundary condition. They are separate meanings.
+
+## 7. Validation and invariants
+
+### 7.1 Universal configuration checks
+
+The configuration/generation validator must check, where applicable:
+- unique stable world, patch, material, recipe and profile identities;
+- finite explicit patch set and valid axial coordinates;
+- valid neighbor relationships and no implicit wraparound;
+- material definition/version resolution against the pinned catalog;
+- valid composition references, mass fractions and acyclic composition hierarchy;
+- typed quantities with explicit units/bases and physically valid finite values;
+- required/optional/unresolved/absent/zero consistency;
+- exact profile scope and status/provenance coverage for required fields;
+- phase-volume ledger consistency with its patch/field/category status metadata, when supplied;
+- valid recipe-family identifiers and family-specific schema versions;
+- valid target patch references;
+- additive-layer contribution accounting;
+- deterministic seed and generator identity for stochastic layers;
+- explicit patch override/assignment provenance;
+- no implicit normalization or hidden source/sink;
+- configuration/model/catalog/schema version-pin consistency.
+
+Only universal physical validity is established for environmental operating-range validation. Do not impose preferred biological ranges, lake ecological thresholds or profile-specific chemistry constraints without an approved source.
+
+### 7.2 Conservation/accounting requirements
+
+For generation:
+- each material's resulting world quantity equals the sum of its generated patch quantities;
+- each patch quantity equals the sum of the approved contributions assigned to it, plus any separately defined initial contribution that is part of the same accounting model;
+- no material is silently created, discarded, normalized or redistributed;
+- material identity and quantity basis are preserved through generation;
+- analytical aggregate observations are not added to species inventories as additional matter.
+
+For runtime transfers (later milestone):
+- internal patch-to-patch transfers conserve each material across the world;
+- external boundary exchange is explicit and recorded;
+- transformations account for inputs, outputs, coproducts and residuals under their own contracts;
+- environmental energy sources are not duplicated as ATP-like stores.
+
+### 7.3 Atomicity and error behavior
+
+Candidate configuration validation and generation must be atomic. If any required validation or generation step fails, no partially generated world is published as valid. Return structured diagnostics identifying field/recipe/patch/material and rule where possible.
+
+A required unresolved value blocks generation only when the selected profile or enabled behavior requires it. Optional unresolved fields remain explicitly unresolved. Do not coerce unresolved to zero, absent or a default.
+
+## 8. Conceptual schema map
+
+This section defines domains and relationships, not final Rust type names or complete serialized schemas.
+
+| Domain | Minimum conceptual content | Status / boundary |
+|---|---|---|
+| World | World identity/version, finite patch set, topology, geometry parameters, boundary definitions | Axial hex and adjacency ESTABLISHED; patch count/radius and numerical geometry UNDECIDED |
+| Patch | Stable patch identity, axial coordinate, local material inventory, local condition records, optional phase-volume records | Spatial unit ESTABLISHED; complete required field set profile-specific/UNDECIDED |
+| Material definition | Stable material identity/version, chemical or heterogeneous composition, characterization status | Shared material model ESTABLISHED; profile material catalog/value set incomplete |
+| Inventory entry | Material reference/version, typed quantity, unit/basis, status/provenance | Separate identity/composition/allocation ESTABLISHED; full per-entry metadata contract incomplete |
+| Condition field | Typed value, unit, field status, profile scope and provenance | Temperature/pH/optional pressure primitives exist; universal field set not established |
+| Derived property | Derived value/status, derivation identifier/version, input references, unit/basis and uncertainty/provenance | Salinity must be derived; exact derivation UNDECIDED |
+| Energy source | Source identity/type, quantity/availability, spatial/temporal scope, external supply/consumption distinction | Optional records ESTABLISHED; schema and source categories UNDECIDED |
+| Recipe layer | Layer identity/order, family/version, target, parameters, seed reference where relevant, provenance | Five families and additive layering ESTABLISHED; family algorithms/parameters UNDECIDED |
+| Assignment/override | Target scope, field/material, value or contribution, source/provenance | Uniform defaults, reusable spatial assignments and explicit patch overrides ESTABLISHED; merge semantics UNDECIDED |
+| Generated world record | Configuration/run pins, patch outputs, calculated world totals, generation provenance | Reproducibility and calculated totals ESTABLISHED; exact persistence schema incomplete |
+| Boundary exchange | Boundary class, material/source, direction, quantity/rate/time and provenance | Boundary classes ESTABLISHED; mechanics UNDECIDED |
+
+## 9. Implementation responsibilities and interfaces
+
+### 9.1 Rust core
+
+Rust core owns authoritative:
+- world and patch state;
+- material/catalog identity and inventory validation;
+- environmental configuration and profile validation;
+- recipe schema validation and generation algorithms;
+- deterministic random generation;
+- generation provenance and resulting world totals;
+- structured diagnostics and atomic publication.
+
+Existing code already supplies primitives for finite axial-hex world representation, boundary classes, patch-local material inventories and conditions, material composition, typed parameter/provenance records, recipe-family identifiers/layer plans, and immutable environment/run configuration pins. These are partial foundations, not a complete environment schema or functioning recipe generator.
+
+### 9.2 GUI
+
+The GUI is a non-authoritative configuration client. It should ultimately provide:
+- selection/customization of an editable starting profile;
+- material selection from a versioned catalog;
+- material quantity and composition authoring;
+- selection and composition of the five recipe families;
+- spatial target/patch assignment;
+- visible additive layer contributions and calculated world totals;
+- status/provenance display for approved, derived, provisional and unresolved fields;
+- validation diagnostics before run creation.
+
+The GUI must not calculate authoritative scientific outcomes, silently fill unresolved values, normalize recipe totals, or mutate live simulation state.
+
+### 9.3 Analysis tools
+
+Analysis tools may extract, compare and summarize source data; estimate distributions; inspect co-occurrence; quantify uncertainty; and generate reviewable profile candidates. They do not become a second runtime model. Every proposed profile value must be traceable to source observations and a declared method before being promoted into a versioned configuration.
+
+## 10. Unresolved specification register
+
+The following items remain open. Their presence here is deliberate and is not permission to implement a guessed default.
+
+| ID | Open item | Required resolution | Blocks |
+|---|---|---|---|
+| ENV-SPEC-001 | Reference chemistry values and profile subtype/context | Complete row-level evidence analysis, co-occurrence, class filtering, uncertainty and baseline selection | A run-ready numerical lake profile |
+| ENV-SPEC-002 | Required constituent/species list and profile field requiredness | Reconcile active profile behavior with chemistry evidence; distinguish species from analytical aggregates | Complete profile material schema |
+| ENV-SPEC-003 | Initial reference salinity metric/basis and derivation | Select metric, species inputs, method and uncertainty treatment | Derived salinity value |
+| ENV-SPEC-004 | World patch count/radius and numerical geometry (d,h) | Calibrate against world/organism scales and explicit finite topology | Reference world geometry |
+| ENV-SPEC-005 | Patch volume/phase/aqueous-volume schema | Define applicable volume basis and material phase representation; avoid deriving from mass without density | Concentration and capacity validation where needed |
+| ENV-SPEC-006 | Five recipe-family parameter schemas and allocation algorithms | Define target selection, parameters, units, equations, stochastic distributions and validation | Executable material recipe generation |
+| ENV-SPEC-007 | Assignment/override and recipe merge semantics | Define interactions among defaults, reusable assignments, explicit patch overrides and additive recipe layers | Deterministic configuration resolution |
+| ENV-SPEC-008 | Material inventory/composition status and provenance coverage | Complete field-level schema and profile-specific requiredness | Fully traceable run-ready material profile |
+| ENV-SPEC-009 | Environmental energy-source schema | Define source identity, quantity, spatial/temporal profile and external exchange semantics | Configured energy-source behavior |
+| ENV-SPEC-010 | Runtime material transport law per material | Select and calibrate law, gradients, rates, timestep coupling and numerical method | Environmental redistribution implementation |
+| ENV-SPEC-011 | Closed/open/reservoir executable boundary contracts | Define flux accounting, finite/infinite reservoir behavior, direction, rate and time dependence | Runtime boundary exchange |
+| ENV-SPEC-012 | Dissolved/particulate/solid phase and chemical-speciation coupling | Define only the required profile-specific phase/species behavior and derivations | Higher-resolution chemistry/phase dynamics |
+| ENV-SPEC-013 | Generation precision and numeric error policy | Define canonical arithmetic/rounding, overflow and tolerance policy consistent with reproducibility | Production-grade deterministic generation |
+
+### 10.1 Decision discipline
+
+No item above is closed by a plausible implementation, a passing test, or a source's pooled median. A proposed resolution must:
+1. identify the affected stable decision ID(s);
+2. cite the exact board card or obtain a new explicit approval;
+3. record evidence and rationale;
+4. update this contract, register and roadmap;
+5. define implementation and verification obligations.
+
+## 11. Acceptance criteria for the environmental configuration/generation contract
+
+The following are acceptance criteria for the configuration/generation slice, not claims that runtime dynamics are implemented.
+
+1. A finite explicit axial-hex world can be configured without interpreting the historical 40×40 notation as a rectangle or 1,600 patches.
+2. Each patch has stable identity and valid topology; neighbor relationships are edge-adjacent and no wraparound is inferred.
+3. Organism position, twelve-heading orientation and explicit footprint remain separate.
+4. Environmental material references resolve against pinned material definitions/versions.
+5. Chemically defined and heterogeneous material composition preserve their approved semantics and reject circular references.
+6. Inventory quantities have explicit units/bases; unresolved, absent and zero are not conflated.
+7. Patch conditions and optional phase-volume records retain field-level status/provenance and profile scope.
+8. Salinity cannot be supplied as an independent competing environmental field; it is derived only when an approved metric/basis and required inputs exist.
+9. Water quantity is represented physically; no independent environmental accessibility field is introduced.
+10. Optional energy-source records, if used, remain distinct from materials and organism ATP.
+11. All five recipe families can be represented in configuration without pretending their algorithms are already specified.
+12. Multiple recipe layers accumulate; no precedence, normalization or target-total scaling is silently introduced.
+13. World totals are calculated from resulting patch allocations.
+14. Stochastic generation is reproducible from pinned seed/algorithm/version.
+15. Initial condition defaults, reusable spatial assignments and patch overrides retain provenance; their merge semantics are explicit before execution.
+16. Invalid or required-incomplete configuration fails before run creation, with no partially published world.
+17. GUI and analysis clients cannot bypass Rust-core validation or become authoritative simulation engines.
+18. Every unresolved scientific parameter remains explicitly unresolved until approved.
+
+Runtime redistribution, boundary flux execution, chemical kinetics, biological acquisition and organism interaction are not acceptance criteria for Step 0.1 generation implementation.
+
+## 12. Traceability
+
+| Requirement area | Decision IDs | Governing repository sources |
+|---|---|---|
+| Material identity/composition/inventory and recipe families | `EVO-MAT-001` | [Decision Status Register](DECISION-STATUS-REGISTER.md); [Step 0.1 configuration implementation](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) |
+| World topology and spatial state | `EVO-WORLD-001`, `EVO-MOVE-001`, `EVO-SPAT-001` | [Decision Status Register](DECISION-STATUS-REGISTER.md); [Architecture](ARCHITECTURE.md); [Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) |
+| Environment fields, salinity, water and redistribution | `EVO-ENV-001`, `EVO-MAT-001`, `EVO-ENER-001` | [Decision Status Register](DECISION-STATUS-REGISTER.md); [Step 0.1 configuration implementation](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) |
+| Versioned initial configuration and provenance | `EVO-CONFIG-001`, `EVO-SW-001` | [Step 7.8 Configuration & Parameters](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md); [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) |
+| Research evidence and profile selection | `EVO-ENV-001`, `EVO-CONFIG-001` | [Freshwater research PR #1](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/1) |
+
+**Board anchors:** See [Decision Status Register §5](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk) for the authoritative exact page/card crosswalk. The Environment page is the primary board home for `EVO-ENV-001` and `EVO-WORLD-001`; the Shared Material System page governs `EVO-MAT-001`; the configuration/MVS pages govern `EVO-CONFIG-001`.
+
+---
+
+**Specification status:** Consolidated environmental model and generation contract drafted. It is ready for a focused specification review and traceability reconciliation; it does not claim that the unresolved items in §10 are decided or that the environment generator/runtime transport is implemented.
