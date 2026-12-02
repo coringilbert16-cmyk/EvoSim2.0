@@ -95,7 +95,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 **Not included:** Full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, environmental redistribution, physical movement execution/interpolation, complete biological state, transformation mechanics, or a production GUI. Those have their own milestones below.
 
-**Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet. The exact Rust test names and their governing decision families are mapped in [the Step 0.1 audit test matrix](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-01-requirement-to-test-name-matrix). Latest full CI on the current code commit `5280b2f27c410abae789ef8e9bd12778c5a8aba8` passed: [run 46780268781](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46780268781), including formatting, Clippy, all 100 Rust tests and GUI build. This is interim verification, not the final Step 0.1 closing revision.
+**Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet. The exact Rust test names and their governing decision families are mapped in [the Step 0.1 audit test matrix](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-01-requirement-to-test-name-matrix). Latest full CI on the current code commit `f3e89700b5cda004d7964decff86bed178280dca` passed: [run 46780649870](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46780649870), including formatting, Clippy, all 100 Rust tests and GUI build. This is interim verification, not the final Step 0.1 closing revision.
 
 ### 0.1.A Repository and build foundation
 
