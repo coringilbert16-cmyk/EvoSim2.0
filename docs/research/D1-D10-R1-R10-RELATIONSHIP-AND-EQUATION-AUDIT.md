@@ -287,3 +287,54 @@ The repository audit confirms that the current active branch contains the resear
 - Only after the ten transformations have been reconciled should the initial organism–environment dependency audit be finalized.
 
 This is an access/status update only. It does not approve or alter any biological definition, equation, pathway, coefficient, rate law or numerical parameter.
+
+
+## 14. Canonical Reactions foundation extract — source read-back 2026-12-02
+
+**Source status:** The user supplied the authoritative Reactions foundation extract from the canonical planning board in this conversation (attachment reference: `turn17file0`). This supersedes the earlier statement that no canonical Reactions material was available. It is a read-back of the approved category architecture, universal transformation contract and R1–R10 key; it is **not** the ten individual D1–D10 definition cards.
+
+### 14.1 Verified R1–R10 identities
+
+| Resource | Canonical functional identity |
+|---|---|
+| R1 | Water |
+| R2 | Amino-acid building blocks |
+| R3 | Functional proteins |
+| R4 | Lipid precursors |
+| R5 | Functional lipids |
+| R6 | Usable carbohydrates |
+| R7 | Stored carbohydrates |
+| R8 | Structural carbohydrates |
+| R9 | Information-material precursors |
+| R10 | Information-bearing polymers |
+
+ATP is separately designated **E**, the universal abstract energy currency, not an R-type or an eleventh material resource. Environmental material identity remains open beyond R1–R10; only compatible, configured transformations can make environmental constituents enter an internal resource pool. Non-R-type materials may be incorporated into structures where a valid configured transformation supports this; structural function does not automatically make a material R8.
+
+### 14.2 Verified category-level architecture
+
+The supplied source confirms one shared Transformation Engine and seven functional categories, with no category-specific engines:
+
+1. **Acquisition & Release — movement.** Environmental material or internal pools may be moved across the organism boundary in either direction. Boundary structural properties determine integrity, permeability and selectivity; Category 1 capabilities determine available transport strategies, rates, capacities and energy coupling. Four strategies are retained: direct permeability, selective passive transport, energy-coupled transport, and bulk transport. Transport is not chemical conversion. Multi-layer envelopes are evaluated as ordered required barrier crossings; non-barrier support/protection layers are not treated as additional membranes. Overall feasibility requires all necessary crossings; the most restrictive required crossing may limit rate/capacity, without mechanically summing or multiplying rates absent a supported model.
+2. **Breakdown & Conversion — change of form.** May act on acquired environmental compounds, internal pools, stored materials and compatible functional materials. Approved examples include R7→R6, R3→R2 plus other constituents, R5→R4 plus other constituents, and R10→R9 plus other constituents. These are possible routes, not mandatory direct or complete pathways. Intermediates, incomplete recovery, residuals and waste remain accounted. ATP sign/yield is transformation-specific; no universal breakdown cost or yield.
+3. **Energy Transformation — capture into ATP.** Potential substrates include carbohydrate-, lipid- and protein-derived materials (or processed derivatives), plus other chemically valid sources where capabilities exist. ATP yield and efficiency are transformation-specific. Substrate-derived material products, nitrogen-containing outputs where relevant, intermediates, residuals and waste remain accounted. Category 2 changes material form; Category 3 captures usable energy into ATP. They may be coupled but remain distinct operations.
+4. **Synthesis — compound production.** Category-level examples: R2→R3, R4→R5, R6→R7, R6→R8, R9→R10, with R1 and other constituents as required. ATP is generally consumed, but exact costs and any coupled yields are definition-specific.
+5. **Assembly & Construction — organization.** Primarily uses R3, R5 and R8, plus other required resources, to produce assembled functional structures, not new resource types. Assembled structures retain input composition. Ongoing repair/replacement belongs to Category 7.
+6. **Information Copying, Inheritance & Reproduction.** Uses R9 and an existing R10 template, with other resources and R1 as required. Copied information is carried by additional physical material; sequence/content is not an extra material resource. No fixed division method or cellular architecture is prescribed.
+7. **Turnover, Recycling & Repair.** Acts on damaged, worn or obsolete structures and pools; may recover R2, R4, R6, R9 and other constituents through intermediates, with variable/incomplete recovery. Unrecovered material remains residual/waste. Repair/renewal uses existing synthesis and assembly categories; this is not a separate construction or breakdown mechanism.
+
+### 14.3 Universal definition and evolution contract verified
+
+Every individual transformation uses the approved universal definition contract: identity/category/purpose; operation type; inputs; outputs; validity/constraints; requirements/dependencies; conditions; kinetics/capacity; energy; and exact state effects. Category-specific extension fields apply only where relevant. Machinery is described as organism-specific heritable functional properties within integrated biological systems; no fixed molecular inventory or molecular-level recognition detail is required. Functional resolution is the lowest level preserving meaningful biological behavior, physical/chemical validity and conservation.
+
+The shared execution/transaction engine and invariants remain fixed, while expressed organism-specific transformation rules are heritable, versioned and evolvable. Mutations may alter accepted inputs/outputs, coefficients, ratios, yields, routes, conditions, rates, capacity, efficiency, regulation and ATP coupling, subject to material/constituent conservation, physical/chemical validity, energy accounting, state/transaction invariants and the fixed R1–R10 vocabulary. Descendant rules are validated; ancestors and historical transaction rule versions are preserved. Validity is not fitness or advantage; the simulation must not privilege preferred equations, novelty, complexity, efficiency or predetermined evolutionary outcomes.
+
+### 14.4 What this source does and does not resolve for the D/R matrix
+
+The extract establishes category-level examples and accounting principles, but does not identify which specific D1–D10 record implements each operation or example. Category numbers 1–7 are **not** D1–D10 identifiers. Therefore:
+
+- The ten R-type identities and Category 1–7 functional rules above are now source-verified from the supplied canonical extract.
+- Category-level example relationships can be recorded as possible routes, not assigned to any D-number and not treated as universally active pathways.
+- The D1–D10 row identities, individual input/output rule versions, coefficients, exact ATP effects, conditions, dependencies and kinetic/capacity rules remain open until the ten individual transformation records are supplied/read back.
+- Do not infer a one-to-one mapping, distribute seven categories across ten D records, or convert illustrative category examples into fixed D-specific equations.
+
+**Next step:** retrieve the individual D1–D10 records (including unique IDs, versions and exact rule contents). Then audit each record against this verified universal contract and populate the D/R matrix. The earlier editor-connection failure remains a tooling limitation only; it no longer blocks use of this supplied category-level canonical extract.
