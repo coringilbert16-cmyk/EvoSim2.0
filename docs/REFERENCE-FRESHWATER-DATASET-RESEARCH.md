@@ -994,3 +994,8 @@ The source assessment is recorded in [LAKE-REFERENCE-DATA-COVERAGE-ASSESSMENT.md
 - **Source:** LAGOS-US platform and RESERVOIR module, https://lagoslakes.org/lagos-research-platforms/lagos-us/; DOI https://doi.org/10.6073/pasta/f9aa935329a95dfd69bf895015bc5161.
 
 No numerical reference chemistry or source weighting is approved by this assessment.
+
+
+## 2026-12-02 — follow-up access and schema audit
+
+A browser/source-code audit added PHALK site-summary provenance and quality-control findings, recovered the SWatCh standardized sample/site/method schema and identified processing/license caveats, and inspected the current GEMStat v3 archive inventory. No new raw observation rows or concentration distributions were extracted. See [Freshwater Dataset Access and Schema Audit](research/FRESHWATER-DATASET-ACCESS-AND-SCHEMA-AUDIT.md) for methods, limitations, source links and the next targeted extraction sequence.
