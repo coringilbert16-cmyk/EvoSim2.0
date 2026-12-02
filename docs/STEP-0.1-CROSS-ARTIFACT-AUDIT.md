@@ -376,3 +376,8 @@ Audit the evidence workflow for these **ESTABLISHED** requirements:
 4. Permit peer-reviewed publications, government monitoring datasets and other documented scientific datasets that satisfy the evidence requirements.
 
 Verify traceability from source observation through transformations/derivations, source type, waterbody class, sampling context, uncertainty, pooling rationale and exclusion rationale. No particular dataset, estimator, temporal window or numerical admissibility threshold is approved.
+
+
+## 2026-12-02 — evidence research cross-reference
+
+Use [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md) as the current candidate-source inventory. Audit subsequent sample-level work against the approved evidence requirements; source selection, parameter mapping, comparability thresholds, estimators and nominal values remain undecided.
