@@ -10,7 +10,7 @@
 
 ## Implemented
 
-- SI-valued nonnegative finite quantity wrappers: amount of substance (mol), mass (kg), energy (J), area (m²), volume (m³), length (m), thermodynamic temperature (K), and pressure (Pa).
+- SI-valued finite quantity wrappers: nonnegative amount of substance (mol), mass (kg), energy (J), area (m²), volume (m³), length (m), thermodynamic temperature (K), pressure (Pa), and a strictly positive material mass density (kg/m³). Mass density is a distinct semantic type from mass concentration despite sharing the same dimensions.
 - Material inventory basis is explicit: amount of substance, mass, or integral count.
 - Checked addition/subtraction rejects overflow, negative balances, and incompatible material quantity bases.
 - Zero is a valid quantity. Absence remains represented separately (for example, `Option<T>`).
@@ -23,7 +23,7 @@
 - A material definition does not imply biological usability, membership in R1–R10, or participation in any transformation.
 - This implementation does not classify glucose, clay, quartz, or any other named substance into a functional resource category.
 - Energy in joules is a physical quantity, not an ATP reserve and not a spendable environmental energy currency.
-- No stoichiometry, molecular weights, densities, rates, or calibration values are introduced. These remain **UNDECIDED** until their scientific contracts are approved.
+- No material-specific density values, density-basis selections, material-property records, mass-to-volume conversions, stoichiometry, molecular weights, rates or calibration values are introduced. The new `MassDensityKgPerCubicMetre` type validates the dimension and positivity only; it does not make a density usable without material identity, phase, reference conditions, provenance, uncertainty and an explicit volume basis.
 - Quantity wrappers validate representation only; domain owners and transaction logic will enforce conservation and inventory ownership.
 
 ## Initial-world quantity-to-schema mapping
@@ -35,10 +35,12 @@ The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cro
 - Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
 - Environmental energy-source potential/state and ATP quantity need separate domain records; this layer only supplies the distinct physical joule quantity.
 - Material catalog provenance and cross-reference validation will be integrated with immutable configuration/run contracts.
+- `MassDensityKgPerCubicMetre` is a quantity primitive only. A versioned material-density property record still needs to retain material identity, physical phase, density/volume basis (pure-substance reference, particulate bulk, effective aggregate, or mixture/solution as applicable), reference temperature and pressure, source and uncertainty/range. The exact property schema and any mass-to-volume derivation remain open; pure crystal density must not be substituted for particulate bulk or effective aggregate density.
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
 ## Tests added
 - Typed square-metre area representation and canonical unit validation (`area_uses_canonical_square_metre_unit`).
+- Positive finite material mass-density representation, distinct from mass concentration (`material_density_is_positive_finite_and_distinctly_typed`).
 
 - Reject negative, NaN, and infinite continuous values.
 - Accept explicit zero and distinguish it from absence.
