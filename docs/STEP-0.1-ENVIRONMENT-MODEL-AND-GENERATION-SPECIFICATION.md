@@ -177,6 +177,8 @@ The initial freshwater reference scenario is **lake-like**. Reservoir observatio
 
 The reference scenario is static at initialization. It is a profile-scoped starting condition, not a universal ecological or engine constraint.
 
+**Existing MVS overlay requires explicit scope reconciliation:** [Step 7.8 §4.1](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) records temperate near-neutral freshwater, 20 °C, 101.325 kPa, pH 7.2 and a closed finite-world boundary for the initial MVS overlay. This environmental specification does not silently supersede or generalize those entries. Their exact board crosswalk and applicability to the newly approved lake-like reference scenario must be checked before the complete profile schema is declared reconciled. Keep them scoped to the existing MVS overlay unless the governing board explicitly changes that scope.
+
 The initially suggested water-based presets are editable starting layouts: lakebed, puddle, tide pool and deep-sea hydrothermal vent. These do not imply that the lake reference profile has been numerically completed, nor do they make the presets fixed ecological templates.
 
 ### 4.2 Evidence requirements — ESTABLISHED
@@ -470,6 +472,7 @@ The following items remain open. Their presence here is deliberate and is not pe
 | ENV-SPEC-011 | Closed/open/reservoir executable boundary contracts | Define flux accounting, finite/infinite reservoir behavior, direction, rate and time dependence | Runtime boundary exchange |
 | ENV-SPEC-012 | Dissolved/particulate/solid phase and chemical-speciation coupling | Define only the required profile-specific phase/species behavior and derivations | Higher-resolution chemistry/phase dynamics |
 | ENV-SPEC-013 | Generation precision and numeric error policy | Define canonical arithmetic/rounding, overflow and tolerance policy consistent with reproducibility | Production-grade deterministic generation |
+| ENV-SPEC-014 | Reconcile existing initial-MVS overlay with lake-like reference-profile decision | Verify the Step 7.8 §4.1 board crosswalk and determine whether its 20 °C, 101.325 kPa, pH 7.2 and closed-boundary entries remain MVS-only or apply to the lake-like reference profile; do not generalize them by inference | Reconciled initial reference-profile contract |
 
 ### 10.1 Decision discipline
 
