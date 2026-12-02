@@ -11,9 +11,10 @@
 use crate::{
     environment::World,
     identity::{
-        CatalogVersionId, ConfigurationId, ConfigurationVersionId, ModelVersionId, ParameterId,
-        ProfileId, RunId, SchemaVersion,
+        CatalogVersionId, ConfigurationId, ConfigurationVersionId, MaterialDefinitionId,
+        ModelVersionId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
     },
+    material::MaterialCatalog,
     quantity::UnitTagged,
 };
 use std::{collections::HashSet, fmt};
@@ -299,6 +300,37 @@ impl<P> EnvironmentConfiguration<P> {
         }
         self.parameters.validate_for_run()
     }
+
+
+    /// Validate every patch-local material reference against the exact
+    /// version-pinned catalog selected by this configuration.
+    pub fn validate_against_catalog(
+        &self,
+        catalog: &MaterialCatalog,
+    ) -> Result<(), ConfigurationError> {
+        if catalog.version_id() != &self.metadata.catalog_version_id {
+            return Err(ConfigurationError::CatalogVersionMismatch {
+                expected: self.metadata.catalog_version_id.clone(),
+                actual: catalog.version_id().clone(),
+            });
+        }
+
+        for patch in self.initial_world.patches() {
+            for entry in patch.material_inventories() {
+                if catalog
+                    .resolve_definition(entry.material_id(), entry.material_version())
+                    .is_none()
+                {
+                    return Err(ConfigurationError::UnknownMaterialReference {
+                        patch_id: patch.id().clone(),
+                        material_id: entry.material_id().clone(),
+                        material_version: entry.material_version(),
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Exact run-time pins for a simulation. The configuration values themselves
@@ -388,6 +420,15 @@ pub enum ConfigurationError {
     EmptyParameterSet,
     DuplicateParameterId(ParameterId),
     ProfileScopeMismatch,
+    CatalogVersionMismatch {
+        expected: CatalogVersionId,
+        actual: CatalogVersionId,
+    },
+    UnknownMaterialReference {
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
     ZeroSchemaVersion,
 }
 
@@ -419,6 +460,18 @@ impl fmt::Display for ConfigurationError {
             Self::ProfileScopeMismatch => {
                 f.write_str("parameter provenance does not match the selected profile")
             }
+            Self::CatalogVersionMismatch { expected, actual } => write!(
+                f,
+                "configuration pins catalog version {expected}, but supplied catalog is {actual}"
+            ),
+            Self::UnknownMaterialReference {
+                patch_id,
+                material_id,
+                material_version,
+            } => write!(
+                f,
+                "patch {patch_id} references unknown material {material_id} version {material_version}"
+            ),
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
         }
     }
@@ -434,7 +487,9 @@ mod tests {
             BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World,
             WorldGeometry, WorldOrigin,
         },
-        identity::{PatchId, WorldId},
+        identity::{CatalogVersionId, PatchId, WorldId},
+        material::{MaterialCatalog, MaterialDefinition, MaterialInventoryEntry},
+        quantity::{AmountOfSubstanceMol, MaterialQuantity},
         quantity::{
             ConcentrationMolPerCubicMetre, LengthMetre, PhValue, PressurePascal, TemperatureKelvin,
         },
@@ -513,6 +568,35 @@ mod tests {
         )
     }
 
+    fn environment_configuration_with_inventory(
+        material_id: &str,
+        material_version: u32,
+    ) -> EnvironmentConfiguration<InitialWorldParameters> {
+        let base = environment_configuration(false);
+        let entry = MaterialInventoryEntry::new(
+            MaterialDefinitionId::new(material_id).unwrap(),
+            material_version,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )
+        .unwrap();
+        let base_patch = &base.initial_world().patches()[0];
+        let patch = Patch::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![entry],
+            base_patch.conditions(),
+        )
+        .unwrap();
+        let world = World::new(
+            WorldId::new("world-with-material").unwrap(),
+            base.initial_world().geometry(),
+            BoundaryCondition::Closed,
+            vec![patch],
+        )
+        .unwrap();
+        EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
+    }
+
     fn provenance() -> ParameterProvenance {
         ParameterProvenance::new(
             "m",
@@ -531,6 +615,68 @@ mod tests {
             ProfileId::new("profile:initial-world").unwrap(),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn configuration_validates_material_references_against_exact_catalog_version() {
+        let configuration =
+            environment_configuration_with_inventory("material:glucose", 2);
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:v1").unwrap(),
+            vec![MaterialDefinition::new(
+                MaterialDefinitionId::new("material:glucose").unwrap(),
+                2,
+                "Glucose",
+            )
+            .unwrap()],
+            Vec::new(),
+        )
+        .unwrap();
+
+        assert!(configuration.validate_against_catalog(&catalog).is_ok());
+    }
+
+    #[test]
+    fn configuration_rejects_a_catalog_version_mismatch() {
+        let configuration =
+            environment_configuration_with_inventory("material:glucose", 2);
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:v2").unwrap(),
+            vec![MaterialDefinition::new(
+                MaterialDefinitionId::new("material:glucose").unwrap(),
+                2,
+                "Glucose",
+            )
+            .unwrap()],
+            Vec::new(),
+        )
+        .unwrap();
+
+        assert_eq!(
+            configuration.validate_against_catalog(&catalog),
+            Err(ConfigurationError::CatalogVersionMismatch {
+                expected: CatalogVersionId::new("catalog:v1").unwrap(),
+                actual: CatalogVersionId::new("catalog:v2").unwrap(),
+            })
+        );
+    }
+
+    #[test]
+    fn configuration_rejects_unknown_patch_material_references() {
+        let configuration =
+            environment_configuration_with_inventory("material:glucose", 2);
+        let catalog =
+            MaterialCatalog::new(CatalogVersionId::new("catalog:v1").unwrap(), Vec::new(), Vec::new())
+                .unwrap();
+
+        assert_eq!(
+            configuration.validate_against_catalog(&catalog),
+            Err(ConfigurationError::UnknownMaterialReference {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                material_id: MaterialDefinitionId::new("material:glucose").unwrap(),
+                material_version: 2,
+            })
+        );
     }
 
     #[test]
