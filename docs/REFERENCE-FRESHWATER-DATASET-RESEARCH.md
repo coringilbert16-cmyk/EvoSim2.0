@@ -335,3 +335,80 @@ Priority retrieval sequence when outbound HTTP is available:
 - Caravan-Qual lite version 1.1 is now verified as the latest Zenodo release located in this pass: record [21337532](https://zenodo.org/records/21337532), published 2026-07-13. It reports ~96 million observations from 150,000+ monitoring stations and streamflow from 26,000+ gauges. Files include a 641.3 MB water-quality CSV ZIP, a 1.5 GB Zarr ZIP, site metadata, linkages, constituent metadata and source-license inventory. Version 1.1 adds Hong Kong water-quality data and additional regional streamflow gauge collections. The dataset page states CC BY 4.0. Its Zarr daily period is 1980-01-01 to 2025-09-30; CSV and Zarr packaging should not be assumed to have identical dimensions. [Latest lite record](https://zenodo.org/records/21337532).
 - PHALK repository README preview was inspected directly. It confirms site-level values are medians across the compiled period 1883–2022, and source references are linked through the site_reference field. This means PHALK site CSVs are site summaries, not individual time-stamped raw sample rows. It also reveals a license discrepancy: the Zenodo record README states CC BY-NC-SA 4.0, whereas the 2026 paper describes the compiled PHALK data as CC BY 4.0. Treat the more restrictive repository record as controlling until the authors/repository clarify the discrepancy; do not redistribute or assume commercial reuse is permitted. [PHALK Zenodo record and README](https://zenodo.org/records/15591825).
 - The PHALK archive includes 8.1 MB alkalinity site CSV, 15.2 MB pH site CSV, 17.5 kB references crosswalk, 160.1 MB basin estimates and a 119.9 kB data dictionary. The small references and documentation files are particularly suitable for an initial metadata audit, but the web preview did not expose CSV rows.
+
+
+## First successful raw-data extraction — global lake pH observations (2026-12-02)
+
+**Status:** a first sample-level extraction has succeeded through the public GitHub repository for the 2024 global lake water-quality database. This is the first numerical analysis in this research effort. It is a partial constituent extraction, not a complete analysis of that database or the full freshwater source set.
+
+### Source and extraction
+
+- Dataset paper: Naderian et al. (2024), [A water quality database for global lakes](https://doi.org/10.1016/j.resconrec.2023.107401).
+- Public data repository: [roohollahnoori/AWQDFGL](https://github.com/roohollahnoori/AWQDFGL).
+- Extracted file: `pH.csv`, repository main branch, blob SHA `7e669f90945e4598507fe5ac1ae22099c524571d`.
+- Lake context file inspected: `Lake_Morphology.csv`, blob SHA `a0cb224aea3fa37158b0db2dab4cfa72764e47c1`.
+- CSV parsing was performed on the retrieved file bytes. The pH column contains 264,062 table rows, but only 38,880 have numeric pH values; 225,181 are explicitly `NA`, and one is blank. This is a key distinction: the paper's 264,061 count describes unique chlorophyll-a datapoints, not pH observations.
+- Numeric pH occurs for 4,688 distinct lake IDs. The 13,876 lake IDs in the table/database are not all pH-sampled lakes.
+
+### Descriptive pH results
+
+| Statistic | All numeric pH observations | Median calculated within each lake, then across lakes |
+|---|---:|---:|
+| Count | 38,880 measurements | 4,688 lake medians |
+| Minimum | 2.00 | 4.50 |
+| 5th percentile | 6.60 | 6.30 |
+| 25th percentile | 7.57 | 7.40 |
+| Median | 8.10 | 8.00 |
+| 75th percentile | 8.50 | 8.50 |
+| 95th percentile | 9.20 | 9.10 |
+| Maximum | 11.74 | 10.40 |
+
+The sample-level median and lake-median median are close (8.10 and 8.00), but the upper and lower tails differ. This demonstrates why dense sites should not automatically receive more influence in a representative profile. It does not establish a chosen estimator or a nominal initial pH.
+
+### Sampling context and data-quality cautions
+
+- Calendar years could be parsed for 38,732 numeric-pH rows, spanning 1956–2022; another 115 rows carry multi-year ranges and 33 lack a usable year. The table's year field is inconsistently populated, so date and year parsing require a documented normalization step.
+- Sampling depth is present for 25,690 numeric-pH rows and absent/NA for 13,190. The field is named `deepth sample` in the CSV; its units and exact sampling convention must be confirmed from source documentation before interpreting it as metres or assigning surface/deep strata.
+- The pH flag column is overwhelmingly NA; one row has a less-than qualifier. A small number of rows have anomalous flag-field content, so row-level validation against original records is needed before censoring analysis.
+- Values from pH 2 to 11.74 are retained in the descriptive distribution. No natural extreme has been deleted. The lower tail and any anomalous records require source-level review, not automatic clipping.
+- The paper's 866,390 water-quality count combines multiple constituents; it is not the pH sample count. The source paper describes TP, TN, COD, turbidity, chlorophyll-a, conductivity, ammonium, nitrate/nitrite, oxygen saturation, TOC, TON, TSS, iron and other variables. It reports the global dataset spans 13,876 lakes in 77 countries from 1933–2022, but individual variables have different sample counts and coverage.
+- The repository is publicly accessible, but a clear reuse license for the extracted CSVs has not yet been verified. Do not redistribute this data or assume unrestricted/commercial reuse until rights are confirmed.
+
+### Interpretation
+
+This is a lake-only pH dataset with broad country coverage but uneven measurement availability. Its sample-level distribution and lake-balanced distribution are both useful descriptive evidence. It cannot alone establish the representative freshwater profile because:
+1. it contains lakes, not rivers;
+2. only 4,688 of the 13,876 lake IDs have numeric pH in this file;
+3. sample depth and date fields are incomplete/inconsistent;
+4. source methods and pH measurement context still need inspection;
+5. no source-lineage deduplication against PHALK, LAGOS, GEMStat, SWatCh or other derivatives has been performed.
+
+### Caravan-Qual v1.1 — variable catalogue extraction
+
+The official v1.1 Zenodo record exposes `Caravan-Qual_zarr_variables.csv`, which was retrieved as text and inspected. It confirms exact names, categories, units and descriptions for 100 water-quality variables alongside catchment, stream, metadata, weather and streamflow variables. The chemistry-relevant list includes:
+- Dissolved ions: `Ca-Dis`, `Mg-Dis`, `K-Dis`, `Cl-Dis`, `F-Dis`; total-form counterparts are separately named for some ions.
+- Carbon: `DIC`, `DOC`, `DC`, `TIC`, `TOC`, `TC`, plus particulate carbon forms.
+- Carbonate: `HCO3`.
+- Nitrogen: `NH4N`, `NH3N`, `NO2N`, `NO3N`, `NOxN`, `DIN`, `DON`, `TDN`, `TN`, `TIN`, `TKN`, `DKN`, `TON`, `PN`, `PON`.
+- Phosphorus: `DIP`, `DOP`, `TDP`, `TP`, `TIP`, `POP`, `TOP`, `TPP`, `TRP`.
+- Other: `DO`, `DOSAT`, `pH`, `EC`, `TDS`, `TEMP`, hardness, turbidity and suspended solids.
+- Important gap: sodium and sulfate are not present in the published 100-constituent water-quality variable catalogue. These need other source datasets, e.g. SWatCh, GLORICH and GEMStat.
+- Units are not uniform across variables: most major ions/carbon/nutrients are mg/L, trace metals/pharmaceuticals µg/L, conductivity µS/cm, DO mg/L, saturation %, temperature °C. Nitrogen species are expressed as mg/L nitrogen in their names/descriptions; confirm exact reporting basis in the source metadata before converting to molar species concentrations.
+- The dataset includes daily stream observations and separate station identifiers; it is a river/stream product, not a lake dataset. The official record reports ~96 million observations and 150,000+ stations; its v1.1 lite release adds Hong Kong water-quality data and additional streamflow collections. Do not confuse the 641.3 MB CSV archive, 1.5 GB Zarr, or their dimensions.
+- Source variable catalogue and archive: [Zenodo v1.1 record](https://zenodo.org/records/21337532); [variable catalogue download](https://zenodo.org/records/21337532/files/Caravan-Qual_zarr_variables.csv?download=1).
+
+### Additional lake and time-series sources confirmed
+
+- **SWatCh v2:** source paper defines 24 chemistry variables across streams, rivers, canals, ponds, lakes and reservoirs, including Ca, Mg, K, Na, Cl, F, sulfate, nitrate, nitrite, ammonium, P, phosphate, ANC, alkalinity, carbonate, bicarbonate, CO2, TIC, DIC, TOC, DOC, pH and temperature. Dataset record reports 33,722 sites and over 5 million samples; a later AquaFetch implementation reports 3,901,296 rows, 22 parameters and 26,322 locations, so version/row semantics differ and must be resolved before quoting an exact count. [Dataset v2](https://zenodo.org/records/6484939); [paper](https://essd.copernicus.org/articles/14/4667/2022/essd-14-4667-2022.html).
+- **OLIGOTREND:** 4.3 million quality-assessed observations and 13,992 time series at 1,894 stations across five continents, including 687 lake/reservoir, 969 river and 238 estuary/coastal stations. It provides raw L0a measurements, harmonized L0b, analysis-ready L1 and derived L2 products. Variables include chlorophyll-a, temperature, conductivity, pH, DO, oxygen saturation, DIN, nitrate, nitrite+nitrate, ammonium, Kjeldahl N, TN, orthophosphate/soluble reactive P, TP, DOC and TSS. L1 selection requires at least 15 years of chlorophyll-a observations, so it is a selected long-term monitoring subset rather than a representative random sample. EDI DOI [10.6073/pasta/a7ad060a4dbc4e7dfcb763a794506524](https://doi.org/10.6073/pasta/a7ad060a4dbc4e7dfcb763a794506524); [paper](https://doi.org/10.5194/essd-17-3411-2025); [processing pipeline](https://gitlab.com/OLIGOTREND/wp1-unify).
+
+### Updated immediate work plan
+
+1. Continue with the global lake database: inspect the zipped lake metadata table and measurement-method documentation; extract numeric TP, TN, DOC, DO, ions and other chemistry fields where available; calculate per-constituent valid counts, lake counts, lake-balanced and sample-level distributions, year/depth coverage, and source-method mix.
+2. Retrieve/inspect OLIGOTREND EDI entities and data dictionary; compare lake and river time series separately, retaining L0a/L0b/L1/L2 distinctions.
+3. Inspect SWatCh v2 data dictionary and selected raw variables; compare waterbody types and source lineage.
+4. Retrieve PHALK field descriptions and measured-site CSVs where accessible; treat site medians as site summaries, not individual raw samples.
+5. Continue GEMStat/GLORICH/LAGOS and regional API retrievals. Raw extraction and statistical comparisons remain pending for these sources.
+6. Build source-lineage links and duplicate diagnostics before pooling any records.
+
+**Only the global-lake pH CSV has been numerically summarized in this pass. No pH value is approved as the initial profile value; no other constituent has been numerically summarized here; no dataset or estimator is finally selected.**
