@@ -909,8 +909,10 @@ mod tests {
                         id.clone(),
                         1,
                         MaterialMassFraction::new(1.0).unwrap(),
-                    ).unwrap()],
-                ).unwrap(),
+                    )
+                    .unwrap()],
+                )
+                .unwrap(),
             ));
         assert_eq!(
             MaterialCatalog::new(
