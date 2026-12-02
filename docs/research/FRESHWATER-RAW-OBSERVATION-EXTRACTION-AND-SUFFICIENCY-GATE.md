@@ -10,29 +10,33 @@ Define the evidence needed before EvoSim specifies its starting freshwater envir
 
 ## 1. Dataset extraction priority
 
-### Priority A — Water Quality Portal WQX 3.0: direct lake-classified observation extraction
+### Priority A — EPA National Lakes Assessment 2022: primary coherent lake/reservoir chemistry dataset
 
-The immediate executable route is the Water Quality Portal's WQX 3.0 Result service, rather than assuming the LAGOS-US LIMNO package can be downloaded. WQP supports station, activity and physical/chemical result retrieval. Query lake-classified sites and each characteristic separately; preserve station, activity, method, fraction, result status, units, censoring/detection-limit fields, date and depth. Start with pH, alkalinity/acid-neutralizing capacity, calcium, magnesium, sodium, potassium, chloride, sulfate, bicarbonate/carbonate, dissolved inorganic nitrogen species, phosphorus species, dissolved oxygen and temperature. Do not combine several characteristicName values in a single nested query where the service warns of unexpected behavior.
+Use the NLA 2022 water-chemistry file as the first complete profile dataset. The survey selected 904 lakes and reservoirs larger than 1 ha across the lower 48 states and nine aggregated Omernik Level III ecoregions, targeting 1,000 site visits including QA revisits. Approximately half of the selected lakes were resampled from NLA 2017. The sample is a probability survey, not a convenience sample, and includes both lakes and reservoirs. It represents summer conditions and excludes the Great Lakes, mine ponds, retention basins, cooling ponds and tidally influenced lakes.
 
-The legacy WQP interface does not include USGS data added after March 11, 2024. Use the WQX 3.0 beta ResultWQX3 service for current USGS observations, while recording that the service remains in development and should be cross-checked. The legacy and WQX3 result schemas differ; retain the original response fields and document the mapping rather than forcing them into one schema prematurely.
+The NLA 2022 laboratory protocol measures 20 bulk-water chemistry parameters, plus chlorophyll-a from a separate sample: pH, conductivity, turbidity, acid-neutralizing capacity (ANC), DOC, ammonia-N, nitrate/nitrite, TN, TP, dissolved TN/TP, sulfate, chloride, nitrate, calcium, magnesium, sodium, potassium, silica and true color. It also records dissolved oxygen and temperature in the water-column profile. This provides the joint chemistry and physical context required for the first profile comparison.
+
+A major advantage is that EPA explicitly calculates an ion-balance difference for each sample from Ca, Mg, Na, K, ammonium, chloride, nitrate, sulfate, ANC and pH. Use the original measured values and EPA's ion-balance result as a quality-control cross-check; independently recompute equivalents and inspect flagged or poor-balance samples rather than treating every reported concentration as equally reliable. Keep filtered and unfiltered fractions distinct: the protocol filters the cation/anion and dissolved nutrient aliquots at 0.4 µm, while pH, ANC, conductivity and turbidity are measured on unfiltered water. Total and dissolved nutrient forms must not be conflated.
+
+Required files: NLA 2022 Water Chemistry, Site Information, Hydrographic Profile and their matching metadata. Join by the survey's site/sample/visit identifiers, not lake name. Keep revisit samples separate for QC and repeatability; they are not independent lakes. Use survey design weights for national prevalence estimates, but also report unweighted site-level chemistry distributions for scenario construction.
+
+Dataset landing page: [NLA 2022 archive, DOI 10.23719/1531936](https://catalog.data.gov/dataset/national-lakes-assessment-2022-datafiles-for-report-national-lakes-assessment-the-fourth-c); [EPA NLA data files](https://www.epa.gov/national-aquatic-resource-surveys/data-national-aquatic-resource-surveys).
+
+### Priority A2 — NLA 2017 and 2012: temporal and subtype comparison
+
+Use the 2017 and 2012 water-chemistry and site-information files to identify repeatable chemistry patterns and support distinct lake/reservoir subtypes. The NLA 2022 design deliberately resampled about half of the 2017 lakes, so matching those sites allows within-lake comparison across survey years. Do not treat the 2017 resamples as independent confirmation of the 2022 observations. Compare only analytes with compatible methods, fractions, reporting limits and units; keep survey wave and sampling season explicit.
+
+Sources: [NLA 2017 archive](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2017); [NLA 2012 archive](https://www.epa.gov/national-aquatic-resource-surveys/national-results-and-regional-highlights-national-lakes).
+
+### Priority A3 — Water Quality Portal WQX 3.0: expansion and independent monitoring-program coverage
+
+After the NLA baseline is analyzed, use WQP to extend profiles beyond the survey's geographic and temporal scope. WQP supports station, activity and physical/chemical result retrieval. Query lake-classified sites and each characteristic separately; preserve station, activity, method, fraction, result status, units, censoring/detection-limit fields, date and depth. Start with pH, ANC/alkalinity, major ions, nutrient species, dissolved oxygen and temperature.
+
+The legacy WQP interface does not include USGS data added after March 11, 2024. Use the WQX 3.0 beta ResultWQX3 service for current USGS observations, while recording that the service remains in development and should be cross-checked. The legacy and WQX3 result schemas differ; retain original response fields and document the mapping rather than forcing them into one schema prematurely.
 
 **Waterbody classification limitation:** WQP's common siteType filter groups "Lake, Reservoir, Impoundment". It does not by itself reliably separate natural lakes from reservoirs. Preserve original station type and use a validated external lake/reservoir crosswalk where possible; otherwise report this combined stratum separately.
 
-Sources: [WQP web services guide](https://waterqualitydata.us/beta/webservices_documentation/); [WQP user guide](https://waterqualitydata.epa.gov/portal_userguide/); [dataRetrieval WQX3 examples](https://doi-usgs.github.io/dataRetrieval/articles/Status.html).
-
-### Priority A2 — LAGOS-US LIMNO: ideal integrated target, but access is not confirmed
-
-LAGOS-US LIMNO v5 is an excellent integrated lake-chemistry source: surface/epilimnetic measurements from 1975–2021, with pH, alkalinity, conductivity, ions, nutrients, dissolved oxygen, temperature, DOC and sampling/laboratory metadata. Its observations were compiled from WQP, NEON and EPA National Lakes Assessment.
-
-However, the current LAGOSUS package documentation explicitly says that only the LOCUS module is publicly downloadable through the general-user function; LIMNO is described as an unreleased module requiring local data folders available to development-team members. The LAGOS website still lists the LIMNO data repository, so this discrepancy requires confirmation from the data owners. Do not make the extraction schedule depend on access to LIMNO until a public package download or authorized access is verified.
-
-Data citation: Shuvo et al. (2023), LAGOS-US LIMNO v5, DOI [10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c). [LAGOS-US platform](https://lagoslakes.org/lagos-research-platforms/lagos-us/); [LAGOSUS access documentation](https://cont-limno.github.io/LAGOSUS/).
-
-### Priority A3 — LAGOS-NE LIMNO: accessible lake-only complement
-
-LAGOS-NE LIMNO provides quality-controlled, unit-standardized surface/epilimnetic observations for approximately 10,000 lakes in 17 northeastern and midwestern US states, covering 1965–2013 and 87 monitoring programs. Its strongest coverage is Secchi depth, chlorophyll-a, total/dissolved phosphorus and nitrogen, color and DOC. It does not supply the full major-ion/alkalinity suite needed alone to define complete chemistry profiles. Use it for lake-classified nutrient and organic-matter context and for cross-checking, not as a substitute for major-ion datasets.
-
-Source: [LAGOS-NE platform and data description](https://lagoslakes.org/lagos-research-platforms/lagos-ne/); DOI [10.6073/pasta/08c6f9311929f4874b01bcc64eb3b2d7](https://doi.org/10.6073/pasta/08c6f9311929f4874b01bcc64eb3b2d7).
+Sources: [WQP legacy services](https://waterqualitydata.us/webservices_documentation/); [WQX 3.0 services](https://waterqualitydata.us/beta/webservices_documentation/); [USGS dataRetrieval WQX3 guidance](https://doi-usgs.github.io/dataRetrieval/articles/Status.html).
 
 ### Priority B — GEMStat v3: global cross-check
 
@@ -120,6 +124,8 @@ No EvoSim environmental concentration, scenario definition or source weighting i
 
 ## Sources
 
+- U.S. EPA, [NLA 2022 archive](https://catalog.data.gov/dataset/national-lakes-assessment-2022-datafiles-for-report-national-lakes-assessment-the-fourth-c), DOI 10.23719/1531936; [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf); [NLA 2022 Field Operations Manual](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1015CVC.TXT).
+- U.S. EPA, [NLA 2017 archive](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2017); [NLA 2012 archive](https://www.epa.gov/national-aquatic-resource-surveys/national-results-and-regional-highlights-national-lakes).
 - Shuvo et al. (2023), [LAGOS-US LIMNO v5](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c); [LAGOS-US platform](https://lagoslakes.org/lagos-research-platforms/lagos-us/).
 - Heinle et al. (2026), [GEMStat v3](https://doi.org/10.5281/zenodo.18459694).
 - Rotteveel et al. (2022), [SWatCh v2](https://doi.org/10.5281/zenodo.6484939).
