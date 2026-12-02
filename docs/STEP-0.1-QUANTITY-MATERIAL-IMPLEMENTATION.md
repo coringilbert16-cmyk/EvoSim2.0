@@ -35,7 +35,7 @@ The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cro
 
 - Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
 - Environmental energy-source potential/state and ATP quantity need separate domain records; this layer only supplies the distinct physical joule quantity.
-- Material catalog provenance and cross-reference validation will be integrated with immutable configuration/run contracts.
+- `MaterialCatalog` now pins an immutable catalog version, resolves exact material ID/version pairs, validates density-property references against exact definitions, and resolves patch inventory entries without latest-version fallback. `EnvironmentConfiguration::validate_against_catalog` checks the catalog version pinned by the configuration and every patch-local material reference. Complete composition metadata, profile-specific inventory/distribution fields and material-property authoring remain open.
 - `MaterialDensityProperty` is currently a standalone version-pinned record, not yet integrated into a material catalog or the initial-MVS parameter schema. Composition metadata, configuration status/provenance, and mass-to-volume derivation remain open. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
@@ -47,6 +47,7 @@ The phase-volume ledger, positive finite material-density quantity, and version-
 - Typed square-metre area representation and canonical unit validation (`area_uses_canonical_square_metre_unit`).
 - Positive finite material mass-density representation, distinct from mass concentration (`material_density_is_positive_finite_and_distinctly_typed`).
 - Version-pinned material density property metadata, basis/phase distinction, reference conditions, source, and explicit uncertainty/range state (`density_property_retains_material_version_basis_phase_conditions_and_source`, `density_basis_categories_remain_distinct`, `density_property_requires_nonzero_version_and_nonempty_source`, `density_uncertainty_must_contain_the_stated_density_or_explain_absence`).
+- Exact material catalog version/definition resolution, density-property referential integrity, and configuration-to-catalog inventory validation (`material_catalog_resolves_exact_versioned_definitions_and_density_properties`, `material_catalog_rejects_duplicate_definition_versions`, `material_catalog_rejects_density_properties_without_exact_definitions`, `material_catalog_inventory_resolution_requires_exact_version`, `configuration_validates_material_references_against_exact_catalog_version`, `configuration_rejects_a_catalog_version_mismatch`, `configuration_rejects_unknown_patch_material_references`).
 
 - Reject negative, NaN, and infinite continuous values.
 - Accept explicit zero and distinguish it from absence.
