@@ -109,3 +109,8 @@ The user approved that material identity, composition and inventory allocation a
 The user also approved separating any profile-specific environmental energy-source records from substrate inventories and ATP. ATP remains the single intracellular spendable currency. The closed initial MVS receives no implicit external energy input and no invented external source.
 
 These approvals constrain the future configuration schema and GUI. They do not authorize unapproved composition values, recipe combination/evaluation semantics, recipe algorithms/equations, stochastic distribution details, source types, or numerical values. The complete field-level schema remains in progress.
+
+
+## 2026-12-02 approved configuration refinements
+
+Salinity remains composition-derived, with each profile declaring its salinity metric and basis; do not impose a universal metric or count equilibrium species twice. Energy-source configuration must be capable of expressing static initial availability and optional temporal availability/input profiles. Initial environmental condition configuration must support both uniform values and patch-specific values. These are schema capabilities, not approval of numerical values, algorithms, schedules, source identities or runtime dynamics. Keep temporal profiles explicitly optional and maintain status/provenance for every admitted field. Implementation remains pending.
