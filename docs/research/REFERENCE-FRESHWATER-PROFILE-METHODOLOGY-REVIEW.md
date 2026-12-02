@@ -2,7 +2,7 @@
 
 **Status:** Research synthesis and provisional recommendations; no new scientific or implementation decision is approved by this document.  
 **Research date:** 2026-12-02  
-**Governing scope:** The established EvoSim reference population is inland surface freshwater, covering lakes and rivers. The target is representative natural freshwater, not a selected real-world waterbody. The simulation's aggregate material representation remains authoritative.
+**Governing scope:** The approved initial reference is a deliberately selected, scientifically plausible lake-like freshwater baseline. Natural lakes are primary; reservoirs contribute as a distinct, traceable evidence stratum; rivers are comparative and are not silently pooled. The simulation's aggregate material representation remains authoritative.
 
 ## 1. Purpose
 
@@ -15,7 +15,7 @@ This review addresses:
 - how to retain uncertainty and provenance without making the initial world stochastic; and
 - how to move from a broad evidence base to one coherent static simulation condition.
 
-This is a methodology review, not a concentration dataset. No raw sample rows have been extracted or analyzed in this runtime. No numerical starting values are proposed here.
+This is a methodology review, not a concentration dataset. It does not perform sample-level analysis; the limited AWQDFGL extraction is documented separately in `LAKE-RAW-DATA-EXTRACTION-LOG.md` and the dataset research register. No numerical starting values are proposed here.
 
 ## 2. Main finding: do not treat all freshwater observations as exchangeable
 
