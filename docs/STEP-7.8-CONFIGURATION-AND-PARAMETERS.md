@@ -281,3 +281,12 @@ The user approved the following architecture directions for material and environ
 4. Environmental energy-source records are conceptually separate from substrate inventories and ATP. ATP remains the single intracellular spendable currency. The closed initial MVS has no implicit external energy input; no external source is added unless an approved active process/profile requires one. General profiles may explicitly represent environmental sources.
 
 These are architectural approvals, not permission to invent a composition basis, recipe family, source type, numerical value, or biological access rule. Profile-specific requiredness, status and provenance must remain explicit.
+
+
+## 2026-12-02 approval refinement — profile metrics, temporal sources and spatial conditions
+
+- **Salinity:** each profile declares the derived salinity metric and basis; salinity is calculated from dissolved material composition. No universal metric/basis is imposed. Avoid double-counting species; exact metric equations and inputs remain open.
+- **Environmental energy sources:** configuration supports static initial availability and optional temporal availability/input profiles. Temporal behavior is opt-in. Source identity, quantities, schedules, external-boundary rules and runtime use remain to be specified; no source is universally present.
+- **Initial environmental conditions:** support uniform values and patch-specific values. This is a representational capability, not approval of any gradient, interpolation, stochastic assignment or preset value.
+
+The schema remains incomplete until these alternatives have typed fields, provenance/status coverage and validation tests.
