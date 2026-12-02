@@ -361,3 +361,13 @@ This defines evidence handling, not the statistical methods, metadata thresholds
 Keep identified-species quantities separate from bulk analytical observations and derived aggregates. Validate derivation/accounting links so aggregates cannot be double-counted as inventory. Preserve distinctions among omitted, unresolved, explicitly absent and explicit zero values. Optional profile constituents do not become zero or absent merely because they are not configured.
 
 **Not decided:** complete species catalogue, nutrient species selection, concentrations, units/analytical methods for particular datasets, equilibrium/speciation solver, constants, tolerances, and initial reference-profile salinity metric/basis. This approval defines scope and representation, not chemistry values or an executable chemical model.
+
+## 2026-12-02 approval — reference freshwater data admissibility
+
+**ESTABLISHED evidence requirements**
+- Prefer directly measured values; allow derived values when methods, inputs and uncertainty are documented.
+- Retain lake/river distinction and combine observations only when comparability is justified for the constituent.
+- Preserve sampling-date and seasonal context in dataset comparison; the initial reference profile remains static.
+- Accept peer-reviewed publications, government monitoring datasets and other documented scientific datasets meeting evidence requirements.
+
+Schema/audit implications: source records must preserve measurement-versus-derivation status, derivation inputs/method/uncertainty, waterbody class, sampling date/seasonal context, source type, and rationale for any pooling or exclusion. No specific dataset, statistical estimator, seasonal window, comparability rule or numeric threshold is selected by this approval.
