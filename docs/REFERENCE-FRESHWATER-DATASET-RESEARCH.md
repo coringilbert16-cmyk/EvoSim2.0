@@ -761,3 +761,130 @@ The retrieval paths are now documented for the three major archives:
 HydroNUTS v1.1 remains the current nutrient-aggregate cross-check, and Peters et al. remains a measured TN/TP river supplement with strict separation of observational and model-derived stages.
 
 These documented routes improve reproducibility, but they do not remove the current runtime's unresolved external-host/network limitation. No raw archive has been downloaded or analysed in this pass. All scientific statuses and model architecture boundaries remain unchanged.
+
+
+---
+
+## Research continuation — published synthesis in lieu of raw archive extraction (2026-12-02)
+
+**Status:** literature-based evidence synthesis using accessible published studies and dataset documentation. This pass intentionally proceeds without the inaccessible GLORICH, GEMStat, LAGOS-US, HydroNUTS, and Peters et al. raw archive payloads. It does not claim sample-level extraction, harmonization, or statistical analysis by EvoSim. No concentration, nominal value, source admissibility decision, or scientific default is approved.
+
+### 1. PHALK — new global pH and alkalinity synthesis
+
+Batalla, Martínez-Artero & Catalan (2026), *Global basin-scale mapping of pH and alkalinity in inland waters*, Scientific Data 13:686, DOI [10.1038/s41597-026-07028-2](https://doi.org/10.1038/s41597-026-07028-2), is a major new synthesis candidate.
+
+The authors compiled inland surface-water data from 18 source databases and 55 scientific publications, covering rivers, lakes/reservoirs and wetlands. Following quality control, the measured-site datasets contain:
+- 50,916 sites with alkalinity data;
+- 107,896 sites with pH data.
+
+The authors also modeled pH and alkalinity for 1,034,083 HydroBASINS level-12 drainage basins using 23 environmental and geological predictors. Their basin-level estimates include bootstrap variation and environmental-differentiation indicators.
+
+The Zenodo package (DOI [10.5281/zenodo.15591825](https://doi.org/10.5281/zenodo.15591825), CC BY 4.0) distinguishes:
+- measured-site alkalinity data after quality assurance;
+- measured-site pH data;
+- source references linking the observation records;
+- modeled basin-scale estimates; and
+- a field-description document.
+
+**Use for EvoSim:**
+- Add PHALK as a high-priority published synthesis for pH and alkalinity evidence.
+- Prefer the measured-site files when evaluating observed reference chemistry; retain the source-reference join and site context.
+- Keep the modeled basin estimates separate. They are useful for understanding geographic gradients and data-sparse regions, not as measured samples or a direct source of a universal nominal value.
+- The dataset includes wetlands and reservoirs as well as rivers and lakes. Filter and report the relevant waterbody classes rather than treating every inland-water record as interchangeable.
+- The alkalinity subset underwent ionic-balance quality assurance. This is a useful diagnostic precedent, not an automatic EvoSim admissibility threshold.
+- The authors explicitly report uneven global data distribution. Large site counts do not remove geographic sampling bias.
+- PHALK reuses major sources already in our register, including GLORICH, GEMStat, Waterbase and WQP. It is a harmonized synthesis and valuable cross-check, but not an independent set of observations to add to those source counts without record-level lineage reconciliation.
+
+Sources: [PHALK article](https://doi.org/10.1038/s41597-026-07028-2); [PHALK data package](https://doi.org/10.5281/zenodo.15591825); [PHALK preparation/model code](https://github.com/geca-lab/global_mapping_pH_and_alkalinity).
+
+### 2. Global freshwater physicochemistry review — range and variability evidence
+
+Pinheiro et al. (2021), *Global variation in freshwater physico-chemistry and its influence on chemical toxicity in aquatic wildlife*, Biological Reviews 96:1528–1546, DOI [10.1111/brv.12711](https://doi.org/10.1111/brv.12711), synthesizes global freshwater chemistry and explains why chemistry affects solubility, speciation, bioavailability and organismal uptake.
+
+The review reports that:
+- more than 95% of surface freshwaters in the GLORICH-derived pH distribution fall between pH 6 and 9;
+- 99.8% fall between pH 4 and 9.5;
+- many physicochemical variables span more than three orders of magnitude globally.
+
+It discusses pH, temperature, oxygen, CO2, divalent cations, anions, carbonate alkalinity, salinity and dissolved organic matter as interacting environmental factors. For example, pH, carbonate species, calcium and dissolved organic matter can alter metal speciation and biological uptake; similar total concentrations do not necessarily imply similar bioavailability.
+
+**Use for EvoSim:**
+- This supports treating environmental conditions and material accessibility/effectiveness as distinct concepts. An environmental inventory alone does not determine biological uptake.
+- It supports retaining pH as a condition variable rather than representing it as an explicit hydrogen-ion particle inventory.
+- The reported pH proportions are descriptive of the GLORICH-derived global distribution, not an approved operating range or a universal freshwater specification.
+- The review reinforces that a single global “typical” value cannot represent all natural freshwaters and that interactions among conditions and material composition matter.
+- Do not import toxicity thresholds for aquatic animals as microbial viability thresholds for EvoSim.
+
+Source: [Pinheiro et al. (2021), Biological Reviews](https://doi.org/10.1111/brv.12711).
+
+### 3. Freshwater C:N:P stoichiometry — reject automatic Redfield allocation
+
+Maranger, Jones & Cotner (2018), *Stoichiometry of carbon, nitrogen, and phosphorus through the freshwater pipe*, Limnology and Oceanography Letters 3:89–101, DOI [10.1002/lol2.10080](https://doi.org/10.1002/lol2.10080), synthesizes C, N and P processing through inland waters.
+
+The paper explains that freshwater stoichiometry is shaped by terrestrial inputs, residence time, metabolism, transport, atmospheric evasion and sediment burial. It reports U.S. survey medians for bulk total-element C:N:P ratios of approximately:
+- streams/rivers: 167:25:1;
+- reservoirs: 417:38:1;
+- lakes: 963:62:1.
+
+These are system-level ratios based on total organic carbon, total nitrogen and total phosphorus across U.S. systems, not dissolved nutrient-species ratios and not global reference values. The authors also explain that increasing residence time from streams toward lakes can increase C:N, C:P and N:P ratios.
+
+**Use for EvoSim:**
+- Do not use Redfield 106:16:1 as a universal freshwater material recipe or as a rule for allocating total N/P among dissolved species.
+- Do not use these U.S. bulk ratios as initial patch composition values.
+- Keep elemental composition, chemical species, analytical totals, and dissolved/particulate fractions distinct.
+- The differences among rivers, reservoirs and lakes reinforce the existing decision to retain waterbody-class context when evaluating reference chemistry.
+- The residence-time result is a reminder that lakes and rivers differ through physical and biogeochemical processing, not merely through different samples of the same static mixture.
+
+Sources: [Maranger et al. (2018)](https://doi.org/10.1002/lol2.10080); [associated analysis data and scripts](https://github.com/joneslabND/CNPfreshwaterpipes).
+
+### 4. Evidence comparison and interpretation
+
+| Question | Strongest accessible evidence | What it supports | What it does not establish |
+|---|---|---|---|
+| pH and alkalinity coverage | PHALK 2026 | Broad measured-site synthesis, provenance, quality-control precedent, spatial context | A universal pH/alkalinity default or final admissibility threshold |
+| Broad freshwater pH distribution | Pinheiro et al. 2021 | Global variability and descriptive pH distribution | EvoSim organism tolerance or operating limits |
+| Major-ion lake/reservoir patterns | Dordoni et al. 2023 | Major-ion distributions differ across lakes and reservoirs; calcium-bicarbonate water type common in its synthesis | A global representative profile for rivers and lakes together |
+| Calcium across lakes/running waters | Weyhenmeyer et al. 2019 | Different lake and river calcium medians; strongly skewed distribution | Independent raw records beyond GLORICH/GLEON |
+| Nutrient stoichiometry | Maranger et al. 2018 | Freshwater C:N:P varies with ecosystem type and processing | Dissolved inorganic species ratios or a universal recipe |
+| Nutrient aggregate coverage | HydroNUTS v1.1; Peters et al. 2026 | Large TN/TP observation compilations | Direct dissolved nitrate/ammonium/phosphate concentrations |
+
+### 5. Research conclusions that are now well-supported
+
+These are evidence conclusions, not new model decisions:
+
+1. **Do not collapse lakes and rivers prematurely.** Multiple syntheses report differences in major-ion or calcium distributions, and freshwater nutrient stoichiometry changes with ecosystem type and residence time.
+2. **Do not treat “freshwater” as one narrow chemistry point.** Published global evidence shows broad variation in pH and other physicochemical variables.
+3. **Do not assume normal distributions or use means by default.** Calcium and alkalinity distributions are reported as skewed; compare medians, quantiles and distribution shape before considering an estimator.
+4. **Do not derive species inventories from aggregate totals without evidence.** TN, TP, DIC, alkalinity and other analytical totals are not interchangeable with individual dissolved species.
+5. **Do not treat modeled spatial estimates as measured chemistry.** Keep measured sites, harmonized observations, modeled time series and spatial extrapolations as distinct evidence classes.
+6. **Do not count derivative syntheses as independent source observations.** PHALK, GRQA and published global syntheses reuse primary archives; preserve source lineage to prevent double counting.
+7. **Do not infer biological accessibility from environmental concentration.** Chemistry affects speciation and uptake, but organism capability remains a separate model concern.
+
+### 6. What remains unresolved
+
+The following remain explicitly UNDECIDED:
+- final admissible source set and source weighting;
+- exact parameter/species mapping and cross-source equivalence rules;
+- whether any lake/reservoir distinction should be reflected in the initial reference population;
+- numeric initial concentrations and uncertainty ranges;
+- statistical estimator for any nominal reference value;
+- salinity metric and basis;
+- data-quality/comparability thresholds;
+- whether a static profile should represent a central tendency, a defined reference waterbody class, or a deliberately selected scenario within the observed freshwater envelope.
+
+No evidence in this pass resolves those choices by itself. No decision is silently promoted to established.
+
+### 7. Next research pass without raw archives
+
+Continue literature and documentation synthesis in these areas:
+1. Global freshwater major-ion distributions and hydrochemical facies, with explicit lake/river strata and sampling-bias limitations.
+2. Dissolved inorganic nutrient species distributions (nitrate, nitrite, ammonium, orthophosphate) rather than only TN/TP.
+3. Freshwater dissolved oxygen and temperature distributions, including seasonal and depth dependence.
+4. Carbonate system measurement/derivation quality, especially alkalinity versus DIC and pCO2.
+5. Representative-reference strategies used in ecological and biogeochemical models, including whether a central tendency or a defined reference scenario is defensible.
+
+Continue to record literature values only with their original population, waterbody class, units, analytical basis, sample counts, uncertainty and provenance. Do not turn published ranges into EvoSim defaults without a later explicit decision.
+
+### 8. Architectural boundary preserved
+
+All conclusions remain contextualized within the established EvoSim design: finite freshwater world; patch-level aggregate inventories; chemically meaningful environmental materials; elemental/nested composition; direct species separate from aggregate measurements; pH as a condition variable; DIC as a non-duplicative aggregate; salinity derived from dissolved composition; and biological accessibility distinct from environmental abundance. No per-ion/per-molecule simulation, new material catalogue, new reaction, or runtime stochasticity is introduced by this research.
