@@ -60,7 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let patch_id = PatchId::new("patch-0-0")?;
     let condition_metadata = [
         (PatchConditionField::Temperature, "K"),
-        (PatchConditionField::Ph, "pH"),
+        (PatchConditionField::Ph, "1"),
         (PatchConditionField::Pressure, "Pa"),
     ]
     .into_iter()
