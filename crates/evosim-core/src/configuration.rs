@@ -9,7 +9,7 @@
 //! See `docs/DECISION-STATUS-REGISTER.md`.
 
 use crate::{
-    environment::World,
+    environment::{EnvironmentalConditions, World},
     identity::{
         CatalogVersionId, ConfigurationId, ConfigurationVersionId, MaterialDefinitionId,
         ModelVersionId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
@@ -155,6 +155,114 @@ impl<T> ConfigurationParameter<T> {
     }
 }
 
+/// Environmental field whose initial value is stored by the patch while
+/// its configuration status/provenance is retained by the immutable config.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PatchConditionField {
+    Temperature,
+    Ph,
+    Pressure,
+}
+
+impl PatchConditionField {
+    pub const fn unit_symbol(self) -> &'static str {
+        match self {
+            Self::Temperature => "K",
+            Self::Ph => "pH",
+            Self::Pressure => "Pa",
+        }
+    }
+
+    fn has_value(self, conditions: EnvironmentalConditions) -> bool {
+        match self {
+            Self::Temperature => true,
+            Self::Ph => true,
+            Self::Pressure => conditions.pressure().is_some(),
+        }
+    }
+}
+
+/// Status and provenance for one patch-local environmental condition.
+///
+/// The numeric value remains owned by the patch's EnvironmentalConditions;
+/// this record deliberately stores no duplicate value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchConditionMetadata {
+    patch_id: PatchId,
+    field: PatchConditionField,
+    status: ParameterStatus,
+    provenance: ParameterProvenance,
+    required: bool,
+}
+
+impl PatchConditionMetadata {
+    pub fn new(
+        patch_id: PatchId,
+        field: PatchConditionField,
+        status: ParameterStatus,
+        provenance: ParameterProvenance,
+        required: bool,
+    ) -> Result<Self, ConfigurationError> {
+        if provenance.unit_symbol() != field.unit_symbol() {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: provenance.unit_symbol().to_owned(),
+                value: field.unit_symbol().to_owned(),
+            });
+        }
+        Ok(Self {
+            patch_id,
+            field,
+            status,
+            provenance,
+            required,
+        })
+    }
+
+    pub fn patch_id(&self) -> &PatchId {
+        &self.patch_id
+    }
+
+    pub const fn field(&self) -> PatchConditionField {
+        self.field
+    }
+
+    pub const fn status(&self) -> ParameterStatus {
+        self.status
+    }
+
+    pub fn provenance(&self) -> &ParameterProvenance {
+        &self.provenance
+    }
+
+    pub const fn is_required(&self) -> bool {
+        self.required
+    }
+
+    fn validate_against(
+        &self,
+        conditions: EnvironmentalConditions,
+    ) -> Result<(), ConfigurationError> {
+        let has_value = self.field.has_value(conditions);
+        match (self.status, has_value) {
+            (ParameterStatus::Unresolved, true)
+            | (
+                ParameterStatus::Approved | ParameterStatus::Derived | ParameterStatus::Provisional,
+                false,
+            ) => Err(ConfigurationError::PatchConditionStatusValueMismatch {
+                patch_id: self.patch_id.clone(),
+                field: self.field,
+            }),
+            (ParameterStatus::Unresolved, false) if self.required => {
+                Err(ConfigurationError::UnresolvedRequiredPatchCondition {
+                    patch_id: self.patch_id.clone(),
+                    field: self.field,
+                })
+            }
+            _ => Ok(()),
+        }
+    }
+}
+
 /// A profile-specific parameter set validates every required parameter before
 /// it can be used to initialize a run.
 pub trait RunParameterSet {
@@ -240,6 +348,7 @@ pub struct EnvironmentConfiguration<P> {
     metadata: EnvironmentConfigurationMetadata,
     parameters: P,
     initial_world: World,
+    patch_condition_metadata: Vec<PatchConditionMetadata>,
 }
 
 impl<P> EnvironmentConfiguration<P> {
@@ -252,7 +361,18 @@ impl<P> EnvironmentConfiguration<P> {
             metadata,
             parameters,
             initial_world,
+            patch_condition_metadata: Vec::new(),
         }
+    }
+
+    /// Attach per-patch condition status/provenance without duplicating the
+    /// values already owned by the initial World.
+    pub fn with_patch_condition_metadata(
+        mut self,
+        metadata: Vec<PatchConditionMetadata>,
+    ) -> Self {
+        self.patch_condition_metadata = metadata;
+        self
     }
 
     pub fn id(&self) -> &ConfigurationId {
@@ -291,6 +411,10 @@ impl<P> EnvironmentConfiguration<P> {
         &self.initial_world
     }
 
+    pub fn patch_condition_metadata(&self) -> &[PatchConditionMetadata] {
+        &self.patch_condition_metadata
+    }
+
     pub fn validate_for_run(&self) -> Result<(), ConfigurationError>
     where
         P: RunParameterSet,
@@ -298,7 +422,52 @@ impl<P> EnvironmentConfiguration<P> {
         if self.parameters.profile_id()? != self.profile_id() {
             return Err(ConfigurationError::ProfileScopeMismatch);
         }
-        self.parameters.validate_for_run()
+        self.parameters.validate_for_run()?;
+        self.validate_patch_condition_metadata()
+    }
+
+    fn validate_patch_condition_metadata(&self) -> Result<(), ConfigurationError> {
+        let mut seen = HashSet::with_capacity(self.patch_condition_metadata.len());
+        for metadata in &self.patch_condition_metadata {
+            let patch = self
+                .initial_world
+                .patches()
+                .iter()
+                .find(|patch| patch.id() == metadata.patch_id())
+                .ok_or_else(|| ConfigurationError::UnknownPatchConditionMetadataPatch {
+                    patch_id: metadata.patch_id().clone(),
+                })?;
+            if metadata.provenance().profile_scope() != self.profile_id() {
+                return Err(ConfigurationError::PatchConditionProfileScopeMismatch {
+                    patch_id: metadata.patch_id().clone(),
+                    field: metadata.field(),
+                });
+            }
+            let key = (metadata.patch_id().clone(), metadata.field());
+            if !seen.insert(key) {
+                return Err(ConfigurationError::DuplicatePatchConditionMetadata {
+                    patch_id: metadata.patch_id().clone(),
+                    field: metadata.field(),
+                });
+            }
+            metadata.validate_against(patch.conditions())?;
+        }
+
+        for patch in self.initial_world.patches() {
+            for field in [
+                PatchConditionField::Temperature,
+                PatchConditionField::Ph,
+                PatchConditionField::Pressure,
+            ] {
+                if !seen.contains(&(patch.id().clone(), field)) {
+                    return Err(ConfigurationError::MissingPatchConditionMetadata {
+                        patch_id: patch.id().clone(),
+                        field,
+                    });
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Validate every patch-local material reference against the exact
@@ -431,6 +600,27 @@ pub enum ConfigurationError {
         material_id: MaterialDefinitionId,
         material_version: u32,
     },
+    UnknownPatchConditionMetadataPatch { patch_id: PatchId },
+    MissingPatchConditionMetadata {
+        patch_id: PatchId,
+        field: PatchConditionField,
+    },
+    DuplicatePatchConditionMetadata {
+        patch_id: PatchId,
+        field: PatchConditionField,
+    },
+    PatchConditionProfileScopeMismatch {
+        patch_id: PatchId,
+        field: PatchConditionField,
+    },
+    PatchConditionStatusValueMismatch {
+        patch_id: PatchId,
+        field: PatchConditionField,
+    },
+    UnresolvedRequiredPatchCondition {
+        patch_id: PatchId,
+        field: PatchConditionField,
+    },
     ZeroSchemaVersion,
 }
 
@@ -473,6 +663,30 @@ impl fmt::Display for ConfigurationError {
             } => write!(
                 f,
                 "patch {patch_id} references unknown material {material_id} version {material_version}"
+            ),
+            Self::UnknownPatchConditionMetadataPatch { patch_id } => write!(
+                f,
+                "condition metadata references unknown patch {patch_id}"
+            ),
+            Self::MissingPatchConditionMetadata { patch_id, field } => write!(
+                f,
+                "patch {patch_id} is missing {field:?} condition metadata"
+            ),
+            Self::DuplicatePatchConditionMetadata { patch_id, field } => write!(
+                f,
+                "patch {patch_id} has duplicate {field:?} condition metadata"
+            ),
+            Self::PatchConditionProfileScopeMismatch { patch_id, field } => write!(
+                f,
+                "patch {patch_id} {field:?} condition provenance does not match the selected profile"
+            ),
+            Self::PatchConditionStatusValueMismatch { patch_id, field } => write!(
+                f,
+                "patch {patch_id} {field:?} condition status does not match value presence"
+            ),
+            Self::UnresolvedRequiredPatchCondition { patch_id, field } => write!(
+                f,
+                "patch {patch_id} has unresolved required {field:?} condition"
             ),
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
         }
