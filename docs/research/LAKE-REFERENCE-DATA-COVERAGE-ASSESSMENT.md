@@ -435,3 +435,8 @@ Sources:
 - **AWQDFGL:** Full raw-file extraction succeeded for `pH.csv` and `LSWT.csv`. Remaining tables include the 3.67 MB `Lake_Metadata.zip`, 21.44 MB `Measurement_Method.csv`, morphology, altitude, turbidity and Secchi-depth files. Their extraction and lineage audit remain outstanding.
 
 This retrieval audit supersedes any implication that the first three datasets have all been extracted. At this point only two AWQDFGL CSV tables have been directly parsed; the other core datasets are still represented by published documentation and repository/archive metadata.
+
+
+## 2026-12-02 — raw-data extraction follow-up
+
+The initial raw-file extraction and access audit is now recorded separately in [LAKE-RAW-DATA-EXTRACTION-LOG.md](LAKE-RAW-DATA-EXTRACTION-LOG.md). It documents parsed AWQDFGL pH, turbidity, Secchi-depth and lake-surface-temperature CSVs, along with the observed missingness and pooled descriptive statistics. It also records that the SWatCh archive has been verified but its 1.5 GB CSV has not yet been parsed, and that public LAGOS-US LIMNO access remains unresolved. These results do not change the source priorities or establish baseline values; see the extraction log for exact scope and caveats.
