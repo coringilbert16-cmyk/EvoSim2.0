@@ -124,7 +124,7 @@ The Zenodo record identifies pH_SurfaceWaters.csv (15.2 MB), alkalinity_SurfaceW
 
 ### 8.2 EPA NLA 2022 water chemistry
 
-EPA's public NARS data catalogue exposes NLA 2022 Water Chemistry - Data (csv) and its metadata file, with companion site-information, sample-grid and hydrographic-profile data. The laboratory manual documents 20 bulk-sample water-chemistry parameters and a detailed QA workflow. The exact data-file link was identified, but the CSV bytes were not retrieved or parsed in this pass. NLA 2022 remains the first priority for raw co-measured lake/reservoir sample extraction.
+EPA's public NARS data catalogue exposes NLA 2022 Water Chemistry - Data (csv) and its metadata file, with companion site-information, sample-grid and hydrographic-profile data. The laboratory manual documents 20 bulk-sample water-chemistry parameters and a detailed QA workflow. The exact data-file link was identified and the 221-line companion metadata dictionary was opened and reviewed. It defines per-analyte results, units, MDL/RL, NARS and laboratory QA flags, holding times, analysis dates, lab sample IDs, regular/duplicate/split sample codes, and site/visit identifiers. Separate nitrate-N, nitrite-N and nitrate-nitrite-N fields are present in the schema; method/derivation semantics still need to be checked against raw records. The CSV bytes were not retrieved or parsed in this pass. NLA 2022 remains the first priority for raw co-measured lake/reservoir sample extraction.
 
 ### 8.3 Extraction order
 
