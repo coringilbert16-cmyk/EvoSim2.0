@@ -857,14 +857,14 @@ mod tests {
     use super::*;
     use crate::{
         environment::{
-            BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World,
-            WorldGeometry, WorldOrigin,
+            BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, PatchPhaseVolumes,
+            World, WorldGeometry, WorldOrigin,
         },
         identity::{CatalogVersionId, PatchId, WorldId},
         material::{MaterialCatalog, MaterialDefinition, MaterialInventoryEntry},
         quantity::{
             AmountOfSubstanceMol, ConcentrationMolPerCubicMetre, LengthMetre, MaterialQuantity,
-            PhValue, PressurePascal, TemperatureKelvin,
+            PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
         },
     };
 
@@ -904,6 +904,39 @@ mod tests {
                 )
                 .unwrap(),
                 true,
+            )
+            .unwrap()
+        })
+        .collect()
+    }
+
+    fn patch_phase_volume_metadata(
+        profile_id: &ProfileId,
+        volumes: Option<&PatchPhaseVolumes>,
+    ) -> Vec<PatchPhaseVolumeMetadata> {
+        let patch_id = PatchId::new("patch-0-0").unwrap();
+        [
+            PatchPhaseVolumeField::Aqueous,
+            PatchPhaseVolumeField::MineralSolid,
+            PatchPhaseVolumeField::OrganicParticles,
+            PatchPhaseVolumeField::OtherOccupied,
+            PatchPhaseVolumeField::UnoccupiedNonLiquid,
+        ]
+        .into_iter()
+        .map(|field| {
+            let has_value = field.has_value(volumes);
+            PatchPhaseVolumeMetadata::new(
+                patch_id.clone(),
+                field,
+                if has_value { ParameterStatus::Provisional } else { ParameterStatus::Unresolved },
+                ParameterProvenance::new(
+                    "m^3",
+                    "test fixture",
+                    "test-only phase-volume presence and provenance",
+                    profile_id.clone(),
+                )
+                .unwrap(),
+                false,
             )
             .unwrap()
         })
@@ -968,6 +1001,7 @@ mod tests {
             world,
         )
         .with_patch_condition_metadata(patch_condition_metadata(&profile_id))
+        .with_patch_phase_volume_metadata(patch_phase_volume_metadata(&profile_id, None))
     }
 
     fn environment_configuration_with_inventory(
@@ -998,6 +1032,7 @@ mod tests {
         .unwrap();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
             .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
+            .with_patch_phase_volume_metadata(base.patch_phase_volume_metadata().to_vec())
     }
 
     fn provenance() -> ParameterProvenance {
@@ -1061,6 +1096,219 @@ mod tests {
         .unwrap();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
             .with_patch_condition_metadata(metadata)
+            .with_patch_phase_volume_metadata(base.patch_phase_volume_metadata().to_vec())
+    }
+
+    fn environment_configuration_with_phase_volumes(
+        volumes: PatchPhaseVolumes,
+    ) -> EnvironmentConfiguration<InitialWorldParameters> {
+        let base = environment_configuration(false);
+        let original = &base.initial_world().patches()[0];
+        let patch = Patch::new(
+            original.id().clone(),
+            original.coordinate(),
+            original.material_inventories().to_vec(),
+            original.conditions(),
+        )
+        .unwrap()
+        .with_phase_volumes(volumes);
+        let world = World::new(
+            base.initial_world().id().clone(),
+            base.initial_world().geometry(),
+            BoundaryCondition::Closed,
+            vec![patch],
+        )
+        .unwrap();
+        let profile_id = base.profile_id().clone();
+        let patch_volumes = world.patches()[0].phase_volumes();
+        EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
+            .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
+            .with_patch_phase_volume_metadata(patch_phase_volume_metadata(&profile_id, patch_volumes))
+    }
+
+    #[test]
+    fn absent_phase_volume_ledger_is_distinct_from_explicit_zero_ledger() {
+        let absent = environment_configuration(false);
+        assert!(absent.initial_world().patches()[0].phase_volumes().is_none());
+        assert!(absent.validate_for_run().is_ok());
+        assert!(absent.patch_phase_volume_metadata().iter().all(|item| {
+            item.status() == ParameterStatus::Unresolved && !item.is_required()
+        }));
+
+        let zero = PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        )
+        .unwrap();
+        let explicit_zero = environment_configuration_with_phase_volumes(zero);
+        let ledger = explicit_zero.initial_world().patches()[0].phase_volumes().unwrap();
+        assert_eq!(ledger.aqueous().value(), 0.0);
+        assert_eq!(ledger.unoccupied_non_liquid(), None);
+        assert!(explicit_zero.validate_for_run().is_ok());
+        assert!(explicit_zero.patch_phase_volume_metadata().iter().filter(|item| {
+            item.field() != PatchPhaseVolumeField::UnoccupiedNonLiquid
+        }).all(|item| item.status() == ParameterStatus::Provisional));
+    }
+
+    #[test]
+    fn explicit_zero_unoccupied_volume_is_not_treated_as_absent() {
+        let volumes = PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            Some(VolumeCubicMetre::new(0.0).unwrap()),
+        )
+        .unwrap();
+        let configuration = environment_configuration_with_phase_volumes(volumes);
+        let unoccupied = configuration.patch_phase_volume_metadata().iter()
+            .find(|item| item.field() == PatchPhaseVolumeField::UnoccupiedNonLiquid)
+            .unwrap();
+        assert_eq!(unoccupied.status(), ParameterStatus::Provisional);
+        assert!(configuration.validate_for_run().is_ok());
+    }
+
+    #[test]
+    fn required_unresolved_phase_volume_blocks_run_configuration() {
+        let mut configuration = environment_configuration(false);
+        let mut metadata = configuration.patch_phase_volume_metadata().to_vec();
+        metadata[0] = PatchPhaseVolumeMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchPhaseVolumeField::Aqueous,
+            ParameterStatus::Unresolved,
+            ParameterProvenance::new(
+                "m^3",
+                "test fixture",
+                "requiredness is supplied by this test profile fixture",
+                configuration.profile_id().clone(),
+            )
+            .unwrap(),
+            true,
+        )
+        .unwrap();
+        configuration = configuration.with_patch_phase_volume_metadata(metadata);
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::UnresolvedRequiredPatchPhaseVolume {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchPhaseVolumeField::Aqueous,
+            })
+        );
+    }
+
+    #[test]
+    fn phase_volume_metadata_rejects_missing_and_duplicate_patch_fields() {
+        let mut configuration = environment_configuration(false);
+        let mut missing = configuration.patch_phase_volume_metadata().to_vec();
+        missing.pop();
+        configuration = configuration.with_patch_phase_volume_metadata(missing);
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::MissingPatchPhaseVolumeMetadata {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchPhaseVolumeField::UnoccupiedNonLiquid,
+            })
+        );
+
+        let mut duplicate = environment_configuration(false);
+        let mut metadata = duplicate.patch_phase_volume_metadata().to_vec();
+        metadata.push(metadata[0].clone());
+        duplicate = duplicate.with_patch_phase_volume_metadata(metadata);
+        assert_eq!(
+            duplicate.validate_for_run(),
+            Err(ConfigurationError::DuplicatePatchPhaseVolumeMetadata {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchPhaseVolumeField::Aqueous,
+            })
+        );
+    }
+
+    #[test]
+    fn phase_volume_metadata_rejects_wrong_unit_and_profile_scope() {
+        assert_eq!(
+            PatchPhaseVolumeMetadata::new(
+                PatchId::new("patch-0-0").unwrap(),
+                PatchPhaseVolumeField::Aqueous,
+                ParameterStatus::Unresolved,
+                ParameterProvenance::new(
+                    "L",
+                    "test fixture",
+                    "wrong unit test",
+                    ProfileId::new("profile:initial-world").unwrap(),
+                )
+                .unwrap(),
+                false,
+            )
+            .unwrap_err(),
+            ConfigurationError::UnitValueMismatch {
+                declared: "L".to_owned(),
+                value: "m^3".to_owned(),
+            }
+        );
+
+        let mut configuration = environment_configuration(false);
+        let mut metadata = configuration.patch_phase_volume_metadata().to_vec();
+        metadata[0] = PatchPhaseVolumeMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchPhaseVolumeField::Aqueous,
+            ParameterStatus::Unresolved,
+            ParameterProvenance::new(
+                "m^3",
+                "test fixture",
+                "wrong profile scope test",
+                ProfileId::new("profile:other").unwrap(),
+            )
+            .unwrap(),
+            false,
+        )
+        .unwrap();
+        configuration = configuration.with_patch_phase_volume_metadata(metadata);
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::PatchPhaseVolumeProfileScopeMismatch {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchPhaseVolumeField::Aqueous,
+            })
+        );
+    }
+
+    #[test]
+    fn phase_volume_status_must_match_value_presence() {
+        let volumes = PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        )
+        .unwrap();
+        let mut configuration = environment_configuration_with_phase_volumes(volumes);
+        let mut metadata = configuration.patch_phase_volume_metadata().to_vec();
+        metadata[0] = PatchPhaseVolumeMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchPhaseVolumeField::Aqueous,
+            ParameterStatus::Unresolved,
+            ParameterProvenance::new(
+                "m^3",
+                "test fixture",
+                "resolved zero volume with unresolved metadata",
+                configuration.profile_id().clone(),
+            )
+            .unwrap(),
+            false,
+        )
+        .unwrap();
+        configuration = configuration.with_patch_phase_volume_metadata(metadata);
+        assert_eq!(
+            configuration.validate_for_run(),
+            Err(ConfigurationError::PatchPhaseVolumeStatusValueMismatch {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                field: PatchPhaseVolumeField::Aqueous,
+            })
+        );
     }
 
     #[test]
