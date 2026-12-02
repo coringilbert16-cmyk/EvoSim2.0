@@ -290,3 +290,14 @@ These are architectural approvals, not permission to invent a composition basis,
 - **Initial environmental conditions:** support uniform values and patch-specific values. This is a representational capability, not approval of any gradient, interpolation, stochastic assignment or preset value.
 
 The schema remains incomplete until these alternatives have typed fields, provenance/status coverage and validation tests.
+
+
+## 2026-12-02 approval refinement — reference salinity, source accounting and spatial assignment
+
+The user approved these refinements:
+
+- **Initial reference-profile salinity metric — UNDECIDED (D):** do not select a metric or basis for the initial reference profile until its reference chemistry is finalized. The previously established general rule remains: salinity is derived from dissolved material composition, and each environment profile declares its own metric and basis. No universal metric/basis is imposed; species accounting must avoid double-counting. This refinement does not reverse the general representation policy; it explicitly leaves the reference profile's concrete choice open.
+- **Environmental energy-source profiles — ESTABLISHED (C):** support static initial availability and optional temporal profiles, and represent external supply/input separately from environmental consumption/depletion. These are distinct accounting/process concepts and must not be collapsed into one undifferentiated time-varying availability curve. Temporal profiles remain opt-in. This does not establish any source identities, categories, values, schedule, consumption mechanism, boundary behavior, or runtime coupling.
+- **Initial-condition spatial assignment — ESTABLISHED (C):** support uniform defaults, reusable spatial assignment definitions, and explicit patch-level values/overrides. The schema must preserve the distinction between a reusable assignment definition and the resulting patch values, with field/patch provenance. No gradient formula, interpolation, localized-deposit shape, stochastic assignment, precedence beyond explicit patch overrides of the uniform default, or profile values are approved.
+
+These decisions refine configuration representation only. They do not complete the initial-world schema or authorize runtime environmental energy dynamics.
