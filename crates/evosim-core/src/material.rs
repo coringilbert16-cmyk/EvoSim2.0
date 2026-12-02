@@ -19,6 +19,7 @@ pub enum MaterialDefinitionError {
     EmptyUncertaintyRationale,
     InvalidDensityRange,
     EmptyChemicalIdentity,
+    EmptyElementalStoichiometry,
     EmptyElementSymbol,
     InvalidStoichiometricAmount,
     EmptyHeterogeneousComposition,
@@ -43,6 +44,7 @@ impl fmt::Display for MaterialDefinitionError {
             }
             Self::EmptyChemicalIdentity => f.write_str("chemical identity must not be empty"),
             Self::EmptyElementSymbol => f.write_str("element symbol must not be empty"),
+            Self::EmptyElementalStoichiometry => f.write_str("elemental stoichiometry must contain at least one element"),
             Self::InvalidStoichiometricAmount => f.write_str("elemental stoichiometric amount must be finite and positive"),
             Self::EmptyHeterogeneousComposition => f.write_str("heterogeneous composition must contain at least one characterized constituent"),
             Self::InvalidConstituentMassFraction => f.write_str("constituent mass fraction must be finite and within [0, 1]"),
@@ -83,13 +85,18 @@ impl ChemicalComposition {
         }
         if let Some(elements) = &elemental_stoichiometry {
             if elements.is_empty() {
-                return Err(MaterialDefinitionError::EmptyHeterogeneousComposition);
+                return Err(MaterialDefinitionError::EmptyElementalStoichiometry);
             }
         }
-        Ok(Self { identity, elemental_stoichiometry })
+        Ok(Self {
+            identity,
+            elemental_stoichiometry,
+        })
     }
 
-    pub fn identity(&self) -> &str { &self.identity }
+    pub fn identity(&self) -> &str {
+        &self.identity
+    }
     pub fn elemental_stoichiometry(&self) -> Option<&[ElementalStoichiometricAmount]> {
         self.elemental_stoichiometry.as_deref()
     }
@@ -115,11 +122,18 @@ impl ElementalStoichiometricAmount {
         if !amount.is_finite() || amount <= 0.0 {
             return Err(MaterialDefinitionError::InvalidStoichiometricAmount);
         }
-        Ok(Self { element_symbol, amount })
+        Ok(Self {
+            element_symbol,
+            amount,
+        })
     }
 
-    pub fn element_symbol(&self) -> &str { &self.element_symbol }
-    pub const fn amount(&self) -> f64 { self.amount }
+    pub fn element_symbol(&self) -> &str {
+        &self.element_symbol
+    }
+    pub const fn amount(&self) -> f64 {
+        self.amount
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,12 +164,22 @@ impl MaterialConstituentFraction {
         if !mass_fraction.is_finite() || !(0.0..=1.0).contains(&mass_fraction) {
             return Err(MaterialDefinitionError::InvalidConstituentMassFraction);
         }
-        Ok(Self { material_id, material_version, mass_fraction })
+        Ok(Self {
+            material_id,
+            material_version,
+            mass_fraction,
+        })
     }
 
-    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
-    pub const fn material_version(&self) -> u32 { self.material_version }
-    pub const fn mass_fraction(&self) -> f64 { self.mass_fraction }
+    pub fn material_id(&self) -> &MaterialDefinitionId {
+        &self.material_id
+    }
+    pub const fn material_version(&self) -> u32 {
+        self.material_version
+    }
+    pub const fn mass_fraction(&self) -> f64 {
+        self.mass_fraction
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -183,13 +207,18 @@ impl HeterogeneousComposition {
             CompositionCharacterization::Partial => {}
             CompositionCharacterization::Complete => {}
         }
-        Ok(Self { characterization, constituents })
+        Ok(Self {
+            characterization,
+            constituents,
+        })
     }
 
     pub const fn characterization(&self) -> CompositionCharacterization {
         self.characterization
     }
-    pub fn constituents(&self) -> &[MaterialConstituentFraction] { &self.constituents }
+    pub fn constituents(&self) -> &[MaterialConstituentFraction] {
+        &self.constituents
+    }
 }
 
 /// Immutable catalog definition. A changed definition receives a new version;
@@ -533,17 +562,20 @@ impl MaterialCatalog {
         }
 
         for definition in &definitions {
-            if let Some(MaterialComposition::Heterogeneous(composition)) = definition.composition() {
+            if let Some(MaterialComposition::Heterogeneous(composition)) = definition.composition()
+            {
                 for constituent in composition.constituents() {
                     let exists = definitions.iter().any(|candidate| {
                         candidate.id() == constituent.material_id()
                             && candidate.version() == constituent.material_version()
                     });
                     if !exists {
-                        return Err(MaterialCatalogError::CompositionReferencesUnknownDefinition {
-                            material_id: constituent.material_id().clone(),
-                            material_version: constituent.material_version(),
-                        });
+                        return Err(
+                            MaterialCatalogError::CompositionReferencesUnknownDefinition {
+                                material_id: constituent.material_id().clone(),
+                                material_version: constituent.material_version(),
+                            },
+                        );
                     }
                 }
             }
@@ -611,7 +643,6 @@ mod tests {
     use super::*;
     use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
 
-
     #[test]
     fn chemical_composition_allows_identity_without_unnecessary_molecular_detail() {
         let composition = ChemicalComposition::new("glucose", None).unwrap();
@@ -628,7 +659,8 @@ mod tests {
                 ElementalStoichiometricAmount::new("H", 12.0).unwrap(),
                 ElementalStoichiometricAmount::new("O", 6.0).unwrap(),
             ]),
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(composition.elemental_stoichiometry().unwrap().len(), 3);
     }
 
@@ -637,20 +669,31 @@ mod tests {
         let composition = HeterogeneousComposition::new(
             CompositionCharacterization::Partial,
             vec![MaterialConstituentFraction::new(
-                MaterialDefinitionId::new("material:quartz").unwrap(), 1, 0.35
-            ).unwrap()],
-        ).unwrap();
-        assert_eq!(composition.characterization(), CompositionCharacterization::Partial);
+                MaterialDefinitionId::new("material:quartz").unwrap(),
+                1,
+                0.35,
+            )
+            .unwrap()],
+        )
+        .unwrap();
+        assert_eq!(
+            composition.characterization(),
+            CompositionCharacterization::Partial
+        );
         assert!((composition.constituents()[0].mass_fraction() - 0.35).abs() < 1e-12);
     }
 
     #[test]
     fn complete_heterogeneous_composition_must_account_for_all_mass() {
         let incomplete = vec![MaterialConstituentFraction::new(
-            MaterialDefinitionId::new("material:quartz").unwrap(), 1, 0.35
-        ).unwrap()];
+            MaterialDefinitionId::new("material:quartz").unwrap(),
+            1,
+            0.35,
+        )
+        .unwrap()];
         assert_eq!(
-            HeterogeneousComposition::new(CompositionCharacterization::Complete, incomplete).unwrap_err(),
+            HeterogeneousComposition::new(CompositionCharacterization::Complete, incomplete)
+                .unwrap_err(),
             MaterialDefinitionError::CompleteCompositionDoesNotSumToOne
         );
     }
@@ -658,11 +701,22 @@ mod tests {
     #[test]
     fn heterogeneous_composition_rejects_known_fraction_total_above_one() {
         let constituents = vec![
-            MaterialConstituentFraction::new(MaterialDefinitionId::new("material:a").unwrap(), 1, 0.7).unwrap(),
-            MaterialConstituentFraction::new(MaterialDefinitionId::new("material:b").unwrap(), 1, 0.4).unwrap(),
+            MaterialConstituentFraction::new(
+                MaterialDefinitionId::new("material:a").unwrap(),
+                1,
+                0.7,
+            )
+            .unwrap(),
+            MaterialConstituentFraction::new(
+                MaterialDefinitionId::new("material:b").unwrap(),
+                1,
+                0.4,
+            )
+            .unwrap(),
         ];
         assert_eq!(
-            HeterogeneousComposition::new(CompositionCharacterization::Partial, constituents).unwrap_err(),
+            HeterogeneousComposition::new(CompositionCharacterization::Partial, constituents)
+                .unwrap_err(),
             MaterialDefinitionError::PartialCompositionExceedsOne
         );
     }
@@ -671,25 +725,41 @@ mod tests {
     fn material_catalog_requires_heterogeneous_constituents_to_resolve_exactly() {
         let clay_id = MaterialDefinitionId::new("material:clay").unwrap();
         let quartz_id = MaterialDefinitionId::new("material:quartz").unwrap();
-        let clay = MaterialDefinition::new(clay_id, 1, "Clay").unwrap().with_composition(
-            MaterialComposition::Heterogeneous(HeterogeneousComposition::new(
-                CompositionCharacterization::Partial,
-                vec![MaterialConstituentFraction::new(quartz_id.clone(), 2, 0.35).unwrap()],
-            ).unwrap())
-        );
+        let clay = MaterialDefinition::new(clay_id, 1, "Clay")
+            .unwrap()
+            .with_composition(MaterialComposition::Heterogeneous(
+                HeterogeneousComposition::new(
+                    CompositionCharacterization::Partial,
+                    vec![MaterialConstituentFraction::new(quartz_id.clone(), 2, 0.35).unwrap()],
+                )
+                .unwrap(),
+            ));
         assert_eq!(
-            MaterialCatalog::new(CatalogVersionId::new("catalog:v1").unwrap(), vec![clay], Vec::new()).unwrap_err(),
-            MaterialCatalogError::CompositionReferencesUnknownDefinition { material_id: quartz_id, material_version: 2 }
+            MaterialCatalog::new(
+                CatalogVersionId::new("catalog:v1").unwrap(),
+                vec![clay],
+                Vec::new()
+            )
+            .unwrap_err(),
+            MaterialCatalogError::CompositionReferencesUnknownDefinition {
+                material_id: quartz_id,
+                material_version: 2
+            }
         );
     }
 
     #[test]
     fn material_definition_keeps_composition_separate_from_inventory_and_density() {
         let id = MaterialDefinitionId::new("material:glucose").unwrap();
-        let definition = MaterialDefinition::new(id, 1, "Glucose").unwrap().with_composition(
-            MaterialComposition::ChemicallyDefined(ChemicalComposition::new("glucose", None).unwrap())
-        );
-        assert!(matches!(definition.composition(), Some(MaterialComposition::ChemicallyDefined(_))));
+        let definition = MaterialDefinition::new(id, 1, "Glucose")
+            .unwrap()
+            .with_composition(MaterialComposition::ChemicallyDefined(
+                ChemicalComposition::new("glucose", None).unwrap(),
+            ));
+        assert!(matches!(
+            definition.composition(),
+            Some(MaterialComposition::ChemicallyDefined(_))
+        ));
     }
 
     #[test]
