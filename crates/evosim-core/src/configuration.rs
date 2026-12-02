@@ -301,7 +301,6 @@ impl<P> EnvironmentConfiguration<P> {
         self.parameters.validate_for_run()
     }
 
-
     /// Validate every patch-local material reference against the exact
     /// version-pinned catalog selected by this configuration.
     pub fn validate_against_catalog(
@@ -413,7 +412,10 @@ pub enum ConfigurationError {
     EmptyUnit,
     EmptySource,
     EmptyRationale,
-    UnitValueMismatch { declared: String, value: String },
+    UnitValueMismatch {
+        declared: String,
+        value: String,
+    },
     UnresolvedParameterHasValue,
     ResolvedParameterMissingValue,
     UnresolvedRequiredParameter(ParameterId),
@@ -619,8 +621,7 @@ mod tests {
 
     #[test]
     fn configuration_validates_material_references_against_exact_catalog_version() {
-        let configuration =
-            environment_configuration_with_inventory("material:glucose", 2);
+        let configuration = environment_configuration_with_inventory("material:glucose", 2);
         let catalog = MaterialCatalog::new(
             CatalogVersionId::new("catalog:v1").unwrap(),
             vec![MaterialDefinition::new(
@@ -665,13 +666,12 @@ mod tests {
     fn configuration_rejects_unknown_patch_material_references() {
         let configuration =
             environment_configuration_with_inventory("material:glucose", 2);
-        let catalog =
-            MaterialCatalog::new(
-                CatalogVersionId::new("catalog:v1").unwrap(),
-                Vec::new(),
-                Vec::new(),
-            )
-            .unwrap();
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:v1").unwrap(),
+            Vec::new(),
+            Vec::new(),
+        )
+        .unwrap();
 
         assert_eq!(
             configuration.validate_against_catalog(&catalog),
