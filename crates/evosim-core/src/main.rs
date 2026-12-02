@@ -1,7 +1,7 @@
 use evosim_core::{
     configuration::{
         ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
-        ParameterProvenance, ParameterStatus,
+        ParameterProvenance, ParameterStatus, PatchConditionField, PatchConditionMetadata,
     },
     environment::{
         BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World, WorldGeometry,
@@ -55,9 +55,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ModelVersionId::new("model:v1")?,
         CatalogVersionId::new("catalog:v1")?,
         SchemaVersion::new(1),
-        profile_id,
+        profile_id.clone(),
     )?;
-    let environment = EnvironmentConfiguration::new(metadata, parameters, world);
+    let patch_id = PatchId::new("patch-0-0")?;
+    let condition_metadata = [
+        (PatchConditionField::Temperature, "K"),
+        (PatchConditionField::Ph, "pH"),
+        (PatchConditionField::Pressure, "Pa"),
+    ]
+    .into_iter()
+    .map(|(field, unit)| {
+        PatchConditionMetadata::new(
+            patch_id.clone(),
+            field,
+            ParameterStatus::Provisional,
+            ParameterProvenance::new(
+                unit,
+                "local executable example",
+                "provisional demonstration value; not an initial-MVS default",
+                profile_id.clone(),
+            )?,
+            true,
+        )
+    })
+    .collect::<Result<Vec<_>, _>>()?;
+    let environment = EnvironmentConfiguration::new(metadata, parameters, world)
+        .with_patch_condition_metadata(condition_metadata);
     let config = SimulationConfig::new(RunId::new("local-run")?, 1, &environment)?;
     let mut simulation = SimulationState::initialize(config);
     simulation.step()?;
