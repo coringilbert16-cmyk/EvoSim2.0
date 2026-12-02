@@ -174,3 +174,14 @@ The user approved four configuration policies:
 - **Operating ranges (A) — ESTABLISHED:** enforce universal physical validity only. Do not add profile-specific preferred/biological operating ranges or additional ecological cross-field constraints under this decision. Independently established dimensional, finite-value, positivity and conservation invariants continue to apply where relevant.
 
 These approvals settle representation and validation policy, not numerical calibration, detailed derivation algorithms, organism capability mechanics or source-specific behavior. The initial-MVS reference chemistry and closed-boundary decisions remain separately governed by their existing approvals.
+
+
+## 2026-12-02 approval reconciliation — salinity metric, source timing and spatial condition scope
+
+The user approved the following refinements, all **ESTABLISHED**:
+
+- **Salinity metric (C):** salinity remains derived from dissolved material composition, and each environment profile must declare the salinity metric and its basis. Do not impose one universal metric or basis. The derivation must avoid double-counting chemical species; exact profile metrics, equations and inputs remain to be specified.
+- **Energy-source records (C):** support both static initial availability and optional temporal availability/input profiles. Temporal profiles are explicitly optional. This does not imply any source is present, authorize a fixed universal source-category list, or settle source identities, values, schedules, external-boundary rules or runtime transformation behavior.
+- **Spatial initial conditions (C):** support both uniform initial condition values and patch-specific initial values. This establishes configuration capability only; it does not select gradient/deposit algorithms, interpolation, randomization, or any particular profile's values.
+
+These refinements do not change the previously approved universal-physical-validity-only policy, water-quantity-only semantics, or the distinction between initial configuration and evolving runtime state.
