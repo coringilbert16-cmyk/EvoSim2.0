@@ -172,7 +172,7 @@ impl MaterialDensityProperty {
         if source.trim().is_empty() {
             return Err(MaterialDefinitionError::EmptyDensitySource);
         }
-        if let DensityUncertainty::Range { minimum, maximum } = uncertainty {
+        if let DensityUncertainty::Range { minimum, maximum } = &uncertainty {
             if minimum.value() > density.value()
                 || density.value() > maximum.value()
                 || minimum.value() > maximum.value()
