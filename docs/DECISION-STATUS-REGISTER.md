@@ -196,3 +196,14 @@ The user approved these refinements:
 - **Initial-condition spatial assignment — ESTABLISHED (C):** support uniform defaults, reusable spatial assignment definitions, and explicit patch-level values/overrides. The schema must preserve the distinction between a reusable assignment definition and the resulting patch values, with field/patch provenance. No gradient formula, interpolation, localized-deposit shape, stochastic assignment, precedence beyond explicit patch overrides of the uniform default, or profile values are approved.
 
 These decisions refine configuration representation only. They do not complete the initial-world schema or authorize runtime environmental energy dynamics.
+
+
+## 2026-12-02 approval — reference chemistry representation
+
+The user approved all three reference-chemistry representation decisions:
+
+- **Authoritative dissolved composition (C) — ESTABLISHED:** represent the dissolved chemical composition as an explicit inventory of identified chemical species with explicitly specified quantities. Bulk analytical measurements/totals may also be recorded as separate measurements where available; they are not additional species inventory and must not be double-counted with the species representation.
+- **Missing-constituent semantics (C) — ESTABLISHED:** distinguish explicitly absent constituents, explicitly zero quantities, and unresolved/not-yet-characterized constituents. Omission must not silently mean zero or absence.
+- **Speciation/equilibrium handling (C) — ESTABLISHED:** retain the specified initial composition as the configuration input and support a separate speciation-validation result. This does not require an equilibrium solver as a prerequisite or imply that one is implemented. Any future speciation calculation must remain separately identifiable from the specified input composition.
+
+These approvals establish representation and validation boundaries only. They do not select chemical species, concentrations, analytical methods, equilibrium constants, solver algorithms, numerical tolerances or the initial reference-profile salinity metric. The salinity metric remains UNDECIDED until the reference chemistry is finalized.
