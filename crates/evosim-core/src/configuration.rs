@@ -168,7 +168,7 @@ impl PatchConditionField {
     pub const fn unit_symbol(self) -> &'static str {
         match self {
             Self::Temperature => "K",
-            Self::Ph => "pH",
+            Self::Ph => "1",
             Self::Pressure => "Pa",
         }
     }
@@ -729,7 +729,7 @@ mod tests {
         let patch_id = PatchId::new("patch-0-0").unwrap();
         [
             (PatchConditionField::Temperature, "K"),
-            (PatchConditionField::Ph, "pH"),
+            (PatchConditionField::Ph, "1"),
             (PatchConditionField::Pressure, "Pa"),
         ]
         .into_iter()
