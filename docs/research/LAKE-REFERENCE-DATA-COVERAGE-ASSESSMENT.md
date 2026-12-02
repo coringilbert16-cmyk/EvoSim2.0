@@ -200,6 +200,7 @@ Sources:
 
 **Limitations**
 - United States only and sampled in summer 2022; it cannot alone establish global or year-round representativeness.
+- EPA data are public domain unless otherwise specified; confirm the accompanying metadata for any dataset-specific limitations or restrictions.
 - ANC is not to be silently relabelled as total alkalinity.
 - TN/TP and dissolved totals remain aggregates; they do not provide a complete allocation to dissolved nutrient species.
 - The ammonia-N method measures ammonia and ammonium together; the relative proportion depends on pH. Nitrate/nitrite separation is method-dependent.
@@ -224,7 +225,7 @@ Sources:
 - [LAGOS-NE platform](https://lagoslakes.org/lagos-research-platforms/lagos-ne/)
 - [LAGOS-NE data paper](https://doi.org/10.1093/gigascience/gix101)
 
-### 3.7 WQP — priority B for targeted US primary-record checks
+### 3.8 WQP — priority B for targeted US primary-record checks
 
 - Includes lake and reservoir observations alongside streams and other site types.
 - Provides sample results and metadata, including site, project, method and detection/quantitation-limit context.
@@ -235,7 +236,7 @@ Sources:
 - [Water Quality Portal](https://www.waterqualitydata.us/)
 - [WQP user guide](https://waterqualitydata.us/portal_userguide/)
 
-### 3.8 EEA Waterbase — priority B for European lake corroboration
+### 3.9 EEA Waterbase — priority B for European lake corroboration
 
 - Includes European lake and river monitoring data with long temporal coverage.
 - Useful for regional triangulation, especially where SWatCh and GEMStat reuse its records.
@@ -245,7 +246,7 @@ Sources:
 Source:
 - [EEA Waterbase — Water Quality ICM](https://www.eea.europa.eu/en/datahub/datahubitem-view/fbf3717c-cd7b-4785-933a-d0cf510542e1)
 
-### 3.9 GLORICH and river-focused derivatives — priority C for lake baseline
+### 3.10 GLORICH and river-focused derivatives — priority C for lake baseline
 
 - GLORICH is a large river chemistry database with major ions, nutrients, carbon, alkalinity, pH, oxygen and temperature.
 - It is not a lake dataset. Its role is secondary: cross-checking general freshwater chemistry, understanding inflow/catchment chemistry, and detecting implausible lake-only results.
