@@ -668,7 +668,6 @@ mod tests {
     use super::*;
     use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
 
-
     #[test]
     fn material_mass_fraction_rejects_non_finite_and_out_of_range_values() {
         assert_eq!(
