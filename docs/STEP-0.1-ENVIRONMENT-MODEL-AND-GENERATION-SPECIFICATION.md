@@ -541,3 +541,40 @@ Runtime redistribution, boundary flux execution, chemical kinetics, biological a
 ---
 
 **Specification status:** Consolidated environmental model and generation draft; document-level cross-artifact reconciliation completed 2026-12-02. The approved patch-overrides-uniform-default rule, existing phase-volume implementation boundary and full initial-MVS overlay are reflected here. Unresolved items in §10 remain open. The separate developmental-board read-back remains open as AUD-042; this draft does not claim that the full specification, environment generator or runtime transport is complete.
+
+
+## 11. Approved environmental material catalogue and recipe-generation framework — Levels 1–11
+
+The [Environment-First Blueprint §10](ENVIRONMENT-FIRST-BLUEPRINT.md#10-approved-environmental-material-catalogue-and-composition-architecture--levels-111-2026-12-02) records the complete approved conceptual decisions. This section translates them into the Step 0.1 contract boundary.
+
+### 11.1 Material description hierarchy
+
+The environment supports distinct descriptive levels without conflating them:
+- Base environmental material identities/families (Level 1).
+- Compositional composites (Level 2).
+- Higher-level environmental formations/distributions (Level 3).
+- Patch-local material domains and states (Level 4).
+- Patch material accounting descriptors (Level 5).
+
+Environmental material identities are not restricted to the ten internal functional resource types R1–R10. Composite and formation labels do not replace constituent identities. Dissolved and suspended are states/locations within the water column, not additive water inventories. Shoreline/nearshore is spatial context tied to substrate elevation and water level. Accounting must prevent double-counting.
+
+### 11.2 Recipe and profile templates
+
+The approved recipe library (Level 6) contains typical lake water, nutrient-bearing water, suspended particulate mixture, mineral lakebed sediment, mixed lakebed sediment, organic-rich sediment, shoreline substrate and carbonate-rich sediment.
+
+The approved assignment methods (Level 7) are direct patch assignment, regional assignment with optional variation, and procedural distribution. Procedural assignment can use the five established distribution recipe families: uniform, spatial gradient, localized deposit, explicit patch-by-patch and seeded stochastic.
+
+The approved patch-profile library (Level 8) contains deep-water, shallow-water, open-water, sediment-rich, shoreline and exposed-bed profiles. Recipes and profiles are configurable templates, not mutually exclusive classifications or mandatory ingredients.
+
+### 11.3 Spatial and generation rules
+
+Level 9 permits gradual neighboring variation and geographically/materially justified sharp boundaries. Material transfers are adjacent-patch and material-specific under the established architecture, with conservation unless an explicit source, sink or transformation applies. No transport law, coefficient or rate is selected by this approval.
+
+Level 10 establishes the conceptual initial-generation order: world geometry and patch elevations; water distribution; substrate materials; dissolved water composition; suspended materials; spatial variation; validation. This order does not pull runtime environmental dynamics into Step 0.1.
+
+Level 11 distinguishes core biological inputs, environmental structure/context materials, and conditional materials. Presence is not usability; organism capabilities and valid acquisition/transformation pathways determine whether environmental materials can supply internal resources.
+
+### 11.4 Step 0.1 implementation boundary
+
+These approvals establish the conceptual catalogue, recipe templates, profile templates, assignment methods, accounting descriptors and generation dependency order. They do not approve numerical concentrations, fixed recipe proportions, exact mineralogy, exhaustive species lists, sediment dimensions, organism-independent usable fractions, detailed chemical pathways, runtime transport equations or coefficients. Those remain open. The Level 12 research-backed composition assessment is a subsequent research activity, beginning with typical lake water; no numerical baseline is approved by Levels 1–11.
+
