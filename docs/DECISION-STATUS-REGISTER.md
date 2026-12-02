@@ -263,3 +263,8 @@ The user approved the following **ESTABLISHED** evidence/admissibility requireme
 - Accept peer-reviewed publications, government monitoring datasets and other documented scientific datasets when they satisfy the evidence requirements.
 
 These decisions establish evidence handling, not a specific dataset, source list, statistical estimator, season, comparability threshold or exclusion threshold. Preserve provenance and rationale for derived values and any pooling of observations.
+
+
+## 2026-12-02 — reference freshwater dataset research
+
+Candidate-source reconnaissance is recorded in [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). This is an evidence-gathering register, not an approval of source datasets, sample values, species mapping, estimators or thresholds. No nominal concentrations are selected.
