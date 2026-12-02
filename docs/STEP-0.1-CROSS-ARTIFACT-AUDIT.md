@@ -354,3 +354,15 @@ Audit requirements:
 - Retain observations by default; exclusions require documented measurement or data-quality justification. Natural extremes alone are insufficient.
 
 Verify source-observation provenance, contextual metadata, traceability of exclusions, constituent-specific aggregation rationale, and retention of conflicting and unusual-but-valid observations. Specific datasets, statistical estimators, minimum metadata, reliability thresholds and exclusion tests remain undecided.
+
+
+## 2026-12-02 approval reconciliation — reference chemistry constituent scope
+
+Audit the configuration contract, register and board against these **ESTABLISHED** requirements:
+
+1. Initial reference-chemistry scope includes major dissolved ions, dissolved inorganic carbon and dissolved nutrients.
+2. Dissolved CO2, bicarbonate and carbonate are separately identified species; the aggregate dissolved-inorganic-carbon total is separately derived and is not an additional inventory contribution.
+3. Dissolved oxygen is supported as an optional profile constituent, not a universal requirement.
+4. Characterized nutrients are individual dissolved species; aggregate analytical nutrient measurements are separately recorded observations.
+
+Required checks: species inventory versus analytical-observation separation; aggregate derivation traceability; no double counting; explicit absent/zero/unresolved/omitted semantics; optional-field behavior; field-level provenance/status; and negative tests for inconsistent aggregate accounting. Do not treat this approval as selecting a full species list, concentrations, analytical methods, chemical equilibrium solver, constants or tolerances. The initial reference-profile salinity metric/basis remains undecided.
