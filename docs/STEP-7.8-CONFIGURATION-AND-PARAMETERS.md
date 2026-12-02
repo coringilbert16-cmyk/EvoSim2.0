@@ -240,7 +240,7 @@ Implementation/test locations are cross-referenced in the roadmap, configuration
 | Water-availability semantics and representation/derivation | **UNDECIDED** | Do not invent an independent field or a derivation rule. |
 | Complete initial-world field/quantity schema and profile coverage | **INCOMPLETE** | Complete field-by-field coverage and units/bases before declaring schema complete. |
 | Environmental energy-source fields, local availability and gradients | **INCOMPLETE** | Do not infer source types, fields, gradients or defaults. |
-| Per-patch condition status/provenance and approved ranges/cross-field rules | **INCOMPLETE** | Add only when supported by an approved source; unknown ranges stay unresolved. |
+| Per-patch condition status/provenance and approved ranges/cross-field rules | **PARTIALLY IMPLEMENTED** | Status/provenance is recorded for currently represented temperature, pH and pressure fields with patch/field coverage, unit/profile checks and run-readiness validation. Phase-volume and material fields remain uncovered; approved ranges/cross-field rules are not invented and remain open. |
 | Profile-specific material inventory/distribution and catalog resolution | **INCOMPLETE** | Map each admitted quantity to a typed quantity/catalog/derivation and test conservation. |
 | Approved numeric ranges, defaults and physical-consistency rules | **UNDECIDED unless separately sourced** | No arbitrary defaults or bounds. |
 | Configuration/model/catalog/schema compatibility and migration policy | **OPEN DESIGN/IMPLEMENTATION WORK** | Specify explicit version compatibility and migration behavior. |
