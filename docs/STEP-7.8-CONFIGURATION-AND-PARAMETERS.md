@@ -371,3 +371,8 @@ Keep identified-species quantities separate from bulk analytical observations an
 - Accept peer-reviewed publications, government monitoring datasets and other documented scientific datasets meeting evidence requirements.
 
 Schema/audit implications: source records must preserve measurement-versus-derivation status, derivation inputs/method/uncertainty, waterbody class, sampling date/seasonal context, source type, and rationale for any pooling or exclusion. No specific dataset, statistical estimator, seasonal window, comparability rule or numeric threshold is selected by this approval.
+
+
+## 2026-12-02 — research-source cross-reference
+
+Candidate freshwater chemistry sources, documented parameter coverage, metadata strengths/caveats, direct links and unresolved evidence questions are recorded in [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). Treat all sources as candidates only; sample-level extraction and constituent-specific comparability assessment remain outstanding.
