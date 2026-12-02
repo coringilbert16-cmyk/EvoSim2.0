@@ -405,3 +405,14 @@ Geological/detrital and abiotic carbonate are permitted where scientifically jus
 - The recipe structures are reusable and configurable. They do not require every recipe or component to be present in every initial world.
 - Numerical values, proportions, chemical pathways, sediment dimensions, transport laws/rates and runtime implementation remain open.
 
+
+
+## 2026-12-02 — session-wide documentation reconciliation and D/R research status
+
+The 2026-12-02 research approvals concerning the lake-like reference environment, environmental structure, water-depth/equalization behavior and environmental material Levels 1–12 are already recorded in the sections above and in the linked Environment-First Blueprint and Step 0.1 Environmental Model and Generation Specification. This entry does not create duplicate decision IDs or change their scientific status.
+
+**D1–D10 / R1–R10 research status:** The common signed state-change, material/constituent conservation, ATP accounting, feasibility and transaction framework is documented in [D1–D10 and R1–R10 Relationship and Equation Audit](research/D1-D10-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md). It is an accounting/research framework, not a completed canonical definition mapping and not approval of new transformation mechanisms, equations, coefficients or kinetic laws. The ten D rows must remain unpopulated until exact D1–D10 records and R1–R10 definitions are read back from the authoritative board. No one-to-one mapping is implied.
+
+**Board synchronization status:** The canonical board was located and open requests were issued on 2026-12-02, but the editor did not connect and no board content was read or edited. Repository documentation must not be described as board-synchronized until successful board read-back verifies the current cards. See [AUD-054](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#aud-054--2026-12-02-session-wide-decision-and-documentation-reconciliation).
+
+**Working branch:** `implementation/step-0-foundation` remains the active documentation branch. The default `main` branch is behind and has not been merged or rewritten.
