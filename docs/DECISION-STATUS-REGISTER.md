@@ -207,3 +207,14 @@ The user approved all three reference-chemistry representation decisions:
 - **Speciation/equilibrium handling (C) — ESTABLISHED:** retain the specified initial composition as the configuration input and support a separate speciation-validation result. This does not require an equilibrium solver as a prerequisite or imply that one is implemented. Any future speciation calculation must remain separately identifiable from the specified input composition.
 
 These approvals establish representation and validation boundaries only. They do not select chemical species, concentrations, analytical methods, equilibrium constants, solver algorithms, numerical tolerances or the initial reference-profile salinity metric. The salinity metric remains UNDECIDED until the reference chemistry is finalized.
+
+## 2026-12-02 approval — reference freshwater chemistry scope and uncertainty
+
+The user approved all four reference-chemistry scope decisions:
+
+- **Hybrid specification (C) — ESTABLISHED:** retain an explicit inventory with quantities for selected dissolved chemical species, and allow separately recorded bulk analytical measurements where useful. Bulk measurements are observations/summary properties, not additional species inventory; they must not be double-counted.
+- **Trace constituents (C) — ESTABLISHED:** the initial reference profile specifies major constituents. Trace constituents remain unresolved unless a later scientific requirement calls for them. Unresolved does not mean absent or zero; preserve the previously established explicit constituent-state semantics.
+- **Reference target (B) — ESTABLISHED:** construct a representative natural freshwater reference environment grounded in published measurements. It is not tied to one specific real-world water body. Record source provenance and reported limitations/uncertainty for selected values.
+- **Uncertainty representation (B) — ESTABLISHED:** store nominal values and optional uncertainty metadata, such as reported ranges or measurement uncertainty. Uncertainty metadata does not itself authorize random sampling or runtime stochastic variation.
+
+These decisions establish the profile's scientific sourcing and representation approach, not the constituent list, nominal values, concentrations, analytical methods, measurement sources, or salinity metric/basis. Those remain to be selected and documented. The existing rule that salinity is derived from dissolved composition remains; the initial profile's concrete metric and basis remain undecided until its chemistry is finalized.
