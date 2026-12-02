@@ -376,3 +376,8 @@ Schema/audit implications: source records must preserve measurement-versus-deriv
 ## 2026-12-02 — research-source cross-reference
 
 Candidate freshwater chemistry sources, documented parameter coverage, metadata strengths/caveats, direct links and unresolved evidence questions are recorded in [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). Treat all sources as candidates only; sample-level extraction and constituent-specific comparability assessment remain outstanding.
+
+
+## 2026-12-02 — sample-level research mapping update
+
+See [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md) for GLORICH documented parameter columns, units, sample identifiers, source-reference fields, censor/derivation flags, LAGOS-US surface-layer constraints, GRQA cross-source cautions and the GEMStat v3 correction. The pass is documentation-level only; raw sample rows and parameter-specific counts remain outstanding.
