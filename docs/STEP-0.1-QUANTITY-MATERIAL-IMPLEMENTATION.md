@@ -39,6 +39,10 @@ The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cro
 - `MaterialDensityProperty` is currently a standalone version-pinned record, not yet integrated into a material catalog or the initial-MVS parameter schema. Composition metadata, configuration status/provenance, and mass-to-volume derivation remain open. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
+## Latest verification
+
+The phase-volume ledger, positive finite material-density quantity, and version-pinned `MaterialDensityProperty` record passed the full repository CI workflow on commit `aa9fe67e817c7d4e36487c4a808901c45c7d322b`: [run 46778369701](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46778369701). Both Rust engine checks (formatting, Clippy and workspace tests) and GUI typecheck/build completed successfully. This verifies the implemented representation and tests; it does not close catalog integration, material composition, profile status/provenance, or mass-to-volume derivation.
+
 ## Tests added
 - Typed square-metre area representation and canonical unit validation (`area_uses_canonical_square_metre_unit`).
 - Positive finite material mass-density representation, distinct from mass concentration (`material_density_is_positive_finite_and_distinctly_typed`).
