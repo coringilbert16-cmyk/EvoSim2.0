@@ -263,7 +263,7 @@ mod tests {
         let profile_id = ProfileId::new("profile:test").unwrap();
         let condition_metadata = [
             (PatchConditionField::Temperature, "K"),
-            (PatchConditionField::Ph, "pH"),
+            (PatchConditionField::Ph, "1"),
             (PatchConditionField::Pressure, "Pa"),
         ]
         .into_iter()
