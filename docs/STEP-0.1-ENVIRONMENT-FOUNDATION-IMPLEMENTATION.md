@@ -5,7 +5,7 @@
 **Status clarification:** Geometry/topology facts are established. The record's older “not implemented” list is historical; later spatial implementation and reconciliation records supersede it for continuous position, footprint and occupancy. This file does not approve transport or movement algorithms.
 
 
-**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. The latest interim full CI run [46739711126](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46739711126) passed formatting, Clippy, all 77 workspace Rust tests, and the GUI build on commit `2441a896c8a880d39795961113601b955965c38c`. This is not the final Step 0.1 closing run.
+**Status:** Initial finite axial-hex geometry and patch-state contracts implemented; center mapping and executable API corrected on 2026-12-01. The latest interim full CI run [46781684746](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46781684746) passed formatting, Clippy, all 106 workspace Rust tests, and the GUI build on code commit `d2150a17790563724b047b3e0afeb1881953fa48`. This is not the final Step 0.1 closing run.
 **Authority:** Approved developmental specification, including Spatial Contracts 01–04 (hex topology, physical scale, finite-world extent, and continuous organism position). **Decision IDs:** [EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001, EVO-ENV-001]. The live board's Spatial Contract 04 card was corrected to APPROVED [EVO-SPAT-001], its patch-center formula was corrected to use centre-to-centre spacing `d`, and the corrected status/formula were verified by read-back under AUD-010. The board, decision register, executable contract and tested `WorldGeometry::patch_center` formula now agree.
 
 ## Implemented
@@ -46,7 +46,7 @@ The following exclusions describe the earlier geometry-only implementation stage
 
 Still outside this foundation slice:
 - Environmental redistribution, transport laws/rates, boundary exchange execution, and material/energy ledgers.
-- Environmental condition dynamics, concentration-to-inventory coupling, aqueous-volume calibration/allocation, replenishment, and material usability. The optional resolved phase-volume data structure is implemented, but initial-MVS configuration requiredness, status/provenance, and numerical values remain open.
+- Environmental condition dynamics, concentration-to-inventory coupling, aqueous-volume calibration/allocation, replenishment, and material usability. The optional resolved phase-volume data structure and its per-patch/per-category status/provenance sidecar are implemented. Initial-MVS configuration requiredness and numerical values remain open; no phase volumes are inferred from mass or density.
 - World-shape presets or an implicit default radius; a configured world is the actual explicit patch set.
 - Durable serialization or checkpointing.
 
@@ -64,7 +64,7 @@ Still outside this foundation slice:
 
 ## Verification
 
-The phase-volume ledger code commit `0b2b974f9581ba748d515eef712a7d19592fb015` passed the repository CI workflow: [run 46777418924](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46777418924). The workflow includes `cargo fmt --all -- --check`, workspace Clippy with warnings denied, all workspace Rust tests, and the GUI build. A later full workflow on the documentation-updated branch head `ff49d682503999702356eb5c118bf7e721003820` also passed: [run 46777513790](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46777513790).
+The phase-volume ledger representation passed the repository CI workflow on its earlier implementation commit `0b2b974f9581ba748d515eef712a7d19592fb015`: [run 46777418924](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46777418924). The subsequent status/provenance sidecar, absent-versus-zero validation and six new configuration tests passed the full workflow on code commit `d2150a17790563724b047b3e0afeb1881953fa48`: [run 46781684746](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46781684746), including formatting, Clippy, all 106 Rust tests and GUI build.
 
 ## Remaining implementation work
 
