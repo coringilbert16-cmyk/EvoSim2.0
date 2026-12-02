@@ -218,3 +218,14 @@ The user approved all four reference-chemistry scope decisions:
 - **Uncertainty representation (B) — ESTABLISHED:** store nominal values and optional uncertainty metadata, such as reported ranges or measurement uncertainty. Uncertainty metadata does not itself authorize random sampling or runtime stochastic variation.
 
 These decisions establish the profile's scientific sourcing and representation approach, not the constituent list, nominal values, concentrations, analytical methods, measurement sources, or salinity metric/basis. Those remain to be selected and documented. The existing rule that salinity is derived from dissolved composition remains; the initial profile's concrete metric and basis remain undecided until its chemistry is finalized.
+
+## 2026-12-02 approval — reference freshwater data selection
+
+The user approved all four reference-data decisions:
+
+- **Population (A) — ESTABLISHED:** anchor the representative freshwater profile in inland surface waters, specifically lakes and rivers. Do not silently broaden the reference population to groundwater, springs or wetlands.
+- **Nominal-value method (B) — ESTABLISHED:** derive representative nominal values by aggregating measurements from multiple comparable published datasets. The aggregation method and comparability criteria remain to be specified; no particular statistical method is approved yet.
+- **Temporal scope (A) — ESTABLISHED:** define one static initial reference condition. Seasonal and other time-varying chemistry may be considered later, but is not part of this initial profile decision.
+- **Conflicting evidence (B) — ESTABLISHED:** retain conflicting published measurements and document the basis for selecting nominal values. Do not conceal disagreement or automatically exclude a constituent solely because sources disagree.
+
+These decisions define the target population, evidence strategy and initial temporal scope. They do not select publications, datasets, locations, constituents, concentrations, aggregation statistics, acceptance thresholds, or salinity metric/basis. Source quality, comparability, sampling conditions and conflict handling still require explicit methodology. The initial reference-profile salinity metric/basis remains undecided pending finalization of chemistry.
