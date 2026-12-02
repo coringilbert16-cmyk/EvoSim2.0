@@ -241,12 +241,90 @@ impl EnvironmentalConditions {
     }
 }
 
+/// Resolved per-patch phase-volume accounting.
+///
+/// These are explicit volumes, not values inferred from material mass. The
+/// optional unoccupied/non-liquid component is present only when the selected
+/// physical abstraction represents that space separately. A missing ledger is
+/// distinct from a ledger whose phase volumes are explicitly zero.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PatchPhaseVolumes {
+    aqueous: VolumeCubicMetre,
+    mineral_solid: VolumeCubicMetre,
+    organic_particles: VolumeCubicMetre,
+    other_occupied: VolumeCubicMetre,
+    unoccupied_non_liquid: Option<VolumeCubicMetre>,
+}
+
+impl PatchPhaseVolumes {
+    pub fn new(
+        aqueous: VolumeCubicMetre,
+        mineral_solid: VolumeCubicMetre,
+        organic_particles: VolumeCubicMetre,
+        other_occupied: VolumeCubicMetre,
+        unoccupied_non_liquid: Option<VolumeCubicMetre>,
+    ) -> Result<Self, EnvironmentError> {
+        let volumes = Self {
+            aqueous,
+            mineral_solid,
+            organic_particles,
+            other_occupied,
+            unoccupied_non_liquid,
+        };
+        // Reject arithmetic overflow at construction; capacity is checked by
+        // World::new, where the patch's actual geometry is available.
+        volumes.represented_volume()?;
+        Ok(volumes)
+    }
+
+    pub const fn aqueous(self) -> VolumeCubicMetre {
+        self.aqueous
+    }
+
+    pub const fn mineral_solid(self) -> VolumeCubicMetre {
+        self.mineral_solid
+    }
+
+    pub const fn organic_particles(self) -> VolumeCubicMetre {
+        self.organic_particles
+    }
+
+    pub const fn other_occupied(self) -> VolumeCubicMetre {
+        self.other_occupied
+    }
+
+    pub const fn unoccupied_non_liquid(self) -> Option<VolumeCubicMetre> {
+        self.unoccupied_non_liquid
+    }
+
+    /// Sum of mutually exclusive occupied phases, including aqueous volume.
+    pub fn occupied_volume(self) -> Result<VolumeCubicMetre, EnvironmentError> {
+        self.aqueous
+            .checked_add(self.mineral_solid)
+            .and_then(|sum| sum.checked_add(self.organic_particles))
+            .and_then(|sum| sum.checked_add(self.other_occupied))
+            .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow)
+    }
+
+    /// Sum of every explicitly represented phase/space category.
+    pub fn represented_volume(self) -> Result<VolumeCubicMetre, EnvironmentError> {
+        let occupied = self.occupied_volume()?;
+        match self.unoccupied_non_liquid {
+            Some(unoccupied) => occupied
+                .checked_add(unoccupied)
+                .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow),
+            None => Ok(occupied),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Patch {
     id: PatchId,
     coordinate: PatchCoordinate,
     material_inventories: Vec<MaterialInventoryEntry>,
     conditions: EnvironmentalConditions,
+    phase_volumes: Option<PatchPhaseVolumes>,
 }
 
 impl Patch {
@@ -267,6 +345,7 @@ impl Patch {
             coordinate,
             material_inventories,
             conditions,
+            phase_volumes: None,
         })
     }
     pub fn id(&self) -> &PatchId {
@@ -280,6 +359,15 @@ impl Patch {
     }
     pub const fn conditions(&self) -> EnvironmentalConditions {
         self.conditions
+    }
+    /// Attach a resolved phase-volume ledger. Capacity validation occurs when
+    /// the patch is admitted to a World with known geometry.
+    pub fn with_phase_volumes(mut self, phase_volumes: PatchPhaseVolumes) -> Self {
+        self.phase_volumes = Some(phase_volumes);
+        self
+    }
+    pub const fn phase_volumes(&self) -> Option<&PatchPhaseVolumes> {
+        self.phase_volumes.as_ref()
     }
 }
 
@@ -596,6 +684,11 @@ impl World {
                 return Err(EnvironmentError::DuplicatePatchCoordinate);
             }
             geometry.patch_center(patch.coordinate())?;
+            if let Some(phase_volumes) = patch.phase_volumes() {
+                if phase_volumes.represented_volume()?.value() > geometry.patch_volume().value() {
+                    return Err(EnvironmentError::PhaseVolumeExceedsCapacity);
+                }
+            }
         }
         Ok(Self {
             id,
@@ -683,6 +776,8 @@ pub enum EnvironmentError {
     DuplicatePatchId,
     DuplicatePatchCoordinate,
     DuplicateMaterialInventoryEntry,
+    PhaseVolumeArithmeticOverflow,
+    PhaseVolumeExceedsCapacity,
     InvalidPosition,
     EmptyFootprint,
     DuplicateFootprintPatch,
@@ -738,6 +833,12 @@ impl fmt::Display for EnvironmentError {
             }
             Self::DuplicateMaterialInventoryEntry => {
                 f.write_str("patch contains a duplicate material inventory entry")
+            }
+            Self::PhaseVolumeArithmeticOverflow => {
+                f.write_str("patch phase-volume accounting overflowed")
+            }
+            Self::PhaseVolumeExceedsCapacity => {
+                f.write_str("represented patch phase volumes exceed geometric capacity")
             }
         }
     }
@@ -1622,6 +1723,93 @@ mod tests {
         .is_err());
         assert!(LengthMetre::new(f64::INFINITY).is_err());
         assert!(WorldOrigin::new(f64::NAN, 0.0).is_err());
+    }
+
+    #[test]
+    fn patch_phase_volume_ledger_preserves_explicit_categories_and_validates_capacity() {
+        let phases = PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.8).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            VolumeCubicMetre::new(0.05).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            Some(VolumeCubicMetre::new(0.2).unwrap()),
+        )
+        .unwrap();
+        let patch = patch(0, 0, "phase-ledger").with_phase_volumes(phases);
+        let world = World::new(
+            WorldId::new("phase-volume-world").unwrap(),
+            geometry(),
+            BoundaryCondition::Closed,
+            vec![patch],
+        )
+        .unwrap();
+
+        let stored = world.patches()[0].phase_volumes().unwrap();
+        assert_eq!(stored.aqueous().value(), 0.8);
+        assert_eq!(stored.mineral_solid().value(), 0.1);
+        assert_eq!(stored.organic_particles().value(), 0.05);
+        assert_eq!(stored.other_occupied().value(), 0.0);
+        assert_eq!(stored.unoccupied_non_liquid().unwrap().value(), 0.2);
+        assert!((stored.occupied_volume().unwrap().value() - 0.95).abs() < 1e-12);
+        assert!((stored.represented_volume().unwrap().value() - 1.15).abs() < 1e-12);
+    }
+
+    #[test]
+    fn world_rejects_phase_volumes_that_exceed_patch_capacity() {
+        let phases = PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(1.0).unwrap(),
+            VolumeCubicMetre::new(0.8).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        )
+        .unwrap();
+        let patch = patch(0, 0, "over-capacity").with_phase_volumes(phases);
+        assert_eq!(
+            World::new(
+                WorldId::new("over-capacity-world").unwrap(),
+                geometry(),
+                BoundaryCondition::Closed,
+                vec![patch],
+            )
+            .unwrap_err(),
+            EnvironmentError::PhaseVolumeExceedsCapacity
+        );
+    }
+
+    #[test]
+    fn world_counts_explicit_unoccupied_space_against_patch_capacity() {
+        let phases = PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(1.0).unwrap(),
+            VolumeCubicMetre::new(0.2).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            Some(VolumeCubicMetre::new(0.6).unwrap()),
+        )
+        .unwrap();
+        let patch = patch(0, 0, "unoccupied-over-capacity").with_phase_volumes(phases);
+        assert_eq!(
+            World::new(
+                WorldId::new("unoccupied-over-capacity-world").unwrap(),
+                geometry(),
+                BoundaryCondition::Closed,
+                vec![patch],
+            )
+            .unwrap_err(),
+            EnvironmentError::PhaseVolumeExceedsCapacity
+        );
+    }
+
+    #[test]
+    fn phase_volume_ledger_is_not_inferred_or_required_for_other_world_profiles() {
+        let world = World::new(
+            WorldId::new("world-without-phase-ledger").unwrap(),
+            geometry(),
+            BoundaryCondition::Closed,
+            vec![patch(0, 0, "no-phase-ledger")],
+        )
+        .unwrap();
+        assert!(world.patches()[0].phase_volumes().is_none());
     }
 
     #[test]
