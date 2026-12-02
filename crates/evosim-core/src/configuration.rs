@@ -1972,6 +1972,7 @@ mod tests {
             .unwrap_err(),
             ConfigurationError::ZeroSchemaVersion
         );
+    }
 
     #[test]
     fn initial_material_distribution_recipe_families_have_distinct_stable_keys() {
@@ -1994,6 +1995,5 @@ mod tests {
             "explicit_patch_allocation"
         );
         assert_eq!(Family::SeededStochastic.key(), "seeded_stochastic");
-    }
     }
 }
