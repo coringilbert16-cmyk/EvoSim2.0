@@ -174,3 +174,8 @@ Implementation is not implied by this decision. No specific dataset, source cata
 ## 2026-12-02 — reference chemistry evidence research
 
 A candidate dataset research register has been added at [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md). It records published dataset-level coverage and source metadata only. It does not claim raw observations have been extracted, values analysed, datasets approved, or concentration/profile parameters implemented.
+
+
+## 2026-12-02 — research evidence mapping update
+
+The research register now records the documented GLORICH parameter schema and qualifier semantics, LAGOS-US LIMNO layer/source limitations, GRQA harmonization and duplicate-detection findings, and the current GEMStat v3 open archive. These are schema/evidence findings only. No raw sample extraction, concentration analysis, dataset approval, implementation or tests are claimed. See [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md).
