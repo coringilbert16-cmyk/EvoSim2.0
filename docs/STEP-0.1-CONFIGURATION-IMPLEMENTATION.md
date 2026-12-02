@@ -6,7 +6,7 @@
 
 
 **Status:** Initial typed parameter, environment-configuration and run-configuration contracts implemented and audited. Focused tests cover unit/value compatibility, all provenance scopes, duplicate IDs, unresolved values and every run-version pin. The complete approved initial-world schema remains open.
-**Authority:** Approved developmental board, especially Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts. **Decision IDs:** [EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001].
+**Authority:** Approved developmental board, especially the reconstructed [Step 7.8 Configuration & Parameters contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md), Step 7.11B initial-world parameter-status rules and Step 14 canonical configuration/version contracts. **Decision IDs:** [EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001].
 
 ## Implemented
 
@@ -79,7 +79,7 @@ Historical focused configuration-pin evidence: commit `67696775c62f5493151fafaba
 - Snapshot is currently an in-memory Rust value, not a durable serialized checkpoint. Save/load, schema migration and recovery from persisted bytes are not implemented. Exact configuration retention is now covered for in-memory state/snapshot round-trips.
 - Full continuation state is not yet present: scheduler/phase state, active process instances, RNG internal state, event history and material/energy ledgers remain future checkpoint fields. The seed is retained, but no authoritative RNG stream is implemented.
 - The generic parameter set is a typed extension point; the complete board-approved initial-world parameter schema is not yet encoded. Profile identity, cross-parameter provenance scope and value/unit compatibility are enforced, but completeness of the scientific field list remains a separate gate.
-- The GUI does not yet expose environment authoring, validation, save/duplicate/load or run setup. Those user-facing controls require the approved parameter schema and your review before implementation.
+- The GUI does not yet expose environment authoring, validation, save/duplicate/load or run setup. These controls are governed by Step 7.8 §5 and the approved GUI requirements; they remain unimplemented pending completion/review of the parameter schema.
 
 ## Next Step 0.1 gate
 
