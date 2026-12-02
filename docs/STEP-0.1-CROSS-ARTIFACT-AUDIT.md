@@ -344,3 +344,13 @@ Audit the reference-profile evidence contract against these approved requirement
 - Conflicts: preserve conflicting measurements and document the rationale for nominal-value selection; do not silently discard disagreements.
 
 Audit must check source provenance, sampling context, dataset comparability, retained observations/conflicts and traceability from source observations to selected nominal values. Do not invent publications, data, statistical methods or thresholds. The concrete reference-profile salinity metric/basis remains undecided until chemistry is finalized.
+
+## 2026-12-02 approval reconciliation — reference freshwater dataset comparability
+
+Audit requirements:
+- Preserve geographic and climate context across multiple regions.
+- Require documented sampling conditions; define and document reliability criteria before excluding uninterpretable measurements.
+- Support constituent-specific nominal-value aggregation methods without hardcoding a universal statistic.
+- Retain observations by default; exclusions require documented measurement or data-quality justification. Natural extremes alone are insufficient.
+
+Verify source-observation provenance, contextual metadata, traceability of exclusions, constituent-specific aggregation rationale, and retention of conflicting and unusual-but-valid observations. Specific datasets, statistical estimators, minimum metadata, reliability thresholds and exclusion tests remain undecided.
