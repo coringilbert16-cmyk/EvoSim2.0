@@ -75,7 +75,7 @@ These systems must be compatible with this contract, but their implementation be
 
 The world is a **finite explicit set of pointy-top hexagonal patches** using axial coordinates. Interior patches have up to six edge-sharing neighbors. There is no implicit wraparound. Patch identity and membership are explicit; the world is not defined as a rectangular grid.
 
-The historical “40×40” notation does not establish 1,600 patches, a rectangular shape or a radius. The reference patch count/radius and numerical geometry calibration remain UNDECIDED. Patch geometry uses the approved centre-spacing parameter (d) and the approved pointy-top axial mapping; do not revive legacy square-patch area, volume or footprint calculations.
+The historical “40×40” notation does not establish 1,600 patches, a rectangular shape or a radius. The reference patch count/radius and numerical geometry calibration remain UNDECIDED. The approved pointy-top hex geometry uses the relationships \\(A=(\\sqrt{3}/2)d^2\\) and \\(V=A h\\), where `d` is the approved centre-spacing parameter and `h` is effective patch depth. The numerical values of `d` and `h` remain unresolved. The former 5 μm effective-depth value is only a provisional, profile-scoped calibration anchor if explicitly retained. Do not revive legacy square-patch area, volume or footprint calculations.
 
 Organism spatial state remains distinct from patch topology:
 - continuous Cartesian position;
@@ -95,7 +95,7 @@ A patch is the local accounting and environmental-state unit. It may contain:
 
 A patch is not required to represent every material in every profile. Absence, explicit zero, unresolved and not-applicable are distinct states. A missing record must not be interpreted as zero.
 
-Patch capacity/volume constraints apply only where the selected physical representation defines the relevant quantities and their basis. Do not derive occupied volume from mass without an applicable density/phase relationship. Do not invent aqueous fraction, density or universal patch depth.
+Patch capacity/volume constraints apply only where the selected physical representation defines the relevant quantities and their basis. The current configuration implementation includes a patch/field-keyed phase-volume ledger with five categories, canonical m³ units and status/provenance coverage; absent ledger and explicit zero are distinct. This is implementation capability, not a decision that every profile must provide every category. Profile-supplied requiredness and any further physical consistency rules remain unresolved. Do not derive occupied volume from mass without an applicable density/phase relationship. Do not invent aqueous fraction or universal density/depth.
 
 ### 3.3 Material identity, composition and quantity — ESTABLISHED
 
@@ -152,7 +152,7 @@ Where both are recorded:
 - dissolved, particulate, suspended, sediment-associated and other phases remain distinct where the profile requires them;
 - an uncharacterized fraction is not automatically assigned to a known species.
 
-Exact phase schema, speciation/equilibrium calculations and cross-phase conversion mechanisms remain UNDECIDED unless already explicitly defined by a governing contract.
+The five-category phase-volume ledger and its status/provenance behavior are already represented in the Step 0.1 configuration implementation; see [Step 0.1 configuration implementation](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md). What remains UNDECIDED is profile-specific admission/requiredness, physical interpretation and cross-field consistency, plus speciation/equilibrium calculations and cross-phase conversion mechanisms.
 
 ### 3.8 Environmental energy sources — optional capability ESTABLISHED; schema UNDECIDED
 
@@ -177,7 +177,7 @@ The initial freshwater reference scenario is **lake-like**. Reservoir observatio
 
 The reference scenario is static at initialization. It is a profile-scoped starting condition, not a universal ecological or engine constraint.
 
-**Existing MVS overlay requires explicit scope reconciliation:** [Step 7.8 §4.1](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) records temperate near-neutral freshwater, 20 °C, 101.325 kPa, pH 7.2 and a closed finite-world boundary for the initial MVS overlay. This environmental specification does not silently supersede or generalize those entries. Their exact board crosswalk and applicability to the newly approved lake-like reference scenario must be checked before the complete profile schema is declared reconciled. Keep them scoped to the existing MVS overlay unless the governing board explicitly changes that scope.
+**Existing MVS overlay — preserve its complete scope:** [Step 7.8 §4.1](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) records the initial-MVS overlay, not universal defaults. It specifies the finite axial-hex world and six-neighbor/no-wrap topology; the geometry relationships \\(A=(\\sqrt{3}/2)d^2\\) and \\(V=A h\\); unresolved numerical `d` and `h`; the former 5 μm effective depth only as a provisional profile-scoped calibration anchor; temperate near-neutral freshwater at 20 °C, 101.325 kPa and pH 7.2; and a closed finite-world boundary with no implicit replenishment, atmospheric oxygen exchange or energy input. Concentration-based quantities use actual local aqueous volume, distinct from nominal patch volume, organism occupancy and aggregate solid occupancy. A finite dissolved-oxygen reference is retained only if an active MVS process uses oxygen; the fermentative organism must not silently depend on aerobic metabolism. The overlay also requires environmental material pools only as needed by active capabilities, with essential nutrient supply and substrate/ATP accounting kept distinct. This environmental specification does not silently supersede or generalize any of these entries. Their applicability to the lake-like reference profile must be reconciled explicitly; keep them scoped to the existing MVS overlay unless the governing board explicitly changes that scope.
 
 The initially suggested water-based presets are editable starting layouts: lakebed, puddle, tide pool and deep-sea hydrothermal vent. These do not imply that the lake reference profile has been numerically completed, nor do they make the presets fixed ecological templates.
 
@@ -250,11 +250,11 @@ A run pins the exact configuration and relevant model/catalog/schema versions. E
 Initial conditions support:
 1. uniform defaults;
 2. reusable spatial assignment definitions;
-3. explicit patch-level overrides.
+3. explicit patch-level values/overrides.
 
-The resolution/precedence semantics among these layers must be defined without contradicting recipe additive layering. Patch overrides are an initial-condition assignment mechanism; they must not be assumed to silently replace additive material recipe contributions unless an explicit approved rule says so.
+**Approved precedence:** an explicit patch-level override overrides the uniform default for that patch. No additional precedence or conflict rule is approved for overlapping reusable spatial assignment definitions or their interaction with other assignment sources. Preserve the distinction between reusable definitions and resulting patch values, with field/patch provenance.
 
-The exact merge order, conflict behavior and provenance semantics between default assignments, reusable spatial assignments, explicit patch overrides and recipe layers remain to be specified before implementation. Preserve each contribution/source so the final patch value can be explained.
+This assignment precedence is separate from material-recipe additive layering. It does not authorize a patch override to erase, replace or normalize additive recipe contributions. The remaining merge order/conflict behavior among reusable spatial assignments and recipe-derived allocations must be specified without changing either established rule.
 
 ### 5.3 Five material distribution recipe families — ESTABLISHED
 
@@ -280,7 +280,7 @@ For material (m) and patch (p), the intended high-level accounting relationship 
 Q_{m,p}^{generated} = sum_{k=1}^{n} C_{m,p,k}
 ]
 
-where (C_{m,p,k}) is the non-negative contribution of layer (k) to that material/patch, once its family-specific algorithm is approved. This is an accounting expression of additive layering, not an approved recipe formula.
+where (C_{m,p,k}) is the typed contribution of layer (k) to that material/patch, once its family-specific algorithm is approved. This is an accounting expression of additive layering, not an approved recipe formula or a new sign/range rule.
 
 The generated world total is calculated from the resulting patch allocations:
 
@@ -522,4 +522,4 @@ Runtime redistribution, boundary flux execution, chemical kinetics, biological a
 
 ---
 
-**Specification status:** Consolidated environmental model and generation contract drafted. It is ready for a focused specification review and traceability reconciliation; it does not claim that the unresolved items in §10 are decided or that the environment generator/runtime transport is implemented.
+**Specification status:** Consolidated environmental model and generation contract drafted and undergoing focused cross-artifact reconciliation. The approved patch-overrides-uniform-default rule, existing phase-volume implementation boundary and full initial-MVS overlay are reflected here. The unresolved items in §10 remain open; this document does not claim that the environment generator or runtime transport is implemented.
