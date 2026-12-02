@@ -128,7 +128,8 @@ EPA's public NARS data catalogue exposes NLA 2022 Water Chemistry - Data (csv) a
 
 ### 8.3 Extraction order
 
-1. NLA 2022 water chemistry plus metadata, site information and sample grid; preserve survey weights, sample IDs, class, location and summer-2022 scope.
-2. PHALK pH/alkalinity site medians plus source-reference join, after resolving dataset-file license terms.
-3. SWatCh v2 CSV using chunked processing; keep lake/pond and reservoir strata separate and retain fractions/speciation/method/censoring/source lineage.
-4. Continue LAGOS-US LIMNO access work and targeted GEMStat v3 extraction where station classes and licensing permit.
+1. NLA 2022 water chemistry plus metadata, site information, sample grid and hydrographic profile; preserve survey weights, sample IDs, natural/man-made origin, hydrologic class, location and summer-2022 scope.
+2. NLA 2017/2012 repeat-wave comparison, matched by site IDs and restricted to compatible methods/fractions/units; do not count resampled sites as independent observations.
+3. PHALK pH/alkalinity site medians plus source-reference join, after resolving dataset-file license terms.
+4. SWatCh v2 CSV using chunked processing; keep lake/pond and reservoir strata separate and retain fractions/speciation/method/censoring/source lineage.
+5. Continue LAGOS-US LIMNO access work and targeted GEMStat v3 extraction where station classes and licensing permit.
