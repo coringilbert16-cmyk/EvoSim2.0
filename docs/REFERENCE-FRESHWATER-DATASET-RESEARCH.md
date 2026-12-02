@@ -174,3 +174,43 @@ Next, retrieve the official GLORICH CSV archive and LAGOS-US LIMNO package; insp
 - [GEMStat data availability](https://gemstat.org/about/data-availability/)
 - [LAGOS-US LIMNO description and data citation](https://lagoslakes.org/lagos-research-platforms/lagos-us/)
 - [GRQA peer-reviewed methods and coverage analysis](https://essd.copernicus.org/articles/13/5483/2021/)
+
+
+## Retrieval investigation — direct-access routes and execution boundary (2026-12-02)
+
+A second retrieval investigation tested whether the source archives could be accessed through smaller or programmatic routes. It established the following:
+
+### GEMStat v3 — archive inventory inspected; observations not retrieved
+
+The official Zenodo v3 landing page confirms the open record and the 201.3 MB `GFQA_v3.zip` file (MD5 `00f3ea19ce529753977eb3aeb08fbc47`). Its browser preview exposes the archive member inventory. Relevant member files include `Calcium.csv` (29.6 MB), `Chloride.csv` (36.5 MB), `Magnesium.csv` (27.9 MB), `Sodium.csv` (22.1 MB), `Potassium.csv` (24.0 MB), `Bicarbonate.csv` (20.3 MB), `Carbon.csv` (46.2 MB), `Phosphorus.csv` (85.4 MB), `Oxidized_Nitrogen.csv` (110.6 MB), `Other_Nitrogen.csv` (92.6 MB), and the station, parameter and method metadata CSVs. These are archive-member sizes shown by Zenodo's preview, not downloaded or analysed observations. The preview does not itself expose the full CSV rows. The official download link was identified, but the current analysis runtime could not retrieve it.
+
+### GLORICH — official DOI content-negotiation route
+
+PANGAEA's current access documentation confirms that published dataset data can be retrieved programmatically from its DOI as tab-delimited text using HTTP content negotiation or the `?format=textfile` form. It also documents a PANGAEA Data Download Service for filtering tabular data by DOI and parameter values. This creates a route to request only needed data/columns where supported, rather than requiring a browser download of the full archive. However, this environment could not resolve or fetch the PANGAEA host, so no GLORICH rows were retrieved. The filtered-service syntax and returned data still need to be tested against the GLORICH DOI before it is treated as operational for this dataset.
+
+### LAGOS-US LIMNO — EDI REST API confirmed; R-package shortcut corrected
+
+The EDI documentation confirms that data packages and individual data entities are available through the EDI Data Portal, EDIutils, and the PASTA REST API. It specifically documents reading package metadata and individual data entities, as well as creating a package archive. The LAGOS-US LIMNO package identifier is `edi.1439.5` (DOI 10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c).
+
+Important correction: the current public LAGOSUS R package documentation describes `lagosus_get()` as retrieving flat files, but inspection of its current source shows the LIMNO download block commented out; its active implementation downloads LOCUS and DEPTH, not LIMNO. Therefore `lagosus_get()` must not be represented as a working current LIMNO retrieval route. Use the EDI package metadata and individual-entity REST endpoints directly instead. The package metadata and entity list have not yet been successfully fetched in this runtime.
+
+### Execution boundary and next retrieval actions
+
+The execution container has no working external DNS/network access: direct requests to PANGAEA, Zenodo and EDI fail at hostname resolution. The web research interface can inspect public landing pages and some preview metadata, but it cannot open the raw archive download or the relevant API responses in this session. This is an environment limitation, not evidence that the datasets are private or unavailable.
+
+Next technical routes, to test in an environment with outbound HTTP:
+1. GEMStat: request the individual Zenodo archive members or stream the archive and extract only relevant CSVs plus metadata; verify the file checksum before analysis.
+2. GLORICH: test PANGAEA DOI text-file retrieval and the filtered data service against the dataset DOI; record exact query, columns and returned row counts.
+3. LAGOS-US LIMNO: retrieve EML metadata for package `edi.1439.5`, enumerate its entity identifiers and download only relevant tabular entities through the EDI/PASTA REST API.
+4. Parse each source's data dictionary before mapping parameter names; then calculate constituent-specific counts, units/fractions, sample co-occurrence, lake/river coverage, regional and seasonal coverage, censoring/derivation frequencies, and source-overlap/duplicate diagnostics.
+
+No raw observations have been extracted in this second pass. No sample counts, distributions, nominal concentrations, final source selections or statistical estimators have been produced or approved. The earlier documentation-level findings and all approved scientific decisions remain unchanged.
+
+### Additional access-method sources
+
+- [Zenodo GEMStat v3 record and archive-member preview](https://zenodo.org/records/18459694)
+- [PANGAEA programmatic data access and HTTP content negotiation](https://wiki.pangaea.de/wiki/Data_Access_and_Reuse)
+- [PANGAEA Data Download Service documentation](https://ws.pangaea.de/dds-fdp/)
+- [EDI access methods and REST API documentation](https://web-x.edirepository.org/resources/accessing-data)
+- [LAGOSUS current `lagosus_get()` source](https://github.com/cont-limno/LAGOSUS/blob/master/R/get.R)
+- [LAGOS-US LIMNO package DOI](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c)
