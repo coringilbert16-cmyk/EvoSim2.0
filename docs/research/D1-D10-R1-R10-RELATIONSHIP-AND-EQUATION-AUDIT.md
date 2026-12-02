@@ -250,13 +250,13 @@ Recommended order:
 6. Build the combined dependency graph and verify lifecycle coverage: initial viability, maintenance, growth, reproduction and turnover.
 7. Only then derive the final organism environmental dependency list and numerical calibration needs.
 
-**Important limitation:** The repository confirms the common transformation contract, seven categories, individual transformation records register existence, R1–R10 identities and the accounting constraints, but does not contain the full canonical per-definition individual transformation records record contents needed to populate the matrix reliably. The tldraw board read-back was attempted but its editor did not become available in this session. Accordingly, the matrix is intentionally unpopulated rather than fabricated.
+**Important limitation:** The repository and supplied canonical extract confirm the common transformation contract, seven categories, R1–R10 identities and accounting constraints. They do not establish a D1–D10 catalogue. The actual individual transformation rules still need to be inventoried from the authoritative specification. The tldraw board read-back was attempted but its editor did not become available in this session. Accordingly, the matrix is intentionally unpopulated rather than fabricated.
 
 ## Audit conclusion
 
 The shared mathematical framework is now explicit: each committed transformation has a defined extent and signed state-change vector across environmental materials, R1–R10 pools, structures/information and ATP. The sum of those state changes determines system evolution, subject to capability, condition, capacity, atomicity and conservation constraints.
 
-The next substantive task is not to invent ten equations from their labels. It is to retrieve the approved individual transformation records definitions and map each one into this common framework, then verify the resulting transformation-to-R dependencies and equations against the canonical decisions.
+The next substantive task is to inventory the actual named transformation rules in the authoritative specification and map those rules into this common framework. Do not assume a fixed count or invent identifiers.
 
 
 ## 13. Canonical source retrieval attempt — 2026-12-02
@@ -272,7 +272,7 @@ A targeted search of the accessible GitHub repository for D1, D10, transformatio
 
 The canonical board `EvoSim2.0` was located at https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW. Open requests were issued again during the session-wide audit. The board integration returned an opening request, but the open-board listing remained empty/loading and editor execution returned that the board was not open. No board content was read or edited in this session.
 
-The repository audit confirms that the current active branch contains the research framework and environmental decisions but not the canonical per-definition individual transformation records record contents. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
+The repository audit confirms that the current active branch contains the research framework and environmental decisions. It does not establish a D1–D10 catalogue; actual rule-level detail must be taken from the authoritative specification. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
 
 **Current disposition:**
 - Preserve the common accounting framework and its equations as a general bookkeeping contract.
@@ -327,14 +327,14 @@ The shared execution/transaction engine and invariants remain fixed, while expre
 
 ### 14.4 What this source does and does not resolve for the category/resource relationship map
 
-The extract establishes category-level examples and accounting principles, but does not identify which specific individual transformation records record implements each operation or example. Category numbers 1–7 are **not** individual transformation records identifiers. Therefore:
+The extract establishes category-level examples and accounting principles, but does not identify which specific individual transformation records record implements each operation or example. Category numbers 1–7 are **not** individual transformation-rule identifiers. Therefore:
 
-- The ten R-type identities and Category 1–7 functional rules above are now source-verified from the supplied canonical extract.
+- The ten R-type identities and seven category-level functional rules above are source-verified from the supplied canonical extract.
 - Category-level example relationships can be recorded as possible routes, not assigned to any transformation identifier and not treated as universally active pathways.
-- The individual transformation records row identities, individual input/output rule versions, coefficients, exact ATP effects, conditions, dependencies and kinetic/capacity rules remain open until the ten individual transformation records are supplied/read back.
-- Do not infer a one-to-one mapping, distribute seven categories across ten D records, or convert illustrative category examples into fixed D-specific equations.
+- The actual individual rule identities/source locations, input/output versions, coefficients, ATP effects, conditions, dependencies and kinetic/capacity rules remain open until those rules are inventoried and read back.
+- Do not infer a one-to-one mapping, assign invented IDs, or convert illustrative category examples into fixed rule-specific equations.
 
-**Next step:** retrieve the individual individual transformation records records (including unique IDs, versions and exact rule contents). Then audit each record against this verified universal contract and populate the category/resource relationship map. The earlier editor-connection failure remains a tooling limitation only; it no longer blocks use of this supplied category-level canonical extract.
+**Next step:** retrieve the actual individual transformation rules (including unique IDs, versions and exact rule contents). Then audit each actual rule against this verified universal contract and extend the category/resource relationship map. The earlier editor-connection failure remains a tooling limitation only; it does not block use of the supplied category-level canonical extract.
 
 
 ## 15. Correction: no D1–D10 catalogue is established
