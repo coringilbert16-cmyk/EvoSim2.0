@@ -240,3 +240,15 @@ The user approved all four dataset-methodology decisions:
 - **Outlier handling (B) — ESTABLISHED:** retain observations unless there is a documented measurement or data-quality reason for exclusion. An unusual natural value is not, by itself, grounds for exclusion.
 
 These decisions refine the evidence-selection and aggregation methodology. They do not establish specific datasets, statistical estimators, sampling metadata requirements, reliability thresholds, outlier tests or exclusion criteria. Retain source observations, provenance, sampling context and any documented exclusions so nominal values remain traceable. The initial reference-profile salinity metric/basis remains undecided pending finalization of chemistry.
+
+
+## 2026-12-02 approval reconciliation — reference chemistry constituent scope
+
+The user approved the following **ESTABLISHED** reference-chemistry scope:
+
+- **Constituent groups:** the initial reference profile is to cover major dissolved ions, dissolved inorganic carbon, and dissolved nutrients. The exact constituent/species list and nominal concentrations are not selected here.
+- **Dissolved inorganic carbon:** represent dissolved CO2, bicarbonate and carbonate as separately identified species, with a separately derived aggregate total. The aggregate is derived from the species inventory and must not be counted as an additional independent constituent.
+- **Dissolved oxygen:** support oxygen as an optional profile constituent, not a universal requirement. Omission, explicit absence, zero quantity and unresolved status remain distinct.
+- **Nutrients:** represent individual dissolved nutrient species where characterized; optional aggregate analytical nutrient measurements may also be recorded separately. Aggregate measurements are observations, not additional species inventory.
+
+These choices establish constituent coverage and representation only. They do not select exact nutrient species, analytical methods, concentrations, equilibrium/speciation algorithms, constants, tolerances, or the initial reference-profile salinity metric/basis. Preserve provenance and unresolved/absent/zero distinctions, and prevent double counting between species inventories and analytical aggregates.
