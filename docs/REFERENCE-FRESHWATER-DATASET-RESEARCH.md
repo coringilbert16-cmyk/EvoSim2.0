@@ -703,3 +703,61 @@ Sources: [LAGOS-US LIMNO EDI package](https://doi.org/10.6073/pasta/2c58f5a50ab8
 ### 5. Status boundary
 
 This update changes only research-source versioning and the documented retrieval procedure. Dataset admissibility, reference concentrations, nominal-value estimators, salinity metric/basis, and comparability thresholds remain **UNDECIDED**. No new chemical species, environmental material, organism capability, reaction, or runtime default is introduced or approved.
+
+
+## Research continuation — EDI API and nutrient-product lineage (2026-12-02)
+
+**Status:** retrieval and provenance methodology clarified from official documentation and the published Peters et al. data descriptor. This is not raw-data extraction or a scientific approval.
+
+### 1. EDI provides a documented programmatic route for LAGOS-US LIMNO
+
+The Environmental Data Initiative (EDI) documents three supported ways to retrieve data packages: its Data Portal, generated download scripts, and a REST API. The EDIutils R client can retrieve package metadata, individual data entities, or a complete package archive. This establishes a supported programmatic route for the LAGOS-US LIMNO v5 package; the earlier runtime access failure should not be treated as evidence that the package is unavailable.
+
+**Retrieval sequence for EDI 1439.5:**
+1. Read the package EML metadata and confirm the exact package revision and entity identifiers.
+2. Retrieve the full package archive or the necessary observation entities together with metadata.
+3. Preserve the original package files and metadata unchanged.
+4. Inspect the EML attribute definitions and entity-level structure before mapping parameters to EvoSim constituent groups.
+5. Verify the 47-parameter description against actual entity columns; do not assume every parameter is a chemical constituent or relevant to the reference profile.
+
+Sources: [EDI access documentation](https://edirepository.org/resources/accessing-data); [EDI REST API](https://edirepository.org/resources/rest-api); [LAGOS-US LIMNO package](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c).
+
+### 2. Peters et al. 2026 data product: measured layer and lineage
+
+The published data descriptor identifies the data repository as [Figshare DOI 10.25400/lincolnuninz.30546371](https://doi.org/10.25400/lincolnuninz.30546371). It organizes outputs into four stages:
+- source observations before duplicate-site removal;
+- source observations after duplicate-site removal;
+- paired nutrient/streamflow sites prepared for WRTDS;
+- WRTDS estimates and global extrapolations.
+
+The first two stages are observational source data. The later stages are modelled or extrapolated products and must remain separate from measurements in any EvoSim reference-data analysis.
+
+The article reports that duplicate-site processing combined approximately 4,000 duplicate or closely located sites from different source databases. It required more than one year of measurements for included source time series, at least ten months per year with observations, and a minimum of ten measurements per year. Its matching process paired nutrient sites with streamflow sites within 50 km, on a connected river of the same Strahler order. These filters make the product useful for load and time-series work but mean it is not a neutral census of all available freshwater nutrient observations.
+
+For EvoSim:
+- Prefer the source-observation stage only for measured TN/TP corroboration.
+- Keep pre-deduplication and post-deduplication layers distinguishable so the product's own site-combination decisions can be audited.
+- Retain source IDs and metadata to identify overlap with GEMStat, GRQA, Waterbase, WQP/USGS and regional datasets.
+- Do not import its temporal-coverage filters as EvoSim's admissibility rules; they were designed for time-series and nutrient-load modelling.
+- Do not use TN/TP aggregates as substitutes for individual dissolved nutrient species.
+
+Sources: [Peters et al. (2026), Scientific Data](https://doi.org/10.1038/s41597-026-07625-1); [associated Figshare data and code](https://doi.org/10.25400/lincolnuninz.30546371).
+
+### 3. GEMStat v3 archive confirmed as the current open-data target
+
+The official Zenodo record confirms Version 3 is the current archive version identified in this research. It contains a 201.3 MB ZIP, with 80 parameter-group CSV files, station metadata, parameter metadata, analytical-method metadata, and a README explaining entry classes. It represents records available under the open-data policy; additional CC BY-NC records may be accessed separately through the GEMStat portal or data centre.
+
+The archive's own entry-class documentation must be inspected before analysis. Station class must be used to retain inland lakes and rivers and exclude groundwater or other non-target categories. Parameter and method metadata must remain joined to the observation records.
+
+Source: [GEMStat v3 official Zenodo record](https://zenodo.org/records/18459694).
+
+### 4. Updated extraction priorities
+
+The retrieval paths are now documented for the three major archives:
+- GLORICH: PANGAEA DOI/content-negotiation route and pangaeapy.
+- LAGOS-US LIMNO: EDI package metadata/entities/archive through the EDI REST API or EDIutils.
+- GEMStat v3: official Zenodo archive with its complete metadata companions.
+
+HydroNUTS v1.1 remains the current nutrient-aggregate cross-check, and Peters et al. remains a measured TN/TP river supplement with strict separation of observational and model-derived stages.
+
+These documented routes improve reproducibility, but they do not remove the current runtime's unresolved external-host/network limitation. No raw archive has been downloaded or analysed in this pass. All scientific statuses and model architecture boundaries remain unchanged.
