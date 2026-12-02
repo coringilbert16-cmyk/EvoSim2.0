@@ -334,3 +334,14 @@ The user approved:
 4. Retain conflicting published measurements and document how nominal values are selected. Do not automatically discard constituents because sources disagree.
 
 This establishes the evidence and scope strategy, not specific datasets, sources, values, statistical methods, quality thresholds, constituents or salinity metric/basis. Those remain open. The concrete reference-profile salinity metric/basis remains undecided until chemistry is finalized.
+
+## 2026-12-02 approval — reference freshwater dataset comparability
+
+The user approved:
+
+1. Include multiple geographic regions and retain climate/geographic context to evaluate regional differences.
+2. Require documented sampling conditions; exclude measurements that cannot be interpreted reliably. Minimum metadata and reliability criteria remain open.
+3. Select the nominal-value statistic separately for each constituent based on distribution and available evidence. No specific statistic is approved.
+4. Retain observations unless there is a documented measurement or data-quality reason for exclusion. Natural extremes are not automatically outliers to discard.
+
+This defines evidence handling, not the statistical methods, metadata thresholds, exclusion criteria or source datasets. Preserve traceability from source observations through exclusions and nominal-value selection. The reference-profile salinity metric/basis remains undecided until chemistry is finalized.
