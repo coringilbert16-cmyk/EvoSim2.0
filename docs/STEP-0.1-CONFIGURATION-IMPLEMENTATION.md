@@ -92,7 +92,7 @@ Complete the authoritative initial-world configuration schema and its validation
 
 1. Use the reconstructed [Step 7.8 — Configuration & Parameters](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) as the consolidated contract. The original text remains unrecovered; do not infer missing rules from Step 7.3.2 or treat reconstruction as field-schema completion.
 2. Resolve ownership of the initial organism-placement record before adding an owner-specific field or API.
-3. Map every approved initial-world field to a typed SI quantity or explicit derivation, including energy-source records, per-patch condition provenance/ranges and complete patch-local material distributions.
+3. Extend the patch/field-keyed status/provenance contract to the already represented optional phase-volume ledger without duplicating its values or inventing profile requiredness; then map every approved initial-world field to a typed SI quantity or explicit derivation, including energy-source records, per-patch condition ranges and complete patch-local material distributions.
 4. Define approved ranges and cross-field physical-consistency checks only where the board provides authority; preserve all other values as explicitly unresolved/provisional.
 5. Add requirement-specific tests only after the governing schema is approved. Keep the artifact links and status labels synchronized in the meantime; specification completion and its CI gate are separate from synchronization closure.
 
