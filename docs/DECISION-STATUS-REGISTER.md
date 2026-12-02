@@ -162,3 +162,15 @@ The following architectural decisions were explicitly approved by the user after
 ### Approval — initial organism placement ownership (2026-12-02)
 
 Initial placement record ownership is ESTABLISHED. The immutable run configuration owns the initial placement record, including the world location, initial position, heading and explicit footprint. Organism initialization consumes that record to construct the organism's initial biological and spatial state. Thereafter, the organism owns its live biological/spatial state, while Environment maintains its corresponding occupancy/collision index. Configuration does not become a second owner of live state. This decision settles ownership only; it does not set placement values, initialization algorithms, biomass, structural proportions or numerical calibration.
+
+
+## 2026-12-02 approval reconciliation — salinity, water availability, energy sources and operating ranges
+
+The user approved four configuration policies:
+
+- **Salinity (A) — ESTABLISHED:** derive salinity from dissolved material composition; do not add a competing independent salinity field. Exact calculation, basis/speciation details, required inputs and numeric value remain open.
+- **Water availability (A) — ESTABLISHED:** represent physical water quantity only. Organism capabilities govern accessibility; do not add a separate environmental accessibility measure. Capability semantics and implementation remain open.
+- **Environmental energy sources (A) — ESTABLISHED:** permit general optional source records by profile. Such records matter only when a valid biological transformation uses the source. No fixed universal source-category list, universal source presence, source identity, quantity, gradient or external input is implied. Detailed schema remains open.
+- **Operating ranges (A) — ESTABLISHED:** enforce universal physical validity only. Do not add profile-specific preferred/biological operating ranges or additional ecological cross-field constraints under this decision. Independently established dimensional, finite-value, positivity and conservation invariants continue to apply where relevant.
+
+These approvals settle representation and validation policy, not numerical calibration, detailed derivation algorithms, organism capability mechanics or source-specific behavior. The initial-MVS reference chemistry and closed-boundary decisions remain separately governed by their existing approvals.
