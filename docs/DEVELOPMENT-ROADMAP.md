@@ -535,3 +535,10 @@ Physical movement execution/interpolation, environmental redistribution, runtime
 
 **Current milestone:** Step 0.1 — Executable software foundation.  
 **Immediate next task:** Complete the remaining profile-specific material composition/inventory/distribution schema and identify any environmental energy-source fields required by the approved initial-MVS profile without inventing source types or values. Extend status/provenance/validation coverage to each admitted material and energy-source field. Keep initial organism-placement ownership, salinity and water-availability semantics explicitly undecided unless approved; do not invent owners, derivations or defaults. Then complete the adversarial public-API audit. Step 7.8 recovery and the project-wide cross-artifact synchronization audit are complete; neither is an outstanding Step 0.1 recovery gate. The exact final CI run must follow the remaining Step 0.1 implementation corrections. Do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
+
+
+## 2026-12-01 approval reconciliation — Step 0.1 material/environment schema
+
+The user approved separate material identity, composition and inventory allocation; organism-capability-dependent access rather than a universal material usability fraction; multiple configurable environmental distribution recipe kinds with GUI participation and explicit reproducible per-patch allocations preserving totals; and environmental energy-source records distinct from substrate inventories and ATP, with no implicit external energy input in the closed initial MVS.
+
+The composition basis/representation, recipe families and parameters/randomization semantics, and source-specific fields for profiles that use environmental energy sources remain undecided. These are the next schema design gates; do not implement invented scientific details. Step 0.1 remains in progress.
