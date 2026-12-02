@@ -113,3 +113,19 @@ No EvoSim environmental concentration, scenario definition or source weighting i
 - Naderian et al. (2024), [AWQDFGL paper](https://doi.org/10.1016/j.resconrec.2023.107401); [repository](https://github.com/roohollahnoori/AWQDFGL).
 - [LAGOS-NE LIMNO](https://doi.org/10.6073/pasta/08c6f9311929f4874b01bcc64eb3b2d7).
 - [WQP legacy services](https://waterqualitydata.us/webservices_documentation/); [WQX 3.0 services](https://waterqualitydata.us/beta/webservices_documentation/); [USGS dataRetrieval WQX3 guidance](https://doi-usgs.github.io/dataRetrieval/articles/Status.html).
+
+
+## 6. Execution checkpoint — 2026-12-02
+
+The first extraction pass was initiated against the selected primary sources. This is an access/extraction checkpoint, not a completed raw-data analysis:
+
+- **LAGOS-US LIMNO v5:** confirmed EDI package identifier `edi.1439.5`. EDI announced that REST API access requires authentication and an API access key, effective July 30, 2026. No API key or user credentials were supplied. Do not paste an EDI password, JWT or access key into chat or commit it to the repository. The dataset documentation confirms the required chemistry and sampling/laboratory metadata are present, but no LIMNO observation rows were retrieved.
+- **GEMStat v3:** opened the public Zenodo v3 archive and inspected its ZIP preview. It exposes the member inventory, including metadata and relevant Alkalinity, Bicarbonate, Calcium, Chloride, Magnesium, Sodium, Potassium, Carbon, nitrogen, phosphorus, pH, dissolved-gas, temperature and conductance groups. The ZIP is 201.3 MB. The browser preview exposes filenames and sizes, not CSV rows; direct archive retrieval did not complete in this execution. No measurements were parsed.
+- **Water Quality Portal:** verified that its public REST interface supports station, result and summary queries, CSV/TSV output, and filtering by site type, characteristic and date. Its guide warns that legacy WQX 2.2 omits USGS data submitted after March 11, 2024; the WQX 3.0 beta must be considered for current USGS observations. The query interface is a viable extraction route, but no result CSV was successfully retrieved in this pass.
+- **SWatCh v2 and PHALK:** remain secondary targets after a lake-specific row-level dataset is available. Their documented source overlap and harmonization/licensing caveats remain in force.
+
+### Exact next input needed
+
+To continue with LAGOS as the primary dataset, provide EDI package `edi.1439.5` as a downloaded archive, or its LIMNO chemistry CSVs plus the data dictionary and associated source/method metadata. Do not send EDI credentials or API access keys. Once the files are attached, the next pass can normalize observations, reconcile lake identifiers and source lineage, calculate co-sampled chemistry coverage, and produce evidence-backed candidate profiles.
+
+Until raw rows are available, this extraction pass has produced **zero new concentration distributions and zero validated candidate layouts**. The evidence thresholds remain unchanged; no numerical environment values are selected.
