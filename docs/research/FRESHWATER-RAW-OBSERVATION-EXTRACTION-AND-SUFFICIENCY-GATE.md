@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-02  
 **Branch:** research/freshwater-access-schema-audit  
-**Status:** Research plan and evidence gate only. No raw observation rows or scenario concentration profiles are claimed here.
+**Status:** Evidence gate plus source selection. AWQDFGL's pH file has been scanned row-by-row, but no complete co-occurring chemistry profiles or scenario concentration sets have been established.
 
 ## Purpose
 
@@ -53,7 +53,7 @@ Dataset: [SWatCh v2](https://doi.org/10.5281/zenodo.6484939).
 ### Cross-checks — PHALK and AWQDFGL
 
 - PHALK provides pH and alkalinity site summaries and source lineage, but repeated samples are reduced to site medians and it overlaps GEMStat, WQP, Waterbase and other sources. Use it for cross-checking, not as an independent sample pool. Its file-level license conflict remains unresolved.
-- AWQDFGL's public GitHub repository exposes lake-linked pH, turbidity and lake-surface-water-temperature CSVs, plus lake-name/coordinate data. Header and initial-row inspection confirms fields for sample date/year, depth (where supplied), flags and measured value. The inspected pH rows include missing values as well as numeric values, so missingness and flags must be retained. The public repository inventory inspected here does not expose a corresponding major-ion/alkalinity suite; AWQDFGL cannot alone define a complete chemistry profile. Its full distributions and provenance still require row-level extraction and paper/license review.
+- AWQDFGL's public GitHub repository exposes lake-linked pH, turbidity and lake-surface-water-temperature CSVs, plus lake-name/coordinate data. Its pH CSV was scanned row-by-row: 264,062 records, with 85.3% missing or non-numeric values; the numeric values range from pH 2.0 to 11.74, and the coarse distribution has a median near 8.0. Missingness is strongly position-dependent, so this raw file-level distribution must not be treated as representative or used to define a scenario. The repository does not expose a corresponding major-ion/alkalinity suite; AWQDFGL cannot alone define a complete chemistry profile. Preserve flags, source lineage and sampling metadata in any later use.
 
 ### Extraction execution notes
 
