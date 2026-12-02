@@ -124,7 +124,7 @@ The one-boundary membrane representation is provisional. The reference MVS membr
 
 Initial organism placement ownership is ESTABLISHED (2026-12-02): immutable run configuration owns the initial placement record, organism initialization materializes initial biological/spatial state, and Environment maintains occupancy/collision indexing. Do not duplicate live organism state in configuration. Historical board cards still require read-back/correction under AUD-042 before board synchronization can be closed. Step 7.8 — Configuration & Parameters has been reconstructed and re-homed with explicit user approval; its original standalone wording remains unrecovered. The contract is `docs/STEP-7.8-CONFIGURATION-AND-PARAMETERS.md`, mirrored by board card `shape:step-7-8-configuration-and-parameters` on 14.6–14.8. It separates general requirements from the initial-MVS profile overlay and is cross-referenced in the decision register and roadmap. This resolves AUD-022's missing-contract disposition only: the field-level initial-world schema and profile coverage remain IN PROGRESS. Step 7.2 quantity-to-implementation coverage remains open until every admitted initial-world field maps to a typed quantity or explicit derivation (AUD-024).
 
-## 9. Synchronization is not specification completion
+## 8. Synchronization is not specification completion
 
 Synchronization is complete when every artifact accurately records the current authority, status, scope, links and known gaps. It does **not** require resolving scientific questions, recovering missing specifications, completing schemas, implementing deferred behavior, or passing a milestone's implementation CI gate.
 
@@ -139,6 +139,6 @@ For implementation choices not explicitly approved as scientific rules, label th
 
 The synchronization audit checks traceability and consistency of statements. It does not certify the scientific completeness or correctness of the model, implementation, tests or CI.
 
-## 8. Operating rule
+## 9. Operating rule
 
 **No project change is considered reconciled until every affected artifact has been checked and its cross-references updated.** The board, register, checklist, implementation and tests are reviewed as one connected project, while retaining their distinct authority and purpose.
