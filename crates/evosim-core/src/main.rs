@@ -2,6 +2,7 @@ use evosim_core::{
     configuration::{
         ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
         ParameterProvenance, ParameterStatus, PatchConditionField, PatchConditionMetadata,
+        PatchPhaseVolumeField, PatchPhaseVolumeMetadata,
     },
     environment::{
         BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World, WorldGeometry,
@@ -79,8 +80,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
     })
     .collect::<Result<Vec<_>, _>>()?;
+    let phase_volume_metadata = [
+        PatchPhaseVolumeField::Aqueous,
+        PatchPhaseVolumeField::MineralSolid,
+        PatchPhaseVolumeField::OrganicParticles,
+        PatchPhaseVolumeField::OtherOccupied,
+        PatchPhaseVolumeField::UnoccupiedNonLiquid,
+    ]
+    .into_iter()
+    .map(|field| {
+        PatchPhaseVolumeMetadata::new(
+            patch_id.clone(),
+            field,
+            ParameterStatus::Unresolved,
+            ParameterProvenance::new(
+                "m^3",
+                "local executable example",
+                "phase-volume ledger is intentionally absent in this example",
+                profile_id.clone(),
+            )?,
+            false,
+        )
+    })
+    .collect::<Result<Vec<_>, _>>()?;
     let environment = EnvironmentConfiguration::new(metadata, parameters, world)
-        .with_patch_condition_metadata(condition_metadata);
+        .with_patch_condition_metadata(condition_metadata)
+        .with_patch_phase_volume_metadata(phase_volume_metadata);
     let config = SimulationConfig::new(RunId::new("local-run")?, 1, &environment)?;
     let mut simulation = SimulationState::initialize(config);
     simulation.step()?;
