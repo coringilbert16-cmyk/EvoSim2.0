@@ -150,3 +150,16 @@ Implementation remains pending: provide source/dataset provenance and metadata f
 The reference-data implementation contract must preserve geographic/climate context across multiple regions; require documented sampling conditions; allow exclusion only where measurements cannot be interpreted reliably under documented criteria; support constituent-specific nominal-value aggregation methods; and retain observations unless a documented measurement/data-quality reason justifies exclusion.
 
 Implementation remains pending: represent sampling context and geographic/climate metadata; preserve source observations and exclusion rationales; keep aggregation method and evidence traceable per constituent; and test that unusual natural observations are not automatically discarded. Exact metadata requirements, reliability thresholds, statistical estimators and outlier/exclusion rules are not approved and must not be invented. No source datasets or chemistry values are selected.
+
+
+## 2026-12-02 approval — reference chemistry constituent scope
+
+The approved schema scope now includes major dissolved ions, dissolved inorganic carbon, and dissolved nutrients. Dissolved inorganic carbon is represented by separately identified dissolved CO2, bicarbonate and carbonate species plus a separately derived aggregate total. Dissolved oxygen is an optional profile constituent, not a universal field. Nutrients are represented as individual dissolved species where characterized, with optional separate aggregate analytical measurements.
+
+Implementation requirements:
+- Keep species inventory, analytical observations and derived aggregates distinct.
+- Do not count aggregate dissolved inorganic carbon or aggregate nutrient measurements as additional species inventory.
+- Preserve omitted/unresolved/absent/zero semantics for optional and characterized constituents.
+- Retain provenance and status for species quantities, analytical observations and derived values.
+
+This is a schema requirement, not implementation evidence: no code, typed schema, validation, solver, concentration, complete species catalogue or test coverage is claimed by this approval. Exact species selection and the initial reference-profile salinity metric/basis remain open.
