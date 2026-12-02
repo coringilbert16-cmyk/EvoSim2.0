@@ -333,3 +333,14 @@ Add the following to the configuration and cross-artifact audit:
 - **Uncertainty:** nominal values may have optional uncertainty metadata (e.g. ranges or reported measurement uncertainty). Verify that metadata does not implicitly cause runtime random sampling.
 
 Audit the typed representation, provenance, no-double-counting invariants, unresolved-state handling and deterministic behavior. No species, quantities, analytical methods, publications, uncertainty values or reference-profile salinity metric/basis have been selected. The latter remains undecided pending final chemistry selection.
+
+## 2026-12-02 approval reconciliation — reference freshwater data selection
+
+Audit the reference-profile evidence contract against these approved requirements:
+
+- Target population: inland surface waters, specifically lakes and rivers.
+- Nominal values: aggregate measurements from multiple comparable published datasets. Aggregation method and comparability criteria remain undecided.
+- Temporal scope: static initial condition; seasonal/dynamic chemistry is not required.
+- Conflicts: preserve conflicting measurements and document the rationale for nominal-value selection; do not silently discard disagreements.
+
+Audit must check source provenance, sampling context, dataset comparability, retained observations/conflicts and traceability from source observations to selected nominal values. Do not invent publications, data, statistical methods or thresholds. The concrete reference-profile salinity metric/basis remains undecided until chemistry is finalized.
