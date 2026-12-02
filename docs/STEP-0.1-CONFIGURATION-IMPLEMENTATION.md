@@ -70,6 +70,7 @@ Tests cover:
 - all four parameter statuses and required value/absence semantics;
 - required unit/source/rationale/profile provenance;
 - per-patch condition metadata coverage, field-unit/profile matching, status/value consistency, and required-versus-optional unresolved behavior;
+- per-patch phase-volume metadata coverage for all five categories, canonical m³ unit/profile matching, absent-ledger versus explicit-zero semantics, optional unoccupied-volume absence, status/value consistency, and profile-supplied required-unresolved gating;
 - duplicate parameter-ID rejection and mixed-profile rejection;
 - immutable environment version pins and retained initial world;
 - independent mismatch rejection for configuration ID/version, model version, catalog version, schema version and profile ID;
