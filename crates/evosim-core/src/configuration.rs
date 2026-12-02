@@ -2046,4 +2046,20 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn material_distribution_recipe_plan_preserves_repeated_family_instances() {
+        use super::{MaterialDistributionRecipeFamily as Family, MaterialDistributionRecipePlan};
+
+        let plan = MaterialDistributionRecipePlan::new(vec![
+            Family::Uniform,
+            Family::LocalizedDeposit,
+            Family::Uniform,
+        ]);
+
+        assert_eq!(
+            plan.layers(),
+            &[Family::Uniform, Family::LocalizedDeposit, Family::Uniform]
+        );
+    }
 }
