@@ -87,19 +87,19 @@ AUD-006 is resolved: the live board semantic status/scope pass and cross-artifac
 | AUD-040 | `DEVELOPMENT-ROADMAP.md` | The roadmap had overbroad governing-decision lists (including all 13 IDs on unrelated tasks), generic ALL-IDs placeholders, and 87 checklist items whose links did not distinguish decision-register, governing-contract/board, implementation-location and verification-evidence roles. | Narrowed 48 overbroad mappings to task-relevant stable IDs; replaced all eight generic ALL-IDs placeholders; classified the 87 affected links by role and added 53 missing governing-contract links. Post-update read-back verified 276/276 checklist items have a decision-register link and an explicit governing contract/source, with no remaining 10+ ID lists or generic decision placeholders. | RESOLVED — ROADMAP LINKS AND SCOPE VERIFIED |
 | AUD-041 | `DEVELOPMENT-ROADMAP.md`, `TRACEABILITY-AND-SYNCHRONIZATION.md`, `STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md`, `ARCHITECTURE.md`, and Step 0.1 implementation records | Several documents blurred the project-wide synchronization audit with Step 0.1 exit criteria; the empty-parameter constructor behavior was phrased as a universal run-readiness rule; and architecture wording could imply settled derivation semantics for water availability/salinity. | Removed the synchronization audit from Step 0.1 exit criteria in the roadmap, protocol and executable contract; retained it as a separate project-wide workstream. Reclassified empty-parameter rejection as a provisional current implementation choice, clarified water-availability/salinity semantics remain undecided, and separated the spatial API correctness audit from synchronization. CI references are labelled as last-recorded evidence, not current-head verification. | RESOLVED — STATUS/SCOPE WORDING RECONCILED |
 
-## 3A. Live board inventory — inspected 2026-12-01
+## 3A. Live board inventory — refreshed 2026-12-01
 
-The last successful board inventory read-back on 2026-12-01 returned 20 pages. The page/shape inventory below is retained from that successful read-back; no new board inventory was obtained in the current pass. Page/card IDs, not page titles alone, are used in the decision register.
+A fresh page/shape read-back after recent remote board edits and the Step 7.2 matrix companion-card addition returned **20 pages and 322 shapes**. The page counts below are current at this read-back. This count refresh is not a repeat of the earlier full semantic status/crosswalk audit; the previously recorded 163 status-bearing-card review and 36 decision-bearing-card crosswalk review remain evidence from that earlier pass. The current matrix card and governance-watchlist edits were individually read back.
 
-| Board page | Page ID | Shape count |
+| Board page | Page ID | Current shape count |
 |---|---|---:|
-| 00 — Governance & Traceability | `page:l7PvNegLoUW1IjUIKjqn-` | 14 |
-| 00 — Overview & Integrated Model | `page:page` | 53 |
+| 00 — Governance & Traceability | `page:l7PvNegLoUW1IjUIKjqn-` | 13 |
+| 00 — Overview & Integrated Model | `page:page` | 50 |
 | 01 — Project Charter & Core Principles | `page:jD1SRy5TgzvLCBaCRtill` | 33 |
 | 02 — Shared Material System | `page:tWSXu_wIgB_4jFGI-6Gzg` | 3 |
-| 03 — Reactions Foundation | `page:r4Q4nGjhl7slx2YnofSbS` | 112 |
-| 04 — Structures & Information | `page:3YIMJzWqoRDHXBwGzB-xt` | 159 |
-| 05 — Environment | `page:pfnCJ-TwEY-4bRZaOgBxz` | 27 |
+| 03 — Reactions Foundation | `page:r4Q4nGjhl7slx2YnofSbS` | 8 |
+| 04 — Structures & Information | `page:3YIMJzWqoRDHXBwGzB-xt` | 29 |
+| 05 — Environment | `page:pfnCJ-TwEY-4bRZaOgBxz` | 15 |
 | 06 — Growth | `page:FEVtyfYeUiwnY16_3x3Cj` | 7 |
 | 07 — Reproduction | `page:DPYquPYDdGQANfDC8FzsE` | 7 |
 | 08 — Viability & Maintenance | `page:L_M9AzLpnu28AipJG8aBH` | 6 |
@@ -107,26 +107,25 @@ The last successful board inventory read-back on 2026-12-01 returned 20 pages. T
 | 12 — Software Architecture | `page:N3qtZBHeISg7E9gsaOInF` | 9 |
 | 13 — Minimum Viable Simulation | `page:c2_M0DWAkGNgsEwJM_of1` | 17 |
 | 14 — Canonical Data Contracts (Index) | `page:HHtyngQ-xa0aQqn7NHtjS` | 3 |
-| 14.1–14.3 — Core Data Contracts & Entity Schemas | `page:Xkcr88FS1YX--HxwXQiJg` | 10 |
+| 14.1–14.3 — Core Data Contracts & Entity Schemas | `page:Xkcr88FS1YX--HxwXQiJg` | 12 |
 | 14.4–14.5 — Transformations & Processes | `page:V5d3SZx6bRCTviyJZvhlr` | 27 |
-| 14.6–14.8 — Persistence, Validation & Configuration | `page:QmbLi6ts4hUFWm1yyx39c` | 17 |
+| 14.6–14.8 — Persistence, Validation & Configuration | `page:QmbLi6ts4hUFWm1yyx39c` | 18 |
 | 14.9–14.10 — Events, Observability & Acceptance | `page:3YQNIXpIB1QOYKr0nsbGV` | 18 |
 | 14.11 — Algorithms, Chemistry & Numerical Specifications | `page:GUa5RqwAabti_xHoWm_hG` | 16 |
-| 14.11B — Initial World & Numerical Calibration | `page:ZC6TSbqidzOCXx3vQ1VPn` | 24 |
+| 14.11B — Initial World & Numerical Calibration | `page:ZC6TSbqidzOCXx3vQ1VPn` | 25 |
 
-The last successful read-back located the Governance & Traceability watchlist card `shape:traceability-known-conflicts`, which points to this audit. The high-density Reactions and Structures pages, and the full MVS/calibration sequence, still require a complete semantic status/content reconciliation. Current-session board access is pending.
-
+The Step 7.2 source card `shape:mvs-step7-2-canonical-units-quantities` is paired with the companion matrix card `shape:step72-initial-world-quantity-matrix` on page 14.1–14.3. The Governance & Traceability watchlist card `shape:traceability-known-conflicts` now marks AUD-024 resolved and records the remaining field-level schema work separately.
 ### 3B. Live decision-ID and board-reference integrity — inspected 2026-12-01
 
 The last successful live-board pass verified the cross-reference layer:
 
-- Fresh board inventory and semantic scan (2026-12-01): **20 pages, 318 total shapes, 260 geo cards**; 163 cards contain at least one explicit status term (APPROVED / ESTABLISHED / PROVISIONAL / UNDECIDED / SUPERSEDED / OPEN / PENDING / DRAFT / CLOSED). All 163 were reviewed for status scope and contradictory wording.
+- Last full semantic inventory baseline (2026-12-01, before the current matrix-card update): **20 pages, 318 total shapes, 260 geo cards**; 163 cards contained at least one explicit status term (APPROVED / ESTABLISHED / PROVISIONAL / UNDECIDED / SUPERSEDED / OPEN / PENDING / DRAFT / CLOSED), and all 163 were reviewed for status scope and contradictory wording. The refreshed page/shape count is now 20 pages and 322 shapes; the current pass did not repeat the full 163-card semantic review.
 - The Decision Status Register contains **13 unique stable decision IDs**. All 13 appear on the live board, and the board contains no unregistered decision IDs.
 - The Decision Status Register contains **37 unique `shape:` references**; all 37 resolve to live shapes on the current board.
 - The protocol no longer duplicates the decision/status crosswalk; it points to the register as the single status authority.
 - All **36 decision-bearing board cards** now display the register's authoritative status wording and link to the exact Decision Status Register crosswalk section. Read-back found no missing decision-card status prefix or register link (the governance watchlist links to the synchronization audit).
 
-The fresh read-back verifies current decision-ID and link integrity for all 36 decision-bearing cards and confirms that the 163 status-bearing cards use scoped, consistent wording. This is a synchronization/traceability finding only; it does not certify scientific completeness, code correctness, test sufficiency or milestone completion.
+The earlier full semantic read-back verified decision-ID and link integrity for all 36 decision-bearing cards and scoped wording across the 163 status-bearing cards. This pass separately read back the new Step 7.2 matrix companion card and the updated governance watchlist. The current count refresh is not a new full-board semantic certification; synchronization/traceability does not certify scientific completeness, code correctness, test sufficiency or milestone completion.
 
 ## 4. Audit coverage register
 
