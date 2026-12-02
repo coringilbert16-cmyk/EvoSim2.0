@@ -888,3 +888,78 @@ Continue to record literature values only with their original population, waterb
 ### 8. Architectural boundary preserved
 
 All conclusions remain contextualized within the established EvoSim design: finite freshwater world; patch-level aggregate inventories; chemically meaningful environmental materials; elemental/nested composition; direct species separate from aggregate measurements; pH as a condition variable; DIC as a non-duplicative aggregate; salinity derived from dissolved composition; and biological accessibility distinct from environmental abundance. No per-ion/per-molecule simulation, new material catalogue, new reaction, or runtime stochasticity is introduced by this research.
+
+
+## Research continuation — nutrient species, major-ion weighting, and oxygen dynamics (2026-12-02)
+
+**Status:** further literature synthesis only. No raw archive extraction or new scientific approval.
+
+### 1. Dissolved nitrogen forms: a large multi-biome stream synthesis
+
+Wymore et al. (2021), *Gradients of Anthropogenic Nutrient Enrichment Alter N Composition and DOM Stoichiometry in Freshwater Ecosystems*, Global Biogeochemical Cycles, DOI [10.1029/2021GB006953](https://doi.org/10.1029/2021GB006953), presents a geographically extensive synthesis of stream-water nitrogen chemistry.
+
+The study reports more than 73,000 water samples from 2,035 sites across temperate, tropical, boreal, desert and arctic biomes. It examines total dissolved nitrogen (TDN), dissolved organic nitrogen (DON), ammonium (NH4+) and nitrate (NO3−), and how the composition of dissolved nitrogen changes along gradients of nitrogen enrichment.
+
+Its reported broad result is that under low total dissolved nitrogen the dominant form is highly variable, while with increasing nitrogen enrichment the dissolved nitrogen pool shifts toward primarily inorganic forms.
+
+**EvoSim implications:**
+- This is a much closer match to the approved dissolved-nutrient scope than TN/TP-only global compilations.
+- It supports keeping DON, ammonium and nitrate as distinct measured forms when data are available, rather than representing all dissolved nitrogen as a single interchangeable nutrient.
+- The relationship between nutrient abundance and nutrient form is context-dependent; do not impose a fixed dissolved-N partition or recipe.
+- This is stream-focused and does not supply an equivalent global lake distribution. Keep its population and biome coverage explicit.
+- It does not establish organism uptake capability or a universal nitrogen limitation rule.
+
+Source: [Wymore et al. (2021), Global Biogeochemical Cycles](https://doi.org/10.1029/2021GB006953).
+
+### 2. Major-ion summaries depend on weighting and waterbody population
+
+Dordoni et al. (2023) report both volume-weighted compositions and medians for lakes and reservoirs. Their volume-weighted average composition differs from the waterbody-level median composition: volume-weighted lakes trend toward sodium-chloride-type chemistry, while the weighted medians for both lakes and reservoirs are described as calcium-bicarbonate type. The selected ion-balanced subset includes 247 lakes and 66 reservoirs, not a census of all inland surface waters.
+
+This difference is methodologically important. A volume-weighted global composition answers a different question from the median waterbody composition:
+- volume weighting gives greater influence to large waterbodies;
+- a waterbody-level median gives each included waterbody one contribution to the distribution;
+- a sample-level median may additionally overweight heavily sampled locations unless sampling is normalized.
+
+**EvoSim implication:** the choice of statistical unit and weighting scheme must be explicit before a nominal reference chemistry is chosen. Do not cite a “global average lake” without stating whether it is sample-, site-, waterbody-, or volume-weighted. The existing decision about reference-population construction remains open.
+
+Source: [Dordoni et al. (2023)](https://doi.org/10.3389/frwa.2023.1084050).
+
+### 3. Dissolved oxygen is strongly dynamic and scale-dependent
+
+Three accessible studies reinforce that oxygen is not a fixed background constant:
+
+- A global river study using 118 million paired dissolved-oxygen and water-temperature observations from more than 125,000 locations in 93 countries found hypoxia (DO below 2 mg/L) at 12.6% of river sites across 53 countries. High-frequency records showed a median hypoxic-event duration of about three hours, with events most likely to begin at night. This demonstrates that sparse daytime sampling can miss short-lived low-oxygen events. Source: [Extent, patterns, and drivers of hypoxia in the world's streams and rivers](https://doi.org/10.1002/lol2.10297).
+- A northern-lake analysis of 2.6 million observations from 8,288 lakes (1960–2022) found widespread bottom-water oxygen declines associated with climate-driven changes in summer stratification. Small lakes and large lakes showed different responses. This is a northern-lake population, not a global freshwater reference. Source: [Climate-driven deoxygenation of northern lakes](https://doi.org/10.1038/s41558-024-02058-3).
+- A 2026 global river analysis estimates DO for 21,439 rivers over 1985–2023 using Landsat and climate data, reporting broad deoxygenation trends. These are remotely sensed/model-estimated values, not direct in-situ measurements, and must remain a separate evidence class. Source: [Sustained deoxygenation in global flowing waters under climate warming](https://doi.org/10.1126/sciadv.aef3132).
+
+A 2026 review also synthesizes declines in surface-water DO across lakes and rivers, while documenting substantial regional differences and increases in a subset of rivers. Source: [Deoxygenation in inland freshwater systems](https://doi.org/10.1038/s43017-026-00795-x).
+
+**EvoSim implications:**
+- This evidence supports retaining oxygen as an optional dissolved constituent, consistent with the existing decision; it does not justify making oxygen mandatory or selecting a default concentration.
+- If oxygen is present in a static reference profile, its value must be interpreted with temperature and waterbody/depth context. Saturation percentage, concentration and partial pressure are not interchangeable.
+- Lake surface/epilimnetic oxygen cannot stand in for bottom-water oxygen; river spot samples cannot capture diel minima reliably.
+- If future simulation dynamics represent oxygen consumption or production, that is a separate model-design decision and must not be smuggled into the current static reference chemistry.
+- A global trend estimate or modeled oxygen field must not be substituted for direct measured concentrations without explicit labeling.
+
+### 4. Major-ion and oxygen evidence status
+
+| Topic | New evidence contribution | Limitation retained |
+|---|---|---|
+| Dissolved nitrogen composition | >73,000 stream samples, >2,000 sites, multiple biomes; TDN, DON, NH4+, NO3− | Stream-focused; not a global lake distribution |
+| Lake/reservoir major ions | Weighting changes apparent global composition; waterbody-level medians and volume-weighted means answer different questions | Selected literature/database subset; reservoirs are not natural lakes |
+| River hypoxia | Very large paired DO-temperature dataset; short nighttime events are important | River-focused; observed event prevalence is not a static reference value |
+| Lake oxygen | Multi-decade northern-lake records show stratification and depth effects | Northern-lake focus; bottom-water trends not a universal lake profile |
+| Global river oxygen trend | Broad modeled estimates across 21,439 rivers | Remote-sensing/model estimates, not direct in-situ samples |
+
+### 5. Consolidated research implications
+
+The accessible evidence now supports a more precise research approach:
+1. Preserve distinct lake, river and reservoir strata while evaluating evidence.
+2. Preserve sample/site/waterbody/volume weighting as separate analytical choices.
+3. Treat major-ion water types as compositional patterns, not as a fixed recipe.
+4. Preserve dissolved nutrient species and dissolved organic fractions separately from TN/TP.
+5. Treat oxygen as a context-sensitive optional constituent, not a fixed universal background level.
+6. Keep surface, epilimnetic, bottom-water and river spot-sample observations distinct.
+7. Keep direct observations, harmonized derivatives, remote-sensing estimates and model extrapolations in separate evidence classes.
+
+No nominal concentration, oxygen inclusion requirement, nutrient partition, waterbody weighting scheme, salinity formula, or new dynamic reaction has been approved. Existing architecture and decision statuses remain unchanged.
