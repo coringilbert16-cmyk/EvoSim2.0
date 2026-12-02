@@ -901,12 +901,8 @@ mod tests {
             pressure_required,
         )
         .unwrap();
-        EnvironmentConfiguration::new(
-            base.metadata().clone(),
-            base.parameters().clone(),
-            world,
-        )
-        .with_patch_condition_metadata(metadata)
+        EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
+            .with_patch_condition_metadata(metadata)
     }
 
     #[test]
