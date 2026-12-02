@@ -24,11 +24,12 @@ This register records dataset-level metadata and observed parameter coverage sta
 ### 2. GEMStat — UNEP GEMS/Water
 
 - **Waterbody class:** global freshwater monitoring; river stations dominate, with lake stations also represented. Groundwater is also present in the wider archive and must be filtered out for this project.
-- **Scale and time:** as of January 2026, more than 61 million entries, over 31,000 stations (source page's reported figure), and more than 90 participating countries. The documented temporal span is 1906–2023; recent 2024–2025 sampling is available for a named subset of countries.
-- **Parameter coverage:** more than 600 parameters, classified using the CUAHSI Hydrosphere Ontology; chemical parameters dominate, with inorganics and nutrients among the major groups.
-- **Context/quality features:** data are supplied by national hydrological services and other providers; the archive provides station, parameter and analytical-method metadata. Open data are available through the GEMStat Zenodo archive; provider data policies and attribution requirements apply.
+- **Full GEMStat portal coverage:** as of January 2026, the portal reports more than 61 million entries, over 31,000 stations and more than 90 participating countries. Its broad temporal span is reported as 1906–2023, with some 2024–2025 sampling from named countries.
+- **Latest verified public archive:** Version 3 (published 2026-02-02; DOI 10.5281/zenodo.18459694) includes over 50 million measurements on 622 parameters from 22,982 stations in 42 countries over 1906–2024. This is the open-data subset, not the full portal holdings.
+- **Parameter coverage:** more than 600 parameters in the full portal, classified using the CUAHSI Hydrosphere Ontology; chemical parameters dominate, with inorganics and nutrients among the major groups.
+- **Context/quality features:** the downloadable archive includes separate station, parameter and analytical-method metadata files. It contains data available under the open-data policy; additional CC BY-NC records may be available via request. Provider access policies and attribution requirements apply.
 - **Assessment:** high-priority global monitoring source and likely useful for both waterbody classes, but parameter-level and station-level coverage must be measured before inclusion. Strong regional imbalance and source/provider heterogeneity require explicit treatment.
-- **Sources:** [GEMStat data availability and coverage](https://gemstat.org/about/data-availability/); [GEMStat data policy and access](https://gemstat.org/data-gemstat/); [GEMStat v3 open archive, DOI 10.5281/zenodo.14230628](https://doi.org/10.5281/zenodo.14230628).
+- **Sources:** [GEMStat data availability and coverage](https://gemstat.org/about/data-availability/); [GEMStat data policy and access](https://gemstat.org/data-gemstat/); [GEMStat v3 open archive, DOI 10.5281/zenodo.18459694](https://doi.org/10.5281/zenodo.18459694).
 
 ### 3. LAGOS-US LIMNO — United States lake chemistry
 
@@ -102,3 +103,74 @@ This register records dataset-level metadata and observed parameter coverage sta
 - The initial profile's salinity metric and basis.
 
 **No concentration values or final dataset selections are approved by this research register.**
+
+
+## Sample-level research pass — parameter and metadata mapping (2026-12-02)
+
+**Research status:** documentation-level extraction completed for GLORICH; actual raw sample rows have not yet been downloaded or analysed. GEMStat v3 archive contents and scale have been verified. LAGOS-US LIMNO sample-level package and data dictionary remain to be inspected. Do not describe this pass as a statistical analysis or sample-level concentration extraction.
+
+### GLORICH parameter mapping from its official data documentation
+
+The official GLORICH documentation defines the hydrochemistry table as primarily per-sample, with some literature-derived averages. Its observation keys and context include `STAT_ID`, `RESULT_DATETIME`, `SAMPLE_TIME_DESC`, `SAMPLING_MODE`, and `Ref`. The references table resolves `Ref` to full source citations. A separate sampling-location table supplies station name, original station ID, country, state, latitude, longitude and coordinate system.
+
+Documented constituent columns and units:
+
+| Approved scope | GLORICH columns | Documented form/unit |
+|---|---|---|
+| Major cations | `Ca`, `Mg`, `Na`, `K` | Dissolved; µmol L-1 |
+| Major anions | `Cl`, `SO4` | Dissolved; µmol L-1 |
+| Other ions | `F`, `DSr` | Dissolved; µmol L-1 |
+| Carbonate species / carbon | `HCO3`, `CO3`, `DIC`, `TIC` | µmol L-1; bicarbonate and carbonate explicitly identified; DIC and TIC aggregate carbon measurements |
+| CO2 evidence | Separate calculated pCO2 data file | Partial pressure, not a dissolved CO2 concentration column |
+| Nitrogen | `NO3`, `NO2`, `NO2_NO3`, `DNH4`, `DIN`, `TIN`, `DN`, `DON`, `TN`, `TON`, `TKN`, `DKN`, `PN`, `PON` | µmol L-1; includes dissolved species and distinct dissolved/total/particulate aggregate forms |
+| Phosphorus | `DP`, `DIP`, `TP`, `TIP`, `PP` | µmol L-1; dissolved and total/particulate forms kept distinct |
+| Optional oxygen | `DO_mgL`, `DOSAT` | Dissolved oxygen mg O2 L-1; saturation % |
+
+The documented columns provide a strong river-source match for major dissolved ions, DIC, several dissolved nutrient species and optional dissolved oxygen. They do not establish the number of usable observations per column, their joint co-occurrence in the same samples, or regional/seasonal representativeness. The exact parameter names above are the database's documented names, not yet an approved complete model species catalogue.
+
+### GLORICH observation qualifiers and derivation semantics
+
+The official documentation defines these remarks:
+
+- `<`: concentration below detection limit; the stored concentration is half the provided detection limit.
+- `>`: value considered higher than the reported value.
+- `avg`: value averaged over a sampling period.
+- `U`: sample not filtered.
+- `LAB`: pH or specific conductivity measured in the laboratory rather than instantaneously in the field.
+- `Charge`: alkalinity calculated by charge balance in cited literature.
+- `C`: calculated value; examples include alkalinity calculated from reported HCO3 and CO3, DOC/TOC/POC calculated from the other two carbon measurements, and oxygen saturation calculated from dissolved oxygen and water temperature.
+- `20°C`: specific conductivity refers to 20°C.
+
+This directly supports retaining qualifiers and distinguishing direct observations from calculated values. The half-detection-limit convention must not be mistaken for an uncensored direct measurement; preserve the original censoring flag and limit. Likewise, GLORICH's calculated alkalinity is not independent of the bicarbonate/carbonate inputs. Avoid counting both inputs and calculated aggregate as independent inventory values.
+
+### GEMStat version correction
+
+The current open archive is Version 3, DOI [10.5281/zenodo.18459694](https://doi.org/10.5281/zenodo.18459694), published 2026-02-02. It includes over 50 million measurements, 622 parameters, 22,982 stations, 42 countries and records from 1906–2024. The archive contains 80 parameter-group CSVs plus station, parameter and analytical-method metadata files. It represents the open-data subset; the full portal reports broader coverage and additional restricted or limited-access data. Version 2 (DOI 10.5281/zenodo.14230628) is superseded for current open-archive work.
+
+### Lake-source constraints
+
+LAGOS-US LIMNO is a harmonized lake source of epilimnetic/surface-water observations from 1975–2021, assembled from WQP, NEON and the US EPA National Lakes Assessment. Its documentation reports nutrients, dissolved organic carbon, dissolved oxygen, pH, alkalinity, conductivity and numerous ions, with sampling dates, methods and laboratory metadata. This makes it a relevant lake counterpart to GLORICH, but only for its sampled subset and surface/epilimnetic layer. LAGOS-US LIMNO does not directly include the separate LAGOS-NE LIMNO data module; some northeastern/midwestern lake observations may therefore require a separate LAGOS-NE check.
+
+### Cross-source synthesis caution
+
+The published GRQA paper demonstrates that multi-source harmonization creates substantive parameter-name, unit and chemical-form ambiguities. It reports different parameter-specific site counts and describes retaining source values and units alongside harmonized forms. Its duplicate-detection method used spatial proximity and matching-date time-series comparisons across overlapping sources. It also found that Europe and North America were best represented overall, while Africa and much of Asia had sporadic coverage. These findings support parameter-specific coverage assessment, lineage tracking, duplicate checks and explicit regional coverage reporting; they do not establish the suitability of any particular nominal concentration.
+
+### Retrieval boundary and next actions
+
+This research pass inspected public source documentation and metadata descriptions. The 150.5 MB GLORICH archive and 201.3 MB GEMStat v3 archive were not successfully retrieved into the analysis runtime in this pass, and the LAGOS-US LIMNO tabular package was not opened. Therefore:
+
+- No raw observation rows were extracted.
+- No per-parameter counts, distributions, regional/seasonal stratification, joint-completeness statistics or duplicate records were calculated.
+- No concentrations, nominal values, dataset selections, or estimator were approved.
+
+Next, retrieve the official GLORICH CSV archive and LAGOS-US LIMNO package; inspect dictionaries and raw columns; compute parameter-specific and co-occurrence coverage; classify lake/river and surface/depth context; trace derived/censored values; then compare candidate observations and distributions. Only after that should candidate datasets and nominal-value methods be brought forward for approval.
+
+### Sources for this pass
+
+- [GLORICH official PANGAEA record and archive](https://doi.pangaea.de/10.1594/PANGAEA.902360)
+- [GLORICH official database documentation PDF](https://oceandata.azti.es/thredds/fileServer/MISSION_ATLANTIC/GLORICH_2019/Documentation_Final_2019_05_24.pdf)
+- [GLORICH University of Hamburg overview](https://www.geo.uni-hamburg.de/en/geologie/forschung/aquatische-geochemie/glorich.html)
+- [GEMStat v3 public archive](https://doi.org/10.5281/zenodo.18459694)
+- [GEMStat data availability](https://gemstat.org/about/data-availability/)
+- [LAGOS-US LIMNO description and data citation](https://lagoslakes.org/lagos-research-platforms/lagos-us/)
+- [GRQA peer-reviewed methods and coverage analysis](https://essd.copernicus.org/articles/13/5483/2021/)
