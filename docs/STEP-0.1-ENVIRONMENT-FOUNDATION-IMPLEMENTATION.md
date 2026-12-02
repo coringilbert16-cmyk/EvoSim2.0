@@ -28,6 +28,8 @@
   - centre mapping `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`; each of the six axial neighbors is exactly distance `d` from its patch center
 - Twelve distinct organism headings at 30° intervals are represented independently of the six patch-neighbor directions.
 - Existing patch-local material inventory identity and quantity-basis rules remain in place.
+- `PatchPhaseVolumes` represents per-patch aqueous, mineral-solid, organic-particle, other occupied, and optional explicitly represented unoccupied/non-liquid volumes. `World::new` validates that all represented categories fit within the patch's derived geometric capacity. A missing ledger remains distinct from an explicit zero-valued ledger; general world construction does not require every profile to provide one.
+- This is phase-volume accounting only. It does not derive volume from material mass, define density/composition properties, set aqueous fractions, or establish material/energy conservation ledgers.
 - Existing closed/open/reservoir boundary definitions remain explicit. Missing neighbors are world edges; topology does not wrap.
 
 ## Provisional and undecided mechanics
@@ -44,7 +46,7 @@ The following exclusions describe the earlier geometry-only implementation stage
 
 Still outside this foundation slice:
 - Environmental redistribution, transport laws/rates, boundary exchange execution, and material/energy ledgers.
-- Environmental condition dynamics, implicit concentrations, aqueous volumes, replenishment, and material usability.
+- Environmental condition dynamics, concentration-to-inventory coupling, aqueous-volume calibration/allocation, replenishment, and material usability. The optional resolved phase-volume data structure is implemented, but initial-MVS configuration requiredness, status/provenance, and numerical values remain open.
 - World-shape presets or an implicit default radius; a configured world is the actual explicit patch set.
 - Durable serialization or checkpointing.
 
@@ -58,6 +60,7 @@ Still outside this foundation slice:
 - Twelve-heading enumeration independent of patch topology.
 - Nonpositive/non-finite geometry rejection and integer coordinate-edge handling.
 - Patch-local material identity and duplicate-inventory validation.
+- Phase-volume ledger category retention, explicit optional unoccupied-space accounting, arithmetic overflow rejection, per-world geometric-capacity validation, and preservation of the missing-ledger state.
 
 ## Remaining implementation work
 
