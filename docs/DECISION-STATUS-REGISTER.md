@@ -297,3 +297,14 @@ The lake-like reference-scenario approval narrows how the earlier inland-surface
 - River datasets remain useful comparative evidence. They must retain river identity and must not be silently relabelled or pooled into the lake-like profile. Constituent-specific pooling is permitted only where documented comparability justifies it.
 
 This clarification preserves the earlier requirements for multiple sources, geographic/contextual coverage, direct-measurement preference, seasonal metadata and explicit comparability/conflict handling. It does not select datasets, lake subtype, reservoir weights, constituents, estimators or concentrations.
+
+
+## 2026-12-02 approval — environment-first reference definition
+
+The user approved the following **ESTABLISHED** environment-character decisions:
+
+- **Ecological character — High:** the initial lake-like reference environment is a deliberately selected, scientifically plausible high-productivity freshwater case. This does not automatically establish a named trophic class, lake subtype, bloom state, hypoxia, organism community, climate, season or numerical nutrient/resource values.
+- **Physical structure — Mixed:** the environment definition includes the water column, sediment and shoreline/nearshore variation as relevant domains. This does not decide whether the water column is vertically layered or aggregated within each patch.
+- **Research scope — Essential:** research and model representation are limited to variables and processes necessary for the simulation's environmental state, active organism capabilities, survival/resource use/interactions, required derivations and accounting. Nonessential ecological detail is excluded.
+
+The environment-first conceptual model and its unresolved structural gates are recorded in [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). These approvals do not authorize numerical resource values or close the open structural decisions listed in that blueprint.
