@@ -469,3 +469,38 @@ Still not retrieved as raw observation rows:
 - Other regional agency raw observations.
 
 The current execution environment's DNS/network limitation still blocks most direct archive/API payloads, but public GitHub-hosted source CSVs are accessible through the connected GitHub retrieval route. Continue using any source-specific accessible route rather than treating the earlier limitation as a universal block.
+
+
+## Source-license and lineage audit of Caravan-Qual (2026-12-02)
+
+The official Caravan-Qual GitHub license inventory was retrieved file-by-file. It is important to distinguish the overall Caravan-Qual release license from the source-specific rights attached to component observations.
+
+| Contributing source | License/rights stated in Caravan-Qual inventory | Implication |
+|---|---|---|
+| GEMStat | Only GEMStat OPEN-policy observations, equivalent to CC BY 4.0, included; LIMITED CC BY-NC 4.0 data excluded | Broad use for included records; extra limited records require separate request and noncommercial restriction |
+| GLORICH | CC BY-NC-SA 4.0 | Noncommercial and share-alike conditions apply to source records |
+| GRQA | CC BY 4.0 | Open reuse with attribution |
+| WQP | CC BY 4.0 | Open reuse with attribution |
+| Waterbase | CC BY 4.0 | Open reuse with attribution |
+| CNEMC | CC BY 4.0 | Open reuse with attribution |
+| Iran IWRMC | CC BY 4.0 | Open reuse with attribution |
+| Switzerland NAWA | CC BY 4.0 | Open reuse with attribution |
+| UK Environment Agency | Open Government Licence v3 | Open government reuse with attribution/terms |
+| Hong Kong EPD | Open licence stated | Check the linked data.gov.hk resource's exact licence and attribution |
+| Canada CESI / ECCC | ECCC Data Server End-use Licence | Must retain and follow provider-specific terms |
+| NORMAN EMPODAT | Aggregated database with heterogeneous licensing | Treat records individually; do not presume a uniform licence |
+| Wilkinson pharmaceutical dataset | Redistribution permission obtained from lead author on behalf of University of York copyright holder | Preserve the permission/attribution chain; do not assume independent redistribution permission beyond stated scope |
+
+The Caravan-Qual repository README states that the integrated dataset is released under CC BY 4.0 and code under BSD 3-Clause. That blanket statement must not be interpreted as erasing component-source restrictions: for provenance and any redistribution, retain source-level license metadata and follow the stricter applicable source terms. This is especially important for GLORICH (NC-SA), ECCC, EMPODAT and Wilkinson records.
+
+Sources: [Caravan-Qual license inventory](https://github.com/SustainableWaterSystems/Caravan-Qual/tree/main/licenses); [overall license README](https://github.com/SustainableWaterSystems/Caravan-Qual/blob/main/licenses/README.md); individual source files under `licenses/water_quality/`.
+
+### OLIGOTREND entity identifiers now recovered
+
+AquaFetch's published OLIGOTREND adapter exposes the current PASTA package as `edi.1778.3` and lists these public entity URLs:
+- `data_sources_oligotrend.csv`: entity `c828f5056b9c46b8e120bc2c9406de05`
+- `oligotrend_L1.csv`: entity `cc48f89ff50a51a6e9dbf9e35fc16c20`
+- `oligotrend_L1_xy_gis.csv`: entity `4fb9081418e2f8112f094bb284197dde`
+- `oligotrend_L2_trends.csv`: entity `00446b372fabf8e97bb23c2d47482a0d`
+
+The published AquaFetch adapter notes 1,846 stations versus 1,894 in the paper; it reports 685 lakes, 924 rivers and 237 estuaries, compared with 687/969/238 in the paper. This version/count discrepancy must be resolved against the exact EDI package revision and entity contents before quoting counts from a download. The PASTA entity URLs are known, but the current web/runtime retrieval path could not fetch the payload bytes. [Adapter source](https://aquafetch.readthedocs.io/en/stable/_modules/aqua_fetch/wq/_oligotrend.html); [paper](https://doi.org/10.5194/essd-17-3411-2025).
