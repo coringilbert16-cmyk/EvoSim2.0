@@ -1050,7 +1050,7 @@ The NLA 2022 laboratory manual states that 20 water-chemistry parameters are det
 - Its QA rules (including ion-balance acceptance ranges) are survey-specific quality controls, not universal EvoSim data-admissibility thresholds.
 - NLA's co-measured sample structure is particularly valuable for checking chemical coherence without synthesizing a profile from unrelated marginal distributions.
 
-The public EPA data catalogue was verified and the exact NLA 2022 water-chemistry CSV and metadata links were identified. The CSV bytes have not yet been retrieved or parsed in this pass.
+The public EPA data catalogue was verified and the exact NLA 2022 water-chemistry CSV and metadata links were identified. EPA states that its data are public domain unless otherwise specified; the companion metadata still needs review for dataset-specific limitations. The CSV bytes have not yet been retrieved or parsed in this pass.
 
 Sources:
 - [EPA NLA 2022 reports and data](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2022)
