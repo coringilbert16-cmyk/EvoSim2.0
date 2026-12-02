@@ -7,7 +7,7 @@
 
 ## 1. Scope and interpretation
 
-The user-approved reference target is a deliberately selected, scientifically plausible **lake-like freshwater** baseline. Reservoir observations may contribute to the lake-like evidence base, but natural lakes, reservoirs, ambiguous lake/pond records, depths, seasons, and other relevant strata must remain distinguishable during analysis.
+The user-approved reference target is a deliberately selected, scientifically plausible **lake-like freshwater** baseline. Reservoir observations contribute to the lake-like evidence base as a distinct, traceable stratum. Natural lakes, reservoirs, ambiguous lake/pond records, depths, seasons, and other relevant strata must remain distinguishable during analysis; reservoir weighting remains open.
 
 This log records source access and initial descriptive extraction only. It does **not** select:
 - a lake subtype, trophic state, climate class, or depth/stratification regime;
