@@ -163,3 +163,9 @@ Implementation requirements:
 - Retain provenance and status for species quantities, analytical observations and derived values.
 
 This is a schema requirement, not implementation evidence: no code, typed schema, validation, solver, concentration, complete species catalogue or test coverage is claimed by this approval. Exact species selection and the initial reference-profile salinity metric/basis remain open.
+
+## 2026-12-02 approval — reference freshwater data admissibility
+
+The evidence contract must preserve direct-measurement versus derived-value status. Derived values are admissible only with documented methods, inputs and uncertainty. Lake and river populations remain distinguishable; constituent-specific pooling is allowed only when comparability is justified. Sampling dates and seasonal context must be retained and considered during comparability assessment, while the initial profile remains static. Peer-reviewed publications, government monitoring datasets and other documented scientific datasets are admissible when they meet the evidence requirements.
+
+Implementation is not implied by this decision. No specific dataset, source catalogue, statistical estimator, season, comparability threshold or exclusion threshold is selected. The schema and audit must preserve provenance and rationale for all derivations, pooling and exclusions.
