@@ -6,10 +6,10 @@
 //! Scientific traceability: EVO-MAT-001. See `docs/DECISION-STATUS-REGISTER.md`.
 
 use crate::{
-    identity::MaterialDefinitionId,
+    identity::{CatalogVersionId, MaterialDefinitionId},
     quantity::{MassDensityKgPerCubicMetre, MaterialQuantity, PressurePascal, TemperatureKelvin},
 };
-use std::fmt;
+use std::{collections::HashSet, fmt};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MaterialDefinitionError {
@@ -273,6 +273,149 @@ impl MaterialInventoryEntry {
     }
 }
 
+/// Immutable, version-pinned material catalogue. Definitions and density
+/// properties are resolved by exact material ID/version; no latest-version
+/// fallback or implicit property selection is provided.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MaterialCatalog {
+    version_id: CatalogVersionId,
+    definitions: Vec<MaterialDefinition>,
+    density_properties: Vec<MaterialDensityProperty>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MaterialCatalogError {
+    DuplicateDefinition {
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    DensityPropertyReferencesUnknownDefinition {
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    InventoryReferencesUnknownDefinition {
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+}
+
+impl fmt::Display for MaterialCatalogError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::DuplicateDefinition {
+                material_id,
+                material_version,
+            } => write!(
+                f,
+                "material catalogue contains duplicate definition {material_id} version {material_version}"
+            ),
+            Self::DensityPropertyReferencesUnknownDefinition {
+                material_id,
+                material_version,
+            } => write!(
+                f,
+                "density property references unknown material definition {material_id} version {material_version}"
+            ),
+            Self::InventoryReferencesUnknownDefinition {
+                material_id,
+                material_version,
+            } => write!(
+                f,
+                "inventory references unknown material definition {material_id} version {material_version}"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for MaterialCatalogError {}
+
+impl MaterialCatalog {
+    pub fn new(
+        version_id: CatalogVersionId,
+        definitions: Vec<MaterialDefinition>,
+        density_properties: Vec<MaterialDensityProperty>,
+    ) -> Result<Self, MaterialCatalogError> {
+        let mut seen_definitions = HashSet::with_capacity(definitions.len());
+        for definition in &definitions {
+            let key = (definition.id().clone(), definition.version());
+            if !seen_definitions.insert(key) {
+                return Err(MaterialCatalogError::DuplicateDefinition {
+                    material_id: definition.id().clone(),
+                    material_version: definition.version(),
+                });
+            }
+        }
+
+        for property in &density_properties {
+            let definition_exists = definitions.iter().any(|definition| {
+                definition.id() == property.material_id()
+                    && definition.version() == property.material_version()
+            });
+            if !definition_exists {
+                return Err(
+                    MaterialCatalogError::DensityPropertyReferencesUnknownDefinition {
+                        material_id: property.material_id().clone(),
+                        material_version: property.material_version(),
+                    },
+                );
+            }
+        }
+
+        Ok(Self {
+            version_id,
+            definitions,
+            density_properties,
+        })
+    }
+
+    pub fn version_id(&self) -> &CatalogVersionId {
+        &self.version_id
+    }
+
+    pub fn definitions(&self) -> &[MaterialDefinition] {
+        &self.definitions
+    }
+
+    pub fn density_properties(&self) -> &[MaterialDensityProperty] {
+        &self.density_properties
+    }
+
+    pub fn resolve_definition(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Option<&MaterialDefinition> {
+        self.definitions.iter().find(|definition| {
+            definition.id() == material_id && definition.version() == material_version
+        })
+    }
+
+    pub fn resolve_inventory_entry(
+        &self,
+        entry: &MaterialInventoryEntry,
+    ) -> Result<&MaterialDefinition, MaterialCatalogError> {
+        self.resolve_definition(entry.material_id(), entry.material_version())
+            .ok_or_else(|| MaterialCatalogError::InventoryReferencesUnknownDefinition {
+                material_id: entry.material_id().clone(),
+                material_version: entry.material_version(),
+            })
+    }
+
+    pub fn density_properties_for(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Vec<&MaterialDensityProperty> {
+        self.density_properties
+            .iter()
+            .filter(|property| {
+                property.material_id() == material_id
+                    && property.material_version() == material_version
+            })
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -415,6 +558,100 @@ mod tests {
             DensityUncertainty::not_reported("uncertainty not supplied by source").unwrap(),
             DensityUncertainty::NotReported { .. }
         ));
+    }
+
+    #[test]
+    fn material_catalog_resolves_exact_versioned_definitions_and_density_properties() {
+        let id = MaterialDefinitionId::new("material:quartz").unwrap();
+        let definition = MaterialDefinition::new(id.clone(), 3, "Quartz").unwrap();
+        let property = density_property(
+            MaterialDensityBasis::PureSubstanceReference,
+            DensityUncertainty::not_reported("test fixture").unwrap(),
+        );
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:v3").unwrap(),
+            vec![definition],
+            vec![property],
+        )
+        .unwrap();
+
+        assert_eq!(catalog.version_id().as_str(), "catalog:v3");
+        assert_eq!(catalog.resolve_definition(&id, 3).unwrap().display_name(), "Quartz");
+        assert!(catalog.resolve_definition(&id, 2).is_none());
+        assert_eq!(catalog.density_properties_for(&id, 3).len(), 1);
+        assert!(catalog.density_properties_for(&id, 2).is_empty());
+    }
+
+    #[test]
+    fn material_catalog_rejects_duplicate_definition_versions() {
+        let id = MaterialDefinitionId::new("material:quartz").unwrap();
+        let first = MaterialDefinition::new(id.clone(), 3, "Quartz").unwrap();
+        let duplicate = MaterialDefinition::new(id.clone(), 3, "Quartz renamed").unwrap();
+        assert_eq!(
+            MaterialCatalog::new(
+                CatalogVersionId::new("catalog:v3").unwrap(),
+                vec![first, duplicate],
+                Vec::new(),
+            )
+            .unwrap_err(),
+            MaterialCatalogError::DuplicateDefinition {
+                material_id: id,
+                material_version: 3,
+            }
+        );
+    }
+
+    #[test]
+    fn material_catalog_rejects_density_properties_without_exact_definitions() {
+        let property = density_property(
+            MaterialDensityBasis::PureSubstanceReference,
+            DensityUncertainty::not_reported("test fixture").unwrap(),
+        );
+        assert_eq!(
+            MaterialCatalog::new(
+                CatalogVersionId::new("catalog:v3").unwrap(),
+                Vec::new(),
+                vec![property],
+            )
+            .unwrap_err(),
+            MaterialCatalogError::DensityPropertyReferencesUnknownDefinition {
+                material_id: MaterialDefinitionId::new("material:quartz").unwrap(),
+                material_version: 3,
+            }
+        );
+    }
+
+    #[test]
+    fn material_catalog_inventory_resolution_requires_exact_version() {
+        let id = MaterialDefinitionId::new("material:glucose").unwrap();
+        let definition = MaterialDefinition::new(id.clone(), 2, "Glucose").unwrap();
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:v1").unwrap(),
+            vec![definition],
+            Vec::new(),
+        )
+        .unwrap();
+        let matching = MaterialInventoryEntry::new(
+            id.clone(),
+            2,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )
+        .unwrap();
+        let stale = MaterialInventoryEntry::new(
+            id.clone(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )
+        .unwrap();
+
+        assert_eq!(catalog.resolve_inventory_entry(&matching).unwrap().version(), 2);
+        assert_eq!(
+            catalog.resolve_inventory_entry(&stale).unwrap_err(),
+            MaterialCatalogError::InventoryReferencesUnknownDefinition {
+                material_id: id,
+                material_version: 1,
+            }
+        );
     }
 
     #[test]
