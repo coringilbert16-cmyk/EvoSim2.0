@@ -438,3 +438,34 @@ Three more public CSVs were retrieved and summarized. These are physical/optical
 - `Turb.csv` (blob SHA `ab0d6d42dc59545137d7421a3688f65965e39335`): 14,614 observations; range 0–3,100 NTU; dates from 1980–2022. The strongly right-skewed tail should be investigated, not automatically removed.
 - `SDD.csv` (blob SHA `420326de2748a9f0c61e318ebb2bc1b29507e902`): 199,944 observations; range 0–61.7 m; dates from 1937–2022.
 - These summaries are descriptive only. The dataset is geographically and methodologically heterogeneous; the lake-balanced summaries differ from sample-weighted summaries. No temperature, turbidity or Secchi nominal value is approved for the simulation.
+
+
+### EDI retrieval route retested
+
+The documented PASTA+ REST API provides public GET endpoints for EML metadata, entity names, entity sizes and individual entity bytes. The exact documented routes for LAGOS-US package `edi.1439.5` were tested through the web retrieval interface:
+- `/package/metadata/eml/edi/1439/5`
+- `/package/name/eml/edi/1439/5`
+- `/package/data/size/eml/edi/1439/5`
+
+All three endpoint opens failed in the current retrieval interface. This does not imply the EDI package is unavailable; it means that this interface/runtime did not retrieve those PASTA endpoints. The public EDI documentation confirms the routes and that individual entities can be downloaded independently. [PASTA+ API docs](https://pastaplus-core.readthedocs.io/en/latest/doc_tree/pasta_api/data_package_manager_api.html); [EDI access guidance](https://edirepository.org/resources/accessing-data).
+
+### Retrieval status after this phase
+
+Successful raw/metadata work:
+- Global lake pH sample data and measurement-method companion file: parsed and summarized.
+- Global lake surface-water temperature, turbidity and Secchi depth files: parsed and summarized.
+- Caravan-Qual v1.1 variable catalogue: retrieved and parsed, including canonical parameter names and units.
+- Global lake morphology metadata: retrieved and inspected.
+- Source metadata and documentation for GLORICH, GEMStat, SWatCh, PHALK, OLIGOTREND, GRQA, WQP, LAGOS and regional datasets: compared.
+
+Still not retrieved as raw observation rows:
+- GEMStat v3 parameter CSV archive.
+- GLORICH sample tables.
+- SWatCh v2 full chemistry CSV.
+- Caravan-Qual observation CSV/Zarr payload.
+- PHALK measured site CSVs (site medians and source references only documented; no rows parsed).
+- LAGOS-US/NE LIMNO entity data.
+- OLIGOTREND EDI entities.
+- Other regional agency raw observations.
+
+The current execution environment's DNS/network limitation still blocks most direct archive/API payloads, but public GitHub-hosted source CSVs are accessible through the connected GitHub retrieval route. Continue using any source-specific accessible route rather than treating the earlier limitation as a universal block.
