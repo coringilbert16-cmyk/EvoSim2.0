@@ -76,7 +76,7 @@ A rare but scientifically meaningful profile with fewer than 30 independent wate
 
 The research is sufficient to define the **starting environment** when one profile passes the evidence gate, its major chemical relationships are internally consistent (including charge/elemental accounting where measurements allow), and uncertainty is documented.
 
-The research is sufficient to define **more than one viable layout** when at least two additional, materially distinct profile families also pass the gate, or one well-supported family contains robustly separable subtypes with genuine observed co-occurrence. Alternatives must differ in more than one isolated concentration and must not be assembled by mixing unrelated quantiles.
+The research is sufficient to define **more than one viable layout** when at least one additional, materially distinct profile family also passes the gate, or one well-supported family contains at least two robustly separable subtypes with genuine observed co-occurrence. That means at least two evidence-backed layouts in total: the starting environment and one defensible alternative. Alternatives must differ in more than one isolated concentration and must not be assembled by mixing unrelated quantiles.
 
 This establishes evidence-backed environmental starting conditions. It does not by itself prove biological viability. That must later be tested against the organism's encoded capabilities and the simulation's material, energy and reaction constraints.
 
