@@ -173,7 +173,7 @@ No fixed source-category list or universal environmental energy field is establi
 
 ### 4.1 Reference scenario — ESTABLISHED
 
-The initial freshwater reference scenario is **lake-like**. Reservoir observations may contribute to its evidence base, but reservoir identity/origin and relevant context must remain traceable. “Typical” means a deliberately selected, scientifically plausible baseline, not a literal global mean or pooled median.
+The initial freshwater reference scenario is **lake-like**. Reservoir observations contribute to its evidence base as a distinct, traceable stratum; reservoir identity/origin and relevant context must remain visible. Exact weighting and constituent-specific comparability rules remain unresolved. “Typical” means a deliberately selected, scientifically plausible baseline, not a literal global mean or pooled median.
 
 The reference scenario is static at initialization. It is a profile-scoped starting condition, not a universal ecological or engine constraint.
 
@@ -185,8 +185,8 @@ The initially suggested water-based presets are editable starting layouts: lakeb
 
 Reference chemistry evidence must:
 - prefer directly measured constituent values; derived values are admissible only with documented methods, inputs and uncertainty;
-- use lake observations as the primary profile evidence; retain reservoir identity/origin and relevant context where reservoir observations contribute; retain river identity as comparative evidence and pool river observations into the lake-like profile only where constituent-specific comparability is documented;
-- retain reservoir class/origin and justify its inclusion rather than silently treating all reservoirs as natural lakes;
+- use lake observations as the primary profile evidence and reservoir observations as a contributing, separately identified stratum; retain origin/type and relevant context, with weighting and constituent-specific comparability still to be established;
+- retain river identity as comparative evidence and pool river observations into the lake-like profile only where constituent-specific comparability is documented;
 - retain sampling dates and seasonal context, even though the initial profile itself is static;
 - include multiple geographic regions and retain geographic/climate context;
 - require documented sampling conditions and exclude measurements that cannot be interpreted reliably;
