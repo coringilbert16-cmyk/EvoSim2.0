@@ -576,7 +576,7 @@ Level 11 distinguishes core biological inputs, environmental structure/context m
 
 ### 11.4 Step 0.1 implementation boundary
 
-These approvals establish the conceptual catalogue, recipe templates, profile templates, assignment methods, accounting descriptors and generation dependency order. They do not approve numerical concentrations, fixed recipe proportions, exact mineralogy, exhaustive species lists, sediment dimensions, organism-independent usable fractions, detailed chemical pathways, runtime transport equations or coefficients. Those remain open. The Level 12 research-backed composition assessment is a subsequent research activity, beginning with typical lake water; no numerical baseline is approved by Levels 1–11.
+These approvals establish the conceptual catalogue, recipe templates, profile templates, assignment methods, accounting descriptors and generation dependency order. They do not approve numerical concentrations, fixed recipe proportions, exact mineralogy, exhaustive species lists, sediment dimensions, organism-independent usable fractions, detailed chemical pathways, runtime transport equations or coefficients. Those remain open. Level 12's eight recipe assessments have since been completed and conceptually approved. The next activity is numerical composition research and calibration, beginning with Recipe 1 (typical lake water). No numerical baseline, recipe proportions or calibrated values are approved.
 
 
 
