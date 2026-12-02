@@ -226,7 +226,7 @@ No raw observations have been extracted in this second pass. No sample counts, d
 - Global **stream/river** integration, not a lake dataset.
 - Approximately 96 million observations across 100 constituents, coupled to streamflow, meteorological forcing and catchment attributes; daily time dimension 1980-01-01 to 2025-09-30.
 - Zarr format supports chunked/lazy spatial and temporal queries. Observations include detection limits and flags.
-- Full data DOI: [10.24416/UU01-39ZXC4](https://doi.org/10.24416/UU01-39ZXC4); lite DOI: [10.5281/zenodo.17787065](https://doi.org/10.5281/zenodo.17787065); [paper](https://www.nature.com/articles/s41597-026-07352-7); [code/notebook](https://github.com/SustainableWaterSystems/Caravan-Qual).
+- Full data DOI: [10.24416/UU01-39ZXC4](https://doi.org/10.24416/UU01-39ZXC4); latest lite release v1.1 DOI: [10.5281/zenodo.21337532](https://doi.org/10.5281/zenodo.21337532), published 2026-07-13; concept DOI: [10.5281/zenodo.17787065](https://doi.org/10.5281/zenodo.17787065); [paper](https://www.nature.com/articles/s41597-026-07352-7); [code/notebook](https://github.com/SustainableWaterSystems/Caravan-Qual).
 - Sources include GEMStat, GRQA, GLORICH, Waterbase, WQP, CESI, CNEMC, UK Environment Agency, NORMAN EMPODAT and other regional datasets.
 - **Assessment:** highest-priority integrated stream product identified in this pass. Daily time structure, flags, detection limits and catchment context are useful. It is a derivative integration, not 96 million independent observations. Trace source lineage and deduplicate; do not use as lake evidence. The paper notes geographic and temporal sampling imbalance and inherited source uncertainty.
 
@@ -243,7 +243,7 @@ No raw observations have been extracted in this second pass. No sample counts, d
 - Quality-screened coverage: 50,916 alkalinity sites and 107,896 pH sites (site counts, not sample counts).
 - Also collates conductivity, Ca, Mg, K, Na, ammonium, chloride, nitrate forms and sulfate for quality checks.
 - Includes source-linked measured/site CSVs, references, and basin-scale estimated pH/alkalinity for 1,034,083 HydroBASINS level-12 basins. The basin predictions include bootstrap variation and environmental-similarity uncertainty indicators.
-- Zenodo DOI [10.5281/zenodo.15591825](https://doi.org/10.5281/zenodo.15591825), CC BY 4.0; [paper](https://doi.org/10.1038/s41597-026-07028-2).
+- Zenodo DOI [10.5281/zenodo.15591825](https://doi.org/10.5281/zenodo.15591825); the Zenodo record README states CC BY-NC-SA 4.0, while the paper describes the compiled PHALK data as CC BY 4.0. Treat this as a licensing discrepancy and resolve it with the repository authors/terms before redistribution or commercial use. The README also clarifies that each site value is a median across records from 1883–2022, not an individual raw sample. [Paper](https://doi.org/10.1038/s41597-026-07028-2).
 - Methods include harmonization, duplicate-site detection/removal, ionic-balance quality control for alkalinity, and bootstrap assessment.
 - **Assessment:** high-value synthesis for pH/alkalinity and broad spatial comparisons. Use source-linked measured/site files for empirical summaries. Treat basin predictions as model outputs, never as measurements or unqualified nominal values. Keep waterbody classes separate.
 
@@ -328,3 +328,10 @@ Priority retrieval sequence when outbound HTTP is available:
 7. ECCC, CNEMC, EEA, WQP/USGS, Australia, New Zealand and Germany where they fill measured geographic/constituent gaps.
 
 **No source is finally selected, no raw-data-derived concentration is approved, and no estimator or comparability threshold is selected.** Previously approved chemistry scope, inland lake/river target, static initial-condition framing, provenance/uncertainty requirements and preservation of conflicts remain unchanged.
+
+
+### Follow-up verification — current release and metadata corrections (2026-12-02)
+
+- Caravan-Qual lite version 1.1 is now verified as the latest Zenodo release located in this pass: record [21337532](https://zenodo.org/records/21337532), published 2026-07-13. It reports ~96 million observations from 150,000+ monitoring stations and streamflow from 26,000+ gauges. Files include a 641.3 MB water-quality CSV ZIP, a 1.5 GB Zarr ZIP, site metadata, linkages, constituent metadata and source-license inventory. Version 1.1 adds Hong Kong water-quality data and additional regional streamflow gauge collections. The dataset page states CC BY 4.0. Its Zarr daily period is 1980-01-01 to 2025-09-30; CSV and Zarr packaging should not be assumed to have identical dimensions. [Latest lite record](https://zenodo.org/records/21337532).
+- PHALK repository README preview was inspected directly. It confirms site-level values are medians across the compiled period 1883–2022, and source references are linked through the site_reference field. This means PHALK site CSVs are site summaries, not individual time-stamped raw sample rows. It also reveals a license discrepancy: the Zenodo record README states CC BY-NC-SA 4.0, whereas the 2026 paper describes the compiled PHALK data as CC BY 4.0. Treat the more restrictive repository record as controlling until the authors/repository clarify the discrepancy; do not redistribute or assume commercial reuse is permitted. [PHALK Zenodo record and README](https://zenodo.org/records/15591825).
+- The PHALK archive includes 8.1 MB alkalinity site CSV, 15.2 MB pH site CSV, 17.5 kB references crosswalk, 160.1 MB basin estimates and a 119.9 kB data dictionary. The small references and documentation files are particularly suitable for an initial metadata audit, but the web preview did not expose CSV rows.
