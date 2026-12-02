@@ -94,8 +94,10 @@ References:
 | AWQDFGL | Yes | pH, turbidity, Secchi, LSWT, lake-name file | Four measurement CSVs | Partial raw extraction completed |
 | SWatCh v2 | Yes | Zenodo file inventory only | 0 | Raw archive download/parsing outstanding |
 | LAGOS-US LIMNO v5 | Yes | No LIMNO data file | 0 | Public access/authorization pathway unresolved |
+| PHALK | Yes | Zenodo record, file inventory and README only | 0 CSV rows | Site-median files identified; class filtering, source-reference audit and license discrepancy unresolved |
+| EPA NLA 2022 | Yes | Public water-chemistry CSV/metadata links and laboratory manual | 0 CSV rows | Strong co-measured lake/reservoir source identified; raw CSV parsing outstanding |
 
-No cross-dataset merge or statistical comparison has yet been performed. No baseline values or source weights have been selected.
+No row-level cross-dataset merge or harmonized sample-level comparison has yet been performed. Descriptive comparisons from published summaries and the partial AWQDFGL extraction are documented in the research register. No baseline values or source weights have been selected.
 
 ## 6. Next technical steps
 
@@ -112,3 +114,21 @@ No cross-dataset merge or statistical comparison has yet been performed. No base
 - Rotteveel, Heubach & Sterling (2022), *The Surface Water Chemistry (SWatCh) database*, https://doi.org/10.5194/essd-14-4667-2022
 - SWatCh dataset, https://doi.org/10.5281/zenodo.6484939
 - LAGOS-US LIMNO v5, https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c
+
+
+## 8. PHALK and NLA 2022 source verification — raw file status
+
+### 8.1 PHALK measured-site files
+
+The Zenodo record identifies pH_SurfaceWaters.csv (15.2 MB), alkalinity_SurfaceWaters.csv (8.1 MB), references_SurfaceWaters.csv (17.5 kB), and a modeled basin file (160.1 MB). The measured-site files contain site medians, not raw repeated measurements. The files were identified and their README/schema description reviewed, but the CSV bytes were not retrieved or parsed in this pass. A license conflict exists: the article and Zenodo metadata say CC BY 4.0, while the bundled README says CC BY-NC-SA 4.0. Rights must be clarified before redistribution.
+
+### 8.2 EPA NLA 2022 water chemistry
+
+EPA's public NARS data catalogue exposes NLA 2022 Water Chemistry - Data (csv) and its metadata file, with companion site-information, sample-grid and hydrographic-profile data. The laboratory manual documents 20 bulk-sample water-chemistry parameters and a detailed QA workflow. The exact data-file link was identified, but the CSV bytes were not retrieved or parsed in this pass. NLA 2022 remains the first priority for raw co-measured lake/reservoir sample extraction.
+
+### 8.3 Extraction order
+
+1. NLA 2022 water chemistry plus metadata, site information and sample grid; preserve survey weights, sample IDs, class, location and summer-2022 scope.
+2. PHALK pH/alkalinity site medians plus source-reference join, after resolving dataset-file license terms.
+3. SWatCh v2 CSV using chunked processing; keep lake/pond and reservoir strata separate and retain fractions/speciation/method/censoring/source lineage.
+4. Continue LAGOS-US LIMNO access work and targeted GEMStat v3 extraction where station classes and licensing permit.
