@@ -2,7 +2,7 @@
 
 **Status:** PRELIMINARY AUDIT — evidence and governing contracts reviewed; no new biological pathway, molecular species, numerical value, or transformation approval is made by this document.
 
-**Scope:** Establish the environmental material/condition dependencies implied by the approved initial MVS profile: one genome-configured heterotrophic prokaryote in a finite, closed freshwater environment. This audit separates (a) requirements already explicit in governing documents, (b) implications that follow at a coarse material/element level, and (c) unresolved details that require the approved genome/capability and D1–D10 records.
+**Scope:** Establish the environmental material/condition dependencies implied by the approved initial MVS profile: one genome-configured heterotrophic prokaryote in a finite, closed freshwater environment. This audit separates (a) requirements already explicit in governing documents, (b) implications that follow at a coarse material/element level, and (c) unresolved details that require the approved genome/capability and actual individual transformation definitions records.
 
 **Governing sources:** [Master Charter](../EVOSIM-2.0-MASTER-CHARTER.md); [Step 7.8 Configuration and Parameters](../STEP-7.8-CONFIGURATION-AND-PARAMETERS.md); [Step 0.1 Environmental Model and Generation Specification](../STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md); [Decision Status Register](../DECISION-STATUS-REGISTER.md); [Environment-First Blueprint](../ENVIRONMENT-FIRST-BLUEPRINT.md).
 
@@ -63,7 +63,7 @@ Preliminary implications:
 2. Nitrogen, phosphorus, sulfur and other required constituents must be acquired in forms compatible with the organism's capabilities, then incorporated through valid transformations into the internal materials needed for biomass and machinery.
 3. R2–R5 and R8 are not assumed to be imported as ready-made environmental biological material. The profile intends required biosynthesis/assembly; whether every required precursor and conversion is covered must be checked against the approved transformation definitions.
 4. R7 storage is not a prerequisite for baseline viability unless the configured capability/process explicitly makes it one.
-5. R9 precursors and the R10 information-bearing state must be available for the configured information system. The initial organism is initialized with its heritable information state; reproduction requires valid copying/inheritance and material/energy accounting. The exact precursor and copying requirements need D1–D10 and genome-contract review.
+5. R9 precursors and the R10 information-bearing state must be available for the configured information system. The initial organism is initialized with its heritable information state; reproduction requires valid copying/inheritance and material/energy accounting. The exact precursor and copying requirements need actual individual transformation definitions and genome-contract review.
 6. Functional proteins, lipids, structural materials and information carriers are organism-owned materials/structures once incorporated. They must not also be counted as free environmental inventories.
 
 These are dependency relationships, not new approved biochemical pathways or exact molecular recipes.
@@ -83,7 +83,7 @@ These are dependency relationships, not new approved biochemical pathways or exa
 The following prevent this preliminary matrix from becoming a final constituent-by-constituent environmental specification:
 
 1. **Genome/capability inventory:** What exact acquisition, transport, fermentation, biosynthesis, assembly, repair, movement, storage, copying and recycling capabilities are enabled in the initial genome?
-2. **D1–D10 audit:** For each approved transformation definition, identify exact inputs, outputs, required catalysts/capabilities, conditions, ATP coupling, material balance, rate/capacity and whether it is needed for baseline viability, growth or reproduction. The repository documents the D1–D10 register as approved but does not reproduce enough per-definition detail here to verify every dependency. The canonical board records must be read back before finalizing this mapping.
+2. **actual individual transformation definitions audit:** For each approved transformation definition, identify exact inputs, outputs, required catalysts/capabilities, conditions, ATP coupling, material balance, rate/capacity and whether it is needed for baseline viability, growth or reproduction. The supplied foundations establish seven functional categories and a common definition contract, but do not enumerate individual transformation definitions or establish a fixed rule count. The authoritative individual definitions must be identified before finalizing this mapping.
 3. **Biomass composition:** What elemental/constituent composition is actually configured for the initial organism and its structures? This determines which N, P, S and additional elements must be supplied.
 4. **Chemical-form compatibility:** Which specific environmental forms can the configured organism acquire and assimilate? Do not infer nitrate, sulfate, phosphate or trace-metal uptake solely from their environmental presence.
 5. **Membrane/acquisition mechanics:** What selective boundary and transport capabilities are represented? Exact permeability/transport rules remain open and must not be invented in the environmental recipe.
@@ -95,10 +95,10 @@ The following prevent this preliminary matrix from becoming a final constituent-
 
 Proceed in this order:
 
-1. Retrieve/read back the canonical genome, capability and D1–D10 records from the approved developmental board and repository contracts.
-2. Build a definition-by-definition table for D1–D10: inputs, outputs, elemental constituents, ATP effects, capabilities, conditions, and lifecycle scenario.
+1. Retrieve/read back the canonical genome and capability records, and inventory actual individual transformation definitions from the authoritative specification.
+2. Build a definition-by-definition table for each actually identified transformation: inputs, outputs, elemental constituents, ATP effects, capabilities, conditions, and lifecycle scenario.
 3. Crosswalk every required input to an environmental material family/recipe and classify it as mandatory, conditional or unnecessary for the initial profile.
 4. Derive the minimum environmental constituent list from the configured organism's actual biomass composition and active transformations.
 5. Only then finalize the numerical research-variable matrix and select data sources/analytical forms for each constituent.
 
-**Audit conclusion:** The current evidence establishes a coarse minimum dependency set—water, accessible glucose-based fermentable substrate, nitrogen, phosphorus, sulfur where present in configured biomass, and any additional constituents required by that biomass and its active transformations. It does not yet establish the exact chemical species, molecular pathways, uptake mechanisms, elemental ratios, numerical concentrations or rates. Those remain deliberately open pending the genome/capability and D1–D10 crosswalk.
+**Audit conclusion:** The current evidence establishes a coarse minimum dependency set—water, accessible glucose-based fermentable substrate, nitrogen, phosphorus, sulfur where present in configured biomass, and any additional constituents required by that biomass and its active transformations. It does not yet establish the exact chemical species, molecular pathways, uptake mechanisms, elemental ratios, numerical concentrations or rates. Those remain deliberately open pending the genome/capability and actual transformation-definition crosswalk.
