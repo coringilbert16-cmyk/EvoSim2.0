@@ -131,7 +131,7 @@ The earlier full semantic read-back verified decision-ID and link integrity for 
 
 ### Current Step 0.1 executable test inventory
 
-The current source/test inventory at code commit `5280b2f27c410abae789ef8e9bd12778c5a8aba8` contains 100 unit tests across the six implementation modules below. Full CI passed on that exact code commit: [run 46780268781](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46780268781). This is a test count, not a claim that every approved requirement has complete test coverage.
+The current source/test inventory at code commit `f3e89700b5cda004d7964decff86bed178280dca` contains 100 unit tests across the six implementation modules below. Full CI passed on that exact code commit: [run 46780649870](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46780649870). This is a test count, not a claim that every approved requirement has complete test coverage.
 
 | Source module | Test count | Current coverage represented | Known coverage boundary |
 |---|---:|---|---|
