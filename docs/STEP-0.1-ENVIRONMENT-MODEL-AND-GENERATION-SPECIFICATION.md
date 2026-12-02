@@ -6,7 +6,7 @@
 >
 > **Governing decisions:** `EVO-ENV-001`, `EVO-WORLD-001`, `EVO-MAT-001`, `EVO-ENER-001`, `EVO-CONFIG-001`, `EVO-SW-001`.
 >
-> **Status:** Specification IN PROGRESS. Established architecture and generation semantics are consolidated below; field-level schemas, profile values, allocation algorithms and several physical/chemical derivations remain explicitly unresolved.
+> **Status:** Specification IN PROGRESS. The environment identity and conceptual domain definition are recorded in the [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). Field-level schemas, profile values, allocation algorithms, vertical/spatial representation and several physical/chemical derivations remain explicitly unresolved.
 
 ## 1. Purpose and design objective
 
@@ -219,6 +219,14 @@ Current extraction priorities:
 8. AWQDFGL for lake-linked physical/contextual measurements where method and missingness limitations permit; its pooled marginal distributions do not establish joint chemistry.
 
 No concentrations, estimator, source weights, lake subtype, salinity metric or profile-specific chemistry values are approved by this specification.
+
+
+
+### 4.5 Environment-first identity and conceptual structure
+
+The approved ecological character is **high productivity**, the approved physical structure is **mixed** (water column, sediment and shoreline/nearshore variation), and the approved research scope is **essential only**. These approvals define the target environment without assigning numerical resource values. They do not establish a named trophic class, bloom/hypoxia condition, lake subtype, vertical layering, organism community or numerical concentrations.
+
+The authoritative conceptual definition, proposed minimum environmental state taxonomy, exclusions and remaining structural gates are maintained in the [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). That blueprint must be completed at the conceptual/schema level before numerical resource extraction is narrowed to a final variable list. The established lake-like reference class and reservoir evidence stratum in §4.1 remain in force.
 
 ### 4.4 Baseline profile record requirements
 
