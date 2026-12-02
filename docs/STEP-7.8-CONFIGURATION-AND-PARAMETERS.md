@@ -269,3 +269,15 @@ A run/profile may be declared **READY TO INITIALIZE** only when all required fie
 This contract was created with explicit user approval on 2026-12-01 to re-home/reconstruct Step 7.8 from the surviving sources in §1. The missing original text remains unrecovered. This reconstruction does not retire the Step 7.8 number, change any existing scientific decision, resolve the open items in §8, or claim implementation completion.
 
 See [Step 7.8 Recovery Record](STEP-7.8-RECOVERY-RECORD.md) for the source inventory and recovery boundary.
+
+
+## 11. Explicitly approved schema directions — 2026-12-01
+
+The user approved the following architecture directions for material and environmental configuration:
+
+1. Material identity, material composition and spatial/owner allocation are separate. A named material such as clay may have a constituent composition; a patch or organism inventory separately records how much of that material is present. The composition basis and exact representation remain open.
+2. Material composition does not imply biological usability. Organism access to constituents is governed by actual acquisition capabilities and valid mutable transformations, not a universal usable fraction or a fixed material-level usability flag.
+3. Environmental material distribution supports multiple recipe kinds. The GUI participates in environment customization by allowing recipe selection/configuration and inspection of the resulting explicit patch allocations. Recipe families, parameters and stochastic semantics remain open. The generated allocation must be reproducible and preserve configured world totals.
+4. Environmental energy-source records are conceptually separate from substrate inventories and ATP. ATP remains the single intracellular spendable currency. The closed initial MVS has no implicit external energy input; no external source is added unless an approved active process/profile requires one. General profiles may explicitly represent environmental sources.
+
+These are architectural approvals, not permission to invent a composition basis, recipe family, source type, numerical value, or biological access rule. Profile-specific requiredness, status and provenance must remain explicit.
