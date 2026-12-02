@@ -117,8 +117,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 
 | Decision ID | Subject | Status | Board location |
 |---|---|---|---|
-| `EVO-ARCH-001` | Five integrated foundations | ESTABLISHED | 01 — Project Charter & Core Principles · `shape:unified-genome-configured-system-architecture`; 13 — MVS · `shape:mvs-step6-1-unified-state-domains-ownership` |
-| `EVO-TRANS-001` | Seven categories / one shared Transformation Engine | ESTABLISHED | 03 — Reactions Foundation · `shape:universal-transformation-specification-draft` |
+| `EVO-ARCH-001` | Five integrated foundations | ESTABLISHED | 01 — Project Charter & Core Principles · `shape:unified-genome-configured-system-architecture`; 13 — MVS · `shape:mvs-step6-1-unified-state-domains-ownership` || `EVO-TRANS-001` | Seven categories / one shared Transformation Engine | ESTABLISHED | 03 — Reactions Foundation · `shape:universal-transformation-specification-draft` |
 | `EVO-MAT-001` | Ten internal resource types R1–R10 | ESTABLISHED | 02 — Shared Material System · `shape:materials-resource-families`; 14.1–14.3 · `shape:mvs-step7-2-canonical-units-quantities` |
 | `EVO-ENER-001` | ATP as single intracellular spendable energy currency | ESTABLISHED | 00 — Overview & Integrated Model · `shape:evosim-energy`; 14.1–14.3 · `shape:mvs-step7-2-canonical-units-quantities` |
 | `EVO-EVOL-001` | Evolutionary neutrality and mutable transformation definitions | ESTABLISHED | 03 — Reactions Foundation · `shape:reactions-principle-1`; 00 — Overview & Integrated Model · `shape:evosim-genome` |
@@ -237,8 +236,7 @@ These decisions define the target population, evidence strategy and initial temp
 The user approved all four dataset-methodology decisions:
 
 - **Geographic coverage (C) — ESTABLISHED:** include datasets from multiple geographic regions and retain climate/geographic context so regional differences can be evaluated. Do not assume geographic context is irrelevant.
-- **Sampling conditions (B) — ESTABLISHED:** require documented sampling conditions and exclude measurements that cannot be interpreted reliably. The exact minimum metadata and reliability criteria remain undecided.
-- **Nominal-value calculation (C) — ESTABLISHED:** choose the statistical method separately for each constituent based on its distribution and available evidence. No particular statistic or decision rule is selected yet.
+- **Sampling conditions (B) — ESTABLISHED:** require documented sampling conditions and exclude measurements that cannot be interpreted reliably. The exact minimum metadata and reliability criteria remain undecided.- **Nominal-value calculation (C) — ESTABLISHED:** choose the statistical method separately for each constituent based on its distribution and available evidence. No particular statistic or decision rule is selected yet.
 - **Outlier handling (B) — ESTABLISHED:** retain observations unless there is a documented measurement or data-quality reason for exclusion. An unusual natural value is not, by itself, grounds for exclusion.
 
 These decisions refine the evidence-selection and aggregation methodology. They do not establish specific datasets, statistical estimators, sampling metadata requirements, reliability thresholds, outlier tests or exclusion criteria. Retain source observations, provenance, sampling context and any documented exclusions so nominal values remain traceable. The initial reference-profile salinity metric/basis remains undecided pending finalization of chemistry.
@@ -357,7 +355,6 @@ The user approved the conceptual assessments for Level 12 Recipes 1–5 and the 
 ### Governing evolutionary-origin rule for biological organic matter — APPROVED
 
 All **biological organic matter** in the simulated environment must originate from organisms belonging to the evolutionary tree being simulated.
-
 - The initial environment contains no assumed pre-existing biological biomass, dead organisms, biological detritus, biological waste, or biological organic deposits from an external/pre-existing ecosystem.
 - Biological material enters environmental inventories through simulated organisms' growth, metabolism, waste, death, turnover and decomposition, as supported by configured capabilities and modeled processes.
 - Biological material and its transformed products retain traceable provenance to their simulated biological source where relevant to accounting.
@@ -423,3 +420,23 @@ The 2026-12-02 research approvals concerning the lake-like reference environment
 The user supplied the canonical Reactions foundation extract (`turn17file0`). Treat it as the current source-verified record of EVO-TRANS-001 at the approved functional level. It confirms the shared universal transformation contract; seven functional categories; Category 1's four transport strategies and ordered multi-layer barrier crossing; Category 2 breakdown/conversion; Category 3 energy transformation; category-level principles for synthesis, assembly, information copying/reproduction and turnover/recycling/repair; the exact R1–R10 functional identities; ATP as separate currency E; the open environmental material vocabulary; material and energy accounting; and heritable, versioned, evolvable organism-specific transformation rules constrained by invariant validity, conservation and transaction rules. It also establishes that validation is not fitness and that no preferred evolutionary outcome is prescribed.
 
 **Scope boundary:** This extract establishes the seven functional categories and category-level examples; it does not establish a D1–D10 catalogue or any fixed count of individual transformation rules. Category-level examples (including R7→R6, R2→R3, etc.) are possible routes only and must not be assigned invented identifiers or treated as mandatory universal pathways. The actual named individual rules, their source locations, versions, exact input/output mappings, coefficients, ATP effects, dependencies, conditions and kinetic/capacity rules remain to be inventoried from the authoritative specification. See [Transformation-category and R1–R10 Relationship and Equation Audit](research/D1-D10-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md) and cross-artifact audit AUD-056.
+
+## 2026-12-02 — consolidated material and transformation architecture record
+
+The complete user-supplied consolidated foundations page has been transcribed into [Shared Material and Transformation Architecture — Consolidated Record](research/SHARED-MATERIAL-AND-TRANSFORMATION-ARCHITECTURE.md). This record consolidates EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, the universal transformation specification, and the Step 7.4 request/evaluation/result/commit overview at the level actually supplied.
+
+The record explicitly preserves:
+- four material-accounting locations (environmental materials, organism resource pools, assembled structures, environmental outputs); acquisition packets are temporary interfaces, not resource types;
+- the ten R1–R10 functional identities and ATP as a separate universal energy currency;
+- the distinction between environmental material identity, composition, resource-pool classification, structure incorporation and organism-relative usability;
+- one shared Transformation Engine across all seven functional categories;
+- the four Category 1 transport strategies and multi-layer barrier-crossing rules;
+- the category-level examples and limits for Categories 2–7;
+- the universal transformation definition contract and Step 7.4's versioned request, immutable evaluation, typed proposal, ownership, atomic commit, rollback and outcome semantics;
+- the Structures and Information foundations, including their approved initial abstractions;
+- evolutionary mutability of organism-specific transformation definitions and invariant conservation/validity/transaction rules; and
+- the distinction between validation and fitness.
+
+**Identifier correction:** there is no established D1–D10 catalogue. The seven category numbers identify functional categories only. The source's reference to ten initial-profile transformation definitions does not supply ten definition records or D-style identifiers. No fixed individual-rule count, fabricated identifiers, rule-specific equations or coefficients are to be inferred. Actual individual rules must be inventoried only from definitions that are genuinely present in the authoritative specification.
+
+This is a documentation consolidation, not a new scientific approval. Rule-specific stoichiometry, coefficients, ATP consequences, kinetics, capacities, operating ranges and numerical calibration remain unresolved unless separately specified and approved. No tldraw edit or direct board read-back is claimed.
