@@ -668,6 +668,27 @@ mod tests {
     use super::*;
     use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
 
+
+    #[test]
+    fn material_mass_fraction_rejects_non_finite_and_out_of_range_values() {
+        assert_eq!(
+            MaterialMassFraction::new(-0.01),
+            Err(MaterialDefinitionError::InvalidConstituentMassFraction)
+        );
+        assert_eq!(
+            MaterialMassFraction::new(1.01),
+            Err(MaterialDefinitionError::InvalidConstituentMassFraction)
+        );
+        assert_eq!(
+            MaterialMassFraction::new(f64::NAN),
+            Err(MaterialDefinitionError::InvalidConstituentMassFraction)
+        );
+        assert_eq!(
+            MaterialMassFraction::new(f64::INFINITY),
+            Err(MaterialDefinitionError::InvalidConstituentMassFraction)
+        );
+    }
+
     #[test]
     fn chemical_composition_allows_identity_without_unnecessary_molecular_detail() {
         let composition = ChemicalComposition::new("glucose", None).unwrap();
