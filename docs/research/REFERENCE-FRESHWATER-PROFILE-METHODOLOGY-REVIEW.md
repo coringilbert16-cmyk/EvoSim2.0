@@ -34,7 +34,7 @@ Sources:
 
 ## 3. Reference population and waterbody classes
 
-The broader evidence frame includes both lakes and rivers, but the user-approved initial reference profile is lake-like. Lake observations are primary; reservoir observations may contribute when their identity and context are retained and compatibility is justified; river observations remain comparative evidence and are not silently pooled into the lake-like profile.
+The broader evidence frame includes both lakes and rivers, but the user-approved initial reference profile is lake-like. Lake observations are primary; reservoir observations contribute as a distinct, traceable stratum with identity and context retained; reservoir weighting and constituent-specific comparability remain open. River observations remain comparative evidence and are not silently pooled into the lake-like profile.
 
 ### 3.1 Separate evidence by class before considering synthesis
 
@@ -200,11 +200,11 @@ Every selected value should link to:
 ## 10. Open questions that still require project-owner decisions
 
 1. **Lake-like scenario subtype:** Which lake subtype, trophic context, climate/geographic reference class, depth/layer and seasonal window should define the baseline evidence stratum?
-2. **Reservoir contribution:** Reservoir observations are eligible to contribute when context is compatible and retained; the exact inclusion/weighting rule remains open.
+2. **Reservoir weighting and comparability:** Reservoirs are established as a contributing evidence stratum; the weighting and constituent-specific comparability rules remain open.
 3. **Constituent-specific estimator:** Which site/sample weighting and estimator should be selected for each constituent after its distribution, measurement basis, censoring and chemical coherence are assessed?
 4. **Sensitivity cases:** Which alternative scenarios, if any, should be retained for later calibration?
 
-The lake-like target, reservoir eligibility and deliberate-baseline meaning are established by later project-owner approval. The remaining questions concern how to operationalize those decisions from the evidence; no numerical profile or estimator is assumed.
+The lake-like target, reservoir contribution as a distinct evidence stratum and deliberate-baseline meaning are established by later project-owner approval. The remaining questions concern how to operationalize those decisions from the evidence; no numerical profile or estimator is assumed.
 
 ## 11. Relationship to existing project records
 
