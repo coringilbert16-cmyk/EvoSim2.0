@@ -395,10 +395,12 @@ impl MaterialCatalog {
         entry: &MaterialInventoryEntry,
     ) -> Result<&MaterialDefinition, MaterialCatalogError> {
         self.resolve_definition(entry.material_id(), entry.material_version())
-            .ok_or_else(|| MaterialCatalogError::InventoryReferencesUnknownDefinition {
-                material_id: entry.material_id().clone(),
-                material_version: entry.material_version(),
-            })
+            .ok_or_else(
+                || MaterialCatalogError::InventoryReferencesUnknownDefinition {
+                    material_id: entry.material_id().clone(),
+                    material_version: entry.material_version(),
+                },
+            )
     }
 
     pub fn density_properties_for(
@@ -576,7 +578,10 @@ mod tests {
         .unwrap();
 
         assert_eq!(catalog.version_id().as_str(), "catalog:v3");
-        assert_eq!(catalog.resolve_definition(&id, 3).unwrap().display_name(), "Quartz");
+        assert_eq!(
+            catalog.resolve_definition(&id, 3).unwrap().display_name(),
+            "Quartz"
+        );
         assert!(catalog.resolve_definition(&id, 2).is_none());
         assert_eq!(catalog.density_properties_for(&id, 3).len(), 1);
         assert!(catalog.density_properties_for(&id, 2).is_empty());
@@ -644,7 +649,13 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(catalog.resolve_inventory_entry(&matching).unwrap().version(), 2);
+        assert_eq!(
+            catalog
+                .resolve_inventory_entry(&matching)
+                .unwrap()
+                .version(),
+            2
+        );
         assert_eq!(
             catalog.resolve_inventory_entry(&stale).unwrap_err(),
             MaterialCatalogError::InventoryReferencesUnknownDefinition {
