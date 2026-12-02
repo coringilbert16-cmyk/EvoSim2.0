@@ -27,6 +27,38 @@ pub enum ParameterStatus {
     Unresolved,
 }
 
+/// Approved families for generating initial patch-local material allocations.
+///
+/// This classifies configuration-time recipe intent only. It does not define
+/// recipe parameters, spatial equations, stochastic distributions, allocation
+/// algorithms, or runtime environmental transport laws.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MaterialDistributionRecipeFamily {
+    /// Allocate the selected material evenly across the recipe's selected patches.
+    Uniform,
+    /// Generate a gradual spatial variation; the gradient law remains profile-defined.
+    SpatialGradient,
+    /// Place material in selected patches or regions.
+    LocalizedDeposit,
+    /// Specify material quantities explicitly for individual patches.
+    ExplicitPatchAllocation,
+    /// Generate a randomized allocation with reproducibility controlled by a seed.
+    SeededStochastic,
+}
+
+impl MaterialDistributionRecipeFamily {
+    /// Stable, human-readable family key for configuration and GUI clients.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Uniform => "uniform",
+            Self::SpatialGradient => "spatial_gradient",
+            Self::LocalizedDeposit => "localized_deposit",
+            Self::ExplicitPatchAllocation => "explicit_patch_allocation",
+            Self::SeededStochastic => "seeded_stochastic",
+        }
+    }
+}
+
 /// Provenance and dimensional metadata for one typed configuration parameter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParameterProvenance {
@@ -1940,5 +1972,28 @@ mod tests {
             .unwrap_err(),
             ConfigurationError::ZeroSchemaVersion
         );
+
+    #[test]
+    fn initial_material_distribution_recipe_families_have_distinct_stable_keys() {
+        use super::MaterialDistributionRecipeFamily as Family;
+
+        let families = [
+            Family::Uniform,
+            Family::SpatialGradient,
+            Family::LocalizedDeposit,
+            Family::ExplicitPatchAllocation,
+            Family::SeededStochastic,
+        ];
+        let keys: HashSet<_> = families.into_iter().map(Family::key).collect();
+        assert_eq!(keys.len(), 5);
+        assert_eq!(Family::Uniform.key(), "uniform");
+        assert_eq!(Family::SpatialGradient.key(), "spatial_gradient");
+        assert_eq!(Family::LocalizedDeposit.key(), "localized_deposit");
+        assert_eq!(
+            Family::ExplicitPatchAllocation.key(),
+            "explicit_patch_allocation"
+        );
+        assert_eq!(Family::SeededStochastic.key(), "seeded_stochastic");
+    }
     }
 }
