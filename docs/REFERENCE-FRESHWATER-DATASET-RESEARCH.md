@@ -504,3 +504,144 @@ AquaFetch's published OLIGOTREND adapter exposes the current PASTA package as `e
 - `oligotrend_L2_trends.csv`: entity `00446b372fabf8e97bb23c2d47482a0d`
 
 The published AquaFetch adapter notes 1,846 stations versus 1,894 in the paper; it reports 685 lakes, 924 rivers and 237 estuaries, compared with 687/969/238 in the paper. This version/count discrepancy must be resolved against the exact EDI package revision and entity contents before quoting counts from a download. The PASTA entity URLs are known, but the current web/runtime retrieval path could not fetch the payload bytes. [Adapter source](https://aquafetch.readthedocs.io/en/stable/_modules/aqua_fetch/wq/_oligotrend.html); [paper](https://doi.org/10.5194/essd-17-3411-2025).
+
+
+---
+
+## Research continuation — cross-source evidence and model implications (2026-12-02)
+
+**Research status:** literature and dataset-documentation synthesis expanded. This is not raw archive extraction, sample-level harmonization, or approval of dataset selections or reference concentrations. The original research scope and unresolved items above remain governing.
+
+### 1. Additional cross-source evidence located
+
+#### 1.1 Global calcium synthesis: lakes and running waters
+
+Weyhenmeyer et al. (2019), *Widespread diminishing anthropogenic effects on calcium in freshwaters*, analysed 440,599 water samples from 43,184 inland-water sites in 57 countries. The dataset combined GLORICH river records with GLEON lake data. Of the samples, 279,940 were from rivers/streams and 160,659 from lakes (including 37,106 from large lakes/reservoirs). Reported dissolved-calcium medians were 4.0 mg/L overall, 3.76 mg/L in running waters and 5.50 mg/L in lakes; the 2.5th–97.5th percentile range was 0.4–74.4 mg/L. The distribution was strongly right-skewed: the mean was 12.5 mg/L, substantially above the median due to a small number of high-calcium waters.
+
+**Research implications for EvoSim:**
+- Lake and river chemistry should remain separate strata during the first statistical pass; their calcium distributions are measurably different.
+- A mean is not a safe default summary for skewed concentration distributions. Compare median, quantiles, and site-level summaries before selecting any nominal-value estimator.
+- This is an independent published synthesis, not an independent raw-data source: it explicitly reuses GLORICH and GLEON. Do not add its records to GLORICH/GLEON counts without lineage and duplicate reconciliation.
+- The paper's 1.5 mg/L biological threshold concerns calcium-demanding aquatic organisms; it is not a universal EvoSim viability threshold and must not be imported as one.
+- The study's carbonate alkalinity data are not all direct bicarbonate/carbonate measurements. Some values were derived from DIC, pH and temperature. It excluded non-positive alkalinity because of large uncertainties in calculated CO2 in highly acidic, DOC-rich waters. These caveats matter for our species-level carbon representation.
+
+Source: Weyhenmeyer et al. (2019), Scientific Reports 9:10450, https://doi.org/10.1038/s41598-019-46838-w.
+
+#### 1.2 Global lake/reservoir major-ion synthesis
+
+Dordoni, Zappalà & Barth (2023), *A preliminary global hydrochemical comparison of lakes and reservoirs*, synthesized chemistry from 1,508 water bodies, 485 peer-reviewed publications (1868–2020), and five online databases. It focused on major ions and compared lakes with reservoirs. For the statistical analysis it selected samples with ion-balance error below 10%, yielding 247 lakes and 66 reservoirs. It reports non-Gaussian ion distributions and differences between lake and reservoir chemistry; the dataset is strongly weighted toward continental/temperate climates (~75%). Most surface samples were collected in the warm season, during daytime, and near waterbody outflows, so the study cannot characterize seasonal/diel variability or vertical stratification.
+
+**Research implications:**
+- It is useful as an external major-ion cross-check, not as a complete global freshwater reference dataset.
+- Its lake and reservoir strata must not be merged without explicit reason. Reservoirs are not automatically interchangeable with natural lakes.
+- The 10% ion-balance criterion is a published study's selection rule, not yet an approved EvoSim admissibility threshold. We should evaluate charge-balance diagnostics but not silently adopt this cutoff.
+- Its seasonal and sampling-location biases make it unsuitable for claiming annual or whole-waterbody representativeness.
+
+Source: Dordoni et al. (2023), Frontiers in Water 5, 1084050, https://doi.org/10.3389/frwa.2023.1084050.
+
+#### 1.3 Global nutrient datasets added to the candidate inventory
+
+Two newer resources materially expand the nutrient-source comparison:
+
+- **HydroNUTS v1.0** (Zenodo DOI 10.5281/zenodo.18626619; record published 2026-02-13) describes more than 2.7 million total-nitrogen and total-phosphorus observations from over 50,000 monitoring stations across 79 countries and six continents. It preserves original measurements, units, source metadata and licensing at record level, and describes standardization and quality control. Its record says the associated manuscript is under review and the record page indicates a newer version exists; verify the latest version and manuscript status before extraction or citation in a final dataset selection. The archive contains separate lake and river nutrient-concentration files. The data are TN/TP aggregates, not a direct catalogue of dissolved nitrate, nitrite, ammonium, orthophosphate or other individual species. Its CC BY-NC-SA 4.0 license and record-level source licenses must be respected.
+- **Peters et al. (2026), A comprehensive global dataset of river nutrient concentrations, loads and streamflow**, Scientific Data 13:1374, https://doi.org/10.1038/s41597-026-07625-1, assembles measured TN, TP and streamflow data from 17 river databases. It reports over ~20,000 unique TN sites, ~40,000 TP sites and ~32,000 streamflow sites. It also provides model-estimated daily concentration series and extrapolated global estimates. For EvoSim reference chemistry, use original measured observations as evidence; keep model-estimated daily series and extrapolated values explicitly separate and do not count them as measured samples. This is river-focused and does not replace lake chemistry sources. Its input sources overlap with GEMStat, GRQA and regional archives, so lineage deduplication is essential.
+
+These resources improve coverage for total nutrient burden, but they do not by themselves answer the approved question of which dissolved nutrient species should be represented as environmental materials. TN/TP must not be treated as equivalent to dissolved inorganic nutrient pools.
+
+Sources:
+- HydroNUTS record: https://zenodo.org/records/18626619
+- Peters et al. (2026): https://doi.org/10.1038/s41597-026-07625-1
+- Related LAGOS-NE paper: https://doi.org/10.1093/gigascience/gix101
+
+### 2. Carbonate chemistry: direct measurements, derived species, and conserved pools
+
+Recent freshwater carbonate-system guidance reinforces the existing project distinction between identified carbonate species and DIC as an aggregate.
+
+The carbonate system is an equilibrium among dissolved CO2 (often reported via pCO2), bicarbonate, and carbonate. DIC is their sum and is conserved by protonation/deprotonation alone. The species proportions depend on pH and equilibrium constants, which vary with temperature and ionic strength. At least two of the four measurable system parameters—DIC, pCO2, pH, and total alkalinity—are needed to quantify inorganic-carbon speciation. The cited guidance cautions against using pH plus pCO2 alone to estimate DIC and alkalinity because small pH errors can produce large propagated uncertainty.
+
+**EvoSim implications:**
+- Preserve direct measurement versus derived/speciated value for CO2, HCO3-, CO3-- and DIC.
+- Do not infer a missing species from pH alone.
+- Do not count DIC and its constituent species as independent material inventories. DIC is an aggregate/accounting view of the carbon represented in its component species, not an extra carbon pool.
+- If species are derived, retain the measured inputs, temperature, applicable equilibrium/chemical assumptions, ionic-strength treatment, method and uncertainty. If those inputs are absent, the species remains unresolved rather than being filled with a default.
+- This supports aggregate material inventories and composition-level conservation; it does not require individual H+ or OH- particles to be simulated.
+
+Sources:
+- *Freshwater carbonate buffering revisited*, Limnology and Oceanography Letters, https://doi.org/10.1002/lol2.70047.
+- USGS TWRI Book 9, Chapter A6, carbonate-speciation equations: https://pubs.usgs.gov/twri/twri9a6/twri9a66/twri9a_6.6.pdf.
+
+### 3. Nutrient forms and analytical fraction are not interchangeable
+
+EPA nutrient guidance distinguishes total nitrogen/total phosphorus from dissolved inorganic forms and from particulate/organic fractions. Orthophosphate is generally the most readily bioavailable phosphorus form, but soluble-reactive-phosphorus analytical measurements can include some labile organic phosphorus. Total phosphorus requires digestion and represents a broader pool. Nitrogen observations likewise distinguish nitrate, nitrite, ammonia/ammonium, dissolved/total Kjeldahl nitrogen, dissolved/total nitrogen and particulate forms.
+
+A separate harmonization study of the Mississippi/Atchafalaya basin warns that monitoring organizations use the word “total” in more than one way: it can mean an unfiltered sample fraction for one nutrient species, or it can mean the sum of several chemical forms of the element. Sample fraction is therefore essential metadata.
+
+**EvoSim implications:**
+- Keep chemical identity, dissolved/particulate fraction, and analytical aggregate as separate dimensions.
+- Do not map TN directly to nitrate or map TP directly to phosphate.
+- Keep total and dissolved measurements as observations/aggregates unless a defensible composition breakdown is available; do not allocate their values among species without evidence.
+- Treat nutrient speciation and biological accessibility as separate questions. Environmental abundance does not establish organism uptake capability.
+- When harmonizing nutrient records, preserve the basis (as N, as P, as PO4, etc.), filtration status, digestion method, and direct/derived status.
+
+Sources:
+- US EPA, CADDIS Nutrients: https://www.epa.gov/caddis/nutrients
+- US EPA, Nutrient Parameter Factsheet: https://www.epa.gov/system/files/documents/2021-07/parameter-factsheet_nutrients.pdf
+- *Harmonized nitrogen and phosphorus concentrations in the Mississippi/Atchafalaya River Basin from 1980 to 2018*: https://doi.org/10.1038/s41597-022-01658-4
+
+### 4. Salinity metric evidence relevant to the already-approved derivation rule
+
+McCleskey et al. (2023), *Salinity and total dissolved solids measurements for natural waters*, compared salinity/TDS methods using 6,391 surface-water samples. The authors distinguish salinity (mass of dissolved salts per mass of solution) from TDS (the residue remaining after evaporation and drying); they are not equivalent for most natural waters. They identify salinity computed by summing speciated dissolved-ion concentrations (SΣspec) as the most comprehensive measure of dissolved constituents. In their dataset, TDS was lower than SΣspec by a median of roughly 19–24%, depending on the TDS method. A proxy using specific conductance plus major-ion water type had a median difference of -2.4% from SΣspec in the studied samples.
+
+**EvoSim implications:**
+- This evidence is directly relevant to EVO-ENV-001: salinity remains derived from dissolved material composition, as already established.
+- SΣspec is a strong candidate metric for further evaluation because it derives from identified dissolved species rather than an independent salinity pool.
+- Do not silently declare SΣspec approved: the profile metric and basis remain UNDECIDED in the decision register.
+- Do not substitute TDS for salinity without an explicit method/basis declaration. Conductivity is an observation/proxy and requires temperature correction and water-type context; it is not itself a material inventory.
+- A sum over only a subset of represented ions must be labelled as a partial/speciated-ion sum, not presented as complete salinity unless the profile's definition explicitly says so.
+- Ionic composition can matter biologically even when bulk salinity/conductivity is similar; preserve the individual ion pools rather than relying on one aggregate condition alone.
+
+Source: McCleskey et al. (2023), Applied Geochemistry 154, 105684, https://doi.org/10.1016/j.apgeochem.2023.105684; USGS publication record https://www.usgs.gov/publications/salinity-and-total-dissolved-solids-measurements-natural-waters-overview-and-a-new.
+
+### 5. Current source-role matrix after this pass
+
+| Source | Waterbody / scope | What it adds | Main limitation for EvoSim |
+|---|---|---|---|
+| GLORICH | Rivers | Per-sample major ions, carbonate, nutrients, carbon, oxygen, pH, station and citation linkage | River-only; source mixture; some averages and derived/censored values |
+| LAGOS-US LIMNO | US lake surface/epilimnion | Lake chemistry with methods, sampling dates and programme metadata | US subset; epilimnetic/surface only; underlying programmes overlap WQP/NEON/NLA |
+| GEMStat v3 | Global freshwater monitoring | Large measured archive and station/parameter/method metadata | Open subset, heterogeneous country/provider/method coverage |
+| GRQA v1.4 | Rivers | Harmonized cross-source river comparison | Derivative of GLORICH/GEMStat/Waterbase/WQP and others; not independent |
+| WQP | US surface waters | Detailed sample, project, method, fraction and detection-limit metadata | Provider-specific and versioned; duplication across derivatives |
+| EEA Waterbase | European rivers/lakes | Regional corroboration | Parameter-specific coverage/methods still need inspection |
+| LAGOS-NE LIMNO | NE/Midwest US lakes | Additional lake nutrient/carbon history | Regional and older; overlaps some LAGOS-US scope |
+| HydroNUTS | Global lakes and rivers | Large harmonized TN/TP observation collection and source/licensing lineage | Total nutrient aggregates, not individual dissolved species; manuscript under review in v1 record |
+| Peters et al. 2026 river nutrient dataset | Rivers | Broad TN/TP and flow measured observations across 17 databases | River-only; modelled daily estimates must be separated; source overlap |
+| Weyhenmeyer et al. 2019 | Lakes and running waters | Large Ca/pH/carbonate-alkalinity synthesis with lake/river strata | Reuses GLORICH/GLEON; Ca-focused; mixed direct/derived alkalinity |
+| Dordoni et al. 2023 | Lakes and reservoirs | Major-ion cross-check from literature and databases | Climate/sampling bias; selected subset; reservoirs distinct |
+| McCleskey et al. 2023 | Surface waters | Empirical comparison of salinity, TDS and conductance methods | Method comparison, not a complete species-by-species reference dataset |
+
+### 6. Data extraction status — no false completion
+
+The public documentation and published analyses above were inspected. The large source archives themselves were not downloaded into the analysis runtime in this session: the runtime could not resolve external hosts for binary downloads. Therefore this continuation has **not** calculated raw-record counts, joint coverage, sample-level distributions, regional/seasonal strata, duplicates, or nominal concentrations from GLORICH, GEMStat v3, or LAGOS-US LIMNO. The HydroNUTS record was inspected, but its CSV files were not extracted or analysed.
+
+The following tasks remain open and are the next work items:
+1. Obtain the actual GLORICH CSV archive and retain its four tables, documentation, and source references together.
+2. Obtain the LAGOS-US LIMNO v5 EDI package and its EML/data dictionary; inspect the 47-parameter observation structure and method/fraction metadata. Do not assume the LAGOSUS R package's public-module limitation means the EDI package itself is inaccessible.
+3. Obtain GEMStat v3 and inspect its 80 parameter-group CSVs, station, parameter and method metadata, and entry-class README. Filter station classes to lakes/rivers and exclude groundwater for this reference population.
+4. Inspect HydroNUTS' latest record/version and data-source workbook; use it as a TN/TP cross-check, retaining record-level licenses and lineage.
+5. Inspect the 2026 river nutrient dataset's supplementary access instructions and original measurement files; do not substitute modeled daily estimates for measured observations.
+6. Build per-constituent counts, joint co-occurrence, station and sample counts, waterbody-class strata, geographic/seasonal/depth coverage, censoring and method breakdowns, and cross-dataset lineage/duplicate checks.
+7. Compare distributions and candidate estimators only after harmonization. Preserve the existing undecided status of nominal values, admissibility thresholds, and the salinity metric pending evidence and user approval.
+
+### 7. Status and architectural boundaries preserved
+
+This research continuation does not change any scientific status or approve any new material, concentration, recipe parameter, salinity formula, organism capability, reaction, or numerical default. It remains subordinate to the existing board, decision register, reference chemistry scope, and Step 7.8 configuration contract.
+
+All findings are to be translated into EvoSim's existing architecture:
+- environmental compounds/materials remain distinct from internal R1–R10 resource types;
+- use aggregate patch inventories and chemically meaningful composition, not per-particle simulation;
+- keep direct species inventories distinct from analytical totals and derived aggregates;
+- preserve additive layering and the five established material-distribution recipe families;
+- preserve material identity/quantity accounting and adjacent-hex-only redistribution;
+- do not create a separate salinity inventory or duplicate DIC as a second carbon pool;
+- do not infer accessibility from concentration or composition;
+- keep initial values and provenance in the static reference profile, not as invented runtime stochasticity.
