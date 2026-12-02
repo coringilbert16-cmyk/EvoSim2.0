@@ -56,3 +56,20 @@ The phase-volume ledger, positive finite material-density quantity, and version-
 - Preserve separate joule-valued energy type.
 - Validate material definition identity, version, and display label.
 - Preserve material identity/version/basis in inventory entries.
+
+
+## Approved material-schema directions — 2026-12-01
+
+The user approved a three-way distinction:
+
+- **Material definition:** identity/version of the modeled substance (for example, clay).
+- **Material composition:** the constituent materials and their composition within that definition.
+- **Inventory allocation:** the quantity of the defined material assigned to a particular patch or organism-owned structure.
+
+Composition does not confer biological usability. Whether an organism can access or process a constituent depends on that organism's actual acquisition capabilities and valid transformation definitions. Do not encode a universal usable fraction or fixed material-level usability flag.
+
+Environmental distribution must support multiple recipe kinds, with the GUI participating in environment customization. A recipe produces an explicit, inspectable patch allocation; configured totals must be preserved and generation reproducible. Exact recipe families, parameters, stochastic semantics and composition basis remain undecided. Density metadata remains separate and does not authorize mass-to-volume or composition derivation.
+
+Environmental energy-source records, where needed by a profile, remain distinct from substrate material inventories and intracellular ATP. ATP remains the single intracellular spendable currency; the closed initial MVS has no implicit external energy input.
+
+**Next implementation gate:** select the composition representation/basis and the recipe contract boundaries before adding numeric composition fields or concrete recipe implementations. The approved separation and extensible architecture can be represented in contracts now; no scientific fraction, recipe family or energy-source type is inferred.
