@@ -269,3 +269,21 @@ The canonical EvoSim2.0 tldraw board was located at https://www.tldraw.com/f/DZn
 A targeted search of the accessible GitHub repository for D1, D10, transformation definitions, the seven categories and the R1/R2 resource labels returned no matching canonical definition records. Existing repository documentation therefore remains a secondary framework/reference, not a substitute for the approved board cards.
 
 **Disposition:** D1–D10 definitions, exact card IDs/versions and their definition-specific equations remain unverified. R1–R10 functional identities already transcribed from the approved material board record remain the working resource register, but must be checked against the canonical cards during the same source read-back. Do not populate any D-row or assign coefficients until that read-back succeeds. Retry board access before requesting the user to reproduce or re-enter decisions.
+
+
+## 14. Canonical source retrieval retry and current session disposition — 2026-12-02
+
+The canonical board `EvoSim2.0` was located at https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW. Open requests were issued again during the session-wide audit. The board integration returned an opening request, but the open-board listing remained empty/loading and editor execution returned that the board was not open. No board content was read or edited in this session.
+
+The repository audit confirms that the current active branch contains the research framework and environmental decisions but not the canonical per-definition D1–D10 record contents. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
+
+**Current disposition:**
+- Preserve the common accounting framework and its equations as a general bookkeeping contract.
+- Preserve the D1–D10 × R1–R10 matrix as TBD for every definition-specific field.
+- Read back exact D1–D10 and R1–R10 card text, identifiers and versions from the canonical board before mapping.
+- Do not infer a transformation's function, inputs, outputs, ATP effect or lifecycle role from its identifier or from an assumed biological pathway.
+- After read-back, map one transformation at a time and verify material/constituent conservation, ATP consequences, structure/information effects, capability and condition constraints, and dependencies.
+- Keep stoichiometry/state-transition definitions separate from kinetics and numerical calibration.
+- Only after the ten transformations have been reconciled should the initial organism–environment dependency audit be finalized.
+
+This is an access/status update only. It does not approve or alter any biological definition, equation, pathway, coefficient, rate law or numerical parameter.
