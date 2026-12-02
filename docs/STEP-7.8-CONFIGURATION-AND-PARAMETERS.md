@@ -301,3 +301,14 @@ The user approved these refinements:
 - **Initial-condition spatial assignment — ESTABLISHED (C):** support uniform defaults, reusable spatial assignment definitions, and explicit patch-level values/overrides. The schema must preserve the distinction between a reusable assignment definition and the resulting patch values, with field/patch provenance. No gradient formula, interpolation, localized-deposit shape, stochastic assignment, precedence beyond explicit patch overrides of the uniform default, or profile values are approved.
 
 These decisions refine configuration representation only. They do not complete the initial-world schema or authorize runtime environmental energy dynamics.
+
+
+## 2026-12-02 approval — reference chemistry representation
+
+The user approved the following configuration directions:
+
+1. Represent dissolved composition as an explicit inventory of identified chemical species and their quantities. Bulk analytical measurements/totals may be stored separately as measurements; do not add them again to the species inventory or double-count their quantities.
+2. Preserve three distinct constituent states: explicitly absent, explicitly zero, and unresolved/not yet characterized. An omitted value must not silently collapse these states.
+3. Preserve the specified initial species composition as the configuration input and support a separate speciation-validation result. Do not require an equilibrium solver merely to represent the initial composition, and do not imply that such a solver is implemented.
+
+This approval does not select the constituent list, concentrations, analytical methods, equilibrium constants, speciation algorithm, numerical tolerances or reference-profile salinity metric. The latter remains undecided until reference chemistry is finalized. Typed fields, status/provenance coverage and validation tests are still required before this contract is implemented completely.
