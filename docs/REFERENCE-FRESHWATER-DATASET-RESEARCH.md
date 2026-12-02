@@ -1070,3 +1070,14 @@ Sources:
 | LAGOS-US LIMNO | Harmonized lake sample records | US lakes, epilimnetic/surface | Detailed lake-specific chemistry and context | Access to LIMNO raw module still unresolved; overlaps NLA/WQP/NEON |
 
 The next quantitative gate is to obtain and parse the NLA 2022 water-chemistry CSV first, then compare its co-measured lake/reservoir observations with SWatCh and AWQDFGL while preserving source lineage. PHALK should enter as a site-summary cross-check after its class and license issues are resolved. No numeric reference profile is selected here.
+
+
+### 5. NLA 2022 metadata schema review — additional extraction value
+
+The companion NLA 2022 water-chemistry metadata file was opened and its field dictionary reviewed. It documents, by analyte, result, units, method detection limit (MDL), reporting limit (RL), NARS flag, laboratory QA flag, holding time, analysis date and laboratory sample ID. The NARS flags distinguish non-detects, estimated values, quality issues, shipping/holding-time exceedances and no laboratory result. This is a strong basis for censoring- and quality-aware extraction rather than treating all blank or flagged values as zero.
+
+The metadata also identifies sample codes for regular samples, laboratory duplicates and laboratory splits, plus SITE_ID, VISIT_NO, UID (site/visit identifier) and UNIQUE_ID (location-based site identifier). These distinctions must be retained: duplicate/split samples are QA evidence and must not automatically count as independent lake observations. UID/UNIQUE_ID support linking chemistry to site and survey-context tables.
+
+The schema exposes separate result fields for nitrate-N, nitrite-N and nitrate-nitrite-N, as well as ammonia-N. The laboratory manual's method notes still apply: the form of the result and its analytical derivation must be checked before treating the fields as independently measured species. The metadata is a field dictionary, not a substitute for inspecting the raw CSV values and method-specific result flags.
+
+Source: [NLA 2022 Water Chemistry metadata file](https://www.epa.gov/system/files/other-files/2024-08/nla22_waterchem_wide.txt).
