@@ -367,10 +367,7 @@ impl<P> EnvironmentConfiguration<P> {
 
     /// Attach per-patch condition status/provenance without duplicating the
     /// values already owned by the initial World.
-    pub fn with_patch_condition_metadata(
-        mut self,
-        metadata: Vec<PatchConditionMetadata>,
-    ) -> Self {
+    pub fn with_patch_condition_metadata(mut self, metadata: Vec<PatchConditionMetadata>) -> Self {
         self.patch_condition_metadata = metadata;
         self
     }
@@ -600,7 +597,9 @@ pub enum ConfigurationError {
         material_id: MaterialDefinitionId,
         material_version: u32,
     },
-    UnknownPatchConditionMetadataPatch { patch_id: PatchId },
+    UnknownPatchConditionMetadataPatch {
+        patch_id: PatchId,
+    },
     MissingPatchConditionMetadata {
         patch_id: PatchId,
         field: PatchConditionField,
