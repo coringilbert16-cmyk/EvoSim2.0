@@ -311,20 +311,21 @@ A practical lineage graph should connect:
 
 This is a proposed research workflow, not an approved source exclusivity or weighting rule.
 
-### Pass 1 — lake-first core extraction
-1. LAGOS-US LIMNO: extract available lake surface/epilimnetic fields and complete sample/method/context metadata.
-2. SWatCh: filter explicitly to lake/pond and reservoir classes; extract the relevant variables, fractions, dates, methods, censoring, site IDs and source lineage.
-3. AWQDFGL: extract lake-level nutrient, oxygen, DOC/TOC, temperature and morphology variables, with source references and measurement dates.
+### Pass 1 — coherent lake/reservoir core
+1. EPA NLA 2022: extract water chemistry, metadata, site information, sample grid and hydrographic profile; preserve survey weights, class/origin, QA flags, sample IDs and summer-2022 scope.
+2. NLA 2017/2012: compare matched sites and compatible analytes/methods as temporal/subtype evidence; do not count resampled sites as independent observations.
+3. WQP WQX 3.0: retrieve targeted primary lake-classified observations and current USGS records, preserving service version and source identifiers.
 
-### Pass 2 — primary source corroboration
-4. GEMStat v3: query lake and reservoir station types and exact parameter codes; inspect station and analytical-method metadata.
-5. WQP and EEA Waterbase: retrieve targeted primary observations not already represented, or use to verify lineage and method interpretation.
-6. LAGOS-NE and regional datasets: use for independent regional comparison where underlying records are not duplicated.
+### Pass 2 — broad-source corroboration
+4. SWatCh v2: chunked extraction of lake/pond and reservoir records, retaining sample fraction, method, detection-limit flags and source lineage.
+5. GEMStat v3: extract relevant open-policy parameter groups with station/parameter/method metadata.
+6. LAGOS-US LIMNO and LAGOS-NE: use their lake-specific chemistry/context where authenticated EDI access or public module access permits; avoid double-counting NLA/WQP-derived records.
+7. AWQDFGL: use existing lake-linked pH/physical extracts and fill remaining context variables only where source lineage and measurement dates are available.
 
-### Pass 3 — specialist synthesis
-7. PHALK measured-site records: cross-check pH and alkalinity only after identifying source overlap.
-8. Peer-reviewed lake studies: fill specific species/depth/season gaps, retaining individual study context.
-9. River datasets: use only for secondary cross-check or catchment/inflow context.
+### Pass 3 — synthesis and gap filling
+8. PHALK: site-median pH/alkalinity cross-check after waterbody-class filtering, source-lineage reconciliation and license clarification.
+9. EEA Waterbase and peer-reviewed lake studies: fill specific species/depth/season/geographic gaps, retaining study context.
+10. GLORICH and other river datasets: secondary comparison and catchment/inflow context only; do not silently pool into the lake-like profile.
 
 ## 8. Minimum coverage audit to run after extraction
 
