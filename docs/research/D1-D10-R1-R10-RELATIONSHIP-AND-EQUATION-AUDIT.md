@@ -1,16 +1,16 @@
-# D1–D10 and R1–R10 Relationship and Equation Audit
+# Transformation-category and R1–R10 Relationship and Equation Audit
 
-**Status:** ARCHITECTURAL FRAMEWORK — equations below establish the common accounting and relationship model. The definition-specific D1–D10 mapping, coefficients, executable rules and kinetic parameters remain subject to canonical board read-back and individual approval. No D-number is assigned a function by assumption.
+**Status:** CATEGORY-LEVEL AUDIT — the seven approved functional categories and their possible R1–R10 relationships are mapped below. Individual transformation records, coefficients, executable rules and kinetic parameters are not represented by an assumed individual transformation records catalogue and remain to be identified from the authoritative specification.
 
 ## 1. Purpose and governing architecture
 
-This audit establishes how the ten canonical internal functional resource types (R1–R10) relate to the ten approved transformation definitions (D1–D10).
+This audit establishes how the ten canonical internal functional resource types (R1–R10) relate to the seven approved functional transformation categories and to individual transformation rules when those rules are explicitly identified.
 
 The architecture already established by the Master Charter and Decision Status Register is:
 
 - One shared Transformation Engine.
 - Seven functional transformation categories: acquisition/release; breakdown/conversion; energy transformation; synthesis; assembly/construction; information copying/inheritance/reproduction; turnover/recycling/repair.
-- D1–D10 are individual definition records using the common transformation contract, not ten separate engines and not a one-to-one mapping to R1–R10.
+- Individual transformation rules use the common transformation contract. The seven categories classify their function; category numbers are not individual transformation IDs.
 - The genome configures capabilities and versioned transformation rules. Capabilities govern what an organism can attempt; the engine evaluates validity.
 - R1–R10 are internal functional resource pools, distinct from environmental material identities, external environmental inventories, structures and ATP.
 - ATP is the single abstract intracellular spendable energy currency.
@@ -35,7 +35,7 @@ A material must not be counted simultaneously as a free environmental inventory,
 
 ## 3. General transformation contract
 
-For each transformation definition D_j, j ∈ {1,…,10}, establish:
+For each individual transformation rule T_j, where j indexes the rules actually defined in the model, establish:
 
 - Input requirements and their source domains.
 - Output products and destination domains.
@@ -54,12 +54,12 @@ A transformation is not valid merely because its equation is mathematically bala
 
 ### 4.1 Internal resource balance
 
-Let R_i be the quantity of internal resource type i. Let ξ_j be the committed extent/count of transformation D_j over a defined interval, and let ν^R_{ij} be the signed change in R_i per unit extent of D_j.
+Let R_i be the quantity of internal resource type i. Let ξ_j be the committed extent/count of individual transformation rule T_j over a defined interval, and let ν^R_{ij} be the signed change in R_i per unit extent of T_j.
 
 Then:
 
 ```
-ΔR_i = Σ(j=1..10) ν^R_ij · ξ_j
+ΔR_i = Σ(j=1..n) ν^R_ij · ξ_j
 ```
 
 In vector form:
@@ -68,9 +68,9 @@ In vector form:
 ΔR = N_R · ξ
 ```
 
-where N_R is the resource-change matrix for the ten D definitions.
+where N_R is the resource-change matrix for the n individual transformation rules actually defined.
 
-This is the central D-to-R relationship. A transformation may:
+This is the general transformation-to-resource relationship. A transformation may:
 - consume one or more R-types;
 - produce one or more R-types;
 - convert between R-types;
@@ -82,10 +82,10 @@ A zero coefficient means no direct effect on that resource pool. Indirect depend
 
 ### 4.2 Environmental acquisition and release
 
-Let E_k denote an environmental material inventory k, and ν^E_{kj} the signed environmental inventory change caused by D_j.
+Let E_k denote an environmental material inventory k, and ν^E_{kj} the signed environmental inventory change caused by T_j.
 
 ```
-ΔE_k = Σ(j=1..10) ν^E_kj · ξ_j + T_k
+ΔE_k = Σ(j=1..n) ν^E_kj · ξ_j + T_k
 ```
 
 T_k represents separately accounted environmental transport/boundary transfers, not organismal resource conversion. Organism acquisition/release must debit and credit the corresponding environmental and organism-owned domains in the same committed transaction. A material cannot appear in R without a corresponding source or valid transformation.
@@ -94,10 +94,10 @@ Environmental identity is retained. The fact that an environmental compound cont
 
 ### 4.3 Structure incorporation and recovery
 
-Let S_l denote the quantity/composition of structural or incorporated material l, and ν^S_{lj} its transformation change.
+Let S_l denote the quantity/composition of structural or incorporated material l, and ν^S_{lj} its transformation change per unit extent of T_j.
 
 ```
-ΔS_l = Σ(j=1..10) ν^S_lj · ξ_j
+ΔS_l = Σ(j=1..n) ν^S_lj · ξ_j
 ```
 
 Assembly may move material out of an internal resource pool and into a structure. Turnover, repair or breakdown may move recoverable constituents back into resource pools or other explicit material inventories. Those transfers must be represented as paired, conserved state changes where material is conserved.
@@ -106,10 +106,10 @@ Structures are not duplicate free resource pools. A functioning protein incorpor
 
 ## 5. ATP and energy accounting
 
-Let A be the organism's ATP reserve. Let ε_j be the signed ATP change per committed extent of D_j (positive for ATP generation, negative for ATP consumption).
+Let A be the organism's ATP reserve. Let ε_j be the signed ATP change per committed extent of T_j (positive for ATP generation, negative for ATP consumption).
 
 ```
-ΔA = Σ(j=1..10) ε_j · ξ_j
+ΔA = Σ(j=1..n) ε_j · ξ_j
 ```
 
 If ATP costs and yields are represented as explicit inputs/outputs in a definition, they must not be charged a second time by a generic engine overhead. Any additional universal process cost, if later approved, must be separately identified and consistently applied.
@@ -147,7 +147,7 @@ For heterogeneous materials, constituent accounting follows the declared composi
 
 ## 7. Feasibility, capacity and transaction limits
 
-For every D_j, committed extent ξ_j must satisfy all relevant constraints:
+For every T_j, committed extent ξ_j must satisfy all relevant constraints:
 
 1. Input availability: no required pool is debited below its permitted minimum.
 2. Capability compatibility: the organism's configured genome/capabilities permit the operation.
@@ -162,7 +162,7 @@ For every D_j, committed extent ξ_j must satisfy all relevant constraints:
 The generic feasibility statement is:
 
 ```
-D_j executable ⇔ inputs ∧ capability ∧ conditions ∧ machinery
+T_j executable ⇔ inputs ∧ capability ∧ conditions ∧ machinery
                  ∧ capacity ∧ ATP feasibility ∧ conservation
 ```
 
@@ -172,46 +172,43 @@ A process that is valid in principle may still be deferred because resources, ma
 
 Stoichiometry/state-transition rules describe what changes for a committed extent. Kinetics describe how quickly or how much transformation can occur under current conditions.
 
-For each D_j:
+For each T_j:
 
 ```
 dξ_j/dt = v_j(state, conditions, capabilities, parameters)
 ```
 
-The rate-law family, limiting factors, capacity, units, time basis, stochasticity (if justified), calibration and validation are selected per transformation. Do not treat a balanced equation as a rate law, or assume a universal kinetic equation for all D definitions.
+The rate-law family, limiting factors, capacity, units, time basis, stochasticity (if justified), calibration and validation are selected per transformation. Do not treat a balanced equation as a rate law, or assume a universal kinetic equation for all individual transformation rules.
 
-## 9. D1–D10 × R1–R10 mapping matrix — required audit deliverable
+## 9. Seven-category × R1–R10 relationship map
 
-The definition-by-definition matrix must be completed from the canonical approved D records. No function is assigned to a D-number until the source definition is read back.
+This is a category-level map, not a list of individual reactions or a claim that every organism expresses every route. “Possible relationship” means the canonical Reactions foundation explicitly gives the relationship as a category role or example. Exact substrates, coproducts, coefficients, ATP effects and kinetics remain definition-specific.
 
-| Transformation | Category | R-types consumed | R-types produced | Environmental materials debited/credited | Structures / information affected | ATP effect | Capabilities / conditions | Lifecycle role | Equation / kinetics status |
-|---|---|---|---|---|---|---|---|---|---|
-| D1 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D2 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D3 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D4 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D5 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D6 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D7 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D8 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D9 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| D10 | Verify canonical record | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Approved category | R-types explicitly implicated by the canonical category description | Relationship established at category level | What remains unspecified |
+|---|---|---|---|
+| 1. Acquisition & Release | Any R-type may be a destination/source where a compatible rule makes acquired or released material usable; R1–R10 are not all implied inputs | Moves environmental material or internal pools across the organism boundary. Movement is not chemical conversion. | Which environmental materials map into which R-pools; exact transport selectivity, quantities, rates, capacity and energy coupling for each rule |
+| 2. Breakdown & Conversion | R7→R6; R3→R2 plus other constituents; R5→R4 plus other constituents; R10→R9 plus other constituents | Changes material form; examples are possible routes, not mandatory or necessarily direct/complete | Exact routes, intermediates, recovery fractions, residuals/waste, coefficients and ATP consequences |
+| 3. Energy Transformation | Carbohydrate-, lipid- and protein-derived materials, including processed derivatives; potentially other valid sources | Captures usable energy into ATP (E), while accounting for material products and residuals | Which specific R-types/rules are substrates; ATP yields, efficiencies, coproducts and conditions |
+| 4. Synthesis | R2→R3; R4→R5; R6→R7; R6→R8; R9→R10; R1 and other constituents may also be required | Produces compounds/resources; ATP is generally consumed, but exact costs/coupled yields are rule-specific | Exact inputs beyond the illustrative links, coefficients, intermediates, ATP amounts and conditions |
+| 5. Assembly & Construction | Primarily R3, R5 and R8, plus other required resources | Organizes materials into functional structures; does not create new resource types; assembled structures retain input composition | Which structures use which combinations, composition/ratios, assembly constraints and ATP consequences |
+| 6. Information Copying, Inheritance & Reproduction | R9 and an existing R10 template; other resources and R1 as required | Copies information into additional physical information-bearing material; sequence/content is not an additional material resource | Exact copying rule, fidelity/mutation representation, resource quantities, ATP effects and division/reproduction mechanics |
+| 7. Turnover, Recycling & Repair | May recover R2, R4, R6, R9 and other constituents from structures/pools | Recovers material with potentially incomplete recovery; repair/renewal then uses existing synthesis and assembly categories | Target-specific recovery pathways, yields, residuals/waste, repair requirements and ATP effects |
 
-For each row, also record:
-- canonical source card/record ID and version;
-- exact definition text or rule;
-- balanced equation or explicit abstract state-transition rule;
-- direct versus indirect R-type dependencies;
-- required environmental source forms;
-- whether the process is necessary for initial viability, maintenance, growth, reproduction or turnover;
-- unresolved conflicts or missing parameters;
-- tests that prove the relationship and conservation behavior.
+### 9.1 Important interpretation limits
+
+- Category numbers 1–7 are category identifiers only; they do not imply individual transformation IDs.
+- The arrows above are canonical category-level examples, not universal pathways or fully specified balanced chemical equations.
+- A category may contain multiple individual transformation rules, and a rule may have effects across multiple state domains.
+- A transformation may change ATP, structure, information or location without changing an R-pool.
+- R1 (water) may function as a reaction input, medium or transported material where a particular rule specifies it; the category framework does not imply that every reaction consumes water.
+- ATP is E, not an R-type.
+- Do not infer exact stoichiometry from functional resource labels. Underlying constituent composition must support conservation checks.
 
 ## 10. R1–R10 dependency register — required audit deliverable
 
 | Resource | Established functional identity | Required relationship questions |
 |---|---|---|
-| R1 | Water | Which D definitions acquire, release, consume or move water? Is water a reaction input, medium, transported material or all where explicitly defined? |
+| R1 | Water | Which transformation rules acquire, release, consume or move water? Is water a reaction input, medium, transported material or all where explicitly defined? |
 | R2 | Amino-acid building blocks | Which definitions synthesize, consume, assemble or recover amino-acid building blocks? What environmental elemental sources and capabilities feed synthesis? |
 | R3 | Functional proteins | Which definitions synthesize, assemble, deploy, repair, turn over or recover functional proteins? How are catalysts distinguished from structural incorporation? |
 | R4 | Lipid precursors | Which definitions acquire/synthesize/consume precursors and which constituents must be available? |
@@ -228,7 +225,7 @@ The resource register must not presume that all ten R-types are free environment
 
 At minimum, the eventual executable contracts should test:
 
-- Every D definition has explicit, versioned inputs, outputs, capabilities, conditions and ATP effects.
+- Every individual transformation rule has explicit, versioned inputs, outputs, capabilities, conditions and ATP effects.
 - Every R-pool delta is derivable from committed transformation extents.
 - Environmental acquisition debits the correct environmental inventory and credits the organism without loss or duplication.
 - Assembly moves material into structures without duplicate free-pool accounting.
@@ -237,7 +234,7 @@ At minimum, the eventual executable contracts should test:
 - Competing transformations cannot overdraw a shared resource or ATP reserve.
 - ATP cannot be created or consumed outside explicit approved energy consequences.
 - Elemental/material conservation holds across environmental inventories, internal pools, structures and explicit products.
-- Evolutionary changes to a D definition remain validatable by the same common engine contract.
+- Evolutionary changes to a individual transformation rule remain validatable by the same common engine contract.
 - A mathematically balanced transformation that lacks capability, conditions, machinery or capacity is rejected/deferred.
 - A transformation may affect state without changing R-pools, and this must be represented explicitly rather than forced into a false resource conversion.
 
@@ -245,21 +242,21 @@ At minimum, the eventual executable contracts should test:
 
 Recommended order:
 
-1. Read back the canonical D1–D10 records and their source versions from the tldraw board / canonical contract index.
+1. Read back the canonical individual transformation records records and their source versions from the tldraw board / canonical contract index.
 2. Read back the exact R1–R10 definitions and resource accounting rules.
-3. Populate the D1–D10 × R1–R10 matrix without assuming one-to-one correspondence.
+3. Populate the individual transformation records × R1–R10 matrix without assuming one-to-one correspondence.
 4. Validate each definition's input/output equation, ATP consequences, composition balance and kinetic status.
 5. Resolve cross-definition dependencies and simultaneous transaction conflicts.
 6. Build the combined dependency graph and verify lifecycle coverage: initial viability, maintenance, growth, reproduction and turnover.
 7. Only then derive the final organism environmental dependency list and numerical calibration needs.
 
-**Important limitation:** The repository confirms the common transformation contract, seven categories, D1–D10 register existence, R1–R10 identities and the accounting constraints, but does not contain the full canonical per-definition D1–D10 record contents needed to populate the matrix reliably. The tldraw board read-back was attempted but its editor did not become available in this session. Accordingly, the matrix is intentionally unpopulated rather than fabricated.
+**Important limitation:** The repository confirms the common transformation contract, seven categories, individual transformation records register existence, R1–R10 identities and the accounting constraints, but does not contain the full canonical per-definition individual transformation records record contents needed to populate the matrix reliably. The tldraw board read-back was attempted but its editor did not become available in this session. Accordingly, the matrix is intentionally unpopulated rather than fabricated.
 
 ## Audit conclusion
 
 The shared mathematical framework is now explicit: each committed transformation has a defined extent and signed state-change vector across environmental materials, R1–R10 pools, structures/information and ATP. The sum of those state changes determines system evolution, subject to capability, condition, capacity, atomicity and conservation constraints.
 
-The next substantive task is not to invent ten equations from their labels. It is to retrieve the approved D1–D10 definitions and map each one into this common framework, then verify the resulting D-to-R dependencies and equations against the canonical decisions.
+The next substantive task is not to invent ten equations from their labels. It is to retrieve the approved individual transformation records definitions and map each one into this common framework, then verify the resulting transformation-to-R dependencies and equations against the canonical decisions.
 
 
 ## 13. Canonical source retrieval attempt — 2026-12-02
@@ -268,19 +265,19 @@ The canonical EvoSim2.0 tldraw board was located at https://www.tldraw.com/f/DZn
 
 A targeted search of the accessible GitHub repository for D1, D10, transformation definitions, the seven categories and the R1/R2 resource labels returned no matching canonical definition records. Existing repository documentation therefore remains a secondary framework/reference, not a substitute for the approved board cards.
 
-**Disposition:** D1–D10 definitions, exact card IDs/versions and their definition-specific equations remain unverified. R1–R10 functional identities already transcribed from the approved material board record remain the working resource register, but must be checked against the canonical cards during the same source read-back. Do not populate any D-row or assign coefficients until that read-back succeeds. Retry board access before requesting the user to reproduce or re-enter decisions.
+**Disposition:** individual transformation records definitions, exact card IDs/versions and their definition-specific equations remain unverified. R1–R10 functional identities already transcribed from the approved material board record remain the working resource register, but must be checked against the canonical cards during the same source read-back. Do not populate any D-row or assign coefficients until that read-back succeeds. Retry board access before requesting the user to reproduce or re-enter decisions.
 
 
 ## 14. Canonical source retrieval retry and current session disposition — 2026-12-02
 
 The canonical board `EvoSim2.0` was located at https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW. Open requests were issued again during the session-wide audit. The board integration returned an opening request, but the open-board listing remained empty/loading and editor execution returned that the board was not open. No board content was read or edited in this session.
 
-The repository audit confirms that the current active branch contains the research framework and environmental decisions but not the canonical per-definition D1–D10 record contents. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
+The repository audit confirms that the current active branch contains the research framework and environmental decisions but not the canonical per-definition individual transformation records record contents. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
 
 **Current disposition:**
 - Preserve the common accounting framework and its equations as a general bookkeeping contract.
-- Preserve the D1–D10 × R1–R10 matrix as TBD for every definition-specific field.
-- Read back exact D1–D10 and R1–R10 card text, identifiers and versions from the canonical board before mapping.
+- Preserve the individual transformation records × R1–R10 matrix as TBD for every definition-specific field.
+- Read back exact individual transformation records and R1–R10 card text, identifiers and versions from the canonical board before mapping.
 - Do not infer a transformation's function, inputs, outputs, ATP effect or lifecycle role from its identifier or from an assumed biological pathway.
 - After read-back, map one transformation at a time and verify material/constituent conservation, ATP consequences, structure/information effects, capability and condition constraints, and dependencies.
 - Keep stoichiometry/state-transition definitions separate from kinetics and numerical calibration.
@@ -291,7 +288,7 @@ This is an access/status update only. It does not approve or alter any biologica
 
 ## 14. Canonical Reactions foundation extract — source read-back 2026-12-02
 
-**Source status:** The user supplied the authoritative Reactions foundation extract from the canonical planning board in this conversation (attachment reference: `turn17file0`). This supersedes the earlier statement that no canonical Reactions material was available. It is a read-back of the approved category architecture, universal transformation contract and R1–R10 key; it is **not** the ten individual D1–D10 definition cards.
+**Source status:** The user supplied the authoritative Reactions foundation extract from the canonical planning board in this conversation (attachment reference: `turn17file0`). This supersedes the earlier statement that no canonical Reactions material was available. It is a read-back of the approved category architecture, universal transformation contract and R1–R10 key; it is **not** the ten individual individual transformation records definition cards.
 
 ### 14.1 Verified R1–R10 identities
 
@@ -328,13 +325,30 @@ Every individual transformation uses the approved universal definition contract:
 
 The shared execution/transaction engine and invariants remain fixed, while expressed organism-specific transformation rules are heritable, versioned and evolvable. Mutations may alter accepted inputs/outputs, coefficients, ratios, yields, routes, conditions, rates, capacity, efficiency, regulation and ATP coupling, subject to material/constituent conservation, physical/chemical validity, energy accounting, state/transaction invariants and the fixed R1–R10 vocabulary. Descendant rules are validated; ancestors and historical transaction rule versions are preserved. Validity is not fitness or advantage; the simulation must not privilege preferred equations, novelty, complexity, efficiency or predetermined evolutionary outcomes.
 
-### 14.4 What this source does and does not resolve for the D/R matrix
+### 14.4 What this source does and does not resolve for the category/resource relationship map
 
-The extract establishes category-level examples and accounting principles, but does not identify which specific D1–D10 record implements each operation or example. Category numbers 1–7 are **not** D1–D10 identifiers. Therefore:
+The extract establishes category-level examples and accounting principles, but does not identify which specific individual transformation records record implements each operation or example. Category numbers 1–7 are **not** individual transformation records identifiers. Therefore:
 
 - The ten R-type identities and Category 1–7 functional rules above are now source-verified from the supplied canonical extract.
-- Category-level example relationships can be recorded as possible routes, not assigned to any D-number and not treated as universally active pathways.
-- The D1–D10 row identities, individual input/output rule versions, coefficients, exact ATP effects, conditions, dependencies and kinetic/capacity rules remain open until the ten individual transformation records are supplied/read back.
+- Category-level example relationships can be recorded as possible routes, not assigned to any transformation identifier and not treated as universally active pathways.
+- The individual transformation records row identities, individual input/output rule versions, coefficients, exact ATP effects, conditions, dependencies and kinetic/capacity rules remain open until the ten individual transformation records are supplied/read back.
 - Do not infer a one-to-one mapping, distribute seven categories across ten D records, or convert illustrative category examples into fixed D-specific equations.
 
-**Next step:** retrieve the individual D1–D10 records (including unique IDs, versions and exact rule contents). Then audit each record against this verified universal contract and populate the D/R matrix. The earlier editor-connection failure remains a tooling limitation only; it no longer blocks use of this supplied category-level canonical extract.
+**Next step:** retrieve the individual individual transformation records records (including unique IDs, versions and exact rule contents). Then audit each record against this verified universal contract and populate the category/resource relationship map. The earlier editor-connection failure remains a tooling limitation only; it no longer blocks use of this supplied category-level canonical extract.
+
+
+## 15. Correction: no D1–D10 catalogue is established
+
+**Correction recorded 2026-12-02:** The user clarified that the authoritative tldraw board contains no items labelled D1–D10. The earlier audit introduced D1–D10 as an assumed ten-definition catalogue and built a proposed matrix around it. That framing was incorrect and is withdrawn.
+
+The project currently establishes:
+- ten functional resource types, R1–R10;
+- seven functional transformation categories;
+- one shared Transformation Engine and one universal definition contract;
+- category-level example relationships recorded in Section 9.
+
+The project does **not** establish a ten-item D1–D10 transformation catalogue. No D1–D10 identifiers, rows, one-to-one mapping, or assumed count should be used unless the user later explicitly introduces such a scheme.
+
+The generic accounting equations remain useful, but their index now denotes however many individual transformation rules are actually defined (n), not an assumed ten. The next audit stage is to inventory the actual named/defined rules from the authoritative Reactions specification and map those real rules to the category/resource framework. Where only a category-level example exists, retain it at that level and do not fabricate a rule record.
+
+The tldraw editor could not be read during this session, so this correction is grounded in the user's direct clarification and the supplied canonical Reactions foundation extract. It does not claim a fresh board read-back or board synchronization.
