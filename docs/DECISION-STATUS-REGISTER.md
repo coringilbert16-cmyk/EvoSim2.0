@@ -286,3 +286,14 @@ The user approved the following **ESTABLISHED** reference-profile decisions:
 - **Meaning of typical — ESTABLISHED:** the initial condition is a deliberately selected, scientifically plausible baseline. It is not required to equal a literal global mean, pooled median, or statistically average real-world lake.
 
 These decisions select the reference scenario concept and target of typicality. They do not select a lake subtype, trophic state, climate/geographic class, depth/stratification state, reservoir inclusion weight, constituent value, estimator, or numerical chemistry. Those remain open pending source-level coverage and evidence analysis. The baseline remains static under the prior established decision.
+
+
+## 2026-12-02 clarification — lake-like evidence population
+
+The lake-like reference-scenario approval narrows how the earlier inland-surface-water evidence decision is applied:
+
+- The **profile being constructed is lake-like**; lake observations are the primary evidence population.
+- **Reservoir observations may contribute** to the lake-like evidence base when reservoir origin/type and relevant context are retained and their inclusion is scientifically justified.
+- River datasets remain useful comparative evidence. They must retain river identity and must not be silently relabelled or pooled into the lake-like profile. Constituent-specific pooling is permitted only where documented comparability justifies it.
+
+This clarification preserves the earlier requirements for multiple sources, geographic/contextual coverage, direct-measurement preference, seasonal metadata and explicit comparability/conflict handling. It does not select datasets, lake subtype, reservoir weights, constituents, estimators or concentrations.
