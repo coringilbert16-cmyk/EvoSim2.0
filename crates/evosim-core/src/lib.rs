@@ -221,6 +221,7 @@ mod tests {
         configuration::{
             ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
             ParameterProvenance, ParameterStatus, PatchConditionField, PatchConditionMetadata,
+            PatchPhaseVolumeField, PatchPhaseVolumeMetadata,
         },
         environment::{
             BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World,
@@ -311,6 +312,33 @@ mod tests {
             world,
         )
         .with_patch_condition_metadata(condition_metadata)
+        .with_patch_phase_volume_metadata(
+            [
+                PatchPhaseVolumeField::Aqueous,
+                PatchPhaseVolumeField::MineralSolid,
+                PatchPhaseVolumeField::OrganicParticles,
+                PatchPhaseVolumeField::OtherOccupied,
+                PatchPhaseVolumeField::UnoccupiedNonLiquid,
+            ]
+            .into_iter()
+            .map(|field| {
+                PatchPhaseVolumeMetadata::new(
+                    PatchId::new("patch-0-0").unwrap(),
+                    field,
+                    ParameterStatus::Unresolved,
+                    ParameterProvenance::new(
+                        "m^3",
+                        "unit test",
+                        "phase-volume ledger intentionally absent",
+                        profile_id.clone(),
+                    )
+                    .unwrap(),
+                    false,
+                )
+                .unwrap()
+            })
+            .collect(),
+        )
     }
 
     fn simulation_config(
@@ -412,7 +440,9 @@ mod tests {
             .unwrap(),
             environment.parameters().clone(),
             environment.initial_world().clone(),
-        );
+        )
+        .with_patch_condition_metadata(environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(environment.patch_phase_volume_metadata().to_vec());
         assert!(matches!(
             SimulationState::restore(snapshot),
             Err(SimulationError::InvalidSnapshot(_))
