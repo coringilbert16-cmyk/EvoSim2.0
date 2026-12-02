@@ -71,7 +71,20 @@ A candidate layout is an observed environmental profile or scenario family, not 
 
 A profile may have gaps in less central constituents, but gaps must be explicit. Do not fill missing chemistry with global means and describe the result as an observed natural profile.
 
+## 2.1 Preliminary raw-row inspection — AWQDFGL
+
+A first limited row-level inspection was completed against the public [AWQDFGL repository](https://github.com/roohollahnoori/AWQDFGL). This is an access/schema and missingness screen, not a representative statistical analysis.
+
+- The pH CSV was inspected in ten 5,000-line blocks distributed across the file (49,999 data rows in total). The inspected blocks contained 6,260 numeric pH values and 43,739 missing/non-numeric entries (87.5% missing in this selected row sample). The numeric subset ranged from pH 4.5 to 11.0, with sample median 8.1, 5th percentile 6.8 and 95th percentile 9.2.
+- The inspected rows covered 2,208 distinct lake identifiers and 17 country-code prefixes, but about 80% of the selected rows were from the USA. The file is ordered by source identifiers, and the blocks are a systematic positional screen rather than a probability sample. These quantiles must **not** be presented as a global lake pH distribution or used to set EvoSim values.
+- The pH schema preserves unique sample ID, lake ID, sample date/year, sampled depth and a value-flag field. Initial rows include both numeric and missing pH entries; missingness and flags cannot be discarded.
+- The LSWT and turbidity files have distinct lake-linked sample records and include date; turbidity also includes sample depth and value flags. Their identifiers make cross-file matching worth testing, but matching a lake ID alone does not establish same-date/same-depth co-occurrence.
+- The inspected public repository inventory contains no evident major-ion/alkalinity dataset table. AWQDFGL therefore cannot independently define a complete water chemistry profile.
+
+**Conclusion:** AWQDFGL is a useful raw-data source for pH, surface temperature, turbidity and lake context, but its missingness, source composition and chemistry gaps prevent profile selection at this stage. The sampled pH quantiles are recorded only as a diagnostic of the inspected slice.
+
 ## 3. Working sufficiency threshold
+
 
 Use this as a screening rule, not a universal statistical law:
 
