@@ -85,6 +85,26 @@ A domain is included in the initial profile only if at least one of the followin
 
 If none applies, it is excluded from the essential profile or left as an optional extensibility point. “Scientifically measurable” alone is not sufficient reason to add a field.
 
+
+
+### 4.2 Initial-MVS dependency crosswalk
+
+The existing initial-MVS contract provides a more specific dependency filter than a generic lake ecosystem inventory. Apply it without turning MVS-only requirements into universal environment rules:
+
+| Initial-MVS dependency | Environmental representation implied | Boundary |
+|---|---|---|
+| Glucose-based fermentable substrate (R6) | A finite, configurable environmental substrate inventory with local acquisition access | Substrate is material inventory, not an environmental ATP reserve |
+| Nitrogen-bearing constituents | Environmental source material sufficient for the configured organism's required biomass composition | Exact chemical species and amounts remain unresolved |
+| Phosphorus-bearing constituents | Environmental source material sufficient for the configured organism's required biomass composition | Exact chemical species and amounts remain unresolved |
+| Sulfur and other essential constituents | Include only those required by the configured biomass composition and active transformations | Do not invent a universal exhaustive list |
+| Physical water | Explicit water quantity and the relevant aqueous-volume basis | No separate environmental accessibility score |
+| Dissolved oxygen | Optional; include only if an active initial-MVS process actually uses it | The fermentative organism must not silently depend on aerobic metabolism |
+| Environmental energy source | None is implicitly present in the closed initial-MVS overlay | No implicit external energy input; substrate chemistry and ATP remain separately accounted |
+
+The initial MVS does not require complex dissolved organic matter or particulate detritus by default. Mineral solids may be omitted or represented in aggregate unless a distinct active behavior requires more detail. The initial environment must not be populated with these pools merely because they occur in real lakes.
+
+The reference lake's **high-productivity character** and the initial organism's **heterotrophic fermentative capability profile** are separate layers of the model. Do not invent an autotrophic community or primary-production process to make the environment appear productive. The configured environmental resource profile can express the selected ecological character; simulated production/turnover processes are included only when an active organism capability and approved process require them.
+
 ## 5. Ecological character: high productivity
 
 The reference should express high biological production potential through the availability and cycling of resources relevant to primary production and heterotrophic use. At the conceptual level this means:
