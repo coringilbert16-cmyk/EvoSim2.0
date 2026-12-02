@@ -15,7 +15,7 @@
 - Checked addition/subtraction rejects overflow, negative balances, and incompatible material quantity bases.
 - Zero is a valid quantity. Absence remains represented separately (for example, `Option<T>`).
 - Material definitions have stable typed identity, positive version, and non-empty display label.
-- `MaterialDensityProperty` records a material ID/version, positive typed density, explicit density basis (pure-substance reference, particulate bulk, effective aggregate, or mixture/solution), physical phase, reference temperature/pressure, source and uncertainty/range. It is a version-pinned property record, not yet integrated into a complete material catalog.
+- `MaterialDensityProperty` records a material ID/version, positive typed density, explicit density basis (pure-substance reference, particulate bulk, effective aggregate, or mixture/solution), physical phase, reference temperature/pressure, source and uncertainty/range. It is stored in a version-pinned `MaterialCatalog` and must reference an exact material definition version.
 - Inventory entries retain material identity, definition version, and quantity basis.
 - No conversions between mass, amount, and count are inferred. Such conversions require explicit approved material properties and rules.
 
@@ -36,7 +36,7 @@ The completed field-by-field Step 7.2 mapping is maintained in the [Step 0.1 cro
 - Floating-point SI values are used for continuous quantities. Deterministic canonical serialization, precision policy, and tolerance policy remain to be specified before persistence or cross-platform replay is claimed.
 - Environmental energy-source potential/state and ATP quantity need separate domain records; this layer only supplies the distinct physical joule quantity.
 - `MaterialCatalog` now pins an immutable catalog version, resolves exact material ID/version pairs, validates density-property references against exact definitions, and resolves patch inventory entries without latest-version fallback. `EnvironmentConfiguration::validate_against_catalog` checks the catalog version pinned by the configuration and every patch-local material reference. Complete composition metadata, profile-specific inventory/distribution fields and material-property authoring remain open.
-- `MaterialDensityProperty` is currently a standalone version-pinned record, not yet integrated into a material catalog or the initial-MVS parameter schema. Composition metadata, configuration status/provenance, and mass-to-volume derivation remain open. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
+- `MaterialDensityProperty` is integrated into the immutable version-pinned `MaterialCatalog`; configuration validation checks its exact material definition reference. It is not yet admitted by the initial-MVS parameter schema. Composition metadata, per-field status/provenance, and mass-to-volume derivation remain open. Pure crystal density must not be substituted for particulate bulk or effective aggregate density; mixture/solution density must not be obtained by averaging pure densities.
 - Property-based conservation tests belong with the material ledger and atomic transaction implementation, not in these primitive wrappers alone.
 
 ## Latest verification
