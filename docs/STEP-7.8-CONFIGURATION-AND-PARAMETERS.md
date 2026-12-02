@@ -236,11 +236,11 @@ Implementation/test locations are cross-referenced in the roadmap, configuration
 | Item | Status | Constraint on planning/implementation |
 |---|---|---|
 | Initial organism placement-record ownership | **ESTABLISHED** | Run configuration owns immutable initial placement inputs (location, position, heading, explicit footprint); organism initialization creates initial biological/spatial state; Environment maintains occupancy/collision indexing. |
-| Salinity semantic basis and representation/derivation | **UNDECIDED** | Do not invent an independent field or a derivation rule. |
-| Water-availability semantics and representation/derivation | **UNDECIDED** | Do not invent an independent field or a derivation rule. |
+| Salinity representation | **ESTABLISHED** | Derive salinity from dissolved material composition; exact calculation, basis/speciation details and numeric value remain open. Do not add an independent duplicate salinity field. |
+| Water availability | **ESTABLISHED** | Represent physical water quantity only. Accessibility is handled by organism capabilities; do not add a separate environmental accessibility measure. Capability semantics remain open. |
 | Complete initial-world field/quantity schema and profile coverage | **INCOMPLETE** | Complete field-by-field coverage and units/bases before declaring schema complete. |
-| Environmental energy-source fields, local availability and gradients | **INCOMPLETE** | Do not infer source types, fields, gradients or defaults. |
-| Per-patch condition and phase-volume status/provenance; approved ranges/cross-field rules | **PARTIALLY IMPLEMENTED** | Status/provenance is recorded for represented temperature, pH and pressure fields and all five phase-volume categories with patch/field coverage, canonical units, profile checks, absent-versus-zero preservation and required-unresolved run gating. Requiredness is supplied by the selected profile and is not inferred. Material inventory/composition/distribution fields remain uncovered; approved ranges/cross-field rules are not invented and remain open. |
+| Environmental energy-source records | **INCOMPLETE — POLICY ESTABLISHED** | General optional source records may be supplied by profile and matter only when used by a valid biological transformation. No fixed source categories, source identities, values, gradients or universal presence are established; detailed schema remains incomplete. |
+| Per-patch condition and phase-volume status/provenance; universal physical validity | **PARTIALLY IMPLEMENTED** | Status/provenance is recorded for represented temperature, pH and pressure fields and all five phase-volume categories with patch/field coverage, canonical units, profile checks, absent-versus-zero preservation and required-unresolved run gating. Requiredness is supplied by the selected profile and is not inferred. Material inventory/composition/distribution fields remain uncovered; approved ranges/cross-field rules are not invented and remain open. |
 | Profile-specific material inventory/distribution and composition | **INCOMPLETE** | Exact immutable catalog-version and patch-inventory reference validation is implemented; composition basis, profile-specific admitted material set, distribution parameters/provenance and conservation behavior remain open. |
 | Approved numeric ranges, defaults and physical-consistency rules | **UNDECIDED unless separately sourced** | No arbitrary defaults or bounds. |
 | Configuration/model/catalog/schema compatibility and migration policy | **OPEN DESIGN/IMPLEMENTATION WORK** | Specify explicit version compatibility and migration behavior. |
@@ -257,7 +257,7 @@ The contract may be marked **SPECIFICATION COMPLETE** only when:
 - each field has a declared owner, type, unit/basis, requiredness, status and provenance policy;
 - the initial-MVS profile overlay is complete for all admitted quantities and catalog references, or explicitly records a justified unresolved dependency that prevents run readiness;
 - initial placement ownership is established; salinity and water-availability semantics are resolved where needed for the target profile, or remain explicit blockers rather than guessed;
-- approved ranges, cross-field rules and environmental energy-source fields are sourced or remain explicitly open;
+- universal physical-validity checks are enforced; profile-specific preferred/biological operating ranges and additional ecological cross-field constraints are not required by the 2026-12-02 approval; environmental energy-source record schema remains open;
 - GUI requirements are cross-referenced to the approved GUI specification;
 - validation, persistence, versioning and acceptance contracts are linked and consistent;
 - the board, decision register, roadmap, implementation map and tests all point to the same contract and preserve the same statuses.
