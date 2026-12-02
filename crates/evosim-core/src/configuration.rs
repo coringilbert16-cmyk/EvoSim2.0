@@ -9,7 +9,7 @@
 //! See `docs/DECISION-STATUS-REGISTER.md`.
 
 use crate::{
-    environment::{EnvironmentalConditions, World},
+    environment::{EnvironmentalConditions, PatchPhaseVolumes, World},
     identity::{
         CatalogVersionId, ConfigurationId, ConfigurationVersionId, MaterialDefinitionId,
         ModelVersionId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
@@ -263,6 +263,90 @@ impl PatchConditionMetadata {
     }
 }
 
+/// Phase-volume component whose status/provenance is recorded separately from
+/// the optional resolved values owned by each patch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PatchPhaseVolumeField {
+    Aqueous,
+    MineralSolid,
+    OrganicParticles,
+    OtherOccupied,
+    UnoccupiedNonLiquid,
+}
+
+impl PatchPhaseVolumeField {
+    pub const fn unit_symbol(self) -> &'static str {
+        "m^3"
+    }
+
+    fn has_value(self, volumes: Option<&PatchPhaseVolumes>) -> bool {
+        match (self, volumes) {
+            (Self::Aqueous | Self::MineralSolid | Self::OrganicParticles | Self::OtherOccupied, Some(_)) => true,
+            (Self::UnoccupiedNonLiquid, Some(volumes)) => volumes.unoccupied_non_liquid().is_some(),
+            _ => false,
+        }
+    }
+}
+
+/// Status/provenance for one patch-local phase-volume component. This sidecar
+/// never duplicates the volume value and does not decide profile requiredness.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchPhaseVolumeMetadata {
+    patch_id: PatchId,
+    field: PatchPhaseVolumeField,
+    status: ParameterStatus,
+    provenance: ParameterProvenance,
+    required: bool,
+}
+
+impl PatchPhaseVolumeMetadata {
+    pub fn new(
+        patch_id: PatchId,
+        field: PatchPhaseVolumeField,
+        status: ParameterStatus,
+        provenance: ParameterProvenance,
+        required: bool,
+    ) -> Result<Self, ConfigurationError> {
+        if provenance.unit_symbol() != field.unit_symbol() {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: provenance.unit_symbol().to_owned(),
+                value: field.unit_symbol().to_owned(),
+            });
+        }
+        Ok(Self { patch_id, field, status, provenance, required })
+    }
+
+    pub fn patch_id(&self) -> &PatchId { &self.patch_id }
+    pub const fn field(&self) -> PatchPhaseVolumeField { self.field }
+    pub const fn status(&self) -> ParameterStatus { self.status }
+    pub fn provenance(&self) -> &ParameterProvenance { &self.provenance }
+    pub const fn is_required(&self) -> bool { self.required }
+
+    fn validate_against(
+        &self,
+        volumes: Option<&PatchPhaseVolumes>,
+    ) -> Result<(), ConfigurationError> {
+        let has_value = self.field.has_value(volumes);
+        match (self.status, has_value) {
+            (ParameterStatus::Unresolved, true)
+            | (
+                ParameterStatus::Approved | ParameterStatus::Derived | ParameterStatus::Provisional,
+                false,
+            ) => Err(ConfigurationError::PatchPhaseVolumeStatusValueMismatch {
+                patch_id: self.patch_id.clone(),
+                field: self.field,
+            }),
+            (ParameterStatus::Unresolved, false) if self.required => {
+                Err(ConfigurationError::UnresolvedRequiredPatchPhaseVolume {
+                    patch_id: self.patch_id.clone(),
+                    field: self.field,
+                })
+            }
+            _ => Ok(()),
+        }
+    }
+}
+
 /// A profile-specific parameter set validates every required parameter before
 /// it can be used to initialize a run.
 pub trait RunParameterSet {
@@ -349,6 +433,7 @@ pub struct EnvironmentConfiguration<P> {
     parameters: P,
     initial_world: World,
     patch_condition_metadata: Vec<PatchConditionMetadata>,
+    patch_phase_volume_metadata: Vec<PatchPhaseVolumeMetadata>,
 }
 
 impl<P> EnvironmentConfiguration<P> {
@@ -362,6 +447,7 @@ impl<P> EnvironmentConfiguration<P> {
             parameters,
             initial_world,
             patch_condition_metadata: Vec::new(),
+            patch_phase_volume_metadata: Vec::new(),
         }
     }
 
@@ -369,6 +455,15 @@ impl<P> EnvironmentConfiguration<P> {
     /// values already owned by the initial World.
     pub fn with_patch_condition_metadata(mut self, metadata: Vec<PatchConditionMetadata>) -> Self {
         self.patch_condition_metadata = metadata;
+        self
+    }
+
+    /// Attach patch/field status and provenance for optional phase-volume ledgers.
+    pub fn with_patch_phase_volume_metadata(
+        mut self,
+        metadata: Vec<PatchPhaseVolumeMetadata>,
+    ) -> Self {
+        self.patch_phase_volume_metadata = metadata;
         self
     }
 
@@ -412,6 +507,10 @@ impl<P> EnvironmentConfiguration<P> {
         &self.patch_condition_metadata
     }
 
+    pub fn patch_phase_volume_metadata(&self) -> &[PatchPhaseVolumeMetadata] {
+        &self.patch_phase_volume_metadata
+    }
+
     pub fn validate_for_run(&self) -> Result<(), ConfigurationError>
     where
         P: RunParameterSet,
@@ -420,7 +519,8 @@ impl<P> EnvironmentConfiguration<P> {
             return Err(ConfigurationError::ProfileScopeMismatch);
         }
         self.parameters.validate_for_run()?;
-        self.validate_patch_condition_metadata()
+        self.validate_patch_condition_metadata()?;
+        self.validate_patch_phase_volume_metadata()
     }
 
     fn validate_patch_condition_metadata(&self) -> Result<(), ConfigurationError> {
@@ -458,6 +558,52 @@ impl<P> EnvironmentConfiguration<P> {
             ] {
                 if !seen.contains(&(patch.id().clone(), field)) {
                     return Err(ConfigurationError::MissingPatchConditionMetadata {
+                        patch_id: patch.id().clone(),
+                        field,
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_patch_phase_volume_metadata(&self) -> Result<(), ConfigurationError> {
+        let mut seen = HashSet::with_capacity(self.patch_phase_volume_metadata.len());
+        for metadata in &self.patch_phase_volume_metadata {
+            let patch = self
+                .initial_world
+                .patches()
+                .iter()
+                .find(|patch| patch.id() == metadata.patch_id())
+                .ok_or_else(|| ConfigurationError::UnknownPatchPhaseVolumeMetadataPatch {
+                    patch_id: metadata.patch_id().clone(),
+                })?;
+            if metadata.provenance().profile_scope() != self.profile_id() {
+                return Err(ConfigurationError::PatchPhaseVolumeProfileScopeMismatch {
+                    patch_id: metadata.patch_id().clone(),
+                    field: metadata.field(),
+                });
+            }
+            let key = (metadata.patch_id().clone(), metadata.field());
+            if !seen.insert(key) {
+                return Err(ConfigurationError::DuplicatePatchPhaseVolumeMetadata {
+                    patch_id: metadata.patch_id().clone(),
+                    field: metadata.field(),
+                });
+            }
+            metadata.validate_against(patch.phase_volumes())?;
+        }
+
+        for patch in self.initial_world.patches() {
+            for field in [
+                PatchPhaseVolumeField::Aqueous,
+                PatchPhaseVolumeField::MineralSolid,
+                PatchPhaseVolumeField::OrganicParticles,
+                PatchPhaseVolumeField::OtherOccupied,
+                PatchPhaseVolumeField::UnoccupiedNonLiquid,
+            ] {
+                if !seen.contains(&(patch.id().clone(), field)) {
+                    return Err(ConfigurationError::MissingPatchPhaseVolumeMetadata {
                         patch_id: patch.id().clone(),
                         field,
                     });
@@ -620,6 +766,12 @@ pub enum ConfigurationError {
         patch_id: PatchId,
         field: PatchConditionField,
     },
+    UnknownPatchPhaseVolumeMetadataPatch { patch_id: PatchId },
+    MissingPatchPhaseVolumeMetadata { patch_id: PatchId, field: PatchPhaseVolumeField },
+    DuplicatePatchPhaseVolumeMetadata { patch_id: PatchId, field: PatchPhaseVolumeField },
+    PatchPhaseVolumeProfileScopeMismatch { patch_id: PatchId, field: PatchPhaseVolumeField },
+    PatchPhaseVolumeStatusValueMismatch { patch_id: PatchId, field: PatchPhaseVolumeField },
+    UnresolvedRequiredPatchPhaseVolume { patch_id: PatchId, field: PatchPhaseVolumeField },
     ZeroSchemaVersion,
 }
 
@@ -687,6 +839,12 @@ impl fmt::Display for ConfigurationError {
                 f,
                 "patch {patch_id} has unresolved required {field:?} condition"
             ),
+            Self::UnknownPatchPhaseVolumeMetadataPatch { patch_id } => write!(f, "phase-volume metadata references unknown patch {patch_id}"),
+            Self::MissingPatchPhaseVolumeMetadata { patch_id, field } => write!(f, "patch {patch_id} is missing {field:?} phase-volume metadata"),
+            Self::DuplicatePatchPhaseVolumeMetadata { patch_id, field } => write!(f, "patch {patch_id} has duplicate {field:?} phase-volume metadata"),
+            Self::PatchPhaseVolumeProfileScopeMismatch { patch_id, field } => write!(f, "patch {patch_id} {field:?} phase-volume provenance does not match the selected profile"),
+            Self::PatchPhaseVolumeStatusValueMismatch { patch_id, field } => write!(f, "patch {patch_id} {field:?} phase-volume status does not match value presence"),
+            Self::UnresolvedRequiredPatchPhaseVolume { patch_id, field } => write!(f, "patch {patch_id} has unresolved required {field:?} phase volume"),
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
         }
     }
