@@ -176,6 +176,8 @@ The following remain unresolved until jointly calibrated: initial glucose and es
 
 Do not assign arbitrary numbers or select values to guarantee survival, growth or reproduction. A coherent profile must permit meaningful resource limitation and conditional outcomes without encoding a preferred evolutionary pathway or guaranteeing a particular outcome.
 
+The Step 0.1 field-by-field quantity/basis/derivation crosswalk for the currently approved initial-MVS domains is maintained in the [Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-72-quantity-to-schema-matrix--initial-world-profile). That matrix is an implementation/specification mapping, not an expansion of the scientific authority or a declaration that the full field schema is complete.
+
 ## 5. GUI authoring and inspection requirements
 
 The GUI is a non-authoritative client of the configuration contract. It must support the approved project GUI workflows for authoring and reviewing environment/organism profiles and configuration parameters without becoming a second simulation implementation.
