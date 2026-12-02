@@ -54,11 +54,11 @@ The categories describe environmental context, not a required fixed map layout. 
 - Local water quantity/volume is accounted for per patch. The existing world-wide nominal effective depth used by the regular-hex geometry/capacity calculation is **not** the new patch-specific bathymetric depth field and must not be conflated with it.
 - Water depth is a physical property, not a separate accessibility score.
 
-The conceptual choice of one aggregated column and per-patch depth is approved. Exact schema, vertical datum, bed-elevation source, water-surface handling, and capacity/phase-volume reconciliation remain to be specified. Existing aqueous phase-volume ledger support is not by itself a complete bathymetry or water-flow model.
+The conceptual choice of one aggregated column and per-patch depth is approved. Connected-water equalization/flow is also approved at the principle level; the exact equalization target is pending confirmation. Equalizing water-surface elevation is the recommended interpretation, not yet a separately approved scientific detail. Exact schema, vertical datum, bed-elevation source, water-surface handling, and capacity/phase-volume reconciliation remain to be specified. Existing aqueous phase-volume ledger support is not by itself a complete bathymetry or water-flow model.
 
 ### 3.3 Connected-water equalization and hydrological scope — ESTABLISHED PRINCIPLE; MECHANICS OPEN
 
-Water-bearing patches that are connected through adjacent hex edges exchange water so that differences in **water-surface elevation** drive flow toward equilibrium. The intended equilibrium is a common water-surface elevation across the connected water body, subject to its bed elevations and any explicitly modeled barriers or disconnected components. Consequently, local depths and per-patch water volumes can differ even when connected water surfaces have equalized.
+Water-bearing patches that are connected through adjacent hex edges exchange water and tend toward equalization. **Working interpretation, pending user confirmation:** the equalized quantity is water-surface elevation, not equal water volume in every patch. Under that interpretation, differences in water-surface elevation drive flow toward a common surface elevation across the connected water body, subject to bed elevations and any explicitly modeled barriers or disconnected components. Local depths and per-patch water volumes can therefore differ.
 
 Water transfers must:
 - occur only between adjacent patches under the existing spatial-transfer constraint;
@@ -66,7 +66,7 @@ Water transfers must:
 - change the donor and receiving patches' local water quantities/depths consistently;
 - respect whether patches are water-connected and any explicit barriers or dry/land state.
 
-This is an approved high-level hydrological behavior, **not** approval of a particular flow equation, rate, timestep, stability method, or fluid-dynamics model. The exact surface-gradient calculation, flow capacity/rate, update order, wetting/drying behavior and numerical treatment remain open. Do not silently select a detailed hydrodynamic solver.
+This is an approved high-level hydrological behavior (water exchange/equalization), **not** approval of the proposed water-surface-elevation target or a particular flow equation, rate, timestep, stability method, or fluid-dynamics model. The exact surface-gradient calculation, flow capacity/rate, update order, wetting/drying behavior and numerical treatment remain open. Do not silently select a detailed hydrodynamic solver.
 
 The reference environment remains a static **initial condition** at generation time. Water equalization is a runtime environmental process to be specified for the appropriate simulation milestone; it does not mean the initial recipe must automatically flatten all water depths or mutate the world during configuration. Seasonal succession, storms, lake-level schedules and external inflow/outflow remain outside this initial definition unless separately approved. The existing boundary-condition contracts remain authoritative; no implicit external replenishment or atmospheric exchange is authorized.
 
