@@ -161,11 +161,11 @@ Sources:
 - [GEMStat v3 archive](https://doi.org/10.5281/zenodo.18459694)
 - [GEMStat data availability](https://gemstat.org/about/data-availability/)
 
-### 3.5 PHALK — pH and alkalinity synthesis — priority A for measured-site pH/alkalinity, B for modeled spatial context
+### 3.5 PHALK — pH and alkalinity site-summary synthesis — priority B for cross-checking, B for modeled spatial context
 
 **Coverage and structure**
 - Compiles measured pH and alkalinity from repositories and literature for rivers, lakes/reservoirs and wetlands.
-- Includes measured-site records and modeled basin-scale estimates across more than one million HydroBASINS units.
+- Includes site-level median summaries (not original repeated sample rows) and modeled basin-scale estimates across 1,034,083 HydroBASINS units.
 - Associated ions and conductivity were also collated for quality assurance.
 
 **Strengths**
@@ -175,17 +175,45 @@ Sources:
 
 **Limitations**
 - Measured and modeled values must remain separate.
-- Waterbody type must be filtered to the lake/reservoir target.
+- Waterbody type must be filtered to the lake/reservoir target; the measured-site files mix rivers, lakes/reservoirs and wetlands.
+- The article and Zenodo record state CC BY 4.0, while the bundled README states CC BY-NC-SA 4.0; data-file reuse rights require author/repository clarification before redistribution.
 - PHALK reuses GLORICH, GEMStat, Waterbase, WQP and other sources; it is a synthesis/lineage node, not an independent additional observation pool.
 - Modeled basin estimates should not be treated as lake measurements or inserted into a lake sample distribution without a defensible mapping model.
 
-**Assessment:** Use measured-site data as a pH/alkalinity corroboration source and modeled values for coverage context only unless a separate approved method supports their use.
+**Assessment:** Use measured-site medians as a pH/alkalinity cross-check after class filtering and lineage audit; use modeled values for coverage context only. Do not count PHALK as independent raw observations or redistribute its files until the license discrepancy is resolved.
 
 Sources:
 - Batalla et al. (2026), [PHALK paper](https://doi.org/10.1038/s41597-026-07028-2)
 - [PHALK dataset DOI 10.5281/zenodo.15591825](https://doi.org/10.5281/zenodo.15591825)
 
-### 3.6 LAGOS-NE LIMNO — priority B for regional lake corroboration
+### 3.6 EPA National Lakes Assessment 2022 — priority A for co-measured US lake/reservoir chemistry
+
+**Coverage and structure**
+- Probabilistic survey of lakes, ponds and reservoirs in the conterminous United States; summer 2022 field season; approximately 1,000 sites.
+- EPA publishes a dedicated water-chemistry CSV and metadata, plus site-information, sample-grid and hydrographic-profile files linked by UID/Unique ID.
+- Twenty parameters are measured from each bulk water-chemistry sample, including pH, conductivity, ANC, DOC, ammonia-N, nitrate-nitrite, TN, TP, TDN, TDP, sulfate, chloride, nitrate, Ca, Mg, Na, K, silica and turbidity/true color.
+
+**Strengths**
+- Strong sample-level co-measurement design and a probability-based survey frame.
+- Detailed laboratory manual documents filtration, preservation, methods, reporting limits, precision/bias objectives, ion-balance checks and conductivity checks.
+- Useful for constructing and validating a coherent lake/reservoir reference chemistry sample rather than combining unrelated marginal distributions.
+
+**Limitations**
+- United States only and sampled in summer 2022; it cannot alone establish global or year-round representativeness.
+- ANC is not to be silently relabelled as total alkalinity.
+- TN/TP and dissolved totals remain aggregates; they do not provide a complete allocation to dissolved nutrient species.
+- The ammonia-N method measures ammonia and ammonium together; the relative proportion depends on pH. Nitrate/nitrite separation is method-dependent.
+- Survey-specific QA thresholds are not universal EvoSim data-admissibility rules.
+- Raw data bytes have not yet been parsed in this research pass.
+
+**Assessment:** Highest-priority sample-level extraction for the US lake/reservoir stratum and a key chemical-coherence anchor; use global sources for comparison, not as a substitute for its co-measured sample structure.
+
+Sources:
+- [EPA NLA 2022 reports and data](https://www.epa.gov/national-aquatic-resource-surveys/reports-and-data-national-lakes-assessment-2022)
+- [EPA NARS data catalogue](https://www.epa.gov/national-aquatic-resource-surveys/data-national-aquatic-resource-surveys)
+- [NLA 2022 Laboratory Operations Manual](https://www.epa.gov/system/files/documents/2022-07/LOM%20NLA%202022%20Version1.1_220519_0.pdf)
+
+### 3.7 LAGOS-NE LIMNO — priority B for regional lake corroboration
 
 - Approximately 10,000 lakes in 17 northeastern/midwestern US states and five tribes; 1965–2013.
 - Provides quality-controlled, unit-standardized surface/epilimnetic nutrient, DOC, color and chlorophyll data, with programme, method and observation metadata.
