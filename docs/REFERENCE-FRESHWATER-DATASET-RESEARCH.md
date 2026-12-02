@@ -1,14 +1,14 @@
 # Reference Freshwater Chemistry — Dataset Research Register
 
-**Research status:** candidate-source reconnaissance; not an approved source selection or concentration dataset  
+**Research status:** multi-source candidate assessment plus limited raw-data extraction; not an approved source selection, estimator or concentration baseline  
 **Research date:** 2026-12-02  
 **Governing decisions:** reference chemistry constituent scope and reference-data admissibility decisions recorded in `docs/DECISION-STATUS-REGISTER.md`.
 
 ## Purpose and scope
 
-Identify documented evidence sources that may support a static representative inland-surface-water reference profile. The approved target population is lakes and rivers. Preserve waterbody class, geographic/climate context, sampling date/season, measurement-versus-derivation status, method, inputs, uncertainty, source type, and reasons for pooling or exclusion.
+Identify documented evidence sources that may support a static representative inland-surface-water reference profile. The approved reference target is a deliberately selected, scientifically plausible lake-like freshwater baseline: natural lakes are primary; reservoir observations contribute as a distinct, traceable stratum; rivers are comparative evidence and are not silently pooled. Preserve waterbody class, geographic/climate context, sampling date/season, measurement-versus-derivation status, method, inputs, uncertainty, source type, and reasons for pooling or exclusion.
 
-This register records dataset-level metadata and observed parameter coverage stated by source documentation. It does **not** record or endorse any sample concentration, species list, nominal value, estimator, season window, comparability threshold, or exclusion threshold. No raw sample rows have yet been extracted or statistically analysed.
+This register records dataset-level metadata and observed parameter coverage stated by source documentation. It does **not** approve any sample concentration, species list, nominal value, estimator, season window, comparability threshold, or exclusion threshold. A limited AWQDFGL raw-data extraction is documented below and in `docs/research/LAKE-RAW-DATA-EXTRACTION-LOG.md`; no cross-source harmonized sample analysis, representative estimator or numerical baseline has been approved.
 
 ## Candidate sources
 
