@@ -399,7 +399,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 - [ ] Connect the five foundations through shared transactions and causal state ownership. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
 - [ ] Verify that no foundation bypasses material/energy accounting or transaction validation. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
 
-## Step 1.3 — Shared transformation engine and approved catalogue
+## Step 1.3 — Shared transformation engine and approved functional categories
 
 **Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
 
