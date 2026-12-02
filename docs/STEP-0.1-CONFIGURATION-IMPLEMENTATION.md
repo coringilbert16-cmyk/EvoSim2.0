@@ -66,6 +66,8 @@ The test profile contains an unresolved initial glucose concentration with its u
 
 ## Verification
 
+The composition-representation increment is verified by full CI on code commit `9260299196b3bdb0ec5e97ce7d4007f0d04712fc`: [run 46787423516](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46787423516). Formatting, Clippy (`-D warnings`), all 113 workspace Rust tests and GUI typecheck/build passed. This does not complete the remaining material field status/provenance or recipe schema.
+
 Tests cover:
 - all four parameter statuses and required value/absence semantics;
 - required unit/source/rationale/profile provenance;
