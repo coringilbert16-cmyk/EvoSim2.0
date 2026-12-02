@@ -153,6 +153,23 @@ pub enum CompositionCharacterization {
     Partial,
 }
 
+/// Typed dimensionless mass fraction used by heterogeneous compositions.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct MaterialMassFraction(f64);
+
+impl MaterialMassFraction {
+    pub fn new(value: f64) -> Result<Self, MaterialDefinitionError> {
+        if !value.is_finite() || !(0.0..=1.0).contains(&value) {
+            return Err(MaterialDefinitionError::InvalidConstituentMassFraction);
+        }
+        Ok(Self(value))
+    }
+
+    pub const fn value(self) -> f64 {
+        self.0
+    }
+}
+
 /// A constituent reference is pinned to a material definition version.
 /// Fractions are by mass; biological usability is deliberately not encoded
 /// here and must be represented by separate profile/organism rules.
@@ -160,20 +177,17 @@ pub enum CompositionCharacterization {
 pub struct MaterialConstituentFraction {
     material_id: MaterialDefinitionId,
     material_version: u32,
-    mass_fraction: f64,
+    mass_fraction: MaterialMassFraction,
 }
 
 impl MaterialConstituentFraction {
     pub fn new(
         material_id: MaterialDefinitionId,
         material_version: u32,
-        mass_fraction: f64,
+        mass_fraction: MaterialMassFraction,
     ) -> Result<Self, MaterialDefinitionError> {
         if material_version == 0 {
             return Err(MaterialDefinitionError::ZeroVersion);
-        }
-        if !mass_fraction.is_finite() || !(0.0..=1.0).contains(&mass_fraction) {
-            return Err(MaterialDefinitionError::InvalidConstituentMassFraction);
         }
         Ok(Self {
             material_id,
@@ -188,7 +202,7 @@ impl MaterialConstituentFraction {
     pub const fn material_version(&self) -> u32 {
         self.material_version
     }
-    pub const fn mass_fraction(&self) -> f64 {
+    pub const fn mass_fraction(&self) -> MaterialMassFraction {
         self.mass_fraction
     }
 }
@@ -207,7 +221,7 @@ impl HeterogeneousComposition {
         if constituents.is_empty() {
             return Err(MaterialDefinitionError::EmptyHeterogeneousComposition);
         }
-        let total: f64 = constituents.iter().map(|c| c.mass_fraction()).sum();
+        let total: f64 = constituents.iter().map(|c| c.mass_fraction().value()).sum();
         if !total.is_finite() || total > 1.0 + 1e-9 {
             return Err(MaterialDefinitionError::PartialCompositionExceedsOne);
         }
@@ -682,7 +696,7 @@ mod tests {
             vec![MaterialConstituentFraction::new(
                 MaterialDefinitionId::new("material:quartz").unwrap(),
                 1,
-                0.35,
+                MaterialMassFraction::new(0.35).unwrap(),
             )
             .unwrap()],
         )
@@ -691,7 +705,7 @@ mod tests {
             composition.characterization(),
             CompositionCharacterization::Partial
         );
-        assert!((composition.constituents()[0].mass_fraction() - 0.35).abs() < 1e-12);
+        assert!((composition.constituents()[0].mass_fraction().value() - 0.35).abs() < 1e-12);
     }
 
     #[test]
@@ -699,7 +713,7 @@ mod tests {
         let incomplete = vec![MaterialConstituentFraction::new(
             MaterialDefinitionId::new("material:quartz").unwrap(),
             1,
-            0.35,
+            MaterialMassFraction::new(0.35).unwrap(),
         )
         .unwrap()];
         assert_eq!(
@@ -715,13 +729,13 @@ mod tests {
             MaterialConstituentFraction::new(
                 MaterialDefinitionId::new("material:a").unwrap(),
                 1,
-                0.7,
+                MaterialMassFraction::new(0.7).unwrap(),
             )
             .unwrap(),
             MaterialConstituentFraction::new(
                 MaterialDefinitionId::new("material:b").unwrap(),
                 1,
-                0.4,
+                MaterialMassFraction::new(0.4).unwrap(),
             )
             .unwrap(),
         ];
