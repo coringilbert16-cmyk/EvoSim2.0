@@ -1162,12 +1162,12 @@ mod tests {
         )
         .unwrap();
         let profile_id = base.profile_id().clone();
-        let patch_volumes = world.patches()[0].phase_volumes();
+        let patch_volumes = world.patches()[0].phase_volumes().copied();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
             .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
             .with_patch_phase_volume_metadata(patch_phase_volume_metadata(
                 &profile_id,
-                patch_volumes,
+                patch_volumes.as_ref(),
             ))
     }
 
