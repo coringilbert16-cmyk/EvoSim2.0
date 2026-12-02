@@ -220,7 +220,7 @@ mod tests {
     use crate::{
         configuration::{
             ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
-            ParameterProvenance, ParameterStatus,
+            ParameterProvenance, ParameterStatus, PatchConditionField, PatchConditionMetadata,
         },
         environment::{
             BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World,
@@ -260,6 +260,30 @@ mod tests {
             vec![patch],
         )
         .unwrap();
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let condition_metadata = [
+            (PatchConditionField::Temperature, "K"),
+            (PatchConditionField::Ph, "pH"),
+            (PatchConditionField::Pressure, "Pa"),
+        ]
+        .into_iter()
+        .map(|(field, unit)| {
+            PatchConditionMetadata::new(
+                PatchId::new("patch-0-0").unwrap(),
+                field,
+                ParameterStatus::Provisional,
+                ParameterProvenance::new(
+                    unit,
+                    "unit test",
+                    "test-only environmental condition value",
+                    profile_id.clone(),
+                )
+                .unwrap(),
+                true,
+            )
+            .unwrap()
+        })
+        .collect();
         EnvironmentConfiguration::new(
             EnvironmentConfigurationMetadata::new(
                 ConfigurationId::new("environment:test").unwrap(),
@@ -267,7 +291,7 @@ mod tests {
                 ModelVersionId::new("model:v1").unwrap(),
                 CatalogVersionId::new("catalog:v1").unwrap(),
                 SchemaVersion::new(schema_version),
-                ProfileId::new("profile:test").unwrap(),
+                profile_id.clone(),
             )
             .unwrap(),
             vec![ConfigurationParameter::new(
@@ -286,6 +310,7 @@ mod tests {
             .unwrap()],
             world,
         )
+        .with_patch_condition_metadata(condition_metadata)
     }
 
     fn simulation_config(
