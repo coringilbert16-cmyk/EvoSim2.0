@@ -89,7 +89,7 @@ AUD-006 is resolved: the live board semantic status/scope pass and cross-artifac
 
 ## 3A. Live board inventory — refreshed 2026-12-01
 
-A fresh page/shape read-back after recent remote board edits and the Step 7.2 matrix companion-card addition returned **20 pages and 326 shapes**. The page counts below are current at this read-back. This count refresh is not a repeat of the earlier full semantic status/crosswalk audit; the previously recorded 163 status-bearing-card review and 36 decision-bearing-card crosswalk review remain evidence from that earlier pass. The current matrix card and governance-watchlist edits were individually read back.
+A fresh page/shape read-back after recent remote board edits and the Step 7.2 matrix companion-card addition returned **20 pages and 329 shapes**. The page counts below are current at this read-back. This count refresh is not a repeat of the earlier full semantic status/crosswalk audit; the previously recorded 163 status-bearing-card review and 36 decision-bearing-card crosswalk review remain evidence from that earlier pass. The current matrix card and governance-watchlist edits were individually read back.
 
 | Board page | Page ID | Current shape count |
 |---|---|---:|
@@ -107,14 +107,14 @@ A fresh page/shape read-back after recent remote board edits and the Step 7.2 ma
 | 12 — Software Architecture | `page:N3qtZBHeISg7E9gsaOInF` | 9 |
 | 13 — Minimum Viable Simulation | `page:c2_M0DWAkGNgsEwJM_of1` | 17 |
 | 14 — Canonical Data Contracts (Index) | `page:HHtyngQ-xa0aQqn7NHtjS` | 3 |
-| 14.1–14.3 — Core Data Contracts & Entity Schemas | `page:Xkcr88FS1YX--HxwXQiJg` | 16 |
+| 14.1–14.3 — Core Data Contracts & Entity Schemas | `page:Xkcr88FS1YX--HxwXQiJg` | 19 |
 | 14.4–14.5 — Transformations & Processes | `page:V5d3SZx6bRCTviyJZvhlr` | 27 |
 | 14.6–14.8 — Persistence, Validation & Configuration | `page:QmbLi6ts4hUFWm1yyx39c` | 18 |
 | 14.9–14.10 — Events, Observability & Acceptance | `page:3YQNIXpIB1QOYKr0nsbGV` | 18 |
 | 14.11 — Algorithms, Chemistry & Numerical Specifications | `page:GUa5RqwAabti_xHoWm_hG` | 16 |
 | 14.11B — Initial World & Numerical Calibration | `page:ZC6TSbqidzOCXx3vQ1VPn` | 25 |
 
-The Step 7.2 source card `shape:mvs-step7-2-canonical-units-quantities` is paired with the companion matrix card `shape:step72-initial-world-quantity-matrix`, phase-volume implementation card `shape:phase-volume-ledger-step01-implementation`, and material-density property card `shape:material-density-property-step01-implementation` on page 14.1–14.3. All three companion cards were read back after creation. The Governance & Traceability watchlist card `shape:traceability-known-conflicts` now marks AUD-024 resolved and records the remaining field-level schema work separately.
+The Step 7.2 source card `shape:mvs-step7-2-canonical-units-quantities` is paired with the companion matrix card `shape:step72-initial-world-quantity-matrix`, phase-volume implementation card `shape:phase-volume-ledger-step01-implementation`, material-density property card `shape:material-density-property-step01-implementation`, and versioned material-catalog card `shape:material-catalog-resolution-step01-implementation` on page 14.1–14.3. All four companion cards were read back after creation. The Governance & Traceability watchlist card `shape:traceability-known-conflicts` now marks AUD-024 resolved and records the remaining field-level schema work separately.
 ### 3B. Live decision-ID and board-reference integrity — inspected 2026-12-01
 
 The last successful live-board pass verified the cross-reference layer:
