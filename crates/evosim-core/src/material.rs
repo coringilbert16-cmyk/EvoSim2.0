@@ -562,7 +562,6 @@ impl fmt::Display for MaterialCatalogError {
 
 impl std::error::Error for MaterialCatalogError {}
 
-
 /// Validates the composition-reference graph without flattening its hierarchy.
 /// Exact (ID, version) pairs are graph nodes; an active-path revisit is a cycle.
 fn validate_composition_acyclic(
@@ -835,7 +834,8 @@ mod tests {
         let mineral_mix_id = MaterialDefinitionId::new("material:mineral-mix").unwrap();
         let clay_id = MaterialDefinitionId::new("material:clay").unwrap();
 
-        let quartz = MaterialDefinition::new(quartz_id.clone(), 1, "Quartz").unwrap()
+        let quartz = MaterialDefinition::new(quartz_id.clone(), 1, "Quartz")
+            .unwrap()
             .with_composition(MaterialComposition::ChemicallyDefined(
                 ChemicalComposition::new("quartz", None).unwrap(),
             ));
@@ -848,8 +848,10 @@ mod tests {
                         quartz_id.clone(),
                         1,
                         MaterialMassFraction::new(1.0).unwrap(),
-                    ).unwrap()],
-                ).unwrap(),
+                    )
+                    .unwrap()],
+                )
+                .unwrap(),
             ));
         let clay = MaterialDefinition::new(clay_id.clone(), 1, "Clay")
             .unwrap()
@@ -868,26 +870,36 @@ mod tests {
             CatalogVersionId::new("catalog:nested").unwrap(),
             vec![clay, mineral_mix, quartz],
             Vec::new(),
-        ).unwrap();
+        )
+        .unwrap();
 
         let clay = catalog.resolve_definition(&clay_id, 1).unwrap();
-        let MaterialComposition::Heterogeneous(clay_composition) = clay.composition().unwrap() else {
+        let MaterialComposition::Heterogeneous(clay_composition) = clay.composition().unwrap()
+        else {
             panic!("clay should retain its heterogeneous composition");
         };
-        let mineral_mix = catalog.resolve_definition(
-            clay_composition.constituents()[0].material_id(),
-            clay_composition.constituents()[0].material_version(),
-        ).unwrap();
-        let MaterialComposition::Heterogeneous(mineral_composition) = mineral_mix.composition().unwrap() else {
+        let mineral_mix = catalog
+            .resolve_definition(
+                clay_composition.constituents()[0].material_id(),
+                clay_composition.constituents()[0].material_version(),
+            )
+            .unwrap();
+        let MaterialComposition::Heterogeneous(mineral_composition) =
+            mineral_mix.composition().unwrap()
+        else {
             panic!("nested mineral mix should retain its own composition");
         };
-        assert_eq!(mineral_composition.constituents()[0].material_id(), &quartz_id);
+        assert_eq!(
+            mineral_composition.constituents()[0].material_id(),
+            &quartz_id
+        );
     }
 
     #[test]
     fn material_catalog_rejects_self_referential_composition() {
         let id = MaterialDefinitionId::new("material:self").unwrap();
-        let definition = MaterialDefinition::new(id.clone(), 1, "Self").unwrap()
+        let definition = MaterialDefinition::new(id.clone(), 1, "Self")
+            .unwrap()
             .with_composition(MaterialComposition::Heterogeneous(
                 HeterogeneousComposition::new(
                     CompositionCharacterization::Complete,
@@ -903,7 +915,8 @@ mod tests {
                 CatalogVersionId::new("catalog:self-cycle").unwrap(),
                 vec![definition],
                 Vec::new(),
-            ).unwrap_err(),
+            )
+            .unwrap_err(),
             MaterialCatalogError::CompositionCycle {
                 material_id: id,
                 material_version: 1,
@@ -916,7 +929,8 @@ mod tests {
         let a_id = MaterialDefinitionId::new("material:a").unwrap();
         let b_id = MaterialDefinitionId::new("material:b").unwrap();
         let make_composite = |id: MaterialDefinitionId, child: MaterialDefinitionId, name: &str| {
-            MaterialDefinition::new(id, 1, name).unwrap()
+            MaterialDefinition::new(id, 1, name)
+                .unwrap()
                 .with_composition(MaterialComposition::Heterogeneous(
                     HeterogeneousComposition::new(
                         CompositionCharacterization::Complete,
@@ -924,8 +938,10 @@ mod tests {
                             child,
                             1,
                             MaterialMassFraction::new(1.0).unwrap(),
-                        ).unwrap()],
-                    ).unwrap(),
+                        )
+                        .unwrap()],
+                    )
+                    .unwrap(),
                 ))
         };
         let a = make_composite(a_id.clone(), b_id.clone(), "A");
