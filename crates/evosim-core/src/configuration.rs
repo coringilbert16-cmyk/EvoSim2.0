@@ -489,9 +489,9 @@ mod tests {
         },
         identity::{CatalogVersionId, PatchId, WorldId},
         material::{MaterialCatalog, MaterialDefinition, MaterialInventoryEntry},
-        quantity::{AmountOfSubstanceMol, MaterialQuantity},
         quantity::{
-            ConcentrationMolPerCubicMetre, LengthMetre, PhValue, PressurePascal, TemperatureKelvin,
+            AmountOfSubstanceMol, ConcentrationMolPerCubicMetre, LengthMetre, MaterialQuantity,
+            PhValue, PressurePascal, TemperatureKelvin,
         },
     };
 
@@ -666,8 +666,12 @@ mod tests {
         let configuration =
             environment_configuration_with_inventory("material:glucose", 2);
         let catalog =
-            MaterialCatalog::new(CatalogVersionId::new("catalog:v1").unwrap(), Vec::new(), Vec::new())
-                .unwrap();
+            MaterialCatalog::new(
+                CatalogVersionId::new("catalog:v1").unwrap(),
+                Vec::new(),
+                Vec::new(),
+            )
+            .unwrap();
 
         assert_eq!(
             configuration.validate_against_catalog(&catalog),
