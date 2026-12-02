@@ -73,9 +73,9 @@ A profile may have gaps in less central constituents, but gaps must be explicit.
 
 ## 2.1 Raw-row inspection — AWQDFGL
 
-The full public AWQDFGL pH CSV was inspected by line-range reads rather than downloading the 11 MB file. The scan covered 264,052 data rows across the file.
+The full public AWQDFGL pH CSV was inspected by line-range reads rather than downloading the 11 MB file. The scan covered 264,062 data rows across the file.
 
-- 38,880 rows contained numeric pH values; 225,172 were missing or non-numeric: **85.3% missing**.
+- 38,880 rows contained numeric pH values; 225,182 were missing or non-numeric: **85.3% missing**.
 - Numeric values ranged from pH 2.0 to 11.74. A half-unit-bin summary places the median in the 8.0 bin, the interquartile range in the 7.5–8.5 bins, and the 5th–95th percentile bands in the 6.5–9.0 bins. These are coarse bin-derived summaries, not exact quantiles.
 - Missingness is strongly position-dependent: in successive 50,000-row blocks, numeric coverage ranged from about 0.8% to 55.6%; the final partial block had about 42.2% numeric coverage. The file is grouped by source/country identifiers, so missingness is likely structured by source or region rather than random.
 - The schema preserves unique sample ID, lake ID, sample date/year, sampled depth and a value-flag field. Missing values and flags must be retained in any later extraction.
