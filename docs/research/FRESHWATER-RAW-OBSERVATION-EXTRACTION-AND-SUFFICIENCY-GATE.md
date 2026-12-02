@@ -10,15 +10,29 @@ Define the evidence needed before EvoSim specifies its starting freshwater envir
 
 ## 1. Dataset extraction priority
 
-### Priority A — LAGOS-US LIMNO: coherent lake chemistry
+### Priority A — Water Quality Portal WQX 3.0: direct lake-classified observation extraction
 
-LAGOS-US LIMNO is the best next target for the first row-level extraction. It contains in-situ surface/epilimnetic measurements from 1975–2021 and includes pH, alkalinity, conductivity, numerous ions, nutrients, dissolved oxygen, temperature, DOC and detailed sampling/laboratory metadata. Its data come from the Water Quality Portal, NEON and the US EPA National Lakes Assessment and are harmonized in a lake-centred schema.
+The immediate executable route is the Water Quality Portal's WQX 3.0 Result service, rather than assuming the LAGOS-US LIMNO package can be downloaded. WQP supports station, activity and physical/chemical result retrieval. Query lake-classified sites and each characteristic separately; preserve station, activity, method, fraction, result status, units, censoring/detection-limit fields, date and depth. Start with pH, alkalinity/acid-neutralizing capacity, calcium, magnesium, sodium, potassium, chloride, sulfate, bicarbonate/carbonate, dissolved inorganic nitrogen species, phosphorus species, dissolved oxygen and temperature. Do not combine several characteristicName values in a single nested query where the service warns of unexpected behavior.
 
-Limitations: it represents a subset of lakes in the conterminous United States, not global freshwater; the chemistry is surface/epilimnetic rather than a full vertical profile. The LAGOS-US RESERVOIR extension classifies a subset of lakes >=4 ha as natural lakes or reservoirs, with reported accuracy around 80%. Preserve classification confidence and do not treat it as perfect ground truth.
+The legacy WQP interface does not include USGS data added after March 11, 2024. Use the WQX 3.0 beta ResultWQX3 service for current USGS observations, while recording that the service remains in development and should be cross-checked. The legacy and WQX3 result schemas differ; retain the original response fields and document the mapping rather than forcing them into one schema prematurely.
 
-Data citation: Shuvo et al. (2023), LAGOS-US LIMNO v5, DOI [10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c). [LAGOS-US documentation](https://lagoslakes.org/lagos-research-platforms/lagos-us/).
+**Waterbody classification limitation:** WQP's common siteType filter groups "Lake, Reservoir, Impoundment". It does not by itself reliably separate natural lakes from reservoirs. Preserve original station type and use a validated external lake/reservoir crosswalk where possible; otherwise report this combined stratum separately.
 
-**Access caveat:** EDI announced that repository API access requires authentication beginning July 30, 2026. Verify the current access workflow before designing automated extraction. Do not assume the old anonymous API workflow still works.
+Sources: [WQP web services guide](https://waterqualitydata.us/beta/webservices_documentation/); [WQP user guide](https://waterqualitydata.epa.gov/portal_userguide/); [dataRetrieval WQX3 examples](https://doi-usgs.github.io/dataRetrieval/articles/Status.html).
+
+### Priority A2 — LAGOS-US LIMNO: ideal integrated target, but access is not confirmed
+
+LAGOS-US LIMNO v5 is an excellent integrated lake-chemistry source: surface/epilimnetic measurements from 1975–2021, with pH, alkalinity, conductivity, ions, nutrients, dissolved oxygen, temperature, DOC and sampling/laboratory metadata. Its observations were compiled from WQP, NEON and EPA National Lakes Assessment.
+
+However, the current LAGOSUS package documentation explicitly says that only the LOCUS module is publicly downloadable through the general-user function; LIMNO is described as an unreleased module requiring local data folders available to development-team members. The LAGOS website still lists the LIMNO data repository, so this discrepancy requires confirmation from the data owners. Do not make the extraction schedule depend on access to LIMNO until a public package download or authorized access is verified.
+
+Data citation: Shuvo et al. (2023), LAGOS-US LIMNO v5, DOI [10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c](https://doi.org/10.6073/pasta/2c58f5a50ab813919f99cc1f265f271c). [LAGOS-US platform](https://lagoslakes.org/lagos-research-platforms/lagos-us/); [LAGOSUS access documentation](https://cont-limno.github.io/LAGOSUS/).
+
+### Priority A3 — LAGOS-NE LIMNO: accessible lake-only complement
+
+LAGOS-NE LIMNO provides quality-controlled, unit-standardized surface/epilimnetic observations for approximately 10,000 lakes in 17 northeastern and midwestern US states, covering 1965–2013 and 87 monitoring programs. Its strongest coverage is Secchi depth, chlorophyll-a, total/dissolved phosphorus and nitrogen, color and DOC. It does not supply the full major-ion/alkalinity suite needed alone to define complete chemistry profiles. Use it for lake-classified nutrient and organic-matter context and for cross-checking, not as a substitute for major-ion datasets.
+
+Source: [LAGOS-NE platform and data description](https://lagoslakes.org/lagos-research-platforms/lagos-ne/); DOI [10.6073/pasta/08c6f9311929f4874b01bcc64eb3b2d7](https://doi.org/10.6073/pasta/08c6f9311929f4874b01bcc64eb3b2d7).
 
 ### Priority B — GEMStat v3: global cross-check
 
@@ -35,15 +49,13 @@ Dataset: [SWatCh v2](https://doi.org/10.5281/zenodo.6484939).
 ### Cross-checks — PHALK and AWQDFGL
 
 - PHALK provides pH and alkalinity site summaries and source lineage, but repeated samples are reduced to site medians and it overlaps GEMStat, WQP, Waterbase and other sources. Use it for cross-checking, not as an independent sample pool. Its file-level license conflict remains unresolved.
-- AWQDFGL provides global lake-focused records and morphology, with strong nutrient/trophic coverage but incomplete major-ion/carbonate coverage in its public repository inventory. Its source compilation and rights need review before pooling. It is a complement, not the sole chemistry basis.
+- AWQDFGL's public GitHub repository exposes lake-linked pH, turbidity and lake-surface-water-temperature CSVs, plus lake-name/coordinate data. Header and initial-row inspection confirms fields for sample date/year, depth (where supplied), flags and measured value. The inspected pH rows include missing values as well as numeric values, so missingness and flags must be retained. The public repository inventory inspected here does not expose a corresponding major-ion/alkalinity suite; AWQDFGL cannot alone define a complete chemistry profile. Its full distributions and provenance still require row-level extraction and paper/license review.
 
-### WQP retrieval route
+### Extraction execution notes
 
-The Water Quality Portal exposes queryable station, activity and result services, including site-type and characteristic filters. Its web-services guide documents direct CSV/TSV downloads and summary queries. USGS dataRetrieval documentation gives an explicit example filtering Lake, Reservoir, Impoundment sites and reports 18 lake sites measuring phosphorus in Dane County, Wisconsin. This demonstrates the query pattern, not national coverage.
+WQP's documentation confirms separate Result, Station and Activity endpoints and a WQX 3.0 ResultWQX3 service with fullPhysChem, basicPhysChem and narrow profiles. The legacy service supports CSV and site-type filters; the WQX3 guide documents the current beta result schema. Query one characteristic at a time, then join using station and activity identifiers. This is the planned extraction route; no WQP observation rows have yet been retrieved in this audit.
 
-Version caveat: the legacy WQP interface does not include USGS data added after March 11, 2024; the WQX 3.0 beta and separate USGS Samples API must be considered for current USGS observations. Do not treat the legacy portal as complete.
-
-Sources: [WQP web services guide](https://www.waterqualitydata.us/webservices_documentation/); [USGS sample-data example](https://doi-usgs.github.io/dataRetrieval/articles/samples_data.html); [WQP user guide](https://www.waterqualitydata.us/portal_userguide/).
+Sources: [WQP legacy services](https://waterqualitydata.us/webservices_documentation/); [WQX 3.0 services](https://waterqualitydata.us/beta/webservices_documentation/); [USGS dataRetrieval status and WQX3 guidance](https://doi-usgs.github.io/dataRetrieval/articles/Status.html).
 
 ## 2. What each candidate layout must be based on
 
@@ -99,4 +111,5 @@ No EvoSim environmental concentration, scenario definition or source weighting i
 - Rotteveel et al. (2022), [SWatCh v2](https://doi.org/10.5281/zenodo.6484939).
 - Batalla et al. (2026), [PHALK](https://doi.org/10.5281/zenodo.15591825).
 - Naderian et al. (2024), [AWQDFGL paper](https://doi.org/10.1016/j.resconrec.2023.107401); [repository](https://github.com/roohollahnoori/AWQDFGL).
-- [Water Quality Portal web services](https://www.waterqualitydata.us/webservices_documentation/); [USGS dataRetrieval sample-data documentation](https://doi-usgs.github.io/dataRetrieval/articles/samples_data.html).
+- [LAGOS-NE LIMNO](https://doi.org/10.6073/pasta/08c6f9311929f4874b01bcc64eb3b2d7).
+- [WQP legacy services](https://waterqualitydata.us/webservices_documentation/); [WQX 3.0 services](https://waterqualitydata.us/beta/webservices_documentation/); [USGS dataRetrieval WQX3 guidance](https://doi-usgs.github.io/dataRetrieval/articles/Status.html).
