@@ -726,6 +726,33 @@ mod tests {
         }
     }
 
+    fn patch_condition_metadata(profile_id: &ProfileId) -> Vec<PatchConditionMetadata> {
+        let patch_id = PatchId::new("patch-0-0").unwrap();
+        [
+            (PatchConditionField::Temperature, "K"),
+            (PatchConditionField::Ph, "pH"),
+            (PatchConditionField::Pressure, "Pa"),
+        ]
+        .into_iter()
+        .map(|(field, unit)| {
+            PatchConditionMetadata::new(
+                patch_id.clone(),
+                field,
+                ParameterStatus::Provisional,
+                ParameterProvenance::new(
+                    unit,
+                    "test fixture",
+                    "test-only patch condition value",
+                    profile_id.clone(),
+                )
+                .unwrap(),
+                true,
+            )
+            .unwrap()
+        })
+        .collect()
+    }
+
     fn environment_configuration(
         required_glucose: bool,
     ) -> EnvironmentConfiguration<InitialWorldParameters> {
@@ -769,6 +796,7 @@ mod tests {
             )
             .unwrap(),
         };
+        let profile_id = ProfileId::new("profile:initial-world").unwrap();
         EnvironmentConfiguration::new(
             EnvironmentConfigurationMetadata::new(
                 ConfigurationId::new("environment:baseline").unwrap(),
@@ -776,12 +804,13 @@ mod tests {
                 ModelVersionId::new("model:v1").unwrap(),
                 CatalogVersionId::new("catalog:v1").unwrap(),
                 SchemaVersion::new(1),
-                ProfileId::new("profile:initial-world").unwrap(),
+                profile_id.clone(),
             )
             .unwrap(),
             parameters,
             world,
         )
+        .with_patch_condition_metadata(patch_condition_metadata(&profile_id))
     }
 
     fn environment_configuration_with_inventory(
@@ -811,6 +840,7 @@ mod tests {
         )
         .unwrap();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
+            .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
     }
 
     fn provenance() -> ParameterProvenance {
