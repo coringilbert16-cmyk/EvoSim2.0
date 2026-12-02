@@ -1,0 +1,146 @@
+# Environment-First Blueprint — High-Productivity Lake-Like Reference Environment
+
+> **Purpose:** Define what the initial reference environment represents before selecting numerical resource values. This blueprint constrains subsequent research to information needed by the simulation.
+>
+> **Status:** The three environment-character decisions in §1 are user-approved and ESTABLISHED (2026-12-02). The conceptual organization in §§2–7 is the working environment definition derived from those decisions and existing project contracts. Items explicitly marked OPEN are not silently decided.
+>
+> **Governing sources:** [Decision Status Register](DECISION-STATUS-REGISTER.md); [Step 0.1 Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md).
+
+## 1. Approved identity and scope
+
+| Dimension | Approved definition | Status |
+|---|---|---|
+| Ecological character | **High-productivity freshwater lake-like environment.** The reference is deliberately selected as a scientifically plausible high-productivity case, not a global average. | ESTABLISHED |
+| Physical structure | **Mixed structure:** represent the water column, sediment, and shoreline/nearshore variation as relevant environmental domains. | ESTABLISHED |
+| Research scope | **Essential only:** investigate and represent what is needed for the simulation's environmental state, organism survival, resource acquisition, interactions and required environmental processes. Exclude nonessential ecological detail. | ESTABLISHED |
+| Reference typicality | A deliberately selected, scientifically plausible baseline. “High productivity” is the selected ecological character; “typical” does not mean global average. | ESTABLISHED |
+| Reference class | Lake-like. Reservoir observations contribute as a separately traceable evidence stratum; rivers remain comparative and are not silently pooled. | ESTABLISHED |
+
+High productivity is an ecological characterization, not a numerical nutrient prescription. It does not automatically assert a specific lake subtype, exact trophic index, permanent algal bloom, hypoxia, cyanobacterial dominance, or a particular climate or season. Those would require separate evidence and, where they alter the model, explicit decisions.
+
+## 2. Conceptual environment
+
+The environment is a finite, spatially heterogeneous freshwater lake system. It is not a uniform tank of water and not a full hydrological digital twin.
+
+Its essential structure has three connected domains:
+
+1. **Water column** — the aquatic medium in which dissolved materials, suspended/particulate material, gases and organisms can be present. Water-column conditions and inventories are local to the relevant world patches.
+2. **Sediment** — a distinct bottom-associated material domain. It can contain mineral material and deposited organic/particulate material. Sediment-associated material is not automatically dissolved or biologically available.
+3. **Shoreline/nearshore** — spatial transition areas where water, bottom material and adjacent shallow-water conditions differ from open-water patches. These areas support spatial variation; they are not a separate terrestrial biome in this initial environment.
+
+These domains are connected, but their material pools and states must not be conflated. For example, suspended particulate matter, deposited sediment material and dissolved species are different environmental states even if material can move between them through later modeled processes.
+
+The existing finite axial-hex patch world remains the spatial foundation. The blueprint does not introduce a new grid or assume a full three-dimensional voxel world.
+
+## 3. Spatial and physical representation
+
+### 3.1 Patch-based representation
+
+Each hex patch is the local spatial accounting unit. Its environment may contain the applicable water-column state, sediment-associated state and shoreline/nearshore classification or properties. A patch need not contain every domain or every material.
+
+The world should support:
+- open-water patches;
+- nearshore/shallow-water patches;
+- bottom/sediment-associated state;
+- spatial variation in material inventories and relevant conditions.
+
+The categories describe environmental context, not a required fixed map layout. A recipe or user-authored configuration determines where those contexts occur.
+
+### 3.2 Vertical structure — OPEN
+
+The physical-structure approval requires a water column and sediment but does not determine whether the water column is:
+- represented as one aggregated patch-local water volume; or
+- subdivided into explicit vertical layers (for example, surface and deeper water).
+
+Do not add vertical layers unless a required organism interaction or environmental process cannot be represented adequately with the simpler patch-local state. This is a design gate to resolve before finalizing the spatial schema, not a reason to assume a stratified lake.
+
+### 3.3 Hydrological and temporal scope
+
+The reference environment is a static initial condition. Seasonal succession, storm events, lake-level changes, inflow/outflow schedules and detailed hydrodynamics are not part of this definition. The existing boundary-condition contracts remain authoritative; this blueprint does not authorize implicit replenishment or atmospheric exchange.
+
+## 4. Essential environmental state domains
+
+The following is the proposed minimum inventory/state taxonomy. It is a model-facing grouping, not a claim that every listed pool must be populated in every patch or that every constituent must be tracked separately.
+
+| Domain | What it represents | Modeling treatment |
+|---|---|---|
+| Physical water | Water quantity and the volume basis needed for concentration/phase calculations | Explicit physical quantity; do not add a separate accessibility score |
+| Dissolved inorganic materials | Major dissolved ions and the selected dissolved inorganic nutrient/carbon species required by the profile | Identified aggregate material/species inventories; retain composition only to the resolution required for derived properties and organism processes |
+| Dissolved organic materials | Dissolved organic substrates/materials that an organism may acquire or transform | Aggregate material pools unless a specific species distinction is necessary |
+| Particulate organic materials | Suspended or particulate organic matter that is not dissolved | Separate from dissolved organic material; retain only distinctions required for deposition, consumption or transformation |
+| Mineral/solid materials | Mineral and other solid environmental materials, including sediment-associated inventories | Aggregate material identities with composition where needed; do not infer bioavailability from composition |
+| Dissolved gases | Gas species needed by active biological processes or environmental derivations, especially oxygen and inorganic carbon species where applicable | Optional/profile-dependent; do not require oxygen universally or add unused gases |
+| Biological material and detritus | Biomass, remains or other biological material pools only where active organism capabilities/processes use them | Include only when they participate in a defined resource, transformation or accounting pathway |
+| Environmental energy inputs | External environmental energy sources, such as light, if an enabled organism capability uses them | Optional source records; distinct from substrate inventory and intracellular ATP |
+
+**Conditions and derived properties** are not additional material inventories. Temperature, pH and other conditions are represented only where needed by an active process, profile requirement or derivation. Salinity remains derived from dissolved composition using an approved metric and basis; it is not an independent arbitrary resource.
+
+### 4.1 Essential-versus-conditional rule
+
+A domain is included in the initial profile only if at least one of the following is true:
+- an approved organism capability or transformation requires it;
+- it is needed to represent a selected physical compartment or material phase;
+- it is an input to a required derived property or validation rule;
+- it is necessary to preserve material/energy accounting or an explicitly modeled environmental process.
+
+If none applies, it is excluded from the essential profile or left as an optional extensibility point. “Scientifically measurable” alone is not sufficient reason to add a field.
+
+## 5. Ecological character: high productivity
+
+The reference should express high biological production potential through the availability and cycling of resources relevant to primary production and heterotrophic use. At the conceptual level this means:
+- nutrient-bearing dissolved material pools are represented where required;
+- organic material production/availability and particulate/dissolved distinctions can be represented;
+- sediment and water-column material pools remain distinct where relevant;
+- the environment can express spatial heterogeneity rather than forcing one uniform condition;
+- conditions that materially constrain active processes can be represented without hard-coding universal biological thresholds.
+
+High productivity does **not** require pre-populating the world with a particular organism community, forcing a bloom, assuming persistent oxygen depletion, or assigning an arbitrary high value to every resource. The organism community and resulting ecological dynamics must arise from the configured state and modeled processes.
+
+## 6. Essential environmental processes to support conceptually
+
+The environment definition needs to leave room for the following process classes, but this blueprint does not select equations, coefficients, rates or implementation milestones:
+
+- **Local availability and spatial redistribution:** materials can be distributed heterogeneously; later transport remains material-specific and limited to adjacent hex patches under the established constraints.
+- **Water-column/sediment exchange:** deposition and, if required by an active process, resuspension or other transfers between suspended and sediment-associated pools.
+- **Dissolved/particulate distinction:** phase changes or transfers are explicit processes, not silent relabeling or double-counting.
+- **Gas exchange:** represented only if the selected boundary and active process require it; no implicit atmospheric exchange is introduced.
+- **Biological material transformation:** organisms may acquire and transform environmental materials through their capabilities and valid transformations; the environment does not assign universal usability.
+- **Environmental energy capture:** only for enabled energy-dependent capabilities, with external supply kept distinct from internal ATP accounting.
+
+The first environment blueprint is a configuration/state definition. It does not authorize implementing these runtime processes under Step 0.1.
+
+## 7. Explicit exclusions
+
+To keep the model essential and tractable, the initial environment does not require:
+- molecule-by-molecule or ion-by-ion agents;
+- a complete taxonomic or food-web model;
+- full hydrodynamic circulation or fluid mechanics;
+- a complete geochemical equilibrium/speciation solver as a prerequisite;
+- exhaustive trace-element or contaminant panels without an active simulation need;
+- detailed microbial community composition preloaded into the environment;
+- automatic seasonal, weather or watershed simulation;
+- universal biological suitability scores or material “usable fractions”.
+
+These exclusions do not prevent later extensions when a defined simulation requirement justifies them.
+
+## 8. Open design gates before numerical research
+
+The environment's conceptual identity is now defined. The following are still open and must be resolved before they can become required schema fields or research targets:
+
+1. **Water-column resolution:** one patch-local aggregate or explicit vertical layers.
+2. **Patch-domain mapping:** how water, sediment and shoreline context are represented on the existing 2D hex patch world without adding an unapproved third spatial dimension.
+3. **Essential organism dependency map:** map the active initial organism capabilities and transformations to the minimum environmental materials, conditions and phases they actually require.
+4. **Material-pool granularity:** decide which major pools need separate identities versus composition members or derived properties, using the dependency map.
+5. **High-productivity evidence interpretation:** identify defensible ecological indicators for the selected high-productivity character without equating it automatically with blooms, hypoxia or a fixed trophic class.
+6. **Boundary applicability:** reconcile the closed finite-world MVS overlay with the selected lake-like reference profile; no external inflow, atmospheric exchange or energy input is implied unless separately approved.
+7. **Initial map layout:** decide which spatial patterns are required for the first profile; retain user-authored recipe flexibility and do not force a single lake morphology.
+
+## 9. Next workflow — no numerical values yet
+
+1. Resolve the open structural gates above, prioritizing the organism dependency map and vertical/spatial representation.
+2. Freeze the minimum set of environmental state domains and the required/optional status of each.
+3. Produce a research-variable matrix mapping each required variable to its simulation purpose, required phase/basis, likely source evidence and uncertainty needs.
+4. Only then extract and compare numerical data for those variables. Retain provenance, waterbody class, source lineage, sampling context and uncertainty.
+5. Convert evidence into profile-specific ranges, nominal values and proportions only where the data support them. Do not research or model unused detail.
+
+**Current status:** Environment identity and conceptual domains are defined. The structural gates and organism-to-environment dependency mapping remain to be completed. Numerical resource research is deliberately not started by this blueprint.
