@@ -522,3 +522,8 @@ The five environmental nitrogen classes approved for later compatibility assessm
 ### D4 acquired-material inventory — APPROVED 2026-12-03
 
 D4 has one authoritative acquired-material inventory. Constituent identities and quantities are metadata/accounting attributes of the acquired material, not duplicate independently spendable physical inventories. D5 debits the authoritative acquired material and explicitly accounts for all outputs, intermediates, coproducts and residuals; non-used constituents remain represented. See [Transformation Matrix Register §10.5.1](research/TRANSFORMATION-MATRIX-REGISTER.md#1051-d4-authoritative-acquired-material-inventory--approved-2026-12-03).
+
+
+### D2 organism-associated product inventory — APPROVED 2026-12-03
+
+D2 credits its product to an explicit organism-associated product inventory, separate from R1–R10. D3 debits that same inventory on release and credits the environmental destination inventory. Product remains organism-associated between the two transactions; accumulated product is represented in state and may constrain subsequent D2 activity through validated prerequisites. No numerical capacity threshold or D3 energy-coupling rule is established. See [Transformation Matrix Register §10.5.2](research/TRANSFORMATION-MATRIX-REGISTER.md#1052-d2-explicit-organism-associated-product-inventory--approved-2026-12-03).
