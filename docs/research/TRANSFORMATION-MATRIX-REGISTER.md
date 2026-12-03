@@ -557,3 +557,30 @@ This decision clarifies and extends the D9 replication/establishment accounting 
 - Completion is credited only when the declared process objective is satisfied. A failed execution attempt does not imply rollback, material disappearance or automatic restoration of prior state.
 
 This approves the abstract lifecycle and its consistency invariants only. It does not define a concrete state-transition graph, event triggers, scheduling policy, persistence schema, timeout behavior, retry limits/backoff, failure taxonomy, cancellation semantics, concurrency/locking, process identifiers or implementation algorithms. Those remain open for the Core Simulation Engine contract. See audit AUD-083.
+
+
+## 10.13 Approved abstract process-state transition structure — 2026-12-03
+
+**Decision:** The user approved the following allowed transitions for the Core Simulation Engine's abstract process-execution lifecycle. This is a state-transition contract, not an implementation or scheduling algorithm.
+
+| Current state | Permitted next state(s) | Boundary |
+|---|---|---|
+| Pending | Evaluating | A requested execution awaits assessment. |
+| Evaluating | In progress; Deferred; Completed; Failed | Assessment may authorize work, defer it, recognize an already-satisfied objective, or determine that the attempt cannot proceed. |
+| In progress | Evaluating; Deferred; Interrupted; Completed; Failed | Work may continue through re-evaluation, be deferred or interrupted, satisfy its objective, or become unable to continue. |
+| Deferred | Evaluating | Deferred work must be re-evaluated before continuation. |
+| Interrupted | Evaluating | Interrupted work must be re-evaluated before continuation. |
+| Failed | A new execution attempt, subject to re-evaluation | A new attempt preserves the failed attempt and its committed history; it does not reset or erase that record. |
+| Completed | No further transition for that execution record | Completion is terminal for that execution record only; a later independent execution may occur where the biological process is invoked again. |
+
+**Transition invariants:**
+
+- Every transition changes orchestration metadata only; it does not itself mutate authoritative material, energy, structural or heritable-information state.
+- Every underlying operation continues to use the shared request → evaluation → proposal → validation/arbitration → atomic-commit contract.
+- No transition makes a multi-operation process atomic. D8, D9 and D10 retain per-operation atomicity and process-level non-atomicity.
+- Effects of committed operations remain authoritative after later deferral, interruption or failure.
+- Deferred and interrupted work must pass through Evaluating before further execution.
+- A new attempt after failure preserves the prior attempt record and committed history; it must inspect current authoritative state and cannot repeat committed effects.
+- Completed means the declared objective is satisfied. It closes that execution record, not all future invocations of the same ProcessDefinition.
+
+**Scope boundary:** Transition triggers, scheduling, persistence schema, timeout behavior, cancellation, retry limits/backoff, failure taxonomy, concurrency/locking and process-attempt identifiers remain undecided. This approval does not define an execution algorithm or claim implementation/CI verification.
