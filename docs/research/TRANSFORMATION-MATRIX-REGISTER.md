@@ -1994,7 +1994,7 @@ Every target-specific assembly request declares:
 **A. Selective membrane — compatible R4/R5 materials**
 
 - Target is the initial profile's single selective membrane layer, or a declared extension/replacement region of that same structure; no extra membrane layers or organelles are implied.
-- R4/R5 materials must pass target-specific compatibility rules. The target rule declares required lipid/material classes and any R5 protein components, co-inputs, scaffolds or assembly machinery actually required. Neither all R4 nor all R5 is presumed interchangeable or sufficient.
+- R4/R5 materials must pass target-specific compatibility rules. The target rule declares required lipid/material classes and any compatible R3 protein components, other co-inputs, scaffolds or assembly machinery actually required. Neither all R4 nor all R5 is presumed interchangeable or sufficient.
 - Validate membrane organization, orientation, continuity/closure as required by the target, topology, interfaces with existing structures and spatial placement. Any permeability/selectivity or transport capability is assigned only where supported by the validated composition and organization rule.
 - Debit free R4/R5 and other consumed inputs into membrane-owned composition atomically. A membrane-associated protein is not automatically synthesized, folded, localized or inserted by D7 unless the relevant material and assembly rule explicitly supports that operation; D6 synthesis remains separate.
 
@@ -2488,3 +2488,84 @@ This matrix does not imply that every D5 family must produce every R-pool. It id
 - **G3-18:** Bootstrap, maintenance and replacement dependencies for acquisition/processing machinery are explicit or visibly unresolved.
 
 **Final status:** G3 abstract contract, source-to-product accounting boundaries and initial-profile coverage gaps specified and reconciled. No actual source catalogue, bioavailability, chemistry, D5 recipes, R-pool product mapping, D6 precursor list, energy yield/cost, kinetics, capacity or machinery graph has been approved. The current D4/D5 contracts also do not establish how environmental water enters or is represented in R1; this is an explicit profile-coverage question, not an assumed zero or an invented water-uptake route. G3-01–G3-18 are specification cases only, not executed. G2 profile-specific graph population, G4 recipe/structure closure, G5 energy closure, G6 lifecycle closure and G7 executable validation remain open. No implementation, tests, CI, simulation or empirical conservation proof is claimed; Step 0.1 remains in progress.
+
+
+## 13.22 AUD-108 — G4 D6/D7 recipe-to-structure closure audit
+
+**Status:** Cross-definition interfaces reconciled; target recipes, physical realizers and quantitative closure remain open. **Date:** 2026-12-03. **Authority:** AUD-108. **Scope:** Trace each D6 functional-material target to its valid downstream consumer or structure, identify missing precursor/co-input and machinery edges, and verify that D6 synthesis, D7 incorporation, structure ownership and D8–D10 coordination remain distinct.
+
+### 13.22.1 Controlling interpretation
+
+G4 applies the existing D6 contract in §13.16, D7 contract in §13.17, G2 capability/realizer model in §13.20, G3 source/acquisition/processing boundary in §13.21 and AUD-089 atomic transaction contract. It does not define new chemistry, recipes, structures, transformations or universal viability requirements.
+
+D6 produces an organism-owned functional-material product. D7 consumes compatible available material and changes its ownership from a free inventory to a structure-owned composition while establishing organization. A D6 product is not a completed structure; a D7 structure cannot contain material that has not been made available through an authorized source. Each synthesis and assembly request remains a distinct atomic transaction. D8–D10 may coordinate these requests but never own the material/energy ledgers.
+
+### 13.22.2 D6 target-to-downstream-use crosswalk
+
+| D6 target | D6 output boundary | Downstream relationship | G4 closure |
+|---|---|---|---|
+| R2 → R3 functional protein material | R3 free functional-material inventory, after complete recipe and constituent/energy accounting | Compatible R3 components may enter explicitly identified D7 internal machinery/assemblies; any membrane-associated protein component must be an explicitly compatible R3 material and separately assembled/incorporated | Conditional interface exists; exact R2 forms, additional inputs, protein identities/classes, machinery, assembly component sets and energy remain open |
+| R4 → R5 functional lipid material | R5 free functional-material inventory, with required lipid-class distinctions preserved | Compatible R4/R5 inputs may enter D7 selective membrane construction under its target-specific rule | Conditional interface exists; lipid classes, co-inputs, membrane-compatible composition, assembly machinery/topology and energy remain open |
+| R9 → R10 physical information-bearing carrier | R10 physical carrier inventory, not information payload | D9 copying/allocation workflow; not a D7 membrane, support-layer or internal-machinery target by default | D6 carrier and D9 payload/carrier separation coherent; carrier recipe, copy compatibility, allocation and copying machinery/energy remain open |
+| R6 → R7 storage carbohydrate | R7 free storage-material inventory | Storage/retention use; no automatic D7 structure incorporation and no implied R7→R6 mobilization | Optional target; storage identity, recipe, capacity and any later mobilization route remain open |
+| R6 → R8 structural carbohydrate | R8 free functional-material inventory | Compatible R8 may be incorporated by D7 into the distinct external support layer | Conditional interface exists; R6 source availability, recipe/co-inputs, R8 compatibility, anchoring/crosslinking/co-materials, assembly machinery and energy remain open |
+
+The table is a typed handoff map, not proof that the upstream material is available in a given profile. G3's unresolved D4/D5 routes and R1 water acquisition remain open where a selected recipe needs those inputs. D6 may use a compatible founder-declared time-zero inventory under G1 or another explicitly authorized route; this does not close an unpopulated environmental or D5 supply path for descendants.
+
+### 13.22.3 D7 target recipe closure
+
+**Selective membrane.** The target may consume only explicitly compatible R4/R5 material classes plus declared co-inputs and assembly participants. If a protein component is required, it is a compatible R3 protein material—not an R5 lipid material—and its synthesis is a separate D6 transaction. The D7 rule must declare the required component set, material compatibility, orientation/topology/continuity, interfaces, location, machinery and functional completion predicate. The correction from “R5 protein components” to “R3 protein components” resolves a terminology/type mismatch in the prior D7 wording; it does not assert that every membrane requires an R3 component.
+
+**External support layer.** The target may consume compatible R8 plus any explicitly required co-materials, crosslinking/anchoring participants and assembly machinery. The support layer remains distinct from the selective membrane. Its coverage, continuity, geometry, attachment and mechanical/barrier functions require target-specific validated predicates. R8 synthesis by D6 does not itself create this layer.
+
+**Internal machinery/assemblies.** Each target is a named assembly with a declared component/subunit set and interfaces. R2 may be a direct assembly input only when that target rule explicitly permits it; R3 may be used where the target requires synthesized functional protein material. Neither resource class alone proves a complete machine. Folding, activation, localization, cofactors, scaffolds and additional components are included only where the target rule establishes them.
+
+### 13.22.4 Cross-system dependency and ownership findings
+
+1. **Precursor closure:** D6 headline mappings (R2/R4/R9/R6) do not establish complete recipes. Every consumed constituent, co-input, catalyst/cofactor role, coproduct and retained/residual output must be specified. G3 source-to-product gaps remain unresolved; no D5-to-R2/R4/R9 mapping is inferred.
+2. **R1 water:** D6's shared contract explicitly permits water or other co-inputs where a target recipe requires them, but no target-specific water requirement or R1 acquisition/availability route is established. A recipe must declare R1 only when supported; if required, its source, ownership, quantity and supply path must be resolved. No universal water debit is assumed.
+3. **Machinery closure:** Every D6 synthesis and D7 assembly capability must map through G2 to one or more physical realizers, with their material, energy, environment, construction, maintenance and replacement dependencies. A capability label alone cannot make a process executable. Founder-initialized machinery may satisfy time-zero prerequisites under G1; post-initialization construction and replacement require ordinary operations and transactions.
+4. **D6/D7 ownership:** D6 credits a free functional-material inventory. D7 debits the free inventory and credits structure-owned composition in the same atomic commit. The same quantity cannot remain spendable or be credited twice. D7 cannot synthesize missing material as a side effect.
+5. **Energy:** Both stages declare target-specific energy/ATP requirements and any dissipation/energy-bearing outputs. Shared energy ledger effects commit atomically with the material effects. Unresolved required coupling blocks quantitative execution; no blanket zero cost or assumed universal ATP cost is introduced.
+6. **Structure function:** Material presence is insufficient. D7 capability/function is derived only from compatible composition, complete required components, achieved organization, condition and target-specific completion predicates.
+7. **Process boundaries:** D8 may coordinate maintenance/repair/replacement/turnover; D9 coordinates copying, carrier allocation and candidate establishment; D10 evaluates committed net functioning structural growth. None directly performs D6/D7 ledger effects or bypasses the atomic operations.
+8. **Evolution:** Target repertoire, precursor alternatives, component sets, compatibility, ratios, topology, geometry, interfaces, assembly machinery, regulatory control, capacity and energy coupling may vary heritably where biologically valid. Conservation, provenance, ownership, idempotency and atomicity remain invariant.
+
+### 13.22.5 G4 closure register
+
+| Closure item | Status | Required evidence to close |
+|---|---|---|
+| D6-to-D7 target identity and ownership boundary | **Specified** | Existing D6/D7 contracts; no further category/definition change required |
+| R3-to-internal-machinery interface | **Conditional** | Named target component sets, compatible R3 identities and any permitted R2 alternatives |
+| R5-to-membrane interface | **Conditional** | Compatible lipid classes, complete membrane recipe and validated organization/function predicates |
+| R8-to-support-layer interface | **Conditional** | Compatible R8 identity, co-materials/anchoring and validated support-layer predicates |
+| R10-to-D9 carrier interface | **Conditional** | Carrier compatibility, allocation/copy workflow and separate payload/material accounting |
+| R7 storage use | **Optional** | Configured storage recipe, capacity and lifecycle treatment if required by profile |
+| D6 precursor/source recipes | **Open** | Source-specific precursor identities/forms, all co-inputs, complete constituent balances and product mappings |
+| R1 water supply | **Open where required** | Explicit target recipe need plus source/ownership/availability/acquisition contract |
+| D6/D7 machinery and bootstrap edges | **Open** | G2 physical realizers, prerequisites, founder availability or valid construction/maintenance routes |
+| D6/D7 energy closure | **Open** | Target-specific energy sources, coupling, ATP effects, dissipation and reserve feasibility |
+| Quantitative material/structure conservation | **Open** | Complete compositions, common bases, coefficients and all output dispositions |
+
+### 13.22.6 G4 acceptance cases (specified, not executed)
+
+- **G4-01:** Every D6 target has a distinct product identity and destination; target labels are not treated as complete recipes.
+- **G4-02:** Every D6 recipe identifies all consumed inputs, co-inputs, reusable participants, machinery, conditions and energy requirements.
+- **G4-03:** Every represented constituent is accounted across target product, coproducts, retained inputs, residuals and releases.
+- **G4-04:** D6 product credit enters the correct free functional-material inventory and does not create structure-owned composition.
+- **G4-05:** D7 consumes only available, compatible materials and declares every required component and co-input.
+- **G4-06:** A membrane protein requirement, if present, is typed as compatible R3 protein material; R5 remains lipid material.
+- **G4-07:** Membrane, external support and internal machinery remain distinct target structures with target-specific completion predicates.
+- **G4-08:** D7 cannot infer missing components, synthesis, folding, localization, energy or function.
+- **G4-09:** D7 incorporation atomically debits free material and credits structure-owned composition without duplicate ownership.
+- **G4-10:** R10 physical carrier remains distinct from D9 information payload and is not misrouted into D7 structural targets by default.
+- **G4-11:** R7 storage remains distinct from R8 structural material; no unconfigured R7 mobilization or structural use is assumed.
+- **G4-12:** R1 water is included only where a configured recipe requires it; if required, its source and ownership route are explicit.
+- **G4-13:** Every required synthesis/assembly capability maps to physical realizers and typed dependencies under G2.
+- **G4-14:** Founder time-zero machinery may satisfy initial prerequisites, but descendants and all runtime construction/replacement follow normal transactions.
+- **G4-15:** Material and energy effects for each D6/D7 operation commit atomically under AUD-089; unresolved required energy coupling blocks quantitative execution.
+- **G4-16:** D8–D10 remain process coordinators and cannot directly mutate D6/D7 material or energy ledgers.
+- **G4-17:** Heritable target/recipe/assembly variation remains possible without mutating accounting and transaction invariants.
+- **G4-18:** No recipe, structure, capability, conservation proof or executable route is declared closed without profile-specific supporting evidence.
+
+**Final status:** G4's D6/D7 interfaces and material-ownership transitions are abstractly coherent after correcting the membrane protein material type from R5 to R3. No internal contradiction remains in the declared target handoffs. The connected recipe, machinery, water/co-input, energy and quantitative conservation proofs are not closed. G4-01–G4-18 are specification cases only, not executed. No chemistry, coefficients, ATP values, kinetics, capacities, molecular structures, implementation or empirical viability is claimed. G5 energy closure and the remaining profile-specific G2/G3/G6 edges remain open; Step 0.1 remains in progress.
