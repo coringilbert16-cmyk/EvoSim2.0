@@ -685,3 +685,36 @@ This approves the abstract lifecycle and its consistency invariants only. It doe
 
 
 **Historical open-work reconciliation:** Earlier audit snapshots remain historically accurate as of their dates, but later decisions close portions of their listed open work. AUD-078–080 close the three operation-coverage gaps; AUD-081 records abstract coverage closure; AUD-082 establishes parent/candidate ownership; AUD-083 establishes the seven-state lifecycle; AUD-084 approves transitions; AUD-085 establishes process/attempt identity; AUD-086 establishes request identity/idempotency; AUD-087 establishes authoritative request outcomes. Transaction reconciliation/recovery protocol, crash recovery, acknowledgement handling, cancellation/timeouts, retry policy, scheduling, concurrency, persistence, implementation and numerical/material-specific definitions remain open. Step 0.1 and the full transformation matrix remain incomplete.
+
+
+## 10.18 AUD-088 — Authoritative transaction reconciliation and recovery contract (approved 2026-12-03)
+
+AUD-088 closes the abstract contract questions for commit-status reconciliation, same-identity retry across ExecutionAttempts, and the disposition of an Indeterminate request when authoritative recovery proves that no commit occurred.
+
+### A. Authoritative commit determination
+
+1. A successfully recorded authoritative Transaction/Commit is the evidence that an OperationRequest committed. A matching committed transaction resolves the request to **Committed** and the request must reference that existing transaction.
+2. Reconciliation must not infer non-commit merely because a commit record or acknowledgement is absent from an incomplete, unavailable, or unrecovered view of history.
+3. A request whose commit status cannot yet be established remains **Indeterminate**. It is frozen from re-execution while unresolved.
+4. Only after authoritative transaction history and recovery are sufficiently complete may the engine conclude that no commit occurred.
+5. Reconciliation must be safe under duplicate delivery and concurrent handling: one OperationRequest identity cannot produce more than one committed effect.
+
+### B. Retry across ExecutionAttempts
+
+1. A retry of the same semantically unchanged OperationRequest retains its stable OperationRequest ID and immutable semantic content.
+2. A retry following a failed ExecutionAttempt creates a new ExecutionAttempt under the same ProcessExecution, in accordance with AUD-085.
+3. The new OperationExecution/history entry links to the retained OperationRequest and the new ExecutionAttempt. The original request origin, originating attempt, prior OperationExecution records, and failure history remain preserved; provenance is additive, not reassigned or overwritten.
+4. A prior committed Transaction/Commit, if found, is referenced and never repeated.
+5. A materially changed request requires a new OperationRequest identity.
+
+### C. Indeterminate reconciled to no commit
+
+1. If authoritative recovery proves that no Transaction/Commit occurred, the request may leave Indeterminate and be reevaluated under the same OperationRequest identity, provided its semantic content is unchanged.
+2. If the established condition is an execution failure with no commit, resolve the request as **Failed**. A safe retry may then create a new ExecutionAttempt while retaining the same OperationRequest identity.
+3. If the request remains valid but is temporarily unable to proceed, resolve it as **Deferred** and reevaluate the same request identity when conditions permit.
+4. Do not introduce a new request outcome for recovery. The five AUD-087 outcomes remain exhaustive and authoritative.
+5. If evidence remains insufficient, the request remains **Indeterminate** and no re-execution is permitted.
+
+### D. Scope boundary
+
+AUD-088 defines the abstract correctness contract only. It does not select transaction-log format, storage technology, durability implementation, locking/concurrency mechanism, recovery algorithm, acknowledgement protocol, ID encoding, retry schedule, or external-side-effect strategy. Those require later design decisions. It does not claim implementation, tests, or CI completion.
