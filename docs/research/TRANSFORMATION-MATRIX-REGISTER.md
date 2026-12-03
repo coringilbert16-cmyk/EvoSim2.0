@@ -41,7 +41,7 @@ Every identified definition is progressively populated with:
 
 ## 4. Identified initial-MVS transformation definitions
 
-These ten named definition cards are present on board page **14.4–14.5 — Transformations & Processes**. Their hierarchy classification is under review against the approved fundamental/composite/process hierarchy; the current proposal and source evidence are in §10. No type or identity migration is approved yet; category and definition status below follow the board-card headings.
+These ten named definition cards are present on board page **14.4–14.5 — Transformations & Processes**. Their approved hierarchy classification is recorded in §10. D1–D7 are fundamental transformation definitions; D8–D10 are biological ProcessDefinitions. The existing D-identifiers and canonical mvs.* IDs are retained as source identities for traceability pending any future schema-level identity migration.
 
 | D-ID | Canonical definition ID | Category | Board card | Current scope/status |
 |---|---|---:|---|---|
@@ -139,35 +139,34 @@ The board's Step 7.11B.3O workload matrix establishes these functional dependenc
 These links are dependency candidates specified at workload level. Exact source-specific constituent mappings, per-definition capability/machinery links, permissible concurrency and numerical scheduling parameters remain governed by Steps 7.4–7.5 and the relevant unresolved calibration gates.
 
 
-## 10. Hierarchy classification audit — decision pending
+## 10. Approved initial-profile hierarchy classification — user approval 2026-12-03
 
-**Source review:** Direct read-back of all ten initial-profile cards on board page **14.4–14.5 — Transformations & Processes**, compared with the approved Step 7.4 TransformationDefinition contract and Step 7.5 ProcessDefinition contract.
+**Decision:** The user approved the source-card classification proposed in the audit. D1–D7 are fundamental transformation definitions at the current MVS abstraction. D8–D10 are biological ProcessDefinitions coordinating underlying transformation requests. This applies the approved EVO-TRANS-HIER-001 distinction between atomic operations and higher-level biological functions.
 
-The three-level hierarchy is approved, but the existing D1–D10 register has not yet been reconciled against the distinction between an operation definition and a process that coordinates operations. The following is an analysis proposal, not an approved reclassification:
+| Source ID | Canonical source ID | Approved classification | Application boundary |
+|---|---|---|---|
+| D1 | `mvs.glucose.selective_passive_uptake` | Fundamental transformation | One bounded passive material-location transfer |
+| D2 | `mvs.glucose.homolactic_fermentation` | Fundamental transformation | One aggregate net reaction transaction at current MVS abstraction; internal redox recycling remains abstracted |
+| D3 | `mvs.lactate.release_export` | Fundamental transformation | One bounded conserved material-location transfer |
+| D4 | `mvs.essential_constituent.selective_uptake` | Fundamental transformation | One configured source/constituent acquisition instance |
+| D5 | `mvs.essential_constituent.processing_conversion` | Fundamental transformation | Concrete source/route instances must be independently configured |
+| D6 | `mvs.functional_material.biosynthesis` | Fundamental transformation | Each target synthesis is an independently configured instance |
+| D7 | `mvs.functional_structure.assembly_construction` | Fundamental transformation | Each target/operation is independently configured; coordinated build sequences may become composites |
+| D8 | `mvs.functional_structure.maintenance_repair_turnover` | Biological ProcessDefinition | Coordinates baseline maintenance and condition-triggered repair, replacement and dismantling/turnover modes |
+| D9 | `mvs.heritable_state.copy_inherit_offspring_establishment` | Biological ProcessDefinition | Coordinates copying, variation, allocation/transmission, offspring establishment and parent outcome |
+| D10 | `mvs.functional_structure.conditional_growth` | Biological ProcessDefinition | Coordinates net structural growth, including synthesis/assembly, spatial feasibility and separate loss accounting |
 
-| D-ID | Definition | Evidence from current card | Proposed hierarchy placement | Confidence / issue |
-|---|---|---|---|---|
-| D1 | Selective passive glucose uptake | One bounded, passive material-location transfer; no conversion or ATP effect | **Fundamental transformation** | High |
-| D2 | Homolactic fermentation | One versioned net reaction transaction: R6 substrate → two lactate equivalents + net two ATP; internal redox recycling is deliberately abstracted | **Fundamental transformation at the current MVS abstraction** | Medium-high. Biochemically a pathway, but the current model deliberately treats it as one aggregate transaction. It becomes composite only if its internal stages are separately represented and coordinated. |
-| D3 | Lactate release/export | One bounded, conserved material-location transfer; no chemical conversion | **Fundamental transformation** | High |
-| D4 | Essential-constituent selective uptake | One selected N/P/S source-specific acquisition/transfer instance; no conversion | **Fundamental transformation** | High |
-| D5 | Essential-constituent processing/conversion | Converts acquired source material into usable intermediates; exact source-specific routes and products remain open | **Fundamental transformation per configured source/route instance** | Medium. The generic card is a contract/family; concrete route instances must be individually defined. |
-| D6 | Functional-material biosynthesis | Each target (R2→R3, R4→R5, etc.) is explicitly an independently configured synthesis instance | **Fundamental transformation per target synthesis instance** | Medium-high. Do not treat the whole target catalogue as one executable reaction. |
-| D7 | Functional-structure assembly/construction | Each target assembly is independently configured and commits material into an organized structure | **Fundamental transformation per assembly target/operation** | Medium-high. A multi-step build sequence may later be represented as a composite. |
-| D8 | Structural maintenance/repair/turnover | One umbrella coordinates baseline/intermittent maintenance, condition-triggered repair, replacement and dismantling/turnover modes | **Biological process definition** | High. The modes should request separate underlying transformations through the shared engine; the umbrella should not be one atomic transformation. |
-| D9 | Heritable-state copying/inheritance/offspring establishment | Explicit multi-stage lifecycle function: copy, variation, allocation/transmission, offspring establishment and parent outcome | **Biological process definition** | Very high. This closely matches Step 7.5 ProcessDefinition's orchestration role. |
-| D10 | Conditional structural growth | Coordinates net structural addition using synthesized materials, assembly capacity, spatial/footprint changes and separate accounting for concurrent losses | **Biological process definition** | High. Growth is a higher-level function, not a single material reaction. |
+### 10.1 Identity and migration boundary
 
-### 10.1 Recommended register correction
+- Preserve D1–D10 as stable initial-profile source identifiers and preserve the existing canonical mvs.* source IDs and version history. Do not silently rename, delete or reuse them.
+- The classification is established at the conceptual/documentation level. It does **not** by itself define new canonical ProcessDefinition IDs, change serialized schema types, or authorize a code/schema migration.
+- Where the existing canonical mvs.* identifier is retained for D8–D10, treat it as the source-card/legacy identity in the crosswalk, not as proof that the eventual ProcessDefinition identity contract has been settled.
+- Any future canonical ProcessDefinition identity, migration mapping, versioning rule and compatibility treatment must be defined against the Step 7.5 contract before implementation. Preserve explicit source-ID → canonical runtime-ID traceability.
+- D5–D7 remain generic definition families until concrete route/target instances are specified. Their configured instances are fundamental operations, not one universal executable reaction.
+- D2 remains one aggregate fundamental operation unless internal reaction stages are explicitly represented and coordinated. A composite is introduced only when two or more fundamental operations are explicitly coordinated with defined intermediate-state and complete material/energy accounting.
+- D8–D10 orchestrate requests; they do not own material state or replace the shared Transformation Engine. Process scheduling remains the responsibility of the Core Simulation Engine under Step 7.5.
 
-Retain D1–D10 as stable initial-profile source identifiers for traceability, but separate their *definition type* in the matrix:
-
-- D1–D7: transformation-definition records, with D5–D7 expanded into concrete configured instances as their routes/targets are specified.
-- D8–D10: process-definition records that coordinate underlying transformation requests. Preserve their canonical source IDs and version history during migration; assign canonical ProcessDefinition IDs only through an explicit schema/identity decision.
-- Composite transformations: do not force an existing D-ID into this level merely because its real-world biology is complex. Create a composite only when the model explicitly coordinates two or more fundamental transformations with defined intermediate state and accounting. D2 remains a single aggregate fundamental operation at the present MVS abstraction unless its internal stages are deliberately exposed.
-
-**Decision required:** approve, amend or reject the proposed D8–D10 process classification and the associated source-ID migration approach. Until approved, the current D1–D10 source register remains intact and no canonical definition type/ID is changed.
-
+This approval resolves the classification question only. It does not resolve the detailed D1–D10 recipes, typed dependency edges, concurrency, equations, kinetics, capacities, or canonical ProcessDefinition identity migration.
 
 ## 11. Capability, machinery and state-prerequisite crosswalk
 
@@ -192,6 +191,6 @@ This pass records prerequisites explicitly stated by the individual definition c
 - **Capability dependency:** a genome-configured capability must be present and functional; a definition does not grant that capability.
 - **Machinery/structure dependency:** required functional machinery, membrane or existing target structure must exist and be available.
 - **Condition dependency:** gradients, accessibility, destination capacity, operating ranges and spatial opportunity are evaluated from the relevant state snapshot.
-- **Process dependency:** D8–D10 may coordinate multiple transformation requests if the pending hierarchy classification is approved. Process scheduling remains owned by the Core Simulation Engine under Step 7.5, not by the Transformation Engine.
+- **Process dependency:** D8–D10 are approved biological ProcessDefinitions and coordinate multiple transformation requests; they do not execute atomic material transformations themselves. Process scheduling remains owned by the Core Simulation Engine under Step 7.5, not by the Transformation Engine.
 
 Do not collapse these into one generic “dependency” flag. Each edge needs a typed relationship, source definition/card, required state and failure consequence. No dependency is inferred merely because two definitions share a category or resource type.
