@@ -651,3 +651,12 @@ This decision establishes work order and modelling abstraction only. It does not
 | AUD-069 | User approval dated 2026-12-03; D2/D3 abstract transaction flow; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved explicit organism-associated product inventory accounting for D2, separate from R1–R10, with D3 debiting the same inventory on release. | Record D2 product credit and D3 product debit as linked but separate atomic transactions; retain product inside organism-associated inventory until D3 commits release; treat accumulated product as state that may constrain D2 through validated prerequisites. Do not infer a numerical capacity threshold or D3 energy coupling. Synchronize board and verify read-back. | **APPROVED; REPOSITORY AND BOARD SYNCHRONIZED; CARD READ-BACK VERIFIED** |
 
 This decision resolves product location and inventory continuity only. It does not set product capacity, transport mechanism, D3 ATP coupling, kinetics or any additional chemistry.
+
+
+### AUD-070 — D5 complete source-constituent accounting approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-070 | User approval dated 2026-12-03; D4/D5 abstract transaction flow; Transformation Matrix Register §10.5.1–§10.5.3; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved complete accounting of every constituent in D5-debited acquired source material, including constituents not used by the selected route. | D5 debits the authoritative source material once. Route-used constituents are credited to declared products/intermediates; unused constituents remain in retained material or explicitly accounted coproduct/residual inventories. Preserve conservation without duplicate stocks. Keep chemistry and quantitative recovery unresolved. Synchronize board and verify read-back. | **APPROVED; REPOSITORY SYNCHRONIZATION COMPLETE; BOARD UPDATE PENDING VERIFICATION** |
+
+This decision establishes an abstract conservation rule only. It does not select source compounds, pathways, output identities, stoichiometry, recovery fractions or ATP effects.
