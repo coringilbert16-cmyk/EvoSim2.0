@@ -43,20 +43,20 @@ Every identified definition is progressively populated with:
 
 These ten named definition cards are present on board page **14.4–14.5 — Transformations & Processes**. Their hierarchy-level assignment is not yet audited; category and definition status below follow the board-card headings.
 
-| Canonical definition ID | Category | Board card | Current scope/status |
-|---|---:|---|---|
-| mvs.glucose.selective_passive_uptake | 1 — Acquisition & Release | shape:mvs-tx-glucose-selective-uptake-v1 | Definition structure established; profile quantities and kinetics unresolved |
-| mvs.essential_constituent.selective_uptake | 1 — Acquisition & Release | shape:mvs-tx-essential-constituent-uptake-v1 | Generic acquisition contract established; element-specific source mappings, transport capabilities and kinetics unresolved |
-| mvs.lactate.release_export | 1 — Acquisition & Release | shape:mvs-tx-lactate-release-export-v1 | Release function and conserved transfer defined; transport mechanism, coupling, kinetics and capacity unresolved |
-| mvs.essential_constituent.processing_conversion | 2 — Breakdown & Conversion | shape:mvs-tx-essential-constituent-processing-conversion-v1 | Functional contract established; source-specific chemistry, mappings, stoichiometry and kinetics unresolved |
-| mvs.glucose.homolactic_fermentation | 3 — Energy Transformation | shape:mvs-tx-homolactic-fermentation-v1 | Pathway and net stoichiometry approved; executable kinetics, product handling and costs unresolved |
-| mvs.functional_material.biosynthesis | 4 — Synthesis | shape:mvs-tx-functional-material-biosynthesis-v1 | General synthesis contract established; target-specific routes, input mappings, stoichiometry and costs unresolved |
-| mvs.functional_structure.assembly_construction | 5 — Assembly & Construction | shape:mvs-tx-functional-structure-assembly-construction-v1 | General assembly contract established; target-specific organization, material requirements and kinetics unresolved |
-| mvs.functional_structure.conditional_growth | 5 — Assembly & Construction | shape:mvs-tx-conditional-growth-v1 | General optional growth contract established; target extent, material requirements and kinetics unresolved |
-| mvs.heritable_state.copy_inherit_offspring_establishment | 6 — Information Copying, Inheritance & Reproduction | shape:mvs-tx-heritable-copy-inherit-offspring-v1 | General lifecycle contract established; copying fidelity, allocation, material requirements and event parameters unresolved |
-| mvs.functional_structure.maintenance_repair_turnover | 7 — Turnover, Recycling & Repair | shape:mvs-tx-structural-maintenance-repair-turnover-v1 | General maintenance contract established; damage, turnover, recovery and kinetic parameters unresolved |
+| D-ID | Canonical definition ID | Category | Board card | Current scope/status |
+|---|---|---:|---|---|
+| D1 | `mvs.glucose.selective_passive_uptake` | 1 — Acquisition & Release | `shape:mvs-tx-glucose-selective-uptake-v1` | Definition structure established; profile quantities and kinetics unresolved |
+| D2 | `mvs.glucose.homolactic_fermentation` | 3 — Energy Transformation | `shape:mvs-tx-homolactic-fermentation-v1` | Pathway and net stoichiometry approved; executable kinetics, product handling and costs unresolved |
+| D3 | `mvs.lactate.release_export` | 1 — Acquisition & Release | `shape:mvs-tx-lactate-release-export-v1` | Release function and conserved transfer defined; transport mechanism, coupling, kinetics and capacity unresolved |
+| D4 | `mvs.essential_constituent.selective_uptake` | 1 — Acquisition & Release | `shape:mvs-tx-essential-constituent-uptake-v1` | Generic acquisition contract established; element-specific source mappings, transport capabilities and kinetics unresolved |
+| D5 | `mvs.essential_constituent.processing_conversion` | 2 — Breakdown & Conversion | `shape:mvs-tx-essential-constituent-processing-conversion-v1` | Functional contract established; source-specific chemistry, mappings, stoichiometry and kinetics unresolved |
+| D6 | `mvs.functional_material.biosynthesis` | 4 — Synthesis | `shape:mvs-tx-functional-material-biosynthesis-v1` | General synthesis contract established; target-specific routes, input mappings, stoichiometry and costs unresolved |
+| D7 | `mvs.functional_structure.assembly_construction` | 5 — Assembly & Construction | `shape:mvs-tx-functional-structure-assembly-construction-v1` | General assembly contract established; target-specific organization, material requirements and kinetics unresolved |
+| D8 | `mvs.functional_structure.maintenance_repair_turnover` | 7 — Turnover, Recycling & Repair | `shape:mvs-tx-structural-maintenance-repair-turnover-v1` | General maintenance contract established; damage, turnover, recovery and kinetic parameters unresolved |
+| D9 | `mvs.heritable_state.copy_inherit_offspring_establishment` | 6 — Information Copying, Inheritance & Reproduction | `shape:mvs-tx-heritable-copy-inherit-offspring-v1` | General lifecycle contract established; copying fidelity, allocation, material requirements and event parameters unresolved |
+| D10 | `mvs.functional_structure.conditional_growth` | 5 — Assembly & Construction | `shape:mvs-tx-conditional-growth-v1` | General optional growth contract established; target extent, material requirements and kinetics unresolved |
 
-This list is the ten initial-MVS definitions currently identified on the board, not a claim that the full model contains only ten definitions. Do not number these D1–D10.
+This is the complete ten-definition initial-profile register specified by the current board's Step 7.10.9 and Step 7.11B.3O. D1–D10 map one-to-one to the canonical definition IDs above. The wider evolutionary model remains extensible and may acquire additional definitions or variants.
 
 ## 5. R1–R10 resource relationship register
 
@@ -79,7 +79,7 @@ The seven-category × R1–R10 relationships and general balance equations are m
 
 ## 6. Biological dependencies and capability mapping
 
-No D1–D10 dependency catalogue is established in the authoritative current register. The transformation contract requires dependencies to be represented explicitly, but each dependency must be sourced from an approved board definition or separately approved dependency register. For now, record required capability/machinery, prerequisite transformation/process, structure, information/template and condition directly on each named definition. Keep unknown mappings UNDECIDED.
+D1–D10 identify the ten initial-profile transformations; they are not dependency-type labels. The dependency map records the prerequisites of each D-definition: required capabilities/machinery, prerequisite transformations/processes, structures, information/templates, materials and conditions. Each dependency must be sourced from an approved definition or separately approved decision. Keep unknown mappings UNDECIDED.
 
 ## 7. Material provenance — EVO-MAT-002
 
@@ -90,7 +90,7 @@ Environmental organic matter is admitted to the modeled inventory only when it o
 1. **Inventory reconciliation:** verify each named transformation definition against the board; distinguish fundamental operations from coordinated composites and processes.
 2. **Definition extraction:** complete inputs, outputs, intermediates, residuals, conditions, capabilities and ATP consequences from the actual card text.
 3. **R1–R10 links:** record direct consumed/moved/produced/assembled/recovered effects per definition; mark no-effect and unknown separately.
-4. **Dependency links:** connect prerequisites, machinery/capabilities, structures, information and environmental conditions; do not invent D identifiers.
+4. **Dependency links:** connect prerequisites, machinery/capabilities, structures, information and environmental conditions to the correct D1–D10 definition.
 5. **Composite mapping:** identify which fundamental transformations are coordinated in a composite, and account for intermediate material/ATP/state across the complete sequence.
 6. **Process mapping:** connect ProcessDefinitions and their activation/scheduling/lifecycle contracts to the transformations they request.
 7. **Equation audit:** only derive equations when the source definition establishes the relationship and its accounting basis. Keep kinetics, stoichiometry and coefficients unresolved where not approved.
