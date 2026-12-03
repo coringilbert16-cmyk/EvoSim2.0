@@ -374,7 +374,7 @@ The category-level R1–R10 equations and relationships in this document remain 
 
 ## 12. Organic material provenance — EVO-MAT-002
 
-Environmental organic matter may be included only when it originates from the modeled evolutionary tree. Organic matter without traceable lineage provenance is excluded rather than treated as generic background feedstock. Initial glucose, complex dissolved organic matter, particulate organic matter, humic matter and detritus therefore require explicit provenance before inclusion. Provenance does not make material automatically accessible or usable; compatible acquisition and processing remain necessary. Non-organic environmental material is unaffected by this rule.
+Biological organic matter must originate from organisms within the modeled evolutionary tree. This excludes pre-existing external biomass, dead organisms, biological waste, biological detritus and biogenic organic deposits. Abiotic organic compounds may be included only when scientifically justified and relevant, explicitly distinguished from biological material. Biogenic material requires traceable lineage/organism or originating-transformation provenance. Provenance does not make biological material automatically accessible or usable; compatible acquisition and processing remain necessary. Non-organic environmental material is unaffected.
 
 
 ## 16. Current board read-back correction — D1–D10 are established initial-profile definitions
