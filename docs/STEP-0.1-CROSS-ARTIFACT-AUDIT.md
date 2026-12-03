@@ -945,3 +945,14 @@ The architecture separates inherited/genome-configured traits, expressed/develop
 D1's glucose-uptake upper capacity is genome-configurable and evolvable; actual uptake is constrained by expressed capacity, membrane/transport condition, environmental supply and inward gradient. D1's equal environmental debit/R6 credit, no-conversion rule and zero ATP delta remain unchanged. The full principle and D1 application are in Transformation Matrix Register §10.20.
 
 This is an abstract biological-model design rule and audit criterion, not an implementation decision. Genetic encoding, mutation operators, inheritance, regulatory architecture, development, plasticity, quantitative-trait architecture and D1 numerical kinetics remain open. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity is claimed.
+
+
+## AUD-091 cross-artifact reconciliation — D1 variable audit (2026-12-03)
+
+D1 v1 was audited under AUD-090. The approved passive-transfer boundary and material/ATP accounting remain intact. The audit identifies multiple biologically plausible variation routes in transporter sequence, affinity, turnover, specificity, abundance, regulation, membrane composition/condition, localization and organism surface area. Effective capacity should preferably emerge from these traits rather than one opaque independent maximum.
+
+Two important consistency constraints were identified. First, passive gradient evaluation requires glucose-specific internal free activity/concentration, not unqualified total R6 if R6 aggregates multiple carbohydrate species; its representation and volume basis remain open. Second, D1's older "not already reserved" source wording must not imply request-level inventory reservation, which AUD-086/AUD-089 prohibit. Competing requests are arbitrated against authoritative state and atomic commit prevents double debit.
+
+Passive glucose facilitation is experimentally documented, including the Glf facilitator of Zymomonas mobilis, but is not the dominant glucose uptake strategy across bacteria. D1 v1 is a profile-specific route and needs a compatible lineage justification, not a universal prokaryote assumption.
+
+Full findings/open questions are in Transformation Matrix Register §10.21 and Decision Status Register AUD-091. No kinetic law, numerical calibration, genetic encoding, lineage or implementation is approved by this audit. Step 0.1 remains in progress.
