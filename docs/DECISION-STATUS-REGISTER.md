@@ -987,3 +987,17 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - XG-01–XG-20 are specified acceptance cases, **not executed**. No implementation, tests, CI, simulation, empirical viability or quantitative conservation proof is claimed.
 
 **Explicit user decisions still required before detailed profile recipes/calibration:** (1) whether the first executable milestone must include reproduction or may first validate a viable founder's baseline operations; (2) reference biological lineage/context or scientifically constrained synthetic phenotype; (3) reproductive strategy if reproduction is in scope; and (4) ATP/E-only operational closure versus broader quantitative total-energy/thermodynamic accounting. The audit itself does not select exact compounds, recipes, machinery, coefficients, ATP values, kinetics or capacities.
+
+
+### AUD-112 — Two-milestone executable organism and reproductive-lineage plan (2026-12-03)
+
+**Status:** Development sequence approved; milestone contracts recorded. **Authority:** Transformation Matrix Register §13.26.
+
+- **M1 — Baseline executable organism:** fully formed founder at time zero; explicit G1 manifest and environment; G2 closure for enabled capabilities; selected G3/G4 material routes; G5 reserve and per-operation energy closure; at least one real post-time-zero material/energy-changing operation; and at least one D8-coordinated baseline maintenance action. All underlying operations use AUD-089 atomic commits. M1 does not claim reproduction or an evolving lineage.
+- **M2 — Reproductive lineage:** extends a validated M1 profile with an explicitly selected reproductive strategy; D9 payload copying, distinct physical R10 carrier synthesis/allocation, candidate construction/evaluation/establishment, candidate failure disposition, parent/offspring ownership and interruption/retry/idempotency. Descendants have no founder exception.
+- D10 growth, unused D5/D6/D7 pathways, R7 storage/mobilization, unused lifecycle routes and broad thermodynamic modeling remain optional unless required by the selected phenotype. Unknown required energy/material effects are not treated as zero.
+- M1 promotion requires a concrete versioned founder/environment manifest, enabled capability closure, executable material/energy transactions, first-action reserve feasibility, a validated D8 maintenance action, failure/retry/idempotency coverage and recorded actual test outcomes. Schema validation or abstract coherence alone is insufficient.
+- M2 promotion requires successful descendant establishment under explicit criteria, complete candidate failure and parent/offspring dispositions, closed D9 dependencies, preserved M1 regression results and actual executed acceptance tests.
+- M1/M2 scope and exit criteria are documented in Matrix §13.26. No implementation, tests, simulation, viability or evolutionary result is claimed.
+
+**Next profile decisions:** reference biological lineage/context or scientifically constrained synthetic phenotype; exact M1 baseline operation set and viability/maintenance claims; M1 ATP/E-only operational accounting versus broader quantitative energy model; and (for M2) reproductive strategy. No exact chemistry, machinery, recipe, coefficient, kinetic parameter or ATP value is chosen by AUD-112.
