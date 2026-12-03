@@ -518,3 +518,7 @@ This does not replace or reopen the shared Transformation Engine contract, nor d
 ### Candidate nitrogen-source classes — APPROVED FOR LATER ASSESSMENT 2026-12-03
 
 The five environmental nitrogen classes approved for later compatibility assessment are ammonium/ammonia, nitrate, nitrite, dissolved organic nitrogen, and particulate/bound nitrogen. This is not a finding of organismal accessibility, D4 acquisition compatibility or D5 processing compatibility. Assessment is deferred until the abstract transaction model is reconciled. See [Transformation Matrix Register §10.4](research/TRANSFORMATION-MATRIX-REGISTER.md#104-candidate-environmental-nitrogen-classes--approved-for-later-compatibility-assessment).
+
+### D4 acquired-material inventory — APPROVED 2026-12-03
+
+D4 has one authoritative acquired-material inventory. Constituent identities and quantities are metadata/accounting attributes of the acquired material, not duplicate independently spendable physical inventories. D5 debits the authoritative acquired material and explicitly accounts for all outputs, intermediates, coproducts and residuals; non-used constituents remain represented. See [Transformation Matrix Register §10.5.1](research/TRANSFORMATION-MATRIX-REGISTER.md#1051-d4-authoritative-acquired-material-inventory--approved-2026-12-03).
