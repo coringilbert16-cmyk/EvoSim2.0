@@ -924,3 +924,13 @@ This reconciliation is limited to the transformation/material/process/request/tr
 The three previously open transaction/retry edges are now resolved at the abstract contract level and recorded in Transformation Matrix Register §10.18 and the Decision Status Register. The authoritative Transaction/Commit record establishes successful commit; incomplete or unrecovered absence is not proof of non-commit. Indeterminate requests are frozen from re-execution until authoritative reconciliation. Same-identity retries create a new ExecutionAttempt under the same ProcessExecution, with additive OperationExecution linkage and preserved original provenance. If recovery proves no commit, the request resolves to Failed for established execution failure or Deferred for temporary unavailability; reevaluation may retain the unchanged OperationRequest identity. Inconclusive evidence remains Indeterminate.
 
 The five AUD-087 outcomes remain authoritative. This closes the three identified abstract contract gaps, not the concrete recovery implementation. Transaction-log/storage format, durability, locking/concurrency, recovery algorithm, acknowledgements, retry policy/scheduling and external-side-effect handling remain open. Step 0.1 remains in progress. No implementation, tests, CI, or full-board parity is claimed by this update.
+
+
+
+## AUD-089 cross-artifact reconciliation — 2026-12-03
+
+AUD-089 is approved and recorded in Transformation Matrix Register §10.19 and the Decision Status Register. The abstract contract distinguishes immutable OperationRequest, per-handling OperationExecution and successful authoritative Transaction/Commit, supported by append-only history. It specifies request/execution/transaction fields, traceability links, complete state-change and conservation accounting, and cross-record invariants.
+
+The approved transaction boundary is one successful transaction per OperationRequest, with all effects of that atomic operation in that transaction. The transaction also records both authoritative state basis and resulting state reference. D8–D10 remain process-level non-atomic: multiple underlying requests yield multiple transactions, and prior commits survive later process failure or interruption. AUD-086–088 identity, idempotency, five-outcome and recovery rules are preserved.
+
+The update is an abstract contract reconciliation only. Serialization, IDs, persistence, transaction-log durability/recovery, locking/concurrency, evidence implementation, retention, precision and tolerances remain open. This update does not claim implementation, tests, CI or full-board parity. Step 0.1 remains in progress.
