@@ -179,3 +179,12 @@ Full audit and sources: [Transformation Matrix Register §10.21](research/TRANSF
 
 
 **AUD-092 — approved clarification:** D1 v1 passive glucose facilitation is not an evolutionary ceiling. Other biologically plausible uptake mechanisms may evolve or replace it, but must carry their own correct transformation, coupling and accounting definitions; they are not subject to D1's passive-gradient or ATP-neutral rules. The initial profile is not the limit of future evolutionary capability. See Transformation Matrix Register §10.22.
+
+
+## 2026-12-03 — AUD-093 D2 variable and evolutionary-mechanism audit
+
+Completed a definition-level audit of mvs.glucose.homolactic_fermentation v1 under AUD-090 and the approved universal evolvable-transformation contract. The current D2 v1 net reaction remains one glucose-equivalent consumed, two lactate-equivalents produced and +2 abstract ATP per glucose-equivalent reacted, with no CO₂ and no oxygen input. Redox recycling remains implicit in the aggregate pathway capability; lactate is explicitly inventoried and D3 export remains a separate operation. Atomic commit couples material and ATP effects.
+
+The audit identifies candidate variation in pathway identity/topology, substrate range, enzyme composition and catalytic properties, expression/abundance/regulation, feedback/flux control, cofactor/redox management, ATP-generation coupling, product spectrum/tolerance and environmental response. It distinguishes inherited capability from expressed machinery, physiological state, environmental feasibility and realized flux. Effective capacity should emerge from the underlying traits and current constraints rather than duplicate opaque maxima.
+
+D2 v1 is not an evolutionary ceiling. Other scientifically plausible fermentation and energy-conversion strategies may evolve as distinct validated/versioned rules with complete material, redox and energy accounting. The exact D2 v1 yield and product boundaries are not universal invariants. Full findings, sources, consistency checks and open work: [Transformation Matrix Register §10.23](research/TRANSFORMATION-MATRIX-REGISTER.md). No kinetic law, reference lineage, numerical calibration, genetic encoding or implementation is approved by this audit.
