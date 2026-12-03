@@ -211,3 +211,35 @@ Do not collapse these into one generic “dependency” flag. Each edge needs a 
 N, P and S remain distinct conserved constituents and are not interchangeable. Their presence in an environmental material does not establish organismal accessibility or usability. No source chemical form (including nitrate, ammonium, phosphate, sulfate or sulfide), specific pathway, product identity, R1–R10 mapping, stoichiometry, recovery fraction, ATP consequence, rate or operating range is approved by this decision. Source-specific routes must declare all inputs, outputs, intermediates, coproducts and residuals with constituent accounting. D5 processes acquired material; D6 performs downstream functional-material synthesis.
 
 The three families are functional configuration groupings, not three new universal transformation categories or three mandatory reactions. A family may have no configured route where its constituent is not required by the organism profile.
+
+
+### 10.3 Abstract transaction-first design — APPROVED 2026-12-03
+
+**User decision:** establish and reconcile the complete D1–D10 transaction model at an abstract level before assigning specific environmental materials, chemical forms or source-specific pathways to individual transactions.
+
+The next modelling pass must define, for each applicable transaction or process request:
+
+- abstract input and output classes, including material entering/leaving the organism and material remaining unchanged;
+- ownership and inventory boundaries, with corresponding debit/credit behaviour;
+- conserved material and constituent accounting across all affected inventories;
+- the distinction between material-state changes, transfers, structural organization and heritable-information changes;
+- ATP/energy-accounting interfaces, while leaving unsupported coupling and quantities unresolved;
+- required capabilities, machinery/structures, state conditions and capacity constraints as typed prerequisites;
+- transaction success, rejection, interruption and incomplete-result semantics at the level supported by the shared contract;
+- dependencies and ordering between transactions, including intermediate-state handoffs and process-level coordination.
+
+First reconcile the abstract flows across the full set so that outputs, inputs, inventory ownership and conservation agree end-to-end. Only after this pass should material compatibility, concrete source forms, route chemistry, product identities, stoichiometry, coefficients, ATP costs/yields, rates or operating ranges be assigned. Do not force a specific material into a transaction merely to fill a mapping.
+
+This is an ordering and abstraction decision, not approval of new chemistry, equations, pathways or runtime semantics beyond the already approved shared transaction contract. Existing established facts (including D1 passive uptake and D2 homolactic fermentation) remain established; unresolved specifics remain unresolved.
+
+### 10.4 Candidate environmental nitrogen classes — APPROVED FOR LATER COMPATIBILITY ASSESSMENT
+
+**User approval recorded 2026-12-03:** retain the following five classes as candidate environmental nitrogen sources for a later organism-compatibility assessment:
+
+1. Ammonium/ammonia.
+2. Nitrate.
+3. Nitrite.
+4. Dissolved organic nitrogen.
+5. Particulate or bound nitrogen.
+
+This is a candidate-source inventory only. It does not establish that any class is accessible, acquirable by D4, processable by D5, assimilable, or usable by the initial organism. Do not infer uptake mechanisms, processing pathways, chemical species within broad classes, products, energy costs or compatibility. Evaluate candidates only after the abstract transaction flows and required capabilities have been reconciled.
