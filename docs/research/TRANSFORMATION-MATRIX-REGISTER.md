@@ -474,3 +474,20 @@ This decision establishes the abstract operation contract only. It does not assi
 D9 must request an explicit, independently defined atomic information-copying transformation. The operation reads an existing valid heritable template and produces a separately accounted copied heritable state. Information copying remains distinct from synthesis of the physical material that carries or implements that information. Variation is permitted only through explicitly configured rules. The information-state change commits atomically, and D9 itself never bypasses the shared transformation mechanism or directly mutates authoritative heritable state.
 
 This approves the abstract operation requirement and its transaction boundary only. It does not define a new operation identifier, molecular copying mechanism, sequence representation, mutation model, error rate, physical material requirements, allocation policy, parent/offspring ownership model or quantitative parameters. Those remain open for subsequent design.
+
+
+
+## 10.8 D8 structural dismantling and material recovery — APPROVED 2026-12-03
+
+**Decision:** D8 must request a distinct, independently defined atomic structural-deconstruction transformation. It removes a declared incorporated structure or structural component from the organism's valid structural state and accounts for the resulting material disposition.
+
+The deconstruction operation must:
+- identify the structure/component being deconstructed and validate that it is eligible for removal;
+- remove its incorporated material from the authoritative structural inventory exactly once;
+- account explicitly for recovered material, including its destination in an appropriate authoritative inventory;
+- account explicitly for unrecovered material as residuals or other declared outputs, without treating it as recovered usable stock; and
+- commit the structural-state change and all associated material accounting atomically.
+
+D8 coordinates and requests this operation; it does not directly dismantle structures or mutate material/structural inventories. Deconstruction is not assumed to be D7 run in reverse: assembly and deconstruction may have different eligibility, outputs, recovery and residual behavior.
+
+This decision establishes an abstract operation contract only. It does not assign a new operation identifier, select material identities, recovery fractions, degradation chemistry, triggers, sequencing, ATP effects or kinetics. Whether this operation also covers spontaneous structural degradation/loss for D10 is not decided here and remains a separate coverage question.
