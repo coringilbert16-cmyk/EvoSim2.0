@@ -591,3 +591,11 @@ No new operation identifier or copying chemistry is assigned. Whether variation 
 ### D9 heritable-information copying — APPROVED 2026-12-03
 
 D9 must request an explicit, independently defined atomic information-copying transformation. It reads an existing valid heritable template and produces a separately accounted copied heritable state. Information copying is distinct from synthesizing the physical material that carries or implements the information. Variation is permitted only through explicitly configured rules. The information-state change commits atomically; D9 does not bypass the shared transformation mechanism or directly mutate authoritative heritable state. No new operation identifier, molecular mechanism, sequence representation, mutation model, error rate, physical material requirements, allocation policy or parent/offspring ownership model is established. See [Transformation Matrix Register §10.7](research/TRANSFORMATION-MATRIX-REGISTER.md#107-d9-heritable-information-copying--approved-2026-12-03).
+
+
+
+### D8 structural dismantling and material recovery — APPROVED 2026-12-03
+
+D8 must request a distinct atomic structural-deconstruction transformation. It removes a declared incorporated structure/component from valid structural state, removes its incorporated material from structural accounting exactly once, and explicitly accounts for recovered material and unrecovered residuals. Recovered material is credited only to an appropriate authoritative inventory; residuals are not treated as usable recovered stock. Structural-state and material-accounting changes commit atomically.
+
+D8 coordinates the request and does not directly mutate structural or material state. Deconstruction is not presumed to be D7 run in reverse. No new operation identifier, material identities, recovery fractions, chemistry, triggers, sequence, ATP effects or kinetics are established. Whether this also covers spontaneous structural degradation/loss relevant to D10 remains open. See Transformation Matrix Register §10.8.
