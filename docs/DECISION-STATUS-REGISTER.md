@@ -794,3 +794,14 @@ Confirmed refinements:
 The abstract transaction and ownership handoffs are coherent. Full constituent-level and energy conservation is **not yet proven** for D4–D10 or the supporting operations because target recipes, source/product compositions, coefficients, coproduct/residual mappings and energy-conversion rules remain open. No chemical pathway, coefficient, ATP value, kinetic law, capacity or numerical calibration is approved by this status update.
 
 **Next audit gate:** complete the source-to-intermediate mappings for D4/D5, target-specific constituent recipes for D6, and composition/organization constraints for each D7 structural target. Then populate typed capability/machinery dependencies and run representative success, failure, interruption and competing-request conservation tests. Step 0.1 remains in progress; no implementation or test completion is claimed.
+
+
+### Transaction Matrix audit continuation — 2026-12-03
+
+The current audit has extended the typed resource crosswalk through Transformation Matrix Register §§13.9–13.14. Direct-board read-back refined D4 (one acquired-material inventory, no direct R-pool credit), D5 (N/P/S processing families with unresolved output mappings), and D7 (membrane R4/R5, support R8, internal machinery R2/R3). The initial-profile dependency graph now distinguishes required material handoffs from conditional process requests and identifies the remaining machinery/bootstrap-cycle audit.
+
+The fully specified D1–D3 glucose/lactate pathway now has explicit abstract ledger equations: D1 transfers environmental glucose to R6 with zero ATP delta; D2 consumes glucose-equivalent R6, produces two lactate equivalents and +2 abstract ATP per glucose-equivalent; D3 transfers lactate product to the environment with route-specific ATP effect unresolved.
+
+Fifteen transaction/conservation acceptance cases are specified for source competition, gradient failure, ATP/product headroom, co-constituent retention, incomplete processing/assembly, synthesis balance, process interruption, candidate failure, carrier/payload separation, net growth and indeterminate commit. These are specification cases only; no implementation or executable tests have run.
+
+**Current assessment:** abstract transaction ownership, process coordination and the explicit D1–D3 accounting spine are coherent. Full constituent/energy conservation, D4–D7 target recipes, and machinery/bootstrap dependency proof remain open. No new biological pathway, chemistry, coefficient, ATP value, kinetic law, capacity or numerical parameter is approved by this audit continuation.
