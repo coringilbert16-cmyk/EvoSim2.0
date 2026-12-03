@@ -491,3 +491,18 @@ The deconstruction operation must:
 D8 coordinates and requests this operation; it does not directly dismantle structures or mutate material/structural inventories. Deconstruction is not assumed to be D7 run in reverse: assembly and deconstruction may have different eligibility, outputs, recovery and residual behavior.
 
 This decision establishes an abstract operation contract only. It does not assign a new operation identifier, select material identities, recovery fractions, degradation chemistry, triggers, sequencing, ATP effects or kinetics. Whether this operation also covers spontaneous structural degradation/loss for D10 is not decided here and remains a separate coverage question.
+
+
+## 10.9 D10 structural-loss accounting — APPROVED 2026-12-03
+
+**Decision:** Every reduction in valid, functioning biological structure must be represented by an explicit, independently accounted atomic structural-loss operation. D10 must evaluate actual net structural change, not gross additions alone.
+
+The structural-loss operation must:
+- identify the structure or component that loses valid, functioning status;
+- update authoritative structural state atomically;
+- account explicitly for the material disposition resulting from the loss, including any recovered material, degraded material and retained or other residuals, as applicable; and
+- provide the resulting structural-loss information required for D10 to evaluate net growth.
+
+The D8 structural-deconstruction operation defined in §10.8 may serve this purpose where its semantics fit. Deliberate deconstruction and spontaneous degradation or other structural loss must not be presumed to be the same operation; each loss pathway must have an explicit compatible contract. No structural loss may be left unrepresented or allow invalid structure to remain counted as functioning biomass.
+
+This decision establishes the abstract accounting and operation requirement only. It does not assign a new operation identifier, define degradation chemistry, loss triggers, eligibility rules, recovery fractions, material identities, operation sequencing, ATP effects, kinetics or quantitative growth metrics. See audit AUD-080.
