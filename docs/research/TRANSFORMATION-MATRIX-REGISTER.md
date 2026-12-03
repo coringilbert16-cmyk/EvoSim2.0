@@ -170,7 +170,7 @@ This approval resolves the classification question only. It does not resolve the
 
 ### 10.2 Process decomposition question — D8 modes
 
-The D8 source card currently groups baseline maintenance, repair, replacement and turnover/dismantling as four configurable modes under one maintenance/repair/turnover definition. The approved classification makes D8 a ProcessDefinition, but does not decide whether these modes remain within one configurable ProcessDefinition or become separately identified ProcessDefinitions. Each mode will in either case request the required underlying fundamental transformations through the shared Transformation Engine. **Open decision:** retain one D8 umbrella with four modes, or split any modes into separately identified processes. Do not create new process identities until this boundary and the Step 7.5 identity contract are settled.
+**User approval recorded 2026-12-03:** retain D8 as one biological ProcessDefinition with four configurable modes: (A) baseline maintenance, (B) condition-triggered repair, (C) component replacement, and (D) turnover/dismantling. Each activated mode requests the required underlying fundamental transformations through the shared Transformation Engine. These modes are not separate ProcessDefinitions by default. A future split would require evidence of genuinely independent lifecycle, activation or scheduling contracts and a separate identity decision. No additional process identities are created.
 
 ## 11. Capability, machinery and state-prerequisite crosswalk
 
