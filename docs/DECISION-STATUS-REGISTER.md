@@ -972,3 +972,18 @@ G6 establishes these lifecycle boundaries:
 - D10 growth reads committed valid net functioning structural changes; its metric and individual/lineage scope remain profile-specific.
 
 G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss triggers, recovery yields, route-specific energy, reproductive strategy, parent/offspring partition, growth metric, machinery and quantitative conservation remain open. No universal life cycle, cleanup, recovery fraction, ATP cost, implementation, tests or empirical viability is claimed. G2/G3/G4/G5 profile-specific closure and G7 executable validation remain open; Step 0.1 remains in progress.
+
+
+### AUD-111 — G1–G6 cross-gate reconciliation and minimum-profile readiness (2026-12-03)
+
+**Status:** Abstract cross-gate reconciliation complete; profile-specific closure and G7 readiness remain open. **Authority:** Transformation Matrix Register §13.25.
+
+- No demonstrated contradiction was found among the approved G1–G6 abstract contracts. The remaining gap is a sufficiently populated, evidence-supported initial biological profile.
+- The approved founder may be fully formed at time zero without a modeled prehistory. This is an initialization boundary, not a runtime exception, environmental biomass import, hidden inventory or conservation exemption. Descendants and all post-time-zero changes use ordinary operations and AUD-089.
+- G1 manifest, G2 capability/realizer graph, G3 source/acquisition/processing routes, G4 synthesis/assembly recipes, G5 energy/reserve effects and G6 lifecycle/failure behavior must close for the operations the selected profile actually enables. They need not universally instantiate every optional route.
+- Genuine G7 blockers are: a concrete versioned founder/environment manifest; capability-to-realizer closure for enabled operations; first-action feasibility; complete material/energy effects for enabled operations; explicit dispositions for enabled lifecycle/failure events; and executable schema/test mapping.
+- D5-derived R6, every N/P/S source route, every D6/D7 target, R1/water acquisition, total-energy thermodynamics, R7 storage/mobilization, D10 growth and specific recovery routes are conditional on the selected profile and its enabled behaviors. They are not universal blockers merely because their details remain open.
+- If reproduction is enabled, D9's payload/carrier separation, candidate construction/evaluation/establishment, failure disposition and parent/offspring ownership must close. A profile that does not enable reproduction cannot claim to have demonstrated a reproducing/evolving lineage.
+- XG-01–XG-20 are specified acceptance cases, **not executed**. No implementation, tests, CI, simulation, empirical viability or quantitative conservation proof is claimed.
+
+**Explicit user decisions still required before detailed profile recipes/calibration:** (1) whether the first executable milestone must include reproduction or may first validate a viable founder's baseline operations; (2) reference biological lineage/context or scientifically constrained synthetic phenotype; (3) reproductive strategy if reproduction is in scope; and (4) ATP/E-only operational closure versus broader quantitative total-energy/thermodynamic accounting. The audit itself does not select exact compounds, recipes, machinery, coefficients, ATP values, kinetics or capacities.
