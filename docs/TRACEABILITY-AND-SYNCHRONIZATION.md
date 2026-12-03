@@ -30,7 +30,7 @@ Use stable IDs so references survive title edits and board rearrangement. Do not
 
 **Single status authority:** [Decision Status Register §1–§5](DECISION-STATUS-REGISTER.md#1-established-decisions) is the sole repository authority for the current status, scope/boundary and board-card crosswalk of all 13 stable decision IDs. This protocol intentionally does not duplicate the status table. Board cards mirror the register's status labels and link back to that register; the register links to exact board page/card IDs.
 
-Current stable IDs: `EVO-ARCH-001`, `EVO-TRANS-001`, `EVO-MAT-001`, `EVO-ENER-001`, `EVO-EVOL-001`, `EVO-WORLD-001`, `EVO-MOVE-001`, `EVO-SPAT-001`, `EVO-ENV-001`, `EVO-STRUCT-001`, `EVO-INFO-001`, `EVO-CONFIG-001`, and `EVO-SW-001`.
+Current stable IDs: `EVO-ARCH-001`, `EVO-TRANS-001`, `EVO-TRANS-HIER-001`, `EVO-MAT-001`, `EVO-MAT-002`, `EVO-ENER-001`, `EVO-EVOL-001`, `EVO-WORLD-001`, `EVO-MOVE-001`, `EVO-SPAT-001`, `EVO-ENV-001`, `EVO-STRUCT-001`, `EVO-INFO-001`, `EVO-CONFIG-001`, and `EVO-SW-001`.
 
 If a board decision is materially changed, create a new decision ID or explicitly supersede the old ID; retain the historical record. Do not update status independently in this protocol or in the roadmap.
 
@@ -43,7 +43,7 @@ If a board decision is materially changed, create a new decision ID or explicitl
 | `EVO-WORLD-001`, `EVO-MOVE-001`, `EVO-SPAT-001` | `environment.rs` | Hex geometry and patch-center mapping; twelve headings; continuous position; explicit footprints; `organism_position_heading_and_explicit_footprint_are_independent`; occupancy and supplied-path validation/atomicity tests; workspace CI. Physical movement/interpolation and position-to-footprint mapping are not implemented. |
 | `EVO-ENV-001` | `environment.rs` currently supplies patch/world representation, boundary types and local condition/material state only. | Spatial/world foundation tests; workspace CI. Adjacent-only redistribution constraints are specified, but transport execution, conservation ledger and per-material laws are not implemented. |
 | `EVO-CONFIG-001` | `configuration.rs` defines typed parameters, immutable environment configuration and run pins; `lib.rs` retains the exact configuration in simulation state/snapshots and validates pin consistency. | Configuration/provenance/version-pin and in-memory snapshot tests; workspace CI. Complete initial-world schema and durable checkpoint serialization remain open. |
-| `EVO-ARCH-001`, `EVO-TRANS-001`, `EVO-ENER-001`, `EVO-EVOL-001`, `EVO-STRUCT-001`, `EVO-INFO-001` | No corresponding biological foundation/transaction implementation module is due in Step 0.1. Their current implementation contracts are in the specification/architecture documents; implementation belongs to later milestones. | No Step 0.1 implementation test is claimed. Later milestone acceptance tests must be linked when those systems are implemented. |
+| `EVO-ARCH-001`, `EVO-TRANS-001`, `EVO-TRANS-HIER-001`, `EVO-MAT-002`, `EVO-ENER-001`, `EVO-EVOL-001`, `EVO-STRUCT-001`, `EVO-INFO-001` | No corresponding biological foundation/transaction implementation module is due in Step 0.1. Their current implementation contracts are in the specification/architecture documents; implementation belongs to later milestones. EVO-TRANS-HIER-001 governs the three-level transformation organization; EVO-MAT-002 governs biological organic-matter provenance. The initial-profile D1–D10 definitions map to canonical mvs.* IDs in the Transformation Matrix Register. | No Step 0.1 implementation test is claimed. Later milestone acceptance tests must be linked when those systems are implemented. |
 
 The Rust module headers cite these IDs. The roadmap remains the detailed task-by-task progress record; this table is the compact module index, not evidence that future transport or biological mechanics have already been implemented.
 
@@ -142,3 +142,10 @@ The synchronization audit checks traceability and consistency of statements. It 
 ## 9. Operating rule
 
 **No project change is considered reconciled until every affected artifact has been checked and its cross-references updated.** The board, register, checklist, implementation and tests are reviewed as one connected project, while retaining their distinct authority and purpose.
+
+
+## 2B. Transformation definition and hierarchy crosswalk
+
+The approved three-level hierarchy is recorded under `EVO-TRANS-HIER-001` and detailed in [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md). The initial profile has ten definitions D1–D10, each mapped to a canonical versioned mvs.* ID in the board's Step 7.10.9 and Step 7.11B.3O records. D1–D10 are transformation identifiers, not dependency-type labels. The seven functional categories remain a separate classification. The wider model remains extensible; ten is not a universal rule-count limit.
+
+`EVO-MAT-002` applies to biological organic matter only: it must originate within the modeled evolutionary tree. Abiotic organic compounds remain conditionally permitted when scientifically justified and explicitly distinguished from biological matter. See the environmental model specification and the corresponding decision-register entry.
