@@ -820,3 +820,14 @@ This closes the identified D10 structural-loss coverage gap at the abstract cont
 
 
 **Synchronization verification:** AUD-085's identity contract is present in Transformation Matrix Register §10.14, this audit, Decision Status Register and Development Roadmap. The tldraw board's Transformations & Processes working shape was updated with all six decision paragraphs and read back successfully. The repository files were fetched again after their commits; the new sections and decision text were verified. This verifies documentation synchronization only, not implementation or CI.
+
+
+### AUD-086 — Operation-request identity, transaction identity and idempotency approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-086 | User approval dated 2026-12-03; Transformation Matrix Register §10.15; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved unique stable identities for operation requests, separate transaction/commit identities, immutable request semantics and idempotent handling of duplicate delivery. | Record request/transaction distinction, process-attempt traceability, duplicate and concurrent-delivery safeguards, changed-request identity rules and open implementation details across repository and board. Verify repository and board read-back. | **USER APPROVAL RECORDED; REPOSITORY AND BOARD SYNCHRONIZATION IN PROGRESS** |
+
+**Consistency finding:** The decision is consistent with the ProcessDefinition → ProcessExecution → ExecutionAttempt hierarchy (AUD-085), the shared request → evaluation → proposal → validation/arbitration → atomic commit mechanism, and the approved per-operation atomicity/process-level non-atomicity distinction. Request identity is not transaction identity and does not imply a commit. Every successful commit links to one request; repeated delivery of that request cannot create a second committed effect. Concurrent duplicates must be prevented from both committing by treating duplicate detection and commit as one atomic correctness boundary. Semantic request content is immutable; materially changed requests require new identities. Unchanged deferred/interrupted requests retain identity. A new attempt consults authoritative request/transaction history rather than blindly replaying prior requests.
+
+**Remaining open work:** ID generation/encoding, payload canonicalization/fingerprinting, deduplication horizon, concurrency mechanism/locking, transaction-log schema, crash recovery, indeterminate commit acknowledgements, external side effects and concrete retry policies. This decision does not establish implementation or CI verification. Step 0.1 and the full transformation matrix remain incomplete.
