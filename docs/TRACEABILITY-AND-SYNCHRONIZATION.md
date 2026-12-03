@@ -164,3 +164,11 @@ AUD-084–AUD-087 are now synchronized at the abstract documentation level. The 
 ## 2026-12-03 — AUD-088 transaction reconciliation synchronization
 
 AUD-088 is approved and cross-referenced in Transformation Matrix Register §10.18. A matching authoritative Transaction/Commit establishes Committed; incomplete history or missing acknowledgement does not prove non-commit. Indeterminate requests cannot be re-executed until authoritative reconciliation. Same-identity retry creates a new ExecutionAttempt under the same ProcessExecution and adds linked OperationExecution history while preserving original request provenance. Proven no-commit recovery resolves to Failed for execution failure or Deferred for temporary unavailability; unchanged request semantics retain the OperationRequest identity for reevaluation. The five AUD-087 outcomes remain exhaustive. Concrete persistence, logging, locking, recovery, acknowledgement and retry mechanisms remain open.
+
+
+
+## 2026-12-03 — AUD-089 transaction record synchronization
+
+AUD-089 is approved at the abstract contract level. Transformation Matrix Register §10.19 is the detailed source for the three primary records (OperationRequest, OperationExecution, Transaction/Commit), append-only history, required field relationships and invariants. Decision Status, Step 0.1 Reconciliation and Cross-Artifact Audit cross-reference the same decision.
+
+Approved rules: one successful Transaction/Commit per OperationRequest, containing the complete atomic effect; each transaction records both authoritative state basis and resulting state reference. D8–D10 coordinate multiple underlying requests and therefore multiple transactions without process-level atomicity. The contract preserves AUD-086–088 and does not choose implementation mechanisms. Step 0.1 remains in progress; no implementation/test/CI or full-board parity claim is made.
