@@ -104,3 +104,36 @@ Biological organic matter must originate from organisms within the modeled evolu
 - Board: **14.4–14.5 — Transformations & Processes**, especially Step 7.4.1–7.4.8 and Step 7.5.1–7.5.8.
 
 No numerical parameter, detailed molecular pathway, universal stoichiometry, fixed dependency catalogue or evolutionary advantage is approved by this register.
+
+
+### 5.1 Initial-profile D1–D10 × R1–R10 direct relationship pass
+
+This is a first-pass extraction from the individual transformation cards and the Step 7.11B.3O workload matrix. “Direct” identifies an explicit card-level relationship. “Conditional/unspecified” is not a zero; it means the exact R-pool mapping is not defined. ATP is shown separately as E.
+
+| D-ID | Explicit R1–R10 relationship | Material location / structural effect | ATP (E) | Definition-level gap |
+|---|---|---|---|---|
+| D1 | R6 receives glucose-equivalent material; no other R-type is directly changed | Equal environmental glucose debit and organism-owned R6 credit; transport only | **0 exactly** for the selected passive uptake definition | Uptake rate/capacity, permeability/selectivity mapping, source amount and operating range |
+| D2 | R6 consumed; lactate product is not an R1–R10 type | R6 glucose-equivalent converted to two lactate-equivalent material products | **+2 abstract ATP per glucose-equivalent** reacted; approved net yield | Rate/capacity, product tolerance/handling, operating range and kinetics |
+| D3 | No R-type conversion or creation | Equal lactate-equivalent debit from organism-associated product/intermediate inventory and credit to local environmental output | Unresolved; only changes if configured route explicitly declares coupling | Transport mechanism, direction/gradient, ATP coupling, kinetics, destination capacity and tolerance |
+| D4 | No canonical R-type mapping is yet fixed; selected N, P or S remains separately identified in an organism-owned constituent/precursor inventory | Environmental source material is debited and organism-owned acquired constituent inventory credited; no conversion | No ATP cost/yield unless an explicitly configured route declares it | Element-specific source compounds, receiving-pool mapping, transport strategy and rates |
+| D5 | Outputs may map to established R1–R10 pools only where the compatible usable precursor function is defined; exact R mapping unresolved | Acquired constituent-bearing source material is converted to usable constituent-bearing intermediates/precursors; all coproducts/residuals remain accounted | Rule-specific; no cost or yield assumed | Source-specific chemistry, product mappings, stoichiometry, ATP and kinetics |
+| D6 | Explicit target mappings: R2→R3; R4→R5; R9→R10; R6→R7 (if storage configured); R6→R8. Other inputs may include R1 and additional constituents | Synthesizes functional materials into organism-owned pools; does not assemble structures | Rule-specific; generally energy-coupled but exact costs/yields unresolved | Target-specific combinations, co-inputs, constituent balances, coproducts, ATP and kinetics |
+| D7 | Target inputs include R4/R5 for the selective membrane, R8 for external support, and R2/R3 for machinery; exact combinations/quantities unresolved | Transfers compatible free pools into newly organized or modified structures; no matter creation and no duplicate free-pool count | Only where a target rule explicitly requires it | Target-specific organization, compatibility, quantities, interfaces, incomplete assembly and kinetics |
+| D8 | Acts on existing structures; recovered material may return to compatible pools, but exact R mappings are unresolved | Maintains/repairs/replaces/dismantles structural material; removed material cannot remain counted as incorporated; residuals/recovery are explicit | Only as declared by the particular maintenance/repair/turnover rule | Damage model, targets, recovery fractions, residual mapping, replacement materials, ATP and rates |
+| D9 | Uses a valid R10-associated heritable template/state; R9 and other R2–R8 material inputs may be required by configured stages; exact quantities/mappings unresolved | Copies/transmits heritable state, allocates material and establishes candidate offspring; parent/offspring/environment/residual accounting required | As required by configured copying, allocation and establishment rules; unresolved | Copy fidelity, variation, material mapping, allocation, strategy, ATP and event parameters |
+| D10 | Uses compatible synthesized materials from configured R-pools; exact target-specific R mappings unresolved | Net structural additions only when organized, functioning structure increases; matching pool debits and occupancy updates | Only where configured; unresolved | Growth targets, material/constituent requirements, thresholds, spatial tolerances, ATP and kinetics |
+
+**Interpretation constraints:** D1–D10 are initial-profile transformation definitions. A row's unspecified mapping must remain open, not be filled by category-level examples alone. A transformation can affect structures, intermediates or ATP without changing an R-pool. ATP is E, not an R-type. The exact molecular/constituent composition needed for conservation must be drawn from the relevant material definition and transformation card.
+
+### 5.2 Dependency/workload crosswalk already established on the board
+
+The board's Step 7.11B.3O workload matrix establishes these functional dependency relationships. They describe the initial-profile workload, not an inflexible universal execution order:
+
+- **D1 → D2:** glucose acquisition supplies the R6 substrate used by homolactic fermentation.
+- **D2 → D3:** fermentation produces lactate; D3 provides separately configured product export/clearance. Product headroom and export capacity can constrain D2.
+- **D4 → D5 → D6 → D7:** constituent acquisition, source processing where required, functional-material biosynthesis, then assembly/incorporation.
+- **D8:** recurring maintenance plus condition-triggered repair/turnover; may require D5–D7 for processing, replacement synthesis and assembly.
+- **D9:** lifecycle-event workload; may invoke shared D4–D8 capabilities and resources, but is not continuous baseline maintenance.
+- **D10:** optional/phase-dependent growth; may invoke D5–D7 and is separate from repair and reproduction.
+
+These links are dependency candidates specified at workload level. Exact source-specific constituent mappings, per-definition capability/machinery links, permissible concurrency and numerical scheduling parameters remain governed by Steps 7.4–7.5 and the relevant unresolved calibration gates.
