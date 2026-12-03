@@ -834,3 +834,21 @@ This closes the identified D10 structural-loss coverage gap at the abstract cont
 
 
 **Synchronization verification:** AUD-086's operation-request identity, transaction identity and idempotency contract is present in Transformation Matrix Register §10.15, this audit, Decision Status Register and Development Roadmap. The tldraw Transformations & Processes working shape was updated with all six decision paragraphs and read back successfully. The four repository documents were fetched again after their updates; their AUD-086 entries were verified. This verifies documentation synchronization only, not implementation or CI.
+
+
+### AUD-087 — Authoritative operation-request outcomes approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-087 | User approval dated 2026-12-03; Transformation Matrix Register §10.16; Decision Status Register; Development Roadmap; Shared Material & Transformation Architecture §6; tldraw Transformations & Processes board | User approved five request outcomes—Committed, Rejected, Deferred, Failed and Indeterminate—and separation of OperationRequest, OperationExecution and Transaction/Commit. | Record outcome meanings, no-partial-effect guarantees, retry/reconciliation rules and cross-artifact consistency with AUD-084–086 and the shared transaction contract. Verify repository and board read-back. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS; BOARD SYNCHRONIZATION PENDING** |
+
+**Consistency audit:**
+- **AUD-084 (attempt lifecycle/transitions):** Failed request handling does not replace the ExecutionAttempt lifecycle. A failed attempt is preserved; retry creates a new attempt under the same ProcessExecution. Deferred/interrupted attempts may be reevaluated as already approved. Request-level Deferred and Failed outcomes are distinct from parent/attempt lifecycle states.
+- **AUD-085 (process/attempt identity):** OperationExecution history is linked to the request and, for process-originated work, its originating attempt. A new attempt does not imply automatic request replay. Committed operations retain their transaction links.
+- **AUD-086 (request identity/idempotency):** Same unchanged request identity is retained for permitted deferral/retry. A materially corrected rejected request is new and links to the prior request. Duplicate delivery of a committed request returns the existing transaction. Indeterminate status blocks blind replay and therefore strengthens—not weakens—the duplicate-effect safeguard.
+- **Shared transaction architecture / Step 7.4:** A feasible evaluation or proposal is not a commit. The Core Simulation Engine retains validation, arbitration and atomic commit responsibility. The Transformation Engine does not mutate authoritative state. Rejected, Deferred and Failed outcomes have no partial state effects; Indeterminate is explicitly unresolved and must be reconciled before further execution.
+- **D1–D7 and D8–D10:** The five outcomes apply uniformly to underlying operation requests. Atomicity remains per underlying operation; D8–D10 processes remain non-atomic across multiple operations, so earlier committed operations persist if later requests do not commit. No shadow inventories or process-owned biological state are introduced.
+
+**Clarification preventing a category conflict:** The shared architecture's existing “evaluation error” is an OperationExecution diagnostic, not a sixth authoritative request outcome. It maps to Failed only when absence of commit is established; uncertainty about commit maps to Indeterminate. “Feasible proposal” is a pre-commit execution result, not an authoritative request disposition. Execution diagnostics/history are retained rather than overwritten when the request is reevaluated.
+
+**Open work:** Failure/diagnostic taxonomy, retry limits/backoff/scheduling, cancellation/timeouts, transaction-log schema, commit-reconciliation and crash-recovery protocol, acknowledgement handling, concurrency/locking, persistence and implementation. This audit establishes documentation-level consistency only, not implementation or CI. Step 0.1 and the full transformation matrix remain incomplete.
