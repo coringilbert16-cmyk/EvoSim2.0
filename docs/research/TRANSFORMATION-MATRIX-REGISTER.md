@@ -1193,3 +1193,42 @@ Each operation must be representable as an immutable OperationRequest, one or mo
 - **D7:** Account source-pool debits and structural incorporation atomically; apply the valid-intermediate boundary above.
 
 This is a contract reconciliation, not a claim that all D1–D7 chemical recipes, source mappings, kinetic parameters, or implementation schemas are complete. Those remain open wherever their definitions mark them unresolved. Step 0.1 remains in progress; no implementation, test, CI or full-board parity completion is implied.
+
+## 10.27 — AUD-097: D8–D10 process-level transaction reconciliation (2026-12-03)
+
+**STATUS: AUDIT COMPLETE AT ABSTRACT ACCOUNTING LEVEL; TWO CONTRACT CLARIFICATIONS PRESENTED FOR USER DECISION**
+
+### Confirmed consistent
+
+1. **No process-owned material ledger.** D8, D9 and D10 do not directly debit/credit material, ATP, structure or heritable-information inventories. Their underlying atomic operations own all authoritative effects.
+2. **Per-operation atomicity; process-level non-atomicity.** Each OperationRequest has at most one successful Transaction/Commit under AUD-086–089. A process may coordinate multiple committed transactions. Later failure, deferral or interruption does not roll back earlier commits.
+3. **Execution provenance.** ProcessDefinition → ProcessExecution → ExecutionAttempt remains the process identity hierarchy. Process-originated OperationRequests link to their ProcessExecution and originating attempt. Retries preserve request identity and original provenance while adding new attempt/execution history under AUD-088.
+4. **Outcome separation.** Process lifecycle states, OperationRequest's five authoritative outcomes, OperationExecution diagnostics, and Transaction/Commit existence are distinct layers. No one-to-one status mapping is implied.
+5. **Re-evaluation after progress or interruption.** After every committed operation, and after deferral/interruption/failure, the process must evaluate current authoritative state before requesting further operations. Already committed requests cannot be repeated.
+6. **D8 accounting.** Baseline maintenance, condition-triggered repair, component replacement and turnover/dismantling are modes of one D8 ProcessDefinition. D8 records each underlying operation's disposition; structural deconstruction/recovery is an explicit atomic operation, not a process-level inventory edit.
+7. **D9 accounting.** Information copying/variation, physical carrier synthesis, material allocation, assembly and offspring establishment remain distinct where their semantics differ. Parent and candidate-offspring state and inventories remain separately owned/accounted. A candidate is not an established organism until its declared establishment requirements are met.
+8. **D10 accounting.** Growth is not gross construction. It requires a net increase in valid, functioning structure; structural losses and material disposition are explicit. Repair/replacement is not automatically growth. A valid partial intermediate is accounted but is not credited as completed growth.
+9. **AUD-089 fit.** Each underlying atomic operation fits OperationRequest → OperationExecution → Transaction/Commit plus append-only history. The process record aggregates references and progress; it does not replace or duplicate operation transactions.
+
+### Open issue A — identity/classification of supporting atomic operations
+
+The approved process definitions require atomic operations beyond the seven currently named D1–D7 definitions: at minimum heritable-information copying, structural deconstruction/recovery, and structural-loss handling. Existing decisions explicitly require these operations but do not assign canonical definition IDs or settle how the definitions are represented in the hierarchy and transformation register. They must not be hidden as process-level state edits or incorrectly forced into an unrelated D1–D7 definition.
+
+**Recommendation for approval:** define each as a first-class, versioned fundamental transformation (or explicitly identify an existing compatible fundamental definition where its semantics genuinely fit), with its own canonical definition ID, inputs, outputs, complete conservation/accounting contract, and AUD-089 transaction behavior. D8–D10 remain ProcessDefinitions that request them. D8 deconstruction may serve D10 structural loss only where the operation's semantics fit; otherwise a distinct loss definition is required.
+
+### Open issue B — bounded ProcessExecution objectives and completion
+
+AUD-083–085 establish process lifecycle and identity, while D8–D10 definitions establish broad objectives. However, the boundary between one ProcessExecution and recurring biological activity, and the exact process-specific completion predicates, are not yet uniformly stated. This matters especially for D8's recurring baseline-maintenance mode and D10's net-growth comparison.
+
+**Recommendation for approval:** each ProcessExecution pins its exact ProcessDefinition version and selected configuration/mode, has a declared objective and evaluation baseline/context, and completes only when its objective predicate is satisfied. A recurring D8 baseline-maintenance function should run as bounded executions (for example, one maintenance evaluation/work episode per invocation), with later invocations creating new ProcessExecutions rather than keeping one execution permanently open. D9 completes only on declared offspring-establishment criteria. D10 evaluates net change in valid, functioning structure against its declared baseline, accounting for all relevant structural additions and losses during the execution. These are process-level completion rules, not new material transformations or process-wide atomicity.
+
+### Cross-definition guardrails
+
+- ProcessExecution and ExecutionAttempt records contain references to underlying requests/executions/transactions, not copied or duplicated material effects.
+- A committed underlying transaction remains authoritative if the process later fails.
+- A process retry cannot blindly replay a committed request; an unchanged uncommitted request follows AUD-087/088 identity and reconciliation rules.
+- No request or process metadata reserves inventory or changes biological state.
+- No candidate offspring, repaired structure, recovered material or net growth is credited merely because a process was requested or an operation was proposed.
+- No new operation identity, completion metric, numerical threshold, kinetic law, sequencing policy, retry schedule or implementation mechanism is approved by this audit.
+
+**Disposition:** D8–D10's abstract transaction accounting is internally consistent with AUD-083–089. The two recommendations above require explicit user approval before being treated as settled architecture. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity completion is implied.
