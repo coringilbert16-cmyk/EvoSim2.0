@@ -308,3 +308,17 @@ Consequences:
 - Any future derived constituent pool must represent a genuine, explicitly accounted transformation result, not a second copy of the D4-acquired source material.
 
 This resolves the D4 inventory representation question in §10.5. The remaining abstract transaction-flow questions stay open for review.
+
+
+#### 10.5.2 D2 explicit organism-associated product inventory — APPROVED 2026-12-03
+
+**Decision:** D2 credits its product to an explicit organism-associated product inventory, separate from R1–R10. D3 debits that same product inventory when the product is released to the environmental destination inventory.
+
+Consequences:
+- D2 substrate debit and product credit are recorded in the same atomic transformation result.
+- The D2 product remains organism-associated until a separately accepted D3 release transaction.
+- D3 debits the organism-associated product inventory and credits the environmental destination inventory; release is a transfer, not a second production or conversion of the product.
+- Accumulated product is represented as state and may constrain subsequent D2 activity through applicable capacity, compatibility or other validated prerequisites. No specific threshold or quantitative limit is established by this decision.
+- Product accounting remains separate from R1–R10 unless a later explicit classification decision establishes otherwise.
+
+This resolves the D2 product-location/accounting question without deciding D3 energy coupling, product capacity values, or other unresolved transaction details.
