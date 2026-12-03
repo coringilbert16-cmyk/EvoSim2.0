@@ -336,3 +336,17 @@ Consequences:
 - This rule does not select source compounds, chemical pathways, output identities, stoichiometry, recovery fractions or ATP effects.
 
 This resolves the abstract fate of unused source constituents while leaving source-specific D5 chemistry and route compatibility open.
+
+
+
+#### 10.5.4 D6 consumed-input and complete-product accounting — APPROVED 2026-12-03
+
+**Decision:** A successful D6 functional-material synthesis transaction debits only the quantities of inputs actually consumed by that synthesis and credits the complete declared synthesized product. Any coproducts and residuals must be explicitly accounted for. Unconsumed input quantities remain in their original authoritative inventories. An incomplete or unsuccessful synthesis does not create or credit the completed target product.
+
+Consequences:
+- The transaction result must distinguish consumed input quantities from available-but-unconsumed quantities.
+- Each consumed input is debited once; no unconsumed quantity is removed or relocated implicitly.
+- The complete synthesized product is credited only when the synthesis satisfies its declared completion/validation conditions and commits atomically.
+- Coproducts and residuals are explicit accounted outputs; they cannot be silently discarded or double-counted.
+- Failed, rejected, deferred or incomplete synthesis does not leave partial authoritative debits or a falsely completed product. Any intermediate/progress representation, if later needed, requires an explicit state and transaction contract.
+- This is an abstract accounting rule. It does not select target recipes, input identities, stoichiometry, coefficients, recovery fractions, ATP costs/yields, kinetics or runtime partial-progress semantics.
