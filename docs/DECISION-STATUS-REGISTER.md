@@ -447,3 +447,27 @@ This is a documentation consolidation, not a new scientific approval. Rule-speci
 The repository now has a central [Documentation Guide](README.md), linked from the root README. It defines the distinct authority and purpose of the board, Decision Status Register, scientific specifications, roadmap, audit log, research documents, source code and tests. It also provides a categorized index of the current documents.
 
 The repository-wide documentation cleanup and link/heading verification are recorded in [AUD-059](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#aud-059--repository-documentation-structure-and-consistency-cleanup). This maintenance entry does not change scientific decisions or mark implementation work complete.
+
+
+## 2026-12-03 — transformation hierarchy and material provenance synchronization
+
+The live board was successfully opened and read back on 2026-12-03. The user approved the proposed three-level transformation hierarchy and the matrix-organization recommendations. The following scientific decisions are now established:
+
+- **EVO-TRANS-HIER-001 — ESTABLISHED:** transformations are organized as (1) fundamental transformations, (2) composite transformations, and (3) biological processes. These levels describe organization, not separate engines. All use the one shared Transformation Engine and its universal definition/evaluation/accounting/transaction contract. The seven functional categories remain orthogonal classifications. ProcessDefinitions coordinate work over time and do not become atomic transformations or state owners.
+- **EVO-MAT-002 — ESTABLISHED:** environmental organic matter is included only when it originates from the modeled evolutionary tree. Organic material without traceable provenance from that tree is excluded rather than treated as generic background feedstock. This affects the initial organic inventory, including glucose, complex dissolved organic matter, particulate organic matter, humic matter and detritus: each requires explicit provenance before inclusion. Provenance does not confer accessibility or usability.
+
+The board records these decisions on **03 — Reactions Foundation** (shape:evosim-transformation-hierarchy-001; shape:evosim-transformation-hierarchy-contract-001) and **02 — Shared Material System** (shape:evosim-material-provenance-002). The governance status card is updated with both stable IDs.
+
+The live board also confirms ten named initial-MVS transformation-definition cards on **14.4–14.5 — Transformations & Processes**. They are listed by their canonical mvs.* definition IDs in [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md). This corrects the earlier repository wording that the supplied source contained no individual definition records. It does **not** establish a universal fixed transformation count or a D1–D10 identifier set. Hierarchy-level classification of those ten definitions and complete definition-by-definition relationship extraction remain in progress.
+
+The category-level R1–R10 audit remains valid as a category-level overview. It must be linked to, not confused with, the named-definition register. No rule-specific equation, coefficient, ATP cost/yield, kinetic law or dependency has been inferred where the board leaves it open.
+
+
+## 2026-12-03 — new stable decision IDs
+
+| Decision ID | Status | Board page/card | Repository authority | Scope boundary |
+|---|---|---|---|---|
+| EVO-TRANS-HIER-001 | ESTABLISHED | 03 — Reactions Foundation: shape:evosim-transformation-hierarchy-001; 14.4–14.5: shape:evosim-transformation-hierarchy-contract-001 | [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md); [Shared Material and Transformation Architecture](research/SHARED-MATERIAL-AND-TRANSFORMATION-ARCHITECTURE.md) | Three organizational levels: fundamental transformations, composite transformations, biological processes. One shared engine; seven functional categories remain orthogonal. Definition-by-definition level classification remains open. |
+| EVO-MAT-002 | ESTABLISHED | 02 — Shared Material System: shape:evosim-material-provenance-002 | [Shared Material and Transformation Architecture](research/SHARED-MATERIAL-AND-TRANSFORMATION-ARCHITECTURE.md); [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md) | Environmental organic matter requires provenance from the modeled evolutionary tree. Unprovenanced organic matter is excluded. Initial organic inventory candidates require provenance; usability remains capability-dependent. |
+
+The live board also contains ten named initial-MVS transformation definitions on 14.4–14.5, inventoried by canonical mvs.* IDs in the Transformation Matrix Register. This does not establish D1–D10 IDs or a universal fixed count. No D1–D10 dependency catalogue is currently established.
