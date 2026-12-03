@@ -57,3 +57,18 @@ Baseline viability, damage/repair, reproduction, optional growth, and conditiona
 ## Governing specification
 
 See the [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) and the canonical contract index (Steps 7.1–7.11) for authoritative entity schemas, units, transformations, scheduling, persistence, validation, configuration, events, acceptance tests, algorithms and numerical calibration. This repository translates those approved decisions into versioned implementation contracts; it does not silently redefine them.
+
+
+## Transformation hierarchy — EVO-TRANS-HIER-001 (ESTABLISHED 2026-12-03)
+
+The approved organization has three levels:
+
+1. **Fundamental transformations** — individual defined operations that change material location/form, energy state, information state, structural organization or another declared state.
+2. **Composite transformations** — coordinated combinations/sequences of fundamental transformations with explicit dependencies, intermediates, conditions and complete accounting.
+3. **Biological processes** — higher-level biological functions composed from fundamental and/or composite transformations and coordinated over time by ProcessDefinitions.
+
+These levels describe organization, not separate execution systems. All transformation definitions use the one shared Transformation Engine and common transaction boundary. ProcessDefinitions orchestrate work; they are not atomic transformations or state owners. The seven functional transformation categories remain orthogonal classifications, not hierarchy levels. A biological process may invoke a fundamental transformation directly where appropriate. Do not require every fundamental operation to belong to a composite or every composite to belong to one process.
+
+## Environmental organic matter provenance — EVO-MAT-002 (ESTABLISHED 2026-12-03)
+
+Environmental organic matter is admitted to the modeled inventory only when it originates from the modeled evolutionary tree. Organic matter without traceable provenance from that tree is excluded; it is not a generic background nutrient or feedstock. Initial candidates such as glucose, complex dissolved organic matter, particulate organic matter, humic matter and detritus require an explicit provenance source before inclusion. If provenance is absent or cannot be established, keep the material excluded pending a decision. Lineage-derived material is not automatically accessible or usable: compatible acquisition/processing capabilities and valid transformations remain necessary. Non-organic environmental materials remain governed by the open environmental-material catalogue.
