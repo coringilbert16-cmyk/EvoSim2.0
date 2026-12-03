@@ -642,3 +642,12 @@ This decision establishes work order and modelling abstraction only. It does not
 | Audit ID | Artifacts | Finding | Required disposition | Status |
 |---|---|---|---|---|
 | AUD-068 | User approval dated 2026-12-03; Transformation Matrix Register §10.5; D4/D5 definitions; shared material accounting architecture | User approved one authoritative acquired-material inventory for D4, with constituent identities and quantities held as metadata/accounting attributes rather than duplicate independently spendable pools. | D4 credits the acquired material once. Constituent-level views must not create physical inventory. D5 debits that source material and accounts for every constituent in products, intermediates, retained material or residuals. | **APPROVED; REGISTERED IN TRANSFORMATION MATRIX** |
+
+
+### AUD-069 — D2 organism-associated product inventory approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-069 | User approval dated 2026-12-03; D2/D3 abstract transaction flow; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved explicit organism-associated product inventory accounting for D2, separate from R1–R10, with D3 debiting the same inventory on release. | Record D2 product credit and D3 product debit as linked but separate atomic transactions; retain product inside organism-associated inventory until D3 commits release; treat accumulated product as state that may constrain D2 through validated prerequisites. Do not infer a numerical capacity threshold or D3 energy coupling. Synchronize board and verify read-back. | **APPROVED; REPOSITORY SYNCHRONIZATION COMPLETE; BOARD UPDATE PENDING VERIFICATION** |
+
+This decision resolves product location and inventory continuity only. It does not set product capacity, transport mechanism, D3 ATP coupling, kinetics or any additional chemistry.
