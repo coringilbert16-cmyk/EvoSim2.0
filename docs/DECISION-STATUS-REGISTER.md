@@ -1057,3 +1057,17 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Candidate A is recommended as the M1 starting architecture direction, not as a claim of maximal universal evolvability. It keeps initial architecture bounded while preserving explicit routes for later pathway, regulation, transport, stress-response, motility and other capability changes.
 - Eukaryotic architecture offers different avenues for organelle specialization, cytoskeletal motility, sexual cycles and multicellularity but imposes a larger initial dependency/maintenance burden. Diderm and archaeal options remain viable alternatives with distinct machinery requirements.
 - User approval is required before selecting Candidate A and populating the G1 founder manifest. No exact strain, wall chemistry, environment, recipe, machinery or viable phenotype is selected; no implementation or simulation is claimed.
+
+
+### AUD-117 — M1 starting architecture selected (2026-12-03)
+
+**Status:** APPROVED by explicit user decision. **Authority:** Transformation Matrix Register §13.31.
+
+- Selected Candidate A as the M1 starting direction: a synthetic monoderm, lactic-acid-bacterium-like heterotroph with a glucose/homolactic baseline and an extensible heritable metabolic/regulatory repertoire.
+- Natural references inform mechanisms, not an exact adopted species/strain or an indiscriminate combination of traits: *Lactococcus lactis* for homolactic fermentation/conditional metabolic shifts; *Lactiplantibacillus plantarum* for strain-level metabolic and carbohydrate-use diversity.
+- Approval is limited to the broad architecture direction. Exact membrane lipid chemistry, wall/surface-layer chemistry, founder contents, environment, machinery, recipes, coefficients, energy costs, optional capabilities and reproductive strategy remain open.
+- The starting bundle must be internally coherent across membrane, compatible wall/surface layer, information/translation, organization, energy conversion, transport, division and maintenance as enabled. D1–D3 remain intended baseline abstractions; their concrete biological realizers and full accounting are not yet closed.
+- M1 still requires a defined D8 maintenance action, first-transaction energy feasibility, profile-specific G1–G6 closure and executed G7 validation. Reproduction remains M2.
+- Evolutionary flexibility means heritable/selectable alternatives and viable transition routes, including gain, modification, loss, replacement and specialization—not arbitrary incompatibility or maximal initial complexity.
+- Next: specify the evidence-backed monoderm envelope/wall bundle, then minimum environment and enabled D1–D3 routes, G2 realizers, selected G3/G4/G5/G6 dependencies, and only then populate the G1 founder manifest.
+- No exact species/strain, viable phenotype, implementation, simulation or test result is claimed.
