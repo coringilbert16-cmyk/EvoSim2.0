@@ -450,3 +450,20 @@ Recommended next sequence:
 5. Only then proceed to source-specific materials, equations and quantitative parameters.
 
 No new operation identity, material pathway, chemistry or numerical behavior is approved by this audit.
+
+
+
+## 10.7 D9 heritable-information copying — APPROVED 2026-12-03
+
+**Decision:** D9 must request an explicit, independently defined atomic information-copying transformation. D9 remains a biological ProcessDefinition and does not directly mutate authoritative heritable state.
+
+The information-copying transformation:
+- reads an existing valid heritable template;
+- produces a separately accounted copied heritable state;
+- preserves the distinction between copying heritable information and synthesizing the physical material that carries or supports it;
+- permits variation only through explicitly configured rules; and
+- commits the information-state change atomically through the shared transformation/transaction mechanism.
+
+D9 coordinates and requests this operation; it does not bypass the Transformation Engine or own the underlying information-state mutation. The copied information state is independently accounted and must not be conflated with R9 precursor material, R10-associated physical information-bearing material, or D6 physical-material synthesis.
+
+This decision establishes the abstract operation contract only. It does not assign a new operation identifier, decide whether variation occurs during copying or through a separate operation, define copying chemistry, fidelity/error rates, mutation distributions, physical carrier synthesis, parent/offspring allocation, sequence, ATP effects or runtime schema. Those remain open for explicit definition.
