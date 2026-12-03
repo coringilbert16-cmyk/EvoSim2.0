@@ -805,3 +805,17 @@ The fully specified D1–D3 glucose/lactate pathway now has explicit abstract le
 Fifteen transaction/conservation acceptance cases are specified for source competition, gradient failure, ATP/product headroom, co-constituent retention, incomplete processing/assembly, synthesis balance, process interruption, candidate failure, carrier/payload separation, net growth and indeterminate commit. These are specification cases only; no implementation or executable tests have run.
 
 **Current assessment:** abstract transaction ownership, process coordination and the explicit D1–D3 accounting spine are coherent. Full constituent/energy conservation, D4–D7 target recipes, and machinery/bootstrap dependency proof remain open. No new biological pathway, chemistry, coefficient, ATP value, kinetic law, capacity or numerical parameter is approved by this audit continuation.
+
+
+## AUD-101 — D4/D5 source-material and constituent-accounting interface (2026-12-03)
+
+**Status: Abstract interface reconciliation recorded; no new biological or chemical pathway approved.** Transformation Matrix Register §13.15 now specifies the controlling D4/D5 boundary against the live source cards, AUD-096, Step 7.4.5 and AUD-089.
+
+- D4 transfers the complete represented source material and every represented co-constituent into one authoritative acquired-material inventory. N/P/S remain composition metadata, not separate spendable inventories. The selected constituent is a compatibility/selection criterion, not permission to strip it from its source compound.
+- D5 processes organism-associated acquired material through a separately configured N, P or S family. Every mapped product, intermediate, coproduct, unprocessed input, retained material, residual and declared release must appear in a constituent-wise balance on a common composition basis.
+- R1–R10 credits require an explicit compatible functional mapping. D5 outputs are not automatically usable precursors, and D5 does not perform D6 synthesis.
+- D4 and D5 must account for all energy/ATP effects explicitly; no universal cost or yield is assumed. If a route requires an unresolved energy interface, it is not quantitatively executable.
+- Shared-source competition, atomicity, valid-intermediate handling, provenance and retry/idempotency are included in the acceptance contract.
+
+The abstract interface is closed; source-form catalogue, bioavailability, specific chemistry/routes, product identities, coefficients, ATP/energy conversion, kinetics, capacities and calibration remain open. Fifteen acceptance cases are specified but **not executed**. Step 0.1 remains in progress; no implementation, test, CI or empirical conservation proof is claimed.
+
