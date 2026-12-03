@@ -198,3 +198,16 @@ This pass records prerequisites explicitly stated by the individual definition c
 - **Process dependency:** D8–D10 are approved biological ProcessDefinitions and coordinate multiple transformation requests; they do not execute atomic material transformations themselves. Process scheduling remains owned by the Core Simulation Engine under Step 7.5, not by the Transformation Engine.
 
 Do not collapse these into one generic “dependency” flag. Each edge needs a typed relationship, source definition/card, required state and failure consequence. No dependency is inferred merely because two definitions share a category or resource type.
+
+
+### 5.3 D5 constituent-processing family structure — APPROVED 2026-12-03
+
+**Decision:** D5 contains three independently configurable constituent-processing families: nitrogen (N), phosphorus (P) and sulfur (S). Each family may contain multiple source-specific processing routes, but only where the initial organism has a compatible inherited capability and the route is otherwise valid.
+
+- **N family:** process compatible acquired nitrogen-bearing materials into assimilable nitrogen-bearing intermediates/precursors for downstream synthesis.
+- **P family:** process compatible acquired phosphorus-bearing materials into usable phosphorus-bearing intermediates/precursors for downstream functions.
+- **S family:** process compatible acquired sulfur-bearing materials into assimilable sulfur-bearing intermediates/precursors where sulfur is required by configured biomass or functional machinery.
+
+N, P and S remain distinct conserved constituents and are not interchangeable. Their presence in an environmental material does not establish organismal accessibility or usability. No source chemical form (including nitrate, ammonium, phosphate, sulfate or sulfide), specific pathway, product identity, R1–R10 mapping, stoichiometry, recovery fraction, ATP consequence, rate or operating range is approved by this decision. Source-specific routes must declare all inputs, outputs, intermediates, coproducts and residuals with constituent accounting. D5 processes acquired material; D6 performs downstream functional-material synthesis.
+
+The three families are functional configuration groupings, not three new universal transformation categories or three mandatory reactions. A family may have no configured route where its constituent is not required by the organism profile.
