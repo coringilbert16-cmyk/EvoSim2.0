@@ -621,3 +621,10 @@ The Core Simulation Engine tracks D8–D10 ProcessDefinition execution separatel
 Process state is orchestration metadata and does not mutate authoritative biological or material state. Underlying operations remain individually atomic; process-wide atomicity is not implied. Committed operation effects remain authoritative across deferral, interruption or failure. Resumption and retry must inspect actual current state and must not repeat committed effects or assume uncommitted proposals occurred. Completion requires satisfaction of the declared process objective.
 
 A concrete transition graph, triggers, scheduling, persistence schema, timeouts, retry limits/backoff, failure taxonomy, cancellation, concurrency and implementation algorithms remain open. See Transformation Matrix Register §10.12 and audit AUD-083.
+
+
+### Core Simulation Engine process-state transitions — APPROVED (2026-12-03)
+
+The abstract process-execution transition structure is approved and recorded in Transformation Matrix Register §10.13 and Step 0.1 audit AUD-084. Pending → Evaluating; Evaluating → In progress / Deferred / Completed / Failed; In progress → Evaluating / Deferred / Interrupted / Completed / Failed; Deferred → Evaluating; Interrupted → Evaluating; Failed → a new execution attempt subject to re-evaluation; Completed is terminal for its execution record. A new attempt preserves the prior failed attempt and committed history. Completion is terminal only for that execution record, not for future independent invocations.
+
+The transition model changes orchestration metadata only. It does not alter the shared atomic transaction contract, introduce process-wide atomicity, or roll back committed operations. Triggers, scheduling, persistence, timeout/cancellation, retry policy, failure taxonomy, concurrency and attempt identity remain open. Documentation synchronization is not implementation or CI verification.
