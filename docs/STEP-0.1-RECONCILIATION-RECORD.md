@@ -144,3 +144,13 @@ AUD-088 approves the abstract correctness contract for three previously open edg
 - **Indeterminate with proven no commit:** Resolve to Failed when authoritative evidence establishes execution failure, or Deferred when the valid request is temporarily unable to proceed. Permit reevaluation under the same unchanged OperationRequest identity. If evidence remains inconclusive, remain Indeterminate and do not re-execute.
 
 The five AUD-087 outcomes remain exhaustive; no recovery-specific outcome is added. AUD-088 is an abstract contract only. Transaction-log/storage design, durability, locking/concurrency, recovery algorithm, acknowledgement protocol, ID encoding, retry scheduling and external-side-effect handling remain open implementation/design work. Step 0.1 remains in progress; no implementation, tests or CI completion is implied.
+
+
+
+## 2026-12-03 — AUD-089 transaction record contract (approved)
+
+AUD-089 is approved at the abstract record-contract level. It establishes three distinct primary records—immutable-semantic OperationRequest, per-handling OperationExecution, and successful authoritative Transaction/Commit—plus append-only execution/transaction history. The detailed fields, required links and invariants are recorded in Transformation Matrix Register §10.19.
+
+The user approved both transaction granularity and state references: exactly one successful Transaction/Commit per OperationRequest, containing every state change in that atomic operation; and every transaction records both the authoritative state basis and resulting authoritative state reference. Multi-request D8–D10 workflows create separate transactions and remain process-level non-atomic.
+
+This contract preserves AUD-086–088: stable request idempotency, five authoritative outcomes, additive retry provenance, and fail-closed Indeterminate reconciliation. It does not select ID encoding, serialization, storage, locking, durability, recovery implementation, retention, precision or tolerances. Step 0.1 remains in progress; no implementation, tests or CI completion is claimed.
