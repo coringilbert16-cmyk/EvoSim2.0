@@ -674,3 +674,19 @@ Open: same-identity Failed OperationRequest retry linkage across a new Execution
 A same-identity retry after a failed ExecutionAttempt creates a new ExecutionAttempt under the same ProcessExecution. The OperationRequest remains stable; the new OperationExecution links to it and the new attempt. Preserve original origin, originating attempt, prior execution records and failure history; never overwrite provenance. Materially changed semantics require a new OperationRequest ID.
 
 The five AUD-087 outcomes remain exhaustive. If evidence is inconclusive, remain Indeterminate and fail closed. This approval defines no transaction-log, storage, locking, durability, recovery algorithm, acknowledgement, ID encoding, retry scheduling or external-side-effect implementation. Step 0.1 remains in progress; this is not an implementation or test completion claim.
+
+
+
+## AUD-089 — Transaction record contract (approved 2026-12-03)
+
+**Status: Approved — abstract contract.** The approved record model consists of immutable-semantic `OperationRequest`, per-handling `OperationExecution`, successful authoritative `Transaction/Commit`, and append-only execution/transaction history. It applies to every underlying atomic operation, including operations coordinated by D8–D10.
+
+A request records stable identity, exact operation definition/version, immutable semantic payload, origin and applicable process/attempt/context references. An execution records its own identity, request/attempt links, evaluated authoritative context, evaluation findings, optional proposal, arbitration result, diagnostics, one of the five AUD-087 outcomes when determined, transaction link only when committed, and execution timing. A transaction exists only on successful commit and records one authorizing request, the producing execution and definition version, affected commit scope, complete state changes, applicable conservation accounting, authoritative state basis and resulting state reference, commit evidence and commit ordering/time.
+
+**Approved granularity:** one successful Transaction/Commit per OperationRequest, containing all state changes belonging to that atomic operation. D8–D10 workflows that invoke multiple requests produce multiple transactions and remain process-level non-atomic.
+
+**Approved state references:** every transaction records both the authoritative state basis and resulting authoritative state reference; it need not duplicate a full organism snapshot.
+
+Append-only history preserves provenance, evaluations, failures, uncertainty and reconciliation. Core invariants: at most one successful transaction per request; exactly one authorizing request per transaction; all-or-none atomic completeness; no duplicate/implicit inventory; immutable original provenance; commit evidence rather than proposal as proof; and no successful transaction for Rejected, Deferred, Failed or unresolved Indeterminate outcomes.
+
+Implementation choices remain open: ID encoding, serialization, schema types, state revision/evidence mechanisms, transaction-log durability/recovery, concurrency/locking, atomic persistence, retention/storage, numerical precision and material-specific tolerances. Step 0.1 remains in progress; no implementation/test/CI completion is implied. Detailed contract: Transformation Matrix Register §10.19.
