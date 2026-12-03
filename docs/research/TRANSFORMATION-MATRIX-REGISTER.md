@@ -137,3 +137,33 @@ The board's Step 7.11B.3O workload matrix establishes these functional dependenc
 - **D10:** optional/phase-dependent growth; may invoke D5–D7 and is separate from repair and reproduction.
 
 These links are dependency candidates specified at workload level. Exact source-specific constituent mappings, per-definition capability/machinery links, permissible concurrency and numerical scheduling parameters remain governed by Steps 7.4–7.5 and the relevant unresolved calibration gates.
+
+
+## 10. Hierarchy classification audit — decision pending
+
+**Source review:** Direct read-back of all ten initial-profile cards on board page **14.4–14.5 — Transformations & Processes**, compared with the approved Step 7.4 TransformationDefinition contract and Step 7.5 ProcessDefinition contract.
+
+The three-level hierarchy is approved, but the existing D1–D10 register has not yet been reconciled against the distinction between an operation definition and a process that coordinates operations. The following is an analysis proposal, not an approved reclassification:
+
+| D-ID | Definition | Evidence from current card | Proposed hierarchy placement | Confidence / issue |
+|---|---|---|---|---|
+| D1 | Selective passive glucose uptake | One bounded, passive material-location transfer; no conversion or ATP effect | **Fundamental transformation** | High |
+| D2 | Homolactic fermentation | One versioned net reaction transaction: R6 substrate → two lactate equivalents + net two ATP; internal redox recycling is deliberately abstracted | **Fundamental transformation at the current MVS abstraction** | Medium-high. Biochemically a pathway, but the current model deliberately treats it as one aggregate transaction. It becomes composite only if its internal stages are separately represented and coordinated. |
+| D3 | Lactate release/export | One bounded, conserved material-location transfer; no chemical conversion | **Fundamental transformation** | High |
+| D4 | Essential-constituent selective uptake | One selected N/P/S source-specific acquisition/transfer instance; no conversion | **Fundamental transformation** | High |
+| D5 | Essential-constituent processing/conversion | Converts acquired source material into usable intermediates; exact source-specific routes and products remain open | **Fundamental transformation per configured source/route instance** | Medium. The generic card is a contract/family; concrete route instances must be individually defined. |
+| D6 | Functional-material biosynthesis | Each target (R2→R3, R4→R5, etc.) is explicitly an independently configured synthesis instance | **Fundamental transformation per target synthesis instance** | Medium-high. Do not treat the whole target catalogue as one executable reaction. |
+| D7 | Functional-structure assembly/construction | Each target assembly is independently configured and commits material into an organized structure | **Fundamental transformation per assembly target/operation** | Medium-high. A multi-step build sequence may later be represented as a composite. |
+| D8 | Structural maintenance/repair/turnover | One umbrella coordinates baseline/intermittent maintenance, condition-triggered repair, replacement and dismantling/turnover modes | **Biological process definition** | High. The modes should request separate underlying transformations through the shared engine; the umbrella should not be one atomic transformation. |
+| D9 | Heritable-state copying/inheritance/offspring establishment | Explicit multi-stage lifecycle function: copy, variation, allocation/transmission, offspring establishment and parent outcome | **Biological process definition** | Very high. This closely matches Step 7.5 ProcessDefinition's orchestration role. |
+| D10 | Conditional structural growth | Coordinates net structural addition using synthesized materials, assembly capacity, spatial/footprint changes and separate accounting for concurrent losses | **Biological process definition** | High. Growth is a higher-level function, not a single material reaction. |
+
+### 10.1 Recommended register correction
+
+Retain D1–D10 as stable initial-profile source identifiers for traceability, but separate their *definition type* in the matrix:
+
+- D1–D7: transformation-definition records, with D5–D7 expanded into concrete configured instances as their routes/targets are specified.
+- D8–D10: process-definition records that coordinate underlying transformation requests. Preserve their canonical source IDs and version history during migration; assign canonical ProcessDefinition IDs only through an explicit schema/identity decision.
+- Composite transformations: do not force an existing D-ID into this level merely because its real-world biology is complex. Create a composite only when the model explicitly coordinates two or more fundamental transformations with defined intermediate state and accounting. D2 remains a single aggregate fundamental operation at the present MVS abstraction unless its internal stages are deliberately exposed.
+
+**Decision required:** approve, amend or reject the proposed D8–D10 process classification and the associated source-ID migration approach. Until approved, the current D1–D10 source register remains intact and no canonical definition type/ID is changed.
