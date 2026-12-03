@@ -968,3 +968,12 @@ D2 v1's strict homolactic pathway remains scoped to its approved net stoichiomet
 The audit applies AUD-090 and the universal evolvable-transformation contract without turning D2 v1 into a universal metabolic rule. Pathway architecture, substrate range, enzyme properties/abundance, regulation, redox management, coupling, product profile/tolerance and realized capacity are candidate variable traits. Alternative valid fermentation and energy-conversion rules remain evolvable, but require their own complete material, redox and ATP accounting. D2 v1's exact yield and product profile are version-specific.
 
 Detailed findings, scientific sources and unresolved parameters are in Transformation Matrix Register §10.23 and Decision Status Register AUD-093. No kinetic law, numerical calibration, reference lineage, genetic encoding or implementation is approved. Step 0.1 remains in progress.
+
+
+## AUD-094 cross-artifact reconciliation — D3 variable audit (2026-12-03)
+
+D3 v1 remains a conserved location transfer from organism-associated lactate product inventory to the local environmental inventory, with source debit and destination credit committed atomically. No conversion, hidden sink, implicit ATP neutrality or implicit ATP cost is permitted. D3 remains separate from D2; export changes later D2 feasibility through authoritative state but is not automatically invoked by fermentation.
+
+The audit identifies candidate variation in export architecture, transporter properties and expression, substrate/species specificity, coupling, directionality, membrane and geometry, pH/speciation response, gradient sensitivity, acid tolerance and environmental regulation. Alternative biologically plausible routes remain evolvable as versioned rules with complete material and energetic accounting. Proton/ion-gradient effects must not be mistaken for direct ATP credits; the representation of such energetic state remains open.
+
+Full findings, sources and unresolved design questions are in Transformation Matrix Register §10.24. No reference lineage, mechanism, kinetic law, coupling coefficient, numerical calibration, genetic encoding or implementation is approved. Step 0.1 remains in progress.
