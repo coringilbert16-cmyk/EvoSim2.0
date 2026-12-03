@@ -3358,3 +3358,72 @@ Proceed in dependency order:
 7. Populate the G1 founder manifest only after the above selections are internally consistent; then implement and execute G7 tests.
 
 AUD-117 authorizes this specification work. It does not establish that the phenotype is complete, executable, viable, implemented, simulated or validated. No tests are claimed executed.
+
+
+### 13.32 AUD-118 — Candidate A monoderm envelope and wall reference bundle (2026-12-03)
+
+**Status:** Evidence review complete; a conservative core reference bundle is recommended for user confirmation. **Authority:** AUD-114 through AUD-117 and cited comparative cell-envelope literature.
+
+#### 13.32.1 Evidence-grounded architecture pattern
+
+The strongest bounded reference pattern for Candidate A is a monoderm bacterial envelope comprising:
+- One cytoplasmic membrane containing bacterial-type glycerophospholipids and integral/peripheral membrane proteins.
+- An external peptidoglycan (PG) sacculus surrounding the cytoplasmic membrane, providing shape and mechanical/osmotic integrity.
+- A strain-/lineage-dependent set of associated wall glycopolymers and proteins. Lactic-acid-bacterial walls commonly include teichoic-acid and/or other polysaccharide decorations and wall-associated proteins, but the composition is not universal.
+
+This is a reference architecture class, not an exact *Lactococcus lactis* or *Lactiplantibacillus plantarum* envelope. The PG wall is dynamic: synthesis, polymerization, crosslinking, controlled hydrolysis/remodeling and coordination with growth/division are all required. It cannot be represented as a static coating or as a free repair capability.
+
+#### 13.32.2 Membrane reference and variability
+
+- Use a bacterial-type glycerophospholipid membrane as the initial reference class, with ester-linked fatty-acyl chains on a glycerol-phosphate backbone as the default bacterial reference pattern. This is not a claim that every bacterial lineage uses an identical lipid mixture.
+- Treat headgroup composition, acyl-chain length/saturation, membrane-protein repertoire, lipid ratios and their regulation as profile/genotype parameters to be specified from compatible evidence. They are not independent unconstrained sliders: changes must preserve bilayer function, protein compatibility, transport and energy-transduction interfaces.
+- *L. lactis* research supports regulated fatty-acid/phospholipid composition, including changes associated with altered FabT regulation and environmental acid adaptation. This supports heritable and regulated membrane-composition flexibility, not arbitrary composition ranges or an assumed universal response.
+- Fatty-acid synthesis and membrane-lipid production have material and energy requirements. No ATP coefficient, substrate recipe, lipid ratio or energetic cost is adopted by AUD-118.
+
+#### 13.32.3 Peptidoglycan wall reference
+
+- Adopt a peptidoglycan sacculus as the recommended core wall reference. PG is a mesh-like polymer outside the cytoplasmic membrane, formed from glycan strands with peptide crosslinks. Exact sugar/peptide precursor identities, crosslink chemistry, composition, thickness and spatial pattern remain open.
+- PG production and remodeling require a coordinated pathway spanning cytoplasmic precursor production, membrane-associated lipid-linked intermediates and transport, extracellular polymerization/crosslinking, and controlled hydrolase/remodeling activity. Polymerase families and their coordination with division machinery are biologically distinct functions; no single generic “wall synthase” boolean is sufficient.
+- Wall expansion and septal construction must be coordinated with membrane growth and cell division. Remodeling must not compromise barrier continuity or permit uncontrolled autolysis.
+- A D8 wall-maintenance action therefore needs explicit target damage/turnover state, compatible precursor material, physical realizers, energy coupling, spatial/structural constraints, and an atomic AUD-089 transaction. Merely relabeling a damaged wall as repaired is invalid.
+
+#### 13.32.4 Accessory wall components: avoid premature fixation
+
+- Lipoteichoic acid (LTA): common across studied lactic acid bacteria and a plausible accessory reference, but its exact structure, biosynthesis and role must be selected for the synthetic profile.
+- Wall teichoic acid (WTA): not universal across LAB. Some lineages lack identifiable WTA biosynthesis capacity; available *L. lactis* evidence does not justify treating a canonical WTA system as mandatory for Candidate A.
+- Other wall polysaccharides, capsule/exopolysaccharide, S-layer, pili, flagella and specialized surface proteins: optional modules, not M1 defaults. Each adds synthesis, anchoring, export, maintenance, energy, environmental and inheritance dependencies.
+- No diderm outer membrane, LPS layer or periplasm is included in this monoderm bundle.
+
+#### 13.32.5 Critical transaction-matrix implications
+
+1. Do not assume R8 (structural carbohydrate) is peptidoglycan. PG includes both glycan and peptide components and has specific precursor, carrier, polymerization and crosslinking requirements. The R1–R10 functional-pool mapping for PG precursors and wall-associated polymers remains unresolved.
+2. Do not assume D6 R8 synthesis or the current D7 external-support-layer target automatically constructs a PG sacculus. G4 must define whether PG wall construction is represented as a target-specific D7 assembly instance, a more detailed structural subtype, or another justified abstraction while preserving the existing ownership/accounting rules.
+3. Membrane lipid synthesis/expansion, protein insertion, transport, PG synthesis/remodeling, wall-protein export/anchoring and septal division are distinct but coupled capability/operation dependencies. Their exact operation boundaries and material/energy ledgers remain to be closed.
+4. Wall remodeling and controlled degradation must preserve the G6 distinction between damage, loss of function, deconstruction/recovery and causal degradation. Released fragments are not automatically recovered usable material.
+5. Membrane composition adaptation is a plausible heritable/regulatory degree of freedom, but ranges and viable transitions require empirical bounds and explicit genotype-to-phenotype machinery.
+
+#### 13.32.6 Recommended bounded M1 envelope bundle
+
+Recommend for confirmation:
+- One bacterial-type cytoplasmic membrane using a glycerophospholipid/ester-linked-fatty-acyl reference class.
+- One external peptidoglycan sacculus as the core wall.
+- Accessory wall polymers/proteins left profile-selectable rather than universally required; LTA is a leading candidate accessory, WTA is not mandatory.
+- No capsule, S-layer, pili, flagella, outer membrane, internal membrane organelle or specialized compartment by default.
+- Predominantly cytosolic internal organization for the initial profile.
+
+This is a conservative reference bundle, not a complete recipe or viable phenotype. It preserves flexibility in membrane composition and optional wall accessories while avoiding unsupported mandatory chemistry.
+
+#### 13.32.7 Open closure work
+
+Before founder-manifest population or M1 viability claims, close: (a) selected lipid headgroups/acyl-chain range and biosynthetic route; (b) PG precursor composition and source mapping; (c) PG carrier, translocation, polymerase/crosslink and hydrolase realizer set; (d) membrane/wall growth and division coordination; (e) D8 maintenance target and repair/turnover transaction; (f) ATP/energy effects and first-action feasibility; (g) wall accessory selection; and (h) compatibility with D1–D3, D6/D7, D8 and the selected environment.
+
+No exact species/strain, wall chemistry, recipes, quantities, coefficients, kinetics, ATP costs, founder contents, viability, implementation or test result is approved or claimed. AUD-118's bundle is a recommendation awaiting user confirmation.
+
+#### 13.32.8 Evidence references
+
+- Chapot-Chartier MP, Kulakauskas S. 2014. “Cell wall structure and function in lactic acid bacteria.” *Microbial Cell Factories* 13(Suppl 1):S9. DOI: 10.1186/1475-2859-13-S1-S9; PMID: 25186919; PMCID: PMC4155827.
+- Chapot-Chartier MP, Kulakauskas S. 2020. “Cell wall homeostasis in lactic acid bacteria: threats and defences.” *FEMS Microbiology Reviews* 44(5):538–564. DOI: 10.1093/femsre/fuaa021; PMCID: PMC7476776.
+- Forster BM, Marquis H. 2012. “Protein transport across the cell wall of monoderm Gram-positive bacteria.” *Molecular Microbiology* 84(3):405–413. DOI: 10.1111/j.1365-2958.2012.08040.x; PMCID: PMC3331896.
+- Eckhardt TH et al. 2013. “Transcriptional Regulation of Fatty Acid Biosynthesis in Lactococcus lactis.” *Journal of Bacteriology*. DOI: 10.1128/JB.02043-12.
+- Terrak M, Kerff F. 2025. “Peptidoglycan polymerase function and regulation.” *Microbiology and Molecular Biology Reviews*. DOI: 10.1128/mmbr.00070-25.
+- Zhang YM, Rock CO. 2008. “Membrane lipid homeostasis in bacteria.” *Nature Reviews Microbiology* 6:222–233. DOI: 10.1038/nrmicro1839.
