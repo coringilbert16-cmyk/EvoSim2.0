@@ -959,3 +959,12 @@ Full findings/open questions are in Transformation Matrix Register §10.21 and D
 
 
 AUD-092 resolves a potential overrestriction in the D1 audit: the passive-uptake boundary applies only to D1 v1, not to evolution as a whole. Alternative biologically plausible uptake strategies must remain evolvable and use correctly defined mechanisms and energy/material accounting. No arbitrary switching or violation of universal constraints is permitted. See Transformation Matrix Register §10.22.
+
+
+## AUD-093 cross-artifact reconciliation — D2 variable audit (2026-12-03)
+
+D2 v1's strict homolactic pathway remains scoped to its approved net stoichiometry: one glucose-equivalent to two lactate-equivalents and +2 abstract ATP, with no CO₂ and no oxygen input. Redox recycling is implicit in the aggregate capability; lactate inventory and D3 export remain separate; material and ATP changes commit atomically.
+
+The audit applies AUD-090 and the universal evolvable-transformation contract without turning D2 v1 into a universal metabolic rule. Pathway architecture, substrate range, enzyme properties/abundance, regulation, redox management, coupling, product profile/tolerance and realized capacity are candidate variable traits. Alternative valid fermentation and energy-conversion rules remain evolvable, but require their own complete material, redox and ATP accounting. D2 v1's exact yield and product profile are version-specific.
+
+Detailed findings, scientific sources and unresolved parameters are in Transformation Matrix Register §10.23 and Decision Status Register AUD-093. No kinetic law, numerical calibration, reference lineage, genetic encoding or implementation is approved. Step 0.1 remains in progress.
