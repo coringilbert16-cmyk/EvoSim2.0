@@ -722,3 +722,9 @@ Each D9 operation is atomic; the complete replication/establishment process is n
 ### D10 net-growth accounting — APPROVED 2026-12-03
 
 Growth is credited only for a net increase in valid, functioning biological structure. Underlying operations are atomic, but the whole growth episode is not automatically atomic; committed operations remain valid after later failure. Incorporated material leaves free pools once. Maintenance, repair and replacement are not automatically growth. Incomplete construction is not completed growth and is represented only as an explicitly defined, independently accounted intermediate state. D10 re-evaluates actual state after each commit. Quantitative metrics, validity criteria, rates and detailed representations remain open. See Transformation Matrix Register §10.5.9.
+
+
+
+### D1–D10 abstract transaction consistency audit — 2026-12-03
+
+The approved abstract rules are consistent for inventory ownership, transfer/conversion boundaries, constituent conservation, process-versus-transaction responsibilities, per-operation atomicity and genome/engine separation. The operation architecture remains open because three lower-level capabilities are not mapped to explicit atomic operations: heritable-information copying/variation for D9, structural deconstruction/recovery for D8, and structural-loss/degradation accounting needed for D10 net growth. D9 parent/candidate-offspring ownership, process execution-state semantics, non-D1/D2 ATP effects and genome mapping also remain unresolved. Resolve operation coverage before material-specific equations. See Transformation Matrix Register §10.6.
