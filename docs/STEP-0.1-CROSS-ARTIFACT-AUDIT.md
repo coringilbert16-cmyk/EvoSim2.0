@@ -934,3 +934,14 @@ AUD-089 is approved and recorded in Transformation Matrix Register §10.19 and t
 The approved transaction boundary is one successful transaction per OperationRequest, with all effects of that atomic operation in that transaction. The transaction also records both authoritative state basis and resulting state reference. D8–D10 remain process-level non-atomic: multiple underlying requests yield multiple transactions, and prior commits survive later process failure or interruption. AUD-086–088 identity, idempotency, five-outcome and recovery rules are preserved.
 
 The update is an abstract contract reconciliation only. Serialization, IDs, persistence, transaction-log durability/recovery, locking/concurrency, evidence implementation, retention, precision and tolerances remain open. This update does not claim implementation, tests, CI or full-board parity. Step 0.1 remains in progress.
+
+
+## AUD-090 cross-artifact reconciliation — 2026-12-03
+
+AUD-090 establishes a model-wide design principle: maximize biologically plausible mutability and evolutionary routes while preserving universal physical, conservation, accounting and execution invariants. Each variable is assessed for genetic, regulatory, developmental, physiological and environmental variation, and evolutionary consequence. The mechanisms remain distinct; unsupported mechanisms are not assumed.
+
+The architecture separates inherited/genome-configured traits, expressed/developmental phenotype, current physiological state, environmental conditions and realized outcomes. For capacity-limited operations, inherited capacity, current expressed capacity, environmental feasibility, requested extent and committed extent remain distinct. The genome configures biological capability but does not bypass universal constraints or directly mutate authoritative state.
+
+D1's glucose-uptake upper capacity is genome-configurable and evolvable; actual uptake is constrained by expressed capacity, membrane/transport condition, environmental supply and inward gradient. D1's equal environmental debit/R6 credit, no-conversion rule and zero ATP delta remain unchanged. The full principle and D1 application are in Transformation Matrix Register §10.20.
+
+This is an abstract biological-model design rule and audit criterion, not an implementation decision. Genetic encoding, mutation operators, inheritance, regulatory architecture, development, plasticity, quantitative-trait architecture and D1 numerical kinetics remain open. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity is claimed.
