@@ -1235,37 +1235,25 @@ AUD-083–085 establish process lifecycle and identity, while D8–D10 definitio
 
 
 
-## 10.28 Supporting atomic-transformation inventory — AUD-098 (2026-12-03)
+## 10.28 Supporting atomic-transformation inventory — AUD-098 (APPROVED 2026-12-03)
 
-**Scope:** Inventory the additional atomic transformations required by D8–D10 under approved AUD-097. This is an abstract definition-boundary audit, not approval of new operation identities, chemistry, parameters or implementation.
+**Scope:** Inventory the additional atomic transformations required by D8–D10 under approved AUD-097. This is an abstract definition-boundary decision, not approval of detailed mechanisms, parameters or implementation.
 
-### Existing approved requirements
+### Approved inventory and boundaries
 
-| Candidate operation | Required abstract behavior | Must remain distinct from |
-|---|---|---|
-| Heritable-information copying | Read a valid heritable template and atomically produce a separately accounted copied heritable state. | Synthesis of physical information-bearing material (D6 and relevant material operations); D9 process orchestration. |
-| Structural deconstruction/recovery | Validate an eligible incorporated structure/component, remove it from valid structural state, and atomically account for recovered material and unrecovered residuals. | D7 assembly; process-level D8 coordination. |
-| Structural loss/degradation | Represent every reduction in valid, functioning structure and atomically account for structural status plus all resulting material dispositions, including retained, recovered, degraded or residual material as applicable. | D10 net-growth calculation; deliberate deconstruction unless semantics genuinely match. |
+1. **Heritable-information copying — required.** A distinct, canonical, versioned Fundamental Transformation reads a valid heritable template and atomically produces a separately accounted copied heritable state. Physical information-bearing carrier/material synthesis remains a separate material transformation. Copy fidelity and explicitly configured variation may be part of a copying route only where the template-to-copy semantics and complete information-state result are clear and atomically committed.
+2. **Structural deconstruction/recovery — required.** A distinct, canonical, versioned Fundamental Transformation validates an eligible incorporated structure/component, deliberately removes it from valid structural state, and atomically accounts for recovered material and unrecovered residuals.
+3. **Structural loss/degradation — required.** A distinct, canonical, versioned Fundamental Transformation represents reductions in valid, functioning structure and atomically accounts for structural status and all resulting material dispositions. Material may remain physically present but nonfunctional, become fragmented, be recovered, degraded or become residual, as applicable.
+4. **Independent heritable-state modification/recombination — separately defined when modeled.** Any heritable-state alteration that occurs independently of a copying event must have its own compatible atomic definition; it must not be hidden inside D9, physical carrier synthesis or the copying definition. The precise catalogue of mutation/recombination mechanisms remains open.
+5. **Candidate-offspring establishment — derived by default.** Establishment is a D9 completion predicate derived from the candidate's committed state satisfying declared criteria. If a distinct authoritative identity, ownership or registry transition is necessary and cannot be derived, that state change must be an explicit atomic operation; D9 must not silently perform it.
 
-The first three requirements are already established abstractly in §§10.7–10.9. AUD-097 approves first-class, versioned Fundamental Transformation definitions for required supporting atomic operations. The present audit does not reopen those approvals.
+### Shared accounting and application rules
 
-### Boundary findings and recommendations for decision
+- Deconstruction/recovery and structural loss/degradation remain distinct operations because deliberate removal and loss of function/damage do not necessarily have the same semantics. They share the applicable structural/material accounting invariants and AUD-089 transaction contract. A specific pathway may use one definition for both only when its semantics genuinely match.
+- Every operation is a first-class, canonical, versioned Fundamental Transformation unless an existing canonical definition is demonstrated to fit the complete semantics. Each definition must specify its inputs, outputs, conservation/accounting, authoritative state effects and AUD-089 transaction behavior before implementation.
+- D8–D10 request and coordinate these operations; they do not directly perform their authoritative state changes. D1–D7 remain the current initial-profile definitions, not a closed universal catalogue.
+- No D11+ numbering is introduced. D1–D10 remain stable initial-profile source identifiers; additional definitions receive canonical domain-based mvs.* identities under the established identity governance.
 
-1. **Copying versus variation.** The copy operation must account for the copied information state, while physical carrier/material synthesis remains separate. Copy fidelity and explicitly configured variation can be represented within a copying route where the template-to-copy semantics are clear and the complete information-state result is committed atomically. A heritable-state alteration performed independently of copying (for example, a later modification or a multi-template recombination event) must be represented by its own compatible atomic definition rather than hidden in D9 or in physical-material synthesis. The precise catalogue of mutation/recombination mechanisms remains open.
-2. **Deconstruction versus structural loss.** Recommend two distinct operation definitions sharing one structural/material accounting contract. Deconstruction is a deliberate, eligibility-checked removal of an incorporated component, potentially recovering usable material. Structural loss covers degradation, damage or other loss of valid/functioning status; it may leave material physically present but nonfunctional, fragment it, or yield recoverable and unrecoverable products. The two definitions may share accounting fields/invariants, but must not be collapsed into one operation unless a specific pathway has genuinely identical semantics.
-3. **Candidate-offspring establishment.** Establishment is a D9 completion predicate, not automatically a separate transformation. Prefer deriving established status from the candidate's committed state satisfying the declared criteria. If implementation of establishment requires a distinct authoritative identity/ownership/registry state change that is not derivable, that change must be an explicit atomic operation; D9 itself must not silently flip authoritative state.
+### Explicitly unresolved
 
-### Provisional inventory (no canonical IDs assigned)
-
-- Required: heritable-information copying.
-- Required: structural deconstruction/recovery.
-- Required: structural loss/degradation.
-- Conditional: heritable-state modification/recombination outside the copy event, if supported as a distinct state transition.
-- Conditional: candidate-to-organism identity/ownership transition, only if establishment is not purely derived from committed candidate state.
-
-### Recommendation
-
-Approve the separation of deconstruction/recovery from structural loss/degradation while reusing a common accounting contract; retain copying as a distinct information-state operation and require separate definitions for information changes that occur independently of copying; treat candidate establishment as a derived predicate unless an explicit authoritative identity/ownership transition is necessary. After approval, assign canonical IDs and build the per-operation input/output/conservation/transaction contracts. No D11+ numbering is proposed; D1–D10 remain the initial-profile source identifiers.
-
-**Status:** Inventory and boundary audit complete; recommendations pending user decision. No canonical IDs, detailed molecular mechanisms, mutation spectra, recovery fractions, thresholds, kinetics, sequence, ATP effects or implementation schemas are selected. Step 0.1 remains in progress.
-
+No canonical IDs have yet been assigned. Detailed molecular mechanisms, mutation spectra, recovery fractions, thresholds, kinetics, sequence, ATP effects, numerical parameters and implementation schemas remain open. Step 0.1 remains in progress; this approval does not imply implementation, tests, CI or full-board parity completion.
