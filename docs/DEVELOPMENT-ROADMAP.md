@@ -768,7 +768,7 @@ This is an ownership/accounting contract, not a mechanism or quantitative specif
 
 Track each D8–D10 ProcessDefinition independently from its underlying atomic operations using these abstract states: **Pending**, **Evaluating**, **In progress**, **Deferred**, **Interrupted**, **Completed** and **Failed**. Preserve committed operation history and effects regardless of later process deferral, interruption or failure. Process-state metadata does not mutate authoritative biological/material state or make a multi-operation process atomic. Resumption and retry must re-evaluate actual current state and must not repeat committed effects or assume uncommitted proposals occurred. Credit completion only when the declared process objective is satisfied.
 
-Concrete transition graph, triggers, scheduling, persistence, timeout behavior, retry limits/backoff, failure taxonomy, cancellation, concurrency and implementation algorithms remain open. See Transformation Matrix Register §10.12 and audit AUD-083.
+The transition graph was subsequently approved in AUD-084 and Transformation Matrix Register §10.13. Triggers, scheduling, persistence, timeout behavior, retry limits/backoff, failure taxonomy, cancellation, concurrency and implementation algorithms remain open. See Transformation Matrix Register §10.12 and audit AUD-083.
 
 
 ### Approved — abstract process-state transition structure (2026-12-03)
