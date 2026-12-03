@@ -716,3 +716,9 @@ The genome encodes biological capabilities, D8–D10 ProcessDefinition configura
 ### D9 replication and offspring-establishment accounting — APPROVED 2026-12-03
 
 Each D9 operation is atomic; the complete replication/establishment process is not automatically atomic. Committed work remains accounted for after later failure; no implicit rollback or silent discard. D9 tracks applicable copying, material allocation, assembly and establishment states. Offspring success is credited only after declared establishment requirements are satisfied. Incomplete attempts retain committed material and structure accounting; continuation re-evaluates current state. Specific mechanisms, ratios, order, viability criteria and retry policies remain open. See Transformation Matrix Register §10.5.8.
+
+
+
+### D10 net-growth accounting — APPROVED 2026-12-03
+
+Growth is credited only for a net increase in valid, functioning biological structure. Underlying operations are atomic, but the whole growth episode is not automatically atomic; committed operations remain valid after later failure. Incorporated material leaves free pools once. Maintenance, repair and replacement are not automatically growth. Incomplete construction is not completed growth and is represented only as an explicitly defined, independently accounted intermediate state. D10 re-evaluates actual state after each commit. Quantitative metrics, validity criteria, rates and detailed representations remain open. See Transformation Matrix Register §10.5.9.
