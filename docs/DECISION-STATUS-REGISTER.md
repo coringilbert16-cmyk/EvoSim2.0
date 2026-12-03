@@ -819,3 +819,20 @@ Fifteen transaction/conservation acceptance cases are specified for source compe
 
 The abstract interface is closed; source-form catalogue, bioavailability, specific chemistry/routes, product identities, coefficients, ATP/energy conversion, kinetics, capacities and calibration remain open. Fifteen acceptance cases are specified but **not executed**. Step 0.1 remains in progress; no implementation, test, CI or empirical conservation proof is claimed.
 
+
+
+## AUD-102 — D6 target-specific functional-material synthesis interfaces (2026-12-03)
+
+**Status: Five abstract target interfaces specified; chemical recipes and quantitative parameters remain open.** Transformation Matrix Register §13.16 defines the shared D6 synthesis contract and separate target contracts for R2→R3 functional protein material, R4→R5 functional lipid material, R9→R10 physical information-bearing carrier, conditional R6→R7 storage carbohydrate, and R6→R8 structural carbohydrate.
+
+The reconciliation establishes:
+- Each target is an independently configured D6 instance, not a complete single-substrate equation.
+- All required co-inputs, constituent sources, consumed versus reusable cofactors/catalysts/templates, machinery, conditions, target product, coproducts, retained/unconverted inputs, residuals and releases must be declared.
+- Full represented constituent vectors balance across all inputs and outputs on a common basis. Material and energy/ATP accounting are both mandatory and atomic.
+- R7 storage and R8 structural carbohydrate remain distinct, with shared R6 competition arbitrated against one authoritative input inventory.
+- R10 is physical carrier material, not copied heritable payload; D9 coordinates payload copying and carrier allocation separately.
+- D6 synthesis does not perform D7 structure assembly, protein folding/localization, membrane insertion or external-layer construction by implication.
+- D5 is a conditional precursor source, not a universal prerequisite where compatible inputs already exist.
+
+Fifteen acceptance cases are specified but **not executed**. Specific source/product chemistry, complete stoichiometry, co-input identities, coproducts/residuals, ATP/energy conversion, kinetics, capacities and calibration remain unresolved. No implementation, test, CI or empirical conservation proof is claimed. Step 0.1 remains in progress.
+
