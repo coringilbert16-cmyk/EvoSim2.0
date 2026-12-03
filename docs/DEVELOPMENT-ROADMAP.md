@@ -698,3 +698,9 @@ For each successful D6 synthesis transaction, debit only the quantities actually
 ### D7 assembly accounting — APPROVED 2026-12-03
 
 D7 evaluates completion feasibility before commit. Successful assembly debits required free-material inputs and credits the completed structure atomically. Failed, rejected or deferred assembly produces no partial authoritative changes; unused materials remain in their original inventories. A partially assembled structure is valid only if explicitly defined and independently accounted as an intermediate state. Later assembly must account for existing intermediate structure and incorporated material without double-counting. Specific recipes, identities, quantities, ATP effects and kinetics remain open. See Transformation Matrix Register §10.5.5.
+
+
+
+### D8 multi-operation maintenance — APPROVED 2026-12-03
+
+Each underlying D8 operation uses the shared atomic transaction contract; the whole maintenance episode is not automatically atomic. Previously committed operations remain valid after later failure. D8 re-evaluates current state before continuing and tracks succeeded, failed, deferred and outstanding operations. Reversal requires a separately valid transformation; implicit rollback is not assumed. Applies to all four D8 modes. See Transformation Matrix Register §10.5.6.
