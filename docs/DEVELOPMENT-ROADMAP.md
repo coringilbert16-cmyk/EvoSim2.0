@@ -791,3 +791,14 @@ The identity model separates (1) a versioned, genome-configured **ProcessDefinit
 This is an abstract identity/traceability contract, not a database schema or implementation decision. It preserves operation-level atomicity, process-level non-atomicity and authoritative state ownership.
 
 **Still open:** persistence representation, identity encoding, scheduling, triggers, cancellation/timeouts, retry limits/backoff, failure taxonomy, concurrency/locking and concrete schema. No implementation or CI verification is established. Step 0.1 and the full matrix remain incomplete.
+
+
+### Approved — operation-request identity, transaction identity and idempotency (2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.15; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-086; tldraw Transformations & Processes board.
+
+Every underlying operation request has a unique stable OperationRequest identity, distinct from the operation definition, originating process/attempt and transaction/commit. Each successful authoritative state change has its own transaction identity linked to exactly one request. Process-originated requests trace through ProcessExecution and ExecutionAttempt. Repeated delivery of the same request cannot produce a second committed effect; duplicate deliveries reference the existing outcome/transaction. Concurrent duplicates must not both commit, with duplicate detection and commit forming one atomic correctness boundary. Request semantic content is immutable; materially changed requests require new identities. Unchanged deferred/interrupted requests retain identity. New attempts inspect request/transaction history rather than replaying old requests automatically.
+
+This is an abstract identity/idempotency contract, not an implementation or persistence-schema decision. It preserves the shared atomic transaction boundary and D8–D10 process-level non-atomicity.
+
+**Still open:** ID generation/encoding, payload canonicalization/fingerprinting, deduplication horizon, concurrency mechanism/locking, transaction-log schema, crash recovery, indeterminate commit acknowledgements, external side effects and concrete retry policies. No implementation or CI verification is established. Step 0.1 and the full matrix remain incomplete.
