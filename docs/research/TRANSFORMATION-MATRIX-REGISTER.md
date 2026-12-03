@@ -1439,3 +1439,82 @@ These are not automatically contradictions: redundancy, alternative capabilities
 ### 12.7 Audit disposition
 
 The five abstract pathways have coherent ownership, handoff and transaction boundaries under the current approved contracts. No new conservation exception or process-wide atomicity is introduced. This is not yet a complete dependency or conservation proof: all source-specific material compositions, energy balances, capability/machinery edges, quantitative constraints and failure-branch balances still need explicit population and validation.
+
+
+## 13. Typed R1–R10, material-domain and energy crosswalk — reconciliation pass (2026-12-03)
+
+**Status:** TYPED RELATIONSHIPS PARTIALLY POPULATED; all unspecified definition-level relationships remain open. This section reconciles the named initial-profile definitions with the category-level R1–R10 framework. It does not turn category examples into universal routes or supply missing chemistry.
+
+#### 13.1 Relationship status vocabulary
+
+- **Explicit:** directly stated by the named definition or an approved source-specific rule.
+- **Conditional:** valid only for a configured target, source, capability, or route; not a universal requirement.
+- **No direct effect:** the operation's declared state change does not directly alter that R-pool. This does not exclude indirect effects through separately committed operations.
+- **Unresolved:** the available definition does not establish the mapping. Do not interpret this as zero.
+- **Separate material domain:** material is accounted outside R1–R10 (for example, environmental material, lactate-equivalent product inventory, incorporated structure, residual, or output).
+
+#### 13.2 Definition-level R-pool and state-domain crosswalk
+
+| Definition | R1 water | R2 amino-acid building blocks | R3 functional proteins | R4 lipid precursors | R5 functional lipids | R6 usable carbohydrates | R7 stored carbohydrates | R8 structural carbohydrates | R9 information precursors | R10 information-bearing material/state | Other authoritative domains |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| D1 selective passive glucose uptake | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | **Explicit destination** for glucose-equivalent material | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | Environmental source debit paired with organism R6 credit; passive route ATP delta exactly 0 |
+| D2 homolactic fermentation | Unresolved co-input status | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | **Explicit consumed substrate** | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | Lactate-equivalent product is a separately accounted material/product domain, not an R1–R10 pool; net +2 abstract ATP per glucose-equivalent |
+| D3 lactate release/export | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | No direct effect specified | Separate lactate-equivalent product inventory debit paired with local environmental output credit; transport ATP coupling unresolved |
+| D4 essential-constituent selective uptake | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Acquired material enters one authoritative acquired-material inventory; constituent identity/co-constituents retained; exact R-pool receiving mapping not fixed |
+| D5 essential-constituent processing | Conditional co-input | Conditional product/input | Conditional product/input | Conditional product/input | Conditional product/input | Conditional product/input | Conditional product/input | Conditional product/input | Conditional product/input | Conditional product/input | Acquired-material inventory is debited; usable intermediates, coproducts, unprocessed material and residuals must be accounted; exact mappings unresolved |
+| D6 functional-material biosynthesis | Conditional co-input | **Conditional input** for R2→R3 target | **Conditional product** for R2→R3 target | **Conditional input** for R4→R5 target | **Conditional product** for R4→R5 target | **Conditional input** for R6→R7/R8 targets | **Conditional product** for R6→R7 target | **Conditional product** for R6→R8 target | **Conditional input** for R9→R10 target | **Conditional physical-material product** for R9→R10 target | Other constituents, coproducts, residuals and energy effects are target-rule-specific; no single recipe applies to every D6 instance |
+| D7 assembly/construction | Unresolved | Conditional input where target requires it | Conditional input where target requires it | Conditional input where target requires it | Conditional input where target requires it | Unresolved | Unresolved | Conditional input where target requires it | Unresolved | Unresolved | Compatible free pools are transferred into incorporated structures; free-pool debit and structural credit must be paired; target composition remains unspecified |
+| D8 maintenance/repair/turnover ProcessDefinition | Unresolved | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | Conditional recovery/use | D8 itself owns process state, not inventories; underlying operations determine actual recovery, replacement, residual and structural state changes |
+| D9 copying/inheritance/offspring ProcessDefinition | Conditional co-input | Conditional allocation/use | Conditional allocation/use | Conditional allocation/use | Conditional allocation/use | Conditional allocation/use | Conditional allocation/use | Conditional allocation/use | Conditional precursor use | **Existing template plus separately provided destination carrier** | D9 coordinates template_copy, carrier synthesis/allocation and candidate construction; copied information payload is distinct from physical R10 carrier; no assumed free copy |
+| D10 conditional-growth ProcessDefinition | Unresolved | Conditional input through configured construction | Conditional input through configured construction | Conditional input through configured construction | Conditional input through configured construction | Conditional input through configured construction | Conditional input through configured construction | Conditional input through configured construction | Unresolved | Unresolved | D10 evaluates net change in valid functioning structure from committed additions and losses; does not itself construct or mutate material |
+
+**Interpretation:** A ProcessDefinition row describes the resources its coordinated workload may request, not direct resource mutations by the process coordinator. A “conditional input” or “conditional recovery/use” must resolve to a specific underlying atomic definition and target rule before execution. The crosswalk intentionally does not treat every plausible resource as a confirmed dependency.
+
+#### 13.3 Supporting atomic operations
+
+| Canonical definition | R1–R10 relationship | Other state domains | Energy status |
+|---|---|---|---|
+| `mvs.heritable_state.template_copy` | Uses an existing R10-associated template; copied information is associated with a separately supplied destination R10 carrier. R9→R10 carrier synthesis, where configured, belongs to a separate D6 instance. Other R-pool requirements remain rule-specific and unresolved. | Creates a distinct information state with lineage/provenance; does not create carrier material or allocate biomass. | Material and energy requirements are mandatory in principle under the Information Foundation; exact ATP coupling/value and energy conversion remain unresolved. |
+| `mvs.functional_structure.deconstruction_recovery` | May return explicitly recovered constituents to compatible R-pools; no universal recovery mapping or fraction is established. | Removes material from incorporated structural organization; recovered material is credited once; unrecovered material receives explicit residual/disposition accounting. | Rule-specific and unresolved; no generic ATP value assigned. |
+| `mvs.functional_structure.loss_degradation` | Any recovered material must be credited only where a configured causal loss route explicitly recovers it; otherwise disposition remains outside free R-pools. | Commits loss of valid/functioning structural status and records actual material disposition, including material that remains physically present but nonfunctional. | Rule-specific and unresolved; no generic ATP value assigned. |
+
+#### 13.4 Energy/ATP crosswalk (E is not an R-type)
+
+| Definition | Current supported ATP/E statement | What must not be inferred |
+|---|---|---|
+| D1 | Exactly zero for the selected passive uptake definition | Do not generalize zero cost to energy-coupled transport variants |
+| D2 | Net +2 abstract ATP per glucose-equivalent reacted | Do not add a second redox inventory or charge a duplicate generic energy overhead |
+| D3 | Transport coupling unresolved; only an explicitly configured route may change ATP | Do not assume either zero cost or a fixed ATP cost |
+| D4 | Unresolved by source/transport strategy | Do not convert an unspecified cost into a universal zero |
+| D5 | Route-specific; unresolved | No universal breakdown ATP sign |
+| D6 | Synthesis is generally energy-consuming at category level; target-specific amount/coupling unresolved | Do not assign a universal coefficient or ATP cost to all targets |
+| D7 | Only where the target assembly rule explicitly requires it | Do not infer a universal assembly cost |
+| D8 | Underlying maintenance/repair/turnover operations determine it | Do not charge D8 process coordination itself as an extra ATP-consuming reaction |
+| D9 | Copying requires material and energy; ATP mapping unresolved | Do not treat copying as free or assume all energy must be ATP |
+| D10 | Underlying construction/loss operations determine it | Do not charge process evaluation as material synthesis or ATP consumption |
+| template_copy | Material and energy required; exact ATP mapping unresolved | Do not assume zero energy cost or double-charge carrier synthesis |
+| deconstruction_recovery | Unresolved per configured operation | Do not assume recovery is energetically free |
+| loss_degradation | Unresolved per causal mechanism | Do not infer an ATP yield from material loss |
+
+#### 13.5 Conservation and transaction findings
+
+1. **D1:** environmental glucose-equivalent debit must equal organism R6 credit; no material conversion and no ATP change for the selected passive route.
+2. **D2:** R6 substrate debit, lactate-equivalent product credit and +2 abstract ATP per glucose-equivalent must be one atomic, fully accounted reaction result. The lactate product is not relabelled as an R-type.
+3. **D3:** release is a separate paired transfer from organism-associated lactate product inventory to local environmental output. It cannot release more than the committed available product.
+4. **D4:** environmental source debit and acquired-inventory credit are paired. The acquired inventory is a single authoritative location; N/P/S and other constituents are composition metadata, not duplicate spendable inventories.
+5. **D5:** acquired-source debit and every usable intermediate, coproduct, unprocessed remainder and residual must reconcile by declared constituent composition. No exact balance can be proven until source and product compositions are specified.
+6. **D6:** each target rule must balance all declared R-pool inputs, non-R co-inputs, functional products, coproducts, residuals and ATP effects. R9→R10 carrier synthesis creates physical material; it does not itself create the copied information payload.
+7. **D7:** every material debit from a free pool must be matched by incorporated structural material or an explicit incomplete-assembly/residual state. The same quantity cannot remain spendable in the free pool.
+8. **D8 and D10:** process-level net outcomes are derived from committed underlying operations. They cannot independently add or remove material from authoritative inventories.
+9. **D9 and template_copy:** the parent template remains unchanged absent a separate commit; the destination carrier, copied information state and allocated biomass/material are separately accounted and linked. Candidate failure does not erase earlier commits; each resulting material disposition remains explicit.
+10. **Deconstruction versus degradation:** deliberate deconstruction/recovery and causal structural loss/degradation are distinct operations. Neither may credit material that was not actually recovered, and neither may leave material simultaneously counted as incorporated and free.
+
+**Conservation proof boundary:** The abstract location/ownership handoffs are internally consistent. A complete constituent-level or energy-balance proof is not yet possible for D4–D10 or the supporting operations because material compositions, exact source/product identities, coefficients, coproducts, residual mappings and ATP/energy conversion rules are not fully specified. This is an explicit unresolved dependency, not a failed proof and not permission to assume balance.
+
+#### 13.6 Dependency and cycle audit disposition
+
+The current workload edges D1→D2→D3, D4→D5→D6→D7, D8→underlying maintenance operations, D9→copy/carrier/allocation/candidate operations, and D10→construction plus committed-loss evaluation remain coherent as process-level relationships. They do not establish a universal execution order or guarantee all branches are active in every organism.
+
+The remaining cycle test is definition/capability-specific: each required capability or structure must be checked for availability independently of the operation it enables. A self-maintenance or self-synthesis cycle is a real blocker only when no alternative, redundant, stored-material, passive or other valid route exists in the configured organism. No rescue route is assumed. Where no route exists, the request remains infeasible/deferred/failed under the shared transaction contract.
+
+**Next gate:** populate source-specific constituent compositions and target recipes for D4–D7, then map actual machinery/capability edges for D1–D10 and the three supporting operations. Only after those records exist can representative pathway and failure-branch conservation checks be closed. Detailed chemistry, numerical stoichiometry, kinetics, capacity and calibration remain separate gates.
