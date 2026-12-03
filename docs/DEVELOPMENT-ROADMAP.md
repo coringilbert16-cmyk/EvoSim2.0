@@ -676,3 +676,8 @@ Only after the abstract flows agree should the project map candidate materials a
 ### D4 inventory representation — APPROVED
 
 Use one authoritative acquired-material inventory for D4. Track constituent identity and quantities as accounting metadata/views, never as duplicate spendable stocks. D5 must explicitly account for selected and non-selected constituents across products, retained material and residuals. This decision resolves the D4 inventory representation question in the abstract transaction-flow draft.
+
+
+### D2 product inventory — APPROVED 2026-12-03
+
+D2 credits its product to an explicit organism-associated product inventory, separate from R1–R10. D3 debits that same inventory when releasing product to the environmental destination inventory. Product remains organism-associated between transactions; accumulated product is state and may constrain further D2 activity through validated prerequisites. No numerical capacity threshold or D3 energy-coupling rule is established. See the Transformation Matrix Register §10.5.2.
