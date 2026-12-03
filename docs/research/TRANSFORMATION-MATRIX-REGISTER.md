@@ -2806,3 +2806,141 @@ Heritable configuration may vary repair strategy, component redundancy, turnover
 - **G6-23 — Evolutionary alternatives:** alternate repair, recovery, redundancy and reproductive strategies can be configured without bypassing invariant accounting.
 
 **Final audit disposition:** G6 defines a coherent abstract lifecycle/failure contract and closes semantic ambiguities among damage, functional loss, dismantling, recovery, repair, replacement, candidate construction, establishment and parent/offspring ownership. It does not establish profile-specific causal loss triggers, actual recovery fractions, material/energy recipes, reproductive strategy, machinery, growth metrics or empirical viability. G6-01–G6-23 are specified, not executed. No universal life cycle, division strategy, cleanup, material recovery, ATP cost or implementation is assumed. G2/G3/G4/G5 profile-specific details and G7 executable validation remain open; Step 0.1 remains in progress.
+
+
+
+## 13.25 AUD-111 — G1–G6 cross-gate reconciliation and minimum-profile readiness audit
+
+**Status:** Abstract contracts reconciled; no direct contradiction found among the approved G1–G6 boundaries. The initial biological profile is not yet sufficiently populated for meaningful executable validation. **Date:** 2026-12-03. **Scope:** Reconcile the six prior closure gates, separate genuine dependencies from optional profile features, identify the minimum information needed for a coherent first executable profile, and prevent premature G7 testing.
+
+### 13.25.1 Reconciliation method and status vocabulary
+
+This audit treats the current Transformation Matrix Register §§13.19–13.24 and AUD-105–110 as the controlling abstract records. It distinguishes:
+
+- **Abstract contract established:** ownership, operation boundary, invariants and required declarations are specified.
+- **Profile selection missing:** the architecture permits a choice, but the initial profile has not selected it.
+- **Scientific/empirical support missing:** a proposed profile-specific route or parameter still needs evidence and justification.
+- **Implementation/schema mapping missing:** the biological rule may be conceptually specified, but its executable representation and validation mapping are not.
+- **Conditional/optional:** required only if the profile enables the relevant pathway, lifecycle event or level of physical resolution.
+- **Contradiction/deadlock:** two controlling requirements cannot both be satisfied, or every valid entry route is blocked. This status is not assigned merely because a dependency is unresolved.
+- **Acceptance specified, not executed:** a test condition has been written but no executable result exists.
+
+Unknown, absent, not modeled and zero remain distinct. A profile may intentionally omit a route; it may not silently treat an unresolved required input, output or energy effect as zero.
+
+### 13.25.2 Cross-gate reconciliation matrix
+
+| Gate | Abstract contract disposition | Profile-specific closure still required | Minimum-profile relevance |
+|---|---|---|---|
+| G1 — Initial state | Time-zero manifest, ownership domains, founder boundary and provenance rules established | Actual founder structures, condition, material inventories, payload/carrier, ATP/energy, capabilities, environment and enabled operations | Required. Founder may be fully formed; no pre-time-zero causal history is required. |
+| G2 — Capabilities | Capability/realizer model, typed dependencies, alternatives and deadlock test established | Map each capability actually used by the profile to initial physical realizers or valid post-time-zero construction routes; include maintenance/replacement dependencies | Required for every enabled operation and claimed viable function. |
+| G3 — Sources/products | Whole-source D4 acquisition, one acquired-material inventory, D5 constituent disposition and compatibility rules established | Select actual environmental sources/forms and D4/D5 routes only for material the profile must acquire/process; specify any product mappings used by enabled downstream routes | Conditional by material route. Founder-initialized stores can defer acquisition pathways, but cannot support indefinite replenishment without them. |
+| G4 — Synthesis/assembly | D6 target boundaries and D7 structure ownership/assembly contracts established | Select target-specific D6 inputs/co-inputs and D7 assembly recipes, machinery and structural predicates for structures that must be built after time zero | Required for every runtime synthesis/assembly route. Preassembled founder structures may satisfy initial prerequisites. |
+| G5 — Energy | ATP/E separation, atomic coupling, reserve and total-energy accounting boundaries established | Declare initial reserve/capacity and the energy effect/source for each enabled operation; establish feasibility of the first post-time-zero operation | Required. D1 neutrality and D2's +2 abstract yield do not establish bootstrap energy. |
+| G6 — Lifecycle | Damage, repair, replacement, dismantling, degradation, recovery, candidate failure and process interruption boundaries established | Select which lifecycle events are enabled, their causal triggers and dispositions; select reproductive strategy and parent/offspring ownership if reproduction is enabled; define growth metric if D10 is enabled | Required for every lifecycle event the profile claims to simulate. D10 is optional; reproduction is required for an evolving lineage to produce descendants, but not to represent a lone founder at time zero. |
+
+**Cross-gate finding:** No approved rule requires every possible D4/D5 source family, every D6 product, every D7 structure type, every energy store, or every lifecycle/reproductive strategy to be active in the first profile. The profile must be internally closed for the operations it enables, not universally complete.
+
+### 13.25.3 Cross-gate invariants confirmed
+
+1. **Founder initialization is not a runtime exception.** G1 may declare a fully formed founder and its complete time-zero state without a modeled prehistory. This does not introduce environmental biomass, a hidden inventory, backdated transactions or a conservation exemption. All post-initialization changes use ordinary operations and AUD-089.
+2. **Capabilities are not free booleans.** A time-zero capability must have a declared physical realizer in the founder state. A capability acquired later must have a valid construction/activation route. A structure may be initialized as already assembled; this does not prove that the lineage can assemble another one.
+3. **Material ownership remains exclusive.** Environmental source material, acquired material, free R1–R10 pools, structure-owned composition, candidate-owned material and physical R10 carriers are distinct authoritative domains. N/P/S remain composition metadata, not spendable subinventories.
+4. **D4/D5 are not mandatory for every initial material.** A founder may begin with declared organism-owned materials. For runtime acquisition, D4 transfers whole source material and D5 processes it only where the selected source requires conversion. A D5-derived R6 route is not required merely because D6 consumes R6 if another valid configured source supplies R6.
+5. **D6 and D7 remain separate.** Functional-material synthesis does not assemble a structure. D7 incorporation debits free material and credits structure-owned composition atomically. Founder-initialized structures do not establish runtime assembly capability.
+6. **Water is a conditional dependency, not a universal inferred debit.** R1's identity as water is established, but its source/ownership route remains open. A configured recipe that requires water must declare its source, location and accounting. No water route is required solely by the label of an operation or by assumption.
+7. **Energy is not inferred from material balance.** ATP/E is separate from R1–R10. Each enabled operation declares its energy effect. A profile may rely on a sufficiently declared founder reserve for its enabled initial actions, but it must not spend below its protected minimum or rely on speculative future ATP.
+8. **Process coordination is not ledger ownership.** D8–D10 coordinate operation requests. Each underlying operation has its own identity, feasibility evaluation and atomic commit. A later process failure cannot roll back earlier committed work.
+9. **Payload and carrier remain distinct.** D9 copying creates a new information payload; it does not synthesize or allocate a physical R10 carrier. Carrier, payload, candidate structures, materials and energy must each have explicit ownership and disposition.
+10. **Optionality does not excuse an enabled feature's missing contract.** D10 growth may be disabled. R7 storage may be omitted. A particular D5 family may be absent. But if a profile enables a route, its prerequisites, outputs, energy and failure behavior must be sufficiently declared to execute it.
+
+### 13.25.4 Genuine blockers versus deferred/optional work
+
+**Blocks G7 for any claimed viable executable profile:**
+
+- A concrete, versioned G1 manifest with no duplicated ownership and with unknown/not-present/not-modeled distinctions.
+- G2 realizer/dependency closure for every capability used by the profile's enabled operations, including the founder's initial physical realizers.
+- A declared first-action feasibility path: available inputs, machinery, environmental conditions and ATP/energy reserve for the first enabled post-time-zero transaction.
+- Complete material and energy effects for every operation the profile enables. An unresolved required coupling is a blocker, not a zero.
+- A declared lifecycle/failure disposition for every loss, repair, replacement, dismantling or candidate-failure event the profile enables.
+- A versioned executable mapping of the selected rules and acceptance cases, followed by actual validation results. Specification-only cases are not test evidence.
+
+**Blocks only the corresponding feature/pathway, not necessarily the entire first profile:**
+
+- Specific N/P/S environmental source and D5 processing routes.
+- D5-to-R2/R4/R6/R9 product mappings where no selected runtime path uses them.
+- Particular D6 target recipes and D7 assembly recipes not used by the profile.
+- R1/water acquisition, unless an enabled route requires water beyond declared founder-owned availability.
+- D3 export, unless the profile enables D2 flux that requires product clearance to remain feasible; product retention/headroom may instead be explicitly bounded.
+- Quantitative total-energy/thermodynamic closure, if the initial executable abstraction makes only narrower ATP/E claims. No total-energy conservation claim may then be made.
+- Deconstruction/recovery yields and degradation pathways for event classes the profile does not enable. Any enabled loss event still requires an explicit causal trigger and disposition.
+- D9 copying and reproduction until the profile enables descendant production. A profile that claims evolving reproduction must close the full candidate and parent/offspring pathway before that feature is validated.
+- D10 growth metric and scope while D10 is disabled.
+
+**Deferred research/calibration rather than abstract-architecture blockers:**
+
+- Detailed kinetic laws, calibrated rates, capacities and environmental response parameters for operations not yet enabled.
+- Alternative evolutionary mechanisms and pathway families beyond the selected initial phenotype.
+- Additional energy stores, gradients and joule-valued total-energy modeling beyond the chosen profile resolution.
+- Optional storage/mobilization routes such as R7→R6 unless a selected lifecycle strategy requires them.
+
+### 13.25.5 Minimum coherent initial-profile boundary
+
+The minimum profile is not a universal organism recipe. It is a *closed selection* of features from the existing architecture. It must declare:
+
+1. **Founder state:** one fully formed, time-zero organism with explicit structures, condition, internal materials, information payload and physical carrier, ATP/energy state, machinery and capabilities. Pre-simulation origin is intentionally outside the modeled history.
+2. **Environment:** spatial conditions and accessible abiotic sources actually used by enabled post-time-zero operations. No external biological biomass, detritus or waste is introduced contrary to EVO-MAT-002.
+3. **Enabled operation set:** identify which fundamental and supporting operations may actually execute. A registered definition is not automatically enabled merely because it exists in the initial-profile catalogue.
+4. **Capability closure:** every enabled operation's required capability maps to a founder-present realizer or a valid construction route. Founder-present machinery can support the initial phenotype without requiring its prehistory.
+5. **Material closure:** every enabled operation has compatible, owned inputs and explicit outputs/dispositions. Environmental acquisition and processing routes are required only when the profile needs to replenish or convert those materials after time zero.
+6. **Energy closure:** declare ATP reserve, capacity, protected minimum and route-specific effects for enabled operations. Demonstrate that the first enabled action can occur without borrowing from a future transaction.
+7. **Lifecycle boundary:** identify which damage/loss/repair/turnover events are modeled, and give each enabled event a causal trigger and explicit disposition. If reproduction is enabled, close carrier/payload copying, candidate construction, viability, establishment, failure disposition and parent outcome.
+8. **Validation boundary:** define the claims the profile is intended to support and test only those claims. A non-reproductive maintenance profile may validate baseline transactions but cannot claim a functioning evolving lineage. A reproductive profile must additionally close and test descendant production.
+
+This allows a founder to start with a complete membrane, machinery, information system and reserve, while requiring every later replacement, expansion, acquisition, copying or descendant construction to be accounted through normal operations.
+
+### 13.25.6 Recommended staged closure sequence
+
+1. **Profile scope and life strategy:** select the intended first-profile scope and whether it must produce descendants in the first executable milestone. Keep D10 optional unless a specific growth behavior is required.
+2. **Concrete founder manifest:** populate G1 from that scope, using the approved fully formed-founder boundary.
+3. **Enabled capability graph:** populate G2 only for the selected phenotype and enabled operations; identify any true bootstrap deadlock rather than treating every cycle as fatal.
+4. **Minimum material routes:** close G3 only for the environmental materials and processing routes the profile actually uses. Resolve water only where a selected recipe needs it.
+5. **Selected synthesis/assembly routes:** close G4 for the structures and materials that must be created after time zero; founder-present structures may be initial conditions.
+6. **First-action and ongoing energy:** close G5 for the enabled operations and reserve policy. Broader thermodynamic closure remains a separately stated modeling ambition.
+7. **Enabled lifecycle and reproduction:** close G6 for selected loss/repair events and, if enabled, the reproductive strategy and candidate/parent outcomes.
+8. **G7 validation:** translate the selected profile into executable schemas and tests; run acceptance cases and report actual pass/fail/blocked outcomes. Do not label specification cases as executed.
+
+### 13.25.7 Decisions reserved for explicit user approval
+
+The audit resolves the contract-level sequencing and optionality above. It does **not** silently select the biological profile. The consequential profile choices are:
+
+- Whether the first executable milestone must already demonstrate reproduction/descendant production, or whether it may first validate a viable founder's baseline material, energy and maintenance transactions.
+- The reference biological context/lineage (or explicitly synthetic but scientifically constrained phenotype) against which the initial phenotype and later kinetic/chemical choices will be justified.
+- The initial reproductive strategy, if reproduction is in scope for that milestone.
+- The scope of energy claims: ATP/E transaction feasibility only, or a broader quantitative total-energy/thermodynamic model.
+
+These choices should be made before detailed recipes and numerical calibration, because they determine which routes are genuinely required. No exact source compounds, D5 recipes, D6/D7 stoichiometry, machinery identities, ATP costs/yields beyond already approved D1/D2 facts, kinetics or capacities are selected by AUD-111.
+
+### 13.25.8 G1–G6 reconciliation acceptance cases (specified, not executed)
+
+- **XG-01:** Founder initialization may declare complete biological structures and machinery without a pre-time-zero causal history or fabricated transactions.
+- **XG-02:** Founder internal biological material is not represented as environmental biomass or detritus.
+- **XG-03:** Every founder material quantity has exactly one authoritative owner/location.
+- **XG-04:** Every enabled capability maps to a physical realizer or valid construction route.
+- **XG-05:** An unresolved optional capability does not block an unrelated enabled route.
+- **XG-06:** An unresolved required capability blocks the affected operation.
+- **XG-07:** A D4 source acquisition transfers whole represented source material and co-constituents into the single acquired-material inventory.
+- **XG-08:** D5-derived R6 is not required when a different explicitly valid configured source supplies the required R6.
+- **XG-09:** R1/water is required only when an enabled route declares it as an input/co-input; its source and ownership are then explicit.
+- **XG-10:** D6 synthesis and D7 assembly remain distinct, with no duplicate free/structure-owned material.
+- **XG-11:** Founder-initialized structures satisfy time-zero state requirements but do not prove post-time-zero assembly capability.
+- **XG-12:** Every enabled operation has explicit ATP/energy effects; unknown required coupling is not treated as zero.
+- **XG-13:** The first enabled post-time-zero transaction is feasible from declared initial state without speculative future ATP.
+- **XG-14:** D8–D10 coordinators do not mutate material/energy ledgers directly.
+- **XG-15:** A later failed process step does not roll back earlier committed operations.
+- **XG-16:** A disabled optional feature (including D10 growth or a selected storage route) is not treated as a missing mandatory pathway.
+- **XG-17:** An enabled structural loss event has a causal trigger and complete represented material disposition.
+- **XG-18:** An enabled reproductive strategy accounts for payload, carrier, candidate materials, candidate failure and parent outcome.
+- **XG-19:** A profile without enabled reproduction makes no claim that it has demonstrated a reproducing/evolving lineage.
+- **XG-20:** G7 reports actual execution status and does not relabel specified acceptance cases as passed tests.
+
+**Final disposition:** AUD-111 finds the G1–G6 abstract contracts mutually coherent at their current declared boundaries. The main remaining gap is profile population and evidence, not a demonstrated architectural contradiction. The approved fully formed founder resolves the need to model prehistory but does not resolve post-time-zero capability, material, energy, lifecycle or reproduction routes. G7 is premature until a concrete enabled profile closes those dependencies. XG-01–XG-20 are specified, not executed. No implementation, tests, CI, simulation, quantitative conservation proof or empirical viability is claimed.
