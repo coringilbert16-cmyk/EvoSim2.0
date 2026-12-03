@@ -710,3 +710,9 @@ Each underlying D8 operation uses the shared atomic transaction contract; the wh
 ### Genome → D8–D10 → D1–D7 control architecture — APPROVED 2026-12-03
 
 The genome encodes biological capabilities, D8–D10 ProcessDefinition configurations, regulatory logic and relevant parameters. D8–D10 respond to organism state and environmental conditions and coordinate requests for D1–D7. D1–D7 perform fundamental transformations through the shared mechanism. The Core Simulation Engine retains universal scheduling, validation, arbitration and atomic commitment. Genome evolution can change biological capabilities and process regulation without changing universal transaction mechanics. Detailed genome schema, gene-to-process mapping and algorithms remain open. See Transformation Matrix Register §10.5.7.
+
+
+
+### D9 replication and offspring-establishment accounting — APPROVED 2026-12-03
+
+Each D9 operation is atomic; the complete replication/establishment process is not automatically atomic. Committed work remains accounted for after later failure; no implicit rollback or silent discard. D9 tracks applicable copying, material allocation, assembly and establishment states. Offspring success is credited only after declared establishment requirements are satisfied. Incomplete attempts retain committed material and structure accounting; continuation re-evaluates current state. Specific mechanisms, ratios, order, viability criteria and retry policies remain open. See Transformation Matrix Register §10.5.8.
