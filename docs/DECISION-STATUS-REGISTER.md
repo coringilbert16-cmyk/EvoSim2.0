@@ -768,7 +768,7 @@ The inventory and all three boundary recommendations are approved. The required 
 
 Each required operation must be a first-class, canonical, versioned Fundamental Transformation unless an existing definition is demonstrated to fit its complete semantics. D8–D10 coordinate requests and do not directly mutate authoritative state. D1–D7 remain the current initial-profile definitions, not a closed catalogue. No D11+ numbering is introduced.
 
-No canonical IDs or detailed mechanisms have been selected. See Transformation Matrix Register §10.28 for the full approved contract and remaining boundaries. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity completion is implied.
+At the AUD-098 decision point, canonical IDs had not yet been assigned; AUD-099 subsequently assigned the three IDs documented in Transformation Matrix Register §10.29. Detailed mechanisms remain unresolved. See §§10.28–10.29 for the full approved contracts and boundaries. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity completion is implied.
 
 
 ## AUD-099 — canonical identities and abstract supporting-operation contracts (APPROVED 2026-12-03)
