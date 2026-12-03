@@ -249,3 +249,13 @@ The authoritative Transaction/Commit record is the evidence of successful commit
 A same-identity retry after a failed ExecutionAttempt creates a new ExecutionAttempt under the same ProcessExecution. The subsequent OperationExecution links to the same OperationRequest and new attempt, while the original request origin, originating attempt, previous execution records and failure history remain intact. Provenance is additive and never reassigned. Changed semantic content requires a new OperationRequest ID. The five AUD-087 outcomes remain exhaustive.
 
 This is an abstract correctness contract, not an implementation selection. Transaction log/storage, durability, locking/concurrency, recovery algorithm, acknowledgement handling, ID encoding, retry scheduling and external side effects remain open. Step 0.1 remains in progress.
+
+
+
+### AUD-089 — Approved abstract transaction record contract (2026-12-03)
+
+The approved abstract record contract distinguishes immutable-semantic OperationRequest, per-handling OperationExecution, and successful authoritative Transaction/Commit, with append-only history. Each request has stable identity, exact operation definition/version, immutable semantic payload and provenance/context links. Each execution has its own identity and links to request, attempt and evaluated authoritative context; it records findings, optional proposal, arbitration, diagnostics, authoritative request outcome, transaction reference only on commit and execution timing. Each successful transaction links exactly one request and its producing execution/definition, complete affected scope and state changes, applicable conservation accounting, state basis, resulting state reference, commit evidence and commit time/order.
+
+Approved transaction granularity is exactly one successful transaction per OperationRequest, containing all state changes of that atomic operation. Approved state-reference rule requires both authoritative starting basis and resulting state reference. D8–D10 remain process-level non-atomic and multiple underlying requests produce separate transactions. Append-only history preserves original provenance, prior executions, failures and Indeterminate/reconciliation history.
+
+Detailed invariants and the scope boundary are in Transformation Matrix Register §10.19. ID encoding, serialization/schema types, persistence, durability, recovery, locking/concurrency, evidence mechanism, retention, precision and tolerances remain open. Step 0.1 remains in progress; no implementation, tests or CI completion is implied.
