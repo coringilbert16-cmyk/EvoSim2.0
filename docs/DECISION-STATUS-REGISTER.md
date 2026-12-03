@@ -532,3 +532,9 @@ D2 credits its product to an explicit organism-associated product inventory, sep
 ### D5 complete source-constituent accounting — APPROVED 2026-12-03
 
 Every constituent in a D5-debited acquired source material must remain accounted for. Constituents used by the selected route are credited to appropriate products/intermediates; unused constituents remain represented as retained material or explicitly accounted coproduct/residual inventories. The source material is debited once, and constituent views do not create duplicate stocks. No source chemistry, pathway, output identity, stoichiometry, recovery fraction or ATP effect is implied. See [Transformation Matrix Register §10.5.3](research/TRANSFORMATION-MATRIX-REGISTER.md#1053-d5-complete-source-constituent-accounting--approved-2026-12-03).
+
+
+
+### D6 consumed-input and complete-product accounting — APPROVED 2026-12-03
+
+For a successful D6 synthesis transaction, debit only the quantities actually consumed from their authoritative input inventories and credit the complete declared synthesized product. Explicitly account for coproducts and residuals. Leave unconsumed input quantities in their original inventories. An incomplete or unsuccessful synthesis does not create or credit the completed target product. Preserve the shared atomic-commit contract; no partial authoritative debits or product credit. This is an abstract accounting decision only and does not approve target recipes, material identities, stoichiometry, ATP effects, kinetics or partial-progress semantics. See [Transformation Matrix Register §10.5.4](research/TRANSFORMATION-MATRIX-REGISTER.md#1054-d6-consumed-input-and-complete-product-accounting--approved-2026-12-03).
