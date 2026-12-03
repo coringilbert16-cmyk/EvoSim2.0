@@ -1960,3 +1960,91 @@ R8 product remains a free functional-material inventory until D7 commits its inc
 - **S15 — Provenance/versioning:** each product retains exact input transaction references, target definition version, source lots/material identity and owner/destination history.
 
 **Audit disposition:** The five D6 target interfaces are now specified at the abstract contract level and agree with the D4/D5 inventory boundary, D7 structure-assembly boundary, D9 carrier/payload distinction, and shared transaction/energy requirements. The target recipes remain chemically and quantitatively unresolved. No specific protein, lipid, nucleic-acid/carrier chemistry, carbohydrate pathway, co-input identity, coefficient, ATP value, coproduct, kinetic law, capacity or calibration is approved. The 15 D6 acceptance cases are specification requirements only and have not been executed. Step 0.1 remains in progress; no implementation, test, CI or empirical conservation proof is claimed.
+
+
+## 13.17 — AUD-103: D7 target-specific structural assembly interfaces
+
+**Status:** Abstract target interfaces specified and cross-reconciled; acceptance cases specified, not executed. **Date:** 2026-12-03.
+
+### 13.17.1 Scope and controlling boundary
+
+D7 is a Fundamental Transformation at the current MVS abstraction. It organizes compatible, already available material into a new structure or incorporates material into an existing structure. D7 creates organization and structure-owned state, not matter. It is not D6 synthesis, D8 maintenance/repair coordination, D9 reproduction coordination, or D10 net-growth coordination. A coordinated build sequence may contain multiple D7 requests, but every underlying atomic operation follows AUD-089.
+
+The existing D7 definition identity remains `mvs.functional_structure.assembly_construction` v1. AUD-103 refines its abstract interfaces; it does not create a replacement definition, alter the canonical identity, or authorize schema/code migration.
+
+### 13.17.2 Shared D7 operation contract
+
+Every target-specific assembly request declares:
+
+- Target structure identity/type, definition/rule version, organism owner, destination/location, and whether this creates a structure or modifies an existing one.
+- Every consumed material identity, authoritative free-inventory location, quantity basis, full represented composition/constituent vector, compatibility class and provenance. Inputs may include R-pool materials and other explicitly typed co-inputs; R2/R3/R4/R5/R8 labels alone do not establish a complete recipe.
+- Required component set, permitted alternatives, composition/stoichiometric constraints where established, interfaces, spatial/topological organization, orientation, continuity, localization, scaffold/template requirements and assembly sequence/constraints.
+- Required inherited capabilities, machinery, catalysts/templates/cofactors (distinguishing consumed from reusable participants), current condition, environmental constraints, capacity/headroom and ATP/energy effects. Unspecified energy coupling is not silently zero.
+- Expected structure-owned incorporated composition, coproducts, released/residual material, retained/unincorporated inputs and any explicitly valid intermediate state; all outputs use compatible accounting bases.
+- Completion and functionality predicates. Presence of material is not itself proof of correct organization or function.
+
+**Material ownership transition:** each incorporated quantity is debited exactly once from its authoritative free-material inventory and credited exactly once to the target structure's owned composition in the same atomic commit. It cannot remain spendable in the free pool. Every represented constituent across all consumed inputs must be accounted in incorporated structure, coproducts, retained/unincorporated material, residuals or explicit releases on a common basis. Structure-owned material is not also credited as a second free R-pool.
+
+**Atomicity and intermediates:** a failed or incomplete proposal has no partial authoritative effect unless its result is explicitly defined as a valid, independently accounted intermediate. Such an intermediate requires its own identity/version, owner/location, composition and incorporated-material ledger, organization/condition/status, supported capabilities (if any), and continuation/termination criteria. Otherwise no partial commit occurs; continuation is a new OperationRequest and atomic Transaction. This implements, and does not weaken, AUD-096. Requests do not reserve inventory; competing requests arbitrate against authoritative state and commit once under AUD-089.
+
+**Structure semantics:** structural properties and capabilities derive only from validated composition plus achieved organization, interfaces, condition and location. Missing components, invalid topology or failed interfaces cannot be treated as a functioning completed structure. D7 does not create matter, infer unconfigured capabilities, or silently perform synthesis, degradation, repair, deconstruction or loss.
+
+### 13.17.3 Three independent target interfaces
+
+**A. Selective membrane — compatible R4/R5 materials**
+
+- Target is the initial profile's single selective membrane layer, or a declared extension/replacement region of that same structure; no extra membrane layers or organelles are implied.
+- R4/R5 materials must pass target-specific compatibility rules. The target rule declares required lipid/material classes and any R5 protein components, co-inputs, scaffolds or assembly machinery actually required. Neither all R4 nor all R5 is presumed interchangeable or sufficient.
+- Validate membrane organization, orientation, continuity/closure as required by the target, topology, interfaces with existing structures and spatial placement. Any permeability/selectivity or transport capability is assigned only where supported by the validated composition and organization rule.
+- Debit free R4/R5 and other consumed inputs into membrane-owned composition atomically. A membrane-associated protein is not automatically synthesized, folded, localized or inserted by D7 unless the relevant material and assembly rule explicitly supports that operation; D6 synthesis remains separate.
+
+**B. External support layer — R8 material**
+
+- Target is the distinct external support layer of the initial simple architecture, or a declared extension/replacement region of that structure. It remains distinct from the selective membrane.
+- R8 is an available structural-carbohydrate material class, not a guarantee that any R8 instance is compatible. The target rule declares compatibility, any required crosslinking/co-materials/anchoring machinery, spatial relation to the membrane, coverage, continuity, thickness/geometry constraints and attachment interfaces.
+- Mechanical support or barrier properties are assigned only from a validated composition/organization rule. D7 does not infer exact cell-wall chemistry or add extra envelope layers.
+- Debit consumed free R8 and any other inputs into support-layer-owned composition; unincorporated material remains in its correct inventory or is explicitly accounted as output.
+
+**C. Internal machinery/assemblies — compatible R2/R3 materials**
+
+- Target is an explicitly identified internal machinery or assembly, not an undifferentiated pool of “machinery.”
+- Declare each required component/subunit, material identity, compatibility, composition, stoichiometric/alternative-component constraints where known, assembly interfaces, localization, orientation, folding/activation state if relevant, scaffold/template and assembly machinery.
+- R2 may be an explicitly permitted direct assembly input where the target rule says so; R3 is synthesized functional protein material. Neither R2 nor R3 alone is presumed sufficient for all machinery. Additional material, cofactors, energy or other constituents are declared rather than assumed.
+- Functional capability is credited only when required components and organization satisfy the target's completion predicate. Partial subassemblies may commit only under the explicit valid-intermediate rule above.
+
+### 13.17.4 D7 handoffs and process boundaries
+
+- D6→D7 is conditional on compatible target material being available; synthesis does not guarantee assembly.
+- D7's free-pool-to-structure transition is the authoritative source of structural additions. D10 reads committed additions and relevant losses to evaluate net functioning structural growth; D10 does not invent additions, directly debit pools or mutate structure ledgers.
+- D8 may coordinate repair, replacement, turnover and maintenance, but those remain semantically distinct operations. D7 assembly does not silently remove damaged material, recover constituents, repair an existing structure, or model causal loss/degradation. A D8 process may request separately defined atomic operations and then D7 incorporation.
+- D9 may coordinate allocation of structures/materials to candidate offspring, but does not make parent material simultaneously available to offspring or change ownership without an explicit committed transfer/allocation operation. Heritable payload and R10 physical carrier remain distinct.
+- Structural ownership/composition is separate from free functional-material pools, acquired-material inventory, environmental material, abstract information payload and ATP/energy ledgers.
+
+### 13.17.5 Evolvability without breaking invariants
+
+Heritable configuration may vary target repertoire, accepted material identities/classes, component alternatives, ratios, interfaces, topology, orientation, geometry, assembly sequence, localization, scaffolds, machinery, regulatory thresholds, capacities, operating conditions and energy coupling. These are candidate mutable dimensions, not claims that every parameter is independently mutable or biologically useful. Derived capacity should be preferred where it can be computed from explicit components/kinetics rather than duplicated as an opaque maximum. Mutations remain subject to physical/chemical validity, compatibility, conservation, atomicity and achieved-function predicates. Evolution may alter the rules; it cannot waive accounting invariants.
+
+### 13.17.6 Abstract accounting equation
+
+For each represented constituent basis, the complete consumed-input vector equals the sum of structure-incorporated vector, coproduct vector, retained/unincorporated vector, residual vector and explicitly released vector. In parallel, each consumed free-material inventory is debited by the incorporated and otherwise consumed quantities; structure-owned composition is credited only by the amount actually incorporated. ATP/energy is accounted in its separate ledger under the same atomic commit. No coefficients, units, recipes or energy values are supplied by this abstract equation.
+
+### 13.17.7 Acceptance cases (specified, not executed)
+
+- **A1 — Target identity:** an operation cannot commit without a versioned target structure/rule and explicit owner/location.
+- **A2 — Material compatibility:** incompatible R4/R5, R8, or R2/R3 inputs are rejected or handled only by an explicit compatible alternative rule.
+- **A3 — Complete component set:** a missing required component prevents completion/functionality; it cannot be inferred from a resource label.
+- **A4 — Membrane organization:** invalid orientation, continuity, topology or interfaces prevent the corresponding membrane capability from being credited.
+- **A5 — Support-layer organization:** absent coverage/anchoring/continuity constraints prevent unsupported mechanical/barrier functionality from being credited.
+- **A6 — Machinery assembly:** missing subunits, incompatible interfaces or invalid localization prevent completed machinery function.
+- **A7 — Constituent conservation:** every represented constituent in every consumed input is accounted across incorporated material and all explicit outputs.
+- **A8 — No double count:** incorporated material is removed from free pools in the same commit that credits structure-owned composition.
+- **A9 — Intermediate validity:** incomplete assembly commits only with a valid independently accounted intermediate identity/state and continuation rules; otherwise no partial state change.
+- **A10 — Capacity and competition:** concurrent assembly requests cannot spend the same free material twice or exceed structure/inventory capacity.
+- **A11 — Energy accounting:** declared ATP/energy effects commit atomically; unresolved required coupling blocks quantitative execution.
+- **A12 — Synthesis boundary:** D7 cannot synthesize missing R3/R5/R8 or any other material as a side effect.
+- **A13 — Repair/deconstruction boundary:** D7 cannot silently perform repair, replacement removal, deconstruction/recovery or loss/degradation.
+- **A14 — D10 net growth:** D10 counts only committed valid additions and relevant separately committed losses; no duplicate growth credit.
+- **A15 — Ownership/allocation:** structure material cannot be duplicated across parent/candidate ownership through D9 coordination.
+- **A16 — Provenance/idempotency:** each incorporated quantity links to source transactions, rule version and one AUD-089 commit; retries cannot duplicate incorporation.
+
+**Audit disposition:** The D7 shared contract and three target interfaces are specified and reconciled against AUD-089, AUD-096, AUD-100–102, D8–D10 boundaries and the single authoritative material-accounting model. The 16 acceptance cases are specification requirements only and have not been executed. Exact molecular composition, component identities/ratios, structural geometry, topology tolerances, assembly sequence, machinery, kinetics, capacities, ATP/energy coupling and calibration remain unresolved. No implementation, test, CI or empirical conservation proof is claimed. Step 0.1 remains in progress.
