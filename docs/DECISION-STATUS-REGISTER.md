@@ -507,3 +507,14 @@ The earlier 2026-12-03 synchronization note stated that the live board did not e
 **Boundaries:** Environmental presence does not imply biological accessibility or usability. No specific source chemical forms, biochemical pathways, product identities, R1–R10 mappings, coefficients, stoichiometry, recovery fractions, ATP effects, rates or operating ranges are approved. D5 processes acquired constituent-bearing material into accounted intermediates/precursors; D6 remains responsible for downstream synthesis of functional materials.
 
 **Status:** Structural decision approved; source-specific routes and chemistry remain open.
+
+
+### D1–D10 abstract transaction model before material-specific mapping — APPROVED 2026-12-03
+
+**User decision:** define and reconcile all D1–D10 transactions at an abstract level before deciding which specific materials can be used in each transaction. The abstract pass must establish coherent inputs/outputs, inventory ownership and debit/credit boundaries, constituent conservation, unchanged material, structural/information effects, energy-accounting interfaces, typed prerequisites, failure/incomplete outcomes and end-to-end dependencies/order. Material-specific compatibility, source forms, chemistry and quantitative details follow only after the abstract flows agree.
+
+This does not replace or reopen the shared Transformation Engine contract, nor does it authorize invented runtime semantics or chemical pathways. Existing established transaction facts remain valid; unresolved details stay open. Repository authority: [Transformation Matrix Register §10.3](research/TRANSFORMATION-MATRIX-REGISTER.md#103-abstract-transaction-first-design--approved-2026-12-03).
+
+### Candidate nitrogen-source classes — APPROVED FOR LATER ASSESSMENT 2026-12-03
+
+The five environmental nitrogen classes approved for later compatibility assessment are ammonium/ammonia, nitrate, nitrite, dissolved organic nitrogen, and particulate/bound nitrogen. This is not a finding of organismal accessibility, D4 acquisition compatibility or D5 processing compatibility. Assessment is deferred until the abstract transaction model is reconciled. See [Transformation Matrix Register §10.4](research/TRANSFORMATION-MATRIX-REGISTER.md#104-candidate-environmental-nitrogen-classes--approved-for-later-compatibility-assessment).
