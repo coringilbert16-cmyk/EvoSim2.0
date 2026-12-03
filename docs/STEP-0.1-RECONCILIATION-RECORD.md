@@ -133,3 +133,14 @@ The approved abstract D1–D10 operation-coverage decisions and execution contra
 Cross-artifact scope clarification: Step 7.5.7's older scheduler labels do not add states to the approved ExecutionAttempt lifecycle. Step 7.4.6's validation/evaluation fields remain evaluation-level results, distinct from OperationRequest outcomes. Step 7.5.8 event vocabulary does not authorize additional lifecycle transitions. Indeterminate commit status requires reconciliation before further execution. These distinctions are recorded in Matrix §10.17 and the Step 0.1 Cross-Artifact Audit.
 
 These decisions close abstract accounting and lifecycle contracts only. They do not close the full transformation matrix, define material-specific pathways or equations, settle numerical parameters, or establish implementation/test/CI completion. Step 0.1 remains in progress.
+
+
+## 2026-12-03 — AUD-088 authoritative transaction reconciliation and recovery (approved)
+
+AUD-088 approves the abstract correctness contract for three previously open edges:
+
+- **Commit determination:** A matching authoritative Transaction/Commit establishes Committed. An absent record in incomplete/unrecovered history does not establish non-commit. Keep the request Indeterminate and block re-execution until history is authoritatively reconciled. If a commit is found, reference it and do not repeat the effect.
+- **Cross-attempt retry provenance:** Retry of unchanged request semantics retains the OperationRequest ID and creates a new ExecutionAttempt under the same ProcessExecution. The new OperationExecution links to that request and attempt. Preserve the original request origin, originating attempt, prior execution records and failure history; do not reassign or overwrite provenance. Materially changed semantics require a new request ID.
+- **Indeterminate with proven no commit:** Resolve to Failed when authoritative evidence establishes execution failure, or Deferred when the valid request is temporarily unable to proceed. Permit reevaluation under the same unchanged OperationRequest identity. If evidence remains inconclusive, remain Indeterminate and do not re-execute.
+
+The five AUD-087 outcomes remain exhaustive; no recovery-specific outcome is added. AUD-088 is an abstract contract only. Transaction-log/storage design, durability, locking/concurrency, recovery algorithm, acknowledgement protocol, ID encoding, retry scheduling and external-side-effect handling remain open implementation/design work. Step 0.1 remains in progress; no implementation, tests or CI completion is implied.
