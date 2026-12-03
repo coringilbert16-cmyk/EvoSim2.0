@@ -686,3 +686,9 @@ D2 credits its product to an explicit organism-associated product inventory, sep
 ### D5 source-constituent conservation — APPROVED 2026-12-03
 
 For every D5 processing transaction, account for all constituents in the debited acquired source material. Route-used constituents enter declared products/intermediates; unused constituents remain in retained material or explicitly accounted coproduct/residual inventories. Debit the source once and avoid duplicate constituent stocks. Specific chemistry and quantitative recovery remain open. See Transformation Matrix Register §10.5.3.
+
+
+
+### D6 synthesis accounting — APPROVED 2026-12-03
+
+For each successful D6 synthesis transaction, debit only the quantities actually consumed, credit the complete declared product, and explicitly account for coproducts/residuals. Unconsumed inputs remain in their original authoritative inventories. An incomplete or unsuccessful synthesis does not create a completed product. Enforce the shared atomic-commit boundary: no partial debit or credit. This does not establish target recipes, input identities, stoichiometry, ATP effects, kinetics or partial-progress semantics. See Transformation Matrix Register §10.5.4.
