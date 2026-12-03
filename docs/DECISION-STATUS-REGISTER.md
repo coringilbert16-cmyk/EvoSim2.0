@@ -498,3 +498,12 @@ The earlier 2026-12-03 synchronization note stated that the live board did not e
 **User approval recorded:** D8 remains one biological ProcessDefinition with four configurable modes: baseline maintenance, condition-triggered repair, component replacement, and turnover/dismantling. Each mode invokes the required underlying fundamental transformations through the shared Transformation Engine. The modes are not separate ProcessDefinitions by default. A future split requires evidence of independently meaningful lifecycle, activation or scheduling contracts and a separate approval. No new process IDs or schema migration are authorized by this decision.
 
 **Repository authority:** [Transformation Matrix Register §10.2](research/TRANSFORMATION-MATRIX-REGISTER.md#102-process-decomposition-question--d8-modes). **Related decisions:** EVO-TRANS-HIER-001. **Audit:** AUD-065.
+
+
+### D5 — essential-constituent processing families (APPROVED 2026-12-03)
+
+**Decision:** D5 is organized into three independently configurable constituent-processing families: nitrogen (N), phosphorus (P) and sulfur (S). Each family may contain multiple source-specific routes only where compatible inherited capabilities and valid transformations support them. N, P and S remain separately conserved constituents. Sulfur routes are required only where sulfur is present in configured biomass or functional machinery.
+
+**Boundaries:** Environmental presence does not imply biological accessibility or usability. No specific source chemical forms, biochemical pathways, product identities, R1–R10 mappings, coefficients, stoichiometry, recovery fractions, ATP effects, rates or operating ranges are approved. D5 processes acquired constituent-bearing material into accounted intermediates/precursors; D6 remains responsible for downstream synthesis of functional materials.
+
+**Status:** Structural decision approved; source-specific routes and chemistry remain open.
