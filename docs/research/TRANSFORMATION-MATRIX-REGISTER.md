@@ -1617,3 +1617,41 @@ No unconditional cycle is established by these explicit edges. However, the grap
 Do not assume redundancy, passive fallback, stored material or alternative machinery. If a required operation depends exclusively on a structure that cannot exist before that operation can run, the configured route is infeasible until a physically valid alternative or bootstrap path is defined.
 
 **Cycle-audit result:** no contradiction in the currently explicit material handoffs; bootstrap/capability cycles remain unresolved pending target-specific machinery edges. This is a dependency-coverage result, not a proof that the initial organism can self-maintain, grow or reproduce.
+
+
+#### 13.13 Representative ledger equations for the fully specified D1–D3 glucose/lactate leg
+
+Let:
+- \(g\) = glucose-equivalent quantity transferred by D1;
+- \(\xi\) = glucose-equivalent reaction extent committed by D2;
+- \(\lambda\) = lactate-equivalent quantity exported by D3;
+- \(R_6\) = organism-owned usable glucose-equivalent pool;
+- \(L\) = organism-associated accounted lactate-equivalent product inventory;
+- \(E_G\) and \(E_L\) = environmental glucose and lactate-equivalent inventories;
+- \(A\) = the single intracellular ATP reserve.
+
+**D1 — selective passive uptake**
+
+\(\Delta E_G = -g;\quad \Delta R_6 = +g;\quad \Delta A = 0\)
+
+The environmental source and R6 destination must use the same configured material/composition basis. This is a transfer, not a conversion.
+
+**D2 — strict homolactic fermentation**
+
+\(\Delta R_6 = -\xi;\quad \Delta L = +2\xi;\quad \Delta A = +2\xi\)
+
+No CO₂ is produced and no oxygen input is required by this configured route. Redox recycling remains part of the aggregate pathway capability, not a separate spendable pool.
+
+**D3 — lactate release/export**
+
+\(\Delta L = -\lambda;\quad \Delta E_L = +\lambda;\quad \Delta A = \varepsilon_3(\lambda)\)
+
+\(\varepsilon_3\) remains unresolved for the configured export route. The source debit and environmental destination credit are equal; no conversion or hidden sink occurs.
+
+**Shared feasibility constraints**
+
+\(0 \leq \xi \leq R_6(\mathrm{available});\quad 0 \leq \lambda \leq L(\mathrm{available})\)
+
+D2's product inventory must also remain within its configured finite capacity/tolerance. D3 may be deferred or absent while lactate is retained; it is not a mandatory same-transaction continuation of D2. D1/D2/D3 remain separate atomic commits with their own request identities and provenance. If a later transaction fails, an earlier committed transaction is not silently rolled back.
+
+These equations close the abstract material/ATP ledger for this pathway at its approved glucose-equivalent/lactate-equivalent resolution. They do **not** establish molecular-level proton balance, pH/speciation, kinetic rates, capacities, time basis or calibrated quantities; those remain separate environmental-chemistry and parameterization tasks.
