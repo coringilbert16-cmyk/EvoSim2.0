@@ -2944,3 +2944,117 @@ These choices should be made before detailed recipes and numerical calibration, 
 - **XG-20:** G7 reports actual execution status and does not relabel specified acceptance cases as passed tests.
 
 **Final disposition:** AUD-111 finds the G1–G6 abstract contracts mutually coherent at their current declared boundaries. The main remaining gap is profile population and evidence, not a demonstrated architectural contradiction. The approved fully formed founder resolves the need to model prehistory but does not resolve post-time-zero capability, material, energy, lifecycle or reproduction routes. G7 is premature until a concrete enabled profile closes those dependencies. XG-01–XG-20 are specified, not executed. No implementation, tests, CI, simulation, quantitative conservation proof or empirical viability is claimed.
+
+
+
+## 13.26 AUD-112 — Two-milestone executable organism and reproductive-lineage plan
+
+**Status:** Development sequence approved; milestone contracts established; biological profile selection and implementation remain open. **Date:** 2026-12-03. **Authority:** User approval following AUD-111. **Scope:** Convert the G1–G6 reconciliation into staged executable deliverables with independent entry/exit criteria. This is a development and validation boundary, not a new biological mechanism.
+
+### 13.26.1 Governing decision
+
+Development proceeds in two milestones:
+
+- **M1 — Baseline executable organism:** instantiate a fully formed founder at time zero and validate a coherent, explicitly enabled set of ordinary post-time-zero material, energy and baseline maintenance transactions.
+- **M2 — Reproductive lineage:** extend the validated M1 organism with a selected reproductive strategy and validate the complete descendant-production lifecycle, including failure and parent/offspring outcomes.
+
+M1 is not required to model the founder's pre-simulation origin. It is not a reproduction milestone and does not claim an evolving population. M2 is an extension of the M1 transaction and state contracts, not a parallel accounting system or an exemption from AUD-089.
+
+### 13.26.2 Milestone 1 — Baseline executable organism
+
+**Purpose:** Demonstrate that one fully initialized organism can enter the simulated world with an internally coherent state and execute its selected baseline operations without violating material ownership, constituent accounting, energy accounting, capability prerequisites, transaction atomicity or process coordination.
+
+**Required scope:**
+
+1. **G1 founder/environment manifest**
+   - Versioned time-zero founder state, initialization event, provenance and environment.
+   - Explicit structures and condition; internal material inventories and ownership; information payload and physical carrier; ATP/energy reserve; machinery and capabilities.
+   - Explicit unknown/not-present/not-modeled/zero semantics.
+   - No modeled prehistory is required. Founder internal biomass is not environmental biomass or detritus. No fabricated pre-time-zero transactions, hidden inventory or conservation exemption.
+2. **G2 enabled capability closure**
+   - Every capability required by an enabled M1 operation maps to a declared founder-present physical realizer or a valid post-time-zero construction route.
+   - Dependency edges and alternative routes are typed and versioned. No operation is executable solely because a capability flag is true.
+3. **G3/G4 selected material routes**
+   - Select and close only the environmental acquisition, processing, functional-material synthesis and structural assembly routes that M1 actually enables.
+   - For each enabled operation, declare compatible owned inputs, co-inputs, outputs, residuals/releases, constituent balance and ownership transitions.
+   - D4 whole-source acquisition and the single acquired-material inventory remain controlling where environmental acquisition is used. D5 is required only where the selected source requires processing.
+   - D6 synthesis and D7 assembly remain distinct. Founder-preassembled structures may satisfy initial conditions but do not demonstrate runtime construction capability.
+   - R1/water is included only where a selected route establishes it as a required input/co-input and its source/ownership are declared.
+4. **G5 energy closure**
+   - Declare initial ATP reserve, capacity, protected minimum and the energy effect of every enabled operation.
+   - Demonstrate feasibility of the first enabled transaction and the selected baseline operating sequence without borrowing from future transactions or treating unknown coupling as zero.
+   - The M1 energy claim is limited to the declared operational accounting scope. If only ATP/E feasibility is modeled, M1 makes no quantitative total-energy or thermodynamic-conservation claim.
+5. **Baseline operation and maintenance**
+   - Select a small but meaningful operation set that exercises the transaction contract in the intended biological profile. It must include at least one real post-time-zero material/energy-changing operation and a baseline maintenance action coordinated through D8.
+   - Each underlying operation has its own identity, feasibility evaluation, idempotency and atomic commit under AUD-089. D8 coordinates but does not own ledgers.
+   - Maintenance may use only explicitly available compatible materials, machinery and energy. If repair, replacement, dismantling or degradation is enabled, its causal conditions and complete disposition must be declared. The milestone does not require every lifecycle event.
+   - At least one representative successful transaction and relevant failure/retry/idempotency behavior must be exercised in executable validation; acceptance coverage must also verify that rejected operations have no unauthorized partial effect.
+6. **Explicit feature exclusions**
+   - M1 does not enable D9 descendant production or claim reproductive viability. Payload copying, candidate construction and offspring establishment are outside M1's acceptance claim.
+   - D10 net structural growth is optional and should remain disabled unless required by the selected M1 profile.
+   - Optional D5 families, D6/D7 targets, R7 storage/mobilization, unused loss/recovery pathways and broad thermodynamic accounting remain out of scope unless the selected phenotype actually requires them.
+
+**M1 exit criteria (all required):**
+- A concrete versioned G1 manifest passes schema and ownership validation.
+- G2 dependencies for every enabled operation resolve to available realizers/routes.
+- At least one complete enabled post-time-zero material/energy transaction is executable and passes constituent, ownership, energy and atomic-commit checks.
+- The first-action feasibility and protected ATP reserve constraints are demonstrated.
+- D8 coordinates at least one enabled baseline maintenance action whose underlying transaction passes its own accounting and idempotency checks.
+- Enabled failure/retry paths preserve prior commits and do not create duplicate effects or unauthorized partial state.
+- The profile's stated viability/baseline claims are supported by explicit criteria and executed tests. Schema validity alone is not viability proof.
+- Actual test results, including failures and blocked cases, are recorded. Specification-only acceptance cases are not reported as passed.
+- The M1 scope statement explicitly says reproduction and an evolving lineage have not been demonstrated.
+
+**M1 does not exit** merely because a founder manifest loads, the abstract matrix is coherent, or unit-level transaction schemas validate. It must execute the selected biological operations against an initialized profile.
+
+### 13.26.3 Milestone 2 — Reproductive lineage
+
+**Purpose:** Demonstrate that an M1 organism can produce a separately owned, valid descendant under a declared reproductive strategy, with all material, energy, information, structure, capability, failure and parent/offspring state changes accounted.
+
+**Prerequisite:** M1 exit criteria are met and the M1 profile/version is frozen as the baseline for comparison. M2 may extend the profile but must preserve M1 invariants and regression coverage.
+
+**Required scope:**
+
+1. Select and justify a reproductive strategy; do not assume universal division, budding, fission, persistence or parent death.
+2. Close G2 capability/realizer dependencies for information copying, carrier handling, candidate construction, evaluation, establishment and the selected parent outcome.
+3. Keep the information payload/template distinct from the physical R10 carrier. D9 copying creates a distinct payload instance; it does not synthesize or allocate the physical carrier.
+4. Account for carrier acquisition/synthesis and allocation, all candidate material and energy, candidate structures, information ownership and every parent/offspring partition or retained component.
+5. Define candidate viability/establishment criteria and distinguish candidate construction, evaluation, establishment and registry/ownership transition.
+6. Define candidate failure triggers and explicit disposition of candidate-owned material, structures, carrier, payload and energy. No automatic recovery, deletion or cleanup is presumed.
+7. Define parent outcome and ownership after success and failure according to the selected strategy. No universal parent survival/death or partition is inferred.
+8. Exercise interruption, retry and idempotency across the multi-operation D9 process. Previously committed operations persist; resumption uses committed state and does not duplicate effects.
+9. Demonstrate that descendants receive no founder exemption: every post-initialization change and every descendant construction uses ordinary operations and AUD-089.
+10. Validate inherited information, permitted variation and heritable capability/realizer changes only to the extent explicitly modeled by the selected profile. No evolutionary outcome is claimed solely from copying or candidate registration.
+
+**M2 exit criteria (all required):**
+- The reproductive strategy and its profile/version are explicitly specified and scientifically justified.
+- Every enabled D9 operation and required capability has closed material, energy, information and machinery dependencies.
+- At least one successful reproductive execution establishes a separately owned descendant satisfying explicit viability criteria.
+- Candidate failure and interrupted/retried execution paths have explicit dispositions and pass accounting/idempotency validation.
+- Parent and offspring ownership/state outcomes are explicit for success and failure.
+- Inheritance and variation claims match the implemented heritable state rules; no unsupported claim of adaptive evolution is made.
+- M1 regression suite remains passing, and all new acceptance results are actual recorded executions.
+
+### 13.26.4 Shared invariants and promotion controls
+
+- AUD-089 atomic transaction, identity, idempotency, provenance and prior-commit persistence apply in both milestones.
+- No process coordinator D8–D10 owns or directly mutates material/energy ledgers.
+- No duplicate material ownership, shadow N/P/S inventories, payload/carrier conflation or silent energy effects.
+- Founder initialization applies only at M1 time zero. It does not extend to newly constructed descendants.
+- Profile optionality is explicit: disabled features are not falsely claimed or tested as present; enabled features cannot leave required dependencies unresolved.
+- M2 is not started by silently changing M1's acceptance scope. M1 baseline profile and results remain identifiable and reproducible.
+- Milestone promotion requires executed evidence, not document completion alone.
+
+### 13.26.5 Work sequence from this decision
+
+1. Freeze the two-milestone boundaries and exit criteria (this audit).
+2. Resolve the profile choices that determine M1's enabled biology: reference lineage/context or constrained synthetic phenotype; exact baseline operation set; intended M1 viability and maintenance claims; and operational ATP/E scope versus broader energy accounting.
+3. Populate the M1 G1 founder/environment manifest and G2 enabled capability graph.
+4. Close only the selected M1 G3/G4 material routes and G5 energy effects.
+5. Specify M1 lifecycle events and failure handling under G6; leave D9 reproduction and D10 growth disabled unless justified.
+6. Map the selected M1 acceptance cases to executable schemas and tests, then run G7 for M1 and record real outcomes.
+7. After M1 passes, select the reproductive strategy and extend the profile for M2; close and validate D9 and all parent/offspring paths.
+
+### 13.26.6 Decisions not made by AUD-112
+
+This decision establishes staged development but does not choose a biological lineage, synthetic phenotype, chemical recipes, exact machinery, source compounds, reproductive strategy, coefficients, kinetic laws, capacities, ATP values or thermodynamic scope. These remain explicit profile-design decisions and evidence requirements. No M1 or M2 implementation, test execution, simulation, viability result or evolutionary result is claimed by this plan.
