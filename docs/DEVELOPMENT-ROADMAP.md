@@ -741,3 +741,11 @@ Do not assign a new operation identifier or presume copying chemistry, fidelity,
 ### D9 heritable-information copying — APPROVED 2026-12-03
 
 D9 requests an explicit, independently defined atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. Information copying is distinct from synthesis of its physical carrier/material. Variation is allowed only through explicitly configured rules. The information-state change commits atomically; D9 does not directly mutate heritable state or bypass the shared transformation mechanism. No identifier, molecular mechanism, sequence representation, mutation model, error rate, physical-material requirements or parent/offspring allocation policy is implied. See Transformation Matrix Register §10.7.
+
+
+
+### D8 structural deconstruction and recovery — APPROVED 2026-12-03
+
+D8 requests a distinct atomic structural-deconstruction transformation. The operation removes an eligible incorporated structure/component from valid structural state, removes its material from structural accounting exactly once, and explicitly accounts for recovered material and unrecovered residuals. Structural-state and material-accounting changes commit atomically. D8 does not directly mutate state. Deconstruction is not assumed to be D7 in reverse.
+
+No operation identifier, material identities, recovery fractions, chemistry, triggers, sequencing, ATP effects or kinetics are assigned. Whether this operation also covers spontaneous structural loss/degradation for D10 remains undecided. See Transformation Matrix Register §10.8.
