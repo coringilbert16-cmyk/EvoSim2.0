@@ -718,3 +718,84 @@ AUD-088 closes the abstract contract questions for commit-status reconciliation,
 ### D. Scope boundary
 
 AUD-088 defines the abstract correctness contract only. It does not select transaction-log format, storage technology, durability implementation, locking/concurrency mechanism, recovery algorithm, acknowledgement protocol, ID encoding, retry schedule, or external-side-effect strategy. Those require later design decisions. It does not claim implementation, tests, or CI completion.
+
+
+
+## 10.19 — AUD-089 Transaction record contract (approved 2026-12-03)
+
+**Status: Approved — abstract record contract.** This contract applies to every underlying atomic operation, whether requested independently or coordinated by D8–D10 ProcessDefinitions. It extends AUD-086–088 and preserves their identity, idempotency, outcome, retry and reconciliation rules.
+
+### A. OperationRequest — immutable requested semantics
+
+One OperationRequest represents one underlying atomic operation request. It contains:
+
+- `operation_request_id`: required, unique, stable idempotency identity.
+- `operation_definition_ref`: required exact definition identity and version.
+- `semantic_payload`: required immutable declared inputs, targets, intended effect and operation parameters.
+- `origin_type`: required; process-originated or independently initiated.
+- `process_execution_ref`: required when process-originated.
+- `originating_attempt_ref`: the attempt that first issued the request, when applicable; immutable provenance.
+- `prior_request_ref`: optional explicit lineage link where a materially changed successor request is created.
+- `created_at`: required creation time.
+- `request_context_refs`: conditional references to relevant organism, candidate, environment and state context.
+
+A request is not a material reservation, feasibility result or state change.
+
+### B. OperationExecution — handling/evaluation/execution history
+
+Each distinct handling/execution has its own record and may reference the same unchanged OperationRequest:
+
+- `operation_execution_id`: required unique identity.
+- `operation_request_ref`: required request link.
+- `execution_attempt_ref`: conditional responsible ExecutionAttempt link.
+- `evaluation_context_ref`: required authoritative state/context evaluated.
+- `evaluation_result`: required eligibility, validation and feasibility findings.
+- `proposal`: conditional proposed state changes.
+- `arbitration_result`: required authorization result for proceeding.
+- `execution_diagnostics`: required collection, which may be empty.
+- `request_outcome`: when determined, exactly one of the five AUD-087 outcomes: Committed, Rejected, Deferred, Failed or Indeterminate.
+- `transaction_ref`: present only when committed and linked to the authoritative Transaction/Commit.
+- `started_at` and `ended_at`: required execution timing/history.
+
+Evaluation, proposal and arbitration do not themselves mutate authoritative state or establish commit.
+
+### C. Transaction/Commit — complete authoritative atomic change
+
+A Transaction/Commit exists only for a successful commit and records the complete atomic effect of exactly one OperationRequest. Its abstract fields are:
+
+- `transaction_id`: required unique transaction identity.
+- `operation_request_ref`: required; exactly one authorizing OperationRequest, with at most one successful transaction per request.
+- `operation_execution_ref`: required execution that produced the committed result.
+- `operation_definition_ref`: required exact definition/version.
+- `commit_scope`: required authoritative organism, candidate and/or inventory scope affected.
+- `state_basis_ref`: required authoritative starting-state revision/context against which the transaction was evaluated and committed.
+- `state_changes`: required complete collection of all atomic authoritative changes.
+- `conservation_accounting`: required wherever applicable, covering material, constituent, energy and ownership accounting.
+- `resulting_state_ref`: required authoritative resulting-state revision/context.
+- `commit_evidence`: required evidence establishing that the atomic commit was accepted as authoritative.
+- `committed_at`: required commit time/order information.
+
+**Transaction granularity (approved):** Exactly one successful Transaction/Commit per OperationRequest, containing all state changes belonging to that atomic operation. Multiple underlying requests coordinated by D8–D10 produce separate transactions; process-level atomicity is not introduced.
+
+**State references (approved):** Every transaction records both the authoritative state basis and resulting authoritative state reference. A complete organism snapshot need not be duplicated in each record.
+
+The `state_changes` collection captures every affected authoritative domain as applicable: material inventory debits/credits and source/destination; constituent quantities and residuals; ATP/energy; structural additions/removals/status; heritable-information changes; ownership/organism/candidate allocation; and any other explicitly defined authoritative state. A debit cannot be committed while omitting the required destination, residual or disposition.
+
+### D. Append-only history
+
+Execution and transaction history is additive and preserves record identity, event/disposition, responsible execution/attempt where applicable, prior/resulting references, ordering/timestamp, and supporting evidence/reason. Retry, reconciliation and later outcome resolution never erase prior evaluations, failures, uncertainty or provenance. In particular, an Indeterminate history remains visible after authoritative reconciliation.
+
+### E. Cross-record invariants
+
+1. One request produces at most one successful transaction; duplicate/concurrent handling cannot duplicate effects.
+2. One transaction has exactly one authorizing request; unrelated requests are not collapsed into an indistinguishable commit.
+3. Atomic completeness: all authoritative changes belonging to the operation commit together or none do.
+4. No implicit inventory: records reference authoritative inventories/state and do not create duplicate spendable pools.
+5. Immutable provenance: original origin and originating attempt remain identifiable; later executions add links.
+6. Commit evidence is authoritative; proposal/evaluation/arbitration alone cannot prove state change.
+7. D8–D10 remain process-level non-atomic; earlier committed transactions survive later process deferral, interruption or failure.
+8. Rejected, Deferred and Failed have no successful transaction; Indeterminate remains unresolved and frozen from re-execution until AUD-088 reconciliation.
+
+### F. Scope boundary
+
+AUD-089 defines abstract records and correctness relationships only. ID encoding/generation, serialization/schema types, state-revision and evidence mechanisms, transaction-log durability/recovery implementation, concurrency/locking/atomic persistence, retention/storage, numerical precision and material-specific tolerances remain open. No implementation, test or CI completion is implied. Step 0.1 remains in progress.
