@@ -2676,3 +2676,133 @@ Heritable configuration may vary energy-source access, transport/capture mechani
 - **G5-20 — Evolvability:** energy acquisition, conversion, coupling, reserve and regulation may vary heritably without bypassing conservation, provenance, atomicity, capacity or ownership invariants.
 
 **Final audit disposition:** G5 resolves the abstract accounting boundaries and initial-profile energy-effect crosswalk without introducing a second spendable currency or new biological source assumptions. Only D1's selected passive-route ATP neutrality and D2's strict homolactic v1 net +2 abstract ATP/glucose-equivalent are currently specified. All other operation-specific energetic effects, source pathways, reserve values, machinery and total-energy/dissipation closure remain open. G5-01–G5-20 are specification cases only, not executed. No ATP costs/yields beyond the two approved cases, joule values, efficiencies, heat quantities, thermodynamic proof, implementation, tests or empirical viability are claimed. G2/G3/G4/G6 profile-specific closures and G7 executable validation remain open; Step 0.1 remains in progress.
+
+
+## 13.24 AUD-110 — G6 lifecycle, structural loss, recovery and reproductive-failure closure audit
+
+**Status:** Lifecycle state distinctions, operation ownership and failure-disposition contracts specified; profile-specific causal triggers, recovery routes, reproductive strategy and quantitative material/energy closure remain open. **Date:** 2026-12-03. **Scope:** Reconcile normal lifecycle, damage, repair, replacement, turnover, controlled dismantling, degradation, information copying, candidate construction/establishment, reproductive failure and parent/offspring ownership without hidden material creation, double ownership or rollback of valid prior commits.
+
+### 13.24.1 Lifecycle state model: material, function, structure and ownership
+
+The audit distinguishes four related but non-equivalent state dimensions:
+
+1. **Physical material state:** material quantity, composition, location and current authoritative inventory/owner. Material may remain physically present after it ceases to perform a biological function.
+2. **Functional status:** whether a material assembly or structure currently satisfies its configured functional predicates. A nonfunctional structure is not automatically absent, destroyed or converted back into free material.
+3. **Structural organization:** structure-owned composition, component relationships, topology, location, condition and functional state. Loss of function, damage, disassembly and complete material disappearance are distinct events.
+4. **Ownership/accounting state:** which authoritative inventory or structure owns each represented quantity. The same material cannot simultaneously be spendable in free inventory and incorporated into a structure, candidate or another organism.
+
+A lifecycle event may change one or more dimensions, but every change must be explicit and transactionally accounted. Loss of function is not material recovery; damage is not necessarily total structural loss; deconstruction is not synonymous with degradation.
+
+### 13.24.2 Damage, repair, replacement, dismantling and degradation
+
+- **Damage/impairment** changes condition or functional predicates of an existing structure. It does not itself create free material or automatically debit/credit material inventories. A causal damage event and its effect must be represented; if damage physically removes or transforms material, that disposition requires its own accounted operation.
+- **Repair** restores or improves an existing structure using explicitly available compatible material and required machinery/energy. Repair debits the free material actually incorporated and credits structure-owned composition/condition in the same atomic commit. It may reorganize existing structure-owned material if the operation explicitly models that reorganization. No material is created merely by changing a condition flag.
+- **Replacement** is not a silent overwrite. The superseded component/structure must have an explicit disposition (remain present but inactive, be dismantled/recovered, be degraded/lost, or another configured outcome) and the new component must be separately assembled/incorporated from available material. If both transitions are one atomic operation, all material, ownership, structure and energy effects commit together; otherwise they are separately committed operations with intermediate state represented.
+- **Controlled dismantling** is an intentional operation that removes structural organization and explicitly transfers actually recovered material to the appropriate authoritative inventory, while accounting for unrecovered fractions, coproducts, residuals, releases and energy. It is distinct from causal loss/degradation.
+- **Deconstruction/recovery** (mvs.functional_structure.deconstruction_recovery) credits only quantities actually recovered and compatible with the destination inventory. It cannot restore original material by assumption, and cannot credit more than the structure-owned composition available for deconstruction.
+- **Loss/degradation** (mvs.functional_structure.loss_degradation) records a causal loss of functioning structural status and declares the physical material disposition. Material may become nonfunctional, fragmented, transformed, released, inaccessible, or remain as residual; only explicit recovered quantities are credited to an inventory. No universal recovery fraction or assumption that all degraded material disappears is allowed.
+- **Causal trigger and disposition are required.** Each configured loss/degradation route identifies the cause/trigger, affected structure/material, transition in functional status, resulting physical material state and destination/disposition. A process coordinator cannot infer degradation merely because a structure is no longer useful.
+- The three canonical operation identities remain distinct: assembly construction, deconstruction recovery and loss degradation. D8 coordinates their invocation but owns no material ledger and does not collapse them into one generic turnover operation.
+
+### 13.24.3 Atomic material and energy disposition across lifecycle operations
+
+Every lifecycle operation declares the target/owner, source structure or inventory, component identities and composition basis, actual quantities, condition/function transition, physical material outputs, destination ownership, energy/ATP coupling, machinery/capabilities, provenance and rule version.
+
+For every represented constituent, all material must be accounted across:
+- material retained in a still-existing structure;
+- material incorporated in a repaired/replacement structure;
+- material recovered to an authoritative free/acquired inventory;
+- material transferred to another explicitly identified owner;
+- transformed coproducts/intermediates/residuals;
+- material released/exported;
+- material rendered inaccessible or no longer tracked under a declared profile boundary/disposition.
+
+The final category is not permission to erase mass. If the selected model tracks the material or constituent, its destination/state must be represented; if it is outside the modeled boundary or resolution, the profile must state that abstraction explicitly and avoid claiming quantitative conservation beyond it.
+
+All material, structure/functional-state, ownership, ATP and explicitly modeled energy effects for one atomic operation commit together under AUD-089. An incomplete or invalid proposal has no partial authoritative effect unless a separately defined valid intermediate operation is independently committed. A process composed of multiple atomic operations may have earlier committed steps even when a later step fails.
+
+### 13.24.4 Process interruption, retries and recovery
+
+D8–D10 are process coordinators, not process-wide atomic transactions or ledger owners. A process execution records its own request identity, state, invoked operation executions, dependencies, outcomes and committed transaction references.
+
+- A process may be pending, executing, completed, failed, interrupted, deferred or otherwise terminal only according to explicit lifecycle status definitions; process status never substitutes for the state of its underlying operations.
+- Every underlying operation has its own request/execution identity and AUD-089 transaction/commit outcome.
+- A later failure does not roll back earlier valid commits. Already committed material, energy, structural or ownership changes remain authoritative.
+- Uncommitted/rejected/failed atomic proposals produce no authoritative debit, credit or state transition. Any reservation/temporary claim, if supported, must be separately typed, bounded, non-spendable and safely released/expired without being mistaken for a committed debit or ownership transfer.
+- Recovery after interruption resumes from actual committed state and idempotency identities. It must not replay already committed effects, double-spend resources, duplicate offspring, duplicate copied payloads or silently reconstruct a process's intended end state.
+- If a process stops after partial progress, the resulting intermediate biological state must be represented honestly. Subsequent repair, cleanup, recovery or continuation uses new valid operations; no hidden process-wide rollback or free cleanup is assumed.
+- Failure handling itself may require energy/material. Such costs are route-specific and unresolved unless explicitly defined; no generic free failure-recovery mechanism is assumed.
+
+### 13.24.5 Information copying, carrier allocation and candidate lifecycle
+
+D9's reproductive/information workflow preserves the established separation among information payload, physical R10 carrier, material/energy resources, candidate construction and establishment.
+
+1. **Template/payload copying** (mvs.heritable_state.template_copy) creates a candidate information payload according to the configured copying/variation rule. It does not synthesize a physical carrier, allocate material, or automatically establish an organism.
+2. **Carrier synthesis** is a separate D6 R9→R10 operation with its own precursor, energy, machinery and material accounting. The carrier is physical material and cannot be created by payload copying.
+3. **Carrier allocation/transfer** is separately accounted. A carrier and payload cannot be simultaneously owned by parent and candidate unless the model explicitly defines a shared/read-only information relationship distinct from exclusive physical material ownership.
+4. **Candidate construction** combines explicitly allocated information, carrier, structures, materials, energy and required capabilities according to the configured reproductive strategy. No candidate component is conjured from the fact that copying occurred.
+5. **Candidate viability/establishment** is evaluated from committed candidate state against explicit profile criteria. Evaluation alone does not create missing material, repair structures, generate ATP or register a viable organism.
+6. **Establishment/registration** changes candidate lifecycle and ownership/identity state only under an explicit transition contract. Candidate construction, candidate evaluation and established-organism registration are not interchangeable.
+7. **Candidate failure** does not automatically erase or return allocated resources. Each material, carrier, structure, information payload and energy state receives an explicit disposition: retained in candidate, transferred/recovered, degraded/released, retained by parent under a defined sharing rule, or otherwise represented. Only actually recovered material is credited. Information-copy failure does not automatically imply physical carrier loss, and carrier loss does not automatically erase payload if separately represented.
+8. **Parent outcome** is reproductive-strategy-specific. Parent persistence, division, budding, fission, senescence or death must not be universally inferred from candidate establishment. The configured strategy explicitly declares whether parent material/structures remain, are partitioned, are transferred, or undergo a separate loss/degradation route.
+9. **No duplicate ownership:** material and physical carriers are assigned to one authoritative owner/location at a time. Information payload may be shared/copied only under explicit semantics; copying creates a distinct payload instance rather than an unexplained second owner of the same mutable instance.
+10. **Descendant accounting:** after the founder's G1 time-zero initialization, every descendant's construction, material acquisition, energy provision, structure assembly, information copying, transfer and establishment follows ordinary operations and AUD-089. The founder seed allowance is not inherited as a runtime exception.
+
+### 13.24.6 Lifecycle and failure crosswalk for D8–D10
+
+| Process | Coordinated lifecycle work | Ownership and closure requirement |
+|---|---|---|
+| D8 — maintenance/repair/turnover | condition monitoring; damage response; repair; component/structure replacement; controlled dismantling; deconstruction/recovery; causal loss/degradation | Every material/structure/energy transition belongs to its underlying atomic operation. Distinguish intentional dismantling from loss/degradation and repair from replacement. |
+| D9 — information copying and candidate establishment | payload copying/variation; R10 carrier synthesis and allocation; candidate construction; candidate evaluation; establishment; failure disposition | Keep payload/carrier/material/energy distinct; explicit candidate ownership and parent outcome; failed candidate resources are not automatically recovered or erased. |
+| D10 — net functioning growth | read committed structural additions and losses; evaluate net structural growth under configured criteria | No direct ledger mutation. Count only committed, valid net functioning structural changes; do not count free material accumulation, D6 synthesis alone, incomplete D7 assembly, repair/replacement as net growth, or offspring construction by default. |
+
+D10 growth accounting must not count a damaged but still-present structure as physically absent unless configured structural predicates say so. It must also not count a nonfunctional structure as recovered free material. The selected growth metric must distinguish physical structure amount, functioning capacity and ownership scope (individual versus lineage) rather than conflating them.
+
+### 13.24.7 Evolvability and lifecycle invariants
+
+Heritable configuration may vary repair strategy, component redundancy, turnover triggers, recovery pathways, degradation susceptibility, material recycling, reproductive strategy, candidate acceptance criteria, parent/offspring partition, persistence and lifecycle timing where biologically justified. These are mutable traits/strategies, not permissions to bypass state accounting. The system must preserve constituent balance at selected model resolution; ATP/energy accounting; source provenance; one authoritative material owner; distinct payload and carrier semantics; explicit causal loss; operation idempotency; atomic commits; and no rollback of prior commits. Alternative routes and redundancy are allowed and should not be collapsed into one hard-coded universal life cycle.
+
+### 13.24.8 G6 closure register
+
+| Closure item | Status | Evidence required |
+|---|---|---|
+| Material vs function vs structure vs ownership distinctions | **Specified** | Typed lifecycle state and ownership model |
+| Damage vs loss vs dismantling vs deconstruction | **Specified** | Distinct causal and intentional operation contracts |
+| Repair and replacement disposition | **Specified abstractly** | Target-specific material/structure/energy transitions |
+| Recovery only of actually recovered compatible material | **Specified** | Deconstruction/recovery accounting and constituent balance |
+| Causal loss trigger and physical disposition | **Open** | Profile-specific damage/degradation causes and route evidence |
+| Complete lifecycle material/energy balances | **Open** | Route-specific constituents, residuals, releases and energy coupling |
+| D8 underlying maintenance/turnover machinery | **Open** | G2 capability/realizer and construction/maintenance dependencies |
+| D9 candidate/parent/offspring strategy | **Open** | Profile-specific reproductive strategy and ownership/partition rules |
+| Candidate failure disposition | **Contract specified** | Strategy-specific material, carrier, information and energy outcomes |
+| D10 growth metric and scope | **Open** | Profile-specific physical/function metric and individual/lineage scope |
+| Process interruption/retry/idempotency | **Contract specified** | AUD-089 integration and G7 executable tests |
+| Lifecycle trait evolvability | **Contract specified** | Heritable strategy/configuration constrained by accounting invariants |
+
+### 13.24.9 G6 acceptance cases (specified, not executed)
+
+- **G6-01 — State separation:** physical material, functional status, structural organization and ownership are independently represented; changing one does not silently mutate the others.
+- **G6-02 — Damage without free material:** damage/impairment alone does not credit material to an inventory.
+- **G6-03 — Repair debit/credit:** repair consumes only available compatible material actually incorporated and updates structure-owned composition/condition atomically.
+- **G6-04 — Replacement disposition:** superseded components receive an explicit disposition; new components require separately accounted material and assembly.
+- **G6-05 — Dismantling distinction:** controlled dismantling is intentional and distinct from causal loss/degradation.
+- **G6-06 — Recovery bound:** deconstruction/recovery cannot credit more material or constituents than the source structure owns and the operation actually recovers.
+- **G6-07 — Degradation disposition:** loss/degradation declares causal trigger, functional transition and physical material disposition; no universal recovery fraction or disappearance.
+- **G6-08 — No implicit recovery:** loss of function does not automatically return material to free inventory.
+- **G6-09 — Constituent closure:** every represented constituent is assigned to retained structure, incorporated output, recovered inventory, coproduct/intermediate/residual, release/export or explicit model-boundary disposition.
+- **G6-10 — Atomic lifecycle commit:** material, structure, ownership, ATP and explicitly modeled energy changes commit together or have no authoritative effect.
+- **G6-11 — Prior commit persistence:** failure/interruption of a later process step does not roll back earlier valid atomic commits.
+- **G6-12 — Idempotent resume:** retry/resume cannot duplicate a committed repair, recovery, degradation, copy, allocation or establishment effect.
+- **G6-13 — No process ledger:** D8–D10 coordinate; underlying atomic operations own all material and energy effects.
+- **G6-14 — Payload/carrier separation:** copying payload does not create R10; R10 synthesis and allocation remain separate operations.
+- **G6-15 — Candidate stages:** copied payload, carrier allocation, candidate construction, evaluation and establishment remain distinguishable states/transitions.
+- **G6-16 — Candidate failure:** failure assigns explicit dispositions to all candidate-owned material, structures, carrier, payload and energy; no automatic cleanup or recovery.
+- **G6-17 — Parent strategy:** parent persistence, division/partition or death is defined by configured reproductive strategy, not universally inferred.
+- **G6-18 — Exclusive physical ownership:** material and physical carriers cannot be simultaneously spendable/owned by multiple organisms or inventories.
+- **G6-19 — Information instance semantics:** copying creates a distinct payload instance; shared/read-only references are explicitly typed and do not duplicate mutable ownership.
+- **G6-20 — Descendant rules:** all post-founder construction, reproduction and lifecycle transitions use ordinary operations; no inherited founder exception.
+- **G6-21 — D10 growth validity:** only committed valid net functioning structural changes count; free material, incomplete assemblies, repair/replacement and offspring are not automatically growth.
+- **G6-22 — Growth scope:** the profile explicitly distinguishes individual structural growth from lineage/population growth.
+- **G6-23 — Evolutionary alternatives:** alternate repair, recovery, redundancy and reproductive strategies can be configured without bypassing invariant accounting.
+
+**Final audit disposition:** G6 defines a coherent abstract lifecycle/failure contract and closes semantic ambiguities among damage, functional loss, dismantling, recovery, repair, replacement, candidate construction, establishment and parent/offspring ownership. It does not establish profile-specific causal loss triggers, actual recovery fractions, material/energy recipes, reproductive strategy, machinery, growth metrics or empirical viability. G6-01–G6-23 are specified, not executed. No universal life cycle, division strategy, cleanup, material recovery, ATP cost or implementation is assumed. G2/G3/G4/G5 profile-specific details and G7 executable validation remain open; Step 0.1 remains in progress.
