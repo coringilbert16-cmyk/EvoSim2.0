@@ -719,3 +719,14 @@ Open: reference lineage justification; internal free-glucose/R6/volume represent
 
 
 **AUD-092 — APPROVED (2026-12-03):** D1 v1 passive glucose facilitation is only the current initial-profile mechanism, not an evolutionary ceiling. Other scientifically plausible uptake systems (including ion-gradient-driven, ATP-coupled and group-translocation routes) must be evolvable and represented with their own correct transformation and energy/material accounting. D1's passive gradient and ATP-neutral rules remain specific to D1 v1. See Transformation Matrix Register §10.22.
+
+
+## AUD-093 — D2 variable and evolutionary-mechanism audit (2026-12-03)
+
+**Status: Audit findings recorded; kinetic/genetic implementation remains open.** D2 v1 strict homolactic fermentation remains one glucose-equivalent consumed, two lactate-equivalents produced, +2 abstract ATP (E) net, no CO₂ and no oxygen input. Redox recycling remains implicit within the aggregate pathway capability. Lactate remains explicitly inventoried and D3 export remains separate. All material and ATP effects commit atomically and scale only with committed extent.
+
+Candidate evolvable traits include pathway identity/topology and substrate range; catalytic machinery presence/type, sequence, affinity, specificity, turnover and stability; enzyme abundance, expression and regulation; allosteric feedback and branch-point control; cofactor specificity/availability/regeneration and redox management; ATP-generation/coupling architecture; product spectrum/tolerance; and environmental operating ranges. Realized flux should emerge from active machinery, substrate, pathway bottlenecks, regulation, redox state, product inhibition, ATP headroom and environment rather than an opaque duplicate capacity parameter.
+
+**Evolutionary scope:** D2 v1 is not an evolutionary ceiling. Alternative fermentation or other energy-conversion routes may evolve when scientifically plausible, with their own versioned rules and complete material, redox and ATP accounting. D2 v1's exact +2 ATP, lactate-only, no-CO₂ and oxygen-independent boundaries remain specific to that version. See Transformation Matrix Register §10.23. Sources and detailed open work are recorded there.
+
+Open: reference lineage; kinetic/rate law and calibration; genetic/regulatory encoding; enzyme expression/turnover costs; redox abstraction; product tolerance and D3 coupling; ATP reserve capacity; environmental modifiers; timestep; and pathway-variant inheritance/validation. No numerical parameter or implementation is approved.
