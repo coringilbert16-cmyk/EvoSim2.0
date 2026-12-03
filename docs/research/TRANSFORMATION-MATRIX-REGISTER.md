@@ -41,7 +41,7 @@ Every identified definition is progressively populated with:
 
 ## 4. Identified initial-MVS transformation definitions
 
-These ten named definition cards are present on board page **14.4–14.5 — Transformations & Processes**. Their hierarchy-level assignment is not yet audited; category and definition status below follow the board-card headings.
+These ten named definition cards are present on board page **14.4–14.5 — Transformations & Processes**. Their hierarchy classification is under review against the approved fundamental/composite/process hierarchy; the current proposal and source evidence are in §10. No type or identity migration is approved yet; category and definition status below follow the board-card headings.
 
 | D-ID | Canonical definition ID | Category | Board card | Current scope/status |
 |---|---|---:|---|---|
