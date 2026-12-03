@@ -491,3 +491,10 @@ The earlier 2026-12-03 synchronization note stated that the live board did not e
 
 **Repository authority:** [Transformation Matrix Register §10](research/TRANSFORMATION-MATRIX-REGISTER.md#10-approved-initial-profile-hierarchy-classification--user-approval-2026-12-03). **Related decision:** EVO-TRANS-HIER-001. **Audit:** AUD-064 records the approval and synchronization work.
 
+
+
+## 2026-12-03 — D8 process decomposition decision approved
+
+**User approval recorded:** D8 remains one biological ProcessDefinition with four configurable modes: baseline maintenance, condition-triggered repair, component replacement, and turnover/dismantling. Each mode invokes the required underlying fundamental transformations through the shared Transformation Engine. The modes are not separate ProcessDefinitions by default. A future split requires evidence of independently meaningful lifecycle, activation or scheduling contracts and a separate approval. No new process IDs or schema migration are authorized by this decision.
+
+**Repository authority:** [Transformation Matrix Register §10.2](research/TRANSFORMATION-MATRIX-REGISTER.md#102-process-decomposition-question--d8-modes). **Related decisions:** EVO-TRANS-HIER-001. **Audit:** AUD-065.
