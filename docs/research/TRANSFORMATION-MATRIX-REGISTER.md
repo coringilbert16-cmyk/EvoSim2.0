@@ -801,7 +801,7 @@ Execution and transaction history is additive and preserves record identity, eve
 AUD-089 defines abstract records and correctness relationships only. ID encoding/generation, serialization/schema types, state-revision and evidence mechanisms, transaction-log durability/recovery implementation, concurrency/locking/atomic persistence, retention/storage, numerical precision and material-specific tolerances remain open. No implementation, test or CI completion is implied. Step 0.1 remains in progress.
 
 
-## 10.20 — Evolutionary mutability and realized-capacity principle (approved 2026-12-03)
+## 10.20 — AUD-090 Evolutionary mutability and realized-capacity principle (approved 2026-12-03)
 
 **Status: Approved — governing biological-model design principle.** Across EvoSim2.0, biological variables should be mutable wherever a scientifically plausible mechanism can change them. Avoid hardcoding biological capabilities, capacities, rates, thresholds, efficiencies, preferences or other traits when biological variation can be represented. Maximize meaningful routes to variation and adaptation without violating biology, physics, conservation or authoritative accounting.
 
