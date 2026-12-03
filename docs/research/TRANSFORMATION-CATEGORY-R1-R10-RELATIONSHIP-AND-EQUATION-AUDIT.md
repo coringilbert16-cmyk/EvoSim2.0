@@ -362,3 +362,16 @@ The source mentions “all ten initial-profile transformation definitions” in 
 The category-level R1–R10 map in this document remains a functional relationship map only. Its arrows are examples, not complete chemical equations, mandatory pathways or evidence that every organism expresses each route. The shared mathematical framework remains valid independently of any individual-rule catalogue.
 
 This correction supersedes the earlier D1–D10 catalogue framing and the D-specific retrieval sequence in §12. It records the supplied source and repository reconciliation; it does not claim a direct tldraw editor read-back or board synchronization.
+
+
+## 11. Three-level transformation hierarchy and named-definition register
+
+The user approved **EVO-TRANS-HIER-001** on 2026-12-03: fundamental transformations → composite transformations → biological processes. The levels describe the organization of operations, not separate engines. All use the same shared Transformation Engine and transaction contract. Seven functional categories remain orthogonal classifications. ProcessDefinitions coordinate work over time and are not atomic transformations or state owners.
+
+Direct board read-back of **14.4–14.5 — Transformations & Processes** confirms ten named initial-MVS transformation-definition cards. Their canonical IDs and categories are recorded in [Transformation Matrix Register](TRANSFORMATION-MATRIX-REGISTER.md). They are not D1–D10 IDs and do not establish a universal fixed transformation count. Their hierarchy-level classification and full per-definition resource/dependency/equation extraction remain open.
+
+The category-level R1–R10 equations and relationships in this document remain an overview. The named-definition matrix is a separate linked register. Do not infer exact stoichiometry, coefficients, ATP effects, kinetic laws or capabilities from category-level arrows.
+
+## 12. Organic material provenance — EVO-MAT-002
+
+Environmental organic matter may be included only when it originates from the modeled evolutionary tree. Organic matter without traceable lineage provenance is excluded rather than treated as generic background feedstock. Initial glucose, complex dissolved organic matter, particulate organic matter, humic matter and detritus therefore require explicit provenance before inclusion. Provenance does not make material automatically accessible or usable; compatible acquisition and processing remain necessary. Non-organic environmental material is unaffected by this rule.
