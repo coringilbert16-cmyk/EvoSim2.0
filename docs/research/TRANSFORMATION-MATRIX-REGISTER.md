@@ -390,3 +390,13 @@ This decision establishes the conceptual control hierarchy, not a complete genom
 D9 must represent the relevant replication and establishment progress explicitly, distinguishing copying, material allocation, assembly and establishment as separate states where applicable. An offspring is not credited as successfully established until its declared establishment requirements are satisfied. Incomplete attempts retain accurate accounting of all committed materials and structures. Any continuation must evaluate the actual current state before requesting further operations.
 
 This is an abstract process-accounting decision. It does not define replication mechanisms, genome-copying chemistry, allocation ratios, operation order, offspring viability criteria, retry policies, or the specific state representation.
+
+
+
+#### 10.5.9 D10 net-growth accounting — APPROVED 2026-12-03
+
+**Decision:** D10 credits growth only when the organism has a net increase in valid, functioning biological structure. Each underlying D10 operation uses the shared atomic transaction contract, but a multi-operation growth episode is not automatically process-wide atomic. Successfully committed operations remain valid if later operations fail.
+
+Material incorporated into new structures leaves its free-material inventory exactly once. Maintenance, repair or replacement of damaged structures does not automatically count as net growth. Incomplete construction is not credited as completed growth; it may exist only as an explicitly defined, independently accounted intermediate state. After each committed operation, D10 evaluates the actual organism state before requesting further operations.
+
+This is an abstract accounting decision. It does not define a quantitative growth metric, structure-specific validity criteria, biomass convention, growth rate, operation sequence, or detailed partial-construction representation.
