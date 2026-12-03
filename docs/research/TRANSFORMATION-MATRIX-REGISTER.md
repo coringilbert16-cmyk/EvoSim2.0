@@ -3309,3 +3309,52 @@ This recommendation is a starting architecture, not a claim that Candidate A has
 Approve or reject the recommended Candidate A direction before the founder manifest and detailed M1 phenotype are populated. If Candidate A is approved, the next pass must still select its precise envelope/wall reference, baseline environment, enabled substrate and energy routes, initial capability set and D8 repair target. No exact strain or complete species identity is being adopted.
 
 No candidate is claimed implemented, viable, simulated or validated.
+
+
+### 13.31 AUD-117 — M1 starting architecture selection (2026-12-03)
+
+**Status:** Candidate A approved by the user as the M1 starting architecture direction. **Authority:** AUD-112 through AUD-116 and explicit user approval on 2026-12-03.
+
+#### 13.31.1 Approved architecture direction
+
+M1 will start from a **synthetic monoderm, lactic-acid-bacterium-like heterotroph**, with a glucose/homolactic baseline and a deliberately extensible heritable metabolic and regulatory repertoire. This selects Candidate A from AUD-116 as the M1 starting architecture direction.
+
+This is a synthetic phenotype informed by natural reference mechanisms, not adoption or simulation of an exact natural species or strain. *Lactococcus lactis* remains a reference for homolactic fermentation and condition-dependent metabolic shifts; *Lactiplantibacillus plantarum* remains a reference for strain-level metabolic diversity and variable carbohydrate-use repertoires. Their mechanisms are not to be combined without separate compatibility and dependency review.
+
+#### 13.31.2 Scope and non-decisions
+
+Approval selects the broad architecture direction only. It does **not** yet select:
+- An exact species, strain or genome.
+- Exact membrane lipid chemistry, membrane composition or biosynthetic pathway.
+- Exact wall/surface-layer chemistry, anchoring, thickness or remodeling mechanism.
+- A complete founder manifest, founder quantities or initial ATP/energy reserve.
+- A specific environmental medium, source chemistry or environmental parameter values.
+- Exact transporter, enzyme, ribosome, division, repair or other machinery identities.
+- Complete D5/D6/D7 recipes, coefficients, kinetics, capacities or ATP/energy costs.
+- Motility, photosynthesis, respiration, HGT, dormancy, organelles, multicellularity or any other optional extension.
+- Reproductive strategy or M2 phenotype.
+
+The broad monoderm choice does not imply a particular wall chemistry or guarantee a specific envelope-maintenance route. Those require evidence-backed selection and explicit G2/G4/G5 closure.
+
+#### 13.31.3 Constraints carried forward
+
+1. The selected initial phenotype must be a coherent monoderm bundle: one bacterial-type cytoplasmic membrane, a compatible wall/surface layer, compatible information/translation machinery, cytosolic and/or explicitly justified protein-based organization, compatible energy conversion, and a defined division/maintenance architecture to the extent enabled in the milestone.
+2. Existing D1–D3 abstractions remain the intended baseline: glucose acquisition, strict homolactic fermentation and lactate export. The biological implementation of each route still requires source, transporter, enzyme, redox, product-disposition and energy/capability closure; abstract equations alone do not prove a complete phenotype.
+3. D8 must perform at least one explicitly defined baseline maintenance action in M1. Its target, machinery, material inputs, structural ownership changes, energy effects and failure behavior must be specified and tested before claiming M1 exit.
+4. The founder may be fully formed at simulation time zero under G1, without a modeled prehistory. No founder exemption applies after time zero; every subsequent material, energy, structural, information or ownership change follows the approved operations and AUD-089.
+5. Evolutionary flexibility is preserved through heritable, selectable alternatives and viable transition paths, including acquisition, modification, loss, replacement and specialization. It does not mean arbitrary independent mutation of incompatible architectural features or maximum initial complexity.
+6. Optional capabilities are not silently included. Each added pathway or structure requires its own evidence, physical realizer, prerequisites, material/energy accounting, inheritance and compatibility review.
+7. A major transition beyond the starting monoderm bundle must proceed through explicit viable intermediate states; no automatic access to eukaryotic organelles, archaeal membrane systems, diderm outer membranes or multicellular organization is implied.
+
+#### 13.31.4 Next specification sequence
+
+Proceed in dependency order:
+1. Select an evidence-backed monoderm envelope/wall reference bundle without prematurely fixing unsupported molecular detail.
+2. Define the minimum M1 environmental profile and the exact enabled substrate/product routes for D1–D3.
+3. Map each enabled capability to physical realizers and prerequisites under G2, including information/translation, energy conversion, transport and the selected D8 maintenance action.
+4. Close selected G3 source-to-product paths and G4 synthesis/assembly/repair interfaces.
+5. Specify founder ATP/energy reserve and first-transaction feasibility under G5; do not assume unresolved energy effects are zero.
+6. Specify only the M1 lifecycle and failure events actually enabled under G6. Reproduction remains M2.
+7. Populate the G1 founder manifest only after the above selections are internally consistent; then implement and execute G7 tests.
+
+AUD-117 authorizes this specification work. It does not establish that the phenotype is complete, executable, viable, implemented, simulated or validated. No tests are claimed executed.
