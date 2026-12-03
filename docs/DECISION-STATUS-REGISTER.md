@@ -716,3 +716,6 @@ D1 candidate evolvable traits include transporter presence/type and sequence, ab
 Passive glucose facilitation is documented (e.g. Zymomonas mobilis Glf), but is not the dominant uptake strategy across bacteria; D1 v1 is a profile-specific choice, not a universal prokaryote rule. Full audit, sources and open items: Transformation Matrix Register §10.21.
 
 Open: reference lineage justification; internal free-glucose/R6/volume representation; rate law and kinetics; genetic versus regulatory encoding; transporter expression/turnover/assembly/localization; membrane/proteome costs; environmental modifiers; destination capacity; time unit/evaluation interval; calibration. No numerical parameters, kinetic equation or implementation is approved by this audit.
+
+
+**AUD-092 — APPROVED (2026-12-03):** D1 v1 passive glucose facilitation is only the current initial-profile mechanism, not an evolutionary ceiling. Other scientifically plausible uptake systems (including ion-gradient-driven, ATP-coupled and group-translocation routes) must be evolvable and represented with their own correct transformation and energy/material accounting. D1's passive gradient and ATP-neutral rules remain specific to D1 v1. See Transformation Matrix Register §10.22.
