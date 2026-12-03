@@ -901,3 +901,19 @@ Bootstrap cycles are evaluated for valid founder seeds, independent alternatives
 Initial capability classes cover boundary/exchange, acquisition/processing, functional-material synthesis, structural assembly, energy, information, regulation, maintenance/turnover, growth/reproduction and environmental response/homeostasis. These are catalogue classes, not a claim that every class is mandatory in every life strategy.
 
 Fifteen acceptance cases C1–C15 specified, not executed. Exact machinery, profile-specific dependency edges, chemistry, energy costs, founder contents and biological bootstrap feasibility remain unresolved. D1–D7 remain fundamental transformations; D8–D10 remain process coordinators; all runtime state changes remain under AUD-089. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress; G3–G6 remain open.
+
+
+### AUD-107 — G3 D4/D5 source-to-product closure audit
+
+**Status:** Abstract source/acquisition/processing interfaces reconciled; concrete source catalogue, routes and product mappings remain open. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.21.
+
+G3 establishes a source-to-product contract without inventing chemical facts:
+- Environmental sources must have explicit provenance and be distinguished from prohibited external/pre-existing biological biomass, detritus and biological waste under EVO-MAT-002. Abiotic organic compounds remain conditional on scientific justification and explicit classification.
+- Source records represent identity, full composition and basis, form/phase, location, availability/accessibility, capacity and uncertainty. Unknown is not zero or proof of bioavailability.
+- D4 transfers whole source material and all represented co-constituents from the environment into the single authoritative acquired-material inventory. D4 does not fractionate/convert material or directly credit R1–R10. N/P/S remain composition metadata.
+- D5 declares all whole inputs/co-inputs, consumed versus reusable participants, every output/intermediate/coproduct/residual/release disposition, and full constituent balances. Independently configured N/P/S processing families do not create shadow spendable inventories or omit non-target constituents.
+- R1–R10 credits require explicit product identity, functional form and compatibility mapping; elemental content alone is insufficient. D5→D6 is conditional on the configured D6 target accepting the product and all required co-inputs being available.
+- Material accounting and energy/ATP accounting remain distinct. Energy-source participation and all conversion/coupling/dissipation effects must be declared; unresolved energy coupling is not silently zero.
+- D4, D5 and D6 retain their own operation/transaction ownership under AUD-089. D8–D10 coordinate but do not directly mutate ledgers.
+
+G3-01–G3-18 are specified acceptance cases, **not executed**. Actual environmental source identities, bioavailability, chemical forms, D5 routes/recipes, products, coproducts, R-pool mappings, D6 precursor compatibility, energy conversion, ATP effects, kinetics, capacities and machinery dependencies remain unresolved. No implementation, test, CI, simulation or empirical conservation proof is claimed. G2 profile-specific graph population, G4–G7 remain open; Step 0.1 remains in progress.
