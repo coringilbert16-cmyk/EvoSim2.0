@@ -660,3 +660,13 @@ This decision resolves product location and inventory continuity only. It does n
 | AUD-070 | User approval dated 2026-12-03; D4/D5 abstract transaction flow; Transformation Matrix Register §10.5.1–§10.5.3; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved complete accounting of every constituent in D5-debited acquired source material, including constituents not used by the selected route. | D5 debits the authoritative source material once. Route-used constituents are credited to declared products/intermediates; unused constituents remain in retained material or explicitly accounted coproduct/residual inventories. Preserve conservation without duplicate stocks. Keep chemistry and quantitative recovery unresolved. Synchronize board and verify read-back. | **APPROVED; REPOSITORY AND BOARD SYNCHRONIZED; CARD READ-BACK VERIFIED** |
 
 This decision establishes an abstract conservation rule only. It does not select source compounds, pathways, output identities, stoichiometry, recovery fractions or ATP effects.
+
+
+
+### AUD-071 — D6 consumed-input and complete-product accounting approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-071 | User approval dated 2026-12-03; D6 abstract synthesis transaction; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved the D6 rule that only actually consumed inputs are debited, the complete synthesized product is credited on successful completion, coproducts/residuals are explicitly accounted, and unused inputs remain in their original inventories. Incomplete synthesis must not be represented as a completed product. | Record the consumed-versus-available input distinction; preserve complete coproduct/residual accounting; enforce the shared atomic-commit boundary so unsuccessful/incomplete synthesis produces no partial authoritative debit or completed-product credit. Synchronize repository and board and verify board read-back. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
+
+This is an abstract transaction-accounting decision only. It does not approve target recipes, material identities, stoichiometry, coefficients, recovery fractions, ATP costs/yields, kinetics or partial-progress semantics.
