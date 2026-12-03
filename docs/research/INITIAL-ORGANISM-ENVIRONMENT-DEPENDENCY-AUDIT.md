@@ -38,7 +38,7 @@ These are profile-level capability intentions, not proof that every detailed tra
 | Oxygen | No oxygen dependency is implied; dissolved oxygen is retained only if an active process requires it | No aerobic metabolism may be silently assumed for the fermentative initial profile | NOT REQUIRED by current profile intent. The closed MVS has no implicit atmospheric oxygen exchange. |
 | Environmental energy-source record | No separate external energy source is implied in the closed initial MVS | ATP is generated through valid substrate-coupled transformations | EMPTY unless an explicitly approved active process requires a source. Glucose chemical energy is not a second spendable reserve; ATP is the single intracellular currency. |
 | Abiotic organic compounds | May exist only if scientifically justified and relevant to the active profile | Potential source only if the organism has a compatible acquisition/transformation capability | OPTIONAL, not a substitute for a required substrate and not an assumed biomass pool. |
-| Biological organic matter / detritus | No pre-existing external biological biomass, dead organisms, biological waste or detritus | Biological material enters environmental pools only through the simulated evolutionary tree | EXCLUDED from initial conditions under the approved evolutionary-origin rule. |
+| Biological organic matter / detritus — EVO-MAT-002 | No pre-existing external biological biomass, dead organisms, biological waste or detritus | Biological material enters environmental pools only through the simulated evolutionary tree | EXCLUDED from initial conditions under the approved evolutionary-origin rule. |
 
 ## 3. Internal resource synthesis dependencies — do not confuse with environmental inventory
 
