@@ -852,3 +852,20 @@ Approved/refined boundary:
 - Evolution may alter target repertoire, material compatibility, component alternatives/ratios, geometry, topology, interfaces, sequence, localization, machinery, regulation, capacity and energy coupling, subject to biological validity and invariant accounting.
 
 Sixteen acceptance cases are specified but **not executed**. Exact chemistry, component identities/ratios, geometry, machinery, kinetics, capacities, ATP/energy coupling and calibration remain unresolved. No implementation, test, CI or empirical conservation proof is claimed. Step 0.1 remains in progress.
+
+
+### AUD-104 — Whole-system conservation, dependency and bootstrap audit
+
+**Status:** Abstract reconciliation completed; no contradiction found in explicit D1–D3 equations or D1–D10 ownership boundaries. Whole-system conservation and bootstrap feasibility remain open. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.18.
+
+Findings:
+- D1–D3 glucose/lactate handoffs are abstractly coherent at the approved resolution. D2's +2 ATP/glucose-equivalent is specific to the configured strict homolactic v1 route; D3 energy coupling remains unresolved.
+- D4/D5 have a coherent single acquired-material inventory and full constituent-accounting requirement, but source compositions, processing products and R-pool mappings remain unresolved; precursor supply to D6 is therefore unproven.
+- D6/D7 target boundaries and structure ownership are coherent, but complete recipes, composition vectors and energy balances remain unresolved.
+- Supporting deconstruction/recovery and loss/degradation require explicit recovery/disposition and causal-loss routes; no universal yield or ATP effect is assumed.
+- D8–D10 remain coordinators, not material ledger owners. D9 separates payload copying from physical R10 carrier provision and requires material/energy. D10 growth remains optional and counts only committed net functioning structural changes.
+- No unconditional cycle is established in the explicit material handoffs. Actual bootstrap feasibility is unknown until membrane/transport, processing/synthesis, assembly/maintenance, energy and information-copy machinery dependencies are mapped against an explicit initial seed state.
+
+Closure gates: G1 initial-state/seed manifest; G2 capability-to-machinery graph; G3 D4/D5 source-to-product closure; G4 D6/D7 recipe/structure closure; G5 energy closure; G6 lifecycle/failure closure; G7 executable validation after the earlier gates.
+
+18 whole-system acceptance cases W1–W18 are specified, not executed. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress.
