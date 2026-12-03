@@ -3257,3 +3257,55 @@ Any proposed combination must resolve:
 No envelope family or internal-organization family is selected by AUD-115. The strongest conclusion is that cell architecture is a coupled system, not a menu of independently selectable features. The next step is to compare complete candidate M1 architecture bundles against the actual M1 goals and enabled transaction set, then present a recommendation with explicit alternatives and unresolved evidence. Do not choose a membrane chemistry, organelle, wall, motility system or metabolism in isolation.
 
 No implementation, simulation, viability or evolutionary result is claimed.
+
+
+### 13.30 AUD-116 — Candidate M1 cellular architecture bundles and selection recommendation
+
+**Status:** Candidate bundles compared; recommended direction presented for user decision. **Date:** 2026-12-03. **Authority:** AUD-112 through AUD-115 and comparative biological references.
+
+#### 13.30.1 Selection criteria
+
+M1 architecture should be judged against:
+- Compatibility with the existing D1–D3 glucose/homolactic-fermentation/lactate-export path.
+- Ability to support an explicitly accounted D8 maintenance action.
+- A manageable, evidence-supported G1/G2/G3/G4/G5 closure burden.
+- A coherent route to M2 inheritance and cell division.
+- Room for heritable variation in metabolism, regulation, transport, stress response, envelope composition and lifecycle.
+- Plausible future acquisition, loss, replacement and specialization of capabilities without assuming arbitrary cross-architecture compatibility.
+
+The objective is not to maximize initial feature count. M1 is the first executable organism; it is not required to contain every later evolutionary capability.
+
+#### 13.30.2 Candidate architecture bundles
+
+| Candidate | Coherent reference bundle | Fit with current M1 matrix | Evolutionary avenues | Main costs/constraints |
+|---|---|---|---|---|
+| A. Monoderm lactic-acid-bacterium-like heterotroph | One bacterial-type cytoplasmic membrane; compatible Gram-positive-style wall/surface layer; cytosolic organization; glucose uptake and homolactic fermentation; optional later mixed-acid/respiratory modes where their machinery is added. *Lactococcus lactis* is a reference for homolactic fermentation and condition-dependent shifts; *Lactiplantibacillus plantarum* is a reference for strain-level metabolic diversity and variable carbohydrate-use gene cassettes. | **Strongest direct match** to D1–D3 without forcing a diderm outer-membrane system, chloroplast, nucleus or organelle machinery into M1. D8 envelope maintenance still needs a concrete membrane/wall repair route. | Heritable transporter/substrate specificity, carbohydrate-use cassettes, pathway regulation, fermentation end-product choice, stress tolerance, envelope properties, optional respiration, HGT where explicitly implemented. | A monoderm bacterial architecture does not automatically provide eukaryotic organelles, cilia, sexual life cycles or complex multicellularity. Major architecture transitions require explicit mechanisms; do not assume them. |
+| B. Diderm facultative bacterial heterotroph | Inner and outer membranes, periplasm and wall; *E. coli*-like sensing/regulation and facultative metabolism; glucose fermentation plus optional respiratory/alternative substrate routes. | Compatible with glucose uptake and fermentation, but the existing strict homolactic D2 is not the canonical *E. coli* mixed-acid profile. Additional envelope biogenesis/transport/stress dependencies increase M1 closure. | Broad metabolic regulation, chemotaxis, flagellar motility, HGT and substrate-use innovation; experimentally demonstrated historical contingency. | More envelope layers and interfaces to construct/maintain; exact D2 reference needs to be treated as a selectable metabolic module, not a claim that the chassis is *E. coli*. |
+| C. Compartmentalized unicellular eukaryote | Plasma membrane, nucleus, cytoskeleton, endomembrane trafficking and mitochondrion; yeast/algal/protist reference mechanisms. Chloroplast, flagella/cilia, amoeboid motility and complex life cycles remain optional modules. | D1–D3 can be abstracted as uptake, glycolytic fermentation and product export, but the current D2 reference and ATP closure would need an explicitly eukaryotic implementation. Organelle and trafficking dependencies materially expand M1. | Greater scope for internal compartment specialization, cytoskeletal motility, organelle evolution, sexual cycles and transitions to multicellularity; these are distinct capabilities with their own machinery. | Higher baseline complexity and many more G2/G4/G5 dependencies; no automatic advantage in every kind of evolvability. A mitochondrion is not a free ATP source. |
+| D. Archaeal-type unicellular heterotroph | G1P/ether/isoprenoid membrane system, compatible archaeal surface layer and archaeal information/translation/division machinery; metabolism selected from a specific archaeal reference. | Could support a simple unicellular baseline, but the current D1–D3 glucose/homolactic pathway has not yet been tied to a specific archaeal reference chassis. | Broad environmental and metabolic diversity across Archaea; alternative membrane chemistry and distinctive energy-conversion systems. | Requires a complete archaeal-specific membrane, machinery and metabolic reference set. Cannot import bacterial D2, flagella or envelope assumptions without evidence. |
+| E. Hybrid/mosaic architecture | A defined, evidence-supported mixed membrane or endosymbiotic/compartment transition with explicit biosynthetic and inheritance pathways. | Poor initial fit as a default M1 because the exact mixed architecture, functional properties and maintenance route are not selected. | Could expose additional membrane or compartmental evolutionary routes if a specific viable intermediate sequence is defined. | “Hybrid” is not a complete architecture. Each mixed system needs actual biosynthetic genes/enzymes, lipid composition, assembly, functional evidence and inheritance. |
+
+#### 13.30.3 Reference evidence most directly relevant to Candidate A
+
+- *Lactococcus lactis* performs homolactic fermentation under common anaerobic carbohydrate-rich conditions and can shift toward mixed-acid products under other substrate/flux conditions. In the presence of oxygen, heme and menaquinone, some strains can support respiratory metabolism; this is a conditional extension, not a universal property of all strains.
+- *Lactiplantibacillus plantarum* occupies diverse niches and has extensive strain-level metabolic variation, including variable carbohydrate-use gene cassettes that can be acquired, rearranged, substituted or lost. This supports modeling heritable pathway repertoire and regulation as evolvable, but it does not prove any arbitrary cassette combination is compatible.
+- These two references are both lactic-acid-bacterium examples, but their exact mechanisms are not to be merged indiscriminately. Each candidate module still needs its own source evidence and compatibility check.
+
+#### 13.30.4 Recommendation
+
+**Recommend Candidate A as the M1 starting architecture direction: a synthetic monoderm, lactic-acid-bacterium-like heterotroph with a glucose/homolactic baseline and a deliberately extensible heritable metabolic/regulatory repertoire.**
+
+Reasons:
+1. It gives the cleanest biological reference alignment with the already approved D1–D3 glucose → homolactic fermentation → lactate path.
+2. It keeps the initial envelope architecture more bounded than a diderm or eukaryotic system while still requiring a real wall/membrane construction and maintenance model.
+3. It provides natural examples of both homolactic fermentation and substantial metabolic/genomic flexibility.
+4. It leaves optional pathways—mixed-acid fermentation, heme-dependent respiration, additional substrate-use cassettes, stress-response alternatives, motility and later information-exchange mechanisms—to be added only when their machinery and accounting close.
+5. It does not prevent the model from representing major evolutionary transitions. It requires those transitions to proceed through explicit, viable intermediate architectures rather than treating eukaryotic organelles, archaeal membrane chemistry or bacterial envelope layers as independent sliders.
+
+This recommendation is a starting architecture, not a claim that Candidate A has the greatest possible evolutionary potential. Candidate C offers different routes to internal complexity and multicellularity; Candidate B offers different metabolic, sensing and motility options. The choice depends on whether M1 should prioritize a tractable, directly evidenced baseline or include eukaryotic-level organization from its first executable version.
+
+#### 13.30.5 User decision required
+
+Approve or reject the recommended Candidate A direction before the founder manifest and detailed M1 phenotype are populated. If Candidate A is approved, the next pass must still select its precise envelope/wall reference, baseline environment, enabled substrate and energy routes, initial capability set and D8 repair target. No exact strain or complete species identity is being adopted.
+
+No candidate is claimed implemented, viable, simulated or validated.
