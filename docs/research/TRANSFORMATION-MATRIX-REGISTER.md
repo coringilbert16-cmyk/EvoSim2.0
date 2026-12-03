@@ -322,3 +322,17 @@ Consequences:
 - Product accounting remains separate from R1–R10 unless a later explicit classification decision establishes otherwise.
 
 This resolves the D2 product-location/accounting question without deciding D3 energy coupling, product capacity values, or other unresolved transaction details.
+
+
+#### 10.5.3 D5 complete source-constituent accounting — APPROVED 2026-12-03
+
+**Decision:** Every constituent represented in a D5-debited acquired source material must remain accounted for across the complete transaction result. Constituents not used by the selected processing route cannot be silently discarded or disappear.
+
+Consequences:
+- D5 debits the authoritative acquired source material once, consistent with §10.5.1.
+- Constituents used by the selected route are represented in the appropriate products, usable intermediates or precursors.
+- Constituents not used by that route remain represented as retained material or are credited to explicitly accounted coproduct/residual inventories.
+- Constituent accounting is conserved across the complete source-to-output result; accounting views do not create duplicate physical stocks.
+- This rule does not select source compounds, chemical pathways, output identities, stoichiometry, recovery fractions or ATP effects.
+
+This resolves the abstract fate of unused source constituents while leaving source-specific D5 chemistry and route compatibility open.
