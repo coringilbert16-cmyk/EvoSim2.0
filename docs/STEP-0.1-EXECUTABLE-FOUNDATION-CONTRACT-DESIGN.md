@@ -129,6 +129,9 @@ A reusable, immutable-versioned description of a possible operation: identity/ve
 ### Process definition and instance
 A process definition describes activation/scheduling behavior and references supported operations. A process instance has a stable ID, exact definition version, authorized owner, lifecycle state, activation/trigger conditions, timing/progress and concurrency context. Organism-level processes are owned by the organism; environmental processes are owned by Environment. Simulation Engine owns global time/scheduling.
 
+**Identity/lifecycle clarification (AUD-084–AUD-087):** A scheduled process instance is one ProcessExecution invocation and may contain multiple ExecutionAttempts. The seven approved lifecycle states apply to each ExecutionAttempt. Queue/scheduler labels such as accepted-for-execution are not committed outcomes. OperationRequest has its own immutable identity and five authoritative outcomes; OperationExecution history/diagnostics and Transaction/Commit existence remain distinct. Cancellation is not an approved request outcome and remains open. See Transformation Matrix Register §§10.13–10.17.
+
+
 ### Execution request
 An attempt submitted by an authorized process/owner, with target entities, requested operation/version, requested extent/inputs, location/context and source snapshot. It is not a reservation or state change.
 
