@@ -8,7 +8,7 @@
 
 This is the working register for connecting the approved transformation architecture to material resources, biological capabilities/dependencies, structures, ATP, environmental conditions and higher-level processes. It is a linked matrix, not a second specification or execution engine. The universal transformation contract remains authoritative for every individual definition.
 
-The initial MVS has ten registered transformation definitions D1–D10, identified in Step 7.10.9 and Step 7.11B.3O. Each D-number is a stable initial-profile shorthand mapped to a canonical, versioned mvs.* definition ID. D1–D10 are transformation identifiers, not dependency types, and do not establish a universal fixed count for all organisms or future profiles. The canonical definition IDs remain the authoritative identity.
+The initial MVS has ten registered D1–D10 operation/process entries, identified in Step 7.10.9 and Step 7.11B.3O: seven Fundamental Transformation definitions (D1–D7) and three biological ProcessDefinitions (D8–D10). Each D-number is a stable initial-profile shorthand mapped to a canonical, versioned mvs.* definition ID. D1–D10 are initial-profile identifiers, not dependency types, and do not establish a universal fixed count for all organisms or future profiles. The canonical definition IDs remain the authoritative identity.
 
 ## 2. Approved hierarchy — EVO-TRANS-HIER-001
 
@@ -41,7 +41,7 @@ Every identified definition is progressively populated with:
 
 ## 4. Identified initial-MVS transformation definitions
 
-These ten named definition cards are present on board page **14.4–14.5 — Transformations & Processes**. Their approved hierarchy classification is recorded in §10. D1–D7 are fundamental transformation definitions; D8–D10 are biological ProcessDefinitions. The existing D-identifiers and canonical mvs.* IDs are retained as source identities for traceability pending any future schema-level identity migration.
+These ten named operation/process cards are present on board page **14.4–14.5 — Transformations & Processes**. Their approved hierarchy classification is recorded in §10. D1–D7 are Fundamental Transformation definitions; D8–D10 are biological ProcessDefinitions. The existing D-identifiers and canonical mvs.* IDs are retained as source identities for traceability pending any future schema-level identity migration.
 
 | D-ID | Canonical definition ID | Category | Board card | Current scope/status |
 |---|---|---:|---|---|
@@ -56,7 +56,7 @@ These ten named definition cards are present on board page **14.4–14.5 — Tra
 | D9 | `mvs.heritable_state.copy_inherit_offspring_establishment` | 6 — Information Copying, Inheritance & Reproduction | `shape:mvs-tx-heritable-copy-inherit-offspring-v1` | General lifecycle contract established; copying fidelity, allocation, material requirements and event parameters unresolved |
 | D10 | `mvs.functional_structure.conditional_growth` | 5 — Assembly & Construction | `shape:mvs-tx-conditional-growth-v1` | General optional growth contract established; target extent, material requirements and kinetics unresolved |
 
-This is the complete ten-definition initial-profile register specified by the current board's Step 7.10.9 and Step 7.11B.3O. D1–D10 map one-to-one to the canonical definition IDs above. The wider evolutionary model remains extensible and may acquire additional definitions or variants.
+This is the complete ten-entry initial-profile register specified by the current board's Step 7.10.9 and Step 7.11B.3O. D1–D10 map one-to-one to the canonical definition IDs above; the entries comprise seven atomic transformation definitions and three coordinating process definitions. The wider evolutionary model remains extensible and may acquire additional definitions or variants.
 
 ## 5. R1–R10 resource relationship register
 
