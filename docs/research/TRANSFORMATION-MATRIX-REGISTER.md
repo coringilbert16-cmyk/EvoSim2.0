@@ -350,3 +350,13 @@ Consequences:
 - Coproducts and residuals are explicit accounted outputs; they cannot be silently discarded or double-counted.
 - Failed, rejected, deferred or incomplete synthesis does not leave partial authoritative debits or a falsely completed product. Any intermediate/progress representation, if later needed, requires an explicit state and transaction contract.
 - This is an abstract accounting rule. It does not select target recipes, input identities, stoichiometry, coefficients, recovery fractions, ATP costs/yields, kinetics or runtime partial-progress semantics.
+
+
+
+#### 10.5.5 D7 incomplete assembly and construction accounting — APPROVED 2026-12-03
+
+**Decision:** D7 evaluates whether the declared assembly can complete before committing any authoritative material or structural changes. A successful assembly debits the required free-material inputs and credits the completed structure in one atomic transaction. A failed, rejected or deferred assembly makes no partial authoritative changes. Unused materials remain in their original inventories.
+
+A partially assembled structure may be represented only when it is explicitly defined as a valid, independently accounted intermediate state. It must not arise as an accidental residue of a failed atomic transaction. Any later assembly attempt must evaluate the actual current state and account for previously committed intermediate structure and its incorporated materials without double-counting.
+
+This is an abstract accounting decision only. It does not establish specific assembly recipes, material identities, structure types, assembly sequences, quantities, ATP effects, kinetics or a universal requirement to model partial structures.
