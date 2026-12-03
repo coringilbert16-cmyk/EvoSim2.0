@@ -992,3 +992,11 @@ Full findings and unresolved design work: Transformation Matrix Register §10.25
 Cross-artifact decision: D4 has one authoritative acquired-material inventory; N/P/S are constituent metadata, not independent spendable inventories. Source material and all represented co-constituents transfer together; D5 remains the distinct processing step. D7 incomplete assembly commits only when explicitly valid and independently accounted as an authoritative intermediate; otherwise it has no partial commit. Continuation of a committed intermediate requires a new request and transaction.
 
 The shared AUD-089 request/execution/transaction record contract applies to every D1–D7 operation. Complete state changes, accounting, state basis/result references and commit evidence must remain traceable. See Transformation Matrix Register §10.26 for operation-by-operation reconciliation. No implementation, test, CI or full-board parity completion is claimed; Step 0.1 remains in progress.
+
+## AUD-097 — D8–D10 process-level transaction reconciliation (audit complete; decisions pending)
+
+Cross-artifact result: the D8–D10 process-level accounting is consistent with the shared process identity, lifecycle, request outcome, idempotency, transaction and recovery contracts (AUD-083–089). Processes do not mutate inventories directly; underlying atomic operations own state changes; process execution remains non-atomic; committed effects persist after later process failure; and continuation requires current-state reevaluation.
+
+Two unresolved recommendations require user approval: (A) give supporting atomic operations beyond D1–D7 canonical, versioned first-class fundamental-transformation definitions, rather than allowing process-level state edits or ambiguous implicit operations; (B) explicitly bound ProcessExecution by pinned definition/configuration, objective and evaluation baseline/context, including recurring D8 maintenance and D10 net-growth comparison.
+
+Full findings: Transformation Matrix Register §10.27. No implementation, test, CI or full-board parity completion is implied.
