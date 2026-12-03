@@ -208,3 +208,11 @@ Completed a definition-level variable/evolutionary audit of D4 under AUD-090. D4
 The audit identifies source-form repertoire, transport architecture/specificity, kinetics, transporter abundance and regulation, energy coupling, envelope/geometry, nutrient sensing and environmental response as candidate variable traits. N/P/S mechanisms are diverse and lineage-dependent. Environmental elemental presence does not imply accessibility or bioavailability, and organic nutrient sources remain subject to the evolutionary-tree provenance restriction. D4 and D5 remain distinct.
 
 Full findings, scientific sources and open decisions are in Transformation Matrix Register §10.25. No reference lineage, source catalogue, transporter, kinetic law, numerical calibration, genetic encoding or implementation is approved.
+
+## AUD-096 — D1–D7 transaction-contract reconciliation (approved 2026-12-03)
+
+The user approved both reconciliation rules. D4 transfers source material and all represented co-constituents into one authoritative organism-owned acquired-material inventory. N/P/S identities and quantities are composition metadata, not separate spendable pools. D5 performs downstream processing; D4 does not silently convert or separate source material.
+
+D7 may commit incomplete assembly only when it is a valid, explicitly defined and independently accounted authoritative intermediate. Otherwise the incomplete attempt commits no partial state change. Any continuation uses a new OperationRequest and its own atomic transaction. Material cannot be double-counted between free pools and structures.
+
+AUD-089 is the common transaction-record contract for D1–D7. Each transformation's operation-specific state changes and conservation accounting must fit that contract. Full disposition and definition-level notes: Transformation Matrix Register §10.26. Unresolved chemistry, recipes, kinetics and implementation details remain open. Step 0.1 remains in progress.
