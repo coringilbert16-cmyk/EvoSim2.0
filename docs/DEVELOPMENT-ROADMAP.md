@@ -665,3 +665,10 @@ All eight Level 12 recipe assessments are conceptually approved. These checkmark
 ### D5 — constituent-processing family structure (STRUCTURE APPROVED 2026-12-03)
 
 D5 is structured into three independently configurable families: nitrogen (N), phosphorus (P) and sulfur (S). Each may contain multiple source-specific routes where supported by the organism's inherited capabilities. Sulfur is configured only where required by the organism's composition/functions. The next work is to establish compatible environmental source forms and route inputs/outputs, followed by intermediate mappings and constituent conservation. Specific pathways, chemical forms, equations, ATP costs/yields and kinetics are not yet approved.
+
+
+### D1–D10 abstract transaction reconciliation — NEXT PRIORITY (APPROVED ORDER)
+
+Before source-specific chemistry or material compatibility work, complete an abstract transaction pass across D1–D10. Establish for each definition/process request its abstract inputs and outputs, inventory ownership/debit-credit rules, conserved constituents, unchanged material, structural/information effects, energy-accounting interface, typed prerequisites, capacity/condition boundaries, failure/incomplete outcomes and dependencies/order. Then check the entire chain for consistent handoffs, no unexplained creation/loss, no double counting and no incompatible inventory ownership.
+
+Only after the abstract flows agree should the project map candidate materials and source forms to transactions, beginning with compatibility assessment. The five candidate environmental nitrogen classes (ammonium/ammonia, nitrate, nitrite, dissolved organic nitrogen, particulate/bound nitrogen) are approved for later assessment, not presumed usable. Do not progress into detailed pathways, stoichiometry, coefficients, ATP costs/yields or kinetics simply to populate the matrix.
