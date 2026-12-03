@@ -8,7 +8,7 @@
 
 This is the working register for connecting the approved transformation architecture to material resources, biological capabilities/dependencies, structures, ATP, environmental conditions and higher-level processes. It is a linked matrix, not a second specification or execution engine. The universal transformation contract remains authoritative for every individual definition.
 
-Do not invent D1–D10 identifiers, a fixed dependency catalogue, or additional transformation IDs. The board establishes ten named initial-MVS transformation definitions listed below; their canonical mvs.* IDs are used. This is not a universal fixed count of transformations. If D1–D10 are later established as a separate dependency vocabulary, they must be defined and cross-referenced independently rather than substituted for transformation IDs.
+The initial MVS has ten registered transformation definitions D1–D10, identified in Step 7.10.9 and Step 7.11B.3O. Each D-number is a stable initial-profile shorthand mapped to a canonical, versioned mvs.* definition ID. D1–D10 are transformation identifiers, not dependency types, and do not establish a universal fixed count for all organisms or future profiles. The canonical definition IDs remain the authoritative identity.
 
 ## 2. Approved hierarchy — EVO-TRANS-HIER-001
 
@@ -83,7 +83,7 @@ D1–D10 identify the ten initial-profile transformations; they are not dependen
 
 ## 7. Material provenance — EVO-MAT-002
 
-Environmental organic matter is admitted to the modeled inventory only when it originates from the modeled evolutionary tree. Organic matter without traceable evolutionary-tree provenance is excluded; it is not a generic background nutrient or feedstock. Initial organic compounds (including glucose), complex dissolved organic matter, particulate organic matter, humic material and detritus therefore require an explicit provenance source before inclusion. Where provenance is absent or cannot be established, keep the material excluded pending a decision. Lineage-derived material is not automatically accessible or usable; acquisition and processing still require compatible capabilities and valid transformations. Non-organic environmental materials remain governed by the open environmental-material catalogue.
+Biological organic matter must originate from organisms within the modeled evolutionary tree. This excludes pre-existing external biomass, dead organisms, biological waste, biological detritus and biogenic organic deposits from an assumed external ecosystem. Abiotic organic compounds may be included only when scientifically justified and relevant; they must be explicitly distinguished from biological material and do not imply an external biological community. If an organic material is biogenic, its lineage/organism or originating transformation must be traceable. Provenance does not make biological material automatically accessible or usable; acquisition and processing still require compatible capabilities and valid transformations. Non-organic environmental materials are unaffected.
 
 ## 8. Matrix completion sequence
 
