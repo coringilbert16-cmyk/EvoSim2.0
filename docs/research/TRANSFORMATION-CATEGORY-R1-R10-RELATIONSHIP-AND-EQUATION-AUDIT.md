@@ -420,3 +420,10 @@ The following interpretation rules now govern both documents:
 - The Information Foundation requires copying to use material and energy and distinguishes copied information content from its physical R10 carrier. D9 coordinates the copy and separate carrier/material operations; R9→R10 synthesis, where configured, supplies carrier material, not the copied information payload by itself.
 
 This reconciliation does not revise the seven functional categories, resource identities, hierarchy, or transaction contract. It does not approve additional pathways, coefficients, chemical equations, ATP values, kinetic laws or capabilities. The full constituent/energy conservation proof remains open until source-specific compositions, recipes, coproducts, residuals and energy mappings are specified.
+
+
+### Definition-level coverage note — 2026-12-03
+
+The category-level possible Category 2 routes R7→R6, R3→R2, R5→R4 and R10→R9 are not assigned to a specific D1–D10 initial-profile definition. D5 is limited to the configured processing of acquired constituent-bearing source materials (including N/P/S families); it is not a general-purpose implementation of those four routes. D8 deconstruction/recovery does not imply chemical conversion, and D6's R6→R7 storage synthesis does not imply R7→R6 mobilization. See Transformation Matrix Register §13.8 for the explicit profile-coverage gap and next decision gate.
+
+These routes remain possible category-level evolutionary options. They are not assumed necessary for the current initial organism; their need must be determined from lifecycle requirements before creating any new atomic definition.
