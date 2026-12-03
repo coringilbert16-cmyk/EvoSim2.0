@@ -1542,3 +1542,16 @@ This table records only the functional capability and prerequisite classes state
 
 **Dependency interpretation:** The table establishes functional prerequisite classes, not a fully typed capability graph. A named capability is not proof that its machinery exists, is currently functional, or can operate independently of the structure it maintains. The next dependency pass must identify, for each configured rule, its required machinery/structure, whether that machinery is itself functional, the upstream transformations that create/maintain it, and any alternative/redundant route. Conditional self-dependency remains unresolved until those edges are populated.
 
+
+
+#### 13.8 Category-level conversion examples not yet assigned to an initial-profile definition
+
+The category-level foundation lists possible Category 2 routes including R7→R6, R3→R2 plus other constituents, R5→R4 plus other constituents, and R10→R9 plus other constituents. These are not currently assigned to a specific D1–D10 definition in the initial-profile register.
+
+Important boundary:
+- D5 is the initial profile's N/P/S constituent-bearing source-processing definition. It must not be treated as a general-purpose R7, R3, R5 or R10 breakdown rule.
+- D8's deliberate deconstruction/recovery operation may return only material actually recovered to an explicitly mapped destination. That does not automatically establish chemical conversion of functional proteins to amino-acid building blocks, functional lipids to lipid precursors, stored carbohydrates to usable carbohydrates, or R10 material to R9 precursors.
+- D6's R6→R7 storage synthesis mapping does not imply the reverse R7→R6 mobilization route.
+- The category-level examples remain scientifically possible model routes, not mandatory initial-profile functions. No new transformation identity or dependency is assigned here.
+
+**Open profile-coverage question:** Determine from the initial organism's required lifecycle whether any of these conversion/recycling routes are needed for viability, maintenance, growth or reproduction. If needed, define them as separate versioned atomic operations with complete input/output, constituent, ATP, capability and residual accounting. If not needed in the initial profile, leave them unconfigured without removing the category's evolutionary extensibility.
