@@ -813,3 +813,8 @@ The five request outcomes are Committed, Rejected, Deferred, Failed and Indeterm
 This preserves AUD-084 attempt lifecycle, AUD-085 process/attempt identity, AUD-086 request idempotency, the shared atomic operation boundary and D8–D10 process-level non-atomicity. No partial authoritative effects are permitted for noncommitted outcomes; earlier commits within a multi-operation process remain valid.
 
 **Still open:** failure/diagnostic taxonomy, retry limits/backoff/scheduling, cancellation/timeouts, transaction-log schema, commit reconciliation and crash recovery, acknowledgement handling, concurrency/locking, persistence and implementation. No implementation or CI verification is established. Step 0.1 and the full transformation matrix remain incomplete.
+
+
+### Cross-artifact reconciliation — process and request contract scope (2026-12-03)
+
+The later approved decisions AUD-084–AUD-087 supersede earlier roadmap statements that the process transition graph, process/attempt identity, operation-request identity or authoritative request outcomes were still undecided. The seven-state lifecycle and transition graph apply to ExecutionAttempt; ProcessDefinition → ProcessExecution → ExecutionAttempt is the identity hierarchy; OperationRequest identity/idempotency and the five request outcomes are established at the abstract contract level. Older Step 7.5.7 scheduler labels and Step 7.4.6 evaluation results remain subordinate layers, not competing lifecycle/outcome sets. See Transformation Matrix Register §10.17 and Step 0.1 Cross-Artifact Audit reconciliation record. Transaction reconciliation/recovery protocol and implementation details remain open.
