@@ -940,3 +940,19 @@ Findings:
 - Target-specific energy/ATP coupling, complete constituent balances, precursor source recipes, component identities, structural predicates and capacities remain unresolved. D8–D10 remain coordinators, not ledger owners.
 
 G4-01–G4-18 are specified acceptance cases, **not executed**. No chemistry, stoichiometry, ATP value, kinetics, capacity, implementation, test, CI or empirical viability is claimed. G5 energy closure and remaining G2/G3/G6 profile-specific edges remain open; Step 0.1 remains in progress.
+
+### AUD-109 — G5 whole-system energy-source, ATP-coupling and reserve-closure audit
+
+**Status:** Energy-accounting boundaries specified; profile-specific sources, coupling, reserves and quantitative total-energy closure remain open. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.23.
+
+G5 reconciles the current energy model without introducing a second spendable currency:
+- ATP (E) remains the single intracellular spendable energy currency, separate from R1–R10.
+- Substrate chemical energy is not a shadow ATP-like inventory. A dual-role material is debited once from its material inventory; its energy conversion is coupled to the same operation.
+- Other physical energy stores, gradients or joule-valued states are profile-optional, typed and non-duplicative. They are not automatically fungible spendable currencies.
+- D1 selected passive uptake remains exactly ATP-neutral. D2 strict homolactic v1 remains +2 abstract ATP per glucose-equivalent. These are definition-specific; neither is generalized to other routes.
+- D3–D7 and supporting atomic operations have unresolved/route-specific energy effects. No generic zero, ATP cost, yield or surcharge is assumed.
+- D8–D10 own process coordination, not ATP ledgers. Each underlying atomic operation owns its own energy effect and commits it atomically with its material effects under AUD-089.
+- G1 must declare the founder's ATP reserve and provenance; G2 must map energy capabilities to physical realizers and bootstrap dependencies. D2's positive net yield does not prove a feasible first transaction.
+- A quantitative total-energy claim requires a common energy basis and accounting for modeled material-associated energy, ATP, other explicit stores/potentials, boundary fluxes and dissipation/heat without double counting. Current R-type abstractions and D2 net ATP result do not support a complete thermodynamic proof.
+
+G5-01–G5-20 are specified acceptance cases, **not executed**. No source identity, ATP costs/yields beyond D1/D2, reserve values, joule conversion, efficiency, heat quantity, thermodynamic proof, implementation, tests or empirical viability is approved. G2/G3/G4/G6 and G7 remain open; Step 0.1 remains in progress.
