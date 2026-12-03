@@ -1085,3 +1085,27 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Critical open matrix issue: R8 must not be assumed to equal peptidoglycan. PG precursor functional-pool mappings and the G4 representation of PG wall construction remain unresolved; D6 R8 and D7 external-support assembly do not automatically close this route.
 - User confirmation requested for the bounded reference bundle. No exact chemistry, strain, recipe, ATP cost, founder contents, viability, implementation or test result is approved/claimed.
 - Evidence references are listed in Matrix §13.32.8.
+
+
+### AUD-119 — Candidate A envelope/wall reference approved (2026-12-03)
+
+**Status:** APPROVED. **Authority:** Transformation Matrix Register §13.33.
+
+- Approved one bacterial-type cytoplasmic membrane, external peptidoglycan sacculus and predominantly cytosolic organization as the M1 envelope reference bundle.
+- Accessory wall polymers/proteins remain variable; LTA is a leading optional accessory and WTA is not mandatory. No diderm outer membrane, LPS, periplasm, internal membrane organelle or specialized compartment by default.
+- Exact membrane/PG chemistry and machinery remain open. PG is not R8 and requires its own precursor, carrier, translocation, polymerization/crosslinking and remodeling route. D8 repair must use explicit AUD-089 accounting.
+- No viability, implementation, simulation or test result claimed.
+
+
+### AUD-120 — Minimum M1 environment proposal
+
+**Status:** Evidence review complete; user confirmation requested. **Authority:** Transformation Matrix Register §13.34.
+
+- Recommended environment class: controlled aqueous, chemically defined, low-oxygen/anaerobic baseline; glucose as D1/D2 fermentable substrate; water and inorganic ions; chemically defined abiotic N/P/S source candidates; only those anabolic precursors, vitamins and cofactors required by selected genotype/machinery.
+- Avoid complex extracts (yeast extract, peptone, casein, lysate) and external biomass/detritus/waste. Chemically defined organic compounds require explicit abiotic provenance. No assumed external ecosystem.
+- Do not hard-code *L. lactis* strain auxotrophies. Defined-medium evidence shows strain-dependent amino-acid/vitamin requirements; the synthetic genotype may encode alternative biosynthetic capacity, subject to machinery and energy closure.
+- Strict homolactic fermentation is the intended baseline; oxygen-dependent respiration, photosynthesis, motility, HGT, dormancy and reproduction are not enabled by this environmental proposal.
+- Peptidoglycan requires specific amino-sugar and peptide precursors, membrane lipid carrier, translocation and polymerization/crosslinking; it is not supplied merely by glucose or R8. Exact precursor route and ATP coupling remain open.
+- Explicit gaps: R1 water acquisition/ownership; exact N/P/S source species and D4/D5 routes; PG precursor and membrane lipid source routes; amino-acid/protein and vitamin/cofactor supply; lactate/pH boundary; G5 reserve and first-transaction/first-repair feasibility; G2/G6 transport and maintenance machinery.
+- User confirmation requested for environment class and enabled modes only. Exact compounds, concentrations, pH, temperature, recipes and nutrient requirements remain undecided. No growth medium, viable organism, implementation or tests claimed.
+- Evidence: Jensen & Hammer 1993 (PMCID PMC195913); van Niel & Hahn-Hägerdal 1999; Bolotin et al. 2001 (PMCID PMC311110); Chapot-Chartier & Kulakauskas 2014 (PMCID PMC4155827); Typas et al. 2012 (PMCID PMC3282409).
