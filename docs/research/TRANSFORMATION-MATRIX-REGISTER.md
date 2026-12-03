@@ -400,3 +400,53 @@ This is an abstract process-accounting decision. It does not define replication 
 Material incorporated into new structures leaves its free-material inventory exactly once. Maintenance, repair or replacement of damaged structures does not automatically count as net growth. Incomplete construction is not credited as completed growth; it may exist only as an explicitly defined, independently accounted intermediate state. After each committed operation, D10 evaluates the actual organism state before requesting further operations.
 
 This is an abstract accounting decision. It does not define a quantitative growth metric, structure-specific validity criteria, biomass convention, growth rate, operation sequence, or detailed partial-construction representation.
+
+
+
+## 10.6 D1–D10 cross-transaction consistency audit — 2026-12-03
+
+**Audit scope:** Reconcile the approved abstract transaction definitions and decisions in §§10.1–10.5.9 against the shared transaction vocabulary, the D1–D10 workload/dependency crosswalk, the approved genome/process hierarchy and the current initial-profile definition register. This audit does not assign new chemistry, materials, equations, numerical parameters or runtime behavior.
+
+### 10.6.1 Confirmed consistency
+
+| Audit domain | Finding | Status |
+|---|---|---|
+| One authoritative material location | Environmental, acquired, precursor, free functional-material, incorporated-structure, organism-associated product and environmental-output locations are distinct. A material quantity cannot be spendable in more than one location. D4 constituent metadata is not a duplicate stock; D2 product is separately organism-associated. | **CONSISTENT** |
+| Transfer versus conversion | D1, D3 and D4 are boundary/location transfers. D2 and D5 change material form. D6 synthesizes functional materials. D7 organizes/incorporates already available materials. | **CONSISTENT** |
+| Constituent conservation | D4-acquired source composition remains represented; D5 accounts for used and unused constituents; D6 accounts for consumed inputs, complete target product, coproducts and residuals; D7 transfers incorporated matter from free pools into structure accounting. | **CONSISTENT AT ABSTRACT LEVEL** |
+| Process versus transaction ownership | D8–D10 coordinate requests and own no direct material debit/credit. Underlying committed transformations own their ledger effects. | **CONSISTENT** |
+| Atomicity and process failure | Each underlying fundamental operation commits atomically. D6/D7 do not leave partial authoritative debits or incomplete completed outputs. D8–D10 may retain earlier successful commits when a later operation fails; continuation evaluates current state. | **CONSISTENT**, subject to the Core Simulation Engine's detailed process-state contract |
+| Intermediate states | Partial D7 construction is valid only when explicitly defined and independently accounted. D9 tracks applicable lifecycle progress; D10 does not count incomplete construction as completed growth. | **CONSISTENT**, provided no accidental partial commit is introduced |
+| Genome and engine responsibilities | Genome configures biological capabilities and D8–D10 regulation; processes coordinate fundamental requests; the Core Simulation Engine retains universal scheduling, validation, arbitration and atomic commitment. | **CONSISTENT AT CONCEPTUAL LEVEL** |
+| Material/energy separation | ATP/E is distinct from R1–R10 and cannot replace material constituent accounting. D1's selected passive uptake has exactly zero ATP delta; D2's approved net result is +2 abstract ATP per glucose-equivalent. | **PARTIALLY SPECIFIED**; other energy effects remain open |
+
+### 10.6.2 Unresolved operation-coverage gaps
+
+These are not proven contradictions in the approved accounting rules. They are missing or unassigned lower-level operation definitions needed to demonstrate that the current process definitions can be completed using the current fundamental-operation set.
+
+1. **D9 heritable-information copying/variation:** D9 is a ProcessDefinition and cannot directly mutate authoritative heritable state. The currently enumerated D1–D7 definitions do not explicitly identify an atomic heritable-state copying/variation operation. D6 synthesis may account for physical material synthesis, but it must not be presumed to implement sequence/information copying. A valid lower-level information-state operation or an explicit approved extension to the operation architecture is needed.
+2. **D8 dismantling/deconstruction:** D8 includes turnover/dismantling, but D1–D7 do not currently identify a distinct atomic operation that disassembles an incorporated structure and accounts for recovered materials, unrecovered residuals and structural-state changes. D7 is assembly/construction and must not silently be treated as its inverse.
+3. **D10 net-loss accounting:** D10's net-growth criterion requires gains and losses to be compared. D8 includes turnover/dismantling, but no explicit general structural loss/degradation operation or complete mapping of all loss events is currently established. Growth must not be credited from gross addition alone where relevant losses are unaccounted.
+
+These gaps require explicit design decisions before the abstract operation set can be declared complete. Do not invent D11+ identities, fold these functions into D1–D7 by assumption, or infer that a process may directly mutate state.
+
+### 10.6.3 Additional unresolved contracts
+
+- **D9 parent/candidate-offspring accounting:** Define the authoritative state and inventory ownership for parent, candidate offspring and successfully established offspring, including material/information allocation and the exact establishment boundary. No parent strategy or allocation ratio is implied.
+- **Process execution state:** The Core Simulation Engine must eventually define how multi-request processes represent accepted, committed, failed, deferred and outstanding work; interruption/resumption and retry semantics remain open. D8–D10 do not independently own scheduler behavior.
+- **Energy completeness:** D3, D4–D7 and D8–D10 have no universal ATP cost/yield. Each configured operation must explicitly declare energy effects or explicitly declare none before quantitative energy balance can close.
+- **Genome mapping:** The conceptual genome → D8–D10 → fundamental-operation control hierarchy is approved, but the schema, gene-to-capability/process mapping and regulatory representation remain open.
+- **Quantitative and material specificity:** Exact material identities, route compatibility, stoichiometry, coefficients, recovery fractions, capacities, kinetics and operating ranges remain outside this abstract audit.
+
+### 10.6.4 Audit conclusion and next sequence
+
+**Conclusion:** The approved D1–D10 accounting rules are mutually consistent at the abstract level where they define transaction ownership, material conservation, transformation boundaries, atomicity and process orchestration. The full operation architecture is **NOT YET CLOSED** because D9 information copying, D8 deconstruction/recovery and D10 structural-loss accounting are not yet mapped to explicit atomic operations. Energy completeness, D9 parent/offspring ownership and process execution-state details also remain open.
+
+Recommended next sequence:
+1. Decide how heritable-information copying/variation is represented as an atomic operation.
+2. Decide how structural dismantling/deconstruction and recovery are represented.
+3. Decide how structural loss/degradation is represented and how D10 evaluates net growth.
+4. Re-run the cross-transaction audit after those decisions.
+5. Only then proceed to source-specific materials, equations and quantitative parameters.
+
+No new operation identity, material pathway, chemistry or numerical behavior is approved by this audit.
