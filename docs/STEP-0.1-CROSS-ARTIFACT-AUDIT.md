@@ -700,3 +700,13 @@ This decision defines process accounting only. It does not establish operation s
 | AUD-074 | User approval dated 2026-12-03; genome and ProcessDefinition control hierarchy; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved the conceptual genome → D8/D9/D10 → D1–D7 architecture, with the Core Simulation Engine retaining universal execution and transaction responsibilities. | Record the distinction between genomic biological configuration, process-level coordination, fundamental transformations and engine-level execution/commitment. Synchronize repository and board. Preserve detailed genome schema and regulatory implementation as open work. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
 
 This decision does not define a complete genome schema, gene-to-process mapping, regulatory-network representation, execution schedule or detailed D8–D10 algorithms.
+
+
+
+### AUD-075 — D9 replication and offspring-establishment accounting approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-075 | User approval dated 2026-12-03; D9 replication/establishment ProcessDefinition; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved per-operation atomicity without automatic process-wide atomicity, explicit progress states, preservation of committed work, no implicit rollback/discard, and successful-offspring credit only after declared establishment requirements are met. | Record D9-specific process accounting and synchronize repository and board. Preserve open questions about mechanisms, ratios, operation order, viability criteria, retry policies and state representation. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
+
+This decision does not define replication mechanisms, genome-copying chemistry, allocation ratios, operation order, offspring viability criteria, retry policies or detailed state representation.
