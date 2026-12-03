@@ -690,3 +690,13 @@ This is an abstract accounting decision only. It does not select assembly recipe
 | AUD-073 | User approval dated 2026-12-03; D8 maintenance ProcessDefinition; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved per-operation atomicity without automatic process-wide atomicity, preservation of committed work, state re-evaluation after failure, explicit operation status and no implicit rollback. | Record the process-level transaction boundary and synchronize repository and board. Preserve open questions about operation sequencing, retries, scheduling and genome control. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
 
 This decision defines process accounting only. It does not establish operation sequences, retry policies, scheduling details or genome-control architecture.
+
+
+
+### AUD-074 — Genome configuration and regulation architecture approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-074 | User approval dated 2026-12-03; genome and ProcessDefinition control hierarchy; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved the conceptual genome → D8/D9/D10 → D1–D7 architecture, with the Core Simulation Engine retaining universal execution and transaction responsibilities. | Record the distinction between genomic biological configuration, process-level coordination, fundamental transformations and engine-level execution/commitment. Synchronize repository and board. Preserve detailed genome schema and regulatory implementation as open work. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
+
+This decision does not define a complete genome schema, gene-to-process mapping, regulatory-network representation, execution schedule or detailed D8–D10 algorithms.
