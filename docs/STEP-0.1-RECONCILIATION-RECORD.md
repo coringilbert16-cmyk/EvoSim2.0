@@ -199,3 +199,12 @@ Candidate evolvable traits include export-system presence/architecture; lactate 
 D3 v1 is not an evolutionary ceiling. Alternative scientifically supported routes may evolve as appropriately versioned rules with their own driving forces, coupling, inputs, outputs and complete material/energy accounting. Proton-coupled export may affect electrochemical gradients, but that is not itself an ATP credit; the model must explicitly decide how such energetic state is represented. D2 and D3 remain separate atomic operations.
 
 Key consistency risk: total lactate alone may not define the transport driving force because lactate/lactic-acid speciation depends on pH; proton/ion-coupled routes may also affect electrochemical state. Full findings, scientific sources and open decisions are in Transformation Matrix Register §10.24. No lineage, mechanism, rate law, coupling coefficient, numerical calibration, genetic encoding or implementation is approved.
+
+
+## AUD-095 — D4 constituent acquisition audit (2026-12-03)
+
+Completed a definition-level variable/evolutionary audit of D4 under AUD-090. D4 remains a location/ownership transfer into the single authoritative acquired-material inventory. N/P/S identities and quantities are constituent metadata, not separate spendable pools. All represented co-constituents of an acquired source material remain accounted; chemical isolation, fixation, reduction, hydrolysis and precursor synthesis are separate transformations.
+
+The audit identifies source-form repertoire, transport architecture/specificity, kinetics, transporter abundance and regulation, energy coupling, envelope/geometry, nutrient sensing and environmental response as candidate variable traits. N/P/S mechanisms are diverse and lineage-dependent. Environmental elemental presence does not imply accessibility or bioavailability, and organic nutrient sources remain subject to the evolutionary-tree provenance restriction. D4 and D5 remain distinct.
+
+Full findings, scientific sources and open decisions are in Transformation Matrix Register §10.25. No reference lineage, source catalogue, transporter, kinetic law, numerical calibration, genetic encoding or implementation is approved.
