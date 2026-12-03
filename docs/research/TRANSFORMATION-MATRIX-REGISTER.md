@@ -939,3 +939,72 @@ This is an abstract definition-level audit, not a final kinetic model or impleme
 Alternative mechanisms must be represented by appropriately defined/versioned transformation mechanisms or configurations with their own inputs, outputs, coupling, energy/material costs, stoichiometry, capacities, dependencies and conservation rules. They must not be forced through D1's passive-gradient rule or its exact ATP-neutral accounting. Conversely, D1 v1 remains passive, gradient-constrained and exactly ATP-neutral. Mechanistic transitions and their heritable/regulatory/developmental routes must be biologically plausible; the principle does not authorize arbitrary instantaneous mechanism switching or violations of universal physical/accounting invariants.
 
 This decision applies the AUD-090 evolutionary-mutability principle: the initial profile is a starting phenotype, not a hard ceiling on future biological innovation. The specific alternative pathways, mutation/innovation mechanisms, genetic encoding, transition intermediates and parameterization remain open for later evidence-based definition. D1's profile-specific scope and its open kinetic/internal-glucose questions remain valid, but must not be interpreted as excluding alternative uptake evolution.
+
+
+### 10.23 AUD-093 — D2 variable and evolutionary-mechanism audit (2026-12-03)
+
+**Scope:** Definition-level audit of `mvs.glucose.homolactic_fermentation` v1 under AUD-090 and the already-approved universal evolvable-transformation rules. This records candidate biological variation and unresolved modeling work; it does not finalize a kinetic law, lineage, genetic encoding or numerical parameter.
+
+#### A. D2 v1 boundaries that remain specific to this definition
+
+- One glucose-equivalent is consumed from organism-owned R6 per reaction-equivalent.
+- Two lactate-equivalents are produced into the explicitly accounted organism-associated product/intermediate inventory.
+- Net ATP reserve change is +2 abstract E units per glucose-equivalent actually reacted and committed.
+- No CO₂ is produced by this strict homolactic definition; no oxygen input is required.
+- Redox-cofactor recycling is included in the aggregate configured pathway capability at this abstraction; it is not a separate spendable material/energy pool.
+- Lactate release remains a separate D3 operation. Product accumulation/tolerance and ATP receiving capacity constrain feasible extent.
+- Material and ATP changes commit together atomically. A rejected or uncommitted proposal changes none of them. ATP yield scales only with committed reaction extent.
+
+These are the rules of D2 v1, not universal metabolic laws. They must not be imposed on all descendants or all energy metabolism.
+
+#### B. Candidate evolvable and dynamically variable traits
+
+1. **Pathway presence, identity and topology:** presence/absence, alternative pathway families, branch configuration, reaction sequence and use of alternative intermediates. A descendant may retain, modify, replace or combine pathways where biologically plausible.
+2. **Substrate range and entry route:** glucose affinity/use, compatible alternative carbohydrate substrates, substrate-processing/entry routes and transport dependencies. A changed substrate mapping is a changed validated biological rule, not a relabeling of R6.
+3. **Catalytic machinery:** enzyme-system presence/type, sequence/structure, substrate and cofactor specificity, catalytic effectiveness, affinity, turnover, stability, temperature/pH operating range and inhibition sensitivity.
+4. **Enzyme abundance and allocation:** gene dosage/copy variation where relevant, expression level, transcriptional/translational regulation, induction/repression, protein turnover, localization and allocation among competing functions. Actual active abundance is distinct from inherited potential abundance.
+5. **Pathway regulation and flux control:** allosteric feedback, substrate/product inhibition, regulatory thresholds/responses, branch-point control and context-dependent expression. Regulatory response may evolve independently from catalytic properties.
+6. **Redox management:** cofactor specificity, availability, recycling/regeneration capacity, redox balance and alternative electron-accepting/donating routes. At the current D2 abstraction these remain part of configured pathway capability unless separately represented state is necessary to explain behavior; do not invent a second spendable energy currency.
+7. **ATP generation and coupling:** valid substrate-level phosphorylation steps, coupling architecture, net yield and ATP-generation capacity may differ in evolved pathways. D2 v1 retains exactly +2 E per glucose-equivalent. Alternative yields must follow from the actual chemically/energetically valid pathway and accounting; they are not free tunable bonuses.
+8. **Realized rate/capacity:** derive from active machinery abundance, catalytic properties, substrate availability, pathway bottlenecks, regulation, redox/cofactor state, product inhibition and environmental conditions. Avoid an opaque independent maximum that duplicates mechanistic traits; a derived ceiling may be retained for validation.
+9. **Physiological/environmental state:** intracellular substrate/intermediate levels, cofactor/redox state if represented, ATP reserve/headroom, product accumulation, pH, temperature, ionic conditions and other supported environmental modifiers affect realized flux. These are not automatically inherited traits.
+10. **Product spectrum and handling:** lactate tolerance, product inhibition, export dependence, product-associated pH effects and capacity for other products can vary with pathway configuration. Any changed product spectrum requires explicit product identities, destinations, residuals and complete material/redox/energy accounting.
+11. **Trade-offs and allocation:** enzyme synthesis/maintenance burden, proteome allocation, substrate competition, ATP yield versus flux, redox balance, product toxicity and environmental tolerance can create context-dependent trade-offs. Do not assign a predetermined fitness advantage.
+
+For each candidate trait, genetic, regulatory, developmental, physiological and environmental routes must be considered separately; include only those supported by the organism/profile and chosen abstraction. Not every route applies to every variable.
+
+#### C. Evolutionary scope and invariant constraints
+
+The universal transformation specification already establishes that an organism's expressed transformation rule is heritable/versioned and mutable: descendants may change valid inputs, outputs, intermediates, coefficients, stoichiometry, route, conditions, rate/capacity and ATP cost/yield/coupling. Therefore strict homolactic fermentation is not an evolutionary ceiling. Alternative homolactic variants, mixed-acid/heterolactic routes, acetate/ethanol/formate/succinate-producing routes, respiratory modules or other scientifically supported energy strategies may be candidates, not a prescribed or exhaustive list.
+
+Each alternative must be represented by a valid versioned rule/configuration and pass the same universal checks: constituent/material balance at the selected resolution; chemical/physical possibility; redox/electron balance where relevant; valid energy/ATP accounting; explicit products, coproducts, intermediates and residuals; valid inputs/conditions/capabilities; and atomic all-or-none commit. A different yield or product profile is allowed only when justified by the actual route, not by arbitrary mutation of a coefficient. D2 v1 itself remains unchanged unless an actual descendant rule/version is created.
+
+Universal conservation, physical/chemical validity, energy accounting, ownership, transaction and numerical validity are not evolvable. A valid variant is not automatically advantageous; consequences and selection emerge in context.
+
+#### D. Consistency checks and risks
+
+- Preserve the distinction between pathway stoichiometry/yield per reaction extent and realized reaction rate/flux. Evolving rate does not silently change the approved D2 v1 yield.
+- Preserve explicit lactate inventory and D3 as a separate release operation; no automatic export or hidden waste pool.
+- Product accumulation can constrain further D2 execution; D3's unresolved export mechanism/coupling/capacity remains a dependency, not an implicit D2 effect.
+- ATP reserve headroom can constrain commit; no ATP is credited for uncommitted extent.
+- Do not charge enzyme synthesis/maintenance as an unexplained hidden D2 debit. Those costs belong in the relevant material synthesis and maintenance transformations; D2's +2 is the approved net yield for the selected pathway definition.
+- Do not silently make D2 oxygen-dependent or respiratory. Oxygen-free strict homolactic v1 remains scoped as written; respiratory or mixed pathways require distinct valid definitions/configurations.
+- The abstract redox-recycling function is not a free source of energy. If future model resolution exposes cofactors/intermediates, account for their cycling and conservation without duplicating the current abstract pool.
+
+#### E. Open work — not decided by this audit
+
+1. Select and justify the reference lineage/profile for D2 v1.
+2. Choose the kinetic/rate-law family, catalytic parameters, substrate dependence/saturation, inhibition and flux-control representation.
+3. Define genetic versus regulatory encoding of pathway architecture, enzyme properties and abundance.
+4. Define expression, turnover, localization and resource/ATP costs at the chosen abstraction.
+5. Decide whether redox/cofactor state must be explicit or remains aggregate, and specify its constraints if exposed.
+6. Define product accumulation/tolerance and the coupling to D3 export without merging their transactions.
+7. Define ATP reserve capacity/headroom and the relation to other ATP-consuming processes.
+8. Define supported environmental modifiers, including temperature and pH, and any relevant environmental acid/base coupling.
+9. Define canonical time unit, evaluation interval, trigger/frequency and maximum extent per evaluation.
+10. Define how alternative pathway rule variants and transitions are generated, inherited, versioned and validated.
+11. Calibrate parameters against a declared reference organism/profile and evidence; no values are inferred here.
+
+Scientific grounding consulted: “Systems biology of lactic acid bacteria: For food and thought” (2020; https://pmc.ncbi.nlm.nih.gov/articles/PMC7489361/); “The vast landscape of carbohydrate fermentation in prokaryotes” (2024; https://pmc.ncbi.nlm.nih.gov/articles/PMC11187502/); “Glycolysis for Microbiome Generation” (2015; https://journals.asm.org/doi/10.1128/microbiolspec.mbp-0014-2014); “Lactic metabolism revisited” (2015; https://doi.org/10.1016/j.cofs.2015.03.001); “Metabolic energy conservation for fermentative product formation” (2021; https://pmc.ncbi.nlm.nih.gov/articles/PMC8085960/); Zhang et al., “A New Pathway for Forming Acetate and Synthesizing ATP during Fermentation in Bacteria” (2021; https://pmc.ncbi.nlm.nih.gov/articles/PMC8231725/).
+
+This is a definition-level audit, not a final kinetic model, pathway catalogue or implementation. Step 0.1 remains in progress; no implementation, tests or CI are implied.
