@@ -728,3 +728,11 @@ Growth is credited only for a net increase in valid, functioning biological stru
 ### D1–D10 abstract transaction consistency audit — 2026-12-03
 
 The approved abstract rules are consistent for inventory ownership, transfer/conversion boundaries, constituent conservation, process-versus-transaction responsibilities, per-operation atomicity and genome/engine separation. The operation architecture remains open because three lower-level capabilities are not mapped to explicit atomic operations: heritable-information copying/variation for D9, structural deconstruction/recovery for D8, and structural-loss/degradation accounting needed for D10 net growth. D9 parent/candidate-offspring ownership, process execution-state semantics, non-D1/D2 ATP effects and genome mapping also remain unresolved. Resolve operation coverage before material-specific equations. See Transformation Matrix Register §10.6.
+
+
+
+### D9 heritable-information copying — APPROVED 2026-12-03
+
+D9 must request an explicit atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. This information-state operation is distinct from synthesis of its physical carrier/material. Variation is allowed only through explicitly configured rules. The operation commits atomically through the shared transformation mechanism; D9 coordinates the request and does not directly mutate authoritative heritable state.
+
+Do not assign a new operation identifier or presume copying chemistry, fidelity, mutation rules, physical carrier synthesis, allocation, operation order, ATP effects or runtime schema. See Transformation Matrix Register §10.7.
