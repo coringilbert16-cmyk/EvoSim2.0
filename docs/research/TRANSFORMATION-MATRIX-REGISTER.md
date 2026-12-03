@@ -1303,3 +1303,30 @@ Two possible additional definitions remain conditional and are **not** assigned 
 2. Candidate-to-organism identity/ownership/registry transition, only if establishment requires a non-derivable authoritative state change. Candidate establishment remains derived from committed candidate state by default; D9 must not silently perform a separate authoritative transition.
 
 No detailed chemistry, mutation spectrum, copying fidelity/error rate, recovery fraction, threshold, kinetic law, sequence, ATP effect or implementation schema is selected. These are abstract definition contracts only. Step 0.1 remains in progress; approval does not imply implementation, tests, CI or complete board parity.
+
+
+---
+
+## Register maintenance — historical audit supersession and current closure status (2026-12-03)
+
+This note clarifies the status of earlier audit snapshots; it does not introduce a new scientific decision.
+
+- The operation-coverage gaps identified in §10.6 were closed at the abstract contract level by §§10.7–10.10 and further reconciled by AUD-096–098.
+- The supporting-operation canonical-identity gap recorded in §§10.7–10.10, §10.27 and §10.28 was closed by AUD-099 in §10.29. The canonical IDs in §10.29 are authoritative; earlier statements that IDs were not yet assigned describe the status at the time of those earlier entries.
+- The three supporting definitions are additional Fundamental Transformations, not new D-numbered initial-profile entries. D1–D7 remain the seven initial-profile Fundamental Transformations; D8–D10 remain the three initial-profile biological ProcessDefinitions.
+- Candidate establishment is derived from committed candidate state and declared criteria by default. A separate atomic operation is required only if a genuinely independent authoritative identity/ownership/registry state transition cannot be derived.
+- The earlier §10.6 recommended sequence is historical. The current next gate is no longer to decide whether the three supporting operations exist or what their identities are. It is to complete the end-to-end relationship audit across the now-defined operation/process inventory.
+
+### Remaining matrix-completion work
+
+The abstract operation coverage and transaction boundaries are established for the current inventory, but the register remains **IN PROGRESS** because the following cross-definition work is not yet complete:
+
+1. Populate each fundamental and supporting transformation's direct R1–R10/material/constituent effects, preserving "no effect", "conditional", and "undecided" as distinct states.
+2. Complete source-to-destination and intermediate-state paths, including coproducts, residuals, recovered material, structural incorporation/loss, information-state lineage and candidate allocation.
+3. Trace each operation's required capabilities, machinery, structures, templates, upstream transformations and environmental conditions; identify missing links, circular dependencies and unsupported prerequisites.
+4. Reconcile ATP/energy inputs, outputs, coupling and explicit zero-effect declarations without inventing unresolved values.
+5. Trace D8–D10 process objectives and modes to the underlying requests and commits, including interruption, retry, candidate failure and net-functioning-structure evaluation.
+6. Run a complete constituent/material and energy conservation audit across representative end-to-end pathways and failure/interruption branches.
+7. Keep detailed chemistry, stoichiometry, kinetics, capacity, numerical calibration and implementation status separate from abstract architectural closure.
+
+**Current disposition:** AUD-098 and AUD-099 are closed. The abstract transaction architecture is substantially established. The complete dependency/resource/energy relationship matrix and end-to-end conservation proof remain open; therefore the overall Transformation Matrix is not yet complete or implementation-ready.
