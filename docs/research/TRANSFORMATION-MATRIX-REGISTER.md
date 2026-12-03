@@ -1196,7 +1196,7 @@ This is a contract reconciliation, not a claim that all D1–D7 chemical recipes
 
 ## 10.27 — AUD-097: D8–D10 process-level transaction reconciliation (2026-12-03)
 
-**STATUS: AUDIT COMPLETE AT ABSTRACT ACCOUNTING LEVEL; TWO CONTRACT CLARIFICATIONS PRESENTED FOR USER DECISION**
+**STATUS: AUDIT COMPLETE; DECISIONS A AND B APPROVED BY USER 2026-12-03**
 
 ### Confirmed consistent
 
@@ -1210,17 +1210,17 @@ This is a contract reconciliation, not a claim that all D1–D7 chemical recipes
 8. **D10 accounting.** Growth is not gross construction. It requires a net increase in valid, functioning structure; structural losses and material disposition are explicit. Repair/replacement is not automatically growth. A valid partial intermediate is accounted but is not credited as completed growth.
 9. **AUD-089 fit.** Each underlying atomic operation fits OperationRequest → OperationExecution → Transaction/Commit plus append-only history. The process record aggregates references and progress; it does not replace or duplicate operation transactions.
 
-### Open issue A — identity/classification of supporting atomic operations
+### Approved decision A — canonical identity/classification of supporting atomic operations
 
 The approved process definitions require atomic operations beyond the seven currently named D1–D7 definitions: at minimum heritable-information copying, structural deconstruction/recovery, and structural-loss handling. Existing decisions explicitly require these operations but do not assign canonical definition IDs or settle how the definitions are represented in the hierarchy and transformation register. They must not be hidden as process-level state edits or incorrectly forced into an unrelated D1–D7 definition.
 
-**Recommendation for approval:** define each as a first-class, versioned fundamental transformation (or explicitly identify an existing compatible fundamental definition where its semantics genuinely fit), with its own canonical definition ID, inputs, outputs, complete conservation/accounting contract, and AUD-089 transaction behavior. D8–D10 remain ProcessDefinitions that request them. D8 deconstruction may serve D10 structural loss only where the operation's semantics fit; otherwise a distinct loss definition is required.
+**APPROVED:** Each required supporting atomic operation must be represented by a first-class, versioned Fundamental Transformation definition, unless an existing canonical definition is demonstrated to be semantically compatible. Each definition must have its own canonical identity and specify inputs, outputs, complete conservation/accounting, and AUD-089 transaction behavior. D8–D10 remain ProcessDefinitions that request these operations; they do not perform the state changes themselves. D8 deconstruction/recovery may also serve a D10 structural-loss case only where the semantics genuinely match; otherwise a distinct structural-loss definition is required. D1–D7 remain the current initial-profile fundamental definitions, not a closed or universal catalogue; adding further fundamental definitions does not alter their approved classification.
 
-### Open issue B — bounded ProcessExecution objectives and completion
+### Approved decision B — bounded ProcessExecution objectives and completion
 
 AUD-083–085 establish process lifecycle and identity, while D8–D10 definitions establish broad objectives. However, the boundary between one ProcessExecution and recurring biological activity, and the exact process-specific completion predicates, are not yet uniformly stated. This matters especially for D8's recurring baseline-maintenance mode and D10's net-growth comparison.
 
-**Recommendation for approval:** each ProcessExecution pins its exact ProcessDefinition version and selected configuration/mode, has a declared objective and evaluation baseline/context, and completes only when its objective predicate is satisfied. A recurring D8 baseline-maintenance function should run as bounded executions (for example, one maintenance evaluation/work episode per invocation), with later invocations creating new ProcessExecutions rather than keeping one execution permanently open. D9 completes only on declared offspring-establishment criteria. D10 evaluates net change in valid, functioning structure against its declared baseline, accounting for all relevant structural additions and losses during the execution. These are process-level completion rules, not new material transformations or process-wide atomicity.
+**APPROVED:** Each ProcessExecution pins its exact ProcessDefinition version and selected configuration/mode, declares its objective and evaluation baseline/context, and completes only when its objective predicate is satisfied. Recurring D8 baseline maintenance runs as bounded executions (one maintenance evaluation/work episode per invocation); later invocations create new ProcessExecutions rather than keeping one execution permanently open. D9 completes only when its declared offspring-establishment criteria are met. D10 evaluates net change in valid, functioning structure against its declared baseline, accounting for relevant structural additions and losses during that execution. These are process-level completion rules, not new material transformations or process-wide atomicity.
 
 ### Cross-definition guardrails
 
@@ -1229,6 +1229,6 @@ AUD-083–085 establish process lifecycle and identity, while D8–D10 definitio
 - A process retry cannot blindly replay a committed request; an unchanged uncommitted request follows AUD-087/088 identity and reconciliation rules.
 - No request or process metadata reserves inventory or changes biological state.
 - No candidate offspring, repaired structure, recovered material or net growth is credited merely because a process was requested or an operation was proposed.
-- No new operation identity, completion metric, numerical threshold, kinetic law, sequencing policy, retry schedule or implementation mechanism is approved by this audit.
+- No specific canonical IDs, detailed molecular recipes, numerical completion thresholds, kinetic laws, operation sequencing policy, retry schedule or implementation mechanism is selected by these approvals.
 
-**Disposition:** D8–D10's abstract transaction accounting is internally consistent with AUD-083–089. The two recommendations above require explicit user approval before being treated as settled architecture. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity completion is implied.
+**Disposition:** D8–D10's abstract transaction accounting is internally consistent with AUD-083–089. Decisions A and B are approved architecture. Definition-level specification of the supporting operations, exact process objectives/criteria where not already defined, and implementation mechanisms remain follow-on work. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity completion is implied.
