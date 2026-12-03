@@ -1678,3 +1678,137 @@ These equations close the abstract material/ATP ledger for this pathway at its a
 | T15 — Indeterminate commit | Commit acknowledgement is lost after a request may have committed | Do not blindly retry; reconcile transaction/request identity and authoritative state before another attempt | AUD-086–089 contract approved; implementation test not run |
 
 **Result:** The acceptance suite now covers the major transaction-boundary failure modes at the abstract level. It is a specification checklist only; no executable test suite, implementation, CI result or empirical conservation proof is claimed. D4–D7 test fixtures cannot be numerically instantiated until source/product compositions and target recipes are specified.
+
+
+## 13.15 — D4/D5 source-material and constituent-accounting interface (AUD-101; audit specification, 2026-12-03)
+
+**Status: Abstract interfaces reconciled; no new source chemistry, route, product identity, coefficient, ATP value, or numerical parameter approved.** This section resolves the D4/D5 boundary against the live definition cards, the approved single-inventory decision in AUD-096, the common material/energy accounting contract in Step 7.4.5, and the AUD-089 transaction contract.
+
+### 13.15.1 Controlling interpretation and inventory domains
+
+AUD-096 controls over any earlier D4 wording that could be read as crediting a selected N, P, or S constituent directly into a separate usable-precursor inventory.
+
+- **D4 acquires complete represented source material.** For the selected accessible source material and committed transfer extent, every represented constituent and co-constituent moves together from the environmental source location into the one authoritative organism-owned acquired-material inventory.
+- **N/P/S are typed composition metadata.** They identify conserved constituent quantities within material records. They are not three separate spendable pools, and a selected constituent is not detached from its source compound by D4.
+- **D5 processes acquired material.** It may change material form and partition constituents only through an explicitly configured, chemically valid, fully accounted processing rule.
+- **Usable R1–R10 functional pools are credited only when an output has an approved, compatible functional mapping.** A constituent's presence alone does not establish that an output is usable as R2, R4, R6, R9, or any other R-pool.
+- **Unmapped outputs remain explicitly identified and accounted.** They may be represented as defined intermediates, retained/unprocessed acquired material, coproducts or residuals within the existing material-accounting architecture. This does not authorize a new canonical R-type or an untracked hidden pool.
+- Material location, material identity/form, ownership, and constituent composition are distinct dimensions. A location transfer does not itself change chemical form; processing does not itself imply that a product is biologically usable.
+
+### 13.15.2 Shared composition basis
+
+Each environmental source record, acquired-material record, D5 input, and D5 output must declare a compatible material/composition basis. Comparisons and balances are valid only after conversion to the same declared basis and units.
+
+For each represented constituent (k), define a composition vector component (a_k(m)) for material quantity (m). The vector must include every constituent represented at the model's selected resolution, not only the N, P, or S constituent that motivated acquisition. Source-material identity and quantity must accompany the vector; a vector without its material identity/basis is insufficient to authorize a transfer or conversion.
+
+The representation may be compound-based, aggregate-material-based, or another explicitly versioned abstraction. This audit does not select atom-level chemistry or require a universal molecular inventory. It does require that the chosen representation be internally consistent across source debit, acquired credit, processing inputs, outputs, retained material, and residual destinations.
+
+### 13.15.3 D4 — acquisition/transfer contract
+
+**Request identity and selection**
+1. Identify the exact environmental source location and source-material record(s), selected constituent (N, P, or S), organism, destination acquired-material inventory, and exact D4 definition version.
+2. Identify the source material form and declared composition vector. The selected constituent must be present in a locally accessible form accepted by the organism's expressed, inherited acquisition rule.
+3. Declare the requested transfer extent and the rule/capability basis that permits boundary passage. The selected constituent is a selection/compatibility criterion, not permission to extract that element from the source compound.
+
+**Feasibility**
+- Source quantity and accessibility, boundary/barrier passage, transport direction/gradient or coupling, current expressed capability, environmental/internal conditions, and destination capacity must all be evaluated from the authoritative state basis.
+- Realized extent is bounded by the request, compatible accessible source quantity, transport capability and destination capacity. A pending request does not reserve material; competing requests are reconciled against authoritative source state and atomic commit prevents double debit.
+- N, P, and S availability/configurations are evaluated independently. A material containing multiple selected constituents may be eligible for multiple routes only if each committed acquisition refers to distinct available source quantities; the same physical material cannot be acquired twice by counting different constituent labels.
+- Passive, facilitated, ion-coupled, and ATP-coupled acquisition remain possible evolved strategies where biologically valid. D4 v1 does not assume one universal mechanism or ATP effect. Any coupling must declare and account for its energy/ATP effects.
+
+**Atomic state effect**
+For a committed transfer extent (q), with declared source composition vector (mathbf{a}(q)):
+
+[
+Delta mathbf{E}_{source}=-mathbf{a}(q),qquad
+Delta mathbf{A}_{acquired}=+mathbf{a}(q)
+]
+
+where (mathbf{E}_{source}) is the environmental source-material record and (mathbf{A}_{acquired}) is the single authoritative acquired-material inventory. The vector and material identity are unchanged by D4. The selected N/P/S quantity is recorded as metadata within that transferred material record. Any declared ATP/energy effect is a separate balanced ledger effect; otherwise it remains unspecified, not implicitly zero.
+
+The source debit, acquired-material credit, ownership/provenance update, and declared energy effects commit atomically under AUD-089. A failed, rejected, deferred, or uncommitted request changes none of these authoritative states.
+
+**Explicit exclusions:** D4 does not isolate a constituent, strip co-constituents, hydrolyze, reduce, oxidize, fix, liberate bound nutrients, synthesize a precursor, credit an R-pool, or create a second acquired-material pool. Each such state change requires a separately defined compatible transformation.
+
+### 13.15.4 D5 — processing/conversion contract
+
+**Request identity and inputs**
+1. Identify the acquired-material record(s), exact material identities, declared composition vectors, selected N/P/S family (or explicitly compatible constituent set), requested extent, and exact D5 route/version.
+2. Identify the inherited, expressed processing capability and all required conditions, machinery, co-inputs, cofactors, and energy inputs. These remain route-specific and unresolved until supported by evidence.
+3. Confirm the input material is organism-associated and available in authoritative state. Environmental presence alone is not a D5 input; D4 or another valid acquisition/transfer operation must first make it organism-associated unless a separately approved route says otherwise.
+
+**Outputs and disposition**
+A D5 rule must declare every output class before evaluation:
+- mapped usable intermediates/precursors, credited only to an established compatible R1–R10 functional pool;
+- explicitly identified intermediate products that are not yet mapped to an R-pool;
+- coproducts and byproducts;
+- unprocessed or retained source material;
+- recoverable material;
+- residuals/waste and any declared environmental release;
+- any material retained in an authoritative structure, only if that is explicitly within the selected operation's semantics (D5 does not thereby become D7).
+
+No output may be omitted because it is considered unusable or biologically unimportant. A product's destination and functional usability are separate declarations. D5 does not synthesize proteins, functional lipids, structural polymers, or information-bearing polymers; those remain D6 synthesis functions.
+
+**Constituent balance**
+For each represented constituent (k), a configured D5 rule must satisfy:
+
+[
+sum_{iin inputs} a_k(i)+sum_{jin coinputs}a_k(j)
+=
+sum_{pin products}a_k(p)
++sum_{cin coproducts}a_k(c)
++sum_{rin retained/unprocessed}a_k(r)
++sum_{win residuals}a_k(w)
+]
+
+The equality applies to the complete declared input/output boundary and common composition basis. If the rule includes environmental releases or other destinations, those are explicit output terms in the same balance. No constituent may be created, lost, silently reclassified, or counted in two destinations. Constituents remain typed; N cannot balance as P or S, and vice versa.
+
+**Energy and ATP**
+Material conservation and energy accounting are separate but both mandatory. A D5 route must declare any chemical-energy conversion, external energy input, ATP debit/credit, coupling, and modeled dissipation required by the shared energy contract. No ATP cost/yield is inferred from the fact that processing occurs. A route whose energy interface is required but unspecified is not quantitatively executable; it remains an abstract candidate pending that definition. No material or ATP effect commits if the complete transaction cannot be balanced.
+
+**Atomicity and intermediates**
+All D5 outputs, retained input, coproducts, residuals, and energy effects belong to one complete atomic transaction for the selected processing extent. Partial progress is not an implicit commit. A partial product may persist only if it is explicitly defined as a valid authoritative intermediate with its own complete composition, ownership, destination, and state reference; continuation then requires a new request and transaction under AUD-096/AUD-089. Otherwise, an incomplete or failed processing proposal has no state effect.
+
+### 13.15.5 N/P/S family separation and cross-family competition
+
+D5 retains three independently configurable families:
+- **N-processing:** compatible acquired nitrogen-bearing material → explicitly mapped nitrogen-bearing intermediates/products and all other constituent dispositions.
+- **P-processing:** compatible acquired phosphorus-bearing material → explicitly mapped phosphorus-bearing intermediates/products and all other constituent dispositions.
+- **S-processing:** compatible acquired sulfur-bearing material → explicitly mapped sulfur-bearing intermediates/products and all other constituent dispositions, where sulfur is required by configured biomass or functional machinery.
+
+These are family boundaries, not chemical pathways or product approvals. A single compound may contain more than one of N/P/S and additional represented constituents. If a D5 route transforms such a compound, its full composition vector must balance. Separate N/P/S route labels do not authorize each route to spend the same acquired source material independently. Shared-input arbitration, compatible route selection, and atomic commit must prevent double consumption or contradictory product claims.
+
+### 13.15.6 Typed D4→D5→D6 handoff
+
+The valid abstract handoff is:
+
+1. **Environment → D4:** identify an accessible, compatible source-material record and its complete composition; transfer the whole represented source quantity and all co-constituents into the one acquired-material inventory.
+2. **D4 → acquired inventory:** preserve material identity/form, composition basis, ownership, source location/provenance, selected constituent metadata, and committed quantity.
+3. **Acquired inventory → D5:** select a compatible acquired record and route; debit only the committed input extent and any declared co-inputs.
+4. **D5 → outputs:** distribute every input constituent across mapped usable products, explicitly identified intermediates, coproducts, retained/unprocessed material, residuals and other declared destinations.
+5. **D5 → D6:** D6 may consume only output material whose identity and functional mapping satisfy the selected synthesis target's input contract. A constituent-bearing D5 product is not automatically an amino-acid building block, lipid precursor, carbohydrate, information precursor, or other R-pool.
+6. **D6 → D7:** remains governed by target-specific synthesis and assembly contracts already recorded in §§13.2–13.10; D5 does not bypass either stage.
+
+D4→D5 is a material-availability handoff. D5→D6 is conditional on an actual compatible mapped product and target recipe; it is not a universal mandatory edge for every acquired constituent.
+
+### 13.15.7 Acceptance cases and current closure
+
+The following cases are now specification requirements, not executed tests:
+
+- **A1 — Whole-source transfer:** a source compound containing selected N plus represented C/O/H/P/S transfers with all represented co-constituents; no constituent is stripped or lost.
+- **A2 — Single-inventory ownership:** D4 credits exactly one acquired-material inventory; no parallel N/P/S spendable pools or duplicate R-pool credits appear.
+- **A3 — Source competition:** concurrent D4 requests cannot debit the same source quantity twice, even when they select different constituent labels from the same compound.
+- **A4 — Compatibility failure:** source presence without an expressed compatible transport capability, accessible form, or valid boundary condition produces no transfer.
+- **A5 — Capacity limit:** transfer is bounded by both accessible source material and receiving inventory capacity; excess remains environmental.
+- **A6 — Coupled acquisition:** a configured energy-coupled D4 route records its declared energy/ATP effects atomically; a passive route does not inherit those effects.
+- **A7 — D5 complete output vector:** every input constituent appears across mapped products, coproducts, retained/unprocessed inputs, residuals, and explicit releases.
+- **A8 — No invented usability:** D5 output receives an R-pool credit only where a declared compatible functional mapping exists.
+- **A9 — Shared-source D5 competition:** N/P/S family instances cannot consume the same acquired material twice or claim incompatible outputs from one input.
+- **A10 — Processing failure:** incompatible capability, missing co-input, unbalanced constituent vector, or unavailable required energy prevents all authoritative D5 effects.
+- **A11 — Valid intermediate:** partial D5 output persists only under an explicit valid-intermediate definition and a separate atomic commit; otherwise no partial effect.
+- **A12 — D5/D6 boundary:** D6 cannot consume an unmapped D5 intermediate merely because it contains a required element.
+- **A13 — Provenance:** acquired and processed material retains source/provenance links, exact rule versions, and owner/destination history.
+- **A14 — Energy closure:** no D5 route may create ATP or omit required energy input/dissipation; unresolved energy interfaces block quantitative execution.
+- **A15 — Retry/idempotency:** an indeterminate D4/D5 commit is reconciled against the original request and transaction identity; retries cannot duplicate source debit or product credit.
+
+**Audit disposition:** The abstract D4 and D5 interfaces now agree with the approved inventory ownership, transformation hierarchy, common transaction contract, and material/energy accounting requirements. The interface specification is closed at this abstraction only. It does not prove any particular N/P/S source is bioavailable, D4-acquirable, or D5-processable. It does not select source compounds, pathways, products, stoichiometric coefficients, ATP effects, kinetics, capacity, or calibration. Those remain the next evidence-based decision gate. Step 0.1 remains in progress; the acceptance cases have not been executed and no implementation/test/CI completion is claimed.
