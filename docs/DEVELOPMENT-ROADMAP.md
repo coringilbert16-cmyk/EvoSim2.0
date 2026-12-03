@@ -815,6 +815,9 @@ This preserves AUD-084 attempt lifecycle, AUD-085 process/attempt identity, AUD-
 **Still open:** failure/diagnostic taxonomy, retry limits/backoff/scheduling, cancellation/timeouts, transaction-log schema, commit reconciliation and crash recovery, acknowledgement handling, concurrency/locking, persistence and implementation. No implementation or CI verification is established. Step 0.1 and the full transformation matrix remain incomplete.
 
 
+**Newly identified follow-up:** Define the traceability relationship when a Failed OperationRequest retains its identity but a retry occurs under a new ExecutionAttempt; preserve originating-attempt provenance and do not invent reassignment semantics. Also define the request disposition after Indeterminate is reconciled and no commit is found. These belong with the authoritative transaction-reconciliation contract and remain undecided.
+
+
 ### Cross-artifact reconciliation — process and request contract scope (2026-12-03)
 
 The later approved decisions AUD-084–AUD-087 supersede earlier roadmap statements that the process transition graph, process/attempt identity, operation-request identity or authoritative request outcomes were still undecided. The seven-state lifecycle and transition graph apply to ExecutionAttempt; ProcessDefinition → ProcessExecution → ExecutionAttempt is the identity hierarchy; OperationRequest identity/idempotency and the five request outcomes are established at the abstract contract level. Older Step 7.5.7 scheduler labels and Step 7.4.6 evaluation results remain subordinate layers, not competing lifecycle/outcome sets. See Transformation Matrix Register §10.17 and Step 0.1 Cross-Artifact Audit reconciliation record. Transaction reconciliation/recovery protocol and implementation details remain open.
