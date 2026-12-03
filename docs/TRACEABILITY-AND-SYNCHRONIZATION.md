@@ -159,3 +159,8 @@ For the approved D1–D10 and Core Simulation Engine contract sequence, use [Tra
 ## 2026-12-03 — Transformation/process/request synchronization boundary
 
 AUD-084–AUD-087 are now synchronized at the abstract documentation level. The approved lifecycle applies to ExecutionAttempt; ProcessDefinition → ProcessExecution → ExecutionAttempt is the identity hierarchy; OperationRequest identity is immutable/idempotent; and the five authoritative request outcomes are Committed, Rejected, Deferred, Failed and Indeterminate. Legacy ProcessInstance and TransformationEvaluation terminology is cross-mapped in Transformation Matrix Register §10.17. The unresolved cross-attempt retry provenance and Indeterminate reconciliation protocol remain explicit open work. See Step 0.1 Cross-Artifact Audit, current reconciliation status.
+
+
+## 2026-12-03 — AUD-088 transaction reconciliation synchronization
+
+AUD-088 is approved and cross-referenced in Transformation Matrix Register §10.18. A matching authoritative Transaction/Commit establishes Committed; incomplete history or missing acknowledgement does not prove non-commit. Indeterminate requests cannot be re-executed until authoritative reconciliation. Same-identity retry creates a new ExecutionAttempt under the same ProcessExecution and adds linked OperationExecution history while preserving original request provenance. Proven no-commit recovery resolves to Failed for execution failure or Deferred for temporary unavailability; unchanged request semantics retain the OperationRequest identity for reevaluation. The five AUD-087 outcomes remain exhaustive. Concrete persistence, logging, locking, recovery, acknowledgement and retry mechanisms remain open.
