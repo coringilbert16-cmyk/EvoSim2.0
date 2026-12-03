@@ -1,6 +1,6 @@
 # EvoSim2.0 — Cross-Artifact Synchronization Audit
 
-> **Status: COMPLETE THROUGH AUD-041; AUD-042 OPEN (BOARD READ-BACK); AUD-043–AUD-045 RESOLVED (DOCUMENTARY SPECIFICATION RECONCILIATION) — NONE OF THESE ITEMS CLOSES OR REPLACES THE STEP 0.1 SPECIFICATION/IMPLEMENTATION GATES**
+> **Current reconciliation status: D1–D10 and shared process/request/transaction contracts AUD-067–AUD-087 reconciled across the relevant GitHub records and live board cards, with read-back verified on 2026-12-03. Open: cross-attempt retry provenance, Indeterminate/no-commit disposition and concrete transaction reconciliation protocol. Other historical audit findings (including AUD-042 and environment-board synchronization items) remain separately scoped; this does not close Step 0.1 or certify implementation/tests/CI.**
 >
 > This audit verifies that the live developmental board, decision register, roadmap/checklist, repository specifications and implementation contracts use consistent wording/statuses and cross-reference their governing sources. It records missing or conflicting material without resolving scientific questions. It does not certify model completeness, code correctness, test sufficiency, or milestone completion. Those remain separate workstreams.
 
@@ -910,3 +910,10 @@ The live board's Step 7.3.6, 7.3.7, 7.5.2, 7.4.7, 7.7.4, 7.6.6 and 7.7.8 cards w
 The governance/traceability page now carries this cross-page reconciliation and the remaining open traceability/recovery items. The older Step 7.5.7 lifecycle labels, Step 6.5 queue status vocabulary, Step 7.4.6 evaluation outcomes and Step 7.7.4 error language are explicitly subordinate to the later approved contracts.
 
 **Remaining open items:** the exact relationship between a same-identity Failed OperationRequest retry and a new ExecutionAttempt under the same ProcessExecution; the request disposition after an Indeterminate request is reconciled and no commit is found; and the concrete transaction-history reconciliation/recovery protocol. These require a subsequent explicit contract decision. No new lifecycle state, request outcome or transaction protocol is inferred here.
+
+
+## Current status — transformation and execution contract reconciliation
+
+The AUD-067–AUD-087 sequence is now reconciled in the Transformation Matrix Register, the affected architecture/executable-foundation/roadmap/decision/audit records, and the live tldraw cards on 14.4–14.5, 14.1–14.3, 14.6–14.8, 13 — Minimum Viable Simulation and 00 — Governance & Traceability. Fresh read-back verifies AUD-067 through AUD-087 summaries in the transformation working shape and the legacy process/request/evaluation/transaction/recovery clarifications on their source cards. The old AUD-077 operation-coverage gap conclusion is retained as historical and explicitly superseded by AUD-078–081.
+
+This reconciliation is limited to the transformation/material/process/request/transaction contracts and their directly connected legacy schemas. It does not claim byte-for-byte parity of all 20 board pages or completion of every historical board-synchronization finding. In particular, historical environment-page pending flags AUD-047–049 have not been re-audited in this pass. Step 0.1 remains in progress; no implementation, tests or CI were run by this documentation reconciliation.
