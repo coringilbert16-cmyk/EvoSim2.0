@@ -240,3 +240,12 @@ This crosswalk records approved abstract contracts only. It does not select ID e
 
 
 **Open reconciliation edges retained:** A Failed OperationRequest may retain its identity on retry after authoritative confirmation of no commit, while AUD-085 creates a new ExecutionAttempt after a failed attempt. The approved contract does not yet define how the later OperationExecution links to that new attempt while preserving original request provenance. The disposition after an Indeterminate request is reconciled to no commit is also open. Do not infer request reassignment or blind replay. See Transformation Matrix Register §10.17.
+
+
+## AUD-088 — Transaction reconciliation and retry contract (approved 2026-12-03)
+
+The authoritative Transaction/Commit record is the evidence of successful commit. Absence from incomplete or unrecovered history is not proof of non-commit. An unresolved OperationRequest remains Indeterminate and must not be re-executed. A matching commit resolves Committed and is referenced rather than repeated. When authoritative recovery proves no commit, resolve Failed for established execution failure or Deferred for temporary unavailability; reevaluate the unchanged request under the same OperationRequest identity. If evidence remains insufficient, remain Indeterminate.
+
+A same-identity retry after a failed ExecutionAttempt creates a new ExecutionAttempt under the same ProcessExecution. The subsequent OperationExecution links to the same OperationRequest and new attempt, while the original request origin, originating attempt, previous execution records and failure history remain intact. Provenance is additive and never reassigned. Changed semantic content requires a new OperationRequest ID. The five AUD-087 outcomes remain exhaustive.
+
+This is an abstract correctness contract, not an implementation selection. Transaction log/storage, durability, locking/concurrency, recovery algorithm, acknowledgement handling, ID encoding, retry scheduling and external side effects remain open. Step 0.1 remains in progress.
