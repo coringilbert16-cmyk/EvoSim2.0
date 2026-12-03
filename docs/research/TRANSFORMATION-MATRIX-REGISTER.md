@@ -380,3 +380,13 @@ D8–D10 coordinate biological objectives and operation requests; they do not di
 The genome does not encode or replace universal simulation-engine mechanics. Evolutionary changes to genomic information may alter an organism's capabilities, process configurations and regulatory responses without changing the universal transaction system.
 
 This decision establishes the conceptual control hierarchy, not a complete genome schema, gene-to-process mapping, regulatory-network representation, execution schedule, or specific D8–D10 algorithms.
+
+
+
+#### 10.5.8 D9 replication and offspring-establishment accounting — APPROVED 2026-12-03
+
+**Decision:** Each underlying D9 operation uses the shared atomic transaction contract, but the complete replication and offspring-establishment process is not automatically one indivisible transaction. Successfully committed operations remain valid and accounted for if a later operation fails; no implicit rollback or silent discard occurs.
+
+D9 must represent the relevant replication and establishment progress explicitly, distinguishing copying, material allocation, assembly and establishment as separate states where applicable. An offspring is not credited as successfully established until its declared establishment requirements are satisfied. Incomplete attempts retain accurate accounting of all committed materials and structures. Any continuation must evaluate the actual current state before requesting further operations.
+
+This is an abstract process-accounting decision. It does not define replication mechanisms, genome-copying chemistry, allocation ratios, operation order, offspring viability criteria, retry policies, or the specific state representation.
