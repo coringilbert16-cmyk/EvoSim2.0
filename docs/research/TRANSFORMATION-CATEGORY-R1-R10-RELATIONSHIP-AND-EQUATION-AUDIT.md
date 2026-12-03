@@ -248,7 +248,7 @@ Recommended order:
 6. Build the combined dependency graph and verify lifecycle coverage: initial viability, maintenance, growth, reproduction and turnover.
 7. Only then derive the final organism environmental dependency list and numerical calibration needs.
 
-**Important limitation:** The repository and supplied canonical extract confirm the common transformation contract, seven categories, R1–R10 identities and accounting constraints. They do not establish a D1–D10 catalogue. The actual individual transformation rules still need to be inventoried from the authoritative specification. The tldraw board read-back was attempted but its editor did not become available in this session. Accordingly, the matrix is intentionally unpopulated rather than fabricated.
+**Current limitation:** The live board confirms ten initial-profile definitions D1–D10 and their canonical mvs.* IDs. The category-level matrix below is intentionally distinct from the named-definition register. Full per-definition R1–R10 effects, dependencies, hierarchy levels, equations, coefficients, ATP consequences and kinetics remain to be audited from the authoritative cards.
 
 ## Audit conclusion
 
@@ -270,7 +270,7 @@ A targeted search of the accessible GitHub repository for D1, D10, transformatio
 
 The canonical board `EvoSim2.0` was located at https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW. Open requests were issued again during the session-wide audit. The board integration returned an opening request, but the open-board listing remained empty/loading and editor execution returned that the board was not open. No board content was read or edited in this session.
 
-The repository audit confirms that the current active branch contains the research framework and environmental decisions. It does not establish a D1–D10 catalogue; actual rule-level detail must be taken from the authoritative specification. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
+The repository audit confirms the current active branch contains the research framework and environmental decisions. The current live board establishes D1–D10; actual rule-level detail must be taken from the authoritative specification. The repository's default `main` branch is not the active documentation baseline; use `implementation/step-0-foundation` for current research documents and checklist until branch strategy is explicitly changed.
 
 **Current disposition:**
 - Preserve the common accounting framework and its equations as a general bookkeeping contract.
