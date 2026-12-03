@@ -704,3 +704,9 @@ D7 evaluates completion feasibility before commit. Successful assembly debits re
 ### D8 multi-operation maintenance — APPROVED 2026-12-03
 
 Each underlying D8 operation uses the shared atomic transaction contract; the whole maintenance episode is not automatically atomic. Previously committed operations remain valid after later failure. D8 re-evaluates current state before continuing and tracks succeeded, failed, deferred and outstanding operations. Reversal requires a separately valid transformation; implicit rollback is not assumed. Applies to all four D8 modes. See Transformation Matrix Register §10.5.6.
+
+
+
+### Genome → D8–D10 → D1–D7 control architecture — APPROVED 2026-12-03
+
+The genome encodes biological capabilities, D8–D10 ProcessDefinition configurations, regulatory logic and relevant parameters. D8–D10 respond to organism state and environmental conditions and coordinate requests for D1–D7. D1–D7 perform fundamental transformations through the shared mechanism. The Core Simulation Engine retains universal scheduling, validation, arbitration and atomic commitment. Genome evolution can change biological capabilities and process regulation without changing universal transaction mechanics. Detailed genome schema, gene-to-process mapping and algorithms remain open. See Transformation Matrix Register §10.5.7.
