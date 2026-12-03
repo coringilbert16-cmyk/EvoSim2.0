@@ -506,3 +506,17 @@ The structural-loss operation must:
 The D8 structural-deconstruction operation defined in §10.8 may serve this purpose where its semantics fit. Deliberate deconstruction and spontaneous degradation or other structural loss must not be presumed to be the same operation; each loss pathway must have an explicit compatible contract. No structural loss may be left unrepresented or allow invalid structure to remain counted as functioning biomass.
 
 This decision establishes the abstract accounting and operation requirement only. It does not assign a new operation identifier, define degradation chemistry, loss triggers, eligibility rules, recovery fractions, material identities, operation sequencing, ATP effects, kinetics or quantitative growth metrics. See audit AUD-080.
+
+
+## 10.10 D1–D10 operation-coverage closure re-audit — 2026-12-03
+
+Following the approvals recorded in §§10.7–10.9, the three operation-coverage gaps identified by the earlier §10.6 audit are resolved at the abstract contract level:
+- **D9 heritable-information copying:** an explicit atomic information-copying transformation is required; physical carrier synthesis remains distinct (§10.7).
+- **D8 structural deconstruction/recovery:** a distinct atomic deconstruction transformation is required, with recovered material and unrecovered residuals accounted for (§10.8).
+- **D10 structural loss:** every reduction in valid, functioning structure requires an explicit atomic structural-loss operation and material disposition accounting; D8 deconstruction may serve only where semantics fit (§10.9).
+
+**Re-audit finding:** These decisions preserve the shared request → evaluation → proposal → validation/arbitration → atomic-commit contract. D8–D10 remain genome-configured ProcessDefinitions that request operations; they do not directly mutate authoritative state. Underlying operations own their atomic structural, information and material-state changes. Structural additions and losses must both be represented for D10's net-growth evaluation. No process-wide atomicity, implicit rollback, duplicate material inventory, or unaccounted residual is introduced.
+
+**Status:** The three previously identified operation-coverage gaps are closed at the abstract architecture level. This does not mean Step 0.1 or the full transformation matrix is complete. Remaining open contracts include D9 parent/offspring information and inventory ownership; Core Simulation Engine process execution-state, interruption/resumption and retry semantics; ATP effects beyond established D1/D2 facts; detailed genome mapping; operation identities; material-specific pathways, stoichiometry, recovery fractions, capacities, kinetics and quantitative growth metrics.
+
+**Next:** Continue the abstract cross-transaction audit against these remaining contracts before committing to material-specific equations or implementation details. See audit AUD-081.
