@@ -3183,3 +3183,77 @@ The initial catalogue's compatibility wording is refined by broader evidence:
 - Therefore the architecture comparison must separately assess (i) cell envelope/membrane chemistry and (ii) internal compartment architecture. Neither determines the other by a simple taxonomic label.
 
 These refinements supersede any reading of §13.28.2 or §13.28.4 as claiming absolute bacterial–archaeal membrane incompatibility or absence of prokaryotic compartmentalization. No hybrid membrane or organelle module is selected or validated for EvoSim2.0.
+
+
+### 13.29 AUD-115 — Cell-envelope and internal-architecture compatibility matrix
+
+**Status:** Architecture alternatives and dependency bundles compared; no architecture selected. **Date:** 2026-12-03. **Authority:** AUD-113/AUD-114 and comparative cell-biology literature.
+
+#### 13.29.1 Scope and separation of decisions
+
+Two related but distinct design choices must not be conflated:
+
+1. **Cell boundary/envelope:** plasma membrane lipid chemistry, membrane count, wall/surface layers, transport interfaces and envelope maintenance.
+2. **Internal organization:** cytosolic organization, protein-based compartments, internal membranes, endomembrane trafficking, nucleus and endosymbiotic organelles.
+
+A taxonomic label is not a sufficient architecture specification. Prokaryotes can have protein-based and membrane-based compartments; eukaryotic cells have more elaborate integrated compartment systems. A selected envelope does not automatically determine every internal feature.
+
+#### 13.29.2 Envelope alternatives
+
+| Envelope family | Demonstrated reference pattern | Required coupled machinery/interfaces | Advantages and trade-offs to evaluate | Compatibility status |
+|---|---|---|---|---|
+| Bacterial-type monoderm | One cytoplasmic membrane with an external wall/surface layer; substantial diversity among monoderm bacteria | G3P/fatty-acid ester-lipid synthesis; membrane proteins/transport; selected wall or surface polymer synthesis and assembly; division and repair interfaces | Fewer membrane layers than diderm plans; wall can provide mechanical protection. Permeability, wall maintenance, environmental tolerance and transport remain profile-specific. | Coherent natural family; exact wall and membrane composition vary by lineage. |
+| Bacterial-type diderm | Inner membrane, periplasmic region, peptidoglycan layer and outer membrane in canonical examples such as *E. coli*; envelope diversity exceeds the textbook pattern | Inner and outer membrane biogenesis; lipid/protein transport between layers; periplasmic machinery; peptidoglycan synthesis/remodeling; outer-membrane transport and stress-response networks | Additional barrier and selective transport interfaces; more layers to construct, maintain and coordinate. Envelope damage can disrupt multiple linked systems. | Coherent natural family; specific outer-membrane architecture and components must be selected together. |
+| Archaeal-type | G1P/isoprenoid ether-linked lipids; diether bilayers and, in many taxa, membrane-spanning tetraether monolayers; surface layers vary | G1P and isoprenoid precursor synthesis; ether-lipid assembly; compatible membrane proteins; selected S-layer/pseudomurein or other surface architecture; archaeal transport and division machinery | Distinct lipid chemistry and membrane properties; some architectures support demanding environmental conditions. Cannot borrow bacterial lipid recipes or envelope machinery without demonstrated compatibility. | Coherent natural family; not restricted to extremophiles and not a generic robustness switch. |
+| Mixed/hybrid lipid envelope | Specific bacterial lineages encode pathways for archaeal-like ether lipids alongside bacterial lipids; recombinant expression has produced mixed lipid membranes in *E. coli* | Both relevant lipid precursor and assembly pathways; enzyme specificity/stereochemistry; controlled lipid proportions; membrane protein compatibility; validated membrane assembly and function | Potential route for membrane-property variation and evolutionary transitions; added biosynthetic and regulatory complexity. The existence of mixed lipids does not prove every mixture is stable or advantageous. | Demonstrated in defined systems; profile-specific implementation remains hypothesis until fully specified and tested. |
+| Eukaryotic plasma-membrane family | G3P/fatty-acid ester-linked membranes with lineage-specific sterols, sphingolipids and other lipids; coupled to endomembrane trafficking in typical eukaryotes | Lipid synthesis and distribution across compartments; membrane trafficking/fusion; protein targeting; cytoskeletal and membrane-remodeling machinery; endocytosis/exocytosis where enabled | Supports complex trafficking and cell-surface specialization; requires extensive membrane composition control, trafficking, organelle coordination and energy/material investment. | Coherent natural family; specific eukaryotic lineage composition and trafficking system must be selected. |
+
+**Correction carried forward from AUD-114:** the common bacterial/eukaryotic and archaeal lipid systems are distinct, but the lipid divide is not absolute. Mixed-lipid production is demonstrated in particular biological contexts. Hybridization is therefore a candidate mechanism, not a universally available plug-in.
+
+#### 13.29.3 Internal-organization alternatives
+
+| Organization family | Natural reference pattern | Required coupled machinery/interfaces | Design implications |
+|---|---|---|---|
+| Predominantly cytosolic organization | Many bacteria and archaea organize most metabolism in the cytoplasm and at the plasma membrane | Cytosolic enzyme networks, nucleoid/chromosome organization, ribosomes, cytoskeletal/division systems appropriate to lineage | Lower internal membrane-trafficking burden; does not mean absence of spatial organization or protein compartments. |
+| Protein-based compartments | Bacterial microcompartments and other protein-shell structures; also present in eukaryotes | Shell-protein synthesis/assembly, selective pores, cargo targeting, localized metabolic pathway and metabolite handling | Can localize reactions without a lipid-bounded organelle; adds assembly and targeting dependencies. Not equivalent to a eukaryotic organelle. |
+| Internal membrane compartments | Membrane-bounded compartments occur in multiple prokaryotic and eukaryotic contexts | Compartment membrane lipid synthesis, membrane-protein insertion, transport across/within membranes, topology, targeting and inheritance | Potential for local environments and specialized membrane functions; must specify how compartments are constructed, maintained, divided and inherited. |
+| Complex eukaryotic endomembrane/nuclear organization | Yeast and other eukaryotes: nucleus, endoplasmic reticulum, Golgi, vesicle traffic and cytoskeleton | Nuclear envelope/pore transport; membrane trafficking; protein/lipid targeting; cytoskeletal organization; cell-cycle coordination; organelle biogenesis and inheritance | Enables extensive spatial separation and regulation but creates many coupled maintenance, transport and division dependencies. |
+| Endosymbiotic organelles | Mitochondria across eukaryotes; chloroplasts in photosynthetic eukaryotic lineages such as *Chlamydomonas* | Organelle genomes/translation or retained gene expression, protein import, membrane transport, division/inheritance, host-organelle metabolic integration | Opens distinct bioenergetic/photosynthetic capabilities but requires deep host-organelle integration. Cannot be represented as simply adding an energy-producing box. |
+
+#### 13.29.4 Coherent architecture bundles and cross-module constraints
+
+- **Bacterial monoderm bundle:** selected monoderm envelope + compatible bacterial information/translation machinery + cytosolic and/or protein-based compartments + compatible membrane energy conversion + a specific division system. Optional motility, HGT and metabolic modes each add their own machinery.
+- **Bacterial diderm bundle:** inner/outer membrane and periplasmic architecture + complete envelope biogenesis/transport/stress response + compatible information/translation/division systems. A diderm outer membrane cannot be added without its assembly and maintenance dependencies.
+- **Archaeal bundle:** archaeal lipid synthesis and membrane proteins + selected archaeal surface layer + compatible information/translation and division systems. Do not assign bacterial flagella; archaeal archaella are distinct motility machinery.
+- **Eukaryotic bundle:** plasma membrane + nucleus/cytoskeleton + endomembrane trafficking + cell-cycle/mitotic machinery + organelle biogenesis and inheritance. Mitochondrial energy conversion is an integrated organelle system, not an ATP multiplier.
+- **Photosynthetic eukaryotic extension:** chloroplast/thylakoid architecture + pigment/electron-transfer and carbon-assimilation systems + protein targeting/import and organelle inheritance. This is an extension of a compatible eukaryotic architecture, not an isolated photosynthesis flag.
+- **Hybrid/mosaic extension:** mixed membrane lipids or endosymbiotic/compartment innovations require explicit biosynthetic pathways, interface compatibility, inheritance and selective context. They cannot be inferred from the mere presence of genes or a desired phenotype.
+
+#### 13.29.5 Cross-cutting compatibility checks
+
+Any proposed combination must resolve:
+1. Lipid stereochemistry, chain chemistry, head groups, membrane curvature/fluidity and biosynthetic precursor supply.
+2. Membrane protein insertion, orientation, transport selectivity and compatibility with the chosen lipid environment.
+3. Wall/surface polymer chemistry, anchoring, mechanical function, growth and remodeling.
+4. Energy-transduction location and coupling: plasma membrane, internal membrane, organelle, substrate-level phosphorylation or combinations with explicit accounting.
+5. Protein synthesis, targeting, localization, folding and turnover.
+6. Information storage, replication, expression, segregation and inheritance.
+7. Cell growth, membrane expansion, division and partition of compartments.
+8. Environmental conditions and material/energy availability.
+9. Heritable variation routes, regulatory control, epistasis and trade-offs.
+10. Complete D1–D10/atomic operation ownership and AUD-089 material/energy accounting.
+
+#### 13.29.6 Evolutionary flexibility implications
+
+- Flexibility is better represented by accessible, heritable, selectable alternatives and viable transition routes than by maximizing the number of features present at t0.
+- A simpler initial architecture can still evolve extensive metabolic/regulatory diversity, but transitions to new membrane systems, compartments or organelles require explicit intermediate states and machinery.
+- A more compartmentalized architecture offers additional spatial organization but increases the number of dependencies that must be maintained and inherited.
+- Envelope and internal-organization choices should be versioned heritable traits only where the transition mechanism can produce viable intermediates; they are not unconstrained independent sliders.
+- The model must allow loss, reduction, replacement and specialization as well as acquisition. Evolution is not a one-way complexity ladder.
+- The founder may begin with the selected architecture fully formed at t0 under G1. Any later architectural transition in descendants must use explicit heritable variation and construction/maintenance operations.
+
+#### 13.29.7 Current conclusion and next decision boundary
+
+No envelope family or internal-organization family is selected by AUD-115. The strongest conclusion is that cell architecture is a coupled system, not a menu of independently selectable features. The next step is to compare complete candidate M1 architecture bundles against the actual M1 goals and enabled transaction set, then present a recommendation with explicit alternatives and unresolved evidence. Do not choose a membrane chemistry, organelle, wall, motility system or metabolism in isolation.
+
+No implementation, simulation, viability or evolutionary result is claimed.
