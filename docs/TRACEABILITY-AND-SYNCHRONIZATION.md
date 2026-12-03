@@ -154,3 +154,8 @@ The approved three-level hierarchy is recorded under `EVO-TRANS-HIER-001` and de
 ## 2026-12-03 — Transformation/process contract synchronization crosswalk
 
 For the approved D1–D10 and Core Simulation Engine contract sequence, use [Transformation Matrix Register §§10.7–10.17](research/TRANSFORMATION-MATRIX-REGISTER.md) as the detailed decision crosswalk and [Step 0.1 Cross-Artifact Audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) for reconciliation status. AUD-084–085 establish the ExecutionAttempt lifecycle/identity model; AUD-086–087 establish request identity/idempotency and authoritative request outcomes. Older Step 7.5.7 scheduler labels do not add ExecutionAttempt states, and Step 7.4.6 evaluation results do not replace request outcomes. Canonical ID encoding, schema migration, transaction recovery and implementation remain open.
+
+
+## 2026-12-03 — Transformation/process/request synchronization boundary
+
+AUD-084–AUD-087 are now synchronized at the abstract documentation level. The approved lifecycle applies to ExecutionAttempt; ProcessDefinition → ProcessExecution → ExecutionAttempt is the identity hierarchy; OperationRequest identity is immutable/idempotent; and the five authoritative request outcomes are Committed, Rejected, Deferred, Failed and Indeterminate. Legacy ProcessInstance and TransformationEvaluation terminology is cross-mapped in Transformation Matrix Register §10.17. The unresolved cross-attempt retry provenance and Indeterminate reconciliation protocol remain explicit open work. See Step 0.1 Cross-Artifact Audit, current reconciliation status.
