@@ -1071,3 +1071,17 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Evolutionary flexibility means heritable/selectable alternatives and viable transition routes, including gain, modification, loss, replacement and specialization—not arbitrary incompatibility or maximal initial complexity.
 - Next: specify the evidence-backed monoderm envelope/wall bundle, then minimum environment and enabled D1–D3 routes, G2 realizers, selected G3/G4/G5/G6 dependencies, and only then populate the G1 founder manifest.
 - No exact species/strain, viable phenotype, implementation, simulation or test result is claimed.
+
+
+### AUD-118 — Candidate A envelope/wall reference bundle (2026-12-03)
+
+**Status:** Evidence review complete; conservative bundle recommended, pending user confirmation. **Authority:** Transformation Matrix Register §13.32.
+
+- Recommended core: one bacterial-type cytoplasmic membrane using a glycerophospholipid/ester-linked-fatty-acyl reference class, surrounded by an external peptidoglycan sacculus.
+- Wall-associated polymers/proteins are variable rather than universal. LTA is a leading optional accessory; WTA is not mandatory. Capsule/exopolysaccharide, S-layer, pili, flagella and specialized surface proteins remain optional modules.
+- No diderm outer membrane, LPS, periplasm, internal membrane organelle or specialized compartment by default; predominantly cytosolic organization for the initial profile.
+- Membrane lipid composition is a plausible regulated/heritable degree of freedom, but composition ranges and compatible transitions need evidence and complete material/energy accounting.
+- PG wall growth/maintenance requires precursor production, membrane-linked intermediates and transport, polymerization/crosslinking, controlled hydrolase remodeling, and coordination with membrane growth/division. D8 repair cannot be a free status change.
+- Critical open matrix issue: R8 must not be assumed to equal peptidoglycan. PG precursor functional-pool mappings and the G4 representation of PG wall construction remain unresolved; D6 R8 and D7 external-support assembly do not automatically close this route.
+- User confirmation requested for the bounded reference bundle. No exact chemistry, strain, recipe, ATP cost, founder contents, viability, implementation or test result is approved/claimed.
+- Evidence references are listed in Matrix §13.32.8.
