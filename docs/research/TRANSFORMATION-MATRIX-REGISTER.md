@@ -294,3 +294,17 @@ This is a candidate-source inventory only. It does not establish that any class 
 - Which state changes are part of each atomic transformation result versus process-level bookkeeping/orchestration.
 
 **Status:** WORKING DRAFT ONLY. This table is a proposed abstraction for review, not a new approval of chemistry, equations, material compatibility, process scheduling, partial-commit behavior or implementation semantics. Existing approved D1/D2 facts and the shared Step 7.4 transaction contract remain controlling.
+
+
+#### 10.5.1 D4 authoritative acquired-material inventory — APPROVED 2026-12-03
+
+**Decision:** D4 uses one authoritative acquired-material inventory. Constituent identities and quantities are recorded as accounting attributes/metadata of the acquired material, not as duplicate independently spendable physical inventories.
+
+Consequences:
+- Acquired source material exists in one authoritative inventory location after a successful D4 transfer.
+- Constituent-level accounting may query or aggregate the constituent content represented by that material, but those views do not create additional material or independently spendable stocks.
+- D5 processing debits the relevant acquired material from this authoritative inventory and credits its accounted outputs, intermediates, coproducts and residuals.
+- Where processing selectively uses a constituent, all non-used source constituents remain represented in retained material or explicitly accounted outputs/residuals. No constituent may disappear through selection.
+- Any future derived constituent pool must represent a genuine, explicitly accounted transformation result, not a second copy of the D4-acquired source material.
+
+This resolves the D4 inventory representation question in §10.5. The remaining abstract transaction-flow questions stay open for review.
