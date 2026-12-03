@@ -924,3 +924,19 @@ Additional coverage finding from the initial-profile crosswalk:
 - These are coverage gaps, not evidence that the corresponding biological routes are impossible. Founder time-zero inventories may supply initial material under G1; descendants and all post-initialization changes remain governed by ordinary transactions.
 
 G3-01–G3-18 are specified acceptance cases, **not executed**. Actual environmental source identities, bioavailability, chemical forms, D5 routes/recipes, products, coproducts, R-pool mappings, D6 precursor compatibility, energy conversion, ATP effects, kinetics, capacities and machinery dependencies remain unresolved. No implementation, test, CI, simulation or empirical conservation proof is claimed. G2 profile-specific graph population, G4–G7 remain open; Step 0.1 remains in progress.
+
+### AUD-108 — G4 D6/D7 recipe-to-structure closure audit
+
+**Status:** Abstract D6/D7 interfaces reconciled; connected recipes, machinery, energy and quantitative conservation remain open. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.22.
+
+Findings:
+- D6's five target outputs remain distinct: R3 functional protein material, R5 functional lipid material, R10 physical information-bearing carrier, optional R7 storage carbohydrate and R8 structural carbohydrate.
+- D7's three structure targets remain distinct: selective membrane (compatible R4/R5 plus explicitly required components), external support layer (compatible R8 plus declared co-materials/anchoring), and named internal machinery/assemblies (explicit compatible R2/R3 component sets).
+- The membrane wording was corrected: any protein component is compatible R3 protein material, not R5, which remains the lipid-material class. This is a type/terminology correction, not a claim that every membrane requires protein.
+- D6→D7 is conditional on product compatibility and availability. D6 creates free functional material; D7 separately debits free inventory and credits structure-owned composition atomically. No duplicate ownership or implicit synthesis is permitted.
+- R10 belongs to the D9 carrier/payload workflow, not D7 structural assembly by default. R7 storage is distinct from R8 structural material; no R7 mobilization is implied.
+- R1 water is a possible co-input only if a configured target recipe establishes that requirement. No universal water debit or water-acquisition route is assumed; if required, source, ownership and availability must be resolved.
+- G2 physical realizers and dependencies are required for every configured D6/D7 capability. Founder-initialized machinery may satisfy time-zero prerequisites under G1; runtime construction and replacement use ordinary transactions.
+- Target-specific energy/ATP coupling, complete constituent balances, precursor source recipes, component identities, structural predicates and capacities remain unresolved. D8–D10 remain coordinators, not ledger owners.
+
+G4-01–G4-18 are specified acceptance cases, **not executed**. No chemistry, stoichiometry, ATP value, kinetics, capacity, implementation, test, CI or empirical viability is claimed. G5 energy closure and remaining G2/G3/G6 profile-specific edges remain open; Step 0.1 remains in progress.
