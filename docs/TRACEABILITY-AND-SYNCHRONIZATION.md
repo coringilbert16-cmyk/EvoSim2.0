@@ -178,3 +178,9 @@ Approved rules: one successful Transaction/Commit per OperationRequest, containi
 The D1–D7 definitions are reconciled against the AUD-089 common transaction-record contract. Approved D4 rule: one authoritative acquired-material inventory; N/P/S remain composition metadata, not separate spendable inventories; all represented source co-constituents transfer together and D5 performs subsequent processing. Approved D7 rule: incomplete assembly commits only if it is a valid, explicitly defined and independently accounted authoritative intermediate; otherwise no partial commit. Continuation requires a new OperationRequest and Transaction/Commit.
 
 Detailed decision, D1–D7 disposition and boundaries: Transformation Matrix Register §10.26. This traceability entry does not imply implementation or test completion.
+
+## AUD-097 — D8–D10 process-level transaction reconciliation (audit complete; decisions pending)
+
+The D8–D10 process model is reconciled against AUD-083–089. ProcessDefinitions coordinate and retain references to underlying OperationRequests, OperationExecutions and Transaction/Commit records; they do not own duplicate material ledgers or directly mutate authoritative state. Each underlying operation remains atomic; a multi-operation process remains non-atomic. Earlier commits persist through later failure, deferral or interruption, and continuation requires reevaluation.
+
+Two architecture recommendations remain pending user approval: canonical, versioned definitions for required supporting atomic operations beyond D1–D7; and explicit bounded ProcessExecution objectives with pinned configuration and evaluation baseline/context. Detailed audit: Transformation Matrix Register §10.27. This is not implementation completion.
