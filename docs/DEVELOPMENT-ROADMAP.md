@@ -290,7 +290,7 @@ Every non-trivial checklist item must identify: **Decision ID(s)**, **board page
 
 ### 0.3.D Shared transaction model
 
-**Decision status:** One shared engine, mutable transformation definitions, the Universal Transformation Specification and the Step 7.11.2 kinetic framework are established. The seven functional categories are established; no D1–D10 catalogue or fixed count of individual transformation rules is established. Inventory only individual definitions that are actually present in the authoritative specification, then audit each against the common contract. Exact simultaneous-request arbitration and conflict policies also require reconciliation.
+**Decision status:** One shared engine, mutable transformation definitions, the Universal Transformation Specification and the Step 7.11.2 kinetic framework are established. The seven functional categories and the ten initial-profile definitions D1–D10 are established; each D-number maps to a canonical versioned mvs.* definition. This is not a universal fixed count. Audit each definition against the common contract and preserve extensibility for future profiles and evolved variants. Exact simultaneous-request arbitration and conflict policies also require reconciliation.
 
 - [ ] Inventory the actual named individual transformation definitions from the authoritative specification and audit each against its approved inputs/outputs, equation/stoichiometry, rate-law family, parameters, conditions, ATP consequences and acceptance tests; do not assume a fixed count or invent identifiers. **[EVO-TRANS-001, EVO-EVOL-001]** [Governing source: Board: 03 — Reactions Foundation; 14.4–14.5 — Transformations & Processes](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
 - [ ] Define typed transaction definitions separately from execution engine mechanics. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
@@ -625,7 +625,7 @@ All eight Level 12 recipe assessments are conceptually approved. These checkmark
 - [ ] Distinguish balanced stoichiometry/state transitions from kinetic laws, rate parameters and calibration.
 - [ ] Build the dependency graph and reconcile environmental input requirements only after the actual definitions have been inventoried and mapped.
 
-**Source boundary:** The supplied foundations page establishes the seven categories, shared contract and R1–R10 identities, but does not enumerate individual transformation definitions. Do not infer a fixed count or use D1–D10 identifiers. The board remains the scientific authority; board synchronization is separately outstanding.
+**Source boundary:** The consolidated foundations page establishes the seven categories, shared contract and R1–R10 identities. The live board's Step 7.10.9 and Step 7.11B.3O separately establish the ten initial-profile definitions D1–D10, mapped to canonical mvs.* IDs. Do not infer a universal fixed count. The board remains the scientific authority.
 
 ### Remaining environment research and implementation work
 
@@ -645,12 +645,12 @@ All eight Level 12 recipe assessments are conceptually approved. These checkmark
 
 - [x] Record the approved three-level hierarchy: fundamental transformations → composite transformations → biological processes. Keep hierarchy levels distinct from the seven functional categories and preserve one shared Transformation Engine. **EVO-TRANS-HIER-001**
 - [x] Record the evolutionary-tree provenance requirement for environmental organic matter and mark unprovenanced organic matter as excluded. **EVO-MAT-002**
-- [x] Reconcile the live board's ten named initial-MVS transformation-definition cards into a canonical mvs.* inventory; do not fabricate D1–D10 IDs or infer a universal fixed rule count.
+- [x] Reconcile the live board's ten named initial-MVS transformation definitions D1–D10 to their canonical mvs.* IDs; do not infer a universal fixed rule count.
 - [x] Create a linked transformation matrix register with separate hierarchy levels, definition identity, category, inputs/outputs, R1–R10 links, dependencies/capabilities, ATP, conditions, kinetics, accounting and status fields.
 - [ ] Classify each of the ten named MVS definitions as fundamental, composite or biological-process-level based on its actual operation and dependencies; do not infer from category number alone.
 - [ ] Extract each definition's complete inputs, outputs, intermediates, residuals, ATP effects, capability/machinery requirements and operating conditions from its full board card.
 - [ ] Populate the named-definition × R1–R10 direct-effect matrix; distinguish consumed, produced, moved, assembled, recovered, unchanged and unknown.
-- [ ] Audit dependency/prerequisite relationships, machinery and structural dependencies. No D1–D10 dependency vocabulary is established; define one only if an authoritative source or explicit approval supplies it.
+- [ ] Audit dependency/prerequisite relationships, machinery and structural dependencies. D1–D10 are transformation identifiers, not dependency-type labels; map dependencies as explicit prerequisites for each definition.
 - [ ] Identify composite sequences and biological ProcessDefinitions; verify that all steps use the shared engine and that complete sequence accounting closes.
 - [ ] Reconcile all initial environmental organic inventory candidates against EVO-MAT-002 provenance. No unprovenanced organic matter may enter the initial world by default.
 - [ ] Derive or validate definition-specific equations only where the source provides a sufficient accounting basis; leave unsupported stoichiometry, coefficients, ATP costs/yields, rates and capacities UNDECIDED.
