@@ -1257,3 +1257,49 @@ AUD-083–085 establish process lifecycle and identity, while D8–D10 definitio
 ### Explicitly unresolved
 
 No canonical IDs have yet been assigned. Detailed molecular mechanisms, mutation spectra, recovery fractions, thresholds, kinetics, sequence, ATP effects, numerical parameters and implementation schemas remain open. Step 0.1 remains in progress; this approval does not imply implementation, tests, CI or full-board parity completion.
+
+
+## 10.29 AUD-099 — canonical identities and abstract contracts for supporting atomic transformations (APPROVED 2026-12-03)
+
+**Decision:** The three proposed canonical IDs and their abstract contracts are approved. Each is a separately versioned **Fundamental Transformation** definition and uses the shared OperationRequest → OperationExecution → Transaction/Commit contract in §10.19. These supporting definitions extend the current initial-profile catalogue; they do not introduce D11+ numbering or make D1–D7 a closed catalogue.
+
+| Required supporting operation | Approved canonical definition ID | Contract boundary |
+|---|---|---|
+| Heritable-information copying | `mvs.heritable_state.template_copy` | Reads a valid accessible template and atomically creates a separately accounted copied heritable-information state, linked by lineage/provenance. The source remains intact. Copying creates a new information-state instance; it does not synthesize or account for a physical information-bearing carrier. |
+| Structural deconstruction and recovery | `mvs.functional_structure.deconstruction_recovery` | Deliberately removes an identified eligible incorporated structure/component; atomically credits recovered material to its declared authoritative destination and accounts for every unrecovered constituent as an explicit residual or other defined disposition. The removed material cannot remain counted as incorporated while also being credited as recovered. |
+| Structural loss and degradation | `mvs.functional_structure.loss_degradation` | Establishes the loss of valid/functioning status for an identified structure/component and atomically records the resulting structural-state change and actual material dispositions. Material may remain present but nonfunctional, detach, fragment, be recovered, degrade or become residual; no disposition or recovery is presumed. |
+
+### 10.29.1 Heritable-information copying contract
+
+- **Inputs:** a valid, accessible heritable-information template; a separately identified destination information state; and an explicit copying policy.
+- **Eligibility:** the source template must be valid. The destination is a distinct information-state instance and must not overwrite or silently take ownership of the parent's existing information.
+- **Atomic output:** a separately accounted copied heritable-information state with source/lineage provenance. The source remains intact.
+- **Variation boundary:** fidelity and configured variation are permitted only where template-to-copy semantics and the applicable rules are explicitly defined. Independent heritable-state modification or recombination is not hidden inside copying and requires its own atomic definition if modeled.
+- **Carrier/energy boundary:** physical carrier synthesis is separate. No material or ATP cost/yield is assumed unless an explicit configured rule declares it.
+
+### 10.29.2 Structural deconstruction and recovery contract
+
+- **Inputs:** an identified incorporated structure/component, an eligibility basis, and a declared disposition policy.
+- **Eligibility:** the target exists in authoritative structural inventory and is eligible for deliberate removal.
+- **Atomic output:** the target is removed from valid structural organization; recovered material is credited to its declared authoritative destination; unrecovered material is recorded as residual or another explicitly defined output.
+- **Accounting:** all constituent/material dispositions are accounted for. Recovered material cannot simultaneously remain counted as incorporated. Recovery is not presumed complete and no recovery fraction is selected.
+- **Boundary:** this is not D7 run backward. It remains distinct from structural loss/degradation except where a particular pathway is demonstrated to have genuinely matching semantics.
+
+### 10.29.3 Structural loss and degradation contract
+
+- **Inputs:** an identified structure/component, the basis for loss of valid/functioning status, and a declared loss pathway.
+- **Eligibility:** the target is currently represented as valid/functioning and the loss condition is established.
+- **Atomic output:** authoritative structural status is updated and all actual resulting material dispositions are accounted for.
+- **Accounting:** material may remain physically present but nonfunctional, become detached or fragmented, be recovered, degraded, or remain as an explicitly represented residual. The transaction records the actual result; it does not invent recovery.
+- **Boundary:** D10 uses the committed result when evaluating net change in valid functioning structure. Structural loss is an actual state transition, not merely a negative growth estimate.
+
+### 10.29.4 Shared invariants and conditional future definitions
+
+All three definitions use the AUD-086–AUD-089 identity, idempotency, outcome, provenance and transaction contracts: one immutable OperationRequest identity, at most one successful complete Transaction/Commit, exact definition version, authoritative state basis and resulting-state reference, explicit owner/scope, complete material/constituent/residual accounting, append-only history, and no implicit ATP or material effects. No partial authoritative effect is permitted.
+
+Two possible additional definitions remain conditional and are **not** assigned IDs by AUD-099:
+
+1. Heritable-state modification/recombination independent of copying, if modeled as a distinct state transition.
+2. Candidate-to-organism identity/ownership/registry transition, only if establishment requires a non-derivable authoritative state change. Candidate establishment remains derived from committed candidate state by default; D9 must not silently perform a separate authoritative transition.
+
+No detailed chemistry, mutation spectrum, copying fidelity/error rate, recovery fraction, threshold, kinetic law, sequence, ATP effect or implementation schema is selected. These are abstract definition contracts only. Step 0.1 remains in progress; approval does not imply implementation, tests, CI or complete board parity.
