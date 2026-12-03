@@ -1360,3 +1360,82 @@ These supporting definitions are not additional D-numbered entries. They extend 
 **Dependency rules:** The physical destination carrier, copied information payload and allocated biomass/material are separate but linked state. D9 must not infer that creating the payload also creates R10 carrier material. The carrier must be synthesized/transferred and accounted; the copy operation must account for its configured material and energy requirements; all operations retain separate atomic commits and provenance. Similarly, deliberate deconstruction and structural loss/degradation remain separate unless a particular pathway demonstrably has the same semantics.
 
 No specific machinery identity, source compound, pathway, material quantity, ATP value, energy-conversion mechanism, loss trigger or numerical criterion is inferred by this crosswalk.
+
+
+## 12. Abstract end-to-end dependency-path audit — working reconciliation (2026-12-03)
+
+**Status:** ABSTRACT PATHS RECONCILED; typed edge population and complete material/energy proof remain in progress. This section extracts dependencies already established by the board and approved audits. It does not create new biological requirements or infer unresolved chemistry.
+
+### 12.1 Path A — fermentable substrate, energy capture and product release
+
+`Environment glucose → D1 → organism R6 → D2 → organism-associated lactate product + ATP (E) → D3 → local environmental output`
+
+- D1 is a location/ownership transfer only. For the selected passive route, environmental glucose debit equals R6 credit and ATP delta is exactly zero.
+- D2 consumes glucose-equivalent R6, produces the approved lactate-equivalent product and net +2 abstract ATP per glucose-equivalent at the current MVS abstraction. Redox recycling remains inside the aggregate configured pathway capability; it is not a second spendable inventory.
+- D3 is a separate release transaction. It debits the same organism-associated lactate product credited by D2 and credits the local environmental output. D2 production does not imply D3 release.
+- Product headroom, D3 capacity and D2/D3 timing may constrain realized D2 flux. No rate, capacity or ATP coupling beyond the approved D1/D2 v1 facts is inferred.
+
+**Path finding:** No abstract inventory or transaction contradiction is identified. Exact chemical-energy value, ATP energy basis, D3 transport/coupling and quantitative capacity remain open.
+
+### 12.2 Path B — essential constituents to functional structures
+
+`Environment source material → D4 acquired-material inventory → D5 usable constituent-bearing intermediates → D6 functional-material pools → D7 incorporated structures`
+
+- D4 transfers source material into one authoritative acquired-material inventory. N/P/S are constituent metadata, not separate spendable stocks. All represented source co-constituents remain accounted.
+- D5 is required only where the selected source material needs processing. It debits acquired source material once and accounts for usable intermediates, coproducts, unprocessed material and residuals. N, P and S remain distinct and non-interchangeable.
+- D6 consumes only declared inputs actually used and credits the complete declared functional product, with coproducts/residuals and ATP effects explicitly accounted. Its target families are separately configured.
+- D7 transfers compatible free functional material into an incorporated structure. It cannot leave the same material simultaneously available in a free pool. An incomplete structure is valid only as an explicitly defined, independently accounted intermediate.
+- D4→D5→D6→D7 is a workload-level dependency, not a universal mandatory sequence for every material or organism. A source may be directly usable only where an approved compatibility mapping establishes that fact.
+
+**Path finding:** The abstract material handoffs are coherent. Exact source forms, compound-to-constituent mappings, receiving-pool mappings, D5 routes, D6 target recipes, constituent stoichiometry, ATP effects and kinetics remain unresolved.
+
+### 12.3 Path C — heritable information copying and candidate formation
+
+`Parent R10 carrier + heritable information state → D9 ProcessDefinition → template-copy operation + separate carrier/material operations + allocation/assembly → candidate state → establishment predicate`
+
+- The parent's heritable information and physical carrier remain authoritative and unchanged unless a separate valid transaction changes them.
+- `mvs.heritable_state.template_copy` creates a distinct copied information state with source/lineage provenance. It does not synthesize or duplicate the physical carrier.
+- The candidate destination requires a separately accounted information-bearing carrier. Where the configured route uses R9→R10 synthesis, D6 creates the physical carrier material; allocation/transfer places it with the candidate. The payload and carrier must be associated without double-counting either.
+- The copying process must account for its configured material and energy requirements. No free copying, assumed zero cost, specific chemistry, ATP value or energy-conversion mechanism is authorized.
+- Candidate materials and structures are separately accounted through the required transfer/acquisition and D7 assembly operations. Candidate establishment is derived from committed candidate state satisfying declared viability criteria by default.
+- A failed candidate does not erase prior commits. Every allocated material and residual follows an explicit recovery/disposition rule. Parent outcome is changed only by its own explicit committed operation.
+
+**Path finding:** The ownership and hierarchy are coherent after the carrier/payload distinction is made explicit. Exact copying mechanism, destination carrier requirements, energy/material costs, variation policy, allocation, establishment criteria and parent reproductive strategy remain unresolved.
+
+### 12.4 Path D — maintenance, repair, replacement and turnover
+
+`D8 ProcessExecution → condition/mode evaluation → underlying requests → atomic commits`
+
+- D8 is one ProcessDefinition with baseline maintenance, condition-triggered repair, component replacement and turnover/dismantling modes.
+- D8 owns process progress and objective state, not material or structural inventories. It requests the underlying atomic transformations.
+- Repair/replacement may require D5 processing, D6 synthesis and D7 assembly, but the exact sequence depends on the target and current state.
+- Deliberate removal uses `mvs.functional_structure.deconstruction_recovery`. It removes the target from valid structural organization and credits only actually recovered material; all other constituents receive explicit dispositions.
+- Natural damage/loss/degradation is not automatically the same as deliberate deconstruction. The causal biological/environmental process requests `mvs.functional_structure.loss_degradation` where that definition fits the event.
+- A successful earlier commit remains authoritative if a later step fails. D8 reevaluates current state before requesting further work.
+
+**Path finding:** Process/transaction ownership and failure semantics are coherent. Damage triggers, structural condition model, repair feasibility, replacement criteria, recovery fractions, residual mapping and operation sequencing remain unresolved.
+
+### 12.5 Path E — net functioning structural growth
+
+`Growth capability + compatible materials → D5/D6 as required → D7 additions; all relevant committed structural losses → net functioning-structure evaluation`
+
+- D10 is a ProcessDefinition, not a construction transaction. It coordinates underlying operations and does not directly mutate structures or material inventories.
+- Gross addition is not sufficient. Only committed additions that become valid, functioning structure can contribute positively.
+- Relevant committed losses are recorded through the causal loss/degradation or deliberate deconstruction operation. D10 uses those authoritative results when evaluating net change against its ProcessExecution baseline.
+- Repair and replacement are not automatically growth. Incomplete or nonfunctional additions do not count as completed functional growth.
+- Structural composition, organization, condition, function and spatial footprint/occupancy must remain consistent. Occupancy changes commit with the corresponding structural change.
+
+**Path finding:** The abstract distinction between gross construction and net functioning growth is coherent. The quantitative comparison metric across potentially different structure types, validity criteria, spatial tolerances, target scope and evaluation interval remain unresolved.
+
+### 12.6 Dependency-cycle and self-maintenance review
+
+No unconditional cycle is established by the abstract D1–D10 workload edges alone. However, the detailed capability graph must explicitly test for conditional self-dependency, especially where:
+- a maintenance/repair capability depends on machinery or structures that themselves require the same maintenance process;
+- synthesis or information-copying machinery requires materials whose acquisition/processing depends on that same machinery;
+- a process requires a structure that its own requested operations are meant to restore.
+
+These are not automatically contradictions: redundancy, alternative capabilities, stored materials, passive mechanisms or other evolved configurations may resolve them. None may be assumed. The typed dependency graph must identify the exact required capability/structure, whether it is currently functional, and whether an independent or redundant route exists. A configuration with no viable route must remain unable to perform the operation rather than receive an artificial rescue.
+
+### 12.7 Audit disposition
+
+The five abstract pathways have coherent ownership, handoff and transaction boundaries under the current approved contracts. No new conservation exception or process-wide atomicity is introduced. This is not yet a complete dependency or conservation proof: all source-specific material compositions, energy balances, capability/machinery edges, quantitative constraints and failure-branch balances still need explicit population and validation.
