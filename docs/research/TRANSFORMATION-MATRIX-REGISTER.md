@@ -520,3 +520,19 @@ Following the approvals recorded in §§10.7–10.9, the three operation-coverag
 **Status:** The three previously identified operation-coverage gaps are closed at the abstract architecture level. This does not mean Step 0.1 or the full transformation matrix is complete. Remaining open contracts include D9 parent/offspring information and inventory ownership; Core Simulation Engine process execution-state, interruption/resumption and retry semantics; ATP effects beyond established D1/D2 facts; detailed genome mapping; operation identities; material-specific pathways, stoichiometry, recovery fractions, capacities, kinetics and quantitative growth metrics.
 
 **Next:** Continue the abstract cross-transaction audit against these remaining contracts before committing to material-specific equations or implementation details. See audit AUD-081.
+## 10.11 D9 parent/offspring information and inventory ownership — APPROVED 2026-12-03
+
+**Decision:** Parent and candidate-offspring state must remain separately and explicitly accounted for throughout replication and establishment. Copying or initiating offspring establishment does not silently modify, replace or transfer ownership of the parent's existing heritable information or material inventories.
+
+The ownership contract is:
+
+- **Parent state remains authoritative.** The parent's heritable information, structures and material inventories remain its own authoritative state unless changed by an explicitly valid, committed transformation.
+- **Candidate state is separate.** Once an atomic information-copying operation produces a valid copied heritable state, that copy is separately accounted for as candidate-offspring information. Candidate structures, materials and other state are likewise accounted for separately from the parent's state.
+- **No duplicated physical inventory.** Information copying does not itself duplicate physical material. Material allocated to a candidate must be transferred from an authoritative source inventory through a valid transaction or acquired through a valid transformation. A transfer debits its source and credits its destination exactly once.
+- **Candidate status precedes establishment.** An incomplete candidate remains separately accounted for but is not credited as an established organism.
+- **Establishment is explicit.** Only after the declared establishment requirements are satisfied does the candidate become an independently recognized organism with its own authoritative state and inventories.
+- **Failure preserves committed history.** If establishment fails, previously committed transactions remain accounted for. There is no implicit rollback, material disappearance or automatic restoration to the parent.
+
+This decision establishes ownership and accounting boundaries only. It does not define copying or allocation mechanisms, material quantities or ratios, operation sequence, establishment/viability criteria, candidate-state schema, retry policy, physical carrier synthesis, ATP effects or quantitative parameters. It does not change the shared per-operation atomic transaction contract or make the complete D9 process automatically atomic.
+
+This decision clarifies and extends the D9 replication/establishment accounting in §10.5.8 and is consistent with D4's single authoritative acquired-material inventory, D2's organism-associated product inventory and the atomic information-copying requirement in §10.7. See audit AUD-082.
