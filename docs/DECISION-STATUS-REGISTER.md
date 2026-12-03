@@ -762,3 +762,10 @@ D8's four modes, D9's separate parent/candidate accounting and explicit establis
 **Approved decision B — bounded ProcessExecution:** Each ProcessExecution pins its exact ProcessDefinition version and selected configuration/mode, and declares an objective plus evaluation baseline/context. It completes only when its objective predicate is satisfied. Recurring D8 baseline maintenance runs as bounded executions, with each later invocation creating a new ProcessExecution. D9 completes only when declared offspring-establishment criteria are met. D10 evaluates net change in valid, functioning structure against its declared baseline, including relevant additions and losses. These rules do not make process execution atomic.
 
 No specific canonical IDs, detailed molecular recipes, numerical thresholds, kinetic laws, sequencing policy, retry schedule or implementation mechanism is selected by these approvals. Step 0.1 remains in progress; no implementation, tests, CI or full-board parity completion is implied.
+## AUD-098 — supporting atomic-transformation inventory (AUDIT COMPLETE; RECOMMENDATIONS PENDING)
+
+The inventory identifies three already-approved abstract requirements: heritable-information copying (§10.7), structural deconstruction/recovery (§10.8), and structural loss/degradation (§10.9). Under AUD-097, each required supporting atomic operation must receive a canonical, versioned first-class Fundamental Transformation definition.
+
+The boundary audit recommends keeping deliberate deconstruction/recovery distinct from structural loss/degradation while sharing a common structural/material accounting contract. Copying remains distinct from physical carrier synthesis; heritable-state modification performed independently of copying requires its own atomic definition. Candidate-offspring establishment should be derived from committed candidate-state predicates unless it requires an explicit authoritative identity/ownership transition.
+
+No canonical IDs or detailed mechanisms have been assigned. Full inventory and recommendations: Transformation Matrix Register §10.28. Recommendations are pending user decision; Step 0.1 remains in progress.
