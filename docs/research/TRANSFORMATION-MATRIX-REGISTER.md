@@ -2355,3 +2355,115 @@ G2 does not select exact molecular machinery, invent chemical pathways, set ATP 
 - **C15:** Capability catalogue and graph can represent heritable changes to capability repertoire, machinery, alternatives, capacities and dependencies without allowing mutation of accounting invariants.
 
 **Final status:** G2 abstract graph contract specified; profile-specific capability realizers and dependency edges remain to be populated. Founder initial-condition boundary clarified and reconciled with EVO-MAT-002/AUD-105. C1–C15 are specification cases only, not executed. G3–G6 remain open. No implementation, test, CI, simulation or empirical proof is claimed; Step 0.1 remains in progress.
+
+
+## 13.21 G3 — D4/D5 source-to-product closure audit
+
+**Status:** Abstract source/acquisition/processing interfaces reconciled; concrete source catalogue, processing routes and product mappings remain open. **Date:** 2026-12-03. **Authority:** AUD-107. **Scope:** Close the abstract handoff from abiotic environmental material through D4 acquisition and D5 processing, without inventing chemistry or asserting unverified biological availability.
+
+### 13.21.1 Governing source and provenance boundary
+
+G3 is subordinate to EVO-MAT-002 and AUD-101. Environmental source material must be explicitly classified by origin. The environment may contain non-biological material and scientifically justified abiotic organic compounds. It may not contain external/pre-existing biological biomass, dead organisms, biological waste, biological detritus or biogenic organic deposits. Material produced by organisms in the modeled lineage must retain its organism/transaction provenance and cannot be relabeled as abiotic environmental stock.
+
+A source record must distinguish at least:
+- material identity/class and provenance (abiotic inorganic, water, gas, mineral/solid, or scientifically justified abiotic organic material; these are classification dimensions, not a claim that every class is available or usable);
+- represented composition vector and its basis, including all represented co-constituents;
+- chemical/speciation/form identity where known, physical phase and relevant condition;
+- environmental location, amount, accessibility, spatial distribution and availability/capacity constraints;
+- profile-specific evidence and status: supported, conditional, unavailable, unknown or not modeled.
+
+Unknown composition, speciation, accessibility or bioavailability is not zero and does not establish usability. Source identity and total constituent content alone do not prove biological accessibility. The source catalogue is profile-configurable; no universal environmental recipe or source list is imposed.
+
+Energy availability is a separate accounting concern. A material may also participate in an energy-yielding redox route, but its material debit/credit and its energy transfer/conversion must be declared separately. An energy source, gradient or environmental condition is not silently credited to the acquired-material inventory as ATP or usable energy.
+
+### 13.21.2 D4 whole-source acquisition contract
+
+D4 retains the canonical definition `mvs.essential_constituent.selective_uptake` v1, interpreted consistently with AUD-096/AUD-101: selection identifies the requested source material/constituent-bearing source and acquisition condition; it does not authorize stripping a selected atom or element out of a source compound.
+
+For each D4 request:
+1. Identify the environmental source record, location, source material identity, provenance and version.
+2. Declare the complete represented composition vector and common accounting basis for the source material being transferred.
+3. Identify the target acquired-material inventory and any organism/boundary owner.
+4. Declare access/transport capability, selectivity at the whole-source level, environmental and boundary conditions, capacity, competition and any required machinery.
+5. Debit the whole transferred source-material quantity from the environmental source and credit the same whole material, with all represented co-constituents and composition metadata preserved, to the single authoritative acquired-material inventory.
+6. Declare all energy/ATP effects and coupling. Unknown coupling remains unresolved, not implicitly zero.
+7. Record provenance, request identity, rule version, execution result and atomic commit under AUD-089.
+
+D4 does not chemically process, fractionate, convert, synthesize or directly credit R1–R10 pools. No constituent may be independently debited from the source while the remainder is left behind unless a separately defined and accounted operation explicitly models that physical process. N/P/S remain composition metadata, not separate spendable inventories. D4 acquisition is bounded by source availability, transport/access capability and destination capacity.
+
+### 13.21.3 D5 whole-input processing and product-disposition contract
+
+D5 retains the canonical definition `mvs.essential_constituent.processing_conversion` v1. It consumes declared acquired source material and converts it only through a configured, biologically supported processing route. N-, P- and S-associated processing families may be independently configured; their separation is a route/configuration distinction, not permission to maintain separate hidden N/P/S material ledgers or to ignore the rest of a source compound.
+
+Each D5 request must declare:
+- all source material quantities and identities debited from the acquired inventory, including co-inputs;
+- full represented composition vectors on a common basis;
+- required machinery/capabilities, location, conditions, accessibility and capacity;
+- consumed inputs versus reusable catalysts, cofactors, templates and other retained participants, including any explicit cofactor conversion and regeneration;
+- every product and its identity/composition, including whether it meets a defined functional-form requirement for an R1–R10 mapping;
+- every coproduct, intermediate, retained/unprocessed input, recoverable fraction, residual, release or waste disposition;
+- material and constituent balances across all outputs and retained material;
+- all energy inputs, transformations, ATP effects, coupling, dissipation/heat disposition and any unresolved energy interface;
+- provenance, rule version, idempotency and atomic transaction/commit.
+
+No material is discarded from the accounting merely because it is not a target product. Unmapped products and intermediates remain explicitly represented in an appropriate acquired/processed-material domain or receive a declared release/residual disposition; they are not silently credited to an R-pool. A reusable catalyst/cofactor is not debited as consumed unless the route says it is consumed or transformed; any changed state and regeneration must be accounted.
+
+### 13.21.4 Functional mapping into R1–R10
+
+An elemental constituent is not itself an R-pool. D5 may credit an R1–R10 functional material pool only where the configured product has an explicit identity, composition, functional form and compatibility mapping to that pool. The mapping must specify the represented quantity/basis and preserve constituent accounting. A product that merely contains nitrogen, phosphorus, sulfur, carbon or another element does not thereby become a functional protein, lipid, carbohydrate, information-carrier or other R-pool material.
+
+D5 outputs may remain unmapped. A D5 product becomes a D6 precursor only when the D6 target contract explicitly accepts that product form and all additional required co-inputs are available. D5 is a conditional upstream source for D6, not a universal prerequisite: compatible precursors may already exist in the initial state or be supplied by another explicitly modeled route. No D5→D6 handoff is presumed solely from shared elemental content.
+
+### 13.21.5 D4→D5→D6 dependency and ownership
+
+The abstract handoff is:
+- Environmental abiotic source → D4 whole-source transfer → one acquired-material inventory.
+- Acquired source material → configured D5 processing route → fully accounted products/intermediates/coproducts/residuals.
+- Explicitly mapped, compatible D5 product → conditional D6 target input, alongside every other required co-input.
+
+D4 owns the environmental-to-acquired inventory transfer. D5 owns the acquired-material conversion and all resulting material dispositions. D6 owns functional-material synthesis from its declared inputs. D8–D10 may coordinate/request these operations but do not debit or credit material or energy ledgers themselves. Every underlying operation remains its own request/execution/transaction under AUD-089; no process-wide ledger or rollback is introduced.
+
+### 13.21.6 Cross-audit invariants and unresolved questions
+
+G3 preserves:
+- one authoritative acquired-material inventory; N/P/S are composition metadata only;
+- whole-source D4 acquisition and complete D5 input/output constituent accounting;
+- separation of material accounting from ATP/energy accounting;
+- no external/pre-existing biological biomass or waste in the environment under EVO-MAT-002;
+- no inferred bioavailability, source accessibility, chemical route, R-pool mapping or D6 precursor compatibility;
+- no silent zero for unresolved energy effects;
+- no partial authoritative debit/credit on failed or incomplete requests except a separately valid, fully accounted committed intermediate;
+- immutable accounting/provenance/transaction invariants alongside profile-configurable and heritable source preferences, transport machinery, processing routes, selectivity, capacities, regulation and alternative realizers.
+
+Open questions handed forward:
+1. Which abiotic environmental source identities/forms are scientifically justified and available in each profile?
+2. Which source forms are accessible to the organism's boundary/transport machinery, and under what conditions and capacities?
+3. Which complete D5 routes exist for each configured N/P/S family, including all co-inputs, products, coproducts, intermediates and residuals?
+4. Which outputs have explicit functional mappings to R1–R10, and which D6 target rules accept them?
+5. What energy sources, redox/electron-transfer interfaces, coupling, ATP effects and dissipation routes apply?
+6. Which machinery realizes each acquisition/processing capability, how is it initialized, maintained and replaced, and what alternative routes avoid bootstrap deadlocks?
+
+These questions require profile-specific scientific evidence and later recipe/energy closure; G3 does not guess their answers.
+
+### 13.21.7 G3 acceptance cases (specified, not executed)
+
+- **G3-01:** Environmental source records distinguish abiotic origin from prohibited external/pre-existing biological biomass and waste.
+- **G3-02:** Source identity, full composition, basis, phase/form, location, availability and uncertainty are representable.
+- **G3-03:** Unknown source composition/accessibility is not treated as zero or usable.
+- **G3-04:** D4 transfers whole source material and all represented co-constituents into one acquired-material inventory.
+- **G3-05:** D4 does not fractionate/convert material or directly credit R1–R10.
+- **G3-06:** D4 source debit and acquired-inventory credit are atomic, provenance-bearing and idempotent.
+- **G3-07:** D5 declares every input/co-input and full represented composition on a common basis.
+- **G3-08:** N/P/S processing families do not create shadow spendable inventories or ignore non-target constituents.
+- **G3-09:** Consumed versus reusable catalysts/cofactors/templates and any regeneration are explicitly represented.
+- **G3-10:** Every D5 product, coproduct, intermediate, retained/unprocessed input, recoverable, residual and release has a disposition.
+- **G3-11:** D5 constituent balances reconcile across all inputs and outputs/retained material.
+- **G3-12:** R1–R10 credits require explicit compatible functional identity/form mapping, not elemental presence alone.
+- **G3-13:** D5→D6 handoff is conditional on target compatibility and all required co-inputs.
+- **G3-14:** Material and energy/ATP effects are separately accounted; unresolved coupling is not silently zero.
+- **G3-15:** Failed/incomplete D5 operations produce no partial authoritative effect unless a valid intermediate is independently declared and committed.
+- **G3-16:** D8–D10 remain coordinators; underlying D4/D5/D6 operations own their respective ledger effects.
+- **G3-17:** Profile and heritable variation can alter source preferences, acquisition/processing machinery, routes, selectivity, capacities and regulation without mutating accounting invariants.
+- **G3-18:** Bootstrap, maintenance and replacement dependencies for acquisition/processing machinery are explicit or visibly unresolved.
+
+**Final status:** G3 abstract contract and source-to-product accounting boundaries specified and reconciled. No actual source catalogue, bioavailability, chemistry, D5 recipes, R-pool product mapping, D6 precursor list, energy yield/cost, kinetics, capacity or machinery graph has been approved. G3-01–G3-18 are specification cases only, not executed. G2 profile-specific graph population, G4 recipe/structure closure, G5 energy closure, G6 lifecycle closure and G7 executable validation remain open. No implementation, tests, CI, simulation or empirical conservation proof is claimed; Step 0.1 remains in progress.
