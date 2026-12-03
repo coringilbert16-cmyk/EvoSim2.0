@@ -538,3 +538,9 @@ Every constituent in a D5-debited acquired source material must remain accounted
 ### D6 consumed-input and complete-product accounting — APPROVED 2026-12-03
 
 For a successful D6 synthesis transaction, debit only the quantities actually consumed from their authoritative input inventories and credit the complete declared synthesized product. Explicitly account for coproducts and residuals. Leave unconsumed input quantities in their original inventories. An incomplete or unsuccessful synthesis does not create or credit the completed target product. Preserve the shared atomic-commit contract; no partial authoritative debits or product credit. This is an abstract accounting decision only and does not approve target recipes, material identities, stoichiometry, ATP effects, kinetics or partial-progress semantics. See [Transformation Matrix Register §10.5.4](research/TRANSFORMATION-MATRIX-REGISTER.md#1054-d6-consumed-input-and-complete-product-accounting--approved-2026-12-03).
+
+
+
+### D7 incomplete assembly and construction accounting — APPROVED 2026-12-03
+
+D7 must evaluate completion feasibility before commit. Successful assembly debits required free-material inputs and credits the completed structure atomically. Failed, rejected or deferred assembly makes no partial authoritative changes; unused materials remain in their original inventories. A partially assembled structure may exist only as an explicitly defined, valid, independently accounted intermediate state—not as an accidental remnant of failed assembly. Later assembly must account for existing intermediates and incorporated material without double-counting. No specific recipes, material identities, structure types, quantities, ATP effects, kinetics or universal partial-structure requirement are established. See [Transformation Matrix Register §10.5.5](research/TRANSFORMATION-MATRIX-REGISTER.md#1055-d7-incomplete-assembly-and-construction-accounting--approved-2026-12-03).
