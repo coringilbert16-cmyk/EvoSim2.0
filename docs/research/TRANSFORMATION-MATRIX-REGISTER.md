@@ -3427,3 +3427,85 @@ No exact species/strain, wall chemistry, recipes, quantities, coefficients, kine
 - Eckhardt TH et al. 2013. “Transcriptional Regulation of Fatty Acid Biosynthesis in Lactococcus lactis.” *Journal of Bacteriology*. DOI: 10.1128/JB.02043-12.
 - Terrak M, Kerff F. 2025. “Peptidoglycan polymerase function and regulation.” *Microbiology and Molecular Biology Reviews*. DOI: 10.1128/mmbr.00070-25.
 - Zhang YM, Rock CO. 2008. “Membrane lipid homeostasis in bacteria.” *Nature Reviews Microbiology* 6:222–233. DOI: 10.1038/nrmicro1839.
+
+
+### 13.33 AUD-119 — Approval of Candidate A envelope/wall reference bundle (2026-12-03)
+
+**Status:** APPROVED by explicit user decision. **Authority:** Transformation Matrix Register §13.32 and explicit user approval on 2026-12-03.
+
+- Approved the bounded M1 reference bundle: one bacterial-type cytoplasmic membrane using a glycerophospholipid/ester-linked-fatty-acyl reference class, an external peptidoglycan sacculus, and predominantly cytosolic organization.
+- Wall-associated polymers/proteins remain variable; LTA is a leading optional accessory, WTA is not mandatory. Other surface structures remain optional and require separate compatibility/dependency review.
+- No diderm outer membrane, LPS, periplasm, internal membrane organelle or specialized compartment is included by default.
+- Approval selects the architecture class, not exact lipid species/ratios, PG precursor chemistry, peptide crosslinks, wall thickness, accessory composition, enzymes, transporters, coefficients or recipes.
+- Peptidoglycan is a distinct heteropolymer containing glycan and peptide components. It must not be equated with R8 or treated as automatically supplied by D6 R8/D7 external-support assembly. Its precursor mapping and structural-operation representation remain open under G4.
+- Wall growth and repair require precursor synthesis, membrane carrier/intermediate handling, translocation, polymerization/crosslinking, controlled remodeling and coordination with membrane growth/division. D8 repair must be an accounted operation under AUD-089, not a free condition change.
+- No implementation, viable phenotype, simulation or test result is claimed.
+
+
+### 13.34 AUD-120 — Minimum M1 environmental profile and nutrient-dependency proposal
+
+**Status:** Evidence review complete; bounded environment direction recommended for user confirmation. **Authority:** AUD-107, AUD-109, AUD-112, AUD-117, AUD-119 and comparative nutrient/fermentation/PG literature.
+
+#### 13.34.1 Design objective
+
+Define the least restrictive controlled environment that supports the intended M1 baseline—glucose uptake, strict homolactic fermentation, lactate disposition and at least one material/energy-accounted D8 maintenance action—without importing unmodeled biological biomass, hiding nutrient dependencies in complex extracts, or prematurely fixing a single natural strain's auxotrophies.
+
+M1 does not need to reproduce every natural *L. lactis* growth condition. Candidate A is a synthetic phenotype. Natural strains provide evidence about plausible dependencies and pathway options, not mandatory nutritional limitations.
+
+#### 13.34.2 Evidence and limitations
+
+- Defined-medium studies show that characterized *L. lactis* strains can require supplied amino acids, vitamins and other nutrients; requirements vary by strain. One reported minimal medium supported growth with glucose, acetate, vitamins and eight amino acids, while adding more amino acids improved growth. Other genomic/defined-medium studies identify differing requirements. These results demonstrate variability; they do not prescribe the synthetic organism's medium.
+- Lactococci commonly use fermentable sugars for energy and amino acids for protein synthesis. Their nutritional requirements reflect lineage- and strain-specific biosynthetic capacity. A synthetic organism may encode more complete biosynthetic pathways, but every such capability requires its own machinery, precursors and energy accounting.
+- Strict homolactic fermentation is the selected D2 baseline. A low-oxygen/anaerobic baseline is the simplest environmental condition consistent with the chosen fermentative route; oxygen-dependent respiration is not enabled in M1 by this proposal.
+- Peptidoglycan synthesis is not a single carbohydrate input. It requires activated amino-sugar precursors, a species-specific stem peptide, a membrane lipid carrier, translocation, polymerization and crosslinking. Some precursor-building steps consume ATP. This makes wall maintenance a major nutrient and energy closure dependency, not an automatic consequence of glucose availability.
+
+#### 13.34.3 Recommended environmental envelope
+
+Recommend a **controlled, aqueous, chemically defined, low-oxygen/anaerobic environment** with the following classes, subject to explicit route closure:
+
+1. **Primary fermentable substrate:** glucose as the selected D1 acquisition substrate and D2 homolactic fermentation input. Environmental glucose is abiotic-source material with explicit identity, composition, concentration/activity, location and replenishment parameters to be selected later.
+2. **Water and ionic environment:** water as the solvent and a defined set of inorganic ions/salts for osmotic, pH and enzyme-function requirements. R1's environmental acquisition/ownership representation is an explicit open interface from AUD-107; do not silently treat environmental water as already intracellular or as an ordinary D4 N/P/S source.
+3. **Nitrogen, phosphorus and sulfur sources:** chemically defined abiotic inorganic source candidates, each with exact speciation, accessibility, D4 whole-source transfer and D5 route/constituent closure still required. No particular N/P/S compound or R-pool mapping is selected here.
+4. **Anabolic precursor availability:** the profile must support synthesis/maintenance of proteins, membrane lipids and peptidoglycan. Whether the synthetic genome makes these precursors de novo or acquires selected abiotic small molecules (e.g. amino-acid or lipid precursors) is a genotype/route decision. Do not assume direct environmental uptake credits R2/R4/R8 without a validated functional mapping.
+5. **Vitamins/cofactors:** include only those required by the selected machinery and not synthesized by the organism. Exact identities, uptake or synthesis routes, and cofactor recycling remain open. No blanket natural-strain vitamin auxotrophy is adopted.
+6. **Buffering and physicochemical conditions:** specify pH control/buffer capacity, temperature, osmolarity/ionic strength and water activity as profile parameters. Numerical values await selection of compatible machinery and empirical reference bounds. Lactate accumulation and pH effects must be represented; unlimited buffering or product removal is not assumed.
+7. **Energy boundary:** glucose is a material substrate with chemical energy, not a second spendable ATP ledger. D1 remains ATP-neutral for the selected passive route; D2's +2 ATP/glucose-equivalent abstraction remains specific to the strict homolactic definition. Total substrate-energy conversion, heat/dissipation and reserve feasibility remain G5 work.
+
+#### 13.34.4 Provenance and environmental exclusions
+
+- Use a chemically defined medium rather than yeast extract, peptone, casein, cell lysate, biomass, detritus or undefined biological extracts. This keeps the environmental source registry auditable and avoids silently importing external biological biomass/waste contrary to EVO-MAT-002.
+- Chemically defined organic molecules may be considered only with explicit abiotic provenance and composition; “organic” does not by itself imply biological origin.
+- No external organisms, dead biomass, biological waste or assumed ecosystem-derived detritus are introduced as routine nutrient sources.
+- The founder's initial internal inventory remains a G1 time-zero condition, not environmental nutrient supply.
+
+#### 13.34.5 Enabled and disabled M1 environmental modes
+
+- Intended enabled baseline: glucose uptake; strict homolactic fermentation; lactate retention/export as configured; defined D8 maintenance; environmental water/ion availability; selected precursor acquisition/synthesis routes once closed.
+- Not enabled by this proposal: oxygen-dependent respiration, photosynthesis, alternative fermentation end-products, motility-driven nutrient search, HGT, dormancy/sporulation, external biological feeding, reproduction or D10-dependent growth.
+- Oxygen is not assumed to be a material substrate for D2. Low oxygen/anaerobic conditions are a profile environmental constraint, not a universal species property.
+
+#### 13.34.6 Critical open interfaces before the G1 founder manifest
+
+1. R1 water: define environmental availability, acquisition, intracellular ownership and material/energy neutrality.
+2. N/P/S: choose exact abiotic source species/forms and close D4/D5 routes, all co-constituents, product destinations and energy effects.
+3. PG precursors: choose the specific stem-peptide and amino-sugar precursor route, including nitrogen/carbon sources, ATP requirements, carrier-lipid recycling and wall assembly machinery. Do not equate PG with R8.
+4. Membrane lipids: close fatty-acid/headgroup precursor sources, synthesis/uptake, membrane expansion and protein insertion.
+5. Protein machinery: establish amino-acid supply/de novo synthesis and R2/R3 mapping for the enabled proteome and D8 maintenance proteins.
+6. Vitamins/cofactors and inorganic ions: identify only those required by selected machinery and their source/recycling routes.
+7. Lactate/pH: define whether lactate is retained or exported, environmental buffering and feedback on uptake/fermentation; no infinite sink.
+8. G5: define founder reserve, ATP coupling of every enabled non-D1/D2 operation, and feasibility of the first transaction and first D8 repair.
+9. G2/G6: map transport, biosynthesis, wall remodeling, membrane maintenance, division-independent repair and causal damage/failure behavior.
+
+#### 13.34.7 Proposed scope decision
+
+Recommend confirming the environment class and enabled baseline modes, while leaving all exact chemical species, concentrations, temperature, pH, buffer, amino-acid/vitamin requirements and nutrient recipes open until the capability and precursor routes are selected. A nutrient-rich but chemically defined medium is acceptable only when every supplied molecule has explicit abiotic provenance, source identity and D4/accounting treatment; complex extracts are excluded.
+
+AUD-120 is a profile proposal, not a validated growth medium. It does not establish that Candidate A can grow, repair itself, or execute M1. No recipe, quantities, ATP costs, kinetic values, viability, implementation or tests are claimed.
+
+#### 13.34.8 Evidence references
+
+- Jensen PR, Hammer K. 1993. “Minimal Requirements for Exponential Growth of *Lactococcus lactis*.” *Applied and Environmental Microbiology* 59(12):4363–4366. DOI: 10.1128/aem.59.12.4363-4366.1993; PMCID: PMC195913.
+- van Niel EWJ, Hahn-Hägerdal B. 1999. “Nutrient requirements of lactococci in defined growth media.” *Applied Microbiology and Biotechnology* 52:617–627.
+- Bolotin A et al. 2001. “The complete genome sequence of the lactic acid bacterium *Lactococcus lactis* ssp. lactis IL1403.” *Genome Research* 11:731–753; PMCID: PMC311110.
+- Chapot-Chartier MP, Kulakauskas S. 2014. “Cell wall structure and function in lactic acid bacteria.” *Microbial Cell Factories* 13(Suppl 1):S9; PMCID: PMC4155827.
+- Typas A et al. 2012. “The bacterial cell wall.” *Cold Spring Harbor Perspectives in Biology* 4:a000762; PMCID: PMC3282409.
