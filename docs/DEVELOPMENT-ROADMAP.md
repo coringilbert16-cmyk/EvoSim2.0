@@ -749,3 +749,8 @@ D9 requests an explicit, independently defined atomic information-copying transf
 D8 requests a distinct atomic structural-deconstruction transformation. The operation removes an eligible incorporated structure/component from valid structural state, removes its material from structural accounting exactly once, and explicitly accounts for recovered material and unrecovered residuals. Structural-state and material-accounting changes commit atomically. D8 does not directly mutate state. Deconstruction is not assumed to be D7 in reverse.
 
 No operation identifier, material identities, recovery fractions, chemistry, triggers, sequencing, ATP effects or kinetics are assigned. Whether this operation also covers spontaneous structural loss/degradation for D10 remains undecided. See Transformation Matrix Register §10.8.
+
+
+### D10 structural-loss accounting — APPROVED 2026-12-03
+
+Every reduction in valid, functioning biological structure requires an explicit, independently accounted atomic structural-loss operation. It identifies the affected structure/component, updates structural state atomically, accounts for resulting material disposition (including recovered material and residuals as applicable), and provides the loss information D10 needs to evaluate actual net structural change rather than gross additions alone. D8 deconstruction may serve where its semantics fit; deliberate deconstruction and spontaneous degradation/other loss are not presumed identical. Do not leave invalid structure counted as functioning biomass. Operation identity, chemistry, triggers, recovery fractions, material identities, sequence, ATP effects, kinetics and quantitative growth metrics remain open. See Transformation Matrix Register §10.9.
