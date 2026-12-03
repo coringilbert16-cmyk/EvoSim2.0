@@ -680,3 +680,13 @@ This is an abstract transaction-accounting decision only. It does not approve ta
 | AUD-072 | User approval dated 2026-12-03; D7 abstract assembly transaction; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved feasibility-before-commit, atomic debit/credit for successful assembly, no partial authoritative changes on failed/rejected/deferred assembly, retention of unused inputs, and explicit accounting for any valid intermediate structure. | Record the successful and unsuccessful transaction boundaries; allow intermediate structures only where explicitly defined as valid independently accounted states; require later assembly to account for existing structure and incorporated material without double-counting. Synchronize repository and board and verify board read-back. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
 
 This is an abstract accounting decision only. It does not select assembly recipes, material identities, structure types, sequences, quantities, ATP effects, kinetics or require every partial structure to be represented.
+
+
+
+### AUD-073 — D8 multi-operation maintenance process accounting approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-073 | User approval dated 2026-12-03; D8 maintenance ProcessDefinition; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved per-operation atomicity without automatic process-wide atomicity, preservation of committed work, state re-evaluation after failure, explicit operation status and no implicit rollback. | Record the process-level transaction boundary and synchronize repository and board. Preserve open questions about operation sequencing, retries, scheduling and genome control. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
+
+This decision defines process accounting only. It does not establish operation sequences, retry policies, scheduling details or genome-control architecture.
