@@ -568,3 +568,13 @@ Each underlying D9 operation uses the shared atomic transaction contract; the en
 ### D10 net-growth accounting — APPROVED 2026-12-03
 
 D10 credits growth only when the organism has a net increase in valid, functioning biological structure. Each underlying operation is atomic, but a multi-operation growth episode is not automatically process-wide atomic; committed operations remain valid if later operations fail. Incorporated material leaves free-material inventory exactly once. Maintenance, repair and replacement do not automatically count as net growth. Incomplete construction is not completed growth and may exist only as an explicitly defined, independently accounted intermediate state. D10 re-evaluates actual organism state after each committed operation. Quantitative growth metrics, validity criteria, biomass convention, rates, operation sequences and partial-construction representation remain open. See [Transformation Matrix Register §10.5.9](research/TRANSFORMATION-MATRIX-REGISTER.md#1059-d10-net-growth-accounting--approved-2026-12-03).
+
+
+
+### D1–D10 cross-transaction consistency audit — 2026-12-03
+
+The abstract definitions are consistent on authoritative inventory ownership, transfer versus conversion, constituent conservation, transformation/process separation, per-operation atomicity and the approved genome/process/engine responsibility boundary. D4's acquired-material inventory, D2's organism-associated product inventory, D5 constituent conservation, D6 consumed-input accounting and D7 atomic assembly rules resolve their earlier inventory/failure questions.
+
+**The operation architecture is not yet closed.** Three coverage gaps require explicit decisions: (1) D9 needs an atomic heritable-information copying/variation operation not explicitly identified among D1–D7; (2) D8 includes dismantling/turnover but no distinct deconstruction/recovery operation is identified; (3) D10 requires structural-loss accounting to calculate net rather than gross growth, but no complete loss/degradation operation mapping is established. Do not silently fold these into existing definitions or let ProcessDefinitions mutate state directly.
+
+Further open contracts include D9 parent/candidate-offspring inventory ownership, Core Simulation Engine process-state/retry/resumption semantics, unspecified ATP effects outside D1/D2, and the detailed genome mapping. See [Transformation Matrix Register §10.6](research/TRANSFORMATION-MATRIX-REGISTER.md#106-d1d10-cross-transaction-consistency-audit--2026-12-03).
