@@ -176,3 +176,6 @@ D1's passive-transfer boundary, material/ATP accounting and request/transaction 
 The audit also reconciles D1's legacy "not already reserved" phrase with AUD-086/AUD-089: requests do not reserve inventory; authoritative arbitration and atomic commit prevent competing requests from double-spending the source. Passive glucose facilitation is documented but not the predominant bacterial glucose uptake strategy, so the D1 profile requires lineage compatibility rather than being generalized to all prokaryotes.
 
 Full audit and sources: [Transformation Matrix Register §10.21](research/TRANSFORMATION-MATRIX-REGISTER.md). Open kinetics, lineage, internal-gradient representation, genetic/regulatory encoding, costs, environmental modifiers, destination capacity and calibration remain undecided. This audit does not approve numerical values or implementation.
+
+
+**AUD-092 — approved clarification:** D1 v1 passive glucose facilitation is not an evolutionary ceiling. Other biologically plausible uptake mechanisms may evolve or replace it, but must carry their own correct transformation, coupling and accounting definitions; they are not subject to D1's passive-gradient or ATP-neutral rules. The initial profile is not the limit of future evolutionary capability. See Transformation Matrix Register §10.22.
