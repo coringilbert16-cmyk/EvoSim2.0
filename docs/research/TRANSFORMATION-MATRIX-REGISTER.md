@@ -168,6 +168,10 @@ These links are dependency candidates specified at workload level. Exact source-
 
 This approval resolves the classification question only. It does not resolve the detailed D1–D10 recipes, typed dependency edges, concurrency, equations, kinetics, capacities, or canonical ProcessDefinition identity migration.
 
+### 10.2 Process decomposition question — D8 modes
+
+The D8 source card currently groups baseline maintenance, repair, replacement and turnover/dismantling as four configurable modes under one maintenance/repair/turnover definition. The approved classification makes D8 a ProcessDefinition, but does not decide whether these modes remain within one configurable ProcessDefinition or become separately identified ProcessDefinitions. Each mode will in either case request the required underlying fundamental transformations through the shared Transformation Engine. **Open decision:** retain one D8 umbrella with four modes, or split any modes into separately identified processes. Do not create new process identities until this boundary and the Step 7.5 identity contract are settled.
+
 ## 11. Capability, machinery and state-prerequisite crosswalk
 
 This pass records prerequisites explicitly stated by the individual definition cards. It is separate from the workload-level sequence in §5.2. “Required” means the card makes it a precondition; exact implementation, identity, capacity and numerical values may remain unresolved.
