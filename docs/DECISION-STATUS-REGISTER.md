@@ -1015,3 +1015,21 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Each adopted mechanism needs an evidence record: reference/context, abstraction, realizer/machinery, dependencies, material/energy effects, compatibility, trade-offs, heritable parameters and evidence status.
 - Exact cell architecture, metabolic repertoire, photosynthesis, motility, reproductive strategy, recipes, machinery, coefficients and energy values remain undecided. No viable synthetic organism or evolutionary result is claimed.
 - Next work: comparative reference-mechanism catalogue, candidate capability modules/alternatives, compatibility/dependency matrix, then minimum coherent M1 phenotype proposal.
+
+
+### AUD-114 — Comparative reference-mechanism catalogue (2026-12-03)
+
+**Status:** Initial evidence-backed catalogue established; compatibility analysis and M1 selection remain open. **Authority:** Transformation Matrix Register §13.28.
+
+- Natural reference systems are compared by capability, not used as fixed organism blueprints. The initial catalogue covers metabolic innovation, metabolic switching, sensing, motility, photosynthesis, compartmentalization, envelope architecture, dormancy, horizontal gene transfer, aggregation/multicellularity and lifecycle strategies.
+- *E. coli* long-term evolution demonstrates historical contingency, metabolic innovation and ecological feedback; prior adaptations can potentiate or constrain later innovation.
+- Facultative bacterial metabolism demonstrates condition-dependent switching among respiration/fermentation modes, with route-specific redox, substrate and energy requirements.
+- Bacterial chemotaxis and *Chlamydomonas* phototaxis/motility demonstrate distinct sensing-to-effector architectures; bacterial rotary flagella and eukaryotic cilia/flagella are not interchangeable.
+- *Chlamydomonas* demonstrates unicellular photosynthesis, chloroplast organization, flagellar motility and heterotrophic growth under some conditions. Photosynthesis remains optional and carries substantial machinery/compartment dependencies.
+- Eukaryotic yeast/algal compartmentalization and bacterial/archaeal envelope diversity show that cellular architecture is a foundational compatibility decision. Bacterial/eukaryotic G3P ester-linked membrane chemistry and archaeal G1P ether-linked chemistry are not plug-compatible recipes.
+- *Bacillus subtilis* sporulation is a costly, regulated developmental program; dormancy/persistence strategies must remain mechanism-specific rather than a generic pause state.
+- Bacterial horizontal gene transfer is widespread but not automatically adaptive or successfully integrated; it remains a possible later module, not a substitute for D9 vertical inheritance.
+- *Dictyostelium* and volvocine algae demonstrate distinct forms of aggregation, coordination and transitions toward multicellularity. These are optional later capabilities, not M1 requirements.
+- Maximum evolutionary flexibility does not mean maximum initial complexity. M1 should use a coherent minimum enabled set while preserving validated routes for later acquisition, modification, loss and replacement of capabilities.
+- AUD-114 does not select cell architecture, membrane chemistry, organelles, metabolism, photosynthesis, motility, dormancy, gene transfer, aggregation, reproduction or exact recipes/parameters. No synthetic phenotype viability is claimed.
+- Next: build an architecture compatibility matrix and candidate M1 phenotype proposal, documenting alternative realizers, shared prerequisites, incompatibilities, material/energy dependencies and heritable degrees of freedom.
