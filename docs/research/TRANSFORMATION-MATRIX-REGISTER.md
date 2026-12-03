@@ -584,3 +584,26 @@ This approves the abstract lifecycle and its consistency invariants only. It doe
 - Completed means the declared objective is satisfied. It closes that execution record, not all future invocations of the same ProcessDefinition.
 
 **Scope boundary:** Transition triggers, scheduling, persistence schema, timeout behavior, cancellation, retry limits/backoff, failure taxonomy, concurrency/locking and process-attempt identifiers remain undecided. This approval does not define an execution algorithm or claim implementation/CI verification.
+
+
+## 10.14 ProcessDefinition, ProcessExecution and ExecutionAttempt identity — APPROVED 2026-12-03
+
+**Decision:** The user approved a three-level identity model separating a configured biological process, one invocation of that process, and each attempt to advance that invocation.
+
+1. **ProcessDefinition** — the configured biological process, including its genome-derived configuration, stable definition identity and version, declared objective and requirements.
+2. **ProcessExecution** — one invocation of a ProcessDefinition. It has its own unique identity, identifies its owning organism, pins the exact ProcessDefinition version/configuration used at invocation, and groups the ordered attempts made toward that invocation's objective.
+3. **ExecutionAttempt** — one effort to advance a ProcessExecution. It has its own unique identity, parent ProcessExecution reference, attempt ordering, lifecycle state, and links to requested operations and their authoritative transaction outcomes.
+4. **Operation/transaction history** — every underlying operation retains its own identity and authoritative request/evaluation/proposal/validation/commit outcome. A committed operation links to its originating ExecutionAttempt and transaction record.
+
+**Identity and continuity rules:**
+- Each record has a unique, stable identity; identities are never reused.
+- A ProcessExecution pins the exact ProcessDefinition version/configuration at its start. Later genome or definition changes do not rewrite that invocation's configuration.
+- Deferred or interrupted work continues under the same ExecutionAttempt after re-evaluation; these states do not by themselves create a new attempt.
+- A failed ExecutionAttempt remains permanently represented in the ProcessExecution history. A retry creates a new ExecutionAttempt under the same ProcessExecution; it does not erase or reset the failed attempt.
+- A new attempt must inspect current authoritative state and transaction history. It must not assume an earlier proposal committed or repeat effects that already committed.
+- Every committed underlying operation is traceable to its originating attempt and transaction record.
+- When the declared objective is satisfied, the ProcessExecution closes. A later independent invocation receives a new ProcessExecution identity.
+
+**Lifecycle clarification:** The seven approved lifecycle states in §§10.12–10.13 apply to each ExecutionAttempt. ProcessExecution is the parent invocation that groups the attempt history; it is not a competing second lifecycle or a substitute for underlying operation/transaction states. A failed attempt may be followed by a new attempt without erasing history. Completion is terminal for the relevant execution record/attempt; it does not prohibit a later independent invocation.
+
+**Consistency and scope:** This identity contract preserves per-operation atomicity and the non-atomic nature of D8–D10 multi-operation processes. Process records remain orchestration/accounting metadata and do not own or duplicate biological material, structural or heritable state. This is an abstract identity and traceability contract, not a database schema or implementation decision. Persistence representation, identity encoding, scheduling, triggers, cancellation/timeouts, retry limits/backoff, failure taxonomy, concurrency/locking and concrete schema remain open. See audit AUD-085.
