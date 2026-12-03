@@ -886,3 +886,18 @@ Key reconciliations:
 - Preserves multiple profile-specific, biologically defensible founder/seed strategies; no universal initial organism or invented values are imposed. Existing uniform/patch-specific initial conditions and opt-in temporal profiles remain intact.
 
 Fifteen acceptance cases I1–I15 are specified, not executed. No actual founder quantities, chemical compositions, machinery, ATP/energy values, viable bootstrap route or organism phenotype are approved. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress; G2 is the next gate.
+
+
+### AUD-106 — G2 capability-to-machinery dependency and founder-boundary audit
+
+**Status:** Abstract capability/realizer/dependency contract specified; profile-specific graph and biological feasibility unresolved. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.20.
+
+**Founder boundary approved for documentation:** The initial organism may enter fully formed without modeling or explaining its pre-simulation origin. The initial manifest declares its time-zero structures, machinery, information, material inventories, energy, condition and capabilities. It does not require a causal prehistory or fabricated transaction log. This does not introduce environmental biological biomass and preserves EVO-MAT-002. It is not a runtime transformation or conservation exemption. From the first simulated instant onward, all changes follow normal transformation/process and AUD-089 transaction contracts. Descendants receive no founder exemption.
+
+G2 defines capabilities as biologically realized abilities, not free-standing booleans, materials or transformations. Every capability maps to one or more physical realizers and declared material, energy, environmental and supporting-capability prerequisites. Relationships are many-to-many and profile-configurable; alternative realizers and routes are supported. Typed dependency edges cover required capabilities, physical realization, material/energy/environment requirements, construction, maintenance, replacement, alternative realization and invocation.
+
+Bootstrap cycles are evaluated for valid founder seeds, independent alternatives and permitted boundary routes. A cycle is a warning, not automatically a deadlock. A deadlock is declared only when all entry routes depend on the same unavailable dependency set and no valid seed or independent route exists.
+
+Initial capability classes cover boundary/exchange, acquisition/processing, functional-material synthesis, structural assembly, energy, information, regulation, maintenance/turnover, growth/reproduction and environmental response/homeostasis. These are catalogue classes, not a claim that every class is mandatory in every life strategy.
+
+Fifteen acceptance cases C1–C15 specified, not executed. Exact machinery, profile-specific dependency edges, chemistry, energy costs, founder contents and biological bootstrap feasibility remain unresolved. D1–D7 remain fundamental transformations; D8–D10 remain process coordinators; all runtime state changes remain under AUD-089. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress; G3–G6 remain open.
