@@ -469,11 +469,6 @@ D9 coordinates and requests this operation; it does not bypass the Transformatio
 This decision establishes the abstract operation contract only. It does not assign a new operation identifier, decide whether variation occurs during copying or through a separate operation, define copying chemistry, fidelity/error rates, mutation distributions, physical carrier synthesis, parent/offspring allocation, sequence, ATP effects or runtime schema. Those remain open for explicit definition.
 
 
-### 10.7 D9 heritable-information copying — APPROVED 2026-12-03
-
-D9 must request an explicit, independently defined atomic information-copying transformation. The operation reads an existing valid heritable template and produces a separately accounted copied heritable state. Information copying remains distinct from synthesis of the physical material that carries or implements that information. Variation is permitted only through explicitly configured rules. The information-state change commits atomically, and D9 itself never bypasses the shared transformation mechanism or directly mutates authoritative heritable state.
-
-This approves the abstract operation requirement and its transaction boundary only. It does not define a new operation identifier, molecular copying mechanism, sequence representation, mutation model, error rate, physical material requirements, allocation policy, parent/offspring ownership model or quantitative parameters. Those remain open for subsequent design.
 
 
 
