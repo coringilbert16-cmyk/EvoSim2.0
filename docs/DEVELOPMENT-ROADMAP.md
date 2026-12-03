@@ -681,3 +681,8 @@ Use one authoritative acquired-material inventory for D4. Track constituent iden
 ### D2 product inventory — APPROVED 2026-12-03
 
 D2 credits its product to an explicit organism-associated product inventory, separate from R1–R10. D3 debits that same inventory when releasing product to the environmental destination inventory. Product remains organism-associated between transactions; accumulated product is state and may constrain further D2 activity through validated prerequisites. No numerical capacity threshold or D3 energy-coupling rule is established. See the Transformation Matrix Register §10.5.2.
+
+
+### D5 source-constituent conservation — APPROVED 2026-12-03
+
+For every D5 processing transaction, account for all constituents in the debited acquired source material. Route-used constituents enter declared products/intermediates; unused constituents remain in retained material or explicitly accounted coproduct/residual inventories. Debit the source once and avoid duplicate constituent stocks. Specific chemistry and quantitative recovery remain open. See Transformation Matrix Register §10.5.3.
