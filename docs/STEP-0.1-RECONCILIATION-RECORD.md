@@ -114,3 +114,8 @@ Earlier reconciliation text describes target responsibilities and invariants. Wh
 ## 2026-12-03 — D1–D10 initial-profile register reconciliation
 
 Direct read-back of the current live board confirms that the ten initial-profile transformations are registered as **D1–D10** in Step 7.10.9 and Step 7.11B.3O, with canonical versioned mvs.* definition IDs. This is distinct from the seven functional reaction categories. The earlier R08 wording that no D1–D10 register exists is superseded. The D1–D10 register is specific to the initial profile, not a universal fixed transformation count; the canonical mvs.* ID/version remains the definition identity. See [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md) and audit AUD-061. D1–D10 are transformation identifiers, not dependency-type labels.
+
+
+## 2026-12-03 — EVO-MAT-002 scope clarification
+
+EVO-MAT-002 applies to **biological organic matter**: it must originate from organisms within the modeled evolutionary tree. This excludes pre-existing external biomass, dead organisms, biological waste, biological detritus and biogenic organic deposits from initial conditions. Abiotic organic compounds may be included only when scientifically justified and relevant, and must be explicitly distinguished from biological material. Biogenic material requires traceable lineage/organism or originating-transformation provenance. This clarification preserves the approved environmental specification's distinction between biological material and abiotic organic compounds; it does not automatically prohibit every abiotic organic molecule. See the governing evolutionary-origin rule in the environmental model specification and the updated board cards on pages 02, 13 and 14.11B.
