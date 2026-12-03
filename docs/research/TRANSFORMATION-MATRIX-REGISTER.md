@@ -1581,3 +1581,39 @@ The authoritative D5 card also establishes three independently configurable proc
 **Key distinction:** The D7 target classes above are the only directly established initial-profile material-to-structure mappings. They do not supply detailed recipes. D8–D10 remain process coordinators, not direct material ledger owners. D10 growth is optional and not required for baseline viability.
 
 **Next concrete gate:** for each D4 N/P/S source-family instance, define the transferred source-material composition basis and accessible-source conditions; for each D5 family, define candidate output/intermediate identity and constituent partitioning; for each D6 target, list all required co-input constituents and products; and for each D7 target, specify composition/organization constraints. Keep exact chemistry, quantities, ATP, kinetics and capacity open until supported by the relevant source and scientific evidence.
+
+
+#### 13.11 Typed dependency edges — initial-profile workload graph (2026-12-03)
+
+This graph distinguishes required data/material handoffs from conditional process coordination. An edge is not a guarantee of execution in every timestep or organism state.
+
+| Upstream → downstream | Edge type | Status | Basis / guard |
+|---|---|---|---|
+| D1 → D2 | R6 material availability | **Required for the configured glucose fermentation route** | D1 transfers compatible environmental glucose into R6; D2 consumes glucose-equivalent R6. D2 may run only to committed available substrate. |
+| D2 → D3 | Product-handling / environmental release | **Conditional, not a hard prerequisite** | D2 creates organism-associated lactate product; D3 releases available product. D2 can commit while product is retained, subject to product capacity/tolerance. |
+| D4 → D5 | Acquired-source material availability | **Required for D5 processing of environmental acquisitions** | D4 transfers complete source material into the acquired-material inventory; D5 processes a compatible acquired source. |
+| D5 → D6 | Constituent-bearing precursor availability | **Conditional by target recipe** | D6 can use D5 outputs only where the selected synthesis target declares them. D5 output identities and R-pool mappings remain unresolved. |
+| D6 → D7 | Functional-material availability | **Required for the corresponding synthesis-dependent assembly target** | D7 consumes compatible synthesized R4/R5, R8, or R2/R3 material as applicable. Existing material may satisfy some targets without a new D6 commit. |
+| D8 → D5/D6/D7 | Process request / repair or replacement workload | **Mode- and target-conditional** | D8 coordinates maintenance, repair, replacement and turnover. It owns no material ledger; each underlying operation has its own request and commit. |
+| D8 → deconstruction_recovery | Deliberate structural-removal request | **Conditional: controlled dismantling/turnover mode** | Only eligible material deliberately removed for recovery is credited; unrecovered material remains residual/output. |
+| causal loss process → loss_degradation | Structural state-change request | **Conditional on an explicit loss cause** | The causal biological/environmental process invokes loss handling. D10 observes committed structural losses; it does not invent them. |
+| D9 → template_copy | Information-state copy request | **Required for the configured copy/inheritance stage** | Parent template is the source; copied information state is distinct. The operation does not create the physical carrier. |
+| D9 → D6 (R9→R10 target) | Physical carrier provision | **Conditional when a new R10 carrier must be synthesized** | Carrier synthesis is separate from payload copying; an already available compatible carrier may be allocated instead if the profile allows it. |
+| D9 → D5/D6/D7 | Candidate material preparation and construction | **Conditional by candidate requirements** | D9 coordinates acquisition/processing/synthesis/assembly needed for a candidate; the candidate must independently satisfy its configured viability predicate. |
+| D10 → D6/D7 | Growth material preparation and incorporation | **Conditional when growth is enabled and feasible** | D10 coordinates net structural additions; D6/D7 own actual synthesis/assembly commits. Growth is optional in the initial profile. |
+| D10 reads committed loss_degradation / turnover results | Structural accounting input | **Required for a complete net-growth evaluation over the declared interval** | Net functioning growth compares committed valid additions against relevant committed losses; process evaluation does not mutate the source ledgers. |
+
+#### 13.12 Dependency graph and cycle disposition
+
+The supported initial-profile graph has a coherent material-preparation spine:
+
+`D1 → D2` (glucose supply to fermentation) and `D4 → D5 → D6 → D7` (acquisition, processing, synthesis, assembly), with D3 as conditional release of D2 product. D8, D9 and D10 coordinate selected operations over time and retain their process state separately from atomic state changes.
+
+No unconditional cycle is established by these explicit edges. However, the graph is not yet a complete machinery/capability graph. A real bootstrap cycle can only be confirmed or excluded after each target's machinery and enabling structures are mapped to the operations that synthesize, assemble and maintain them. In particular:
+- membrane-dependent transport must be checked against membrane assembly and maintenance capability;
+- processing/synthesis machinery must be checked against the materials and structures needed to create and maintain that machinery;
+- copying and candidate construction must be checked against the availability of a viable parent, template, destination carrier and required assembly functions.
+
+Do not assume redundancy, passive fallback, stored material or alternative machinery. If a required operation depends exclusively on a structure that cannot exist before that operation can run, the configured route is infeasible until a physically valid alternative or bootstrap path is defined.
+
+**Cycle-audit result:** no contradiction in the currently explicit material handoffs; bootstrap/capability cycles remain unresolved pending target-specific machinery edges. This is a dependency-coverage result, not a proof that the initial organism can self-maintain, grow or reproduce.
