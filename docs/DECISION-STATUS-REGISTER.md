@@ -471,3 +471,8 @@ The category-level R1–R10 audit remains valid as a category-level overview. It
 | EVO-MAT-002 | ESTABLISHED | 02 — Shared Material System: shape:evosim-material-provenance-002 | [Shared Material and Transformation Architecture](research/SHARED-MATERIAL-AND-TRANSFORMATION-ARCHITECTURE.md); [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md) | Environmental organic matter requires provenance from the modeled evolutionary tree. Unprovenanced organic matter is excluded. Initial organic inventory candidates require provenance; usability remains capability-dependent. |
 
 The live board also contains ten named initial-MVS transformation definitions on 14.4–14.5, inventoried by canonical mvs.* IDs in the Transformation Matrix Register. This does not establish D1–D10 IDs or a universal fixed count. No D1–D10 dependency catalogue is currently established.
+
+
+## 2026-12-03 — correction to D1–D10 interpretation
+
+The earlier 2026-12-03 synchronization note stated that the live board did not establish D1–D10 identifiers. That statement is superseded by direct read-back of the full board. **D1–D10 are explicitly established as the ten initial-profile transformation definitions** in Step 7.10.9 and Step 7.11B.3O, each mapped to a canonical versioned mvs.* definition. They are not dependency-type labels, and the initial-profile count does not limit future profiles or evolved variants. The seven reaction categories remain separate functional classifications. See the corrected [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md) and category/equation audit §16.
