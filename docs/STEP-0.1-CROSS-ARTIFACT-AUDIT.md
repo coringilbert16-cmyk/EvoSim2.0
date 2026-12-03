@@ -879,6 +879,9 @@ The Step 7.4.6 card's validationStatus/evaluationOutcome fields are now explicit
 - ProcessDefinition → ProcessExecution → ExecutionAttempt → OperationRequest → OperationExecution history / authoritative outcome → Transaction/Commit traceability;
 - separation of evaluation results, request disposition, execution history and committed transaction existence.
 
+**Additional open consistency item:** AUD-085 creates a new ExecutionAttempt after a failed attempt, while AUD-087 permits retry of a Failed OperationRequest under the same identity once no commit is confirmed. AUD-086 records the request's originating attempt, but no approved rule yet specifies how later OperationExecution history for that same request is linked to the new ExecutionAttempt without overwriting original provenance. The disposition after an Indeterminate request is reconciled to have no commit is also not fully specified. Keep both points open for a later explicit contract; do not infer a replay or identity-reassignment rule.
+
+
 **Remaining open:** Authoritative transaction reconciliation/recovery protocol for Indeterminate requests; crash recovery and acknowledgement handling; cancellation/timeouts; retry limits/backoff/scheduling; failure/diagnostic taxonomy; concurrency/locking; persistence and implementation schemas; concrete operation IDs where not yet assigned; material-specific pathways, stoichiometry, recovery fractions, capacities, kinetics, ATP effects beyond established D1/D2 facts, numerical calibration and test/CI evidence. Step 0.1 and the full transformation matrix remain incomplete.
 
 **Verification boundary:** Board read-back and repository re-fetch verify documentation synchronization for the reviewed decisions and affected contracts. They do not establish byte-for-byte identity of every board card and GitHub file, full scientific closure of every page, implementation conformance, test execution or CI success.
