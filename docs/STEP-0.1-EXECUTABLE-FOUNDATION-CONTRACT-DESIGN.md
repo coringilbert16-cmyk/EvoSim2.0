@@ -227,6 +227,9 @@ The MVS acceptance contracts require coverage of each actual approved individual
 These values and policies must be sourced from the relevant approved board contracts/calibration decisions. This design does not authorize defaults for unresolved parameters.
 
 
+**Legacy schema compatibility:** ProcessInstance in the reconstructed Step 7.3.6 and Step 7.5.2 contracts is the ProcessExecution invocation record; ExecutionAttempt is its separately identified child effort. TransformationEvaluation is execution/evaluation detail under OperationExecution, not an additional request or commit identity. The OperationRequest identity is the stable idempotency identity; a Transaction/Commit is a separate record created only for a successful atomic commit. See Transformation Matrix Register §10.17.
+
+
 ### Approved process, request and transaction identity crosswalk — AUD-084–AUD-087
 
 The abstract process identity hierarchy is **ProcessDefinition → ProcessExecution → ExecutionAttempt**. ProcessDefinition is versioned and reusable; ProcessExecution is one invocation pinned to the exact definition version/configuration; ExecutionAttempt is one effort within that invocation. The seven approved lifecycle states and transitions apply to ExecutionAttempt. Deferred/interrupted work continues under the same attempt after reevaluation; failure preserves the attempt and retry creates a new attempt under the same ProcessExecution.
