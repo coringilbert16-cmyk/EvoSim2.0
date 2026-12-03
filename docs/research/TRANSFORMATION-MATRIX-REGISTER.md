@@ -2569,3 +2569,110 @@ The table is a typed handoff map, not proof that the upstream material is availa
 - **G4-18:** No recipe, structure, capability, conservation proof or executable route is declared closed without profile-specific supporting evidence.
 
 **Final status:** G4's D6/D7 interfaces and material-ownership transitions are abstractly coherent after correcting the membrane protein material type from R5 to R3. No internal contradiction remains in the declared target handoffs. The connected recipe, machinery, water/co-input, energy and quantitative conservation proofs are not closed. G4-01–G4-18 are specification cases only, not executed. No chemistry, coefficients, ATP values, kinetics, capacities, molecular structures, implementation or empirical viability is claimed. G5 energy closure and the remaining profile-specific G2/G3/G6 edges remain open; Step 0.1 remains in progress.
+
+
+## 13.23 AUD-109 — G5 whole-system energy-source, ATP-coupling and reserve-closure audit
+
+**Status:** Energy-accounting boundaries and route-coverage contract specified; profile-specific sources, coupling, reserve values and quantitative total-energy closure remain open. **Date:** 2026-12-03. **Scope:** Reconcile energy across all enabled initial-profile operations and process workloads without creating a second spendable currency, double-counting substrate energy, inventing ATP costs/yields or treating unresolved coupling as zero.
+
+### 13.23.1 Governing energy-state boundaries
+
+G5 applies approved EVO-ENER-001 and the ATP/energy rules in the Transformation-Category and R1–R10 Relationship and Equation Audit §5, together with AUD-089, AUD-104 and G1–G4.
+
+1. **ATP (E) is the single intracellular spendable energy currency** at the current MVS abstraction. It is separate from R1–R10 and has one authoritative organism-owned reserve/ledger. ATP is not an R-pool, material precursor pool, environmental resource pool or process-owned balance.
+2. **Substrate chemical energy is not a second ATP-like inventory.** A material can participate in an energy-yielding transformation, but its material identity, quantity, composition and ownership are accounted once in the material ledger. Any energy conversion associated with its transformation is declared as part of that same operation; the same substrate quantity is not separately debited again from a shadow energy-source inventory.
+3. **Other energetic state is profile-optional and typed.** A profile may explicitly model a physical energy store, electrochemical/mechanical potential, gradient or external energy flux when scientifically justified and needed for the selected abstraction. Such a state is not automatically a fungible spendable currency. Its identity, units, location, capacity, direction, conversion mechanism and relationship to ATP/work must be explicit. It cannot duplicate ATP or the chemical energy already represented by material state.
+4. **Joule-valued energy, if modeled, is distinct from ATP units.** A process-specific joule interface must define its conversion/coupling to ATP or other state and avoid counting the same transfer twice. ATP bookkeeping alone is not a claim of total thermodynamic conservation; conversely, an optional joule annotation cannot be used to debit ATP a second time.
+5. **Energy source, energy carrier and energy-consuming operation are distinct roles.** A source/flux (for example, a profile-justified light or chemical energy source) is not ATP until a configured conversion route produces ATP. A material's presence, a favorable gradient or a declared capability does not by itself credit ATP.
+6. **Unknown is not zero.** An unresolved energy effect remains unresolved. A route with a required but unresolved coupling is not quantitatively executable. A route may be declared ATP-neutral only where its approved definition explicitly establishes that fact; D1's selected passive uptake is the current explicit example.
+
+### 13.23.2 Minimum energy contract for every enabled atomic operation
+
+Every enabled operation that consumes, produces, transfers, stores, dissipates or depends on energy must declare, at the abstraction appropriate to its evidence: energy role; authoritative source/destination state and ownership/location; energy input/output identities, quantities and units where quantitative; ATP debit/credit and coupling basis; external energy flux, material-associated energy conversion, gradient/store change, useful work or dissipation/heat disposition where represented; required machinery/physical realizers, capabilities, conditions, rate/capacity and coupling bounds where established; reserve floor/headroom and competition constraints; provenance, rule/version, source transaction references and uncertainty status.
+
+For each operation, all material debits/credits, ATP changes, explicitly modeled energetic-state changes and associated ownership/provenance effects commit atomically under AUD-089. The same energy transfer is recorded once. A failed, rejected or deferred request has no authoritative energy effect. No generic engine ATP surcharge or free energy credit is permitted unless a separately approved, explicit mechanism defines it.
+
+### 13.23.3 Energy balance and abstraction levels
+
+**ATP ledger balance.** For organism ATP reserve A:
+
+`A_after = A_before + Σ(ATP credits) − Σ(ATP debits)`
+
+The sum covers only committed operation-level effects. Each configured operation's ATP effect is charged once. For the current approved D2 strict-homolactic v1 abstraction, the net credit is **+2 abstract ATP per glucose-equivalent reacted**. For the selected D1 passive uptake route, ATP delta is **exactly zero**. These are definition-specific results, not universal category-level rates or costs.
+
+**Total-energy balance when quantitatively represented.** A profile that claims quantitative energy conservation must define a common energy unit/basis and account for all modeled energy crossing its boundary and all represented energy states, including ATP, other explicit stores/potentials, material-associated chemical energy where characterized, exported energy and dissipation/heat. Each transfer/conversion appears once. A material that is both substrate and energy donor remains one material debit with its energy conversion coupled to that transaction; it is not duplicated as a second source debit. Any ATP energy content included in a total-energy sum must not also be counted as an independent external output.
+
+**Current abstraction limit.** The current R1–R10 functional labels and abstract D2 net result do not supply molecular thermodynamic properties, redox potentials, enthalpies/free energies, proton/electrochemical gradients, light absorption efficiencies or heat quantities. Therefore the model can enforce explicit ATP ledger effects and unresolved-coupling blocks now, but it cannot yet claim a complete quantitative first-law/thermodynamic proof. No numerical joule conversion, efficiency, heat value or universal ATP cost is introduced by G5.
+
+### 13.23.4 ATP reserve, feasibility and bootstrap
+
+- ATP is nonnegative and bounded by configured reserve capacity where defined. An operation may not spend below the required minimum reserve or exceed capacity. The profile must distinguish absolute zero, a protected reserve floor, an operating threshold and maximum storage capacity; none is assigned a numerical value here.
+- A configured operation may use ATP generated within the same atomic transaction only where its definition explicitly establishes the coupled sequence and net result. The engine must not assume speculative future ATP generation, another transaction's uncommitted credit or a process-wide credit.
+- Competing requests arbitrate against the same authoritative ATP state. Accepted commits cannot overdraw the reserve through concurrency, retries or duplicated process requests.
+- A process may be energetically feasible in isolation but unavailable at a particular time because ATP is reserved/committed elsewhere, its source is inaccessible, its conversion machinery is absent, or a required gradient/condition is outside its valid range.
+- G1 declares the founder's time-zero ATP reserve and any other explicitly modeled energy state as initial conditions with provenance. This is permitted founder seed state, not a runtime energy-generation event or conservation exemption. Descendants receive no founder exemption.
+- G2 maps energy-acquisition, conversion and allocation capabilities to physical realizers and their material/energy/environment/construction/maintenance dependencies. A capability label alone does not generate ATP or provide an energy source.
+- Bootstrap requires at least one configured first action that can execute from the declared initial state. D2's positive net ATP yield does not prove that D2 can start: its substrate, functional machinery, conditions and any required initial ATP/energy prerequisites must already be available. A profile with no feasible first action must be marked not yet viable/nonviable as appropriate, not allowed to execute using negative ATP or a hidden bootstrap credit.
+
+### 13.23.5 Initial-profile operation and process energy crosswalk
+
+| Definition/workload | Established energy effect | G5 closure status and required evidence |
+|---|---|---|
+| D1 — selective passive glucose uptake | ATP delta exactly 0 for the selected passive route | **Specified at abstract level.** Passive route source gradient/accessibility and transport capability remain G2/profile conditions; zero ATP does not mean zero physical prerequisites or universal zero energy for all uptake variants |
+| D2 — strict homolactic fermentation v1 | Net +2 abstract ATP per glucose-equivalent reacted | **Approved abstract ATP result; total-energy closure open.** Material/product composition, chemical energy change, thermodynamic basis, executable rate/capacity and initial ability to execute remain unresolved; no extra ATP generation or generic overhead |
+| D3 — lactate release/export | ATP coupling unresolved | **Open.** Transport strategy, gradient/conditions and any ATP coupling must be specified; neither zero nor a cost may be assumed |
+| D4 — whole-source acquisition | Route-specific; unresolved | **Open.** Passive and energy-coupled acquisition variants remain possible; each selected route declares coupling and any gradient/transport prerequisites |
+| D5 — constituent processing | Route-specific; unresolved | **Open.** Every configured route declares energy source/coupling, ATP effects, machinery, outputs and any represented dissipation |
+| D6 — functional-material synthesis | Target/recipe-specific; unresolved | **Open.** Each R3/R5/R10/R7/R8 target declares energy and ATP coupling, co-inputs, machinery and dissipation; no universal cost |
+| D7 — structural assembly | Target-specific; unresolved | **Open.** Membrane, external support and internal machinery assembly each declare energy requirements and any ATP coupling; no universal cost |
+| D8 — maintenance/repair/turnover coordination | No process-level ATP debit/credit | **Underlying operations open.** Every maintenance, repair, replacement, dismantling, deconstruction/recovery and loss/degradation operation declares its own energy effects; D8 does not own an energy ledger |
+| D9 — information copying/inheritance/offspring establishment coordination | No process-level ATP debit/credit | **Underlying operations open.** Template copying, carrier synthesis, allocation/transfer, candidate construction and establishment each declare material and energy needs; R10 carrier synthesis is not payload copying and cannot be charged twice |
+| D10 — conditional growth coordination | No process-level ATP debit/credit | **Underlying operations open.** D5–D7 or other configured operations carry their own ATP effects; D10 reads committed results and does not directly debit ATP |
+| Supporting atomic operations (template copy, deconstruction/recovery, loss/degradation) | Route-specific; unresolved | **Open.** Each canonical operation needs its own energy interface and coupling; no generic cost is inferred from its process owner |
+
+This crosswalk does not prescribe an energy source for the initial profile. Environmental source types, source availability, conversion chemistry and energy machinery must be selected with scientific support and reconciled with EVO-MAT-002 and G2/G3. No external biological biomass, detritus or waste may be smuggled in as an energy source.
+
+### 13.23.6 Evolvability and invariant accounting
+
+Heritable configuration may vary energy-source access, transport/capture mechanisms, conversion pathways, coupling architecture, ATP yield/cost, reserve capacity, protected reserve threshold, allocation priorities, regulation, operating range and energetic efficiency where biologically supported. These are candidate mutable dimensions, not universal independent genes or permission to create energy. The system must distinguish heritable rule changes from current ATP reserve state and from physical realization. Mutations may alter routes and parameters but cannot waive material/energy conservation, source provenance, single ownership, unit consistency, atomic commit, idempotency or reserve feasibility. Derived capacity should be preferred where it can be computed from explicit machinery/kinetics rather than duplicated as an opaque maximum.
+
+### 13.23.7 G5 closure register
+
+| Closure item | Status | Evidence required |
+|---|---|---|
+| ATP as the single intracellular spendable currency E | **Established boundary** | EVO-ENER-001 and §5 of the R1–R10 relationship/equation audit |
+| No duplicate substrate-energy inventory | **Established boundary** | Material debit remains authoritative; energy conversion is coupled to same operation |
+| D1 selected passive-route ATP neutrality | **Specified** | D1 definition |
+| D2 strict homolactic v1 net +2 abstract ATP/glucose-equivalent | **Specified** | D2 approved abstract equation |
+| ATP effects for D3–D7 and supporting operations | **Open** | Definition/route-specific coupling evidence |
+| D8–D10 process-level energy ownership | **Specified** | No direct process ledger; underlying operations own effects |
+| Initial ATP reserve, floor, capacity and first-action feasibility | **Open** | Profile-specific G1 manifest and G2 bootstrap graph |
+| Energy-source identity/accessibility/conversion machinery | **Open** | Profile-specific source and physical-realizer evidence |
+| Joule/thermodynamic balance and dissipation | **Open** | Defined energy units, source/output states, material-associated energy and dissipation data |
+| Cross-request ATP competition and atomicity | **Contract specified** | AUD-089 integration and G7 executable tests |
+| Evolution of energy traits without accounting violations | **Contract specified** | Heritable configuration and invariant validation |
+
+### 13.23.8 G5 acceptance cases (specified, not executed)
+
+- **G5-01 — Single currency:** ATP/E is the only intracellular spendable energy currency unless a separately approved profile extension explicitly changes the architecture.
+- **G5-02 — No shadow substrate-energy pool:** an energy-bearing material is debited once from its material inventory; associated energy conversion is coupled to the same operation.
+- **G5-03 — D1 neutrality:** the approved selected passive D1 route changes ATP by exactly zero, without implying absence of physical gradient or capability prerequisites.
+- **G5-04 — D2 result:** strict homolactic v1 credits exactly +2 abstract ATP per glucose-equivalent reacted; no generic surcharge or duplicate credit.
+- **G5-05 — Unknown is not zero:** D3–D7 and supporting-operation energy effects remain unresolved until route-specific evidence is configured; unresolved required coupling blocks quantitative execution.
+- **G5-06 — Process ownership:** D8–D10 never directly debit or credit ATP; each underlying atomic operation owns its own effect.
+- **G5-07 — Atomic coupling:** material and ATP effects, plus any explicitly modeled energetic-state change, commit together under AUD-089 or have no authoritative effect.
+- **G5-08 — Reserve floor:** no accepted transaction spends ATP below the profile's configured protected minimum.
+- **G5-09 — Capacity:** no transaction or concurrent set of transactions credits ATP above the configured reserve capacity.
+- **G5-10 — No speculative credit:** an operation cannot spend ATP expected from an uncommitted future operation or another request.
+- **G5-11 — Concurrent arbitration:** simultaneous requests cannot overdraw or duplicate the authoritative ATP reserve.
+- **G5-12 — Retry/idempotency:** retries and duplicate process requests cannot duplicate ATP credits/debits.
+- **G5-13 — Source-to-ATP conversion:** external energy or a physical gradient cannot be credited as ATP without a configured conversion operation and available physical realizer.
+- **G5-14 — Material/energy role separation:** a dual-role substrate has one material ownership path and one coupled energy-conversion record, not two independent source debits.
+- **G5-15 — Dissipation:** when total-energy accounting is enabled, every represented conversion declares the modeled dissipation/heat or other energy disposition; omitted heat is not assumed zero.
+- **G5-16 — Unit consistency:** ATP quantities and joule-valued energy cannot be added, compared or converted without an explicit compatible conversion rule and no-double-counting boundary.
+- **G5-17 — Initial reserve:** G1 declares initial ATP/energy state and provenance; unknown is not zero and founder initialization is not a runtime generation transaction.
+- **G5-18 — Bootstrap feasibility:** the first enabled operation can execute from declared initial material, ATP, machinery and conditions, or the profile is explicitly marked not yet viable/nonviable.
+- **G5-19 — Energy machinery:** every configured energy capability maps to physical realizer(s) and typed G2 dependencies, including construction, maintenance and replacement.
+- **G5-20 — Evolvability:** energy acquisition, conversion, coupling, reserve and regulation may vary heritably without bypassing conservation, provenance, atomicity, capacity or ownership invariants.
+
+**Final audit disposition:** G5 resolves the abstract accounting boundaries and initial-profile energy-effect crosswalk without introducing a second spendable currency or new biological source assumptions. Only D1's selected passive-route ATP neutrality and D2's strict homolactic v1 net +2 abstract ATP/glucose-equivalent are currently specified. All other operation-specific energetic effects, source pathways, reserve values, machinery and total-energy/dissipation closure remain open. G5-01–G5-20 are specification cases only, not executed. No ATP costs/yields beyond the two approved cases, joule values, efficiencies, heat quantities, thermodynamic proof, implementation, tests or empirical viability are claimed. G2/G3/G4/G6 profile-specific closures and G7 executable validation remain open; Step 0.1 remains in progress.
