@@ -730,3 +730,8 @@ Candidate evolvable traits include pathway identity/topology and substrate range
 **Evolutionary scope:** D2 v1 is not an evolutionary ceiling. Alternative fermentation or other energy-conversion routes may evolve when scientifically plausible, with their own versioned rules and complete material, redox and ATP accounting. D2 v1's exact +2 ATP, lactate-only, no-CO₂ and oxygen-independent boundaries remain specific to that version. See Transformation Matrix Register §10.23. Sources and detailed open work are recorded there.
 
 Open: reference lineage; kinetic/rate law and calibration; genetic/regulatory encoding; enzyme expression/turnover costs; redox abstraction; product tolerance and D3 coupling; ATP reserve capacity; environmental modifiers; timestep; and pathway-variant inheritance/validation. No numerical parameter or implementation is approved.
+
+
+## AUD-094 — D3 lactate release/export audit
+
+D3 v1 remains a conserved, atomic lactate location transfer; its transport mechanism, directionality, coupling, kinetics and capacity remain unresolved. No implicit ATP-neutral or ATP-cost assumption is allowed. Candidate evolvable traits include transport architecture, substrate/species specificity, transporter sequence/affinity/turnover/abundance/regulation, coupling and gradients, membrane properties, geometry, pH/speciation response, acid tolerance and environmental response. D3 v1 is not an evolutionary ceiling; alternative routes require versioned definitions and complete material/energy accounting. Proton/ion-gradient effects are not direct ATP credits. D2 and D3 remain separate operations. Full audit and sources: Transformation Matrix Register §10.24. No lineage, mechanism, rate law, numerical calibration or implementation is approved.
