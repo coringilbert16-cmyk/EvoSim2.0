@@ -799,3 +799,54 @@ Execution and transaction history is additive and preserves record identity, eve
 ### F. Scope boundary
 
 AUD-089 defines abstract records and correctness relationships only. ID encoding/generation, serialization/schema types, state-revision and evidence mechanisms, transaction-log durability/recovery implementation, concurrency/locking/atomic persistence, retention/storage, numerical precision and material-specific tolerances remain open. No implementation, test or CI completion is implied. Step 0.1 remains in progress.
+
+
+## 10.20 — Evolutionary mutability and realized-capacity principle (approved 2026-12-03)
+
+**Status: Approved — governing biological-model design principle.** Across EvoSim2.0, biological variables should be mutable wherever a scientifically plausible mechanism can change them. Avoid hardcoding biological capabilities, capacities, rates, thresholds, efficiencies, preferences or other traits when biological variation can be represented. Maximize meaningful routes to variation and adaptation without violating biology, physics, conservation or authoritative accounting.
+
+### A. Required variable assessment
+
+For every biological variable introduced or audited, assess and distinguish the applicable mechanisms:
+
+1. **Genetic variation:** inherited sequence/genotype changes that alter the trait.
+2. **Regulatory variation:** changes in gene expression or regulation that alter trait expression.
+3. **Developmental variation:** changes arising through life-stage, growth, differentiation or developmental history.
+4. **Physiological variation:** reversible or state-dependent adjustment during an organism's lifetime.
+5. **Environmental influence:** external conditions that affect expression, realized value, availability or performance.
+6. **Evolutionary consequence:** whether variation can affect survival, reproduction, competition or lineage persistence.
+
+Do not assume every variable supports every mechanism. Include only mechanisms biologically justified at the model's chosen abstraction and resolution. Where a mechanism is not represented, record that as a scope limitation rather than silently treating the trait as universally fixed.
+
+### B. Separate invariants, inherited traits and realized state
+
+Keep distinct:
+- **Universal invariants:** physical laws, units, conservation/accounting rules, transaction atomicity and other correctness constraints. These are not organism-evolvable parameters.
+- **Heritable/genome-configured traits:** inherited capacities, ranges, thresholds, structures, regulatory programs and other genetically influenced characteristics.
+- **Expression/developmental state:** phenotype produced from genotype, regulation and developmental history.
+- **Current physiological state:** the organism's present condition and dynamically adjustable capabilities.
+- **Environmental conditions:** external constraints and opportunities.
+- **Realized outcome:** what actually occurs after evaluating the above against current authoritative state.
+
+A genome may configure a biological capability or inherited limit; it does not override universal constraints or directly authorize state mutation. The simulation evaluates expression and feasibility; the shared engine enforces validity and accounting.
+
+### C. Capacity and execution rule
+
+For an operation with a biologically meaningful capacity, distinguish the inherited/genome-configured capacity limit from current expressed/physiological capacity, environmental feasibility and the amount actually requested or committed. Realized activity must not exceed any applicable limit. A request may specify an intended extent or upper bound; evaluation may reduce the feasible amount based on current conditions, but must not invent an amount or exceed the request's declared scope or biological limits.
+
+### D. D1 application — selective passive glucose uptake
+
+D1's maximum uptake capacity is genome-configurable and may evolve through biologically supported genetic variation. Separate:
+- inherited/genome-configured transport-capacity limit;
+- expressed/current transport capacity, including membrane and transport-system condition where applicable;
+- environmental glucose availability and inward-gradient constraints;
+- requested transfer extent;
+- feasible and finally committed transfer extent.
+
+The evaluator determines feasible uptake from the authoritative state and applicable limits. Environmental debit must equal organism R6 credit; no chemical conversion occurs and ATP delta remains exactly zero. D1's exact uptake kinetics, permeability, saturation, selectivity mapping, operating range, per-evaluation extent, capacity costs and numerical calibration remain open.
+
+### E. Application across the model
+
+Apply this assessment systematically to D1–D10 and to biological variables in materials, reactions, structures, reproduction, maintenance, repair, growth, regulation and environmental interaction. Do not assume D1's specific capacity model transfers unchanged to every operation; identify the relevant biological mechanisms per variable. Prefer multiple independently meaningful mechanisms over one opaque catch-all parameter when the biology supports them.
+
+This principle does not itself choose genetic encoding, mutation operators, inheritance rules, regulatory-network representation, developmental model, plasticity model, quantitative trait architecture or numerical ranges. Those require explicit subsequent design decisions. It does not imply implementation, tests or CI completion; Step 0.1 remains in progress.
