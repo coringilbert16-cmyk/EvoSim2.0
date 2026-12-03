@@ -478,6 +478,16 @@ The live board contains ten initial-MVS transformation definitions D1–D10 on S
 The earlier 2026-12-03 synchronization note stated that the live board did not establish D1–D10 identifiers. That statement is superseded by direct read-back of the full board. **D1–D10 are explicitly established as the ten initial-profile transformation definitions** in Step 7.10.9 and Step 7.11B.3O, each mapped to a canonical versioned mvs.* definition. They are not dependency-type labels, and the initial-profile count does not limit future profiles or evolved variants. The seven reaction categories remain separate functional classifications. See the corrected [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md) and category/equation audit §16.
 
 
-## 2026-12-03 — pending hierarchy classification decision
+## 2026-12-03 — approved initial-profile hierarchy classification
 
-**EVO-TRANS-HIER-001 remains ESTABLISHED.** The three-level organization is approved. A separate source-card audit (AUD-063) has identified a type-boundary issue in the initial-profile D1–D10 register: D8 maintenance/repair/turnover, D9 reproduction/offspring establishment and D10 conditional growth appear to be biological ProcessDefinitions under the approved Step 7.5 contract, rather than atomic TransformationDefinitions. D1–D7 are proposed as fundamental transformation definitions at the current MVS abstraction, with D5–D7 expanded into concrete source/route or target instances. D2 remains an aggregate fundamental operation unless its internal stages are explicitly modeled. This is **PROPOSED, NOT APPROVED**. Retain all current canonical IDs and source D-identifiers until the user approves a migration. See [Transformation Matrix Register §10](research/TRANSFORMATION-MATRIX-REGISTER.md#10-hierarchy-classification-audit--decision-pending) and [AUD-063](STEP-0.1-CROSS-ARTIFACT-AUDIT.md).
+**User approval recorded:** D1–D7 are classified as fundamental transformation definitions at the current MVS abstraction; D8–D10 are classified as biological ProcessDefinitions coordinating underlying transformation requests. This resolves the classification proposal in AUD-063 and supersedes the pending status recorded immediately before approval.
+
+- D1–D4 are bounded acquisition, reaction or transfer operations.
+- D5–D7 remain fundamental transformation-definition families, with concrete source/route or target instances configured independently.
+- D2 remains one aggregate fundamental operation unless its internal stages are deliberately exposed and coordinated.
+- D8 coordinates maintenance, repair, replacement and turnover modes; D9 coordinates the reproductive/lifecycle sequence; D10 coordinates conditional net structural growth.
+- Preserve the D1–D10 source identifiers, canonical mvs.* source identities and version history. This approval does not invent new ProcessDefinition IDs or authorize a schema/code migration. Canonical ProcessDefinition identity and migration mapping remain a separate contract task.
+- ProcessDefinitions coordinate requests but do not own material state or replace the shared Transformation Engine. Core Simulation Engine scheduling remains under Step 7.5.
+
+**Repository authority:** [Transformation Matrix Register §10](research/TRANSFORMATION-MATRIX-REGISTER.md#10-approved-initial-profile-hierarchy-classification--user-approval-2026-12-03). **Related decision:** EVO-TRANS-HIER-001. **Audit:** AUD-064 records the approval and synchronization work.
+
