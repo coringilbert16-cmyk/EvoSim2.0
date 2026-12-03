@@ -850,3 +850,83 @@ The evaluator determines feasible uptake from the authoritative state and applic
 Apply this assessment systematically to D1–D10 and to biological variables in materials, reactions, structures, reproduction, maintenance, repair, growth, regulation and environmental interaction. Do not assume D1's specific capacity model transfers unchanged to every operation; identify the relevant biological mechanisms per variable. Prefer multiple independently meaningful mechanisms over one opaque catch-all parameter when the biology supports them.
 
 This principle does not itself choose genetic encoding, mutation operators, inheritance rules, regulatory-network representation, developmental model, plasticity model, quantitative trait architecture or numerical ranges. Those require explicit subsequent design decisions. It does not imply implementation, tests or CI completion; Step 0.1 remains in progress.
+
+
+## 10.21 — AUD-091 D1 variable and evolutionary-mechanism audit (2026-12-03)
+
+**Status: Audit findings recorded; biological mechanisms and numerical parameters remain selectively open.** This section applies the approved AUD-090 mutability principle to mvs.glucose.selective_passive_uptake v1. It does not change D1's approved transaction boundary or silently select a kinetic model.
+
+### A. Fixed D1 contract boundaries
+
+- D1 v1 is the selected selective passive glucose-uptake route.
+- It transfers compatible environmental glucose into organism-owned R6 without changing material identity/composition.
+- Environmental source debit equals R6 credit in one atomic transaction.
+- No chemical conversion, byproduct, residual or ATP change occurs in D1.
+- Uptake is inward only when the passive transport driving force is favorable. D1 cannot drive glucose against its gradient.
+- D1 evaluates against an authoritative consistent state snapshot; requests do not reserve or debit inventory.
+- The requested transfer extent is explicit and cannot exceed the genome-configured/inherited capability limit. Evaluation may reduce it to feasible extent; committed extent cannot exceed request, biological capacity, available source or destination headroom.
+
+A transport strategy that uses ATP, ion gradients or group translocation, or chemically modifies glucose during uptake, is not merely a different D1 kinetic parameter. It has different energy/material consequences and requires a separately specified compatible transformation definition/version and accounting contract.
+
+### B. Candidate variable inventory
+
+| Variable / trait | Plausible routes | Audit treatment |
+|---|---|---|
+| Transporter presence/type and functional architecture | Genetic variation; lineage inheritance | Genome-configured capability. D1 v1 requires a facilitator-compatible passive mechanism. |
+| Transporter sequence and substrate-binding properties | Genetic mutation/recombination | Can alter glucose affinity, selectivity and transport kinetics within the same passive mechanism. |
+| Transporter abundance / copy number | Genetic dosage; regulatory expression; physiological turnover/degradation | Dynamic expressed state, not a fixed genome constant. |
+| Transporter affinity / apparent Km | Genetic variation; potentially modulation by cellular context | Candidate heritable kinetic trait; exact mechanism/model open. |
+| Turnover / transport cycle rate | Genetic variation; physiological condition; temperature and other environmental effects | Candidate kinetic trait and realized-rate influence. |
+| Substrate selectivity / specificity | Genetic variation; expression of alternative compatible facilitator variants | Evolvable, but D1 v1's accepted substrate compatibility must remain explicit. |
+| Membrane lipid composition and physical properties | Genetic biosynthesis pathways; regulation; growth state; environmental conditions | Can alter membrane condition/permeability; no arbitrary direct permeability multiplier unless justified. |
+| Membrane integrity and condition | Physiological state; developmental/growth history; environmental stress or damage | Dynamic state; impairment constrains or prevents uptake. |
+| Transporter localization and membrane distribution | Genetic/regulatory mechanisms; physiological trafficking/assembly where represented | Candidate dynamic trait; avoid assuming uniform distribution. |
+| Membrane surface area / organism size and geometry | Genetic effects through growth/shape; developmental/growth state | Constrains total transporter occupancy and available transport surface. |
+| Transporter density / membrane occupancy | Emerges from abundance, localization and available membrane area | Prefer derived constraint rather than an independent unconstrained maximum. |
+| Operating range / environmental sensitivity | Genetic variation; regulatory and physiological acclimation | Trait response curves may evolve; current environmental state determines realized performance. |
+| Transport-system impairment / inhibition | Physiological feedback; environmental chemistry/stress; competing ligands where supported | Dynamic modifiers, not necessarily heritable parameters. |
+| Uptake activity / realized flux | Emergent from transporter abundance, kinetics, surface area, membrane state and gradient | State-dependent result; do not treat as an independent inherited constant. |
+| Requested transfer extent | Process/genome-configured intent and execution context | Explicit OperationRequest scope; must not exceed inherited capability or physical limits. |
+| Available source glucose and local gradient | Environmental state and internal free-glucose state | External/internal state, not a genetic trait; evaluated from the same authoritative snapshot. |
+| Destination headroom | Organism R6 inventory/capacity state | State constraint, not a genetic uptake-rate parameter unless an independently justified storage-capacity trait is modeled. |
+
+The listed genetic/regulatory/developmental/physiological/environmental routes are candidates, not a requirement that every route apply to every trait. D1 should represent only mechanisms justified for its organism profile and model resolution.
+
+### C. Prefer mechanistic traits over one opaque capacity parameter
+
+The aggregate maximum uptake capacity should, where feasible, be derived from underlying traits such as functional transporter abundance, per-transporter turnover, substrate affinity/selectivity, effective membrane area, transporter distribution and membrane condition. A genome-configured aggregate maximum may remain as a validation ceiling, but should not become an independent duplicate control if the same limit is already implied by the mechanistic traits.
+
+This provides distinct evolutionary routes: altered transporter sequence/kinetics, altered transporter expression or copy number, regulatory response changes, membrane composition/condition changes, and changes in organism size/surface-area allocation. These routes have different costs and environmental advantages.
+
+Plausible trade-offs to represent when supported include protein synthesis/maintenance cost, competition for membrane area and proteome allocation, altered selectivity, affinity-versus-throughput differences, and the consequences of changing membrane permeability. D1 itself remains ATP-neutral; costs of producing/maintaining transport machinery belong to the relevant underlying synthesis/maintenance operations and must not be hidden as a per-transport ATP debit.
+
+### D. Critical gradient and inventory distinction
+
+Passive facilitated transport is driven by the glucose chemical-potential/concentration gradient and approaches equilibrium; it cannot concentrate glucose against that gradient. The internal driving-force calculation must therefore use the internal free-glucose activity/concentration (or a defensible derived representation), not blindly equate total R6 quantity with free intracellular glucose concentration.
+
+R6 is an accounting resource pool. If it aggregates multiple usable-carbohydrate species or functional equivalents, the model must retain enough composition/chemical-identity information to derive the glucose-specific internal pool relevant to D1. The exact concentration/activity basis, cell-volume relationship and representation remain open. D2 consumption of internal glucose can alter the internal gradient over time and thereby affect later D1 feasibility, without making D1 itself energy-coupled or ATP-consuming.
+
+### E. Concurrency and reservation reconciliation
+
+The legacy D1 wording that source glucose must be "not already reserved/committed" must not imply that an OperationRequest reserves inventory. Under AUD-086/AUD-089, request metadata does not reserve or mutate material. D1 availability is evaluated from authoritative inventory; competing requests are arbitrated against authoritative state, and the atomic transaction prevents double debit. Only a committed transaction changes the source and R6.
+
+### F. Biological profile qualification
+
+Passive glucose facilitated diffusion is biologically documented (for example, the Glf facilitator in Zymomonas mobilis), but it is not the predominant bacterial glucose uptake strategy across eubacteria. Many bacteria use PTS, ion-gradient-driven or ATP-dependent systems. D1 v1 is therefore a valid selected profile strategy, not a universal prokaryotic rule. The initial organism profile should be biologically compatible with a facilitator-based passive route; if a different uptake strategy is selected for a lineage, model it with a distinct definition/version and correct energy/material accounting.
+
+### G. Open D1 work — not silently decided
+
+1. Select/justify the reference organism or lineage context for passive facilitated glucose uptake.
+2. Define the internal free-glucose activity/concentration basis and its relationship to R6 composition and organism volume.
+3. Choose a biologically defensible rate law and parameterization (including affinity, turnover, transporter abundance and bidirectional/net flux behavior).
+4. Define genetic versus regulatory encoding of transporter structure, abundance and response.
+5. Define expression, turnover, assembly and membrane-localization mechanisms at the chosen abstraction.
+6. Define membrane area/occupancy and proteome/resource costs without double-counting.
+7. Define relevant environmental modifiers and operating range.
+8. Define destination capacity and whether it is a distinct inherited storage trait or derived from the R6 representation.
+9. Define evaluation interval/time unit and maximum extent per evaluation.
+10. Calibrate numerical values from a declared reference profile; no values are inferred here.
+
+Scientific grounding consulted: Jahreis et al., “Ins and outs of glucose transport systems in eubacteria” (FEMS Microbiology Reviews, 2008; https://doi.org/10.1111/j.1574-6976.2008.00125.x); Weisser et al. (Journal of Bacteriology, 1995; https://doi.org/10.1128/jb.177.11.3351-3354.1995); “Glucose Transport in Escherichia coli: From Basics to Transport Engineering” (2023; https://pmc.ncbi.nlm.nih.gov/articles/PMC10305011/); “Directed evolution of Zymomonas mobilis sugar facilitator Glf…” (2022; https://pmc.ncbi.nlm.nih.gov/articles/PMC9118996/); “Fundamental limits on the rate of bacterial growth…” (2021; https://pmc.ncbi.nlm.nih.gov/articles/PMC8460600/).
+
+This is an abstract definition-level audit, not a final kinetic model or implementation. Step 0.1 remains in progress; no implementation, tests or CI are implied.
