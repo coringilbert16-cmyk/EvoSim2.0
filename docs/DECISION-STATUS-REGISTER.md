@@ -750,3 +750,15 @@ Approved: D4 uses one authoritative organism-owned acquired-material inventory; 
 Approved: D7 may commit an incomplete assembly only when it qualifies as an explicitly defined, independently accounted authoritative intermediate. Otherwise incomplete assembly has no partial commit. Valid intermediates can be continued only through a new request and atomic transaction. Free-pool material and incorporated structural material cannot be double-counted.
 
 AUD-089 applies as the shared record contract to D1–D7. Each operation's complete state changes, applicable conservation accounting, state basis, resulting state reference and commit evidence must be traceable. D1–D7 definition-level reconciliation and remaining open scientific/kinetic work are detailed in Transformation Matrix Register §10.26. Step 0.1 remains in progress; no implementation or test completion is claimed.
+
+## AUD-097 — D8–D10 process-level transaction reconciliation (AUDIT COMPLETE; DECISIONS PENDING)
+
+The audit confirms that D8–D10 do not own or directly mutate authoritative material, ATP, structural or heritable-information inventories. Each underlying OperationRequest and its atomic Transaction/Commit owns its complete state effects. A process may coordinate multiple commits without process-wide atomicity; prior commits survive later failure, deferral or interruption. Process lifecycle, request outcome, operation execution diagnostics and transaction existence remain distinct layers.
+
+D8's four modes, D9's separate parent/candidate accounting and explicit establishment boundary, and D10's net-functioning-structure accounting are consistent with the shared AUD-089 contract. All process progress and underlying request/transaction references must be preserved and reevaluated against current state.
+
+Two clarifications are recommended but are **not approved yet**:
+A. Assign canonical, versioned first-class fundamental-transformation definitions to supporting atomic operations required beyond D1–D7 (including information copying, structural deconstruction/recovery and structural-loss pathways), unless an existing definition is semantically compatible. D8–D10 request these operations; they do not perform the state changes themselves.
+B. Bound each ProcessExecution to a pinned definition/configuration, declared objective and evaluation baseline/context. Treat recurring D8 baseline maintenance as successive bounded executions; D9 completes only when offspring establishment criteria are met; D10 completes only when its declared net increase in valid functioning structure is satisfied after accounting for losses.
+
+Full audit and recommendations: Transformation Matrix Register §10.27. No new operation IDs, completion metrics, thresholds, sequencing, kinetics or implementation details are approved. Step 0.1 remains in progress.
