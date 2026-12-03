@@ -780,3 +780,14 @@ The Core Simulation Engine process lifecycle now has an approved abstract transi
 The transition graph is orchestration metadata only. Underlying operations remain individually atomic through the shared transaction mechanism; D8–D10 processes are not process-wide atomic. Committed effects persist. Deferred/interrupted work and new attempts require re-evaluation against current authoritative state.
 
 **Still open:** transition triggers, scheduling, persistence schema, timeout/cancellation semantics, retry limits/backoff, failure taxonomy, concurrency/locking and process-attempt identity. This documentation decision does not establish implementation or CI verification. Step 0.1 and the full matrix remain incomplete.
+
+
+### Approved — ProcessDefinition, ProcessExecution and ExecutionAttempt identity (2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.14; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-085; tldraw Transformations & Processes board.
+
+The identity model separates (1) a versioned, genome-configured **ProcessDefinition**, (2) a uniquely identified **ProcessExecution** representing one invocation and pinning the exact definition version/configuration used at its start, and (3) uniquely identified **ExecutionAttempts** representing individual efforts within that invocation. The seven approved lifecycle states apply to each ExecutionAttempt. Deferred/interrupted work resumes under the same attempt after re-evaluation. Failure preserves the attempt; retry creates a new attempt under the same ProcessExecution. Committed operations link to their originating attempt and authoritative transaction record. Completion closes that invocation; a later independent invocation receives a new ProcessExecution identity.
+
+This is an abstract identity/traceability contract, not a database schema or implementation decision. It preserves operation-level atomicity, process-level non-atomicity and authoritative state ownership.
+
+**Still open:** persistence representation, identity encoding, scheduling, triggers, cancellation/timeouts, retry limits/backoff, failure taxonomy, concurrency/locking and concrete schema. No implementation or CI verification is established. Step 0.1 and the full matrix remain incomplete.
