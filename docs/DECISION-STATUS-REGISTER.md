@@ -836,3 +836,19 @@ The reconciliation establishes:
 
 Fifteen acceptance cases are specified but **not executed**. Specific source/product chemistry, complete stoichiometry, co-input identities, coproducts/residuals, ATP/energy conversion, kinetics, capacities and calibration remain unresolved. No implementation, test, CI or empirical conservation proof is claimed. Step 0.1 remains in progress.
 
+
+
+### AUD-103 — D7 target-specific structural assembly interfaces
+
+**Status:** Abstract interfaces specified and reconciled; acceptance cases specified, not executed. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.17.
+
+Approved/refined boundary:
+- D7 organizes compatible existing materials into structure-owned composition; it creates organization, not matter. The existing canonical definition remains `mvs.functional_structure.assembly_construction` v1.
+- Three independent targets are defined: (1) the single selective membrane from compatible R4/R5 plus explicitly declared target-specific co-inputs/components; (2) the distinct external support layer from compatible R8 plus any declared co-inputs/anchoring requirements; and (3) explicitly identified internal machinery/assemblies from compatible R2/R3 plus all declared required components and interfaces.
+- Each request declares target identity/version, owner/location, all material inputs and full composition vectors, compatibility, component requirements, organization/topology/orientation/interfaces, machinery/capabilities, capacity, energy effects, expected incorporated composition and all other outputs.
+- Incorporated material is debited from free inventories and credited to structure-owned composition in one AUD-089 atomic commit. No free-pool/structure double count. All represented constituents and ATP/energy effects are accounted.
+- Incomplete assembly commits only as an explicitly valid, independently accounted intermediate under AUD-096; otherwise no partial authoritative effect. Continuation is a new request and transaction.
+- D6 synthesis, D8 repair/turnover, D9 ownership/allocation and D10 net-growth evaluation remain separate. D8–D10 coordinate; they do not own material ledgers.
+- Evolution may alter target repertoire, material compatibility, component alternatives/ratios, geometry, topology, interfaces, sequence, localization, machinery, regulation, capacity and energy coupling, subject to biological validity and invariant accounting.
+
+Sixteen acceptance cases are specified but **not executed**. Exact chemistry, component identities/ratios, geometry, machinery, kinetics, capacities, ATP/energy coupling and calibration remain unresolved. No implementation, test, CI or empirical conservation proof is claimed. Step 0.1 remains in progress.
