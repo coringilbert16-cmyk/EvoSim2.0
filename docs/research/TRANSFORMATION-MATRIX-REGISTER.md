@@ -631,3 +631,37 @@ This approves the abstract lifecycle and its consistency invariants only. It doe
 **Consistency:** OperationRequest identity is separate from ProcessDefinition, ProcessExecution, ExecutionAttempt, operation-definition identity and transaction identity. The traceability chain is ProcessDefinition version → ProcessExecution → ExecutionAttempt → OperationRequest → authoritative outcome/transaction. Every successful commit is attributable to one request and its origin. This preserves the shared request → evaluation → proposal → validation/arbitration → atomic commit model, per-operation atomicity, and D8–D10 process-level non-atomicity. Request metadata does not reserve/debit materials, mutate biological state or establish a commit by itself.
 
 **Scope and open work:** This is an abstract identity, traceability and duplicate-effect contract, not an implementation or persistence-schema decision. ID encoding/generation, payload canonicalization/fingerprinting, retention/deduplication horizon, concurrency control/locking, transaction-log schema, recovery after crashes, handling of indeterminate commit acknowledgements, external side effects and concrete retry policies remain open. The correctness invariant applies regardless of the eventual implementation mechanism. See audit AUD-086.
+
+
+
+## 10.16 Authoritative operation-request outcomes — APPROVED 2026-12-03 (AUD-087)
+
+**Decision:** The authoritative outcome model for an OperationRequest has five outcomes: **Committed, Rejected, Deferred, Failed and Indeterminate**. Keep the request's authoritative disposition distinct from the history/status of each OperationExecution and from the existence of a Transaction/Commit.
+
+| Request outcome | Meaning | Authoritative state effect | Reevaluation/retry rule |
+|---|---|---|---|
+| **Committed** | The requested operation passed validation and its authoritative changes committed successfully | Exactly one successful transaction/commit exists for the request; all linked changes commit atomically | Terminal for that request. Duplicate delivery references the existing outcome and transaction; it must not execute the effect again |
+| **Rejected** | The request is invalid, ineligible or conflicts with an authoritative rule | No partial or successful state change from the rejected operation | Do not retry the unchanged request. A materially corrected operation is a new request with a new identity and may link to the rejected request |
+| **Deferred** | The request is valid in principle but cannot currently proceed because a required condition is unavailable | No authoritative state change or resource reservation | May be reevaluated under the same request identity while its semantic content remains unchanged |
+| **Failed** | Execution could not complete, and it is established that no authoritative commit occurred | No partial authoritative state change | May be retried under the same request identity after reevaluation, provided authoritative history confirms no commit and request semantics remain unchanged |
+| **Indeterminate** | The engine cannot establish whether the authoritative commit occurred | Commit existence/effect is unresolved; do not assume either success or failure | Stop further execution of that request and reconcile against authoritative transaction history. Do not blindly retry. Once reconciled, record the established outcome and proceed under the corresponding rule |
+
+**Three distinct records/concepts:**
+1. **OperationRequest** identifies the requested action and its immutable semantic content. It is not proof of execution or state change.
+2. **OperationExecution** records an engine handling/attempt for that request, including evaluation, proposal, validation, arbitration and execution diagnostics/results. Multiple execution records may be associated with one request where reevaluation or permitted retry occurs. Execution history is preserved; it does not itself establish a commit.
+3. **Transaction/Commit** identifies an authoritative state change. It exists only when the change successfully commits and links to exactly one OperationRequest. All state changes belonging to one underlying operation remain within its atomic commit boundary.
+
+**Outcome and diagnostic distinction:** The five outcomes above are the request's authoritative dispositions, not a list of low-level execution diagnostics. An evaluation error is an OperationExecution diagnostic, not a sixth request outcome. If the engine can establish that no commit occurred and execution cannot complete, the request may be Failed. If it cannot establish whether commit occurred, the request is Indeterminate. A proposal or feasible evaluation is not a commit and is not an additional authoritative outcome. Preserve prior execution records when a request is reevaluated; the request's history must not be overwritten.
+
+**Shared invariants and cross-decision consistency:**
+- Rejected, Deferred and Failed operations have no partial authoritative material, constituent, ATP/energy, structural or heritable-state effects. A successful operation applies all declared linked changes atomically or none.
+- Indeterminate is not equivalent to Failed. It blocks blind replay until commit status is reconciled. This reinforces AUD-086's idempotency boundary and its unresolved crash/acknowledgement recovery work.
+- Committed is final for that request. Repeated delivery references the existing transaction; any genuinely new operation receives a new OperationRequest identity.
+- Deferred reevaluation retains request identity when semantic content is unchanged, consistent with AUD-086. A materially changed request receives a new identity.
+- Failed retry retains request identity only after authoritative history establishes that no commit occurred and the semantic request remains unchanged. A new ExecutionAttempt under AUD-085 does not automatically replay prior requests; it inspects request and transaction history first.
+- Rejection is not temporary unavailability. Correcting a rejected operation materially creates a new request rather than mutating the original immutable request.
+- Request disposition, OperationExecution history and transaction existence remain separately traceable through ProcessDefinition version → ProcessExecution → ExecutionAttempt → OperationRequest → OperationExecution history / authoritative outcome → Transaction/Commit, where applicable.
+- Process orchestration remains non-atomic across multiple underlying operations. Previously committed operations remain committed if a later operation is rejected, deferred or fails. This preserves AUD-084/AUD-085 and D8–D10 process-level non-atomicity.
+- Request metadata and execution records do not reserve/debit inventories or directly mutate authoritative biological state. The Core Simulation Engine continues to coordinate validation, arbitration and atomic commit; the Transformation Engine proposes changes but does not directly mutate authoritative state.
+
+**Scope and open work:** This establishes abstract outcomes, traceability and retry eligibility only. It does not define failure codes/diagnostic taxonomy, retry limits/backoff/scheduling, cancellation/timeouts, transaction-log schema, commit-reconciliation protocol, crash recovery, acknowledgement delivery, concurrency/locking or persistence. These remain open for the relevant later contracts. No implementation or CI verification is implied. See audit AUD-087.
