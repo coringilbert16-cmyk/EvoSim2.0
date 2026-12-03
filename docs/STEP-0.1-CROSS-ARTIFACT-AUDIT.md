@@ -894,3 +894,19 @@ The Step 7.4.6 card's validationStatus/evaluationOutcome fields are now explicit
 **Remaining open:** Authoritative transaction reconciliation/recovery protocol for Indeterminate requests; crash recovery and acknowledgement handling; cancellation/timeouts; retry limits/backoff/scheduling; failure/diagnostic taxonomy; concurrency/locking; persistence and implementation schemas; concrete operation IDs where not yet assigned; material-specific pathways, stoichiometry, recovery fractions, capacities, kinetics, ATP effects beyond established D1/D2 facts, numerical calibration and test/CI evidence. Step 0.1 and the full transformation matrix remain incomplete.
 
 **Verification boundary:** Board read-back and repository re-fetch verify documentation synchronization for the reviewed decisions and affected contracts. They do not establish byte-for-byte identity of every board card and GitHub file, full scientific closure of every page, implementation conformance, test execution or CI success.
+
+
+## Additional canonical-schema and recovery reconciliation — 2026-12-03
+
+The live board's Step 7.3.6, 7.3.7, 7.5.2, 7.4.7, 7.7.4, 7.6.6 and 7.7.8 cards were read against AUD-084–AUD-087 and reconciled with explicit scope notes on the relevant board cards and this register.
+
+- Legacy ProcessInstance maps to ProcessExecution; ExecutionAttempt remains a distinct child effort.
+- Generic request maps to OperationRequest; TransformationEvaluation is evaluation/proposal detail within OperationExecution, not a competing identity.
+- Transaction/Commit exists only for a successful atomic state change and links to exactly one OperationRequest. OperationRequest identity is the stable idempotency identity; Transaction/Commit identity is separate.
+- Permanent invalidity/ineligibility is Rejected; temporary unavailability for a valid request is Deferred; Failed requires established non-commit; uncertain commit existence is Indeterminate.
+- An Indeterminate request cannot be re-executed until authoritative transaction history is reconciled. Missing acknowledgement or incomplete event view alone does not prove non-commit. If evidence remains insufficient, retain Indeterminate and fail closed.
+- Historical event/ledger/checkpoint records remain records and evidence, not competing owners of current biological state.
+
+The governance/traceability page now carries this cross-page reconciliation and the remaining open traceability/recovery items. The older Step 7.5.7 lifecycle labels, Step 6.5 queue status vocabulary, Step 7.4.6 evaluation outcomes and Step 7.7.4 error language are explicitly subordinate to the later approved contracts.
+
+**Remaining open items:** the exact relationship between a same-identity Failed OperationRequest retry and a new ExecutionAttempt under the same ProcessExecution; the request disposition after an Indeterminate request is reconciled and no commit is found; and the concrete transaction-history reconciliation/recovery protocol. These require a subsequent explicit contract decision. No new lifecycle state, request outcome or transaction protocol is inferred here.
