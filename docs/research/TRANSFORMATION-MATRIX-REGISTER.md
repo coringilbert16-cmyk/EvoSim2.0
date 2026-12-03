@@ -2048,3 +2048,94 @@ For each represented constituent basis, the complete consumed-input vector equal
 - **A16 — Provenance/idempotency:** each incorporated quantity links to source transactions, rule version and one AUD-089 commit; retries cannot duplicate incorporation.
 
 **Audit disposition:** The D7 shared contract and three target interfaces are specified and reconciled against AUD-089, AUD-096, AUD-100–102, D8–D10 boundaries and the single authoritative material-accounting model. The 16 acceptance cases are specification requirements only and have not been executed. Exact molecular composition, component identities/ratios, structural geometry, topology tolerances, assembly sequence, machinery, kinetics, capacities, ATP/energy coupling and calibration remain unresolved. No implementation, test, CI or empirical conservation proof is claimed. Step 0.1 remains in progress.
+
+
+## 13.18 — AUD-104: Whole-system conservation, dependency and bootstrap audit
+
+**Status:** Abstract contract reconciliation completed; no contradiction found in the explicitly defined D1–D3 material/ATP equations or in the D1–D10 ownership boundaries. Whole-system conservation proof and initial-organism bootstrap feasibility remain OPEN. Acceptance cases below are specified, not executed. **Date:** 2026-12-03.
+
+### 13.18.1 Audit scope and method
+
+This pass reconciles the current D1–D10 definitions, the three supporting atomic operations, AUD-089 transaction records, AUD-096 D1–D7 boundaries, AUD-100 typed crosswalk, AUD-101 D4/D5 interfaces, AUD-102 D6 interfaces and AUD-103 D7 interfaces. It tests four distinct questions: (1) whether material/energy ownership and handoffs contradict one another; (2) whether represented constituents have an explicit accounting destination; (3) whether required capabilities can exist independently of the operations they enable; and (4) whether lifecycle/process coordination can produce duplicate or unowned state changes.
+
+This is a contract-level audit, not a quantitative mass/energy balance, molecular pathway validation, executable dependency analysis or simulation test. Unresolved is not equivalent to zero, absent, unnecessary or biologically impossible.
+
+### 13.18.2 Whole-system material-flow findings
+
+**Finding M1 — D1–D3 glucose/lactate leg: abstractly coherent.** D1 transfers glucose-equivalent material from the environment to R6 with ATP delta exactly zero for the selected passive route. D2 consumes R6, produces the separately accounted lactate-equivalent product and credits +2 abstract ATP per glucose-equivalent at the approved v1 abstraction. D3 separately transfers available lactate product to the environment; its energy coupling remains unresolved. D2 product retention is permitted and D3 is not a same-transaction prerequisite. Product capacity/tolerance bounds D2. No material is created by D1/D3, and the approved D2 net equation is internally consistent at its stated abstraction. This does not prove full chemical elemental balance because the glucose/lactate composition basis and pathway chemistry are not represented at molecular resolution.
+
+**Finding M2 — D4/D5 acquired-source path: ownership coherent, product path incomplete.** D4 moves complete represented environmental source material and all represented co-constituents into one acquired-material inventory. N/P/S are composition metadata, not spendable sub-inventories. D5 must debit that source once and account for every represented constituent among usable mapped products, intermediates, coproducts, retained/unprocessed material and residuals. However, source-specific input compositions, product identities, constituent partitioning and R-pool mappings are unresolved. Therefore the audit cannot establish which D5 routes supply the precursors required by D6, or quantitatively prove conservation for this branch.
+
+**Finding M3 — D6 synthesis: target boundary coherent, precursor sufficiency unproven.** The five target classes (R2→R3, R4→R5, R9→R10, R6→R7 and R6→R8) remain independent synthesis instances. The headline precursor is not assumed to be the sole input. Each target must declare all co-inputs, constituent vectors, products, coproducts, residuals and energy effects. Since the concrete recipes and source mappings are unresolved, no complete D4/D5→D6 material pathway is yet proven. R7 storage is optional and does not imply a configured R7→R6 mobilization route.
+
+**Finding M4 — D7 structural incorporation: ownership boundary coherent, structural balance unquantified.** AUD-103 now requires free-pool debits and structure-owned composition credits in one atomic commit for membrane (compatible R4/R5), external support (compatible R8) and identified internal machinery (compatible R2/R3). The same quantity cannot remain spendable in a free pool. Exact structure composition, geometry, component requirements and material vectors remain unresolved; no whole-cell structural mass balance is possible yet.
+
+**Finding M5 — supporting recovery and loss operations: disposition model established, route closure incomplete.** Deconstruction/recovery may credit only material actually recovered and must account for unrecovered residuals. Loss/degradation records the loss of functioning structural status and actual material disposition; physical material may remain present but nonfunctional. Neither operation supplies a universal recovery fraction, R-pool mapping or ATP yield. A causal loss trigger and its relationship to the supporting loss operation must be specified for each configured loss route. D8 deliberate dismantling and causal loss/degradation are not interchangeable.
+
+### 13.18.3 Energy and ATP findings
+
+- ATP/E is a separate energy ledger, not an R-type material pool. D1's selected passive uptake is exactly ATP-neutral; D2's approved net +2 ATP per glucose-equivalent is specific to the strict homolactic v1 route.
+- D3, D4, D5, target-specific D6/D7, D8 underlying operations, D9 copying and supporting recovery/loss operations have route-specific or unresolved energy coupling. None may be silently assigned zero cost or a generic ATP yield.
+- D9/template_copy requires material and energy in principle. Its exact energy source/conversion and ATP coupling are unresolved. Separately synthesizing an R10 physical carrier must not be double-charged as payload copying, nor can the copy operation create the carrier for free.
+- A complete energy conservation proof is not possible until the model defines energy inputs, transformations, dissipation/heat or other disposition at its chosen abstraction, and ATP reserve constraints for each enabled route. ATP accounting alone must not be misrepresented as total energy conservation.
+- Initial ATP reserve and the minimum energetic prerequisites for bootstrap operations are not yet defined. D2's net yield does not by itself prove the organism can initiate the first transaction.
+
+### 13.18.4 Capability and bootstrap dependency findings
+
+The explicit workload graph remains coherent: D1→D2; D2→D3 is conditional; D4→D5; D5→D6 is target-conditional; D6→D7 where synthesis-dependent; D8 coordinates selected maintenance/repair/turnover requests; D9 coordinates copying, carrier provision, allocation and candidate establishment; D10 coordinates optional growth and reads committed additions/losses. No unconditional cycle is established by these material handoffs alone.
+
+The capability graph is still incomplete. The following are **bootstrap questions**, not proven cycles:
+
+1. **Boundary/transport bootstrap:** D1 and D4 require a functioning boundary and compatible transport capability. The membrane is itself a D7 structure requiring compatible material and assembly capability. The initial profile must state whether a viable membrane and transport capability are seeded in the initial state, assembled by a separately available bootstrap route, or supported by a biologically valid alternative. Do not assume the organism can acquire the materials needed to build the boundary through a boundary that does not yet exist.
+2. **Processing/synthesis bootstrap:** D5 and D6 require functional processing/biosynthesis capabilities and machinery. The profile must identify how the initial machinery exists and how its replacement/maintenance is supported. D7 internal machinery assembly cannot be treated as self-starting if the assembly capability is exclusively contained in the machinery being assembled.
+3. **Assembly/maintenance bootstrap:** D7 requires assembly capability; D8 maintenance/repair may itself depend on machinery, compatible materials and D7 replacement. Identify initial seed capabilities and any independently available assembly/repair routes. Do not infer automatic self-maintenance.
+4. **Energy bootstrap:** identify initial ATP/energy state, energy access and prerequisites for the first energy-producing transaction. D2's positive net ATP equation is not evidence of a feasible start when the required machinery or initial ATP/energy state is absent.
+5. **Information-copy bootstrap:** D9 requires a viable parent/template, copy machinery, material and energy, destination R10 carrier and candidate assembly capabilities. R10 carrier synthesis and payload copying remain separate. The initial lineage seed and first viable reproductive route must be explicit; a candidate cannot become viable by receiving uncommitted or duplicated parent material.
+6. **Loss/turnover causality:** every modeled structural loss must have an identified causal process and an explicit loss/degradation transaction. D10 reads only committed results. D8 controlled dismantling is a deliberate process mode, not a substitute for spontaneous/environmental damage or causal degradation.
+
+A bootstrap dependency is a true deadlock only if the required capability depends exclusively on a structure/operation that cannot be established before that capability exists, and no independently valid initial seed, alternative, redundant route or external environmental support is configured. No such rescue route is presumed. Until these edges and initial conditions are populated, the initial organism's ability to self-maintain, grow or reproduce is not established.
+
+### 13.18.5 Process ownership and lifecycle reconciliation
+
+- D8–D10 remain ProcessDefinitions. They own process state and coordination, not material inventories or direct material commits. Each underlying operation creates its own request and, if successful, its own AUD-089 transaction.
+- D8 baseline maintenance, repair, replacement and controlled dismantling are distinct modes. Replacement requires removal/supersession and new material incorporation to be explicitly represented; no automatic recycling or repair is implied.
+- D9 distinguishes copied information payload from physical R10 carrier, allocation from copying, candidate construction from establishment, and candidate failure from viable-organism registration. Parent outcome depends on an explicitly configured reproductive strategy; no universal division/budding/persistence behavior is inferred.
+- Candidate failure must route allocated material through explicit recovery/residual/disposition rules. Ownership cannot remain simultaneously with parent and candidate. Copying/transfer and candidate establishment are not process-wide atomic; prior valid commits are not rolled back if a later stage fails.
+- D10 growth is optional and not required for baseline viability. It records net functioning structural growth only from committed valid additions and relevant committed losses. It must not count resource accumulation, D6 synthesis alone, D7 incomplete/nonfunctional assembly, repair/replacement, or offspring construction as growth by default.
+
+### 13.18.6 Audit disposition and required closure gates
+
+**No cross-contract contradiction found** in the currently explicit abstract ownership, transaction and material handoff rules. This is a limited consistency result, not a proof of complete conservation or biological feasibility.
+
+The following gates remain open, in dependency order:
+
+- **G1 — Initial-state/seed manifest:** declare the initial organism's structures, free/acquired inventories, information state and carrier, ATP/energy reserve, machinery/capabilities, condition, environmental dependencies and provenance. Mark each as pre-existing seed state versus generated through modeled transactions.
+- **G2 — Capability-to-machinery graph:** for every enabled D1–D10 and supporting operation, enumerate required capabilities, their physical realizers/structures, assembly/maintenance requirements, and initial availability. Identify actual strongly connected bootstrap dependencies and valid independent seed/alternative routes.
+- **G3 — Source-to-product material closure:** populate compatible D4 source compositions and D5 N/P/S route products/constituent partitions; connect only evidenced outputs to D6 target inputs.
+- **G4 — Target recipe and structure closure:** for each enabled D6 and D7 target, specify complete input/output constituent vectors, coproducts/residuals, structure-owned composition and required capabilities. Keep exact values provisional until scientifically sourced.
+- **G5 — Energy closure:** specify energy inputs, ATP coupling, dissipation/disposition and reserve/headroom constraints for every enabled route, including copying and maintenance. Do not equate ATP-only bookkeeping with total energy balance.
+- **G6 — Lifecycle/failure closure:** specify causal loss routes, recovery/residual dispositions, candidate-failure handling, parent outcome, allocation ownership and interruption/restart behavior across D8/D9/D10 sequences.
+- **G7 — Executable validation:** translate the acceptance cases into conservation, competition, duplicate-request, failure/interruption, dependency/bootstrap and lifecycle tests. Run them only after G1–G6 provide sufficiently typed inputs and expected results.
+
+### 13.18.7 Acceptance cases (specified, not executed)
+
+- **W1:** D1 source debit equals R6 credit; selected passive-route ATP delta is zero.
+- **W2:** D2 substrate, lactate product and ATP deltas match the approved v1 equation; no unapproved CO2/oxygen terms appear.
+- **W3:** D3 cannot export more product than committed available inventory; source and destination transfer reconcile.
+- **W4:** D4 transfers all represented co-constituents into one acquired inventory; no N/P/S shadow inventory is spendable.
+- **W5:** D5 accounts every constituent in products, intermediates, coproducts, retained material and residuals; no untyped output is discarded.
+- **W6:** D6 cannot commit a target product when required precursor/co-inputs or machinery are missing; complete inputs and outputs balance.
+- **W7:** D7 free-material debit equals structure-owned incorporated material plus explicit other dispositions; no double counting.
+- **W8:** deconstruction recovery credits only actual recovered material; loss/degradation records all disposition and does not silently restore free pools.
+- **W9:** ATP/energy changes are atomically coupled to their owning transaction; unresolved required coupling blocks quantitative execution rather than becoming zero.
+- **W10:** concurrent requests cannot overdraw or duplicate environmental, acquired, free, structure-owned, ATP or carrier resources.
+- **W11:** each required capability has an identified physical realizer and initial availability or a valid prior construction path.
+- **W12:** no operation depends exclusively on a structure that cannot be built without that same operation, absent a declared independent bootstrap route.
+- **W13:** D8 process coordination produces separate underlying commits and never mutates inventories directly.
+- **W14:** D9 copy payload and physical carrier are distinct; copying requires material/energy; allocation cannot duplicate ownership.
+- **W15:** failed candidate establishment accounts all allocated material and preserves already committed history without process-wide rollback.
+- **W16:** D10 counts only committed net functioning structural additions/losses and does not count synthesis alone, incomplete assembly, repair or reproduction as growth.
+- **W17:** every loss event is traceable to a causal process and a separately committed loss/degradation operation.
+- **W18:** initial ATP/energy and seed machinery suffice for the first enabled operation, or the model explicitly marks the initial state as not yet viable.
+
+**Final status:** AUD-104 identifies no abstract ownership/hand-off contradiction in the currently specified contracts, but complete material/constituent conservation, total energy accounting, capability/bootstrap feasibility and lifecycle closure are not demonstrated. W1–W18 are specification cases only; they have not been executed. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress.
