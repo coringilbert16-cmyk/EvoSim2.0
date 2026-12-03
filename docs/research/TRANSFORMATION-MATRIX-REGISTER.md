@@ -2235,3 +2235,123 @@ G1 does **not** choose actual founder quantities, exact chemical compositions, s
 - **I15:** Schema validation does not claim biological viability, conservation proof or executable bootstrap feasibility.
 
 **Final status:** G1's abstract manifest contract is specified. Concrete founder/seed contents, quantities, chemistry, machinery, ATP/energy reserve and initial viability remain unapproved/unresolved. I1–I15 are specification cases only; they have not been executed. G2 capability-to-machinery dependency analysis remains the next closure gate. No implementation, test, CI, simulation or empirical proof is claimed; Step 0.1 remains in progress.
+
+
+## 13.20 AUD-106 — G2 capability-to-machinery dependency and founder-boundary audit
+
+**Status:** Abstract dependency graph contract and initial capability classes specified; profile-specific realizers, dependency edges, quantitative requirements and biological bootstrap feasibility remain open. **Date:** 2026-12-03. **Scope:** Reconcile G2 with AUD-089–105 and establish how capabilities are grounded in physical structures, materials, energy and environmental prerequisites without imposing a fixed organism design.
+
+### 13.20.1 Founder initial-condition boundary (clarification to AUD-105)
+
+The user-approved initialization rule is: **the initial founder organism may enter the simulation fully formed, without modeling or explaining its pre-simulation origin.** This is a boundary condition, not a runtime transformation, hidden transaction, biological pathway or special-case operation.
+
+- The initial manifest declares the founder's time-zero structures, machinery, information state, material inventories, energy state, functional condition, capabilities and provenance as initial conditions.
+- The manifest need not provide a causal history for how the founder originally assembled or acquired its internal biological matter. It must identify the founder initialization event and the exact state admitted at the simulation boundary.
+- The founder's internal biological matter is not introduced as environmental biomass, detritus or biological waste. This preserves EVO-MAT-002: the environment still cannot contain external/pre-existing biological biomass or waste. The founder is the initial organism/lineage seed at the boundary.
+- The simulation does not create a fictitious pre-time-zero transaction log, nor does it claim that D1–D10 generated the founder. No runtime material/energy conservation rule is waived.
+- From the first simulated instant onward, every change to material, energy, structures, information, ownership or organism state must use the established authoritative mechanisms and AUD-089 transaction contract. No founder exemption applies to later growth, repair, turnover, reproduction or descendants.
+- Founder initial conditions may contain a complete functional architecture. The initial profile is not an evolutionary ceiling: descendants may inherit, vary, lose, gain, replace or reorganize capabilities and their physical realizers, subject to viable biology and ordinary transaction/accounting rules.
+- A test fixture may also be initialized in a deliberately incomplete or nonviable state; the manifest must label it honestly. The fully formed founder allowance does not imply every test organism must be viable.
+
+This resolves the apparent tension in AUD-105 between provenance and an unexplained fully formed founder: **time-zero state and initialization-event provenance are required; pre-time-zero causal origin is not.** No new transformation, hidden inventory or engine exception is introduced.
+
+### 13.20.2 Capability model
+
+A capability is a biological ability to perform a defined class of work under specified conditions. It is not itself material, an inventory, a transformation, a structure or a free-standing boolean. For each capability record:
+
+1. Stable capability identity, version, functional scope and operating conditions.
+2. One or more physical realizers (structures, molecular machinery, organized assemblies or other explicitly modeled biological entities).
+3. Required material inputs, cofactors/catalysts/templates and whether each is consumed, transformed, retained or reusable.
+4. Energy/ATP requirements and coupling status; unresolved coupling is unknown, never assumed to be zero.
+5. Environmental/boundary prerequisites, access, localization and capacity constraints.
+6. Required supporting capabilities and the direction of each dependency.
+7. Functional condition, capacity, redundancy, alternatives and failure modes.
+8. Whether present and functional at initialization, constructed later by committed operations, temporarily unavailable, damaged, lost, or unresolved.
+9. The process/operation definitions that invoke it, without transferring ledger ownership from underlying operations to D8–D10.
+
+A capability can have multiple realizers, and a realizer can support multiple capabilities. The relationship is many-to-many, versioned and profile-configurable. A capability may be implemented by alternative machinery or routes; no single architecture is hard-coded as universal.
+
+### 13.20.3 Initial capability classes to map
+
+The following are dependency-analysis classes, not assertions that every organism must possess one specific molecular machine or pathway:
+
+- **Boundary integrity and exchange:** maintain a viable boundary; selectively access environmental resources; manage transport and release.
+- **Material acquisition and processing:** access abiotic environmental sources; transfer complete source material to acquired inventory; process compatible constituents into usable precursors.
+- **Functional-material synthesis:** produce functional materials required by the profile, including protein, lipid, physical information-carrier and carbohydrate classes where enabled.
+- **Structural assembly and organization:** incorporate compatible materials into membrane, external support and internal machinery/assemblies with valid organization.
+- **Energy acquisition, conversion and allocation:** access energy sources, couple energy transformations to operations, maintain reserves and respect energetic constraints.
+- **Information maintenance and copying:** preserve/read heritable information, copy payloads, allocate physical carriers and construct candidate states.
+- **Regulation and coordination:** select, sequence, gate and allocate operations; regulation is itself physically realized and can be altered by heritable configuration.
+- **Maintenance, repair, replacement and turnover:** detect/handle damage, repair or replace structures, deliberately dismantle when specified, and account for causal loss/degradation.
+- **Growth and reproduction:** coordinate net functioning structural growth and candidate construction/establishment; neither is inferred from mere resource accumulation or synthesis.
+- **Environmental response and homeostasis:** sense/respond to relevant conditions and maintain operating ranges where such functions are included in the profile.
+
+For every class, the profile must be able to declare it present, absent, not modeled or unresolved. Do not force all classes to exist in every life strategy; instead, establish which functions are required by the chosen viability and reproduction criteria.
+
+### 13.20.4 Dependency graph contract
+
+Represent the graph as typed, directed relationships, not a single undifferentiated list:
+
+- requires_capability: capability A requires capability B under a declared operating condition.
+- realized_by: capability is physically realized by one or more structures/machinery entities.
+- requires_material: a realizer/operation requires a material or cofactor.
+- requires_energy: a realizer/operation requires an energy state/source or coupling.
+- requires_environment: a realizer/operation requires a boundary/environmental condition.
+- constructed_by: a structure/realizer can be produced by a specified operation or process route.
+- maintained_by: a structure/realizer has a declared repair/maintenance route.
+- replaced_by: a structure/realizer can be superseded through explicit removal and incorporation.
+- alternatively_realized_by: another independent physical route can supply the same capability.
+- invoked_by: a ProcessDefinition or operation requests the capability.
+
+Each edge carries a profile/version, scope/condition, required-vs-optional status, evidence/rationale, and resolution status. An edge may be unresolved; unresolved edges must not be silently treated as satisfied or absent.
+
+### 13.20.5 Bootstrap and circular-dependency analysis
+
+A cycle in the dependency graph is a warning to analyze, not automatic proof of impossibility. For each strongly connected dependency set, determine whether at least one valid entry route exists through:
+
+- a founder structure/capability explicitly present and functional at time zero;
+- an independently realized alternative capability;
+- a separately established route whose prerequisites are already met; or
+- a valid environmental/external condition explicitly part of the modeled boundary and not in violation of EVO-MAT-002.
+
+A bootstrap deadlock exists only when every route into the dependency set requires a capability/structure that can be obtained only from within that same unavailable set, with no valid founder seed, alternative realizer or permitted independent route. A cycle with a valid seed or alternative is not a deadlock.
+
+For each dependency set, record cycle/member identities and required conditions; all candidate entry routes; initial availability and provenance of each route; material and energy prerequisites; whether route construction itself requires the capability being bootstrapped; status (resolved by founder seed, resolved by independent route, conditional, unresolved, or deadlocked under the declared profile); and evidence/assumptions.
+
+The fully formed founder rule makes founder-seeded capabilities legitimate initial entry conditions. It does not permit capabilities to appear later without construction/maintenance rules, nor does it prove a descendant can reproduce the same architecture.
+
+### 13.20.6 Cross-audit ownership constraints
+
+- D1–D7 remain Fundamental Transformation definitions with their established material/structure boundaries.
+- D8–D10 remain genome-configurable ProcessDefinitions coordinating requests; they do not directly mutate material/energy ledgers.
+- A capability invocation generates the appropriate OperationRequest(s). Each underlying operation has its own OperationExecution and, if successful, atomic Transaction/Commit under AUD-089. No process-wide transaction is added.
+- D9 copying still requires separate payload/template, material and energy accounting; physical R10 carrier is separately available or synthesized/allocated. Founder seed state may declare an initial payload and carrier without modeling their prehistory.
+- D7 assembly requires compatible free material and assembly capability when executed after time zero. A founder may begin with already assembled structures because those structures are part of the declared initial state.
+- D8 maintenance/recovery/loss and D10 net growth continue only through explicit underlying operations and committed changes. No automatic repair, replacement, recovery or growth is implied by a capability label.
+- Any structure/capability change in descendants remains subject to heritable configuration, biological compatibility, material/energy accounting and transaction provenance. Mutability is encouraged wherever biologically meaningful; invariants are not mutable.
+
+### 13.20.7 G2 outputs and non-goals
+
+G2 produces a versioned capability catalogue, physical-realizer map, typed dependency graph, profile-specific initial-availability map, alternative-route map, bootstrap-cycle analysis and explicit unresolved-edge register. It hands unresolved material, synthesis, assembly, energy and lifecycle requirements to G3–G6.
+
+G2 does not select exact molecular machinery, invent chemical pathways, set ATP costs/yields, prescribe one universal cell architecture, decide actual founder contents, or claim every theoretical capability class is mandatory. It does not establish empirical viability or executable bootstrap feasibility without profile-specific evidence and subsequent validation.
+
+### 13.20.8 G2 acceptance cases (specified, not executed)
+
+- **C1:** Every capability has a stable identity, scope, conditions and explicit resolution status.
+- **C2:** Every required capability maps to one or more physical realizers, or remains visibly unresolved/disabled.
+- **C3:** Realizers identify material, energy, environmental and supporting-capability prerequisites.
+- **C4:** Many-to-many capability/realizer relationships and alternative realizers are representable.
+- **C5:** Dependency edges are typed, directed, versioned and evidence-bearing.
+- **C6:** A dependency cycle is not automatically labeled impossible; all independent entry routes are evaluated.
+- **C7:** A bootstrap deadlock is declared only when no valid seed, independent route or permitted boundary condition can satisfy the cycle.
+- **C8:** A fully formed founder can declare initial structures, machinery, information and inventories without a pre-time-zero causal transaction history.
+- **C9:** Founder internal biological matter is not misclassified as environmental biomass; EVO-MAT-002 remains intact.
+- **C10:** No runtime state change bypasses AUD-089 or applicable transformation/process definitions.
+- **C11:** D8–D10 remain coordinators; underlying operations retain request/execution/transaction ownership.
+- **C12:** Descendant construction, repair, replacement, reproduction and growth receive no founder exemption.
+- **C13:** Optional or profile-absent capabilities are not falsely imposed as universal viability requirements.
+- **C14:** Unresolved material/energy/biological edges remain unresolved and block unsupported claims.
+- **C15:** Capability catalogue and graph can represent heritable changes to capability repertoire, machinery, alternatives, capacities and dependencies without allowing mutation of accounting invariants.
+
+**Final status:** G2 abstract graph contract specified; profile-specific capability realizers and dependency edges remain to be populated. Founder initial-condition boundary clarified and reconciled with EVO-MAT-002/AUD-105. C1–C15 are specification cases only, not executed. G3–G6 remain open. No implementation, test, CI, simulation or empirical proof is claimed; Step 0.1 remains in progress.
