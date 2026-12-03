@@ -1033,3 +1033,16 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Maximum evolutionary flexibility does not mean maximum initial complexity. M1 should use a coherent minimum enabled set while preserving validated routes for later acquisition, modification, loss and replacement of capabilities.
 - AUD-114 does not select cell architecture, membrane chemistry, organelles, metabolism, photosynthesis, motility, dormancy, gene transfer, aggregation, reproduction or exact recipes/parameters. No synthetic phenotype viability is claimed.
 - Next: build an architecture compatibility matrix and candidate M1 phenotype proposal, documenting alternative realizers, shared prerequisites, incompatibilities, material/energy dependencies and heritable degrees of freedom.
+
+
+### AUD-115 — Cell-envelope and internal-architecture compatibility matrix (2026-12-03)
+
+**Status:** Architecture alternatives and dependency bundles compared; no architecture selected. **Authority:** Transformation Matrix Register §13.29.
+
+- Cell envelope and internal organization are separate but coupled decisions. Prokaryotes can possess protein-based and membrane-based compartments; compartmentalization is a spectrum, not a binary prokaryote/eukaryote distinction.
+- Envelope families compared: bacterial monoderm, bacterial diderm, archaeal-type, specialized mixed/hybrid lipid, and eukaryotic plasma-membrane systems.
+- Internal organization compared: predominantly cytosolic, protein-based compartments, internal membrane compartments, complex eukaryotic endomembrane/nuclear systems, and endosymbiotic organelles.
+- Bacterial/eukaryotic G3P ester-linked and archaeal G1P ether-linked lipid systems have distinct default biosynthetic architectures. Specific bacteria demonstrate archaeal-like ether-lipid synthesis alongside bacterial lipids; mixed membranes are a real but machinery-dependent exception, not plug-and-play compatibility.
+- Motility, energy conversion, membrane protein insertion, transport, wall assembly, protein targeting, information inheritance, division and organelle inheritance must be checked as integrated interfaces.
+- No envelope or internal-organization family is selected. A complete architecture bundle must be compared against M1's enabled capabilities and transaction set before selection.
+- No implementation, viability or evolutionary result is claimed.
