@@ -117,7 +117,7 @@ If ATP costs and yields are represented as explicit inputs/outputs in a definiti
 Key constraints:
 
 - ATP is the one intracellular spendable energy currency.
-- Substrate chemical energy is not a second ATP-like pool.- Energy transformation definitions must account for substrate/material changes and ATP consequences together.
+- Substrate chemical energy is not a second ATP-like pool. Energy transformation definitions must account for substrate/material changes and ATP consequences together.
 - No ATP is generated from a material merely because it is present; a valid configured transformation must produce it.
 - No ATP is transferred between organisms or environmental pools unless an explicit approved mechanism says so.
 - Joule-valued energy, if represented for a particular process, is distinct from ATP and must not duplicate the same energy accounting.
@@ -404,3 +404,19 @@ The current [Transformation Matrix Register](TRANSFORMATION-MATRIX-REGISTER.md) 
 ## 17. Current process/request contract cross-reference — 2026-12-03
 
 This audit's category-level resource relationships and historical correction sequence remain subordinate to the current [Transformation Matrix Register](TRANSFORMATION-MATRIX-REGISTER.md). The current board confirms D1–D10 as the ten initial-profile definitions; §15 above is historical and superseded by §16. D1–D7 are fundamental transformations and D8–D10 are biological ProcessDefinitions. The current process lifecycle, identity hierarchy, OperationRequest idempotency, five authoritative request outcomes and legacy schema/recovery crosswalk are maintained in Transformation Matrix Register §§10.13–10.17. Do not derive request outcomes, process states, transaction identity or recovery behavior from the older category-level examples in this document. Definition-specific equations, ATP effects, dependencies and kinetics remain open where the matrix marks them UNDECIDED.
+
+
+## 18. Definition-level crosswalk reconciliation — 2026-12-03
+
+The category-level relationship map in §9 remains valid as a map of possible functional relationships, not as a definition-level assignment. The named initial-profile D1–D10 definitions and their current direct/conditional/unresolved resource, state-domain and ATP relationships are reconciled in [Transformation Matrix Register §13](TRANSFORMATION-MATRIX-REGISTER.md#13-typed-r1r10-material-domain-and-energy-crosswalk). That register is the current definition-level crosswalk.
+
+The following interpretation rules now govern both documents:
+
+- Category arrows (for example R2→R3, R4→R5, R9→R10, or R7→R6) are possible category-level routes. They become an actual dependency only when a named definition/target rule configures that route.
+- “Unresolved” is not equivalent to zero. “No direct effect” is used only where the declared operation boundary establishes no direct pool change. Conditional routes must name their configured target/source before execution.
+- R1–R10 pool changes, environmental material, acquired-material inventory, incorporated structures, information payload, physical information-bearing carrier, product inventories, residuals and environmental outputs remain distinct accounting domains.
+- D8–D10 are ProcessDefinitions. Their workload dependencies do not authorize the process coordinator itself to debit/credit R-pools or ATP; the underlying committed atomic operations own those changes.
+- ATP is E. The selected passive D1 definition has exactly zero ATP delta; D2 has the approved net +2 abstract ATP per glucose-equivalent. Other ATP consequences remain definition-/route-specific where the source has not established them.
+- The Information Foundation requires copying to use material and energy and distinguishes copied information content from its physical R10 carrier. D9 coordinates the copy and separate carrier/material operations; R9→R10 synthesis, where configured, supplies carrier material, not the copied information payload by itself.
+
+This reconciliation does not revise the seven functional categories, resource identities, hierarchy, or transaction contract. It does not approve additional pathways, coefficients, chemical equations, ATP values, kinetic laws or capabilities. The full constituent/energy conservation proof remains open until source-specific compositions, recipes, coproducts, residuals and energy mappings are specified.
