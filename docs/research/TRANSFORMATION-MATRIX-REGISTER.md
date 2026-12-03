@@ -1275,7 +1275,8 @@ No canonical IDs have yet been assigned. Detailed molecular mechanisms, mutation
 - **Eligibility:** the source template must be valid. The destination is a distinct information-state instance and must not overwrite or silently take ownership of the parent's existing information.
 - **Atomic output:** a separately accounted copied heritable-information state with source/lineage provenance. The source remains intact.
 - **Variation boundary:** fidelity and configured variation are permitted only where template-to-copy semantics and the applicable rules are explicitly defined. Independent heritable-state modification or recombination is not hidden inside copying and requires its own atomic definition if modeled.
-- **Carrier/energy boundary:** physical carrier synthesis is separate. No material or ATP cost/yield is assumed unless an explicit configured rule declares it.
+- **Carrier boundary:** copying changes heritable information content/state; it does not synthesize the physical carrier. A distinct destination information-bearing carrier must be available or produced and allocated through separately accounted material transformations (for example, the configured R9-to-R10 synthesis route and any required transfer/allocation). The copied information state must be associated with the correct destination carrier without duplicating the carrier inventory.
+- **Material/energy boundary:** the copying process must account for the material and energy required by the configured biological rule, consistent with the Information Foundation. Any direct material inputs, coproducts, residuals and energy source/conversion must be declared and balanced. If physical carrier material is supplied by another operation, the copy operation must reference that committed carrier state rather than charge or create it again. No exact chemistry, quantity, energetic cost/yield, ATP coupling or energy-conversion mechanism is selected here.
 
 ### 10.29.2 Structural deconstruction and recovery contract
 
@@ -1330,3 +1331,15 @@ The abstract operation coverage and transaction boundaries are established for t
 7. Keep detailed chemistry, stoichiometry, kinetics, capacity, numerical calibration and implementation status separate from abstract architectural closure.
 
 **Current disposition:** AUD-098 and AUD-099 are closed. The abstract transaction architecture is substantially established. The complete dependency/resource/energy relationship matrix and end-to-end conservation proof remain open; therefore the overall Transformation Matrix is not yet complete or implementation-ready.
+
+
+### Information payload, physical carrier and energy-accounting reconciliation
+
+The approved Information Foundation on board page **04 — Structures & Information** distinguishes heritable instruction content from the physical material that carries it: R10 represents the carrier, while the information-copying operation creates the copied information state. It also establishes that copying requires material and energy, with physical inputs and outputs accounted.
+
+Accordingly, AUD-099's carrier separation must not be interpreted as permission for cost-free copying or carrier-free biological information. D9 must coordinate:
+- a separately accounted physical destination carrier, synthesized/assembled and allocated through the appropriate material operations (including the configured R9-to-R10 route where applicable);
+- the atomic information-copying operation that creates the copied information state and associates it with that destination carrier; and
+- explicit material and energy accounting for the configured copying mechanism.
+
+The exact copying chemistry, material quantities, energy source/conversion, ATP coupling and costs remain unresolved. This clarification reconciles the canonical copy contract with the board's Information Foundation without prescribing those details.
