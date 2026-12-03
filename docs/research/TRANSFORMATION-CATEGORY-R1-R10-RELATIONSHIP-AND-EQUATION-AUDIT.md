@@ -375,3 +375,27 @@ The category-level R1–R10 equations and relationships in this document remain 
 ## 12. Organic material provenance — EVO-MAT-002
 
 Environmental organic matter may be included only when it originates from the modeled evolutionary tree. Organic matter without traceable lineage provenance is excluded rather than treated as generic background feedstock. Initial glucose, complex dissolved organic matter, particulate organic matter, humic matter and detritus therefore require explicit provenance before inclusion. Provenance does not make material automatically accessible or usable; compatible acquisition and processing remain necessary. Non-organic environmental material is unaffected by this rule.
+
+
+## 16. Current board read-back correction — D1–D10 are established initial-profile definitions
+
+**Direct live-board read-back: 2026-12-03.** The previous §15 correction was based on the earlier source set and user clarification that the Reactions Foundation page did not contain D1–D10. The current board read-back shows that D1–D10 are explicitly registered on **14.9–14.10 — Events, Observability & Acceptance** (Step 7.10.9) and fully mapped by workload on **14.11B — Initial World & Numerical Calibration** (Step 7.11B.3O and 3P). Therefore, §15 is retained as a historical audit entry but its claim that no D1–D10 register exists is **SUPERSEDED** by this direct read-back.
+
+The ten initial-profile definitions are:
+
+| D-ID | Canonical definition ID | Category |
+|---|---|---:|
+| D1 | mvs.glucose.selective_passive_uptake v1 | 1 |
+| D2 | mvs.glucose.homolactic_fermentation v1 | 3 |
+| D3 | mvs.lactate.release_export v1 | 1 |
+| D4 | mvs.essential_constituent.selective_uptake v1 | 1 |
+| D5 | mvs.essential_constituent.processing_conversion v1 | 2 |
+| D6 | mvs.functional_material.biosynthesis v1 | 4 |
+| D7 | mvs.functional_structure.assembly_construction v1 | 5 |
+| D8 | mvs.functional_structure.maintenance_repair_turnover v1 | 7 |
+| D9 | mvs.heritable_state.copy_inherit_offspring_establishment v1 | 6 |
+| D10 | mvs.functional_structure.conditional_growth v1 | 5 |
+
+D1–D10 are initial-profile transformation identifiers, not dependency-type labels. The seven category numbers remain functional classifications. The ten-definition register is complete for the current initial profile; it does not limit future profiles or evolutionary variants. The canonical mvs.* definition IDs and immutable versions remain the authoritative definition identities.
+
+The current [Transformation Matrix Register](TRANSFORMATION-MATRIX-REGISTER.md) maps D1–D10 to R1–R10 and the shared transformation contract. Definition-specific resource effects, dependency/capability links, hierarchy-level classification, equations, coefficients, ATP consequences, kinetics and capacities must still be extracted and validated from the full board cards; do not fill gaps by inference.
