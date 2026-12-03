@@ -710,3 +710,13 @@ This decision does not define a complete genome schema, gene-to-process mapping,
 | AUD-075 | User approval dated 2026-12-03; D9 replication/establishment ProcessDefinition; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved per-operation atomicity without automatic process-wide atomicity, explicit progress states, preservation of committed work, no implicit rollback/discard, and successful-offspring credit only after declared establishment requirements are met. | Record D9-specific process accounting and synchronize repository and board. Preserve open questions about mechanisms, ratios, operation order, viability criteria, retry policies and state representation. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
 
 This decision does not define replication mechanisms, genome-copying chemistry, allocation ratios, operation order, offspring viability criteria, retry policies or detailed state representation.
+
+
+
+### AUD-076 — D10 net-growth accounting approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-076 | User approval dated 2026-12-03; D10 net-growth ProcessDefinition; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved net increase in valid functioning structure as the growth criterion, per-operation atomicity without automatic process-wide atomicity, single debit of incorporated materials, separation of maintenance from growth, explicit intermediate-state accounting and re-evaluation after commits. | Record D10 process accounting and synchronize repository and board. Preserve open questions about quantitative growth metrics, validity criteria, biomass convention, rates, operation sequences and partial-construction representation. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
+
+This decision does not define a quantitative growth metric, structure-specific validity criteria, biomass convention, growth rate, operation sequence or detailed partial-construction representation.
