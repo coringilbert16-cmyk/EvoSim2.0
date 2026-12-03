@@ -2445,7 +2445,28 @@ Open questions handed forward:
 
 These questions require profile-specific scientific evidence and later recipe/energy closure; G3 does not guess their answers.
 
-### 13.21.7 G3 acceptance cases (specified, not executed)
+
+### 13.21.7 Initial-profile source-to-product coverage matrix
+
+This crosswalk makes explicit which material paths are currently established and which remain open. “Open” means no approved source-specific route has been identified; it does not mean the route is impossible or has zero effect.
+
+| Material need or route | Established boundary | Current closure status |
+|---|---|---|
+| Environmental glucose → D1 → R6 | D1 transfers the configured glucose-equivalent source to R6; selected passive uptake has ATP delta 0 | Abstract transfer path exists. Exact environmental source identity, provenance, abundance/speciation, accessibility and executable kinetics remain open. |
+| R6 → D2 → lactate product → D3 | D2 strict homolactic v1 consumes R6, produces lactate-equivalent material and credits +2 ATP per glucose-equivalent; D3 release is a separate operation | Abstract path exists; source-specific composition proof, kinetics and D3 energetic/transport details remain open. |
+| N-bearing source → D4 → acquired inventory → D5-N | D4 whole-source transfer and D5-N family boundary are specified | No selected source form, validated D4 realizer, D5 route, complete products or functional-pool mapping approved. Open. |
+| P-bearing source → D4 → acquired inventory → D5-P | D4 whole-source transfer and D5-P family boundary are specified | No selected source form, validated D4 realizer, D5 route, complete products or functional-pool mapping approved. Open. |
+| S-bearing source → D4 → acquired inventory → D5-S | D4 whole-source transfer and D5-S family boundary are specified | No selected source form, validated D4 realizer, D5 route, complete products or functional-pool mapping approved. Open. |
+| D5 product → R2 amino-acid building blocks | R2 functional identity is established; D6 protein synthesis requires compatible inputs | D5-to-R2 product identity, chemistry, co-inputs and mapping are unresolved. Open. |
+| D5 product → R4 lipid precursors | R4 functional identity is established; D6 lipid synthesis requires compatible inputs | D5-to-R4 product identity, chemistry, co-inputs and mapping are unresolved. Open. |
+| D5 product → R6 usable carbohydrates | D1 provides one glucose-equivalent route to R6 | No D5-derived R6 route is approved; do not infer one from elemental carbon. Open and not required if the existing D1 route suffices for a given profile. |
+| D5 product → R9 information-material precursors | R9 functional identity is established; D6 carrier-material synthesis is a separate target | D5-to-R9 product identity and mapping are unresolved. Open. |
+| Environmental water → R1 | R1 is defined as water; D4 v1 is an essential N/P/S acquisition definition and does not establish a water-acquisition route | No initial-profile water source/availability/ownership mapping is established by the current D4/D5 contracts. Determine whether R1 is an environmental co-input, organism-associated pool, or separately acquired material and define the required route. Do not silently treat environmental water as already intracellular. |
+| D5 unmapped outputs | AUD-101 requires explicit identity and accounting for unmapped outputs | Abstract disposition contract exists; actual output identities and destinations remain route-specific and unresolved. |
+
+This matrix does not imply that every D5 family must produce every R-pool. It identifies source/product interfaces requiring resolution for the selected profile. D6 may use compatible material declared in the founder state or supplied by another explicitly valid route; that does not close an unpopulated D5 mapping.
+
+### 13.21.8 G3 acceptance cases (specified, not executed)
 
 - **G3-01:** Environmental source records distinguish abiotic origin from prohibited external/pre-existing biological biomass and waste.
 - **G3-02:** Source identity, full composition, basis, phase/form, location, availability and uncertainty are representable.
@@ -2466,4 +2487,4 @@ These questions require profile-specific scientific evidence and later recipe/en
 - **G3-17:** Profile and heritable variation can alter source preferences, acquisition/processing machinery, routes, selectivity, capacities and regulation without mutating accounting invariants.
 - **G3-18:** Bootstrap, maintenance and replacement dependencies for acquisition/processing machinery are explicit or visibly unresolved.
 
-**Final status:** G3 abstract contract and source-to-product accounting boundaries specified and reconciled. No actual source catalogue, bioavailability, chemistry, D5 recipes, R-pool product mapping, D6 precursor list, energy yield/cost, kinetics, capacity or machinery graph has been approved. G3-01–G3-18 are specification cases only, not executed. G2 profile-specific graph population, G4 recipe/structure closure, G5 energy closure, G6 lifecycle closure and G7 executable validation remain open. No implementation, tests, CI, simulation or empirical conservation proof is claimed; Step 0.1 remains in progress.
+**Final status:** G3 abstract contract, source-to-product accounting boundaries and initial-profile coverage gaps specified and reconciled. No actual source catalogue, bioavailability, chemistry, D5 recipes, R-pool product mapping, D6 precursor list, energy yield/cost, kinetics, capacity or machinery graph has been approved. The current D4/D5 contracts also do not establish how environmental water enters or is represented in R1; this is an explicit profile-coverage question, not an assumed zero or an invented water-uptake route. G3-01–G3-18 are specification cases only, not executed. G2 profile-specific graph population, G4 recipe/structure closure, G5 energy closure, G6 lifecycle closure and G7 executable validation remain open. No implementation, tests, CI, simulation or empirical conservation proof is claimed; Step 0.1 remains in progress.
