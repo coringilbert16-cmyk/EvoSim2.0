@@ -172,3 +172,9 @@ AUD-088 is approved and cross-referenced in Transformation Matrix Register §10.
 AUD-089 is approved at the abstract contract level. Transformation Matrix Register §10.19 is the detailed source for the three primary records (OperationRequest, OperationExecution, Transaction/Commit), append-only history, required field relationships and invariants. Decision Status, Step 0.1 Reconciliation and Cross-Artifact Audit cross-reference the same decision.
 
 Approved rules: one successful Transaction/Commit per OperationRequest, containing the complete atomic effect; each transaction records both authoritative state basis and resulting state reference. D8–D10 coordinate multiple underlying requests and therefore multiple transactions without process-level atomicity. The contract preserves AUD-086–088 and does not choose implementation mechanisms. Step 0.1 remains in progress; no implementation/test/CI or full-board parity claim is made.
+
+## AUD-096 — D1–D7 transaction-contract reconciliation (approved 2026-12-03)
+
+The D1–D7 definitions are reconciled against the AUD-089 common transaction-record contract. Approved D4 rule: one authoritative acquired-material inventory; N/P/S remain composition metadata, not separate spendable inventories; all represented source co-constituents transfer together and D5 performs subsequent processing. Approved D7 rule: incomplete assembly commits only if it is a valid, explicitly defined and independently accounted authoritative intermediate; otherwise no partial commit. Continuation requires a new OperationRequest and Transaction/Commit.
+
+Detailed decision, D1–D7 disposition and boundaries: Transformation Matrix Register §10.26. This traceability entry does not imply implementation or test completion.
