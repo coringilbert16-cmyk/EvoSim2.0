@@ -977,3 +977,12 @@ D3 v1 remains a conserved location transfer from organism-associated lactate pro
 The audit identifies candidate variation in export architecture, transporter properties and expression, substrate/species specificity, coupling, directionality, membrane and geometry, pH/speciation response, gradient sensitivity, acid tolerance and environmental regulation. Alternative biologically plausible routes remain evolvable as versioned rules with complete material and energetic accounting. Proton/ion-gradient effects must not be mistaken for direct ATP credits; the representation of such energetic state remains open.
 
 Full findings, sources and unresolved design questions are in Transformation Matrix Register §10.24. No reference lineage, mechanism, kinetic law, coupling coefficient, numerical calibration, genetic encoding or implementation is approved. Step 0.1 remains in progress.
+
+
+## AUD-095 cross-artifact reconciliation — D4 constituent acquisition audit (2026-12-03)
+
+D4's acquisition-only behavior is consistent with the shared architecture only when it transfers source material with all represented co-constituents into the single authoritative acquired-material inventory. N/P/S identities and quantities remain composition/accounting metadata, not separate spendable inventories. D4 does not perform fixation, reduction, hydrolysis, chemical separation or synthesis; those require separate transformations. D4 and D5 remain distinct.
+
+Candidate evolvable traits include source repertoire, transport architecture/specificity, kinetics, expression/regulation, coupling, envelope/geometry, nutrient sensing and environmental response. N/P/S transport mechanisms are diverse and lineage-dependent. Source presence is not bioavailability; organic sources remain subject to provenance restrictions. Alternative routes require complete material/energy accounting and versioned definitions.
+
+Full findings and unresolved design work: Transformation Matrix Register §10.25 and Decision Status Register AUD-095. No lineage, source catalogue, transporter, kinetic law, numerical calibration or implementation is approved. Step 0.1 remains in progress.
