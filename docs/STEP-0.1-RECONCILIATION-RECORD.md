@@ -216,3 +216,11 @@ The user approved both reconciliation rules. D4 transfers source material and al
 D7 may commit incomplete assembly only when it is a valid, explicitly defined and independently accounted authoritative intermediate. Otherwise the incomplete attempt commits no partial state change. Any continuation uses a new OperationRequest and its own atomic transaction. Material cannot be double-counted between free pools and structures.
 
 AUD-089 is the common transaction-record contract for D1–D7. Each transformation's operation-specific state changes and conservation accounting must fit that contract. Full disposition and definition-level notes: Transformation Matrix Register §10.26. Unresolved chemistry, recipes, kinetics and implementation details remain open. Step 0.1 remains in progress.
+
+## AUD-097 — D8–D10 process-level transaction reconciliation (audit complete; decisions pending)
+
+The cross-artifact audit finds the existing D8–D10 accounting consistent with AUD-083–089: process definitions coordinate; underlying OperationRequests and atomic transactions own all authoritative state changes; process execution is non-atomic; committed operations survive later process failure; and current state must be reevaluated before continuation. Process lifecycle states, request outcomes and transaction records remain distinct.
+
+D8 modes, D9 parent/candidate ownership and offspring-establishment boundary, and D10 net functioning-structure accounting are retained. Two unresolved contract clarifications are carried forward for user decision: (A) canonical identity/classification of supporting atomic operations required beyond D1–D7; (B) bounded ProcessExecution objectives, pinned mode/configuration and evaluation baseline, particularly for recurring D8 maintenance and D10 net-growth comparison.
+
+See Transformation Matrix Register §10.27. These recommendations are not recorded as approved decisions. Step 0.1 remains in progress; no implementation/test/CI completion is claimed.
