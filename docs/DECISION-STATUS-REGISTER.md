@@ -956,3 +956,19 @@ G5 reconciles the current energy model without introducing a second spendable cu
 - A quantitative total-energy claim requires a common energy basis and accounting for modeled material-associated energy, ATP, other explicit stores/potentials, boundary fluxes and dissipation/heat without double counting. Current R-type abstractions and D2 net ATP result do not support a complete thermodynamic proof.
 
 G5-01–G5-20 are specified acceptance cases, **not executed**. No source identity, ATP costs/yields beyond D1/D2, reserve values, joule conversion, efficiency, heat quantity, thermodynamic proof, implementation, tests or empirical viability is approved. G2/G3/G4/G6 and G7 remain open; Step 0.1 remains in progress.
+
+### AUD-110 — G6 lifecycle, structural loss, recovery and reproductive-failure closure audit
+
+**Status:** Abstract lifecycle/failure contracts specified; causal triggers, recovery routes, reproductive strategy, growth metric and quantitative material/energy closure remain open. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.24.
+
+G6 establishes these lifecycle boundaries:
+- Physical material, functional status, structural organization and ownership are distinct. Loss of function is not material recovery; damage is not necessarily complete structural loss.
+- Repair, replacement, controlled dismantling, deconstruction/recovery and causal loss/degradation are separate operations with explicit material and energy dispositions. Recovery credits only actually recovered compatible material.
+- Every represented constituent receives an explicit retained, incorporated, recovered, coproduct/intermediate/residual, release/export or declared model-boundary disposition. No universal recovery fraction or silent material disappearance.
+- D8–D10 coordinate workflows but own no material/energy ledger. Each underlying atomic operation has its own identity and AUD-089 commit.
+- A later process failure does not roll back prior valid commits. Resume/retry uses committed state and idempotency identity; no duplicate effects or free cleanup.
+- D9 keeps payload copying, R10 carrier synthesis/allocation, candidate construction, evaluation, establishment and failure disposition separate. Candidate failure does not automatically recover or erase resources.
+- Parent persistence, division/partition and death are profile-specific reproductive-strategy outcomes. Descendants receive no founder initialization exception.
+- D10 growth reads committed valid net functioning structural changes; its metric and individual/lineage scope remain profile-specific.
+
+G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss triggers, recovery yields, route-specific energy, reproductive strategy, parent/offspring partition, growth metric, machinery and quantitative conservation remain open. No universal life cycle, cleanup, recovery fraction, ATP cost, implementation, tests or empirical viability is claimed. G2/G3/G4/G5 profile-specific closure and G7 executable validation remain open; Step 0.1 remains in progress.
