@@ -154,3 +154,22 @@ Those remain subject to the subsequent inventory, dependency, conservation, and 
 The three boundary questions are resolved at the abstract architecture level. The next required work is to incorporate these capabilities into the universal atomic-operation inventory, then perform the end-to-end dependency and conservation audits across D1–D10 and their supporting processes.
 
 The authoritative planning board should carry the corresponding decision entry. This GitHub record documents the approved decision and does not supersede the board.
+
+
+## 8. Reconciliation with existing canonical board definitions
+
+The following existing board definitions are retained; AUD-098 clarifies their atomic boundaries and does not authorize replacement or renaming:
+
+- `mvs.functional_structure.maintenance_repair_turnover v1` remains a Category 7 biological ProcessDefinition coordinating maintenance, repair, replacement, controlled dismantling and turnover. Its modes request the required underlying fundamental transformations. It is not itself an atomic deconstruction or degradation transaction.
+- `mvs.heritable_state.copy_inherit_offspring_establishment v1` remains a Category 6 biological ProcessDefinition coordinating copying, variation, allocation/transmission, candidate construction/establishment and parent outcome. Its stages remain distinct and explicitly accounted; the ProcessDefinition is not one indivisible transaction.
+- Existing Category 4 physical functional-material synthesis and Category 5 structure assembly/construction remain separate from information copying and from Category 7 maintenance/repair/turnover.
+
+### Clarification: process stages versus atomic operations
+
+A process may describe a stage named "copy", "dismantle", "turnover", or "establishment". That stage name does not by itself determine the transaction boundary. The stage must request the appropriate underlying atomic transformation(s), each with explicit inputs, outputs, owner changes, conservation effects and commit evidence.
+
+For candidate establishment, construction and allocation are committed through their underlying operations. Whether a candidate becomes an established viable organism is evaluated from the candidate's committed authoritative state against the applicable viability criteria. Do not add a redundant transaction merely to restate that the criteria passed. If establishment also changes an independently authoritative lifecycle, population, identity, ownership or occupancy state, that state change must be included in the appropriate atomic commit (or in a distinct transaction only where it is genuinely a separate state-changing operation).
+
+### No premature catalog migration
+
+AUD-098 creates semantic requirements, not new canonical D-identifiers, TransformationDefinition IDs, ProcessDefinition IDs, or implementation schema. Preserve existing identities and version history. The subsequent inventory audit must decide whether each semantic capability maps to an existing definition, a new fundamental definition, a composite, or a process-coordinated sequence. Any new definition requires its own explicit identity, scope, inputs/outputs and versioned contract.
