@@ -802,3 +802,14 @@ Every underlying operation request has a unique stable OperationRequest identity
 This is an abstract identity/idempotency contract, not an implementation or persistence-schema decision. It preserves the shared atomic transaction boundary and D8–D10 process-level non-atomicity.
 
 **Still open:** ID generation/encoding, payload canonicalization/fingerprinting, deduplication horizon, concurrency mechanism/locking, transaction-log schema, crash recovery, indeterminate commit acknowledgements, external side effects and concrete retry policies. No implementation or CI verification is established. Step 0.1 and the full matrix remain incomplete.
+
+
+### Approved — authoritative operation-request outcomes (AUD-087, 2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.16; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-087; shared material/transformation architecture §6.
+
+The five request outcomes are Committed, Rejected, Deferred, Failed and Indeterminate. OperationRequest identity/disposition, OperationExecution history/diagnostics and Transaction/Commit existence are separate. Committed is terminal and references exactly one successful transaction. Rejected has no effect; a materially corrected operation is a new request. Deferred may be reevaluated under the same unchanged request identity. Failed is retryable under the same identity only after authoritative history confirms no commit. Indeterminate blocks blind retry until transaction history is reconciled. Evaluation errors are execution diagnostics, not a sixth request outcome; classify as Failed only when no commit is established, otherwise Indeterminate.
+
+This preserves AUD-084 attempt lifecycle, AUD-085 process/attempt identity, AUD-086 request idempotency, the shared atomic operation boundary and D8–D10 process-level non-atomicity. No partial authoritative effects are permitted for noncommitted outcomes; earlier commits within a multi-operation process remain valid.
+
+**Still open:** failure/diagnostic taxonomy, retry limits/backoff/scheduling, cancellation/timeouts, transaction-log schema, commit reconciliation and crash recovery, acknowledgement handling, concurrency/locking, persistence and implementation. No implementation or CI verification is established. Step 0.1 and the full transformation matrix remain incomplete.
