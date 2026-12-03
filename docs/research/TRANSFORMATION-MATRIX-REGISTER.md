@@ -2139,3 +2139,99 @@ The following gates remain open, in dependency order:
 - **W18:** initial ATP/energy and seed machinery suffice for the first enabled operation, or the model explicitly marks the initial state as not yet viable.
 
 **Final status:** AUD-104 identifies no abstract ownership/hand-off contradiction in the currently specified contracts, but complete material/constituent conservation, total energy accounting, capability/bootstrap feasibility and lifecycle closure are not demonstrated. W1–W18 are specification cases only; they have not been executed. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress.
+
+
+## 13.19 AUD-105 — G1 initial-state and seed manifest contract
+
+**Status:** Manifest schema specified; no concrete founder state, seed contents, quantities or bootstrap route approved. **Date:** 2026-12-03. **Scope:** Define the auditable time-zero biological and energetic state needed by G1, while preserving EVO-CONFIG-001 and EVO-MAT-002. This is a configuration/initialization contract, not a claim that a particular initial organism is viable or executable.
+
+### 13.19.1 Governing rules and separation of concerns
+
+1. The manifest is a versioned, profile-specific declaration of the state from which a run begins. It must reproduce initialization and identify every assumed starting resource, structure, capability, environmental dependency and provenance.
+2. The immutable, versioned run configuration owns initial placement (location, position, heading and explicit footprint) and initial-world specification. Organism initialization materializes declared biological and spatial state; the organism owns live state thereafter; Environment maintains occupancy/collision indexing. G1 does not move live-state ownership into configuration.
+3. Preserve EVO-MAT-002: biological organic matter originates within the modeled evolutionary tree. No external/pre-existing biological biomass, detritus or biological waste is introduced as environmental initial material. Abiotic organic compounds may be configured only when scientifically justified and explicitly distinguished from biological material. A founder organism's declared internal biological state is the modeled lineage's initialization seed, not an environmental biomass import or untracked source of new matter. Its origin and initialization boundary must be explicit; do not silently populate environmental biological inventories.
+4. Environmental abiotic material, organism-associated acquired material, free functional R1–R10 inventories, structure-owned material, information payload, physical R10 carrier and ATP/energy state are distinct state domains. No domain may be a shadow inventory for another.
+5. Seeded/pre-existing state is an explicit time-zero condition, not a transaction that happened invisibly during runtime. Any state generated after initialization must arise from separately requested, evaluated and committed operations under AUD-089. Never backdate a transaction or imply that a seed quantity was synthesized by the simulation.
+6. Missing, unknown, not modeled and explicitly absent are distinct. An unresolved value is not zero; an unknown capability is not proof of absence. A required but unresolved prerequisite blocks a claim of demonstrated viability/bootstrap feasibility.
+7. No single universal founder configuration is imposed. Multiple profile-specific, biologically defensible seed configurations and bootstrap strategies may be represented, compared and evolved. Every selected configuration must satisfy conservation, ownership and provenance invariants.
+
+### 13.19.2 Manifest identity and initialization envelope
+
+Each manifest must declare:
+- Stable manifest ID, schema version, profile ID/version, initial organism/lineage identity, run-configuration identity/version, and initialization event identity.
+- Authoring/approval provenance, source references and rationale for each nontrivial biological assumption.
+- Exact time-zero boundary and initialization ordering, including which environmental and organism states are materialized before the first operation can be requested.
+- Initial-state status: viable at initialization; bootstrap-capable but not yet viable; nonviable test fixture; or unresolved. The status must be supported by explicit criteria and may not be inferred from the presence of an organism record.
+- Initialization provenance class for every declared state item: founder seed state; environmental abiotic state; explicitly constructed before time zero (only if the initialization model formally supports and accounts for it); not present; unknown; or not modeled. These are not interchangeable. Any pre-time-zero construction must have an auditable origin and constituent/energy accounting; otherwise represent it as founder seed state with declared provenance rather than fabricate historical transactions.
+
+### 13.19.3 Required state domains
+
+**A. Spatial and environmental context**
+- Initial patch/location, Cartesian position, heading, explicit footprint and relevant occupancy constraints, consistent with EVO-CONFIG-001 and the approved spatial model.
+- Environmental patch state and boundary conditions required by the profile: abiotic material identities and full composition, physical water availability, energy-source availability, temperature or other modeled conditions, and any spatial/temporal availability profiles actually enabled.
+- Use existing uniform-versus-patch-specific initial-condition support. Do not invent values, schedules, gradients, interpolation or dynamics. Environmental abiotic organic compounds must be explicitly typed and justified; no external biological biomass, detritus or biological waste.
+
+**B. Structures and structural condition**
+- Each initial structure has identity/type/version, owner, location, status, full declared structure-owned composition (or explicit unresolved composition), geometry/topology/orientation/interfaces to the resolution modeled, functional status, capacity/headroom where defined, damage/defect state and provenance.
+- Explicitly enumerate membrane, external support layer and each internal machinery/assembly structure required by enabled operations. Do not infer a structure merely because a capability is listed.
+- For each structure, declare whether it is present as founder seed state, absent, unknown or not modeled. A structure to be built after time zero must have an explicit construction pathway and cannot be counted as initially available.
+
+**C. Material inventories**
+- Environmental abiotic material inventories, one organism-associated acquired-material inventory, free functional R1–R10 inventories, and structure-owned material inventories are separately declared with units, composition basis, constituent vectors, location/owner, capacity and provenance.
+- N/P/S remain constituent metadata within material composition, never independent spendable inventories. Whole source compounds and represented co-constituents remain accounted under D4/D5 rules.
+- Every starting quantity must have a defined source/provenance and common accounting basis. Quantities may be unresolved at this schema stage; do not fill them with guessed zeros or values. No free material may also be counted as structure-owned or acquired material.
+
+**D. Information and physical carrier**
+- Heritable information payload/template identity and state are declared separately from physical R10 carrier material, carrier count/capacity and allocation/ownership.
+- Declare whether a viable parent/template exists at time zero, whether the information state is functional under the profile, and what copy machinery/material/energy prerequisites are present.
+- Do not infer that a payload is a physical carrier, that a carrier contains a valid payload, or that copying creates a carrier. Any initial lineage/founder information seed must have explicit provenance within the modeled lineage initialization.
+
+**E. Energy and energetic state**
+- Declare ATP reserve and any other explicitly modeled energy stores/carriers separately from material R-pools; identify energy-source availability, accessibility prerequisites, reserve constraints and initialization provenance.
+- Identify minimum energy prerequisites for each operation intended to be available as the first runtime action. Route-specific energy coupling that remains unresolved must remain marked unresolved; it is not zero.
+- ATP ledger completeness does not establish total energy conservation. The manifest records initial conditions and declared interfaces; G5 remains responsible for full energy input, conversion, dissipation/disposition and reserve closure.
+
+**F. Machinery, capabilities and enabled operations**
+- For each enabled operation/process definition, list required capabilities, each capability's physical realizer(s), the structure/material/energy dependencies of each realizer, and whether it is present and functional at time zero or must be constructed.
+- Identify machinery, catalysts, templates, cofactors, transport systems, assembly machinery, repair/maintenance machinery and other modeled prerequisites. Distinguish consumed resources from reusable catalysts/cofactors/templates.
+- A capability is not a free-standing boolean if it requires a physical biological realizer. A declared realizer must be traceable to an initial structure or a valid committed construction route. Detailed dependency edges and cycle analysis belong to G2; G1 supplies initial availability/provenance facts.
+- D8–D10 remain process coordinators. Listing a process as enabled does not imply all its underlying operations are currently executable.
+
+**G. Condition, damage, loss and capacity**
+- Declare functional condition, known damage/defects, active loss/degradation states, resource/structure capacity and headroom where modeled, plus environmental stressors relevant to initial viability.
+- Do not infer automatic repair, recovery, replacement or maintenance. Every loss state and subsequent material disposition must follow separate causal-loss and loss/degradation contracts.
+
+### 13.19.4 Cross-domain validation invariants
+
+- Every initial material/energy quantity has exactly one authoritative owner/location and explicit provenance; no double counting across environment, acquired inventory, free R-pools, structures, candidate state or energy stores.
+- Every structure and capability dependency resolves to an explicit initial realizer, an independently valid pre-time-zero initialization condition, or a future construction path. Unresolved dependencies remain visible.
+- A future construction path cannot satisfy a time-zero prerequisite unless an independent earlier route or valid seed exists.
+- The initial state may be explicitly nonviable or bootstrap-incomplete. A simulation may represent such a state as a test fixture, but must not label it viable or claim it can progress until required conditions are demonstrated.
+- All environmental and organism initial conditions are reproducible from the versioned run configuration and manifest. Uniform and patch-specific initialization remain supported; temporal profiles remain opt-in.
+- Manifest validation checks structural completeness and referential integrity separately from biological plausibility and quantitative conservation. Passing schema validation alone is not evidence of viability, feasible bootstrap, complete stoichiometry or executable behavior.
+
+### 13.19.5 G1 outputs and explicit non-goals
+
+G1 produces: (1) a versioned manifest schema; (2) a profile-specific initial-state declaration when its contents are scientifically and architecturally approved; (3) a provenance/ownership ledger for all seeded state; (4) a list of unresolved initial conditions and required capabilities; and (5) a handoff set for G2 dependency analysis.
+
+G1 does **not** choose actual founder quantities, exact chemical compositions, seed machinery, energy values, organism morphology, a universal founder type, reproductive strategy, or a viable bootstrap pathway. It does not prove that a membrane/transport system, processing/synthesis machinery, assembly/maintenance capability, energy reserve or information-copy system can bootstrap. Those are populated and reconciled in G2–G6 using evidence and approved profile decisions.
+
+### 13.19.6 G1 acceptance cases (specified, not executed)
+
+- **I1:** Every manifest is versioned and tied to an immutable run-configuration identity and initialization event.
+- **I2:** Initial placement is owned by run configuration; initialization materializes it; live organism state is thereafter organism-owned.
+- **I3:** Environmental initial inventories contain no external/pre-existing biological biomass, detritus or biological waste; abiotic organic compounds are explicitly typed and justified.
+- **I4:** Founder biological seed state is declared as the modeled lineage initialization condition, not an environmental biomass import or untracked runtime synthesis.
+- **I5:** Environment, acquired inventory, free R1–R10, structure-owned material, information payload, physical carrier and ATP/energy are distinct and never double-counted.
+- **I6:** N/P/S are composition metadata only; no constituent shadow inventories can be spent independently.
+- **I7:** Each structure has explicit presence/status, ownership, composition/provenance and functional condition; absent/unknown/not-modeled remain distinct.
+- **I8:** Each enabled capability has an identified physical realizer or an explicit unresolved/disabled status; no capability is silently assumed.
+- **I9:** Every initial quantity has units, composition basis, location/owner and provenance, or is explicitly unresolved rather than defaulted to zero.
+- **I10:** Information payload and physical R10 carrier are separate; initial lineage/template provenance and copying prerequisites are explicit.
+- **I11:** ATP/energy reserve and first-operation prerequisites are explicit or unresolved; unknown energetic coupling is not treated as zero.
+- **I12:** A future construction route cannot satisfy a time-zero prerequisite without an independent seed/route.
+- **I13:** Manifest can represent viable, bootstrap-capable-but-not-yet-viable, nonviable test-fixture and unresolved states without conflation.
+- **I14:** Uniform and patch-specific environmental initialization are supported; temporal availability is opt-in and no unspecified dynamics are inferred.
+- **I15:** Schema validation does not claim biological viability, conservation proof or executable bootstrap feasibility.
+
+**Final status:** G1's abstract manifest contract is specified. Concrete founder/seed contents, quantities, chemistry, machinery, ATP/energy reserve and initial viability remain unapproved/unresolved. I1–I15 are specification cases only; they have not been executed. G2 capability-to-machinery dependency analysis remains the next closure gate. No implementation, test, CI, simulation or empirical proof is claimed; Step 0.1 remains in progress.
