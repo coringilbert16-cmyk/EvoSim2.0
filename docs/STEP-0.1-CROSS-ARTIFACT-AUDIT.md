@@ -618,3 +618,12 @@ The approval changes the scientific classification, not the material recipes or 
 | AUD-065 | D8 source card; Step 7.5 ProcessDefinition contract; Transformation Matrix Register §10.2; Decision Status Register; Development Roadmap; user approval dated 2026-12-03 | User approved retaining D8 as one biological ProcessDefinition with four configurable modes: baseline maintenance, condition-triggered repair, component replacement, and turnover/dismantling. | Record the single-process/four-mode boundary. Each activated mode requests underlying fundamental transformations through the shared Transformation Engine. Do not create separate process IDs unless later evidence establishes independent lifecycle, activation or scheduling contracts and a separate decision approves the split. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZED; BOARD READ-BACK PENDING** |
 
 This decision does not determine the exact fundamental transformation sequence, material recipe, trigger thresholds, repair extent, recovery fractions, ATP coupling or kinetics for each D8 mode.
+
+
+### AUD-066 — D5 constituent-processing family structure approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-066 | User approval dated 2026-12-03; D5 source definition card; Transformation Matrix Register; Decision Status Register; Development Roadmap; environmental dependency audit | The user approved organizing D5 into three independently configurable constituent-processing families: nitrogen, phosphorus and sulfur. Each family may contain multiple source-specific routes where compatible inherited capabilities support them. Sulfur is required only where present in configured biomass or functional machinery. | Record the family structure without selecting source chemical forms, pathways, product identities, R-pool mappings, stoichiometry, recovery fractions, ATP effects or kinetics. Preserve separate constituent accounting and the distinction between D5 processing and D6 functional-material synthesis. Update the D5 source card and verify board read-back. | **USER APPROVAL RECORDED; REPOSITORY AND BOARD SYNCHRONIZATION IN PROGRESS** |
+
+This approval establishes D5's conceptual organization only. It does not establish that nitrate, ammonium, phosphate, sulfate, sulfide or any other particular environmental form is usable by the initial organism. Environmental presence is not evidence of organismal accessibility or compatibility.
