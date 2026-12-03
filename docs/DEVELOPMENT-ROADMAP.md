@@ -736,3 +736,8 @@ The approved abstract rules are consistent for inventory ownership, transfer/con
 D9 must request an explicit atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. This information-state operation is distinct from synthesis of its physical carrier/material. Variation is allowed only through explicitly configured rules. The operation commits atomically through the shared transformation mechanism; D9 coordinates the request and does not directly mutate authoritative heritable state.
 
 Do not assign a new operation identifier or presume copying chemistry, fidelity, mutation rules, physical carrier synthesis, allocation, operation order, ATP effects or runtime schema. See Transformation Matrix Register §10.7.
+
+
+### D9 heritable-information copying — APPROVED 2026-12-03
+
+D9 requests an explicit, independently defined atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. Information copying is distinct from synthesis of its physical carrier/material. Variation is allowed only through explicitly configured rules. The information-state change commits atomically; D9 does not directly mutate heritable state or bypass the shared transformation mechanism. No identifier, molecular mechanism, sequence representation, mutation model, error rate, physical-material requirements or parent/offspring allocation policy is implied. See Transformation Matrix Register §10.7.
