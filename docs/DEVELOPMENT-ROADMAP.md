@@ -660,3 +660,8 @@ All eight Level 12 recipe assessments are conceptually approved. These checkmark
 - [ ] Derive or validate definition-specific equations only where the source provides a sufficient accounting basis; leave unsupported stoichiometry, coefficients, ATP costs/yields, rates and capacities UNDECIDED.
 
 **Current status:** hierarchy classification and provenance decisions recorded; D1–D10 hierarchy crosswalk synchronized; matrix structure and initial named-definition inventory recorded. Definition-level relationship population, concrete route/target recipes, typed dependency edges and canonical ProcessDefinition identity migration remain open. This is a scientific specification workstream, not proof of biological implementation or Step 0.1 completion.
+
+
+### D5 — constituent-processing family structure (STRUCTURE APPROVED 2026-12-03)
+
+D5 is structured into three independently configurable families: nitrogen (N), phosphorus (P) and sulfur (S). Each may contain multiple source-specific routes where supported by the organism's inherited capabilities. Sulfur is configured only where required by the organism's composition/functions. The next work is to establish compatible environmental source forms and route inputs/outputs, followed by intermediate mappings and constituent conservation. Specific pathways, chemical forms, equations, ATP costs/yields and kinetics are not yet approved.
