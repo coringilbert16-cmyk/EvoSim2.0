@@ -956,3 +956,6 @@ Two important consistency constraints were identified. First, passive gradient e
 Passive glucose facilitation is experimentally documented, including the Glf facilitator of Zymomonas mobilis, but is not the dominant glucose uptake strategy across bacteria. D1 v1 is a profile-specific route and needs a compatible lineage justification, not a universal prokaryote assumption.
 
 Full findings/open questions are in Transformation Matrix Register §10.21 and Decision Status Register AUD-091. No kinetic law, numerical calibration, genetic encoding, lineage or implementation is approved by this audit. Step 0.1 remains in progress.
+
+
+AUD-092 resolves a potential overrestriction in the D1 audit: the passive-uptake boundary applies only to D1 v1, not to evolution as a whole. Alternative biologically plausible uptake strategies must remain evolvable and use correctly defined mechanisms and energy/material accounting. No arbitrary switching or violation of universal constraints is permitted. See Transformation Matrix Register §10.22.
