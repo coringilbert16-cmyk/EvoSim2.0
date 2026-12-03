@@ -165,3 +165,14 @@ The contract distinguishes universal physical/conservation/accounting/execution 
 D1's maximum glucose-uptake capacity is genome-configurable and evolvable. Evaluation determines feasible uptake under current biological and environmental constraints; environmental debit equals organism R6 credit, with no conversion and zero ATP delta. D1's specific kinetic and numerical parameters remain open.
 
 Apply the principle systematically across D1–D10 and other biological variables without assuming all mechanisms apply universally. Genetic encoding, mutation, inheritance, regulation, development, plasticity and quantitative-trait architecture remain open. Full principle: [Transformation Matrix Register §10.20](research/TRANSFORMATION-MATRIX-REGISTER.md). Step 0.1 remains in progress; no implementation, tests or CI completion is claimed.
+
+
+## 2026-12-03 — AUD-091 D1 variable and evolutionary-mechanism audit
+
+Completed a definition-level variable audit of mvs.glucose.selective_passive_uptake v1 under AUD-090. Candidate variable routes include genetic changes to transporter presence/type, sequence, affinity, turnover and specificity; regulatory changes to abundance and response; physiological/environmental changes to transporter abundance/activity, membrane condition, localization and realized flux; and size/surface-area effects on total capacity. These remain candidate mechanisms, not universal requirements.
+
+D1's passive-transfer boundary, material/ATP accounting and request/transaction boundaries remain unchanged. The aggregate maximum capacity should preferably be derived from mechanistic traits rather than duplicated as an opaque independent parameter. Passive transport requires a glucose-specific internal free activity/concentration basis; total R6 must not automatically be treated as that concentration if the pool aggregates species. D2 may alter the internal gradient over time without D1 becoming energy-coupled.
+
+The audit also reconciles D1's legacy "not already reserved" phrase with AUD-086/AUD-089: requests do not reserve inventory; authoritative arbitration and atomic commit prevent competing requests from double-spending the source. Passive glucose facilitation is documented but not the predominant bacterial glucose uptake strategy, so the D1 profile requires lineage compatibility rather than being generalized to all prokaryotes.
+
+Full audit and sources: [Transformation Matrix Register §10.21](research/TRANSFORMATION-MATRIX-REGISTER.md). Open kinetics, lineage, internal-gradient representation, genetic/regulatory encoding, costs, environmental modifiers, destination capacity and calibration remain undecided. This audit does not approve numerical values or implementation.
