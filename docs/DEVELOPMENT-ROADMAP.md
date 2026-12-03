@@ -769,3 +769,14 @@ This is an ownership/accounting contract, not a mechanism or quantitative specif
 Track each D8–D10 ProcessDefinition independently from its underlying atomic operations using these abstract states: **Pending**, **Evaluating**, **In progress**, **Deferred**, **Interrupted**, **Completed** and **Failed**. Preserve committed operation history and effects regardless of later process deferral, interruption or failure. Process-state metadata does not mutate authoritative biological/material state or make a multi-operation process atomic. Resumption and retry must re-evaluate actual current state and must not repeat committed effects or assume uncommitted proposals occurred. Credit completion only when the declared process objective is satisfied.
 
 Concrete transition graph, triggers, scheduling, persistence, timeout behavior, retry limits/backoff, failure taxonomy, cancellation, concurrency and implementation algorithms remain open. See Transformation Matrix Register §10.12 and audit AUD-083.
+
+
+### Approved — abstract process-state transition structure (2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.13; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-084; tldraw Transformations & Processes board.
+
+The Core Simulation Engine process lifecycle now has an approved abstract transition graph: Pending → Evaluating; Evaluating → In progress, Deferred, Completed or Failed; In progress → Evaluating, Deferred, Interrupted, Completed or Failed; Deferred → Evaluating; Interrupted → Evaluating; Failed → a new execution attempt subject to re-evaluation; Completed is terminal for that execution record. A new attempt preserves the prior failed attempt and its committed history. A completed record does not prevent a later independent invocation.
+
+The transition graph is orchestration metadata only. Underlying operations remain individually atomic through the shared transaction mechanism; D8–D10 processes are not process-wide atomic. Committed effects persist. Deferred/interrupted work and new attempts require re-evaluation against current authoritative state.
+
+**Still open:** transition triggers, scheduling, persistence schema, timeout/cancellation semantics, retry limits/backoff, failure taxonomy, concurrency/locking and process-attempt identity. This documentation decision does not establish implementation or CI verification. Step 0.1 and the full matrix remain incomplete.
