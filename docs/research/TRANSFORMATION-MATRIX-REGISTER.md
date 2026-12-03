@@ -368,3 +368,15 @@ This is an abstract accounting decision only. It does not establish specific ass
 **Decision:** D8 coordinates a collection of underlying fundamental transformation requests. Each underlying transformation retains the shared atomic transaction contract; D8 does not impose process-wide atomicity across an entire maintenance episode. Successfully committed operations remain valid if a later operation fails and are not automatically reversed. After a failure or deferral, D8 must evaluate the actual current state before requesting subsequent operations. D8 must represent which operations succeeded, failed, were deferred or remain outstanding. Reversal of a committed operation requires a separately valid transformation; implicit rollback is not assumed.
 
 These rules apply across D8's configured baseline-maintenance, condition-triggered repair, component-replacement and turnover/dismantling modes. This decision does not specify operation sequences, retry policies, scheduling details, or genome-control architecture.
+
+
+
+#### 10.5.7 Genome configuration and regulation of D8–D10 — APPROVED 2026-12-03
+
+**Decision:** The genome encodes the organism's biological capabilities, ProcessDefinition configurations, regulatory logic and relevant configurable parameters for D8, D9 and D10. These genome-configured biological processes respond to organism state and environmental conditions, then request and coordinate applicable D1–D7 fundamental transformations through the shared transformation mechanism.
+
+D8–D10 coordinate biological objectives and operation requests; they do not directly mutate authoritative material state or replace the shared transaction mechanism. D1–D7 evaluate and perform valid fundamental transformations when requested; they do not independently determine the organism's biological objectives. The Core Simulation Engine remains responsible for general execution scheduling, validation, arbitration and atomic state commitment.
+
+The genome does not encode or replace universal simulation-engine mechanics. Evolutionary changes to genomic information may alter an organism's capabilities, process configurations and regulatory responses without changing the universal transaction system.
+
+This decision establishes the conceptual control hierarchy, not a complete genome schema, gene-to-process mapping, regulatory-network representation, execution schedule, or specific D8–D10 algorithms.
