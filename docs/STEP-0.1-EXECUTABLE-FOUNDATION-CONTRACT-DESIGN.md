@@ -222,3 +222,12 @@ The MVS acceptance contracts require coverage of each actual approved individual
 - Storage backend, compression and retention strategy; these are implementation choices only after canonical serialization and recovery semantics are preserved.
 
 These values and policies must be sourced from the relevant approved board contracts/calibration decisions. This design does not authorize defaults for unresolved parameters.
+
+
+### Approved process, request and transaction identity crosswalk — AUD-084–AUD-087
+
+The abstract process identity hierarchy is **ProcessDefinition → ProcessExecution → ExecutionAttempt**. ProcessDefinition is versioned and reusable; ProcessExecution is one invocation pinned to the exact definition version/configuration; ExecutionAttempt is one effort within that invocation. The seven approved lifecycle states and transitions apply to ExecutionAttempt. Deferred/interrupted work continues under the same attempt after reevaluation; failure preserves the attempt and retry creates a new attempt under the same ProcessExecution.
+
+Each underlying operation has a stable **OperationRequest** identity distinct from its operation definition, originating attempt and any **Transaction/Commit**. OperationExecution records preserve engine handling/attempt history and diagnostics. The five authoritative request outcomes are **Committed, Rejected, Deferred, Failed and Indeterminate**. A feasible proposal is pre-commit; evaluation errors are diagnostics, not a sixth request outcome. Indeterminate blocks further execution until authoritative transaction history is reconciled. Duplicate delivery must not produce a second committed effect.
+
+This crosswalk records approved abstract contracts only. It does not select ID encoding, database schema, transaction-log/recovery protocol, scheduler algorithm, retry policy, concurrency mechanism or implementation. Older scheduler/eligibility labels are not additional ExecutionAttempt lifecycle states. See Transformation Matrix Register §§10.13–10.17 and Step 0.1 Cross-Artifact Audit AUD-084–AUD-087.
