@@ -111,7 +111,7 @@ The shared engine implements a common transaction boundary for all seven categor
 4. The Core Simulation Engine owns scheduling and time. The Transformation Engine evaluates feasibility and proposes changes; it does not mutate authoritative state.
 5. A typed result proposes input debits, outputs, state deltas, ATP yield/cost, material-ledger entries, limiting factors and diagnostics.
 6. The owning domain applies committed changes. The Core Engine coordinates validation, conflict arbitration, atomic commit, rollback and idempotency.
-7. There are no partial effects. Outcomes distinguish feasible proposal, rejected, deferred and evaluation error, with stable reason codes.
+7. There are no partial effects. A feasible proposal is a pre-commit execution result, not an authoritative request outcome. The five authoritative OperationRequest outcomes are Committed, Rejected, Deferred, Failed and Indeterminate (see Transformation Matrix Register §10.16). Evaluation errors are OperationExecution diagnostics, not a sixth request outcome: classify as Failed only when authoritative history establishes that no commit occurred; otherwise classify as Indeterminate and reconcile before any retry. Rejected, Deferred and Failed produce no partial authoritative state effects; Committed identifies the successful atomic transaction; Indeterminate must not be blindly retried.
 
 Required tests include shared-engine use across all seven categories; clean rejection of invalid conditions; stale-snapshot/conflict handling without double spending; atomicity and rollback; material and ATP conservation; and deterministic repeated evaluation.
 
