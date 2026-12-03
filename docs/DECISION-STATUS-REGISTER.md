@@ -527,3 +527,8 @@ D4 has one authoritative acquired-material inventory. Constituent identities and
 ### D2 organism-associated product inventory — APPROVED 2026-12-03
 
 D2 credits its product to an explicit organism-associated product inventory, separate from R1–R10. D3 debits that same inventory on release and credits the environmental destination inventory. Product remains organism-associated between the two transactions; accumulated product is represented in state and may constrain subsequent D2 activity through validated prerequisites. No numerical capacity threshold or D3 energy-coupling rule is established. See [Transformation Matrix Register §10.5.2](research/TRANSFORMATION-MATRIX-REGISTER.md#1052-d2-explicit-organism-associated-product-inventory--approved-2026-12-03).
+
+
+### D5 complete source-constituent accounting — APPROVED 2026-12-03
+
+Every constituent in a D5-debited acquired source material must remain accounted for. Constituents used by the selected route are credited to appropriate products/intermediates; unused constituents remain represented as retained material or explicitly accounted coproduct/residual inventories. The source material is debited once, and constituent views do not create duplicate stocks. No source chemistry, pathway, output identity, stoichiometry, recovery fraction or ATP effect is implied. See [Transformation Matrix Register §10.5.3](research/TRANSFORMATION-MATRIX-REGISTER.md#1053-d5-complete-source-constituent-accounting--approved-2026-12-03).
