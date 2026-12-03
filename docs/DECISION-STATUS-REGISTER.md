@@ -916,4 +916,11 @@ G3 establishes a source-to-product contract without inventing chemical facts:
 - Material accounting and energy/ATP accounting remain distinct. Energy-source participation and all conversion/coupling/dissipation effects must be declared; unresolved energy coupling is not silently zero.
 - D4, D5 and D6 retain their own operation/transaction ownership under AUD-089. D8–D10 coordinate but do not directly mutate ledgers.
 
+
+Additional coverage finding from the initial-profile crosswalk:
+- D1 glucose-to-R6 and D2/D3 lactate handling are the only explicit environmental carbohydrate route identified here; source chemistry and executable parameters remain open.
+- No source-specific N-, P- or S-bearing D4/D5 route or D5-to-R2/R4/R6/R9 product mapping is approved.
+- R1 is water, but D4 v1 addresses N/P/S essential-constituent acquisition and does not establish a water-acquisition/availability/ownership route. The profile must decide whether water is an environmental co-input, an organism-associated pool, or a separately acquired material and specify its route. It must not silently assume environmental water is already intracellular.
+- These are coverage gaps, not evidence that the corresponding biological routes are impossible. Founder time-zero inventories may supply initial material under G1; descendants and all post-initialization changes remain governed by ordinary transactions.
+
 G3-01–G3-18 are specified acceptance cases, **not executed**. Actual environmental source identities, bioavailability, chemical forms, D5 routes/recipes, products, coproducts, R-pool mappings, D6 precursor compatibility, energy conversion, ATP effects, kinetics, capacities and machinery dependencies remain unresolved. No implementation, test, CI, simulation or empirical conservation proof is claimed. G2 profile-specific graph population, G4–G7 remain open; Step 0.1 remains in progress.
