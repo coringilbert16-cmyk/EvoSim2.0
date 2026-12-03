@@ -360,3 +360,11 @@ Consequences:
 A partially assembled structure may be represented only when it is explicitly defined as a valid, independently accounted intermediate state. It must not arise as an accidental residue of a failed atomic transaction. Any later assembly attempt must evaluate the actual current state and account for previously committed intermediate structure and its incorporated materials without double-counting.
 
 This is an abstract accounting decision only. It does not establish specific assembly recipes, material identities, structure types, assembly sequences, quantities, ATP effects, kinetics or a universal requirement to model partial structures.
+
+
+
+#### 10.5.6 D8 multi-operation maintenance process accounting — APPROVED 2026-12-03
+
+**Decision:** D8 coordinates a collection of underlying fundamental transformation requests. Each underlying transformation retains the shared atomic transaction contract; D8 does not impose process-wide atomicity across an entire maintenance episode. Successfully committed operations remain valid if a later operation fails and are not automatically reversed. After a failure or deferral, D8 must evaluate the actual current state before requesting subsequent operations. D8 must represent which operations succeeded, failed, were deferred or remain outstanding. Reversal of a committed operation requires a separately valid transformation; implicit rollback is not assumed.
+
+These rules apply across D8's configured baseline-maintenance, condition-triggered repair, component-replacement and turnover/dismantling modes. This decision does not specify operation sequences, retry policies, scheduling details, or genome-control architecture.
