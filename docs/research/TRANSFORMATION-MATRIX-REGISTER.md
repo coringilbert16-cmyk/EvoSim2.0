@@ -167,3 +167,31 @@ Retain D1–D10 as stable initial-profile source identifiers for traceability, b
 - Composite transformations: do not force an existing D-ID into this level merely because its real-world biology is complex. Create a composite only when the model explicitly coordinates two or more fundamental transformations with defined intermediate state and accounting. D2 remains a single aggregate fundamental operation at the present MVS abstraction unless its internal stages are deliberately exposed.
 
 **Decision required:** approve, amend or reject the proposed D8–D10 process classification and the associated source-ID migration approach. Until approved, the current D1–D10 source register remains intact and no canonical definition type/ID is changed.
+
+
+## 11. Capability, machinery and state-prerequisite crosswalk
+
+This pass records prerequisites explicitly stated by the individual definition cards. It is separate from the workload-level sequence in §5.2. “Required” means the card makes it a precondition; exact implementation, identity, capacity and numerical values may remain unresolved.
+
+| D-ID | Required source/state | Capability or machinery | Boundary / structure / environment | Important constraint |
+|---|---|---|---|---|
+| D1 | Accessible environmental glucose; available R6 capacity | Expressed selective passive glucose-uptake capability | Selective membrane permeability/selectivity and favorable inward glucose gradient; support layer is not automatically a barrier | Cannot drive uptake against gradient; environmental debit = R6 credit; ATP delta exactly zero for this selected passive route |
+| D2 | Organism-owned R6 glucose-equivalent; lactate product headroom; ATP reserve capacity | Homolactic fermentation capability plus aggregate internal redox-recycling function | Configured operating conditions | No oxygen input; one glucose equivalent → two lactate equivalents + net two abstract ATP; no CO₂; lactate export is separate |
+| D3 | Accounted organism-associated lactate product and accessible local environmental destination | Configured lactate-release capability | Selective membrane barrier and any configured interfaces; destination capacity | No conversion; ATP coupling is unresolved, so neither zero cost nor a cost may be assumed |
+| D4 | Locally accessible source compound containing selected N, P or S; receiving inventory capacity | Source- and constituent-compatible acquisition/transport capability | Configured boundary properties, barriers/interfaces and local conditions | One selected constituent per configured instance; co-constituents must remain accounted; acquisition does not perform conversion |
+| D5 | Acquired organism-associated source material with declared composition | Compatible inherited processing capability; additional materials/ATP only if declared by route | Route-specific conditions | Processing changes material form; all intermediates, coproducts and residuals retained/accounted; source-specific route is not yet defined |
+| D6 | Target-compatible precursor pools plus any additional constituents, template or conditions | Functional synthesis machinery/capability; ATP only where configured | Target-specific operating conditions | Each R2→R3, R4→R5, R9→R10, optional R6→R7 and R6→R8 target is an independently configured synthesis instance |
+| D7 | Compatible functional materials in sufficient accessible quantities; optional template/scaffold or existing structure | Target-compatible assembly capability | Valid spatial arrangement, orientation, interfaces and conditions; structure target may be membrane, support layer or machinery | Material transfers from free pools into structure composition; incomplete assemblies must remain explicitly represented |
+| D8 | Identified structure and current condition; replacement/processing materials where required | Configured maintenance/repair/turnover capability | Structure accessibility and damage/condition state | Umbrella function has baseline, repair, replacement and dismantling modes; no automatic repair or full recovery |
+| D9 | Viable parent, valid heritable template, accessible materials and ATP as required, sufficient space | Enabled reproductive capability plus copying, processing and assembly capacity | Environmental conditions and spatial opportunity | Multi-stage lifecycle; candidate offspring becomes viable only after independently meeting viability requirements; parent strategy remains unspecified |
+| D10 | Compatible synthesized materials and required constituents; available ATP where configured | Enabled growth capability, machinery and assembly capacity | Structural organization, footprint/spatial feasibility and environmental space | Growth requires net committed addition to functioning structure; synthesis, repair, replacement and reproduction are not growth |
+
+### 11.1 Dependency distinctions to preserve
+
+- **Upstream material dependency:** e.g. D1 supplies the R6 substrate used by D2; D2 produces the lactate product consumed by D3.
+- **Capability dependency:** a genome-configured capability must be present and functional; a definition does not grant that capability.
+- **Machinery/structure dependency:** required functional machinery, membrane or existing target structure must exist and be available.
+- **Condition dependency:** gradients, accessibility, destination capacity, operating ranges and spatial opportunity are evaluated from the relevant state snapshot.
+- **Process dependency:** D8–D10 may coordinate multiple transformation requests if the pending hierarchy classification is approved. Process scheduling remains owned by the Core Simulation Engine under Step 7.5, not by the Transformation Engine.
+
+Do not collapse these into one generic “dependency” flag. Each edge needs a typed relationship, source definition/card, required state and failure consequence. No dependency is inferred merely because two definitions share a category or resource type.
