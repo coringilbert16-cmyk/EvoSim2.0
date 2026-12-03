@@ -1159,3 +1159,37 @@ D4 v1 is a generic acquisition contract, not a fixed N/P/S source catalogue or a
 15. Calibrate executable parameters against the declared reference profile; no values are inferred here.
 
 **Audit conclusion.** D4's generic acquisition-only contract can be reconciled with the single-authoritative-inventory architecture, provided source compounds transfer with all represented co-constituents and N/P/S remain accounting metadata rather than separate spendable pools. The principal risks are accidentally converting material during acquisition, introducing duplicate nutrient inventories, and treating environmental elemental abundance as bioavailability. D4 and D5 must remain separate. No reference lineage, source catalogue, transporter, kinetic law, numerical parameter, genetic encoding or implementation is approved. Step 0.1 remains in progress.
+
+## 10.26 — AUD-096: D1–D7 transaction-contract reconciliation (approved 2026-12-03)
+
+**STATUS: APPROVED — D4 inventory reconciliation and D7 incomplete-assembly commit boundary**
+
+AUD-089 is the common transaction-record contract for D1–D7 and the underlying operations coordinated by D8–D10. Individual transformation definitions supply operation-specific semantics; they do not redefine the shared record model.
+
+### Approved D4 reconciliation — one authoritative acquired-material inventory
+
+D4 transfers compatible environmental source material, including all represented co-constituents, into **one authoritative organism-owned acquired-material inventory**. N, P and S identities and quantities remain composition/accounting metadata within that inventory; they are not separate spendable inventories or duplicate pools. Acquisition does not silently process, separate, fix, reduce, hydrolyze or synthesize the source material. D5 performs subsequent constituent processing. Any older wording that implies independent N/P/S receiving inventories or separate spendable precursor pools is superseded by this clarification.
+
+The D4 transaction records the environmental source debit and the corresponding acquired-material inventory credit as one atomic location/ownership transfer, with full represented source composition, provenance, owner, quantities and exact definition version. No represented co-constituent may disappear unaccounted. D4 does not create ATP or impose an ATP cost unless a configured route explicitly declares and accounts for coupling.
+
+### Approved D7 reconciliation — incomplete assembly
+
+D7 may commit an incomplete assembly only when the resulting intermediate is explicitly defined as a valid, independently accounted authoritative state. Such a committed intermediate must have an identity, accounted incorporated materials, composition, ownership/location, condition/completion status, and explicit criteria governing its functionality and eligibility for later continuation.
+
+If an incomplete assembly does not meet the valid-intermediate contract, it commits no partial authoritative change: all source pools and other authoritative state remain unchanged. A later operation may continue from a valid committed intermediate through a new OperationRequest and its own atomic Transaction/Commit. No material may be counted simultaneously in a free pool and an assembled structure; no material may disappear during attempted assembly.
+
+### D1–D7 common AUD-089 reconciliation
+
+Each operation must be representable as an immutable OperationRequest, one or more OperationExecution records as permitted by AUD-086–088, and at most one successful Transaction/Commit per request. The transaction contains the complete atomic effect, records the authoritative state basis and resulting state reference, and includes applicable material, constituent, energy, structural, information and ownership changes plus commit evidence. Proposals and evaluations are not commits. Rejected, Deferred and Failed operations have no committed state effects; Indeterminate follows AUD-088 reconciliation rules. D8–D10 remain process-level non-atomic coordinators.
+
+### Definition-level audit disposition
+
+- **D1:** Environmental glucose debit equals organism-owned R6 credit for the committed extent; no conversion or ATP delta in the approved passive v1 route.
+- **D2:** R6 debit, lactate product credit and net +2 abstract ATP per glucose-equivalent are one complete committed reaction effect; no CO2 in the approved strict homolactic v1 route.
+- **D3:** Organism-associated lactate debit equals local environmental credit; any configured ATP coupling must be explicit.
+- **D4:** Apply the single authoritative acquired-material inventory rule above.
+- **D5:** Preserve N/P/S identity and balance across usable intermediates, coproducts, retained material and residuals; no constituent may appear or disappear unaccounted.
+- **D6:** Account all precursor/co-input debits, target functional-material credits, coproducts/residuals and any declared ATP effects in one complete synthesis transaction.
+- **D7:** Account source-pool debits and structural incorporation atomically; apply the valid-intermediate boundary above.
+
+This is a contract reconciliation, not a claim that all D1–D7 chemical recipes, source mappings, kinetic parameters, or implementation schemas are complete. Those remain open wherever their definitions mark them unresolved. Step 0.1 remains in progress; no implementation, test, CI or full-board parity completion is implied.
