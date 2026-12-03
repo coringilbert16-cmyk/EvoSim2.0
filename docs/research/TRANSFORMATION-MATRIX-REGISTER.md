@@ -536,3 +536,24 @@ The ownership contract is:
 This decision establishes ownership and accounting boundaries only. It does not define copying or allocation mechanisms, material quantities or ratios, operation sequence, establishment/viability criteria, candidate-state schema, retry policy, physical carrier synthesis, ATP effects or quantitative parameters. It does not change the shared per-operation atomic transaction contract or make the complete D9 process automatically atomic.
 
 This decision clarifies and extends the D9 replication/establishment accounting in §10.5.8 and is consistent with D4's single authoritative acquired-material inventory, D2's organism-associated product inventory and the atomic information-copying requirement in §10.7. See audit AUD-082.
+## 10.12 Core Simulation Engine — biological ProcessDefinition execution lifecycle — APPROVED 2026-12-03
+
+**Decision:** The Core Simulation Engine must track the execution state of each D8, D9 and D10 ProcessDefinition independently of the atomic transaction states of the underlying operations. The approved abstract lifecycle comprises:
+
+1. **Pending** — the process has been requested but has not yet been evaluated.
+2. **Evaluating** — current organism/environment conditions and the operations required to advance the process are being assessed.
+3. **In progress** — one or more underlying operations have committed, but the declared process objective is not yet complete.
+4. **Deferred** — continuation is currently unavailable; the process may be reconsidered when conditions permit.
+5. **Interrupted** — execution has stopped before completion. Its committed transaction history and process progress must be preserved.
+6. **Completed** — the declared process objective has been satisfied.
+7. **Failed** — the current execution attempt cannot continue under its present conditions or configuration.
+
+**Controlling invariants:**
+- Process execution state is orchestration metadata; it does not itself mutate or supersede authoritative organism, material, structural or heritable-information state.
+- Each underlying transformation remains subject to the shared request → evaluation → proposal → validation/arbitration → atomic-commit contract. A process state transition does not make multiple underlying operations atomic.
+- The process record must preserve the identity and outcome of underlying operations that have already committed. Committed effects remain authoritative even if the process is later deferred, interrupted or failed.
+- Resumption and retry must inspect actual current authoritative state before requesting further operations. They must not repeat already committed effects or assume that uncommitted proposed effects occurred.
+- Deferred or interrupted work may be reconsidered, but continuation is always conditional on re-evaluation of current state and requirements.
+- Completion is credited only when the declared process objective is satisfied. A failed execution attempt does not imply rollback, material disappearance or automatic restoration of prior state.
+
+This approves the abstract lifecycle and its consistency invariants only. It does not define a concrete state-transition graph, event triggers, scheduling policy, persistence schema, timeout behavior, retry limits/backoff, failure taxonomy, cancellation semantics, concurrency/locking, process identifiers or implementation algorithms. Those remain open for the Core Simulation Engine contract. See audit AUD-083.
