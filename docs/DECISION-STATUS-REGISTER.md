@@ -869,3 +869,20 @@ Findings:
 Closure gates: G1 initial-state/seed manifest; G2 capability-to-machinery graph; G3 D4/D5 source-to-product closure; G4 D6/D7 recipe/structure closure; G5 energy closure; G6 lifecycle/failure closure; G7 executable validation after the earlier gates.
 
 18 whole-system acceptance cases W1–W18 are specified, not executed. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress.
+
+
+### AUD-105 — G1 initial-state and seed manifest contract
+
+**Status:** Abstract manifest schema specified; concrete initial seed contents and bootstrap feasibility remain unresolved. **Date:** 2026-12-03. **Authority:** Transformation Matrix Register §13.19.
+
+The G1 contract defines a versioned, profile-specific time-zero declaration for spatial/environmental context, structures and condition, environmental/acquired/free/structure-owned material inventories, heritable information payload, physical R10 carrier, ATP/energy state, machinery/capabilities, enabled operations, damage/loss and provenance. It preserves the separation between immutable run configuration (initial placement and reproducible initial-world specification), organism initialization (materializes initial biological/spatial state), live organism state (organism-owned) and Environment occupancy/collision indexing.
+
+Key reconciliations:
+- Preserves EVO-MAT-002: no external/pre-existing biological biomass, detritus or biological waste in environmental initial conditions. Abiotic organic compounds remain conditionally permissible when scientifically justified and explicitly distinguished. A founder's internal biological state is declared as the modeled lineage's initialization seed, not an environmental biomass import or invisible runtime synthesis; its provenance and initialization boundary must be explicit.
+- Environmental abiotic material, acquired inventory, free R1–R10, structure-owned material, information payload, physical R10 carrier and ATP/energy are separate authoritative domains. N/P/S remain composition metadata. No duplicate ownership or shadow inventories.
+- Explicitly distinguishes founder seed state, environmental abiotic state, supported pre-time-zero construction, not present, unknown and not modeled. Unknown is not zero or absent. Runtime-generated state requires normal AUD-089 requests/evaluations/atomic commits; no backdated transactions.
+- Every required capability must identify a physical realizer and its initial availability or valid construction route. G1 records initial facts; G2 performs capability graph and bootstrap-cycle analysis.
+- Initial status can be viable, bootstrap-capable but not yet viable, nonviable test fixture, or unresolved. Schema completeness is not proof of viability, conservation or executable behavior.
+- Preserves multiple profile-specific, biologically defensible founder/seed strategies; no universal initial organism or invented values are imposed. Existing uniform/patch-specific initial conditions and opt-in temporal profiles remain intact.
+
+Fifteen acceptance cases I1–I15 are specified, not executed. No actual founder quantities, chemical compositions, machinery, ATP/energy values, viable bootstrap route or organism phenotype are approved. No implementation, test, CI, simulation or empirical proof is claimed. Step 0.1 remains in progress; G2 is the next gate.
