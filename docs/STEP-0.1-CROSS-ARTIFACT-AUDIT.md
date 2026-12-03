@@ -720,3 +720,13 @@ This decision does not define replication mechanisms, genome-copying chemistry, 
 | AUD-076 | User approval dated 2026-12-03; D10 net-growth ProcessDefinition; Transformation Matrix Register §10.5; Decision Status Register; Development Roadmap; tldraw Transformations & Processes board | User approved net increase in valid functioning structure as the growth criterion, per-operation atomicity without automatic process-wide atomicity, single debit of incorporated materials, separation of maintenance from growth, explicit intermediate-state accounting and re-evaluation after commits. | Record D10 process accounting and synchronize repository and board. Preserve open questions about quantitative growth metrics, validity criteria, biomass convention, rates, operation sequences and partial-construction representation. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZATION IN PROGRESS** |
 
 This decision does not define a quantitative growth metric, structure-specific validity criteria, biomass convention, growth rate, operation sequence or detailed partial-construction representation.
+
+
+
+### AUD-077 — D1–D10 cross-transaction consistency audit
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-077 | Transformation Matrix Register §§1–11; Shared Material and Transformation Architecture; R1–R10 relationship/equation audit; approved decisions D4, D2, D5, D6, D7, D8, genome control, D9 and D10; tldraw Transformations & Processes board | The abstract rules are consistent on inventory ownership, transfer/conversion, constituent conservation, transaction/process separation, atomicity and genome/engine responsibilities. The operation set has unresolved coverage gaps for D9 heritable-information copying/variation, D8 structural deconstruction/recovery and D10 structural-loss/degradation accounting. Additional open contracts concern D9 parent/candidate-offspring ownership, process execution-state semantics, unspecified ATP effects and genome mapping. | Record confirmed consistency and distinguish operation-coverage gaps from contradictions. Resolve the three missing operation mappings before claiming the abstract architecture is complete or assigning material-specific equations. Synchronize the board and verify read-back. | **AUDIT COMPLETED; ARCHITECTURE NOT YET CLOSED; DECISIONS REQUIRED** |
+
+No new operation identity, chemistry, material pathway, equation, coefficient, ATP effect, capacity or kinetic behavior is approved by this audit.
