@@ -703,3 +703,16 @@ For capacity-limited operations, distinguish inherited/genome-configured capacit
 **D1 application:** maximum glucose-uptake capacity is genome-configurable and evolvable. Keep inherited transport capacity, expressed/current capacity, membrane/transport condition, environmental glucose and inward gradient, requested extent, feasible extent and committed extent distinct. Preserve D1's equal environmental debit/R6 credit, no conversion and zero ATP delta. D1 kinetics, permeability, saturation, selectivity, costs and calibration remain open.
 
 Apply the assessment across D1–D10 and other biological variables; do not presume every mechanism applies to every variable. Genetic encoding, mutation operators, inheritance, regulation, development, plasticity and quantitative trait architecture remain open design work. Detailed contract: Transformation Matrix Register §10.20. Step 0.1 remains in progress; no implementation/test/CI completion is implied.
+
+
+## AUD-091 — D1 variable and evolutionary-mechanism audit (2026-12-03)
+
+**Status: Audit findings recorded; not a final kinetic or genetic-encoding decision.** D1 v1 remains selective passive glucose uptake, with equal environmental debit/R6 credit, no material conversion and zero ATP delta. Uptake cannot proceed against its passive driving gradient. D1 requests explicitly declare extent and cannot exceed inherited/genome-configured capability, current feasible capacity, source availability or destination headroom.
+
+D1 candidate evolvable traits include transporter presence/type and sequence, abundance/copy number, affinity, turnover, substrate selectivity, regulatory response, membrane composition/physical properties, membrane integrity, transporter localization, and organism surface area/size. Expressed transporter abundance, membrane condition, localization and actual flux may also vary physiologically or environmentally. Actual capacity should preferably emerge from mechanistic traits rather than one opaque genetic maximum; an aggregate maximum may remain as a derived validation ceiling.
+
+**Critical distinctions:** internal passive-transport gradient must use glucose-specific free internal activity/concentration, not automatically total R6 quantity if R6 aggregates multiple carbohydrate species. D2 consumption can alter this gradient over time without making D1 energy-coupled. OperationRequest metadata does not reserve source inventory; concurrent requests are arbitrated against authoritative state and atomic commit prevents double debit. D1's older "not already reserved" wording must be interpreted/revised accordingly.
+
+Passive glucose facilitation is documented (e.g. Zymomonas mobilis Glf), but is not the dominant uptake strategy across bacteria; D1 v1 is a profile-specific choice, not a universal prokaryote rule. Full audit, sources and open items: Transformation Matrix Register §10.21.
+
+Open: reference lineage justification; internal free-glucose/R6/volume representation; rate law and kinetics; genetic versus regulatory encoding; transporter expression/turnover/assembly/localization; membrane/proteome costs; environmental modifiers; destination capacity; time unit/evaluation interval; calibration. No numerical parameters, kinetic equation or implementation is approved by this audit.
