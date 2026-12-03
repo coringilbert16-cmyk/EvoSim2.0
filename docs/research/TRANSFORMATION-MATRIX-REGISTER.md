@@ -1812,3 +1812,151 @@ The following cases are now specification requirements, not executed tests:
 - **A15 — Retry/idempotency:** an indeterminate D4/D5 commit is reconciled against the original request and transaction identity; retries cannot duplicate source debit or product credit.
 
 **Audit disposition:** The abstract D4 and D5 interfaces now agree with the approved inventory ownership, transformation hierarchy, common transaction contract, and material/energy accounting requirements. The interface specification is closed at this abstraction only. It does not prove any particular N/P/S source is bioavailable, D4-acquirable, or D5-processable. It does not select source compounds, pathways, products, stoichiometric coefficients, ATP effects, kinetics, capacity, or calibration. Those remain the next evidence-based decision gate. Step 0.1 remains in progress; the acceptance cases have not been executed and no implementation/test/CI completion is claimed.
+
+
+## 13.16 — D6 target-specific functional-material synthesis interfaces (AUD-102; abstract specification, 2026-12-03)
+
+**Status: Five target interfaces specified at the abstract transaction boundary.** This does not approve chemical pathways, exact precursor identities, molecular compositions, stoichiometric coefficients, ATP yields/costs, kinetics, or numerical parameters. Each target is an independently configured instance of `mvs.functional_material.biosynthesis`; D6 remains a fundamental transformation, not a process coordinator or structure-assembly operation.
+
+### 13.16.1 Shared D6 contract
+
+**Purpose and boundary.** D6 converts compatible precursor/material inputs into an organism-owned functional-material product class. It is downstream of D5 where the configured recipe requires D5-derived inputs, but D5 is not a universal mandatory prerequisite: already available compatible precursors or other explicitly valid sources may satisfy a target input. D6 does not acquire environmental material, process arbitrary acquired compounds, or assemble the product into a larger structure. D7 or another explicitly defined consumer performs subsequent incorporation/use.
+
+**Target identity.** Every request identifies:
+- target class and target-specific synthesis rule/version;
+- exact input material identities, authoritative inventory locations, declared composition bases and available quantities;
+- required co-inputs and their source/destination ledgers;
+- required capabilities/machinery, operating conditions, capacity and target-specific constraints;
+- requested synthesis extent and output destination;
+- declared product identity/composition and complete coproduct/residual disposition;
+- energy/ATP interface and provenance links.
+
+A target label such as R3, R5, R7, R8 or R10 is not a complete recipe. A target may require multiple precursor pools, constituent inputs, water or other co-inputs, cofactors, templates, catalysts or energy. The configured rule must distinguish consumed material from catalytic machinery, reusable cofactors, templates, and other participants that are not consumed in the reaction extent. Nothing is assumed catalytic, reusable, or freely available without an explicit rule.
+
+**Inputs and compatibility.**
+1. Each consumed material input must exist in an authoritative organism-owned inventory and be available to the request.
+2. Every input must satisfy the target rule's declared material identity, composition, functional compatibility and quantity constraints.
+3. Required additional constituents and co-inputs must be explicitly represented, not inferred from the headline precursor.
+4. Required machinery/capability and conditions must be available and compatible.
+5. Required energy/ATP resources and capacity must be sufficient under the declared energy rule.
+6. Competing requests must be arbitrated against the same authoritative material and energy state; one input quantity cannot be committed to multiple synthesis transactions.
+
+**Complete outputs.** A D6 rule must account for:
+- the target functional-material product credited to its established organism-owned functional-material pool;
+- every coproduct and byproduct;
+- every unconverted or retained input, if the rule permits partial conversion;
+- every intermediate or residual and its explicit authoritative destination;
+- any declared material release across an organism boundary;
+- all energy/ATP effects and any modeled dissipation required by the energy contract.
+
+No constituent may disappear because it is not part of the target's headline R-pool. No output is counted simultaneously as a free precursor and as incorporated target product. D6 product credit is separate from D7 structural incorporation.
+
+**Composition and conservation.** Every configured recipe declares a common composition basis and a full represented composition vector for all consumed inputs and outputs. For every represented constituent (k):
+
+[
+sum_{iin consumed inputs}a_k(i)+sum_{jin coinputs}a_k(j)
+=
+a_k(target)+sum_{pin coproducts}a_k(p)
++sum_{rin retained/unconverted}a_k(r)
++sum_{win residuals/releases}a_k(w)
+]
+
+The terms include every material output at the selected abstraction. Catalysts/cofactors are represented according to their actual role: consumed quantities appear in the material balance; reusable participants must have an explicit unchanged/recovered state rule and cannot be silently consumed or created. If the selected model abstraction cannot represent a required constituent or energy transformation, the recipe is not quantitatively executable until the representation is extended through an approved schema decision.
+
+**Energy/ATP.** Material conservation does not prove energy feasibility. Each target recipe declares required energy inputs, ATP debit/credit, coupling and any modeled dissipation or energy-bearing coproduct. The shared energy ledger is updated atomically with material ledgers. The statement that biosynthesis is generally energy-coupled does not authorize a fixed ATP cost, universal stoichiometry, or assumed yield. An unresolved required energy interface blocks quantitative execution; it is not interpreted as zero cost.
+
+**Atomicity, provenance and retry.** All input debits, target product credit, coproduct/residual destinations, ownership/provenance changes and energy effects for one synthesis extent commit as one atomic transaction under AUD-089. A failed or incomplete proposal has no authoritative state effect. A partial product persists only if a separate, explicit valid-intermediate/product state is defined and committed under its own request. The exact target-rule version and source transaction identities are retained. Idempotent retry cannot duplicate any debit or credit.
+
+### 13.16.2 Target A — R2 → R3 functional protein material
+
+**Established functional mapping:** R2 is the precursor/resource input class and R3 is the synthesized functional-protein material class. This arrow is a target relationship, not a one-substrate reaction equation.
+
+The R3 target rule must specify:
+- which compatible R2 material forms are accepted and the required composition/functional properties;
+- the full set of additional consumed inputs and constituent sources needed to construct the target protein material;
+- whether a template, sequence/information state, catalytic machinery, cofactors or other participants are required, and which are consumed versus reusable;
+- the target protein/material composition and the level of identity represented (generic functional-protein material versus distinct protein species/functional classes);
+- coproducts, residuals, retained inputs and any release;
+- ATP/energy coupling, capacity, operating conditions and product headroom.
+
+The target product is credited to the R3 functional-material inventory only after the full recipe and mapping validate. D6 synthesis does not fold, localize, insert or assemble the protein into a membrane, machine or other structure unless a separately approved target rule explicitly includes that operation; default boundary leaves organization/assembly to the relevant downstream operation (normally D7).
+
+### 13.16.3 Target B — R4 → R5 functional lipid material
+
+**Established functional mapping:** R4 is the precursor/resource input class and R5 is the synthesized functional-lipid material class. It is not assumed that R4 alone contains every constituent required by every lipid product.
+
+The R5 target rule must specify:
+- compatible R4 input forms and target lipid class/composition;
+- all additional consumed constituents/co-inputs required by that target;
+- any required activated intermediates, cofactors, reusable catalysts or machinery and their accounting roles;
+- complete target-product composition, coproducts, residuals and unconverted inputs;
+- energy/ATP effects, operating conditions, synthesis capacity and product headroom.
+
+A generic R5 pool may be used only if its declared abstraction preserves enough compositional/functional distinctions for every configured downstream use. If distinct lipid classes have materially different compatibility or structural roles, the model must preserve those distinctions in the product identity or typed metadata rather than treating all R5 as interchangeable. D6 does not by itself assemble a membrane; membrane organization and incorporation remain D7.
+
+### 13.16.4 Target C — R9 → R10 physical information-bearing carrier material
+
+**Established functional mapping:** R9 is the precursor/resource input class and R10 is the synthesized physical information-bearing carrier class. The carrier is a material product; it is not the heritable information payload itself.
+
+The R10 target rule must specify:
+- compatible R9 precursor forms and every additional consumed material/constituent needed to produce the carrier;
+- target carrier composition, physical form and capacity/compatibility properties required by the information system;
+- any template, catalyst, cofactor, machinery or reusable participant, with consumed/reusable status explicit;
+- coproducts, residuals and retained inputs;
+- energy/ATP coupling and synthesis capacity.
+
+**Payload/carrier separation is invariant:** D6 R10 synthesis creates or supplies physical carrier material only. It does not copy, invent, mutate, or populate the heritable information payload. D9 coordinates information copying and carrier allocation through separately accounted operations. A newly synthesized carrier must be made available to the appropriate allocation/copying operation; a pre-existing compatible carrier may satisfy the request where the rule permits. Carrier synthesis and payload copying cannot be collapsed into one unaccounted effect.
+
+### 13.16.5 Target D — R6 → R7 storage carbohydrate material (conditional)
+
+**Established functional mapping:** R6 may be used to synthesize R7 storage carbohydrate when storage is configured. This target is optional/conditional, not a universal viability requirement.
+
+The R7 target rule must specify:
+- the compatible R6 input form and all additional consumed constituents/co-inputs required for the selected storage product;
+- target polymer/product identity, represented composition, branching/organization properties where relevant to modeled function, and storage-pool capacity;
+- all coproducts, residuals and unconverted inputs;
+- energy/ATP effects and any required activation/assembly machinery.
+
+R7 is an organism-owned storage product, not automatically a structural carbohydrate or a directly usable energy currency. Its later mobilization/degradation back toward R6 is not implied by this synthesis rule and remains a separately identified profile-coverage question. D6 synthesis must not be treated as D7 incorporation into the organism's external support structure.
+
+### 13.16.6 Target E — R6 → R8 structural carbohydrate material
+
+**Established functional mapping:** R6 may be used to synthesize R8 structural carbohydrate material. This is a functional-material synthesis target; it is distinct from D7's later assembly/incorporation into an external support layer.
+
+The R8 target rule must specify:
+- compatible R6 input form and all additional consumed constituents/co-inputs;
+- target structural-carbohydrate material identity, full composition and any modeled chain/branching or physical properties needed for downstream assembly;
+- coproducts, residuals and unconverted inputs;
+- energy/ATP effects, synthesis machinery/capability, operating conditions and capacity.
+
+R8 product remains a free functional-material inventory until D7 commits its incorporation into an external support structure. Synthesis alone does not create an external layer, alter organism geometry, or establish structural function. R8 may also have other explicitly configured uses only where compatibility is declared; storage R7 and structural R8 must not be merged merely because both are carbohydrate materials.
+
+### 13.16.7 Cross-target competition, routing and dependency rules
+
+- The five target classes are separately configured synthesis instances. A genome may express some, all, or evolved alternatives subject to biological validity and resource availability; the initial-profile mappings do not imply all are always active.
+- R6 competition between R7 storage and R8 structural synthesis is resolved through shared authoritative input availability and transaction arbitration. The same R6 quantity cannot be committed twice. Storage allocation is not allowed to silently starve an essential configured structural requirement, and vice versa; the organism's evolved regulatory/allocation rule determines priorities subject to viability constraints.
+- R2/R4/R9 are not assumed to be the only consumed inputs for their respective targets. Every required co-input is part of the target recipe and transaction.
+- D5 is a conditional upstream source of compatible precursors, not an unconditional prerequisite for all D6 executions. D6 may use an already available compatible pool or another explicitly authorized source.
+- D6→D7 is conditional on the target's downstream use. R3, R5 and R8 may be used by D7 target rules; R10 supports the separate information/copying and allocation workflow; R7 is a storage product and does not automatically enter D7.
+- D8–D10 may request D6 target instances as part of their process workloads. They do not directly debit precursor pools or credit D6 products.
+- Synthesis product quantities, recipe choice, regulation, capacity, pathway and resource allocation are potential heritable/evolvable properties. The transaction engine's identity, provenance, atomicity and conservation requirements are invariant.
+
+### 13.16.8 D6 acceptance cases (specified, not executed)
+
+- **S1 — Multi-input recipe:** target synthesis fails validation if any declared precursor, constituent, co-input, machinery or condition is absent.
+- **S2 — Complete composition:** every represented constituent in all consumed inputs appears in the target product, coproducts, retained/unconverted inputs, residuals or explicit releases.
+- **S3 — No single-substrate assumption:** R2, R4, R9 or R6 headline input cannot stand in for unspecified required co-inputs.
+- **S4 — No invented R-pool:** a product is credited to R3/R5/R7/R8/R10 only where its target identity and compatible functional mapping are explicit.
+- **S5 — Energy feasibility:** a target with an unresolved required energy interface cannot quantitatively execute; declared ATP/energy effects commit atomically.
+- **S6 — Catalyst/cofactor role:** consumed versus reusable participants are distinguished; reusable material is neither silently consumed nor duplicated.
+- **S7 — R7/R8 separation:** storage R7 and structural R8 remain distinct product identities and ledgers, even when both use R6.
+- **S8 — R6 competition:** concurrent R7 and R8 synthesis requests cannot debit the same R6 material twice.
+- **S9 — R10/payload separation:** R10 carrier synthesis cannot create or copy heritable information payload; D9 must coordinate payload copying and carrier allocation separately.
+- **S10 — R3/R5 downstream boundary:** protein/lipid synthesis cannot silently perform folding, membrane insertion, or D7 structural assembly.
+- **S11 — Product capacity:** target-pool headroom bounds product credit; excess input remains accounted or the proposal fails under the configured rule.
+- **S12 — Coproduct/residual completeness:** no byproduct, waste, unconverted input or boundary release is omitted or double-counted.
+- **S13 — Competing requests:** shared input quantities and ATP reserves are arbitrated once against authoritative state.
+- **S14 — Atomic failure/retry:** failed or indeterminate commits cannot leave partial material/energy effects or duplicate outputs on retry.
+- **S15 — Provenance/versioning:** each product retains exact input transaction references, target definition version, source lots/material identity and owner/destination history.
+
+**Audit disposition:** The five D6 target interfaces are now specified at the abstract contract level and agree with the D4/D5 inventory boundary, D7 structure-assembly boundary, D9 carrier/payload distinction, and shared transaction/energy requirements. The target recipes remain chemically and quantitatively unresolved. No specific protein, lipid, nucleic-acid/carrier chemistry, carbohydrate pathway, co-input identity, coefficient, ATP value, coproduct, kinetic law, capacity or calibration is approved. The 15 D6 acceptance cases are specification requirements only and have not been executed. Step 0.1 remains in progress; no implementation, test, CI or empirical conservation proof is claimed.
