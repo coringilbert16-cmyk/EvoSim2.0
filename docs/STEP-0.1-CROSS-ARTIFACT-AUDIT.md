@@ -986,3 +986,9 @@ D4's acquisition-only behavior is consistent with the shared architecture only w
 Candidate evolvable traits include source repertoire, transport architecture/specificity, kinetics, expression/regulation, coupling, envelope/geometry, nutrient sensing and environmental response. N/P/S transport mechanisms are diverse and lineage-dependent. Source presence is not bioavailability; organic sources remain subject to provenance restrictions. Alternative routes require complete material/energy accounting and versioned definitions.
 
 Full findings and unresolved design work: Transformation Matrix Register §10.25 and Decision Status Register AUD-095. No lineage, source catalogue, transporter, kinetic law, numerical calibration or implementation is approved. Step 0.1 remains in progress.
+
+## AUD-096 — D1–D7 transaction-contract reconciliation (approved 2026-12-03)
+
+Cross-artifact decision: D4 has one authoritative acquired-material inventory; N/P/S are constituent metadata, not independent spendable inventories. Source material and all represented co-constituents transfer together; D5 remains the distinct processing step. D7 incomplete assembly commits only when explicitly valid and independently accounted as an authoritative intermediate; otherwise it has no partial commit. Continuation of a committed intermediate requires a new request and transaction.
+
+The shared AUD-089 request/execution/transaction record contract applies to every D1–D7 operation. Complete state changes, accounting, state basis/result references and commit evidence must remain traceable. See Transformation Matrix Register §10.26 for operation-by-operation reconciliation. No implementation, test, CI or full-board parity completion is claimed; Step 0.1 remains in progress.
