@@ -544,3 +544,9 @@ For a successful D6 synthesis transaction, debit only the quantities actually co
 ### D7 incomplete assembly and construction accounting — APPROVED 2026-12-03
 
 D7 must evaluate completion feasibility before commit. Successful assembly debits required free-material inputs and credits the completed structure atomically. Failed, rejected or deferred assembly makes no partial authoritative changes; unused materials remain in their original inventories. A partially assembled structure may exist only as an explicitly defined, valid, independently accounted intermediate state—not as an accidental remnant of failed assembly. Later assembly must account for existing intermediates and incorporated material without double-counting. No specific recipes, material identities, structure types, quantities, ATP effects, kinetics or universal partial-structure requirement are established. See [Transformation Matrix Register §10.5.5](research/TRANSFORMATION-MATRIX-REGISTER.md#1055-d7-incomplete-assembly-and-construction-accounting--approved-2026-12-03).
+
+
+
+### D8 multi-operation maintenance process accounting — APPROVED 2026-12-03
+
+D8 coordinates multiple underlying fundamental transformation requests. Each operation uses the shared atomic transaction contract, but the complete maintenance episode is not automatically one atomic transaction. Previously committed operations remain valid if a later operation fails; D8 re-evaluates current state before continuing. D8 tracks succeeded, failed, deferred and outstanding operations. Reversal requires a separately valid transformation; no implicit rollback. Applies across all four D8 modes. Operation sequences, retry policies, scheduling and genome-control architecture remain open. See [Transformation Matrix Register §10.5.6](research/TRANSFORMATION-MATRIX-REGISTER.md#1056-d8-multi-operation-maintenance-process-accounting--approved-2026-12-03).
