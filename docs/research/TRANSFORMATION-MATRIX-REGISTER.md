@@ -3058,3 +3058,47 @@ M1 is not required to model the founder's pre-simulation origin. It is not a rep
 ### 13.26.6 Decisions not made by AUD-112
 
 This decision establishes staged development but does not choose a biological lineage, synthetic phenotype, chemical recipes, exact machinery, source compounds, reproductive strategy, coefficients, kinetic laws, capacities, ATP values or thermodynamic scope. These remain explicit profile-design decisions and evidence requirements. No M1 or M2 implementation, test execution, simulation, viability result or evolutionary result is claimed by this plan.
+
+
+### 13.27 AUD-113 — Reference-guided synthetic unicellular phenotype selection
+
+**Status:** Design direction approved; reference-guided phenotype specification is the next task. **Date:** 2026-12-03. **Authority:** User approval following AUD-112.
+
+#### 13.27.1 Decision
+
+M1/M2 will use a scientifically constrained synthetic unicellular phenotype rather than instantiate one extant species as the organism model. Maximum evolutionary flexibility is a primary design objective. Natural single-celled organisms will be used as evidence-bearing reference systems for mechanisms, capabilities, trade-offs and evolutionary transitions. They are not templates whose complete architectures must be copied, nor are their species-specific limitations automatically inherited by EvoSim2.0.
+
+The synthetic phenotype is a configurable biological design assembled only from mechanisms that are individually supported by biology or explicitly labeled as hypotheses requiring validation. Combining mechanisms from different taxa is permitted only after compatibility is examined at the level of cell architecture, membrane/compartment organization, material inputs, energy coupling, regulation, inheritance, machinery and lifecycle. A collection of individually real mechanisms is not automatically a biologically coherent organism.
+
+#### 13.27.2 Reference systems and intended evidentiary use
+
+- **Escherichia coli and other well-studied bacteria:** reference evidence for compact cellular organization, metabolic and regulatory flexibility, rapid generation turnover, population-level adaptation, mutation/selection trade-offs and long-term experimental evolution. These examples inform evolutionary dynamics and selectable regulatory/metabolic alternatives; they do not require a bacterial cell plan.
+- **Saccharomyces cerevisiae and other yeasts:** reference evidence for eukaryotic cellular organization, compartmentalized processes, metabolic regulation, stress responses, cell-cycle control, mating and alternative life-cycle states. Yeast mechanisms are not presumed compatible with every bacterial or protist-derived feature.
+- **Chlamydomonas reinhardtii and other unicellular algae:** reference evidence for photosynthetic energy/material acquisition, motility, sensory/environmental responses and experimentally observed transitions toward simple multicellularity. Photosynthesis is optional and must be justified by the selected environment and complete energy/material route.
+- **Dictyostelium discoideum and other social amoebae:** reference evidence for motility, environmental sensing, signaling, aggregation and conditional multicellular organization while retaining a unicellular feeding phase. Aggregation is not equivalent to cell fusion or a permanently multicellular organism.
+- **Broader microbial diversity, including bacteria, archaea and microbial eukaryotes:** an open evidence pool for alternative membranes, metabolism, gene exchange, symbiosis/endosymbiosis, dormancy, stress tolerance, cellular organization and life histories. Any proposed mechanism requires lineage/context-aware evidence and explicit compatibility review.
+
+These examples are a reference set, not a ranking of evolutionary potential and not a claim that any species has universally maximal evolvability. Evolutionary outcomes depend on environment, population size, variation, selection, drift, historical contingency and trade-offs. A feature that increases adaptation in one setting may reduce performance or evolvability in another.
+
+#### 13.27.3 Design principles
+
+1. **Modular, not species-bound:** define capabilities, physical realizers, dependencies and heritable parameters independently of taxonomic labels. Avoid making one reference species' full architecture a hidden universal constraint.
+2. **Mechanism-grounded:** each enabled mechanism has a reference, evidence class, biological context, known trade-offs and unresolved questions. Distinguish observed mechanism, generalized abstraction and speculative extension.
+3. **Alternative realizers:** where biology supports multiple solutions, represent alternatives rather than hard-coding one. A capability may have multiple realizers and a realizer may support multiple capabilities, consistent with G2.
+4. **Evolvable parameterization:** allow heritable variation in regulatory thresholds, expression, capacities, affinities, rates, structural geometry, interfaces, pathway selection, allocation, stress response, repair, redundancy and lifecycle strategy where biologically defensible. Do not presume every parameter is independently mutable or unconstrained.
+5. **Trade-offs and context dependence:** model costs, incompatibilities, pleiotropy, resource competition, environmental dependence and failure risks. Increased mutability or pathway count is not automatically increased evolutionary success.
+6. **No free novelty:** novel combinations, new capabilities and altered structures must arise through represented inheritance, variation, acquisition or construction mechanisms. No spontaneous creation of material, machinery, energy, information or function.
+7. **Conservation and transaction invariants remain fixed:** all post-time-zero changes obey AUD-089 and the approved material, energy, ownership, provenance and structural-accounting rules. Evolution changes heritable rules and physical realizers, not accounting truth.
+8. **Founder remains a declared initial condition:** the M1 founder may be fully formed at t0 without modeled prehistory. Its actual manifest must nevertheless identify the selected phenotype's structures, machinery, information, inventories, energy reserve, environment and enabled capabilities. No founder exception applies after t0 or to descendants.
+9. **Avoid premature commitment:** M1 selects only the minimum coherent capability set needed for its declared baseline claims. Optional photosynthesis, motility, aggregation, sexual reproduction, horizontal gene transfer, dormancy, storage and other features remain disabled until their dependencies and value to the profile are justified.
+10. **Evolutionary potential is demonstrated, not asserted:** M1 establishes an executable baseline. M2 establishes reproduction and inheritance. Later evolutionary claims require actual heritable variation, differential outcomes and validated lineage tracking across simulated generations.
+
+#### 13.27.4 Evidence record required for each adopted mechanism
+
+Each candidate mechanism must record: (a) capability/function; (b) reference organism(s) and primary/authoritative evidence; (c) demonstrated biological context and boundary conditions; (d) proposed abstraction; (e) physical realizers and machinery; (f) material and energy inputs/outputs; (g) information/heredity and regulation links; (h) compatibility with other selected mechanisms; (i) known trade-offs/failure modes; (j) heritable parameters and permitted variation; and (k) evidence status (observed, well-supported generalization, hypothesis, or unresolved). A reference organism name alone is not evidence of compatibility.
+
+#### 13.27.5 Boundaries and next work
+
+AUD-113 does not select exact cell architecture, prokaryotic/eukaryotic status, membrane chemistry, metabolic repertoire, photosynthesis, motility, reproduction mode, compounds, recipes, machinery, coefficients, ATP values, kinetics or capacities. It does not claim a viable synthetic organism or demonstrated evolutionary potential.
+
+Next: prepare a comparative reference-mechanism catalogue; identify candidate capability modules and their alternatives/trade-offs; construct a compatibility/dependency matrix; then propose a minimum coherent M1 phenotype. Keep M2 reproductive and lineage features distinct until the M1 base is specified.
