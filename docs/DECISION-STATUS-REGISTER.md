@@ -1001,3 +1001,17 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - M1/M2 scope and exit criteria are documented in Matrix §13.26. No implementation, tests, simulation, viability or evolutionary result is claimed.
 
 **Next profile decisions:** reference biological lineage/context or scientifically constrained synthetic phenotype; exact M1 baseline operation set and viability/maintenance claims; M1 ATP/E-only operational accounting versus broader quantitative energy model; and (for M2) reproductive strategy. No exact chemistry, machinery, recipe, coefficient, kinetic parameter or ATP value is chosen by AUD-112.
+
+
+### AUD-113 — Reference-guided synthetic unicellular phenotype selection (2026-12-03)
+
+**Status:** Design direction approved; phenotype specification pending. **Authority:** Transformation Matrix Register §13.27.
+
+- M1/M2 will use a scientifically constrained synthetic unicellular phenotype. Maximum evolutionary flexibility is a primary design objective; no single extant species is the fixed blueprint.
+- Natural organisms provide evidence-bearing reference mechanisms, capability alternatives, trade-offs and evolutionary examples. Reference systems include *Escherichia coli* (metabolic/regulatory adaptation and long-term evolution), *Saccharomyces cerevisiae* (eukaryotic organization and life-cycle mechanisms), *Chlamydomonas reinhardtii* (photosynthesis, motility and experimentally observed multicellular transition), and *Dictyostelium discoideum* (motility, signaling and conditional aggregation), alongside broader microbial diversity.
+- Cross-taxon combinations are allowed only after explicit compatibility analysis across cell architecture, membranes/compartments, material and energy routes, regulation, machinery, inheritance and lifecycle. Real mechanisms do not become compatible merely because each exists in nature.
+- Capabilities and physical realizers remain modular and profile-configurable. Use alternative realizers where supported; expose biologically defensible heritable parameters and trade-offs without assuming every parameter is independently mutable or unconstrained.
+- No free novelty or accounting exemption: post-t0 changes obey AUD-089 and material, energy, ownership, provenance and structural invariants. Founder remains a declared fully formed time-zero state only.
+- Each adopted mechanism needs an evidence record: reference/context, abstraction, realizer/machinery, dependencies, material/energy effects, compatibility, trade-offs, heritable parameters and evidence status.
+- Exact cell architecture, metabolic repertoire, photosynthesis, motility, reproductive strategy, recipes, machinery, coefficients and energy values remain undecided. No viable synthetic organism or evolutionary result is claimed.
+- Next work: comparative reference-mechanism catalogue, candidate capability modules/alternatives, compatibility/dependency matrix, then minimum coherent M1 phenotype proposal.
