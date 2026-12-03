@@ -578,3 +578,11 @@ The abstract definitions are consistent on authoritative inventory ownership, tr
 **The operation architecture is not yet closed.** Three coverage gaps require explicit decisions: (1) D9 needs an atomic heritable-information copying/variation operation not explicitly identified among D1–D7; (2) D8 includes dismantling/turnover but no distinct deconstruction/recovery operation is identified; (3) D10 requires structural-loss accounting to calculate net rather than gross growth, but no complete loss/degradation operation mapping is established. Do not silently fold these into existing definitions or let ProcessDefinitions mutate state directly.
 
 Further open contracts include D9 parent/candidate-offspring inventory ownership, Core Simulation Engine process-state/retry/resumption semantics, unspecified ATP effects outside D1/D2, and the detailed genome mapping. See [Transformation Matrix Register §10.6](research/TRANSFORMATION-MATRIX-REGISTER.md#106-d1d10-cross-transaction-consistency-audit--2026-12-03).
+
+
+
+### D9 heritable-information copying — APPROVED 2026-12-03
+
+D9 must request an explicit, independently defined atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. Information copying is distinct from synthesis of the physical material that carries or supports the information. Variation is permitted only through explicitly configured rules. The information-state change commits atomically through the shared transformation mechanism. D9 coordinates the request and must not directly mutate authoritative heritable state or bypass the Transformation Engine.
+
+No new operation identifier or copying chemistry is assigned. Whether variation is part of copying or a separate operation, fidelity/error rates, mutation rules, physical carrier synthesis, parent/offspring allocation, sequence, ATP effects and runtime schema remain open. See Transformation Matrix Register §10.7.
