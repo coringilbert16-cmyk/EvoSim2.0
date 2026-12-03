@@ -427,3 +427,18 @@ This reconciliation does not revise the seven functional categories, resource id
 The category-level possible Category 2 routes R7→R6, R3→R2, R5→R4 and R10→R9 are not assigned to a specific D1–D10 initial-profile definition. D5 is limited to the configured processing of acquired constituent-bearing source materials (including N/P/S families); it is not a general-purpose implementation of those four routes. D8 deconstruction/recovery does not imply chemical conversion, and D6's R6→R7 storage synthesis does not imply R7→R6 mobilization. See Transformation Matrix Register §13.8 for the explicit profile-coverage gap and next decision gate.
 
 These routes remain possible category-level evolutionary options. They are not assumed necessary for the current initial organism; their need must be determined from lifecycle requirements before creating any new atomic definition.
+
+
+## 18. Current definition-level crosswalk reconciliation — 2026-12-03
+
+The initial-profile definition cards have now been read back and their direct resource/state relationships, energy statements, target-specific structure mappings and workload dependencies have been consolidated in [Transformation Matrix Register §§13.2–13.12](TRANSFORMATION-MATRIX-REGISTER.md).
+
+The most important distinctions are:
+- D4 transfers complete source material into one acquired-material inventory; it does not directly credit an R1–R10 pool. N/P/S are constituent metadata.
+- D5 processes acquired materials through distinct N/P/S families, but exact products and R1–R10 mappings remain unresolved.
+- D6's five category-level synthesis examples are target-specific mappings with additional co-inputs as required; they are not complete one-substrate equations.
+- D7's initial structure targets are membrane (compatible R4/R5), external support (R8), and internal machinery (R2/R3), each with its own structural accounting.
+- D8–D10 are process coordinators, not direct material ledger owners; D10 growth is optional.
+- D9's copied information payload is distinct from its physical R10 carrier.
+
+The category-level map in §9 remains intentionally broader than the initial-profile definition map. It must not be used to fill missing D4/D5/D6/D7 recipes or to imply that every category-level example is active in the initial profile. Full constituent/energy conservation proof and the target-specific machinery/bootstrap graph remain open. See the Transformation Matrix Register for the current typed crosswalk and explicit dependency edge statuses.
