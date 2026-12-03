@@ -1046,3 +1046,14 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Motility, energy conversion, membrane protein insertion, transport, wall assembly, protein targeting, information inheritance, division and organelle inheritance must be checked as integrated interfaces.
 - No envelope or internal-organization family is selected. A complete architecture bundle must be compared against M1's enabled capabilities and transaction set before selection.
 - No implementation, viability or evolutionary result is claimed.
+
+
+### AUD-116 — Candidate M1 cellular architecture bundles (2026-12-03)
+
+**Status:** Candidate bundles compared; recommended direction presented for user decision. **Authority:** Transformation Matrix Register §13.30.
+
+- Compared a monoderm lactic-acid-bacterium-like heterotroph, a diderm facultative bacterial heterotroph, a compartmentalized unicellular eukaryote, an archaeal-type heterotroph and a defined hybrid/mosaic architecture.
+- Candidate A (monoderm lactic-acid-bacterium-like heterotroph) has the strongest direct reference alignment with the approved D1–D3 glucose/homolactic-fermentation/lactate path. *Lactococcus lactis* informs homolactic fermentation and conditional metabolic shifts; *Lactiplantibacillus plantarum* informs strain-level metabolic and carbohydrate-use cassette diversity.
+- Candidate A is recommended as the M1 starting architecture direction, not as a claim of maximal universal evolvability. It keeps initial architecture bounded while preserving explicit routes for later pathway, regulation, transport, stress-response, motility and other capability changes.
+- Eukaryotic architecture offers different avenues for organelle specialization, cytoskeletal motility, sexual cycles and multicellularity but imposes a larger initial dependency/maintenance burden. Diderm and archaeal options remain viable alternatives with distinct machinery requirements.
+- User approval is required before selecting Candidate A and populating the G1 founder manifest. No exact strain, wall chemistry, environment, recipe, machinery or viable phenotype is selected; no implementation or simulation is claimed.
