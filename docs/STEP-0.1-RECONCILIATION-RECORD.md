@@ -154,3 +154,14 @@ AUD-089 is approved at the abstract record-contract level. It establishes three 
 The user approved both transaction granularity and state references: exactly one successful Transaction/Commit per OperationRequest, containing every state change in that atomic operation; and every transaction records both the authoritative state basis and resulting authoritative state reference. Multi-request D8–D10 workflows create separate transactions and remain process-level non-atomic.
 
 This contract preserves AUD-086–088: stable request idempotency, five authoritative outcomes, additive retry provenance, and fail-closed Indeterminate reconciliation. It does not select ID encoding, serialization, storage, locking, durability, recovery implementation, retention, precision or tolerances. Step 0.1 remains in progress; no implementation, tests or CI completion is claimed.
+
+
+## 2026-12-03 — AUD-090 evolutionary mutability and realized capacity (approved)
+
+AUD-090 establishes the governing principle that biological variables should be mutable wherever scientifically plausible mechanisms can change them, avoiding unnecessary fixed biological parameters. Each variable is to be assessed separately for genetic, regulatory, developmental, physiological and environmental variation, and for evolutionary consequences. Mechanisms are included only where justified by biology and the model's abstraction/resolution.
+
+The contract distinguishes universal physical/conservation/accounting/execution invariants from heritable genome-configured traits, expressed/developmental phenotype, current physiological state, environmental conditions and realized outcomes. For capacity-limited operations, inherited capacity, expressed/current capacity, environmental feasibility, requested extent and realized/committed extent are distinct. The genome configures biological capability but does not override universal constraints or directly mutate authoritative state.
+
+D1's maximum glucose-uptake capacity is genome-configurable and evolvable. Evaluation determines feasible uptake under current biological and environmental constraints; environmental debit equals organism R6 credit, with no conversion and zero ATP delta. D1's specific kinetic and numerical parameters remain open.
+
+Apply the principle systematically across D1–D10 and other biological variables without assuming all mechanisms apply universally. Genetic encoding, mutation, inheritance, regulation, development, plasticity and quantitative-trait architecture remain open. Full principle: [Transformation Matrix Register §10.20](research/TRANSFORMATION-MATRIX-REGISTER.md). Step 0.1 remains in progress; no implementation, tests or CI completion is claimed.
