@@ -609,3 +609,12 @@ This is a proposed classification, not an approved migration. See the decision c
 
 The approval changes the scientific classification, not the material recipes or runtime schema. ProcessDefinitions coordinate requests; they do not own material state or replace the shared Transformation Engine. Core Simulation Engine scheduling remains governed by Step 7.5. The detailed D1–D10 R-pool mappings, typed dependencies, equations, kinetics and capacities remain open.
 
+
+
+### AUD-065 — D8 four-mode ProcessDefinition boundary approved
+
+| Audit ID | Artifacts | Finding | Required disposition | Status |
+|---|---|---|---|---|
+| AUD-065 | D8 source card; Step 7.5 ProcessDefinition contract; Transformation Matrix Register §10.2; Decision Status Register; Development Roadmap; user approval dated 2026-12-03 | User approved retaining D8 as one biological ProcessDefinition with four configurable modes: baseline maintenance, condition-triggered repair, component replacement, and turnover/dismantling. | Record the single-process/four-mode boundary. Each activated mode requests underlying fundamental transformations through the shared Transformation Engine. Do not create separate process IDs unless later evidence establishes independent lifecycle, activation or scheduling contracts and a separate decision approves the split. | **USER APPROVAL RECORDED; REPOSITORY SYNCHRONIZED; BOARD READ-BACK PENDING** |
+
+This decision does not determine the exact fundamental transformation sequence, material recipe, trigger thresholds, repair extent, recovery fractions, ATP coupling or kinetics for each D8 mode.
