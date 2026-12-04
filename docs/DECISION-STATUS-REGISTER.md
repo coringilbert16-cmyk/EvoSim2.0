@@ -1351,3 +1351,13 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - Growth and reproduction are not essential for continued viability. Spatial movement remains an MVS working-simulation requirement, not an essential viability function. Reproduction/offspring establishment is M2 under AUD-112; D10 growth remains optional for M1 baseline viability.
 - A fully formed t0 founder is permitted, but every post-t0 state change uses ordinary operations and AUD-089. No post-t0 structural self-maintenance route is currently closed.
 - The combined capability/material/energy/operation graph remains the shared blocker; no M1 viability result is claimed.
+
+
+### BCC1-M1-GRAPH-01 — Integrated M1 capability-to-realizer graph (2026-12-04)
+
+**Status:** Functional graph and acceptance requirements recorded; no new biological decision. **Authority:** [Minimum M1 Capability-to-Realizer Graph](research/BALANCED-CLOSURE-CYCLE-01-M1-CAPABILITY-REALIZER-GRAPH.md).
+
+- All seven essential viability functions are connected to candidate realizer classes and shared material, energy, structure, information, spatial and transaction dependencies.
+- A capability is available only when a compatible realizer is present/functional and all applicable material, energy, structural, environmental and prerequisite conditions are met.
+- Founder t0 seeding remains permitted; post-t0 continuity must use ordinary operations. No post-t0 structural self-maintenance route is closed and M1 viability is not demonstrated.
+- No exact molecular machinery, gene inventory, precursor recipe, numeric parameter, kinetic law or geometry calibration is selected. Movement remains an MVS scope requirement, growth optional and reproduction deferred to M2.
