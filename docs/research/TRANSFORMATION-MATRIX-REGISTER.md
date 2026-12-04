@@ -4506,3 +4506,14 @@ Push-triggered CI run #1244 for commit 620cec3bb61e6b74cd30b876bc001835920e62b0 
 ### CI follow-up — run #1248 (2026-12-04)
 
 A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc0309caf22172 also completed with failure in both Rust engine and GUI jobs. Both job-step queries returned empty arrays; logs were unavailable. This corroborates a repeated job-level failure but still does not identify the failing step or establish whether any format/lint/test/build command began. The cause remains unknown; no specific test failure or infrastructure-only cause is asserted.
+
+
+### BCC1-M1-ROUTE-02 — evidence-backed candidate route screen (2026-12-04)
+
+**Status:** Candidate mechanisms and shared route constraints screened; no new mechanism selected. **Authority:** [M1 Route Feasibility Ledger §8](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+- Glucose entry alternatives (PEP-driven PTS, proton-motive-force-dependent GlcU, permease plus glucokinase) have distinct energy and conversion boundaries; D1's zero direct ATP effect does not establish zero total energetic cost.
+- The approved D-Asp PG bridge has a reference L-Asp → D-Asp (RacD) → ATP-dependent AslA attachment path; AsnH amidation is separate and profile-variable.
+- Amino-acid requirements are strain/profile dependent; no universal *L. lactis* prototrophy or recipe is assumed.
+- Membrane fatty-acid synthesis has a distinct acetyl-CoA/malonyl-CoA/ACP/NADPH dependency and an incompletely resolved downstream phospholipid assembly assignment.
+- No strain, transporter, nutrient species/recipe, gene inventory, coefficient or new biological mechanism is approved. All candidate routes remain open pending joint material/energy/realizer/structure/spatial/transaction closure.
