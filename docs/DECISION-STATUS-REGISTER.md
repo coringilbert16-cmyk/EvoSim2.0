@@ -1361,3 +1361,15 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - A capability is available only when a compatible realizer is present/functional and all applicable material, energy, structural, environmental and prerequisite conditions are met.
 - Founder t0 seeding remains permitted; post-t0 continuity must use ordinary operations. No post-t0 structural self-maintenance route is closed and M1 viability is not demonstrated.
 - No exact molecular machinery, gene inventory, precursor recipe, numeric parameter, kinetic law or geometry calibration is selected. Movement remains an MVS scope requirement, growth optional and reproduction deferred to M2.
+
+
+### BCC1-IFC-01 — Multi-workstream M1 interface closure pass (2026-12-04)
+
+**Status:** Interface specification and dependency disposition recorded; no new biological decision. **Authority:** [Multi-Workstream Interface Closure Pass](research/BALANCED-CLOSURE-CYCLE-01-MULTIWORKSTREAM-INTERFACE-CLOSURE.md).
+
+- Environmental source candidates require abiotic provenance, finite patch-local ownership/quantity and an explicit acquisition/processing route; no source species or recipe is selected.
+- The operation-level energy matrix preserves known D1/D2/passive-water effects and marks unresolved required effects as unresolved, not zero.
+- Membrane, PG and machinery lifecycle intents distinguish repair, replacement, remodeling, deliberate recovery and causal loss.
+- Minimum M1 information-expression functions are described at functional class level; exact machinery and replacement routes remain open. M2 copying/carrier allocation remain separate.
+- Vertical adjacency and inter-layer transport must be explicit; horizontal axial-hex adjacency does not imply vertical connectivity. Single-layer M1 remains valid.
+- Existing state ownership and AUD-089 transaction contracts are reused; schema/code verification and executed validation remain open.
