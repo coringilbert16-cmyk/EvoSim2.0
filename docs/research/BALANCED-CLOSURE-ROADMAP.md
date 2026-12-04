@@ -332,3 +332,14 @@ Defines 13 aggregate classes: (FM-01) selective boundary/passive exchange; (FM-0
 The contract distinguishes T0 seeded capability from post-T0 ordinary-operation renewal. M1 does not require genome replication, D9, D10 growth, motility, sporulation, dormancy or excluded metabolic modes. It explicitly retains unknown transport/energy effects as open, preserves PG D-amino-acid stereochemistry and ATP-dependent AslA bridge ligation, and requires at least one complete D8 maintenance route plus essential machinery renewal before M1 viability can be claimed.
 
 Next work: select compatible realizers and bound aggregate amino-acid/nucleotide/cofactor/PG/membrane demand; close PG, membrane, D1–D3, nutrient and expression/maintenance dependencies in parallel. Exact genes/proteins, recipes, quantities, kinetics, runtime and executed tests remain open.
+
+
+### BCC6-FM-D1-D10-XREF-01 — FM / transformation / transaction cross-reference (2026-12-04)
+
+**Status:** Architecture cross-reference and dependency audit; not a new biological approval, closed biochemical route, runtime implementation, executed test or M1 viability claim. **Authority:** [FM / D1–D10 / Transaction Cross-Reference](BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md).
+
+Maps all 13 FM functional-machinery classes to their primary and conditional D1–D10 dependencies, distinguishes the seven D1–D7 operation/transaction categories from atomic transaction instances, and separates D8–D10 process coordination from direct material/ATP ownership. AUD-089 is identified as the integrity protocol applied across all concrete operations, not another biological transformation category.
+
+The matrix preserves D1/D4 and D2/D5 distinctions, the typed ATP/cofactor boundary, single ownership of acquired/processed/synthesized/structure-owned material, and the M1 exclusion of D9 replication and D10 growth without imposing a permanent evolutionary prohibition. Mapping a dependency does not close its route or establish executability.
+
+Next balanced work: close representative acquisition/processing/synthesis, PG and membrane renewal, D1–D3 carbon/energy, and one D8-coordinated post-T0 maintenance trace in parallel; then execute acceptance tests. No runtime implementation, test pass, complete maintenance route or M1 viability is claimed.
