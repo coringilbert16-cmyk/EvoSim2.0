@@ -276,3 +276,15 @@ This is a first-pass specification baseline, not complete equation closure or ru
 [BCC4 Source-to-Function and Lifecycle Comparison](BALANCED-CLOSURE-CYCLE-04-SOURCE-TO-FUNCTION-LIFECYCLE-COMPARISON.md) compares finite abiotic source candidates and downstream routes across water, glucose/carbon, N/P/S, amino acids, PG sugars/stem/carrier, membrane lipids, nucleotides, redox cofactors, machinery and ions. It maps the candidate paths through acquisition, precursor conversion, structural incorporation and post-T0 maintenance. Evidence highlights that sulfate assimilation is absent in studied Lactococcus references and highly variable across 439 modeled strains; reduced-sulfur amino-acid sources are a stronger candidate than assuming sulfate-only support. Amino-acid requirements are strain-dependent. The L. lactis fatty-acid route is supported upstream but downstream phospholipid acyl processing remains incompletely assigned. D1 passive uptake compatibility, D2 +2 ATP boundary, D-Asp/AslA ATP dependency and PG carrier lifecycle are reconciled.
 
 No source species, transporter, recipe, pathway, strain or parameter is approved. The next balanced packets are source strategy (N/P/S/amino acids), carbon/energy/D3, PG and membrane lifecycle, minimum machinery expression/D8 maintenance, and AUD-089/Rust/test trace. No M1 viability or executable runtime is claimed.
+
+
+## BCC5 decision update — nitrogen strategy and T0 composite stock (2026-12-04)
+
+**Status:** Nitrogen source direction approved; T0 composite-stock initialization approved; implementation and validation open.
+
+- M1 adopts a staged hybrid nitrogen strategy: defined abiotic glutamine/glutamate are candidate direct inputs; ammonium uptake and GS/GOGAT-like assimilation remain an alternative heritable route. Neither route is executable until transport, material, constituent, energy and transaction dependencies close.
+- The founder may contain a finite aggregate heterogeneous composite-material stock inside the cell at T0, seeded once into the authoritative acquired-material inventory. It must contain both route-usable constituents and currently unusable constituents.
+- Composite composition is not equivalent to usability. Only compatible constituents with valid enabled D5/D6 routes may be processed. Unusable fractions remain explicitly owned/accounted; no silent conversion, disappearance or automatic cleanup.
+- T0 initialization is not a post-T0 D4 transaction. All subsequent processing uses ordinary D5/D6 and AUD-089 semantics; no founder-only operational exception.
+- This advances W1/W2/W3/W6/W7/W9 together: abiotic provenance and local sources, heterogeneous composition and conservation, route-specific energy, ordinary transformation/atomic commit, founder versus post-T0 lifecycle, and executable failure/retry tests.
+- Exact composite species/fractions/amounts, usable fraction, residual representation, route stoichiometry/energy, manifest schema and executed tests remain open. No M1 viability or runtime implementation is claimed.
