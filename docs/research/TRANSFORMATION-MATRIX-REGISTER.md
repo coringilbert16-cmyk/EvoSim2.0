@@ -3665,3 +3665,85 @@ Approve this bounded M1 interface:
 - Froger A et al. 2001. “Functional characterization of a microbial aquaglyceroporin.” *Microbiology* 147:1129–1138. DOI: 10.1099/00221287-147-5-1129. Demonstrates a water- and glycerol-permeable MIP in *Lactococcus lactis*; it does not establish a universal requirement.
 - van der Heide T, Poolman B. 2000. “Osmoregulated ABC-transport system of Lactococcus lactis senses water stress via changes in the physical state of the membrane.” *Proceedings of the National Academy of Sciences* 97(13):7102–7106. DOI: 10.1073/pnas.97.13.7102; PMCID: PMC16506. OpuA is an ATP-dependent compatible-solute transporter, not a water pump.
 - Chapot-Chartier MP, Kulakauskas S. 2014. “Cell wall structure and function in lactic acid bacteria.” *Microbial Cell Factories* 13(Suppl 1):S9. DOI: 10.1186/1475-2859-13-S1-S9; PMCID: PMC4155827.
+
+## 13.37 AUD-124 — Supporting atomic operation contract: passive membrane water exchange
+
+**Status:** Contract specified at the abstract interface level. This operationalizes approved AUD-122/AUD-123; it does not select a quantitative physical law or claim implementation.
+
+### 13.37.1 Identity and architectural placement
+
+- Canonical operation ID: mvs.water.passive_membrane_exchange; contract version 1.
+- Class: supporting atomic material-transfer operation. It is not a new D-category, R-type, process coordinator, or transformation engine.
+- Uses the existing operation-request/evaluation/atomic-commit architecture and AUD-086–089 identity, idempotency, provenance, accounting and commit rules.
+- Environmental source/destination is one specific local environment patch and its environmental-water material inventory. Organism-side pool is its single organism-owned R1 inventory.
+- Environmental water is not an environmental R1 pool. No separate environmental-accessibility scalar and no footprint-wide pooling.
+
+### 13.37.2 Request contract
+
+A request must identify: operation ID/version; stable operation/request identity and idempotency key; organism identity; specific local patch; environmental-water material and organism R1 pool; cytoplasmic-membrane structure identity/version, condition and represented effective permeability; modeled membrane/environment contact boundary or extent; profile/configuration version; evaluation state version/snapshot; provenance; and requested evaluation interval/extent in the profile's declared quantity/time basis.
+
+The request expresses intent only. It must not debit, credit, reserve, or otherwise mutate authoritative state. A requested amount is not proof that the amount is physically realizable.
+
+### 13.37.3 Evaluation interface and physical direction
+
+The evaluator reads a consistent snapshot. Relevant inputs, where represented, include local environmental-water quantity and phase/state; current R1 quantity; membrane existence, integrity/condition, effective permeability and contact area/extent; transmembrane water chemical-potential or equivalent osmotic/water-potential difference derived from modeled state; intracellular/extracellular solute state and other determinants required by the selected physical model; R1/environment source and destination capacities; volume/turgor/wall constraints where explicitly modeled; and the profile-versioned physical relation with declared units, domain and validity conditions.
+
+Define signed realized net transfer q on one common represented water-quantity basis:
+- q > 0: environmental patch → organism R1 (influx).
+- q < 0: organism R1 → the same local environment patch (efflux).
+- q = 0: no net transfer and no material commit effect.
+
+The sign of nonzero passive net transfer must agree with the modeled water-potential driving direction. The operation cannot move water against that direction as passive flux. At zero driving difference or zero effective permeability, represented net flux is zero. Contract v1 records net transfer only; it does not require gross bidirectional molecular counterflux bookkeeping.
+
+**No flux equation is selected here.** If the profile lacks a validated water-potential relation, permeability/area law, units, or required state variables, evaluation returns unresolved/not evaluable; it must not invent a transfer quantity. The interface permits a later approved, versioned physical model without changing ownership.
+
+### 13.37.4 Feasibility and bounds
+
+For influx, q cannot exceed locally available environmental water or available R1 destination capacity. For efflux, abs(q) cannot exceed available R1 or any explicitly modeled local environmental destination capacity. The evaluator must also enforce the physical model's domain and enabled volume/turgor/mechanical constraints.
+
+No source may be overdrawn; no destination may exceed a declared capacity. Missing required capacity or physical-state information is unresolved, not an implicit infinite capacity. Environmental quantities remain local to the identified patch. A request spanning multiple patches requires separately identified/evaluated operations unless a distinct approved contract later defines otherwise.
+
+### 13.37.5 Atomic effects and accounting
+
+For accepted nonzero q, one AUD-089 atomic transaction applies exactly one equal-quantity transfer:
+- Influx: debit abs(q) from the identified environmental patch's environmental-water inventory; credit abs(q) to organism-owned R1.
+- Efflux: debit abs(q) from organism-owned R1; credit abs(q) to the same identified local environment patch.
+
+Debit and credit use the same represented material identity, quantity basis and amount. This operation transfers water; it does not convert, synthesize, destroy it, or credit another R-pool. Bound or chemically incorporated water is not simultaneously counted as free environmental water or free R1.
+
+Direct ATP delta for passive water passage is exactly zero under AUD-122. This does not claim total energy transfer is zero. If the selected model represents mechanical work, turgor/elastic energy storage, or dissipation, those effects must be separately represented and accounted in the same atomic transaction under the relevant energy model. If outside profile scope, omission must be explicit; no unmodeled ATP surcharge or credit may be invented.
+
+For q = 0, there is no water debit/credit and no material-transfer commit. Any independent diagnostic is not an inventory mutation. Material, any modeled energy effects, ownership, provenance, operation execution and transaction outcome commit atomically for nonzero transfer.
+
+### 13.37.6 Outcomes, failure and retry
+
+Outcomes distinguish:
+- accepted: signed realized transfer fully specified and feasible for commit.
+- rejected: a defined invariant/feasibility condition is violated (e.g. missing membrane, wrong passive direction, insufficient source quantity, or destination-capacity violation).
+- deferred: required state is temporarily unavailable or stale and can be reevaluated against a fresh snapshot.
+- unresolved: physical law, units, parameters or state representation is not defined well enough for a defensible transfer.
+
+No debit, credit, partial transfer or implicit reservation occurs for rejected, deferred or unresolved outcomes. A stale snapshot must be reevaluated; prior evaluation cannot authorize commit against changed state. Commit-time validation preserves atomicity and prevents overdraw/capacity races. Repeating the same idempotency key returns the prior recorded outcome/commit and cannot duplicate transfer. A new evaluation after state change requires a new request identity under shared identity rules. No resource reservation is introduced; any future reservation mechanism requires its own typed contract and approval.
+
+### 13.37.7 Output and provenance record
+
+The result/transaction record exposes request and idempotency identity; canonical operation and contract version; organism and local patch; source/destination inventory identities; membrane identity/version; profile and physical-model version; state snapshot/version; evaluation outcome/reason; signed realized q and quantity basis; exact material debit/credit; direct ATP delta (zero); any explicitly modeled non-ATP energy effects; provenance; and commit/transaction identity and resulting state version. Non-committing outcomes explicitly state that no authoritative inventory effect occurred.
+
+### 13.37.8 Process coordination and evolvability
+
+D8 may coordinate membrane/wall maintenance, but exchange remains its own independently requested and committed atomic operation. D8–D10 do not own or directly mutate environmental-water or R1 inventories. Membrane permeability, effective area, integrity, regulation and optional channel realizers may vary heritably subject to biological compatibility, viable intermediate states and ordinary material/energy accounting. Aquaporins/aquaglyceroporins are optional alternatives, not mandatory founder machinery. Active ion transport and compatible-solute uptake/synthesis are separate operations with their own material and energy effects.
+
+### 13.37.9 Acceptance coverage and explicit non-claims
+
+AUD-122 cases R1-01–R1-18 remain applicable. Contract-specific extensions:
+- R1-19: Influx transfers equal quantities from one local environmental patch to R1 in one atomic commit.
+- R1-20: Efflux transfers equal quantities from R1 to that same local patch in one atomic commit.
+- R1-21: Transfer direction agrees with modeled passive driving gradient; opposing passive transfer is never committed.
+- R1-22: Missing/invalid physical law, units or required state yields unresolved/not evaluable with no inventory mutation.
+- R1-23: Local source exhaustion and destination capacity prevent overdraw/overflow, including commit-time state changes.
+- R1-24: Stale snapshots, failures and retries cannot create partial/duplicate effects; idempotency returns prior result.
+- R1-25: Direct ATP delta is zero; represented mechanical/other energy effect is separately accounted atomically.
+- R1-26: Zero permeability, zero driving difference or zero realized net flux produces no material-transfer commit.
+- R1-27: No environmental R1 pool, accessibility scalar, nonlocal pooling or duplicate free/bound-water ownership is introduced.
+
+R1-01–R1-27 are specified acceptance coverage, **not executed tests**. Unresolved: quantity units/basis, water activity/osmotic-potential derivation, flux equation, permeability/area scaling, temperature/time integration, physical-model calibration, founder/environment quantities, cell-volume/turgor/PG mechanics and quantitative energy coupling. No implementation, test passage, quantitative conservation proof, simulation, or organism viability is claimed.
