@@ -3747,3 +3747,89 @@ AUD-122 cases R1-01–R1-18 remain applicable. Contract-specific extensions:
 - R1-27: No environmental R1 pool, accessibility scalar, nonlocal pooling or duplicate free/bound-water ownership is introduced.
 
 R1-01–R1-27 are specified acceptance coverage, **not executed tests**. Unresolved: quantity units/basis, water activity/osmotic-potential derivation, flux equation, permeability/area scaling, temperature/time integration, physical-model calibration, founder/environment quantities, cell-volume/turgor/PG mechanics and quantitative energy coupling. No implementation, test passage, quantitative conservation proof, simulation, or organism viability is claimed.
+
+## 13.38 AUD-125 — M1 peptidoglycan synthesis, sacculus assembly and maintenance pathway audit
+
+**Status:** Evidence-based pathway architecture and interface gaps documented. This is a pathway-closure audit and recommendation, not approval of a specific strain, exact PG chemotype, enzyme inventory, quantitative recipe, or implementation.
+
+### 13.38.1 Scope and governing decisions
+
+- Applies to the approved M1 synthetic monoderm, lactic-acid-bacterium-like heterotroph (AUD-117), with one bacterial-type cytoplasmic membrane, external PG sacculus and predominantly cytosolic organization (AUD-119).
+- PG is a glycopeptide polymeric mesh surrounding the cytoplasmic membrane. It mechanically supports cell shape and helps resist turgor/osmotic lysis. It is not a selective membrane and is not interchangeable with R8 structural carbohydrate.
+- PG is a composite material: alternating GlcNAc/MurNAc glycan strands plus peptide stems and cross-links. Its full constituent vector includes carbohydrate, amino-acid/peptide, and carrier-linked precursor contributions. R8 alone cannot represent the complete PG sacculus.
+- PG biosynthesis, D7 structural incorporation, remodeling, recovery and loss remain distinct operations under AUD-089. No free structural status update or implicit material creation is allowed.
+- Reference evidence: Chapot-Chartier & Kulakauskas 2014 and 2020; Delcour et al. 1999; Galinier et al. 2023; Rohs & Bernhardt 2021; Kahne & Ruiz 2022; Terrak & Kerff 2025.
+
+### 13.38.2 Evidence-supported pathway stages
+
+The general bacterial pathway is organized into the following coupled stages. Exact enzyme complements and chemistry vary by lineage and are not fixed by this audit.
+
+1. **Cytoplasmic precursor production.** UDP-GlcNAc is produced through an organism-specific amino-sugar pathway. MurA/MurB convert the activated sugar precursor toward UDP-MurNAc. MurC–MurF and relevant racemases/ligases assemble the peptide stem. Additional side-chain or cross-bridge synthesis/attachment may occur at a species-specific point. These steps require declared carbon/nitrogen inputs, amino-acid stereochemistry, cofactors and route-specific energy; the Mur ligase reactions include ATP-dependent steps.
+2. **Membrane-carrier loading and lipid-linked precursor assembly.** MraY transfers the MurNAc-peptide precursor to undecaprenyl-phosphate carrier to form Lipid I; MurG adds GlcNAc to form Lipid II. Some lineages add peptide side-chain components at different points in this sequence. Carrier identity, carrier synthesis, activation, availability, use and recycling are material-accounting requirements, not a free shuttle.
+3. **Translocation across the cytoplasmic membrane.** Lipid II is moved from the inner to outer membrane leaflet by an appropriate flippase system. MurJ is a major reference; FtsW has a specialized role associated with septal synthesis in characterized systems. The M1 profile must choose compatible machinery rather than assuming all candidate flippases are interchangeable.
+4. **Glycan polymerization and peptide cross-linking.** Extracytoplasmic glycosyltransferase activity extends GlcNAc–MurNAc glycan strands. Transpeptidase activity cross-links peptide stems/bridges to the existing sacculus. Class A PBPs can combine glycosyltransferase and transpeptidase activities; class B PBPs provide transpeptidase activity and partner SEDS glycosyltransferases such as RodA/FtsW in relevant systems. The enzyme set and division/shape context are lineage-dependent.
+5. **Carrier recycling.** After precursor incorporation, the lipid carrier is released in a phosphorylated state and must be returned to a reusable form by explicit dephosphorylation/recycling chemistry. Carrier molecules are not consumed once per PG repeat unit and cannot be duplicated or silently regenerated.
+6. **Controlled remodeling and maintenance.** PG hydrolases and tailoring enzymes create space for insertion, adjust cross-linking/architecture, support septal remodeling and daughter-cell separation, and participate in turnover. Hydrolysis is not synonymous with recovery: every released fragment, soluble product, retained material and residual must receive explicit disposition. Hydrolase activity must be spatially/temporally coordinated with synthesis so that remodeling does not undermine envelope integrity.
+7. **Growth/division coordination.** New PG insertion, membrane expansion, cell-shape control and division must be coordinated. In rod-shaped models elongasome and divisome systems are distinguishable; in ovococcal lactic-acid-bacterial references, spatial organization differs and cannot be imported as a generic rod-shaped MreB programme. The chosen M1 morphology and reproductive strategy will determine which spatial machinery is required.
+
+### 13.38.3 Candidate A reference implications
+
+- *Lactococcus lactis* is a useful ovococcal lactic-acid-bacterial reference for the approved metabolic direction, but its PG chemotype is not a universal LAB template.
+- LAB PG stem peptides commonly use L-Lys in position three in *L. lactis* and many lactobacilli; *Lactiplantibacillus plantarum* is a contrasting reference with meso-diaminopimelic acid in that position and direct cross-linking in described systems. *L. lactis* commonly uses a D-Asp-containing interpeptide bridge. These are alternative lineage-specific chemistries, not parts to combine arbitrarily.
+- LAB PG can also vary in terminal stem residues, peptide amidation, glycan acetylation/deacetylation and accessory wall polymers. Such variation affects structure and physiology. No single chemotype, cross-bridge, modification pattern or accessory polymer is selected here.
+- The broad glycan repeat and lipid-carrier pathway are useful conserved reference abstractions; exact M1 stem peptide, cross-bridge, modifications and enzyme complement require a later coherent genotype/pathway selection.
+
+### 13.38.4 Material ownership and D1–D7 interface findings
+
+- PG precursors must be represented as explicitly identified chemical material species with complete composition vectors and inventory ownership. The pathway must account all carbon, nitrogen, phosphorus, sulfur and other represented constituents across substrates, activated intermediates, co-substrates, products, carrier forms, coproducts, residuals and releases.
+- D4/D5 remain the environmental acquisition and processing interfaces. They do not automatically supply UDP-GlcNAc, UDP-MurNAc-peptide, amino acids, D-Ala-D-Ala, D-Asp, lipid carrier or any PG precursor. Each source-to-precursor path needs its own validated acquisition/processing route or a declared founder time-zero inventory under G1.
+- D6 currently defines target classes R3, R5, R10, R7 and R8. None is approved as a complete PG precursor pool. R8 is not a substitute for glycopeptide PG. No new R-type is introduced by this audit.
+- D7 currently defines selective membrane, external support layer and internal machinery target interfaces. The external-support interface is not yet chemically sufficient to represent PG. A PG-specific D7 target/assembly interface is therefore required before PG can be constructed as an authoritative structure-owned sacculus. This may extend D7's target-specific contract; it does not create a new transformation category or authorize R8 double counting.
+- The lipid carrier is a reusable pathway participant. Its free, loaded, translocated, released and recycled states must be represented without simultaneous duplicate ownership. Carrier recycling is an operation with material and energy effects, not a zero-cost assumption.
+- PG structure-owned composition must include the complete incorporated glycan and peptide/cross-link material. Unincorporated Lipid II, carrier, intermediates and enzymes remain separately owned; enzymes are catalysts/structures, not consumed PG monomers unless the selected chemistry explicitly says otherwise.
+
+### 13.38.5 D8 maintenance and failure interfaces
+
+- D8 coordinates PG precursor supply, localized synthesis, hydrolase-mediated remodeling, repair, replacement and controlled dismantling through separate underlying atomic requests/commits. D8 does not own a PG ledger.
+- Repair is not a scalar condition reset. It requires compatible PG precursor, carrier availability, machinery, localized incorporation, hydrolase coordination where required, and explicit energy effects.
+- Replacement of a PG region/component requires explicit supersession and disposition of the old material plus incorporation of new material; no silent overwrite.
+- Controlled dismantling, normal turnover, accidental damage and causal loss/degradation remain distinct. Material released by hydrolases is not automatically credited to free R-pools; only chemically identified, actually recovered products can be credited.
+- Membrane and PG maintenance are mechanically coupled but remain distinct structure/material systems. The PG sacculus constrains turgor/volume; it is not a second selective water barrier under AUD-122.
+
+### 13.38.6 Energy and process dependencies
+
+- ATP/energy costs are route-specific. Cytoplasmic precursor synthesis includes ATP-dependent ligation steps; other activation, carrier recycling, transport and polymerization steps require evidence-based energetic treatment. Do not assign a single generic ATP cost per PG repeat or assume all stages are ATP-neutral.
+- ATP is accounted in the energy ledger separately from R1–R10 and from material composition. Any substrate-energy conversion, ion gradient or other energy store used by a route must be explicitly declared and atomically coupled to its material effects.
+- Machinery/capabilities required include precursor synthesis, membrane carrier production/recycling, lipid-linked precursor assembly, translocation, polymerization, cross-linking, controlled hydrolase activity and regulation. The founder may possess these as fully formed time-zero state under G1; descendants must acquire/maintain/alter them through ordinary mechanisms.
+- PG synthesis and remodeling require an existing functional membrane and appropriate external-face machinery. The fully formed founder can begin with a completed sacculus; post-t0 repair/expansion requires the full selected route. This is a founder initial condition, not a runtime exception.
+- No exact ATP coefficients, energy yields, kinetic rates, precursor ratios, enzyme abundances or viability thresholds are approved.
+
+### 13.38.7 Recommended next closure sequence
+
+1. Select a coherent M1 PG chemotype reference bundle (stem peptide, cross-bridge, terminal residue and any essential modifications), using one reference lineage as the anchor rather than mixing species-specific mechanisms.
+2. Map every required precursor to either a declared G1 founder inventory or a closed D4/D5/D6 source/synthesis route; explicitly resolve where current R1–R10 pools are insufficient.
+3. Define the reusable undecaprenyl-phosphate carrier lifecycle and the lipid I/lipid II material identities and state transitions.
+4. Select compatible M1 flippase, glycan polymerase, transpeptidase and hydrolase/remodeling machinery for the chosen cell morphology.
+5. Extend D7 with a PG-specific structural assembly target and complete composition/ownership contract; reconcile D8 repair/turnover interfaces.
+6. Close route-specific energy and constituent accounting, then define executable acceptance cases and tests.
+
+### 13.38.8 Acceptance coverage and non-claims
+
+Proposed acceptance coverage (not executed):
+- **PG-01:** UDP-GlcNAc and UDP-MurNAc-peptide precursor synthesis accounts all inputs, intermediates, cofactors, energy and coproducts.
+- **PG-02:** Stem peptide stereochemistry and chemotype match the selected profile.
+- **PG-03:** Side-chain/cross-bridge construction occurs at the selected pathway stage and is not duplicated.
+- **PG-04:** MraY/MurG-linked carrier loading yields explicitly accounted Lipid I/Lipid II.
+- **PG-05:** Carrier availability and recycling prevent creation or double ownership of carrier.
+- **PG-06:** Flippase translocation moves the same precursor across the membrane without creating/destroying material.
+- **PG-07:** Glycan polymerization and peptide cross-linking consume compatible precursor and credit complete PG composition.
+- **PG-08:** PG is not represented as R8 alone and is not counted simultaneously as free precursor and structure-owned material.
+- **PG-09:** Remodeling/hydrolase activity creates only explicitly accounted fragments/products and preserves structure/condition invariants.
+- **PG-10:** Repair, replacement, dismantling and causal loss are distinct operations with explicit disposition.
+- **PG-11:** PG insertion is coordinated with membrane growth and the selected M1 morphology/division machinery.
+- **PG-12:** ATP/energy and constituent ledgers commit atomically with each material/structural effect.
+- **PG-13:** Failed, stale and retried operations cannot create partial or duplicate material effects under AUD-086–089.
+- **PG-14:** Founder time-zero PG may be initialized under G1; post-t0 changes and all descendants use ordinary transactions.
+- **PG-15:** The selected precursor, carrier, polymerase, cross-linking and hydrolase machinery form a dependency-closed path for each enabled PG operation.
+
+This audit does not select a PG chemotype, strain, exact precursor recipe, enzyme inventory, carrier quantities, D6/R-pool mappings, D7 implementation, ATP coefficients, kinetics, geometry, wall thickness or mechanical parameters. It does not claim a complete material/energy proof, implementation, test passage, simulation or viable phenotype.
