@@ -1175,3 +1175,22 @@ The user approved the AUD-122 recommendation. The following are now established 
 **Explicitly unresolved:** water quantity basis, derived water-activity/osmotic relation, flux law, permeability and area scaling, time integration, founder R1/environment quantities, cell-volume/turgor/PG mechanics, osmotic viability limits, optional channels and active solute/ion regulation. These must be closed before numerical simulation or viability claims that depend on them.
 
 Acceptance cases R1-01–R1-18 remain specified but unexecuted. Approval is architectural; it does not claim implementation, quantitative calibration, test passage or organism viability.
+
+## AUD-124 — Supporting atomic operation contract: mvs.water.passive_membrane_exchange
+
+**Status:** Specification-level contract recorded; no implementation or tests claimed. Extends approved AUD-122/AUD-123 without changing their decision scope.
+
+- Canonical ID/version: mvs.water.passive_membrane_exchange v1. Supporting atomic material-transfer operation under AUD-086–089; not a new D-category, R-type or process coordinator.
+- Operates between one identified local environment patch's environmental-water inventory and one organism-owned R1 inventory. No environmental R1 pool, separate accessibility scalar, or footprint-wide pooling.
+- Request identifies operation/version, stable request and idempotency identity, organism, local patch, water material, R1 pool, cytoplasmic-membrane identity/version and condition/permeability, contact boundary/extent, profile version, state snapshot/version, provenance, and evaluation interval/extent on a declared quantity/time basis. Request is intent only and cannot mutate or reserve resources.
+- Evaluator reads a consistent snapshot and uses the profile's explicitly versioned physical model plus relevant local water quantity, R1 quantity, membrane integrity/permeability/contact area, derived transmembrane water-potential gradient, represented solute state, capacities and enabled volume/turgor constraints.
+- Signed net transfer q: positive environment→R1; negative R1→same local patch; zero no net transfer. Nonzero passive direction agrees with modeled water-potential gradient. Zero gradient/permeability means zero net flux. Contract v1 records net flux only.
+- No flux equation is selected. Missing validated physical relation, units or required state yields unresolved/not evaluable; no invented transfer quantity.
+- Influx bounded by local environmental availability and R1 capacity; efflux bounded by R1 availability and modeled local environmental capacity. No overdraw, overflow, or implicit infinite capacity.
+- Atomic equal-quantity transfer: influx debits environment and credits R1; efflux debits R1 and credits same local patch. No conversion, synthesis, destruction or other R-pool credit. Bound/chemically incorporated water is not free inventory simultaneously.
+- Direct ATP delta is exactly zero. This does not imply zero total-energy transfer; represented mechanical work, turgor storage or dissipation must be separately accounted atomically under the relevant energy model.
+- Outcomes: accepted, rejected, deferred, unresolved. Non-accepted outcomes have no debit, credit, partial transfer or implicit reservation. Stale snapshots are reevaluated; commit-time validation prevents overdraw/capacity races; same idempotency key cannot duplicate effects.
+- Result records signed realized amount and basis, source/destination, membrane/profile/physical-model/state versions, exact material effects, ATP delta, any modeled non-ATP energy effects, provenance, outcome/reason and commit identity/version.
+- D8 may coordinate membrane maintenance but does not own this operation's inventories; D8–D10 remain coordinators. Membrane permeability/area/regulation and optional channels may evolve subject to biological/accounting constraints. Active ion/compatible-solute regulation remains separate.
+- Adds acceptance cases R1-19–R1-27 to existing R1-01–R1-18. All 27 are specified, **not executed**.
+- Unresolved: quantity units, water-activity/osmotic relation, flux law, permeability/area scaling, temperature/time integration, calibration, founder/environment quantities, cell-volume/turgor/PG mechanics and quantitative energy coupling. No implementation, test passage, quantitative conservation proof, simulation or viability claim.
