@@ -129,3 +129,37 @@ No option is pre-approved by this sequence.
 5. Passerini D et al. 2014. Nutritional requirements and media development for *Lactococcus lactis* IL1403. PMID: 24626960. https://pubmed.ncbi.nlm.nih.gov/24626960/
 6. Relative Rates of Amino Acid Import via the ABC Transporter GlnPQ Determine the Growth Performance of *Lactococcus lactis*. https://pmc.ncbi.nlm.nih.gov/articles/PMC4719449/
 7. Comparative and functional genomics of lactococci. FEMS Microbiology Reviews. https://doi.org/10.1111/j.1574-6976.2005.00020.x
+
+
+## 11. Approved decision — staged hybrid nitrogen strategy and T0 composite founder stock
+
+**Status:** APPROVED BY USER · 2026-12-04. This approval selects a source-strategy direction, not exact species quantities, transporter realizers, kinetics or complete metabolic routes.
+
+### Nitrogen strategy
+Adopt the staged hybrid direction:
+- Defined abiotic glutamine and/or glutamate sources are candidate direct nitrogen inputs for the M1 environment and founder source strategy.
+- Ammonium uptake and GS/GOGAT-like assimilation remain an alternative heritable capability to be supported when its carbon-skeleton, ATP, reducing-equivalent and downstream amino-acid dependencies are closed.
+- This is not permission to enable either route before its transport, material, constituent, energy and transaction effects are specified.
+- No universal amino-acid auxotrophy list or complete nitrogen recipe is implied.
+
+### T0 composite material stock
+The M1 founder may be initialized at T0 with finite, aggregate composite-material stock inside the cell. The stock must contain:
+1. constituents that the founder's enabled D5/D6 processing capabilities can actually convert into required usable materials; and
+2. constituents that the founder cannot currently use, process or acquire through any enabled route, so that partial selectivity and residual handling are exercised.
+
+The composite is a heterogeneous material with an explicit constituent composition and provenance, not a new R-type and not a bag of automatically usable resources. Composition describes what is physically present; usability depends on a compatible organism capability and valid transformation route.
+
+### Ownership and accounting rules
+- Represent the T0 stock in the founder's authoritative acquired-material inventory as a finite seeded initial condition. Do not create a duplicate copy in a second free pool.
+- Processing is performed through ordinary D5/D6 operations after T0. T0 initialization itself is not falsely recorded as a post-T0 D4 uptake transaction.
+- A processing operation may transform only the compatible constituents for which it has a valid route. It must not convert the whole composite merely because one fraction is usable.
+- Every consumed constituent is debited once; every product, coproduct and residual is credited to its authoritative owner once. Constituents that remain unusable must remain accounted for as unprocessed composite/residual material or undergo an explicit, separately supported disposition.
+- No non-usable fraction may silently disappear, become an acquired usable resource, or be discarded as automatic cleanup.
+- Failed evaluation/commit leaves the entire authoritative state unchanged under AUD-089. Retries remain idempotent.
+- T0 seeding is a founder manifest condition only. Descendants and all post-T0 acquisitions/processing use ordinary rules; no founder-only processing exemption is introduced.
+
+### Why this is part of the M1 test
+The mixed stock exercises the distinction between total composition and biological usability, partial processing, constituent conservation, residual ownership, insufficient/unsupported route handling, atomic failure and idempotent retry. It also lets the initial founder test its ordinary processing machinery without requiring a modeled prehistory.
+
+### Still open
+Exact composite identities, constituent fractions, quantity basis and amounts; which constituents are usable by the selected founder; minimum resource sufficiency; coproduct/residual representation; D5/D6 route chemistry and energy effects; T0 manifest schema and executable acceptance tests. The stock must eventually be sufficient for the selected test transactions, but no numeric amount is approved here.
