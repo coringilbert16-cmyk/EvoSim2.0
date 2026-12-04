@@ -1504,3 +1504,15 @@ Material inventories remain authoritative for material identity and quantity; ph
 - AUD-126/129 PG chemotype, aggregate sacculus and exclusive undecaprenyl carrier lifecycle are incorporated; precursor synthesis, carrier transitions, polymerization/crosslinking, D7 assembly and D8 remodeling remain open.
 - AUD-127–130 coarse-grained state and ownership decisions are preserved. No molecule-by-molecule representation or parallel ledger is introduced.
 - Nine-workstream dependencies and T0/post-T0/M2 boundaries are reconciled. No M1 viability, executable kinetics, runtime transaction engine or executed acceptance tests are claimed.
+
+
+### BCC4-SOURCE-LIFECYCLE-01 — integrated source-to-function and lifecycle comparison (2026-12-04)
+
+**Status:** Evidence-backed candidate comparison; no new source species or biological route approved. **Record:** [Cycle 4 Source-to-Function and Lifecycle Comparison](research/BALANCED-CLOSURE-CYCLE-04-SOURCE-TO-FUNCTION-LIFECYCLE-COMPARISON.md).
+
+- Integrated finite abiotic source candidates with D4/D5 acquisition/processing, D6 synthesis, D7 assembly, D8 maintenance, energy/cofactor and spatial/transaction dependencies.
+- Ammonium/GS-GOGAT and orthophosphate remain candidates, not decisions. Reduced-sulfur sources such as cysteine/methionine are better-supported candidates than sulfate-only for a Lactococcus-like reference; sulfate assimilation is strain-variable and absent in many studied/modelled strains.
+- Amino-acid requirements are strain-dependent; use a defined abiotic uptake/internal synthesis comparison, not an assumed universal auxotrophy list.
+- D1 passive glucose uptake compatibility, D2 +2 ATP boundary, D-Asp/AslA ATP requirement, PG carrier cycle and membrane FASII/phospholipid assembly dependencies are reconciled.
+- T0 seeding remains distinct from post-T0 renewal. A complete D8 target-specific maintenance route is still open.
+- No recipe, strain, transporter, kinetic constant, runtime implementation, executed test or M1 viability is claimed.
