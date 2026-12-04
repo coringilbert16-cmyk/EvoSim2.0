@@ -3,7 +3,7 @@
 **Record:** BCC5-SOURCE-STRATEGY-01  
 **Date:** 2026-12-04  
 **Branch:** `implementation/step-0-foundation`  
-**Status:** Evidence-backed decision packet; no new biological source route or transporter approved.
+**Status:** Evidence-backed packet with user-approved nitrogen and primary phosphorus source directions; exact transport realizers, routes, quantities and validation remain open.
 
 ## 1. Purpose and boundary
 
@@ -33,8 +33,12 @@ C. A hybrid, genetically extensible profile: direct glutamine/glutamate acquisit
 - Historical *Streptococcus lactis* (now classified within *Lactococcus*) work found phosphate uptake could proceed without proton motive force but required ATP synthesis by metabolism, and uptake was affected by internal phosphate and pH. This is direct evidence against assuming phosphate import is automatically passive or energy-free. (Poolman et al., 1987, DOI: https://doi.org/10.1128/jb.169.12.5373-5378.1987)
 - *L. lactis* gene-expression studies report induction of high-affinity phosphate transport genes under phosphate-limiting conditions and acidification-associated impairment of phosphate uptake. (Luesink et al., 2005, DOI: https://doi.org/10.1128/AEM.71.12.8016-8023.2005)
 
-### Candidate strategy (not approved)
-Use inorganic orthophosphate as the leading defined environmental P source, while leaving transporter identity and energetic coupling open. Any uptake operation must debit environmental phosphate and credit the organism's acquired-material inventory equally. Subsequent processing/allocation must distinguish free phosphate, activated phosphate-bearing intermediates, nucleotide pools, membrane/structural incorporation and waste.
+### Approved source direction
+Use inorganic orthophosphate as the primary defined environmental phosphorus source for M1. Alternative phosphate-acquisition routes remain available as evolvable heritable capabilities; this does not require them to be enabled in the initial founder.
+
+Phosphate uptake must not be assumed passive or energy-free. Evidence supports energy-coupled uptake in a Lactococcus reference, but the exact transporter, coupling mechanism and quantitative energy effect are unresolved. Do not assign a direct ATP debit, PMF debit or zero-cost effect until the selected realizer is closed. Any eventual uptake operation must debit environmental orthophosphate and credit the organism's acquired-material inventory equally. Subsequent processing/allocation must distinguish free phosphate, activated phosphate-bearing intermediates, nucleotide pools, membrane/structural incorporation and waste.
+
+The finite T0 composite stock may also contain phosphorus-bearing constituents. These are accounted as part of the seeded heterogeneous composite and can exercise ordinary selective D5/D6 processing/recovery. They do not replace orthophosphate as the primary environmental source strategy, and do not become usable merely because phosphorus is present.
 
 **Cross-system constraint:** phosphate is required across nucleotides, energy-transfer chemistry, membrane components and other functional materials. Its acquisition cannot be modeled as an isolated nutrient flag. Acidification from lactate retention/export can affect availability and transporter performance; this links D3 to phosphate uptake and must be represented only when the relevant physical/kinetic model is selected.
 
@@ -102,11 +106,11 @@ The minimum source set cannot be finalized until the founder's aggregate protein
 ## 8. Proposed next approval sequence
 
 Present one scientific decision at a time:
-1. Select the M1 nitrogen-source strategy (A, B or C above), or request a different evidence-compatible alternative.
-2. Select the phosphorus-source strategy and defer transporter/energy realization until its dedicated closure.
+1. Close the approved staged-hybrid nitrogen direction at the level of exact source species, transport and route chemistry.
+2. Close the approved orthophosphate-primary phosphorus direction at the level of transporter, energetic coupling and route equations.
 3. Select the sulfur-source strategy without assuming sulfate reduction.
-4. Define the amino-acid source coverage only after checking actual founder machinery and PG precursor needs.
-5. Reconcile all four choices with D1–D8, structure renewal, spatial access and executable ownership.
+4. Define amino-acid source coverage only after checking actual founder machinery and PG precursor needs.
+5. Reconcile all choices with D1–D8, structure renewal, spatial access and executable ownership.
 
 No option is pre-approved by this sequence.
 
@@ -163,3 +167,17 @@ The mixed stock exercises the distinction between total composition and biologic
 
 ### Still open
 Exact composite identities, constituent fractions, quantity basis and amounts; which constituents are usable by the selected founder; minimum resource sufficiency; coproduct/residual representation; D5/D6 route chemistry and energy effects; T0 manifest schema and executable acceptance tests. The stock must eventually be sufficient for the selected test transactions, but no numeric amount is approved here.
+
+
+## 12. Approved decision — primary environmental orthophosphate source (2026-12-04)
+
+**Status:** APPROVED BY USER · source-direction decision only. Exact uptake realizer, energetic mechanism/effect, concentrations, kinetics and executable route remain open.
+
+- Inorganic orthophosphate is the primary defined environmental phosphorus source for M1.
+- Alternative phosphate-acquisition routes remain evolvable heritable capabilities; their inclusion does not mean they are enabled in the initial founder.
+- Uptake is not presumed passive or energy-free. Lactococcus evidence supports energy-coupled uptake, but the exact transporter and coupling mechanism are unresolved. Do not assign a direct ATP debit, PMF debit or zero-cost effect before realizer closure.
+- Any eventual uptake transaction must debit environmental orthophosphate and credit the authoritative acquired-material inventory equally, with constituent accounting preserved.
+- The finite T0 composite stock may include phosphorus-bearing constituents for selective processing/recovery tests. This stock is separately accounted and does not replace the primary environmental orthophosphate strategy.
+- Phosphate allocation across nucleotide, membrane and other functional/structural requirements remains route-specific and open. Acidification/pH effects are represented only if supported by the selected transport/environment model.
+
+This decision does not approve a transporter, energetic coefficient, concentration, complete P recipe, route chemistry, runtime implementation, test pass or M1 viability.
