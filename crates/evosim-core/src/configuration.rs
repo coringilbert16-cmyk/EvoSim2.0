@@ -2021,7 +2021,7 @@ mod tests {
     fn patch_material_inventory_metadata_preserves_present_absent_and_unresolved_states() {
         let profile = ProfileId::new("profile:initial-world").unwrap();
         let material = MaterialDefinitionId::new("material:test").unwrap();
-        let provenance = |status: ParameterStatus| {
+        let provenance = || {
             ParameterProvenance::new(
                 "mol",
                 "test fixture",
@@ -2037,7 +2037,7 @@ mod tests {
             MaterialQuantityBasis::AmountOfSubstance,
             MaterialInventoryState::Present,
             ParameterStatus::Approved,
-            provenance(ParameterStatus::Approved),
+            provenance(),
             true,
         )
         .unwrap();
@@ -2048,7 +2048,7 @@ mod tests {
             MaterialQuantityBasis::AmountOfSubstance,
             MaterialInventoryState::ExplicitlyAbsent,
             ParameterStatus::Approved,
-            provenance(ParameterStatus::Approved),
+            provenance(),
             false,
         )
         .unwrap();
@@ -2059,7 +2059,7 @@ mod tests {
             MaterialQuantityBasis::AmountOfSubstance,
             MaterialInventoryState::Unresolved,
             ParameterStatus::Unresolved,
-            provenance(ParameterStatus::Unresolved),
+            provenance(),
             false,
         )
         .unwrap();
@@ -2074,7 +2074,7 @@ mod tests {
                 MaterialQuantityBasis::AmountOfSubstance,
                 MaterialInventoryState::Unresolved,
                 ParameterStatus::Approved,
-                provenance(ParameterStatus::Approved),
+                provenance(),
                 false,
             ),
             Err(ConfigurationError::PatchMaterialInventoryStateStatusMismatch)
