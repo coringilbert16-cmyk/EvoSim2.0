@@ -238,3 +238,78 @@ The next balanced pass is recorded in:
 - [Patch Phase-Volume Ownership Proposal](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md): pending decision on dynamic patch-owned occupancy state and atomic volume effects.
 
 No new mechanism or recipe is selected. M1 viability remains unestablished; acceptance cases are specified, not executed.
+
+
+## 11. BCC23 — integrated M1 essential-function closure matrix (2026-12-04)
+
+**Purpose:** reconcile the seven approved M1 viability functions against the existing D1–D10 definitions, founder-seed permissions, post-T0 operating requirements, nine balanced workstreams, and the evidence needed for M1 acceptance. This is an integrated view of existing authoritative contracts, not a new biological specification or a parallel checklist. The Development Checklist remains the sole roadmap; this ledger remains the route-feasibility evidence register.
+
+### 11.1 Essential-function closure matrix
+
+| M1 essential function | Permitted founder T0 provision | Required post-T0 behavior | Existing definitions / interfaces | Current evidence state | Blocking closure evidence |
+|---|---|---|---|---|---|
+| Boundary and internal organization | Complete membrane, PG sacculus, internal aqueous organization, condition, composition and required machinery may be seeded | Preserve selective boundary and water balance; repair, renew, remodel or explicitly lose damaged structures | Passive water exchange; D7 target-specific assembly; D8 coordination; explicit repair/deconstruction/loss operation contracts | Aggregate structure and ownership abstractions specified; no post-T0 envelope renewal route closed | Compatible membrane and PG source-to-precursor routes; D6/D7 material and energy balances; water/volume/turgor mechanics; one feasible post-T0 repair/renewal sequence |
+| Material acquisition and regulation | Functional transport realizers and finite initial usable pools may be seeded | Acquire finite local environmental sources through ordinary post-T0 operations; preserve locality and selectivity | D1 passive glucose transfer; D4 whole-source acquisition; D3 conditional product export | D1 transfer boundary selected; D4 whole-source ownership and D5-conditional rule specified; source directions and provisioning principle approved | Source-specific D4 compatibility/realizers, quantities and capacities; D3 disposition only if required; source sufficiency and local-access validation |
+| Energy capture and utilization | Functional fermentation machinery and a finite positive ATP reserve may be seeded | Generate usable ATP and cover every required post-T0 operation without hidden energy | D1 direct ATP 0; D2 abstract +2 ATP per glucose-equivalent; water exchange direct ATP 0; other energy carriers kept distinct | D1/D2 abstract effects specified; candidate uptake routes compared but none selected; operation-level energy comparison exists | Exact D1/D2 boundary and co-inputs; initial ATP reserve/floor/capacity; D3–D8 ATP and non-ATP effects; energy feasibility for first operation and maintenance |
+| Metabolic transformation | Functional metabolic machinery, cofactors and compatible intermediates may be seeded | Convert acquired materials into usable precursors and account for every product, coproduct, residual and unused fraction | D2 glucose fermentation; D5 conditional constituent processing; D6 target-specific synthesis | General accounting and D5/D6 handoffs specified; D2 aggregate equation established | Source-specific D5/D6 routes, complete constituent vectors, co-inputs, coproducts/residuals, energy/redox and finite capacity |
+| Structural integrity | Complete functional membrane, PG and essential machinery may be seeded | Maintain and renew at least one essential machinery class and the required envelope structures after T0 | D6 functional-material synthesis; D7 assembly; D8 maintenance coordination; distinct repair/replacement/deconstruction/loss contracts | Aggregate membrane/PG representations and PG reference chemotype specified; no complete maintenance route | Target-specific D4/D5/D6/D7 chain, carrier/structure ownership, assembly interfaces, energy and damage/loss disposition; an executable maintenance trace |
+| Information integrity and expression | Opaque heritable payload, carrier and minimum functioning expression machinery may be seeded | Retain valid information and use it to express/replace essential machinery through ordinary operations | R9 precursor → R10 carrier/material distinction; D6 synthesis; D7 incorporation; D8 coordination | Functional/opaque information abstraction and payload/carrier distinction specified | Minimum aggregate expression realizer and dependency order; R9 source-to-precursor supply; complete precursor/energy/assembly route for replacement. Information copying itself is not an M1 requirement |
+| Damage control and renewal | Initial structures may be fully functional at T0; condition and capability state must be declared | Detect/represent condition changes and execute at least one feasible post-T0 repair or renewal action with explicit material/energy effects | D8 ProcessDefinition; D5/D6/D7 child operations; separate structural deconstruction/recovery and causal loss operations | Process/attempt/request/commit contracts and failure semantics specified abstractly; D8 owns no direct material or ATP effects | Concrete target and trigger; compatible inputs; child-operation sequence; complete energy/material balance; successful D8-coordinated commit and failure/retry tests |
+
+**Interpretation:** T0 seeding is allowed to establish a complete founder, but cannot be used as evidence of self-maintenance. Every post-T0 state change must use ordinary operations. D8 coordinates; child transformations own all material, energy and structure effects. D9 reproduction is M2; D10 growth is optional for baseline M1 viability. Movement remains an MVS working-simulation requirement, not one of the seven viability-essential functions.
+
+### 11.2 Nine-workstream integration status
+
+| Workstream | Established foundation / decision | Remaining M1 closure gap | Next evidence needed |
+|---|---|---|---|
+| W1 Environment and world | Finite horizontal hex world, local patch ownership, uniform-depth single-layer M1; explicit environmental provisioning principle; phase-volume occupancy ownership approved | Complete finite configured source inventory, source forms/constituent vectors, initial patch placement and later atomic occupancy effects | Versioned profile/source manifest and source-locality/capacity cases; later AUD-089 phase-volume effect implementation |
+| W2 Material and constituent economy | Material families, R1–R10, whole-source D4 inventory, conditional D5 processing, R2 handoff and aggregate R3 composition envelope | Final required source membership and amounts; usable precursor maps; PG-specific D-form and bridge obligations; shared finite competition/sufficiency | Source-to-function matrix with constituent balances, no duplicate pools, and explicit residuals |
+| W3 Energy | D1 = 0 direct ATP; D2 = +2 abstract ATP/glucose-equivalent; passive water = 0 direct ATP; ATP distinct from PEP, PMF, UTP, NAD(P)H, acetyl-CoA and carriers | Initial reserve and capacity; selected uptake boundary; route-specific ATP and non-ATP energy costs/regeneration; energy budget for maintenance | One operation-level energy ledger spanning glucose, PG, membrane, R3 and D8 maintenance |
+| W4 Structures and interfaces | Aggregate membrane and PG; approved reference PG chemotype; aggregate carrier states; structure/material ownership | Complete membrane and PG renewal/repair routes, mechanical envelope/water behavior and target-specific assembly | At least one complete structure renewal chain and one maintenance acceptance trace |
+| W5 Information and genetics | Functional opaque R10 abstraction; payload distinct from carrier; configurable aggregate expression/production realizer is a candidate contract | Minimum realizer dependencies, R9 supply, post-T0 replacement feasibility and energy | Founder realizer manifest and one post-T0 essential machinery replacement trace |
+| W6 Transformations and processes | D1–D10 definitions and hierarchy; abstract transaction, request, process and atomicity contracts; D5 conditional rule | D3 details; source/target-specific D4–D7 routes and balances; executable operation mapping | Per-route input/output/condition/energy/owner/acceptance matrix with unresolved effects preserved |
+| W7 Evolution, lifecycle and reproduction | Founder T0 seed and post-T0 ordinary-operation rule; D8 lifecycle/process semantics; D9 M2 boundary; D10 optional | Actual maintenance route, damage/loss triggers, repair/replacement feasibility and recovery disposition | Successful D8-coordinated post-T0 action; reproduction remains deferred |
+| W8 Spatial representation | Finite axial-hex topology, explicit footprints, local source access, twelve headings, uniform depth | MVS movement realizer/mechanics and exact local source access; vertical relations only for future multi-layer profiles | Single-layer local-access/occupancy cases; do not block M1 on vertical transport |
+| W9 Executable architecture and validation | Step 0.1 world/material/configuration foundation; BCC21 abstract coordinator contract; BCC22 state-to-Rust source map | Organism/ATP/material/structure/information state, OperationRequest/evaluation/commit runtime, environmental/biological execution and integrated M1 tests | Dependency-ordered Step 0.2 implementation, passing CI with retrievable diagnostics, then executed finite-horizon M1 acceptance suite |
+
+### 11.3 Minimum M1 proof chain and acceptance evidence
+
+The minimum proof is not “all ten D-definitions implemented.” It is the following connected evidence chain:
+
+1. **Declared founder:** a versioned T0 manifest with complete, finite, provenance-backed environmental and founder-owned inputs, structures, machinery, information and ATP.
+2. **First-operation feasibility:** at least one enabled post-T0 operation has all inputs, capability/realizer, local access, capacity and energy available from the declared state.
+3. **Material/energy conversion:** D1/D2 and the selected necessary D4/D5/D6 routes execute with complete material, constituent, coproduct, residual and energy accounting.
+4. **Structure continuity:** a required structure or essential machinery class is renewed/repaired through D6/D7 child operations coordinated by D8; T0 seed is not credited as renewal.
+5. **Atomic execution:** each operation commits all affected owners or none; stale state, duplicate request, failure, retry and indeterminate outcomes reconcile against authoritative history.
+6. **Finite-horizon viability:** the seven essential functions remain within declared operating conditions over a declared finite horizon, with finite sources, no hidden material/energy, no unaccounted loss and reproducible acceptance results.
+
+Movement acceptance remains separately required by the approved MVS working-simulation scope. D9 reproduction and D10 net growth are not baseline viability gates.
+
+### 11.4 Balanced next work — no subsystem is declared complete by this matrix
+
+Advance these together:
+
+- Reconcile the exact finite source and founder manifest against the BCC8–20 R2/R3/R4/R5/R9 and PG obligations; keep source identity, direct compatibility, conditional D5 processing, usable fractions and quantities distinct.
+- Close one representative source-to-functional-precursor path and the corresponding material/constituent/energy balance without assuming that a source name proves usability.
+- Continue the D1/D2 glucose-energy boundary and D3 product/pH disposition in parallel with the PG and membrane route interfaces.
+- Close the minimum aggregate expression/machinery dependency and one D8-coordinated post-T0 replacement route.
+- Map all resulting effects to the BCC21/AUD-089 shared runtime contract and BCC22 Rust state ownership; do not implement pathway-specific effects before the common owner/commit boundary exists.
+- Keep environment placement, spatial locality, phase-volume effects and acceptance cases attached to those same routes.
+
+**Evidence status:** This matrix is reconciled from BCC1–BCC22 and the authoritative board records available on 2026-12-04. It adds no new source species, recipes, quantities, coefficients, kinetic laws, genes, or molecular runtime state. It closes an audit/crosswalk deliverable only. All acceptance cases remain specified rather than executed unless separately evidenced; no complete post-T0 maintenance route, runtime execution or M1 viability is claimed.
+
+
+### 11.5 D1 glucose-entry candidate compatibility reconciliation
+
+The current initial-MVS D1 definition is **selective passive whole-glucose transfer**: environmental glucose is debited and organism-owned R6 glucose-equivalent is credited without a chemical-state change; the selected D1 operation has exactly zero direct ATP effect. The exact physical realizer, glucose-activity gradient basis, capacity and kinetics remain open.
+
+The candidate literature screen in §8.1 compares architectures but must not be read as making all of them realizers of the approved D1 definition:
+
+| Candidate architecture | Compatibility with current D1 | Treatment in M1 matrix |
+|---|---|---|
+| Selective passive glucose permeation down a compatible glucose chemical-activity gradient | Conceptually compatible if the material identity is preserved and no coupled conversion is hidden | Candidate realizer class only; exact transporter, gradient law, selectivity and capacity remain open |
+| PTS group translocation | Not a pure passive transfer: glucose chemical state changes during uptake and PEP is coupled | Not a current D1 realizer. Retain as a possible alternative profile architecture only if its coupled conversion and energy effects receive an explicit operation/composite mapping and approval |
+| Proton-coupled GlcU uptake | Not passive in the complete energy accounting; transport is coupled to proton-motive force | Not a current D1 realizer. Retain as an alternative research comparator; PMF owner/coupling and operation boundary would need explicit approval |
+| Permease plus ATP-dependent glucokinase | The transport step may preserve glucose identity, but phosphorylation is a separate chemical conversion and ATP investment | Do not collapse phosphorylation into D1. It may be considered only with an explicit operation boundary and reconciliation to the approved net D2 +2 ATP/glucose-equivalent result, preventing omission or double counting |
+
+**Reconciled interpretation:** D1's passive-transfer strategy is selected at the functional level; its molecular/physical transporter is not. PTS and proton-coupled GlcU remain evidence-backed alternatives, not approved D1 implementations. The +2 ATP/glucose-equivalent D2 result remains the approved abstract net fermentation effect; it does not authorize adding or omitting a separate transport/phosphorylation energy effect without an explicit boundary. This clarification changes no route, coefficient or realizer selection.
