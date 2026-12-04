@@ -227,3 +227,14 @@ The inspected environment source represents axial horizontal coordinates, six ho
 | Vertical stacked-layer topology | Not found in inspected environment module | Not established; not required for single-layer M1 |
 
 These are source-inspection findings, not executed tests or whole-repository proof of absence. See the approved uniform-depth decision: implement vertical relations only when the profile actually enables multiple layers and their adjacency/transport contracts are approved.
+
+
+
+## 10. Cycle 2 cross-workstream continuation
+
+The next balanced pass is recorded in:
+- [Cycle 2 Energy and Cross-Route Comparison](BALANCED-CLOSURE-CYCLE-02-ENERGY-AND-ROUTE-COMPARISON.md): operation-level ATP/non-ATP energy status and route comparisons.
+- [Cycle 2 M1 Source and Precursor Candidate Inventory](BALANCED-CLOSURE-CYCLE-02-M1-SOURCE-PRECURSOR-INVENTORY.md): source/precursor coverage across environmental acquisition, internal synthesis and hybrid routes.
+- [Patch Phase-Volume Ownership Proposal](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md): pending decision on dynamic patch-owned occupancy state and atomic volume effects.
+
+No new mechanism or recipe is selected. M1 viability remains unestablished; acceptance cases are specified, not executed.
