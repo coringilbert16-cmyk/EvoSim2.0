@@ -1604,3 +1604,12 @@ The cross-reference is a dependency map only. Exact realizers, typed inputs/outp
 **Correction to the initial cross-reference wording:** D1–D7 are not the seven functional categories. D1–D7 are the seven named fundamental transformation definitions in the initial profile; D8–D10 are ProcessDefinitions. The seven functional categories are a separate classification system. The canonical mapping is D1/D3/D4 → category 1; D5 → category 2; D2 → category 3; D6 → category 4; D7/D10 → category 5; D9 → category 6; D8 → category 7.
 
 The corrected [cross-reference](research/BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md) supersedes the earlier statement. FM classes, D definitions, functional categories and AUD-089 transaction integrity remain distinct. No biological decision or runtime behavior is changed by this documentation correction.
+
+
+### BCC7-M1-CROSS-SYSTEM-VERTICAL-SLICE-01 — representative membrane-renewal vertical slice (2026-12-04)
+
+**Status:** Interface and dependency contract only; no lipid chemistry, source compound, route or quantitative parameter newly approved. **Authority:** [Cycle 7 M1 Cross-System Vertical Slice](research/BALANCED-CLOSURE-CYCLE-07-M1-CROSS-SYSTEM-VERTICAL-SLICE.md).
+
+Selects membrane renewal as the representative connected chain: D4 whole-source acquisition → D5 constituent processing → D6 functional-material synthesis (R4→R5 category-level relationship) → D7 structural assembly → D8 maintenance coordination. The relevant functional categories are 1, 2, 4, 5 and 7 respectively. Symbolic conservation and ownership equations are specified, but exact abiotic source, R4/R5 chemistry, coproducts, stoichiometry, energy/cofactor effects, kinetics and capacity remain open.
+
+The cycle advances PG precursor/carrier/sacculus renewal, D1–D3 carbon/energy/lactate/pH, nutrient acquisition/processing, machinery renewal and spatial/material conditions in parallel. Each child operation uses AUD-089 atomicity; D8 process coordination does not imply a single atomic commit across the whole multi-step process. Acceptance cases are specified, not executed. No closed route, runtime implementation, test pass, complete D8 maintenance or M1 viability is claimed.
