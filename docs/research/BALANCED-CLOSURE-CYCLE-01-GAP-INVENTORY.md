@@ -55,7 +55,7 @@ Question: is the founder's initialized information/structure/material state suff
 
 ### C5 — Space-to-transaction interface
 BCC1-G02, G10, G11, G12.  
-Question: do all spatially local transfers and structure interactions identify a valid local source/destination and use the same physical basis as their state and transaction records?
+Question: do local transfers use explicit axial-hex patch identities, approved organism footprints and local patch access, while stacked-layer connections and physical dimensions remain consistent with uniform-depth geometry and transaction records?
 
 ### C6 — Concept-to-execution traceability
 BCC1-G08, G11, G12, G13, G14.  
