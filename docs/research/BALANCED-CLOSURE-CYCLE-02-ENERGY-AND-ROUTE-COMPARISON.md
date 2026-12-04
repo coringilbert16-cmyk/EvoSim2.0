@@ -184,3 +184,8 @@ All cases are specified, not executed. No M1 viability or implementation complet
 ## 10. Cycle disposition
 
 This pass advances cross-workstream energy and route interfaces but closes no M1 route. The highest-value next work is to build one finite source/precursor candidate inventory and link it to this operation-level matrix, then resolve the phase-volume ownership question before any runtime update API is implemented. CI remains a separate verification blocker because failed jobs still expose no step records or logs.
+
+
+## 11. Cross-artifact synchronization
+
+The companion source/precursor coverage matrix is [BCC2-M1-SOURCE-01](BALANCED-CLOSURE-CYCLE-02-M1-SOURCE-PRECURSOR-INVENTORY.md). It maps every required precursor/source family against environmental acquisition, internal biosynthesis or hybrid routes. The phase-volume ownership question is separately presented as a pending proposal in [BCC2-VOL-DEC-01](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md). Neither companion artifact selects a recipe or changes an approved biological mechanism.
