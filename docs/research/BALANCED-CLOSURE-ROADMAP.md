@@ -310,3 +310,15 @@ The user approved cysteine as the primary defined environmental reduced-sulfur s
 - Approved PG stem/bridge demand includes L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and an L-Asp-derived D-Asp bridge. D-Asp production and ATP-dependent AslA ligation require explicit route accounting; do not assume free environmental D-Asp or zero cost.
 - Exact source species/amounts, transport energetic effects, biosynthetic routes, cofactors, provenance and AUD-089 transaction effects remain open. T0 composite fractions are usable only through valid enabled D5/D6 routes.
 - No exact recipe, runtime implementation, executed tests or M1 viability is claimed.
+
+### BCC6-M1-DEMAND-CONTINUITY-01 — M1 founder demand and continuity matrix (2026-12-04)
+
+**Status:** Integrated dependency audit/work plan; no new biological mechanism, recipe, coefficient, kinetic parameter, implementation or M1 viability claim. **Authority:** [Cycle 6 M1 Founder Demand and Continuity Matrix](BALANCED-CLOSURE-CYCLE-06-M1-FOUNDER-DEMAND-CONTINUITY-MATRIX.md).
+
+- Maps the approved M1 functional architecture to aggregate T0 machinery/structure needs and ordinary post-T0 continuity requirements across boundary/water, D1–D4 acquisition, D5/D6 processing/synthesis, PG, membrane, nucleotides/cofactors, expression and D8 maintenance.
+- Preserves the approved staged-hybrid N, orthophosphate-primary P, cysteine-primary reduced-S and selective-hybrid amino-acid policies without treating them as closed transport or reaction routes.
+- Makes PG stereochemistry explicit: L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and L-Asp-derived D-Asp bridge. D-Ala/D-Glu/D-Asp availability cannot be assumed from L-amino-acid supply; conversion/direct-source routes must be explicit. D-Asp bridge ligation via AslA is ATP-dependent.
+- Identifies the minimum founder functional-machinery set and aggregate amino-acid demand as the key next dependency; exact source set/amounts must follow actual machinery and PG needs, not a universal 20-amino-acid recipe.
+- Integrates PG carrier/assembly/remodeling, membrane lipid synthesis/insertion, nucleotide/cofactor regeneration, D1–D3 energy boundaries and AUD-089 atomicity.
+- Next work proceeds across connected gaps in parallel: founder demand contract, PG precursor graph, membrane renewal, carbon/energy, nutrient transport/processing, machinery renewal, executable trace and tests.
+- No route closure, runtime implementation, executed acceptance test, D8 maintenance success or M1 viability is claimed.
