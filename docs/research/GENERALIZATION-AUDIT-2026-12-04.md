@@ -86,3 +86,16 @@ Do not reopen amino-acid membership, PG intermediate lists, enzyme identities, d
 ## Explicit non-claims
 
 This audit does not establish final environmental source inventory, quantitative sufficiency, a complete maintenance cycle, implementation, executed tests, or M1 viability. It does not remove the need for scientifically valid chemistry in research; it limits how much of that chemistry enters the simulation.
+
+
+## Audit of the other decisions made today (BCC8–BCC15 and M1 setup)
+
+- **Environmental provisioning principle (BCC12): retain.** If the environment lacks a resource required by the configured organism, provide a scientifically appropriate finite local source. This is a general environmental rule, not a mandate to add multiple physical phases or source species.
+- **Initial dissolved recipe (BCC11 and earlier MVS setup): treat as configurable environmental initial-condition data, not a mandate to simulate every dissolved species or equilibrium species independently.** Preserve only the aggregate composition/resolution needed for the selected environmental behavior and conservation. Analytical totals and equilibrium-derived species must not be double-counted. The provisional numerical recipe remains provisional; its detail is justified only if aqueous chemistry or organism access depends on it.
+- **Glucose, N/P/S and amino-acid candidates (BCC8–BCC15): retain as candidate resource strategies and evidence, not a locked universal nutrient recipe.** A source class can be represented coarsely where identity-specific chemistry does not change behavior. Source-specific chemistry belongs in configuration/validation when needed to establish compatibility or persistence.
+- **Cysteine persistence, sulfate reduction, ammonium/nitrate assimilation, orthophosphate usability, and source-form questions:** these are examples of a broader rule—chemical presence is not functional availability. Do not instantiate each as a separate runtime subsystem unless the selected strategy actually uses it.
+- **T0 composite material:** retain the approved finite, abiotic, founder-internal seed concept, including usable and non-usable fractions needed to exercise ordinary acquisition/processing. Represent it as aggregate composite material with sufficient constituent metadata for conservation and compatibility; do not expand it into a molecule-by-molecule inventory. It remains distinct from environmental pools and is not a D4 acquisition event.
+- **D4/D5/D6/D7 and ownership contracts:** retain their generic boundaries because they prevent hidden conversion, double spending, and free creation of functional material. Their repeated application to each biochemical example should not produce parallel transaction categories or duplicate ledger systems.
+- **Nine M1 workstreams:** retain as the user's balanced progress/checklist structure. They are not a requirement that each workstream acquire a detailed biochemical submodel at the same pace.
+
+This extends the audit across the decisions made today, not only BCC16–BCC20. The same resolution test applies throughout: if an environmental parameter, source identity, intermediate, or pathway does not change a represented outcome, it should remain configuration/reference metadata rather than new runtime state.
