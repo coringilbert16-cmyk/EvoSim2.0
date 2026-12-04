@@ -1516,3 +1516,22 @@ Material inventories remain authoritative for material identity and quantity; ph
 - D1 passive glucose uptake compatibility, D2 +2 ATP boundary, D-Asp/AslA ATP requirement, PG carrier cycle and membrane FASII/phospholipid assembly dependencies are reconciled.
 - T0 seeding remains distinct from post-T0 renewal. A complete D8 target-specific maintenance route is still open.
 - No recipe, strain, transporter, kinetic constant, runtime implementation, executed test or M1 viability is claimed.
+
+
+## BCC5-SOURCE-STRATEGY-01 — approved nitrogen strategy and T0 composite-material stock (2026-12-04)
+
+**Status:** APPROVED BY USER at direction/representation level; detailed route chemistry, quantities, implementation and validation remain open.
+
+**Nitrogen strategy:** Adopt a staged hybrid direction. Defined abiotic glutamine and/or glutamate are candidate direct nitrogen sources for M1; ammonium uptake and GS/GOGAT-like assimilation remain an alternative heritable capability. This does not approve a specific transporter, source concentration, amino-acid recipe or executable route. Each enabled route requires explicit source debit/acquired credit, constituent balance, ATP/redox/carbon-skeleton effects and AUD-089 transaction semantics.
+
+**T0 composite founder stock:** The M1 founder may begin with a finite aggregate heterogeneous composite-material stock inside the cell. Seed it once into the authoritative acquired-material inventory at T0. It must include constituents usable by the founder's enabled processing routes and constituents not usable by any currently enabled route. The latter are deliberate test material, not free resources.
+
+**Invariants:**
+- Composite composition is not the same as biological usability; usability requires a compatible capability and valid transformation.
+- Only supported compatible fractions may be processed; do not treat one usable fraction as making the entire composite usable.
+- Debit each consumed constituent once and credit products, coproducts and residuals to authoritative owners once.
+- Unusable constituents remain explicitly accounted as unprocessed composite/residual material unless an explicit supported disposition occurs; no silent loss or automatic cleanup.
+- T0 seeding is initial-state construction, not a post-T0 D4 acquisition transaction. All post-T0 processing uses ordinary D5/D6 and AUD-089 atomicity, failure and idempotency rules. No founder-only exception.
+- No duplicate material ownership or parallel inventory is introduced.
+
+**Open:** exact composite definitions, constituent fractions and amounts; source provenance and quantity basis; which constituents the founder can use; sufficiency for required test transactions; residual/coproduct representation; route chemistry/energy; T0 manifest schema; executable acceptance tests. No implementation, test pass or M1 viability is claimed.
