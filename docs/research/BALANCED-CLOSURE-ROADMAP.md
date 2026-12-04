@@ -189,3 +189,8 @@ The next balanced deliverable is an M1 route feasibility ledger, one row per ena
 [BCC1-M1-ROUTE-01](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md) maps each enabled/conditional M1 route to source, typed input/output, realizer, structure, ATP status, spatial access, transaction owner and acceptance evidence. It preserves D1/D2/passive-water known effects and leaves unresolved D3–D8/source/maintenance/information effects open.
 
 The board's partial Step 0.1 implementation claim is now **verified at source level** on implementation/step-0-foundation: explicit patch phase-volume categories with absent-vs-zero semantics, checked arithmetic and geometric capacity validation; field/provenance/status configuration validation; and version-pinned material-density metadata with basis, phase, reference conditions, source and uncertainty plus exact catalog linkage. Density metadata does not itself authorize mass-to-volume conversion. Inline test definitions exist, but no tests/build/CI were executed. Broader Step 0.1 coverage, transaction integration of phase-volume updates, density conversion usage and vertical-layer implementation remain open.
+
+
+### CI verification blocker — 2026-12-04
+
+The latest push-triggered CI run #1244 reports failure in both Rust and GUI jobs. Job-step records and logs were unavailable, and no individual commit status entries were returned. The workflow is configured for Rust formatting, Clippy, workspace tests and GUI install/build, but the failing step and whether those commands started are unknown. Source-level implementation remains verified; CI/test verification is not. See [M1 Route Feasibility Ledger §7](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
