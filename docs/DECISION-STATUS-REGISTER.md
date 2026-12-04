@@ -1383,3 +1383,13 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - Repository source confirms PatchPhaseVolumes with explicit phase categories, optional absent-vs-zero semantics, checked sums and world-capacity validation; configuration metadata validation and inline test definitions are present.
 - Repository source confirms version-pinned MaterialDensityProperty with basis/phase/reference conditions/source/uncertainty, exact catalog-definition linkage and an explicit prohibition on assuming mass-to-volume conversion without compatible basis/convention.
 - Source-level presence is verified on implementation/step-0-foundation. Inline tests are present but were not executed. No build, CI or simulation result is claimed.
+
+
+### BCC1-CI-01 — Step 0.1 CI verification status (2026-12-04)
+
+**Status:** CI run failed at job level; root cause/step unknown. **Authority:** M1 Route Feasibility Ledger §7.
+
+- Latest push-triggered CI run #1244 reports both Rust engine and GUI jobs failed.
+- Job steps/logs were unavailable and commit combined statuses returned no entries. The failing command and whether tests/build started are unknown.
+- Source-level phase-volume and density-property implementations remain present; inline test definitions exist. No passing CI, executed test result or specific failing test is established.
+- Require an inspectable rerun before marking CI verification complete.
