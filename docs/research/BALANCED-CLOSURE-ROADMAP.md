@@ -144,3 +144,8 @@ This baseline was prepared from the current Transformation Matrix Register, Deci
 ## 8. Next action
 
 Run **Balanced Closure Cycle 1** using the nine deliverables in §5. Start by establishing a single integrated gap/dependency inventory and status vocabulary; then select a balanced batch of cross-system questions for joint resolution. Do not restart the former one-subsystem-at-a-time AUD-131–135 sequence.
+
+
+## 9. Cycle 1 integrated gap inventory
+
+The first integrated gap inventory is now recorded in [Balanced Closure Cycle 1 Gap Inventory](BALANCED-CLOSURE-CYCLE-01-GAP-INVENTORY.md). It contains 14 cross-workstream gap records, six shared dependency clusters and a balanced first work packet. These are candidate gaps and dependencies, not approvals of new mechanisms or evidence of closure. Each item remains open until its evidence-backed disposition and cross-artifact reconciliation are recorded.
