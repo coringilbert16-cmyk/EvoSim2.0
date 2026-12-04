@@ -2,59 +2,65 @@
 
 **Status:** APPROVED  
 **Approval date:** 2026-12-04  
-**Authority:** User approval in the EvoSim2.0 project conversation. The authoritative planning board remains the scientific source of truth.
+**Authority:** User approval in the EvoSim2.0 project conversation; recorded on the authoritative EvoSim2.0 planning board and in the repository.
 
 ## Decision
 
-Every individual environmental patch has the same uniform, invariant physical depth, h, shared by the World configuration. A patch may not have an independently variable geometric depth.
+Every environmental patch has one uniform, invariant physical depth, (h), shared by all patches. A patch is not assigned an independently variable depth.
 
-Three-dimensional space is represented by stacking uniform-depth patches vertically. The existing finite pointy-top axial-hex tessellation remains the horizontal spatial basis. Patch identity extends from (q,r) to (q,r,k), where k is the discrete vertical layer index. A vertical column at horizontal coordinate (q,r) consists of the explicitly present patches at successive layer indices. The number of patches in a column may vary, allowing different local vertical extents without changing the depth of any individual patch.
+Three-dimensional world geometry is represented by stacking patches in discrete spatial layers. Each horizontal (q,r) column may contain a different number of explicitly present uniform-depth patches; the vertical extent is therefore D(q,r)=N(q,r)h. Each layer uses the already approved pointy-top axial-hex geometry and six lateral edge-sharing neighbors where those neighbors are present. The layer index adds the vertical coordinate to the existing axial coordinates; patch identity therefore distinguishes (q,r,k), where k is the layer index.
 
-For regular pointy-top hex patches with centre-to-centre spacing d: side length s=d/√3; planar area A=(√3/2)d²; volume of each patch V=A·h; vertical extent of a column containing N(q,r) stacked patches D(q,r)=N(q,r)h. Numerical d and h remain unresolved. World configuration owns d, uniform h, finite 3D patch membership and layer/column configuration. Patch volume and physical coordinates are derived.
+The initial single-cell ecosystem uses one patch depth in each configured horizontal column. One patch's uniform depth is sufficient for the initial environment; additional vertical patches are not required to start the simulation.
 
-## Initial MVS
+For a regular pointy-top hex patch with centre-to-centre spacing (d):
 
-The initial single-cell ecosystem uses one patch depth in each configured horizontal column. One patch depth is sufficient for the first single-cell ecosystem to evolve. This initial one-layer profile is not a permanent one-layer ceiling.
+- side length: (s=d/\sqrt{3})
+- planar area: (A=(\sqrt{3}/2)d^2)
+- volume of each patch: (V=A h)
+- vertical extent of a column: D(q,r)=N(q,r)h; total world depth is the maximum configured column extent.
+
+The shared world configuration owns d, the single uniform h, explicit finite patch membership and each column's layer membership. Stack count may vary by (q,r); patch depth may not. These are not independently mutable per-patch dimensions. Each patch's volume and 3D position are derived.
 
 ## Spatial relationships
 
-- Six existing axial-hex edge-sharing neighbors remain lateral neighbors within the same layer.
-- An explicitly present patch at the same (q,r) in the immediately adjacent layer is a vertical neighbor.
-- Vertical columns may contain different numbers of uniform-depth patches. No missing patch is implicitly created; no wraparound.
-- Whether columns may contain gaps, overhangs, disconnected vertical segments or different horizontal footprints by layer remains open.
-- Organism footprints may span one or more layers only through explicit full-3D footprint validation and existing exclusive-occupancy/atomic-commit rules.
-- Vertical adjacency does not imply automatic material pooling, diffusion, water transfer, energy transfer or organism movement. Cross-layer movement, transport, diffusion, barriers, collision, boundary behavior and inter-layer interfaces require explicit physically valid contracts and conservation/accounting.
-
-## Water-depth and bathymetry reconciliation
-
-This decision supersedes the earlier representation of independently variable continuous geometric/bathymetric depth values assigned to individual patches. Local vertical extent is represented by the number of uniform-depth patches stacked in the relevant column, not by changing the depth of a patch.
-
-The previously approved high-level goal of connected-water equalization by water-surface elevation is retained as an environmental behavior to reconcile with the discrete layered representation. Its discretization, flow paths, rates, wetting/drying, top-patch occupancy/partial fill, bed datum and numerical method remain open. This decision does not authorize runtime hydrodynamic implementation or automatic water movement during initial configuration.
+- The six existing axial-hex neighbors remain the lateral neighbors within a layer.
+- Where a patch exists directly above or below at the same (q,r), it is a vertical neighbor in the adjacent layer. Vertical columns may have different explicit stack counts; gaps, overhangs and disconnected vertical segments remain open.
+- A vertical neighbor exists only when that patch is explicitly present; no implicit patch or layer creation and no wraparound.
+- Patch identity and occupancy remain stable and explicit across layers.
+- Organism footprints may refer to patches in one or more layers, subject to the same exclusive-occupancy and full-footprint validation rules.
+- Cross-layer movement, transport, diffusion, barriers, boundary handling, collision, and environmental redistribution must use explicit physically valid operations and preserve material/energy accounting. Vertical adjacency does not imply automatic pooling or free transfer.
 
 ## Evolutionary and configuration boundaries
 
-Uniform patch depth is a world-geometry invariant, not a per-patch trait or independently evolvable parameter. The architecture does not impose a permanent one-layer ceiling. Additional stacked patches may be present in configured worlds, and later world-changing mechanisms may be considered where scientifically and physically justified. This approval does not establish that organisms can directly create layers, that layer count is genome-controlled, or any mechanism/rate for adding or removing patches.
+Uniform patch depth is a world-geometry invariant, not a per-patch trait and not an independently evolvable patch parameter. The spatial model must not impose a permanent one-layer ceiling: configurations may define additional stacked layers, and later world-changing processes may be considered where biologically and physically justified. This approval does not assert that organisms can directly create layers, that layer count is genome-controlled, or that any particular mechanism/rate for layer creation or extension has been selected.
+
+The one-layer initial MVS profile is a starting condition, not a universal architectural limit. More layers are optional and are not required for initial single-cell viability.
 
 ## Compatibility and supersession
 
-The decision retains finite axial-hex horizontal topology, six lateral neighbors, twelve organism headings, continuous Cartesian position, explicit footprints, exclusive occupancy, local material inventories, and all conservation/transaction invariants.
+This decision retains the approved finite axial-hex tessellation, six lateral neighbors, continuous Cartesian organism positions, twelve organism headings, explicit multi-patch footprints, occupancy validation, and conservation rules.
 
-It supersedes wording that treats the world as permanently two-dimensional, assigns a distinct geometric depth to each patch, requires a continuous nonuniform per-patch bathymetric depth field to represent local vertical extent, or assumes there are no explicit vertical patch layers. The earlier nonuniform water-depth decision is preserved as historical approval context, but its depth representation is superseded. Connected-water surface-elevation equalization remains an approved high-level target pending reconciliation to stacked patches.
+It supersedes any prior wording or interpretation that allows each patch to have an independently variable depth or treats a single two-dimensional patch tessellation as the permanent maximum world geometry. A layer remains a two-dimensional axial-hex tessellation; the complete stacked world is three-dimensional.
 
 ## Required reconciliation
 
-Update Environment/World schema, patch identity and geometry, finite-world membership, spatial adjacency, organism footprints/movement, environmental transport and water-column/bathymetry contracts, initial-world configuration and checkpoint schemas, and visualization/inspection. Do not implement cross-layer mechanics or choose numerical depth values until their contracts and parameters are separately specified.
+Update the Environment/World schema, MVS initial-world scope, world geometry and patch identity contracts, spatial adjacency and movement/transport contracts, world configuration and checkpoint schemas, and visualization/inspection requirements. Do not implement cross-layer mechanics or choose numerical depth values until their contracts and parameters are separately specified.
 
 ## Explicitly unresolved
 
-- Numerical values/calibration of uniform h and centre spacing d.
-- Layer/column footprint rules; gaps, overhangs and disconnected columns.
-- Vertical datum, bed elevation and water-surface mapping to the uppermost water-bearing patch.
-- Whether/how partial occupancy of a top patch is represented.
-- Connected-water equalization and vertical/horizontal transport laws, rates, capacity, energy coupling and time integration.
-- Cross-layer movement, path interpolation, collision, orientation and footprint mapping.
-- Barrier and boundary semantics at lateral edges and top/bottom surfaces.
-- Whether, when and by what mechanism the world may gain or lose patches/layers during a run.
-- Persistence/version migration, spatial indexing and computational scaling.
+- Numerical value and calibration of uniform patch depth (h).
+- Whether all layers must share an identical finite ((q,r)) footprint or may have different finite footprints.
+- Exact physical mapping and tolerances for inter-layer interfaces.
+- Vertical transport/diffusion laws, rates, and energy coupling.
+- Cross-layer movement mechanics, path interpolation, collision and organism orientation.
+- Barrier and boundary semantics at layer edges and top/bottom surfaces.
+- Whether, when, and by what mechanism the world may gain or lose layers during a run.
+- Persistence/version migration for layered worlds.
+- Computational limits and spatial indexing/performance strategy.
 
-No implementation, test, numerical calibration or empirical biological viability is claimed by this documentation decision.
+No implementation, test, numerical calibration, or empirical biological viability is claimed by this documentation decision.
+
+
+## Water-depth reconciliation
+
+The 2026-12-02 continuous nonuniform per-patch bathymetric-depth representation and 2D-only aggregated-column representation are superseded. Local vertical extent is represented by the number of uniform-depth patches stacked in each (q,r) column. The previously approved connected-water equalization target by water-surface elevation remains a high-level behavior pending reconciliation to discrete columns. Bed/base datum, surface derivation, partial top-patch fill, flow paths/rates and wetting/drying remain open. No hydrodynamic runtime implementation is authorized by this decision alone.
