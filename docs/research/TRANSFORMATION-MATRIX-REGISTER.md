@@ -3444,7 +3444,7 @@ No exact species/strain, wall chemistry, recipes, quantities, coefficients, kine
 
 ### 13.34 AUD-120 — Minimum M1 environmental profile and nutrient-dependency proposal
 
-**Status:** Evidence review complete; bounded environment direction recommended for user confirmation. **Authority:** AUD-107, AUD-109, AUD-112, AUD-117, AUD-119 and comparative nutrient/fermentation/PG literature.
+**Status:** APPROVED as the bounded M1 environmental direction under AUD-121. **Authority:** explicit user approval on 2026-12-03; Matrix §13.35.
 
 #### 13.34.1 Design objective
 
@@ -3509,3 +3509,44 @@ AUD-120 is a profile proposal, not a validated growth medium. It does not establ
 - Bolotin A et al. 2001. “The complete genome sequence of the lactic acid bacterium *Lactococcus lactis* ssp. lactis IL1403.” *Genome Research* 11:731–753; PMCID: PMC311110.
 - Chapot-Chartier MP, Kulakauskas S. 2014. “Cell wall structure and function in lactic acid bacteria.” *Microbial Cell Factories* 13(Suppl 1):S9; PMCID: PMC4155827.
 - Typas A et al. 2012. “The bacterial cell wall.” *Cold Spring Harbor Perspectives in Biology* 4:a000762; PMCID: PMC3282409.
+
+
+### 13.35 AUD-121 — Approval of the minimum M1 environmental envelope (2026-12-03)
+
+**Status:** APPROVED by explicit user decision. **Authority:** user approval of the AUD-120 proposal; this section records the approved scope and its limits.
+
+#### 13.35.1 Approved environmental class
+
+The M1 profile shall use a **controlled, aqueous, chemically defined, low-oxygen/anaerobic environment**. The approval establishes environmental classes and intended baseline modes, not a validated medium or complete source-to-product network.
+
+- Glucose is the selected primary fermentable substrate for the existing D1 uptake and strict homolactic D2 baseline.
+- Water is present as the solvent and physical environmental material. Inorganic ions/salts are available as a defined environmental class, with exact identities and required quantities still open.
+- Nitrogen, phosphorus and sulfur shall be provided from chemically defined abiotic source candidates. Exact species/speciation, D4 acquisition compatibility, D5 processing routes, complete constituent disposition and functional-pool mappings remain open.
+- Anabolic precursors, amino acids, membrane-lipid precursors, vitamins and cofactors may be supplied only where required by the selected genotype and machinery and where their provenance, accessibility, ownership and accounting are explicit. The synthetic genotype is not assigned the auxotrophies of any particular natural *Lactococcus* strain.
+- pH, buffering, temperature, osmolarity/ionic strength and water activity remain explicit profile parameters. No numerical values or unlimited buffer/product sink are approved.
+- Chemically defined organic inputs require explicit abiotic provenance. Yeast extract, peptone, casein, lysate, undefined biological extracts, external biomass, detritus and biological waste remain excluded as default environmental sources under EVO-MAT-002.
+
+#### 13.35.2 Approved M1 baseline scope
+
+The approved intended environmental/baseline modes are:
+1. Glucose acquisition through the selected D1 baseline.
+2. Strict homolactic fermentation through the selected D2 baseline.
+3. Lactate retention and/or export as a profile-configured disposition; the exact boundary flux, transport realizer, product-capacity behavior and pH feedback remain to be closed.
+4. Environmental water and inorganic-ion availability, without presuming that environmental availability itself credits an intracellular inventory.
+5. Selected precursor acquisition and/or biosynthesis only after the relevant G2/G3/G4/G5 dependencies and accounting routes are explicitly closed.
+6. At least one material- and energy-accounted D8 maintenance action remains an M1 exit requirement under AUD-112; this environmental approval does not establish that its route is feasible.
+
+Oxygen-dependent respiration, photosynthesis, alternative fermentation end-products, motility-driven nutrient search, HGT, dormancy/sporulation, external biological feeding, reproduction and D10-dependent growth are not enabled by this M1 environmental decision. They remain possible later profile extensions only after their own compatibility and dependency closure.
+
+#### 13.35.3 Explicit limits and unresolved dependencies
+
+- **R1 water remains open.** Water is an environmental solvent/material, not automatically an intracellular or spendable R1 inventory. Environmental availability, membrane exchange or transport, organism-associated ownership, osmotic/volume consequences and any modeled energy effect require an explicit interface decision.
+- N/P/S source species and D4/D5 routes remain unresolved. One acquired-material inventory remains authoritative; N/P/S are composition metadata, not separate spendable inventories.
+- PG precursor synthesis and assembly, membrane-lipid precursor supply, amino-acid/protein synthesis, cofactors and ions remain to be closed against the selected envelope and maintenance machinery. Peptidoglycan is not R8.
+- Lactate disposition and pH feedback, founder ATP reserve, first-action feasibility and first D8 maintenance feasibility remain open.
+- Exact nutrient species, concentrations, ratios, pH, temperature, buffer formulation, water activity, genotype-specific auxotrophies, kinetic parameters, ATP costs/yields and a complete growth-medium recipe are not selected by this approval.
+- This approval does not establish growth, repair, viability, quantitative conservation, implementation readiness, simulation success or test results.
+
+#### 13.35.4 Next dependency
+
+Proceed with the R1 water interface before selecting exact nutrient species or populating the G1 founder manifest. The next audit must distinguish environmental water availability from organism-associated water state and specify how exchange, ownership, capacity/volume, osmotic effects and transaction accounting are represented without inventing a hidden water inventory or assuming that all water movement is energy-free.
