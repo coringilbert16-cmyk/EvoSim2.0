@@ -4284,3 +4284,141 @@ Specified, not executed:
 - **PG-REP-20:** heritable changes can alter compatible pathway/structure traits without bypassing biological and accounting constraints.
 
 **Status:** Coarse-grained PG representation and pathway interfaces specified. Acceptance cases are NOT EXECUTED. No exact precursor route, enzyme inventory, numeric parameter, runtime schema, implementation, test passage, simulation or viability result is claimed.
+
+## AUD-130 — Cross-subsystem M1 representation and state-ownership reconciliation
+
+**Status:** APPROVED by user on 2026-12-04. This audit reconciles the approved M1 architecture and AUD-127–129 coarse-grained representation rules across environment, spatial world, cellular envelope, PG, material inventories, energy, information, machinery/capabilities, lifecycle and transaction execution. It records no new biochemical recipe or quantitative parameter and does not claim implementation or validation.
+
+### 1. Audit result
+
+No direct contradiction was identified among the reviewed approved M1 contracts. The same state-ownership and adaptive-resolution principles can be applied across the subsystems without requiring molecule-level simulation or duplicated inventories.
+
+This is **architectural consistency, not closure**. Multiple profile-specific interfaces remain unresolved, especially precursor supply, operation granularity, energy coupling, membrane/PG mechanics, exact machinery and quantitative spatial/physical relations. Unresolved does not mean zero, absent, free, or implicitly supplied.
+
+### 2. One cross-subsystem state ontology
+
+Every proposed state variable is classified under AUD-128 as exactly one of:
+- **Authoritative state:** independently stored, owned state changed only by authorized initialization or committed operation.
+- **Derived state:** computed from authoritative state and versioned model rules; not separately spendable or mutated.
+- **Configuration/trait:** versioned inherited or run-level constraint on possible behavior; not current material quantity.
+- **Observation/diagnostic:** reported result with no independent world-state effect.
+
+A quantity may have multiple views or summaries, but only one authoritative owner and one spendable representation. A derived diagnostic must never be fed back as an independent inventory or resource.
+
+### 3. Cross-subsystem ownership and representation crosswalk
+
+| Subsystem | Authoritative representation | Derived/configuration/diagnostic boundary |
+|---|---|---|
+| Environment/world | Patch identity, adjacency, local environmental material quantities, environmental conditions and boundary/reservoir state where enabled | Concentration/activity, gradients, exposure and accessibility are derived from declared local state and model rules unless explicitly represented as independent state |
+| Spatial patch geometry | Uniform-depth patch units; additional world depth is represented by stacking patches/layers | No variable per-patch depth or within-patch vertical coordinate by default; spatial summaries and organism footprint are derived/declared separately |
+| Organism | Organism identity, position/footprint, lifecycle status and links to owned biological state | Genotype, expression, physiological state and realized events remain distinct dimensions; location does not duplicate patch material |
+| Cytoplasmic membrane | One aggregate membrane structure with owned composition, integrity/condition and enabled functional properties | Permeability, effective transport capacity and area may be derived from aggregate composition/condition and traits, or stored only where independently variable and consequential; no lipid agents |
+| PG sacculus | One aggregate structure-owned glycopeptide composition, condition/integrity and enabled architecture/mechanical properties | Cross-link descriptors, effective strength, thickness/coverage and lysis predicates may be derived or configured; no per-strand/stem/cross-link agents |
+| Other structures | Aggregate structure with exclusive owned composition and condition | Additional compartments/organelles/local zones only when an approved profile outcome requires them |
+| Acquired material | One organism-owned acquired-material inventory, with typed material identities and full represented composition/provenance | N/P/S are composition metadata, not separately spendable inventories; source composition summaries do not duplicate material |
+| Functional R1–R10 pools | Existing approved functional resource-pool abstractions, each with one authoritative ownership location | Chemically named precursor/intermediate states remain typed aggregate material states; no new R-type and no credit based only on elemental content |
+| PG precursor/carrier states | Typed aggregate quantities only where separately available, consumed, produced, stored, delayed or consequential; carrier-equivalent partitioned across exclusive states | Carrier-state totals and pathway summaries derive from the one conserved carrier inventory; carrier scaffold and attached cargo cannot be counted twice |
+| Energy | One organism-owned ATP (E) reserve/ledger; any other energy store/potential must be explicitly enabled and separately typed | Substrate chemical energy is not a shadow ATP inventory; gradients/potentials/work/dissipation are represented only if the profile needs them |
+| Information | Heritable payload/template instances or references with explicit ownership and copying semantics; physical carrier material separately owned | Genome-configured traits, expression and copy outcomes are distinct; payload copying does not create carrier or material |
+| Machinery/capability | Aggregate functional realizers with consequential capacity/abundance, activity, condition, selectivity, localization class and dependencies | Genotype-configured potential, expressed machinery, physiological activity and realized operation flux are not interchangeable |
+| Process/transactions | AUD-078–089 request, execution, evaluation, commit, provenance, retry and idempotency records | Process records are not biological material, energy reserves or independent world-state effects |
+
+### 4. Spatial reconciliation
+
+The world remains spatially explicit at the patch level. Each patch has uniform depth. Additional three-dimensional depth is represented by stacking patches/layers; patch depth itself is not a per-patch mutable parameter. At the initial single-cell ecosystem stage, one patch depth is sufficient. This preserves the approved uniform-depth model without forcing intracellular molecular coordinates.
+
+Spatial resolutions are independent:
+- World-level patch location, adjacency, local inventory and organism footprint remain explicit.
+- Intracellular localization defaults to typed functional classes (e.g. cytosolic, membrane-associated, membrane external face, structure-incorporated).
+- Membrane face distinctions can be represented as typed interface states without molecular positions.
+- Within-patch gradients, sub-patch fields, intracellular zones, local PG insertion sites or finer geometry require a concrete outcome and AUD-128 refinement case.
+- No organism may access material from a neighboring patch merely because its footprint overlaps a region; each material transfer identifies its authoritative local source/destination and follows the relevant operation contract.
+
+This reconciles the patch world with AUD-124 water exchange and AUD-129 carrier translocation: patch-local environmental water is transferred to/from organism R1 through the membrane interface; lipid II translocation changes a typed membrane-face state without requiring molecular coordinates.
+
+### 5. Material and structure ownership reconciliation
+
+- Environmental source material, acquired material, functional R-pools, typed intermediates, carrier states and structure-owned material are distinct ownership/state locations, not parallel copies of the same quantity.
+- D4 transfers complete represented source material and co-constituents to the one acquired-material inventory. It does not silently fractionate or credit an R-pool.
+- D5/D6 and supporting operations transform explicitly declared inputs into fully dispositioned outputs. A functional R-pool credit requires compatible identity/form mapping, not just a matching element.
+- Structure incorporation moves material from its prior authoritative inventory/state into structure-owned composition in the same atomic commit. Material cannot remain spendable after incorporation.
+- A typed chemical intermediate may be an authoritative aggregate pool if its independent storage/availability affects behavior. If it exists only inside a single atomic operation, it need not be materialized as a separate persistent inventory.
+- PG's UDP-sugar/peptide/carrier states remain chemically distinguishable where required by AUD-126/129; this does not create a separate PG molecule inventory outside the existing material ownership model.
+- Reusable catalysts and carrier scaffolds are not consumed as product material. Their condition, state transitions, recycling, loss and coproducts remain explicit.
+- Functional status, physical material, structure organization and ownership are separate dimensions. Damage or loss of function does not create free recovered material.
+
+### 6. Water, membrane and PG mechanical interface
+
+- Environmental water is local environmental material in the patch; it is not an environmental R1 pool.
+- R1 is the single organism-owned functional water pool. AUD-124's mvs.water.passive_membrane_exchange transfers equal represented quantities between one identified local patch and that organism's R1 inventory.
+- Bound/chemically incorporated water is not simultaneously spendable as free R1. Water used or produced by chemical transformations requires explicit route-specific material accounting.
+- The cytoplasmic membrane is the selective barrier and the interface governing passive water exchange. PG is the external mechanical sacculus; it is not a second selective membrane.
+- Membrane permeability/condition and PG mechanical properties may jointly affect water/volume/turgor outcomes, but they remain properties of distinct structures. A single volume/turgor outcome must not be stored as duplicated independent state in both structures.
+- Water activity/osmotic-potential relations, permeability/area scaling, cell volume, turgor, PG mechanics and lysis thresholds remain unresolved quantitative model dependencies. AUD-124 does not authorize an invented flux law or capacity.
+
+### 7. Energy reconciliation
+
+- ATP (E) remains the single intracellular spendable energy currency with one authoritative organism-owned ledger.
+- ATP is not an R-pool, acquired-material constituent, environmental resource, or D8/D9/D10 process-owned balance.
+- Material substrate and its chemical energy are represented once in the material inventory; its transformation's energy coupling is recorded in the same atomic operation. No duplicate shadow substrate-energy inventory.
+- D1 selected passive glucose uptake remains ATP-neutral; D2 strict homolactic v1 retains the approved abstract +2 ATP per glucose-equivalent. These definition-specific rules do not imply that all other operations are neutral.
+- Passive water passage under AUD-124 has direct ATP delta zero; this does not assert zero total-energy transfer where mechanical work, turgor storage or dissipation are modeled.
+- PG precursor activation/synthesis, carrier handling/recycling, translocation, polymerization, cross-linking and remodeling have route-specific unresolved energy effects. No ATP-per-repeat or generic zero cost is assigned by AUD-129.
+- Total thermodynamic closure is not established. Any future model of other energy stores, gradients, work or heat must use explicit non-duplicative state and boundary accounting.
+
+### 8. Information, machinery and evolutionary-state reconciliation
+
+- Heritable payload/template is distinct from physical R10 carrier material. Copying payload does not synthesize or allocate a carrier.
+- Genome-configured capability/trait potential is not expressed machinery; expressed machinery is not instantaneous physiological activity; activity is not realized material/energy flux. The latter occurs only through committed operations.
+- Aggregate machinery supports evolutionary variation in capacity, activity, selectivity, regulation, localization class and alternative realizers without individual protein agents.
+- A capability is grounded in physical realizers, material, energy and environmental prerequisites under G2. A declared trait cannot conjure missing machinery or inventory.
+- Genetic, regulatory, developmental, physiological and environmental effects remain separately assessed under AUD-090. Evolution may gain, modify, lose, replace or specialize mechanisms only through biologically coherent transitions and ordinary accounting.
+- Founder initialization may include a fully formed cell, membrane, PG, machinery, payload, material and energy as explicit G1 initial conditions. No pre-time-zero causal transaction history is required. This is not an exemption for any post-time-zero event or descendant.
+
+### 9. Process and transaction reconciliation
+
+- D8–D10 remain genome-configured ProcessDefinitions coordinating underlying operations; they do not own material, ATP, structure or carrier ledgers.
+- Each underlying atomic operation retains AUD-089 request identity, execution/evaluation, state-version checks, complete input/output disposition, atomic material/energy commit, provenance and idempotency.
+- A process request or proposed pathway step is not a committed effect. A failed/deferred/unresolved operation does not partially debit or credit authoritative state unless a separately valid intermediate is explicitly committed as its own operation.
+- Prior valid commits are not rolled back when a later process step fails. Retries cannot duplicate material, carrier, energy, structure or information effects.
+- Process completion and derived diagnostics must read committed state; they cannot create hidden cleanup, resource reservation or material movement.
+
+### 10. Reconciliation findings and unresolved seams
+
+**No direct contradiction found** across the reviewed approved contracts. The following are explicit open interfaces, not inconsistencies that should be hidden by assumptions:
+
+1. **PG precursor supply:** no complete D4/D5/D6 abiotic source-to-precursor routes or G1 quantities have been selected.
+2. **PG operation granularity:** exact canonical operation mapping and transaction boundaries for precursor synthesis, carrier loading, translocation, polymerization/transfer and carrier recycling remain to be decided.
+3. **PG machinery graph:** exact M1 functional realizers, alternative routes and bootstrap dependencies remain open under G2.
+4. **D7/D8 implementation contract:** PG-specific assembly and the detailed operation catalogue for insertion/remodeling/repair/turnover remain to be formalized against existing D-category contracts.
+5. **Energy closure:** PG route-specific ATP/energy coupling and broader total-energy/heat accounting remain open.
+6. **Membrane/PG mechanics:** quantitative coupling among permeability, water potential, volume, turgor, wall mechanics and lysis remains open.
+7. **Patch/organism geometry:** units, organism footprint rules, movement/contact and any finer spatial resolution remain profile/implementation questions; uniform patch depth and layer stacking are the approved spatial principle.
+8. **Information/reproduction:** D9 reproductive strategy, physical carrier synthesis/allocation, candidate establishment and failure disposition remain M2 work; no reproduction is implied by M1.
+9. **Executable state schema and tests:** AUD-128/129/130 are conceptual contracts. No implementation, tests or simulation have been run.
+
+### 11. Acceptance cases
+
+Specified, not executed:
+- **XSR-01:** every variable has exactly one authoritative/derived/configuration/diagnostic classification.
+- **XSR-02:** one physical quantity has one authoritative owner and no duplicate spendable representation.
+- **XSR-03:** environmental, acquired, R-pool, typed intermediate, carrier and structure-owned quantities remain distinct.
+- **XSR-04:** N/P/S composition metadata is not independently spendable.
+- **XSR-05:** R-pool credit requires compatible functional identity/form mapping.
+- **XSR-06:** structure incorporation atomically transfers ownership and prevents double spending.
+- **XSR-07:** membrane and PG remain distinct structures with distinct selective/mechanical roles.
+- **XSR-08:** environmental water remains patch-local and distinct from organism R1; passive exchange follows AUD-124.
+- **XSR-09:** bound/chemically incorporated water is not also free R1.
+- **XSR-10:** membrane/PG coupled effects do not duplicate volume, turgor or material state.
+- **XSR-11:** ATP is the single spendable energy ledger; material chemical energy is not double-counted.
+- **XSR-12:** unresolved energy coupling is never silently assigned zero.
+- **XSR-13:** payload and physical carrier remain distinct.
+- **XSR-14:** genotype, expressed machinery, physiological activity and committed flux remain distinct.
+- **XSR-15:** D8–D10 coordinate; underlying operations own atomic state effects.
+- **XSR-16:** request, execution, evaluation and commit records cannot themselves mutate biological state.
+- **XSR-17:** founder G1 initialization is distinct from all post-time-zero and descendant changes.
+- **XSR-18:** patch depth is uniform; 3D depth is represented by stacking patches; one patch depth suffices for the initial single-cell ecosystem.
+- **XSR-19:** intracellular and world spatial resolution can vary independently; finer resolution requires an AUD-128 refinement case.
+- **XSR-20:** any claimed consistency is distinguished from route closure, implementation, test passage and viability.
+
+**Final status:** Cross-subsystem conceptual representation and ownership contracts reconciled without a direct contradiction in the reviewed approved decisions. Open interfaces are explicitly listed. XSR-01–XSR-20 are specified, NOT EXECUTED. No software schema, implementation, test passage, simulation, full conservation proof or biological viability result is claimed.
