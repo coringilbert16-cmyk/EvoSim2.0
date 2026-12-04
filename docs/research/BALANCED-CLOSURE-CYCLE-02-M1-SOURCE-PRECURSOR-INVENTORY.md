@@ -102,7 +102,7 @@ These are explicit open decisions, not hidden assumptions:
 7. Whether PMF is represented explicitly or by a validated aggregate coupling contract.
 8. Membrane phospholipid headgroup and assembly route.
 9. Nucleotide and NADPH regeneration route.
-10. Phase-volume ownership and update convention.
+10. Phase-volume ownership and update convention — RESOLVED at decision/interface level by BCC2-VOL-DEC-01 and BCC2-VOL-MAP-01; runtime integration remains open.
 
 Do not choose all values from one reference strain by convenience. Use the selected functional requirements and complete route evidence to determine the smallest coherent profile that retains evolutionary alternatives.
 
