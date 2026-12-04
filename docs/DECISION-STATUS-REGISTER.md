@@ -1319,3 +1319,15 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - The first cycle will produce an integrated gap/dependency inventory and mutually reconciled source-to-function, energy, structure-lifecycle, information, process, lifecycle-boundary, spatial and executable traceability deliverables.
 - AUD-131–135 are not a mandated sequential subsystem queue; candidate tasks are re-prioritized inside each balanced cycle.
 - Initial baseline is grounded in the current transformation matrix, decision register and category/R1–R10 audit. It is not an exhaustive audit of every repository artifact or live board page. The tldraw Governance & Traceability page now contains a read-back-verified AUD-131 card; full board-wide reconciliation remains outstanding.
+
+
+### BCC1-WP-01 — Balanced Closure Cycle 1 shared interface packet (2026-12-04)
+
+**Status:** Recorded as a cross-system specification artifact; no new biological decision. **Authority:** [Shared Interface Work Packet](research/BALANCED-CLOSURE-CYCLE-01-SHARED-INTERFACE-PACKET.md).
+
+- Integrates glucose/lactate, passive water exchange, D4–D7 structure-material preparation, PG maintenance, information/carrier, capability/bootstrap, spatial and executable traceability interfaces.
+- Confirms that the abstract glucose/lactate and passive-water transaction boundaries are better specified than their full physical/machinery realization. D4→D5→D6→D7 remains a preparation spine with source/recipe/energy gaps.
+- Founder t0 initialization does not establish post-t0 maintenance. No M1 structural self-maintenance route is currently closed.
+- Only D1, D2 and passive water exchange have the stated direct ATP effects; unresolved route energy effects remain unresolved.
+- The next balanced pass classifies the minimum M1 capabilities as founder-seeded, post-t0 route-supported, optional/deferred or unresolved, while retaining material, energy, spatial and schema dependencies.
+- All prior acceptance cases remain specified, NOT EXECUTED; no implementation, tests, simulation or viability claim is made.
