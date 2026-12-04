@@ -30,7 +30,7 @@ Its essential structure has three connected domains:
 
 These domains are connected, but their material pools and states must not be conflated. For example, suspended particulate matter, deposited sediment material and dissolved species are different environmental states even if material can move between them through later modeled processes.
 
-The existing finite axial-hex patch world remains the spatial foundation. The blueprint does not introduce a new grid or assume a full three-dimensional voxel world.
+The finite axial-hex patch tessellation remains the horizontal spatial foundation. Under EVO-WORLD-002 the world is three-dimensional: every patch has the same invariant depth h and patches stack vertically. Each horizontal (q,r) column may contain a different count of explicitly present patches. This is a layered axial-hex prism world, not a permanently two-dimensional grid and not an unrestricted cubic voxel grid.
 
 ## 3. Spatial and physical representation
 
@@ -46,19 +46,19 @@ The world should support:
 
 The categories describe environmental context, not a required fixed map layout. A recipe or user-authored configuration determines where those contexts occur.
 
-### 3.2 Water-column and depth representation — ESTABLISHED AT THE CONCEPTUAL LEVEL
+### 3.2 Uniform patch depth and stacked water-column representation — EVO-WORLD-002 ESTABLISHED; HYDROLOGY MECHANICS OPEN
 
-- Each hex patch has **one aggregated water column**; there are no explicit vertical water layers in the initial two-dimensional representation.
-- Each patch has its own **local water depth**, and the configuration must support nonuniform depths across patches. Different patches may therefore have different water volumes and depths.
-- The patch's bottom/bed elevation is represented separately from its water depth. Water-surface elevation is derived from bed elevation plus local water depth. This permits a shared/equalizing water surface while preserving different depths over uneven bottom topography.
-- Local water quantity/volume is accounted for per patch. The existing world-wide nominal effective depth used by the regular-hex geometry/capacity calculation is **not** the new patch-specific bathymetric depth field and must not be conflated with it.
-- Water depth is a physical property, not a separate accessibility score.
-
-The conceptual choice of one aggregated column, nonuniform per-patch depth, and connected-water equalization by water-surface elevation is approved. Exact schema, model-relative vertical datum, depth ranges, water-surface handling, and capacity/phase-volume reconciliation remain to be specified. The model does not need exact measured bathymetry from a particular real lake: bed elevations/depths are configurable environmental parameters selected to create the variation needed by the simulation. Existing aqueous phase-volume ledger support is not by itself a complete bathymetry or water-flow model.
+- Every individual patch is a uniform-depth prism with the same world-configured depth h. No patch has its own independently variable geometric depth.
+- Three-dimensional space is represented by vertically stacking explicitly present patches at the same horizontal axial coordinate (q,r), distinguished by layer index k.
+- The number of stacked patches may differ by horizontal column. Local vertical extent is therefore represented by patch count × h, not by a continuous per-patch depth field.
+- The initial single-cell MVS uses one patch depth. This is sufficient for the initial ecosystem and is not a permanent one-layer limit.
+- Patch volume is derived from planar hex area and uniform depth: A=(√3/2)d² and V=A·h. Numerical d and h remain open.
+- The 2026-12-02 continuous nonuniform per-patch bathymetry field and 2D-only aggregated water-column representation are superseded. The approved connected-water equalization by water-surface elevation remains a high-level target, but it must be reconciled to discrete stacked columns.
+- Bed datum, water-surface derivation, wet/dry semantics, partial occupancy of the top patch, and whether gaps/overhangs/disconnected columns are permitted remain open. Do not invent them.
 
 ### 3.3 Connected-water equalization and hydrological scope — ESTABLISHED PRINCIPLE; MECHANICS OPEN
 
-Water-bearing patches that are connected through adjacent hex edges exchange water and tend toward equalization of **water-surface elevation**. Connected patches in the same water body tend toward a common surface elevation, subject to bed elevations and any explicitly modeled barriers or disconnected components. Local depths and per-patch water volumes can therefore differ.
+Water-bearing patches that are connected through adjacent hex edges exchange water and tend toward equalization of **water-surface elevation**. Connected water-bearing columns retain the approved tendency toward a common water-surface elevation, subject to their base elevations and any explicitly modeled barriers or disconnected components. Local vertical extent is represented by differing counts of uniform-depth patches; exact equalization mechanics in the discrete model remain open.
 
 Water transfers must:
 - occur only between adjacent patches under the existing spatial-transfer constraint;
