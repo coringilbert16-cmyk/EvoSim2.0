@@ -1,0 +1,85 @@
+# Balanced Closure Cycle 6 — M1 Founder Demand and Continuity Matrix
+
+**Record:** BCC6-M1-DEMAND-CONTINUITY-01  
+**Date:** 2026-12-04  
+**Status:** Integrated dependency audit and closure work plan; no new transporter, enzyme set, source recipe, stoichiometric coefficient, kinetic parameter or M1 viability claim is approved.  
+**Authority:** AUD-089, AUD-112, AUD-117–130; BCC4-D1-D10-MATRIX-01; BCC4-SOURCE-LIFECYCLE-01; BCC5-SOURCE-STRATEGY-01; BCC5-AA-DEC-01.
+
+## 1. Purpose
+
+Translate the approved M1 architecture and source policies into one aggregate founder demand/continuity matrix. The goal is to identify what the fully formed T0 founder must contain, what must be renewed after T0, and which source, energy, structure and transaction dependencies remain open.
+
+This is not a molecule-by-molecule cell model. It uses functional machinery classes, aggregate material demands, typed precursor pools, one aggregate membrane, one aggregate PG sacculus and the existing AUD-089 transaction model. Individual proteins, peptides, lipids or molecular coordinates are not simulated unless a concrete outcome later requires them.
+
+## 2. Governing constraints
+
+1. T0 may contain a fully formed, functional founder with finite declared inventories, machinery and structures. No modeled prehistory is required.
+2. T0 seeding is initial-state construction, not a post-T0 acquisition, synthesis or assembly transaction.
+3. Every post-T0 change uses ordinary D1–D8/supporting operations and AUD-089. No founder-only exception.
+4. Each material, ATP, cofactor/carrier, structure, information, spatial and phase-volume effect has one authoritative owner and participates in the same atomic commit where affected.
+5. Unknown is not zero. No uptake, synthesis, assembly, repair or export energy effect is assumed free.
+6. Approved source directions are policies, not closed transport or reaction routes: staged hybrid nitrogen; orthophosphate-primary phosphorus; cysteine-primary reduced sulfur; selective hybrid amino-acid supply/biosynthesis.
+7. Exact recipes and quantities follow from selected functional demand and complete routes, not arbitrary universal nutrient lists.
+8. T0 composite stock remains finite heterogeneous material. Only constituents with valid enabled D5/D6 processing routes are usable; unsupported fractions remain accounted residual/unprocessed material.
+
+## 3. Aggregate founder demand and continuity matrix
+
+| Functional system | Aggregate capability required at T0 | Post-T0 continuity requirement | Material/source demand | Energy/cofactor/structure dependencies | Closure status |
+|---|---|---|---|---|---|
+| Boundary and water balance | Selective cytoplasmic membrane; external PG sacculus; passive water-exchange capability | Preserve membrane/wall integrity; water and solute state remain feasible; repair or replacement via ordinary operations | Water and ions; membrane lipid precursors; PG precursors | AUD-124 passive water exchange has direct ATP delta 0; quantitative osmotic, volume, turgor and mechanical effects remain open | Interface approved; quantitative physics and renewal open |
+| Glucose acquisition (D1) | Selective non-group-translocating passive uptake realizer compatible with unchanged glucose transfer | Maintain/repair the transporter and membrane interface | Patch-local glucose → organism R6, equal quantity | Direct ATP delta exactly 0 for approved passive D1; glucose-specific driving relation, capacity and rate remain open | Transfer equation approved; realizer and kinetics open |
+| Homolactic metabolism (D2) | Functional aggregate homolactic pathway and required redox machinery | Maintain/replace essential pathway machinery and cofactors | R6 glucose-equivalent → 2 lactate-equivalents | +2 abstract ATP per glucose-equivalent, applied once across aggregate boundary; redox regeneration abstracted inside boundary | Net equation/yield approved; full route, limits and kinetics open |
+| Lactate disposition (D3) | Lactate handling capacity; export capability only if selected | Maintain safe product capacity and local environmental disposition | Organism lactate ↔ same local patch | ATP/PMF/proton coupling remains unknown, not zero; local acidification and capacity consequences need explicit model | Transfer boundary specified; mechanism and energy open |
+| Defined nutrient acquisition (D4) | Selective uptake capabilities for each enabled environmental source | Maintain each transporter/interface through ordinary renewal | Approved source directions: glutamine/glutamate candidate direct N inputs with ammonium alternative; orthophosphate primary P; cysteine primary reduced S; finite amino-acid set derived from demand | Every transporter requires route-specific coupling; equal environmental debit/acquired-material credit; no source identity loss | Source policies approved; exact transporters and energetics open |
+| Nitrogen and precursor processing (D5) | Required processing capability for selected nitrogen sources and precursor formation | Renew enzymes/cofactors and maintain substrate supply | Nitrogen-bearing acquired compounds; carbon skeletons and other route co-inputs | GS/GOGAT-like alternative requires ATP, reducing equivalents and carbon skeletons; direct glutamine/glutamate route still needs downstream accounting | Candidate route only; species-level chemistry open |
+| Amino-acid supply and biosynthesis | Aggregate amino-acid acquisition and only those biosynthetic capabilities actually enabled | Replenish amino-acid pools for machinery renewal and PG precursor synthesis | Finite abiotic amino-acid set sufficient for actual founder machinery and PG chemistry; internal synthesis where complete | Nitrogen/carbon/sulfur allocation; ATP and redox per selected route; no universal auxotrophy list | Policy approved; exact set/amounts and route coverage open |
+| PG sugar precursors | Functional aggregate precursor synthesis capability | Replenish UDP-GlcNAc and UDP-MurNAc through ordinary D5/D6 operations | Glucose-derived carbon; nitrogen donor; phosphate/nucleotide and other typed precursors | UTP, PEP, NADPH, acetyl-CoA and route-specific energy/cofactor effects | Qualitative pathway mapped; equations and route realizers open |
+| PG stem and bridge precursors | Functional stem assembly, stereochemical conversion and bridge installation capabilities | Replenish stem/bridge precursor pool for sacculus repair and growth | L-Ala, L-Glu-derived γ-D-Glu (or a separately supported source), L-Lys, L-Asp-derived D-Asp, D-Ala-D-Ala | D-Ala formation and D-Ala-D-Ala ligation require supported transformations; L-Asp→D-Asp racemization and ATP-dependent AslA bridge ligation must be explicit. Exact ATP/cofactor costs are not assumed | Chemotype approved; precursor route equations and energetic effects open |
+| PG carrier and sacculus assembly | Aggregate sacculus, reusable undecaprenyl carrier states, lipid I/II loading/translocation and polymerization/crosslinking machinery | Carrier recycling; PG remodeling/repair; preserve exclusive carrier state and sacculus ownership | UDP-sugars, completed stem/bridge precursors, conserved carrier | MraY/MurG-like functions, translocation, PBPs and hydrolase/remodeling capabilities; target-specific energy effects | Aggregate representation approved; complete lifecycle route open |
+| Membrane lipid production and renewal | Aggregate membrane and functional lipid synthesis/assembly capability | Produce/assemble/integrate new lipids; repair and turnover without founder-only seed | Acetyl-CoA/carbon, phosphate, glycerol-phosphate/headgroup precursors, required ions | FASII-like synthesis requires route-specific ATP and reducing equivalents; downstream acyl transfer/headgroup route for selected profile is not closed | Candidate architecture only; route and insertion open |
+| Nucleotide and cofactor supply | Functional aggregate nucleotide/cofactor pools and regeneration machinery required by enabled routes | Replenish NTPs and redox/transfer cofactors for expression, PG, membrane and metabolism | Carbon, nitrogen, orthophosphate and any defined salvage substrates | ATP is sole spendable abstract energy ledger; UTP/GTP/CTP, NAD(P)(H), PEP, acetyl-CoA and carriers remain distinct typed states | Minimum species and regeneration routes open |
+| Expression and machinery renewal | Information payload, physical carrier, translation/expression capability and essential expressed machinery | Replace essential lost/damaged machinery using ordinary D4–D8 operations | Aggregate amino-acid demand, NTPs, cofactors, ions and water | Translation/charging and expression energy must be represented at the chosen coarse-grained boundary; no individual protein agents required | T0 seeding permitted; post-T0 renewal graph open |
+| D8 maintenance coordination | Functional maintenance/repair coordination capability | At least one complete target-specific maintenance graph executes; preferably cover PG, membrane and machinery together | All precursor and material demands of selected target operations | D8 owns no direct material/ATP effects; each child operation has its own AUD-089 commit and failure/retry behavior | Coordinator specified; no target-specific M1 graph closed |
+
+## 4. Amino-acid demand: stereochemistry matters
+
+The approved PG chemotype fixes a limited, explicit structural demand, but does not by itself finalize the whole founder amino-acid recipe.
+
+- The stem requires L-Ala, γ-D-Glu, L-Lys and D-Ala-D-Ala.
+- The bridge requires D-Asp attached to L-Lys³; the approved candidate path is L-Asp racemization followed by ATP-dependent AslA ligation.
+- The route must not assume that D-Ala, D-Glu or D-Asp are automatically available because the corresponding L-amino acid is supplied. Each stereochemical conversion or direct source requires an explicit supported realizer.
+- D-Ala-D-Ala formation is a distinct precursor operation; its substrate and energetic accounting must be explicit.
+- Protein/machinery demand adds an aggregate composition requirement derived from the actual selected founder functional machinery. No exact amino-acid vector can be specified before that machinery set is bounded.
+- Therefore the external source set must cover only the actual founder demand not met by complete enabled internal routes. This is a finite defined set, not a universal 20-amino-acid recipe.
+
+## 5. Cross-system closure sequence
+
+Advance all connected gaps together, without prematurely completing one isolated pathway:
+
+1. **Founder demand contract:** bound the minimum functional machinery classes and their aggregate substrate/cofactor requirements. Do not select individual proteins or a strain genome as a shortcut.
+2. **PG precursor graph:** close sugar, stem, stereochemical conversion, D-Ala-D-Ala, D-Asp/AslA, carrier, translocation, polymerization and remodeling effects at a consistent coarse-grained level.
+3. **Membrane renewal graph:** select one coherent profile-compatible fatty-acid/phospholipid assembly and insertion route, or document why an alternative is required.
+4. **Carbon/energy integration:** preserve D1 transfer and D2 +2 net ATP boundary; close D3 lactate disposition; ensure precursor carbon branches, ATP and redox carriers do not double-count or appear freely.
+5. **N/P/S/amino-acid acquisition:** close source-specific D4 transport and D5 processing with source depletion, destination credit, constituent balance, transport energy and local availability.
+6. **Machinery renewal:** connect aggregate expression to finite amino-acid, nucleotide, cofactor, energy and information dependencies; show at least one essential machinery class can be renewed.
+7. **AUD-089 executable trace:** for each candidate vertical-slice operation, identify immutable request, pinned definition, snapshot evaluation, complete effect vector, owner validation, atomic commit, history and idempotent retry.
+8. **Validation:** turn each closed route into acceptance cases for conservation, capacity, owner exclusivity, energetic feasibility, failure atomicity, retry idempotency and determinism. Tests must actually execute before M1 viability is claimed.
+
+## 6. Explicitly unresolved — do not silently fill
+
+- Minimum selected functional machinery set and aggregate amino-acid demand vector.
+- Exact amino-acid source identities, quantities, provenance, transporters and coupling.
+- Complete L/D stereochemical routes for PG precursors, D-Ala-D-Ala formation and D-Asp bridge ligation.
+- Full PG sugar precursor stoichiometry, carrier transitions, translocation, polymerization, crosslinking and hydrolase remodeling.
+- Coherent membrane fatty-acid, phospholipid headgroup, assembly, insertion and turnover route.
+- Exact nucleotide/cofactor species, regeneration routes and typed quantity bases.
+- D1 glucose realizer/gradient/kinetics; D2 full machinery/limits/kinetics; D3 transport mechanism/energy/pH behavior.
+- Founder ATP reserve, operational energy ledger, quantitative first-action and maintenance feasibility.
+- Complete D8 maintenance graph and executable AUD-089 runtime.
+- Runtime implementation, acceptance-test execution and M1 viability.
+
+## 7. Cycle 6 conclusion
+
+The approved source policies now constrain the nutrient strategy coherently, and the M1 architecture/chemotype are sufficiently defined to express aggregate demand without molecular-scale simulation. The largest remaining scientific dependency is not a universal amino-acid recipe: it is a bounded minimum founder functional-machinery set connected to PG and membrane renewal, carbon/energy, nutrient acquisition and one real D8 maintenance graph.
+
+This matrix is a dependency and work-sequencing artifact. It does not close the listed routes, select a new biological mechanism or claim that the founder can yet maintain itself.
