@@ -204,3 +204,8 @@ BCC1-M1-ROUTE-01 §8 adds a literature-grounded screen across glucose transport/
 ### CI retry outcome — 2026-12-04
 
 A failed-job rerun of CI #1248 (attempt 2) again ended with both Rust and GUI jobs failed; step arrays were empty and log downloads returned BlobNotFound. This retry did not reveal the failing command. Keep CI/test verification blocked and do not infer a specific code or infrastructure cause. See [M1 Route Feasibility Ledger §7](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+
+### Step 0.1 integration boundary refinement — 2026-12-04
+
+The follow-on source audit found phase-volume data attached to the initial Patch/World configuration with geometric capacity validation, but no post-construction transaction-facing update API in the inspected environment/configuration code. Resolve whether phase volumes are static initial patch metadata or dynamic authoritative environmental state before adding runtime mutation. Density metadata/catalog linkage exists, but a conversion operation was not found in the inspected material module. The inspected environment module has horizontal axial adjacency and one effective depth parameter, but no vertical layer relations; this is not a blocker for single-layer M1. See [M1 Route Feasibility Ledger §9](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
