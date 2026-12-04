@@ -1,0 +1,135 @@
+# Balanced Closure Cycle 2 — M1 Source and Precursor Candidate Inventory
+
+**Date:** 2026-12-04  
+**Status:** Candidate inventory and route coverage specification; source species and recipes remain unselected.  
+**Authority:** AUD-105–110, AUD-117–130, BCC1-M1-ROUTE-01, BCC2-EN-ROUTE-01.
+
+## 1. Purpose
+
+This inventory identifies the minimum material/source classes that must be covered for the M1 founder to maintain its seven essential viability functions after t0. It is not an environmental recipe, strain specification, or declaration that any source is bioavailable.
+
+The environment remains chemically defined, aqueous, low-oxygen/anaerobic, glucose-containing, and free of undefined yeast extract, peptone, lysate, biomass, detritus or waste inputs. The initial founder may contain a complete t0 inventory under AUD-105. Every post-t0 acquisition or conversion must use ordinary routes and AUD-089 transactions.
+
+## 2. Source and precursor coverage matrix
+
+| Source / precursor family | Required use | Candidate abiotic source class | First owner and route | Critical downstream interfaces | Status |
+|---|---|---|---|---|---|
+| Water | Solvent, hydration, passive exchange and volume/turgor coupling | Environmental aqueous phase | Patch-owned water → passive membrane exchange → organism-owned R1 | membrane permeability, local patch availability, pressure/solute gradient, patch phase volume | Source class approved; quantitative flux/volume coupling open |
+| Carbon / energy | Fermentation ATP; carbon skeletons for precursor synthesis | Glucose as the approved initial carbon source | Patch glucose inventory → selected D1 uptake mechanism → glycolysis/D2 | PTS/GlcU/permease boundary, PEP, pyruvate/lactate, acetyl-CoA, glycerol-3-phosphate, reducing equivalents | Glucose class approved; transport route and full allocation open |
+| Nitrogen | Amino acids, amino sugars, nucleotides and other cellular nitrogen | Inorganic nitrogen source class; ammonium is a candidate; nitrate remains a distinct, more machinery-intensive alternative | Patch source → uptake → assimilatory conversion → glutamine/glutamate and other nitrogenous precursors | nitrogen assimilation realizer, ATP/reducing power, glutamine donor, amino-acid biosynthesis/uptake | Class allowed; species and route unselected |
+| Phosphorus | ATP/UTP, nucleotides, phospholipids, sugar nucleotides and other phosphorylated materials | Inorganic orthophosphate source class | Patch phosphate → uptake → organism phosphate-containing precursor pools | transport, phosphorylation/activation, nucleotide regeneration, phospholipid synthesis | Class allowed; species/uptake/energy route open |
+| Sulfur | Sulfur-containing amino acids and required cofactors | Inorganic sulfur source class; sulfate is a candidate, reduced sulfur forms are alternatives | Patch source → uptake/reduction/assimilation → sulfur-containing precursor pools | sulfur assimilation machinery, reducing equivalents, amino-acid/cofactor synthesis | Class allowed; species and route unselected |
+| Magnesium and divalent ions | Enzyme catalysis, nucleotide/ligase function and membrane-associated processes | Defined inorganic ion source classes | Patch ion inventory → compatible uptake or exchange | Mg-dependent Mur ligases/GlmU, transport and ion homeostasis | Required classes identified; exact species/ranges/transport unresolved |
+| Potassium / sodium / other inorganic ions | Osmotic balance, membrane potential and enzyme compatibility | Defined inorganic ion source classes | Patch inventory → selective membrane exchange/transport | turgor, membrane electrochemistry, transporter coupling, osmotic constraints | Candidate class only; species and quantitative roles open |
+| L-Ala | PG stem, protein synthesis, D-Ala precursor | Environmental amino-acid uptake or internal biosynthesis | Patch amino acid → uptake; or carbon/nitrogen route → L-Ala | MurC, alanine racemase, Ddl, translation | Must be covered; source strategy open |
+| L-Lys | Position-3 PG stem residue and translation | Environmental uptake or internal biosynthesis | Patch amino acid → uptake; or biosynthesis route | UDP-MurNAc stem precursor, D-Asp bridge substrate, translation | Must be covered; source strategy open |
+| L-Asp | D-Asp bridge precursor and metabolism/translation | Environmental uptake or internal biosynthesis | Patch amino acid → uptake; or biosynthesis route → RacD | RacD, ATP-dependent AslA, PG precursor supply | Must be covered; source strategy open |
+| L-Glu / D-Glu or selected D-iGln route | Approved PG stem position 2, nitrogen metabolism and translation | Environmental L-Glu/L-Gln or internal synthesis | Uptake or biosynthesis → racemization/selected amidated form | MurD-compatible precursor, MurI or selected alternative, nitrogen donor | D-Glu vs D-iGln unresolved; no route selected |
+| D-Ala / D-Ala-D-Ala | PG stem terminus | L-Ala source plus internal racemization/ligation; direct D-Ala acquisition is an alternative only if justified | L-Ala → alanine racemase → D-Ala; Ddl forms D-Ala-D-Ala | ATP-dependent Ddl and MurF, precursor compatibility | Functional route class identified; exact operation/energy split open |
+| UDP-GlcNAc | PG glycan precursor | Not assumed to be environmentally supplied; internal synthesis from central carbon and nitrogen | Fructose-6-phosphate + glutamine → GlmS/GlmM/GlmU route | acetyl-CoA, UTP, Mg2+, UDP-GlcNAc owner | Internal candidate route identified; full precursor/cofactor supply open |
+| UDP-MurNAc-pentapeptide | PG stem-bearing precursor | Not assumed environmentally supplied; internal synthesis | UDP-GlcNAc + PEP → MurA/MurB → MurC–F and D-Asp bridge route | NADPH, amino acids, D-Ala-D-Ala, ATP, Mg2+ | Internal route identified; exact chemotype mapping and operation split open |
+| Undecaprenyl phosphate carrier | Reusable PG precursor transport carrier | Founder-seeded t0 carrier or internally synthesized carrier; no abiotic free supply assumed | t0 inventory or synthesis → free UP → lipid I → lipid II → released UPP → recycled UP | carrier biosynthesis/maintenance, MraY/MurG, translocation, recycling | Carrier cycle approved conceptually; biosynthesis/repair and energy route open |
+| Membrane lipid precursors | Cytoplasmic membrane renewal | No complete abiotic phospholipid route selected; possible precursor uptake only if separately validated | Internal fatty-acid/phospholipid synthesis candidate | acetyl-CoA, malonyl-CoA, ACP, NADPH, glycerol-3-phosphate, headgroup precursor, PlsX/Y/C-compatible assembly | Route incomplete; exact chemistry not selected |
+| Nucleotide pools | Information storage/expression, UDP sugars and energy transfer | Inorganic phosphate plus internally synthesized nucleotide precursors; direct nucleotide uptake not assumed | De novo/salvage route from carbon, nitrogen, phosphorus and ribose/base precursors | ATP/UTP/GTP/CTP supply, phosphorylation, redox/energy allocation | Required; exact synthesis/salvage strategy open |
+| Reducing equivalents | MurB, fatty-acid synthesis and other reductive biosynthesis | Generated internally through selected metabolism; no independent environmental NADPH pool assumed | Metabolic pathway → NAD(P)H pool → reductive operations | carbon allocation, regeneration, redox balance | Required; exact redox regeneration route open |
+| Acetyl-CoA | Fatty-acid synthesis and GlmU acetylation | Internal conversion from glucose-derived carbon or another validated substrate | D2/central carbon → acetyl-CoA | ACC/malonyl-CoA, GlmU, carbon partitioning | Candidate internal source; flux and regeneration open |
+| PEP | PTS transfer (if selected), MurA and central carbon metabolism | Internal glycolytic intermediate | Glucose-derived glycolysis → PEP → selected consumers | pyruvate/ATP generation, PTS and MurA competition | Required by some candidate routes; shared allocation open |
+| ACP | Fatty-acid synthesis and membrane lipid assembly | Founder-seeded functional machinery/carrier; synthesis/maintenance route | Information expression and assembly → ACP functional pool | FASII, acyl-ACP, PlsX/Y/C route | Functional carrier requirement identified; synthesis/replacement route open |
+
+## 3. Route coverage: environmental acquisition versus internal synthesis
+
+No single source strategy is imposed across all materials.
+
+### 3.1 Environmental acquisition
+
+For each environmentally supplied material, the profile must declare:
+
+- exact chemical identity and version;
+- abiotic provenance and source mechanism;
+- owning patch and finite quantity/basis;
+- availability/accessibility condition;
+- membrane transport or uptake realizer;
+- whether transport is passive, ion-coupled, ATP-coupled or group-translocating;
+- post-uptake conversion/activation route;
+- elemental/constituent accounting and coproduct disposition;
+- spatial and phase-volume effect;
+- atomic transaction and acceptance evidence.
+
+A material merely being present in the environment does not make it bioavailable.
+
+### 3.2 Internal biosynthesis
+
+For each internally synthesized material, the profile must declare:
+
+- typed precursor inputs and their source routes;
+- functional realizer class and dependency graph;
+- ATP and non-ATP cofactor use;
+- product and residual/coproduct ownership;
+- material/carbon/nitrogen/phosphorus/sulfur conservation;
+- structure/compartment access;
+- machinery expression, assembly and replacement continuity;
+- atomic transaction boundary.
+
+A founder-seeded precursor pool may support initialization but cannot stand in for a sustained post-t0 route.
+
+### 3.3 Hybrid strategy
+
+Environmental uptake and internal biosynthesis may both remain available for the same material if they are independently feasible and preserve one authoritative inventory after acquisition. This preserves evolutionary flexibility without duplicating pools or granting free conversion.
+
+## 4. Shared route dependencies and bottlenecks
+
+| Shared dependency | Routes affected | Consequence |
+|---|---|---|
+| Glucose-derived carbon allocation | ATP generation, acetyl-CoA, G3P, PEP, nucleotide/amino-sugar precursors | One carbon pool and explicit branch allocation; no duplicate glucose credit |
+| Nitrogen assimilation / glutamine | amino acids, UDP-GlcNAc, nucleotide and protein synthesis | Nitrogen source and assimilation machinery are shared essential dependencies |
+| ATP and nucleotide triphosphates | Mur ligases, AslA, Ddl, UTP-dependent UDP-sugar synthesis, transport/pH maintenance | ATP and UTP are distinct pools; regeneration and prioritization must be explicit |
+| NADPH / redox balance | MurB, fatty-acid synthesis and other anabolic reductions | Reducing equivalents require source and regeneration; do not treat as ATP |
+| Membrane transport / PMF | glucose/solute uptake, pH control, ion balance | PMF use must connect to proton pumping and membrane condition |
+| PG carrier | lipid I/II delivery and carrier recycling | Carrier scaffold conserved and partitioned; no double ownership |
+| Expression / machinery | all post-t0 synthesis and repair routes | Essential realizer replacement must itself be supported by expression, material and energy routes |
+| Patch phase volume | water/material transfer and environmental occupancy | Ownership and conversion policy must be resolved before dynamic volume effects are coded |
+
+## 5. Minimal profile choices still required
+
+These are explicit open decisions, not hidden assumptions:
+
+1. Exact inorganic nitrogen source and assimilation route.
+2. Exact inorganic phosphorus source and uptake route.
+3. Exact inorganic sulfur source and assimilation route.
+4. Which amino acids are supplied environmentally versus synthesized internally.
+5. Selected D-Glu versus D-iGln-compatible PG precursor route.
+6. Glucose transport mechanism and D1/D2 atomic boundary.
+7. Whether PMF is represented explicitly or by a validated aggregate coupling contract.
+8. Membrane phospholipid headgroup and assembly route.
+9. Nucleotide and NADPH regeneration route.
+10. Phase-volume ownership and update convention.
+
+Do not choose all values from one reference strain by convenience. Use the selected functional requirements and complete route evidence to determine the smallest coherent profile that retains evolutionary alternatives.
+
+## 6. Acceptance cases
+
+| ID | Acceptance requirement | Pass condition |
+|---|---|---|
+| BCC2-SRC-01 | Finite source provenance | Every environmental input has exact identity, patch owner, finite quantity/basis and abiotic provenance |
+| BCC2-SRC-02 | Bioavailability | Environmental presence alone never authorizes uptake; compatible realizer/access condition required |
+| BCC2-SRC-03 | Required precursor coverage | Every PG, membrane, energy, information and machinery precursor traces to source or internal synthesis |
+| BCC2-SRC-04 | Elemental conservation | C/N/P/S constituents reconcile through uptake, transformation, incorporation and residual disposition |
+| BCC2-SRC-05 | Hybrid route uniqueness | Multiple routes converge on one authoritative owner/inventory without duplicate credits |
+| BCC2-SRC-06 | Founder seed boundary | t0 seed can initialize; post-t0 supply/renewal cannot use a special exemption |
+| BCC2-SRC-07 | Shared cofactor continuity | ATP, UTP, PEP, NAD(P)(H), acetyl-CoA and reusable carriers each have explicit owner and supply/regeneration status |
+| BCC2-SRC-08 | Spatial/source locality | Environmental source access respects patch topology and organism footprint |
+| BCC2-SRC-09 | Transaction closure | Every source transfer and biosynthetic conversion is an AUD-089 atomic effect |
+| BCC2-SRC-10 | No unsupported recipe | Unresolved species, concentrations, stoichiometry and uptake kinetics remain explicit rather than guessed |
+
+Specified, not executed.
+
+## 7. Non-claims and disposition
+
+- No inorganic N/P/S chemical species or concentrations are selected.
+- No amino-acid medium or universal auxotrophy profile is selected.
+- No strain-specific genome or gene inventory is adopted.
+- No transport mechanism, PMF coefficient, ATP coefficient, stoichiometric coefficient or kinetic law is selected.
+- No membrane lipid headgroup or PG variant beyond the approved AUD-126 chemotype is selected.
+- No source route or M1 viability is declared closed.
+
+**Next balanced work:** resolve the phase-volume ownership decision and construct a minimal candidate source set with literature support for each specific species/realizer choice, while keeping the energy and machinery graphs synchronized. The current inventory is a coverage checklist, not a recipe.
