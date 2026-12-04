@@ -163,3 +163,8 @@ A direct read-back of the live tldraw board has refined the first-pass baseline.
 The board also confirms that the Information Foundation is closed at the functional/opaque abstraction; Step 6.1–6.8 state ownership/integration schemas and Step 7.1 identity, 7.2 SI units, 7.3 entity schemas, 7.4 transformation contracts, 7.6 persistence and 7.9 event/observability contracts are specified. The execution architecture includes phase-based scheduling and active-execution state. The board records partial Step 0.1 implementation of a patch phase-volume ledger and material-density property; GitHub code-level implementation and test verification were not established by this read-back.
 
 The Governance & Traceability page now contains AUD-131 and BCC1-WP-01 cards; the Environment page contains the uniform-depth/stacking amendment. Both were read back successfully. Other board pages were inspected for relevant contracts but have not all been exhaustively reconciled or amended.
+
+
+## 12. M1 capability and seed/maintenance disposition
+
+The next balanced deliverable is recorded in [Balanced Closure Cycle 1 — M1 Capability and Seed/Maintenance Disposition](BALANCED-CLOSURE-CYCLE-01-M1-CAPABILITY-DISPOSITION.md). It maps the seven approved essential viability functions against founder-seed eligibility, post-time-zero operation requirements, MVS-only capabilities and M2-deferred reproduction. It does not approve a new founder manifest or claim M1 viability. Its principal finding is that a fully formed t0 founder is permitted, but no post-t0 structural self-maintenance route is currently closed; the combined capability/material/energy/operation dependency graph remains the shared blocker.
