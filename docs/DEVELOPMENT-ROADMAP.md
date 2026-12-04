@@ -821,3 +821,18 @@ This preserves AUD-084 attempt lifecycle, AUD-085 process/attempt identity, AUD-
 ### Cross-artifact reconciliation — process and request contract scope (2026-12-03)
 
 The later approved decisions AUD-084–AUD-087 supersede earlier roadmap statements that the process transition graph, process/attempt identity, operation-request identity or authoritative request outcomes were still undecided. The seven-state lifecycle and transition graph apply to ExecutionAttempt; ProcessDefinition → ProcessExecution → ExecutionAttempt is the identity hierarchy; OperationRequest identity/idempotency and the five request outcomes are established at the abstract contract level. Older Step 7.5.7 scheduler labels and Step 7.4.6 evaluation results remain subordinate layers, not competing lifecycle/outcome sets. See Transformation Matrix Register §10.17 and Step 0.1 Cross-Artifact Audit reconciliation record. Transaction reconciliation/recovery protocol and implementation details remain open.
+
+
+## EVO-WORLD-002 — uniform patch depth and stacked 3D world (approved 2026-12-04)
+
+The spatial architecture decision is approved and documented. This is a specification change, not completed code implementation.
+
+- [ ] Reconcile the canonical World/Patch schema to patch identity (q,r,k), shared uniform depth h, explicit finite 3D patch membership, and variable stack count by horizontal column.
+- [ ] Reconcile environmental water-depth/bathymetry: supersede continuous nonuniform per-patch depth; retain water-surface equalization only as a high-level target pending discrete-layer mechanics.
+- [ ] Specify vertical adjacency, layer/column footprint rules, gaps/overhangs, top/bottom and lateral boundaries, and 3D organism footprint/movement contracts.
+- [ ] Specify cross-layer transport/diffusion and water-flow rules with explicit conservation, capacity, rates, energy coupling and time integration before implementation.
+- [ ] Extend immutable configuration, validation, event/ledger and checkpoint/persistence schemas for layered worlds and migration/versioning.
+- [ ] Extend visualization/inspection to show vertical columns and layer-aware organism/environment state.
+- [ ] Add geometry, adjacency, occupancy, movement, transport, conservation, determinism and persistence tests after the contracts are approved.
+
+The initial single-cell MVS uses one patch depth. Additional layers are not required for initial viability. No numerical h/d, dynamic layer-creation mechanism, genome control of layer count or implementation completion is implied.
