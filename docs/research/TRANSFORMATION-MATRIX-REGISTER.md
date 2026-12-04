@@ -3554,7 +3554,7 @@ Proceed with the R1 water interface before selecting exact nutrient species or p
 
 ### 13.36 AUD-122 — R1 water ownership, membrane exchange and osmotic interface audit
 
-**Status:** Evidence review complete; proposed M1 interface awaits user approval. **Authority:** EVO-MAT-001, EVO-CONFIG-001, approved environment integration addendum, AUD-089, AUD-107, AUD-119, AUD-121 and the evidence references below.
+**Status:** APPROVED by user on 2026-12-04. The bounded M1 ontology, ownership boundary and passive bidirectional membrane-exchange operation are accepted; quantitative physics and calibration remain open. **Authority:** EVO-MAT-001, EVO-CONFIG-001, approved environment integration addendum, AUD-089, AUD-107, AUD-119, AUD-121 and the evidence references below.
 
 #### 13.36.1 Scope and controlling decisions
 
@@ -3627,7 +3627,7 @@ This is proposed as a supporting atomic operation, not a new resource family, D-
 7. Active solute/ion regulation, compatible-solute uptake/synthesis/release, energy coupling and stress-response machinery remain separate optional route decisions.
 8. No exact recipe, concentrations, transport capacity, coefficient, quantitative conservation proof, viable phenotype, implementation or test result is claimed.
 
-#### 13.36.8 Proposed decision for user confirmation
+#### 13.36.8 Approved M1 decision (2026-12-04)
 
 Approve this bounded M1 interface:
 - Keep environmental water as a physical environmental material quantity and R1 as the organism-owned internal functional water pool.
