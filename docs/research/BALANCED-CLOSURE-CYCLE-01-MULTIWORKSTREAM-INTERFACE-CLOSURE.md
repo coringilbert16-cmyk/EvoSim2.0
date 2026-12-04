@@ -165,3 +165,12 @@ A literature screen has now made four cross-workstream dependencies concrete wit
 - **Membrane renewal has a distinct precursor/energy path:** the reference fatty-acid pathway uses acetyl-CoA, malonyl-CoA, ACP and NADPH; downstream phospholipid assembly remains incompletely assigned in the cited *L. lactis* study.
 
 References and route implications are recorded in [M1 Route Feasibility Ledger §8](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md). These are candidate-route constraints only; no transporter, strain, nutrient recipe, gene inventory, stoichiometric coefficient or new biological mechanism is selected. No workstream is declared closed.
+
+
+## 13. Step 0.1 integration boundary refinement — 2026-12-04
+
+Follow-on source inspection establishes that the phase-volume ledger currently belongs to the initial `Patch`/`World` configuration and is validated against geometric capacity; no post-construction transaction-facing update API was found in the inspected environment/configuration code. The next decision is whether this is intentionally static patch metadata or dynamic authoritative environmental state. If dynamic, its changes must commit atomically with associated material changes under AUD-089. No runtime mutator should be added before this ownership question is resolved.
+
+Density properties are version-pinned metadata with catalog linkage; no conversion operation was found in the inspected material module. Conversion remains unestablished and must require a compatible density basis/phase and approved volume convention.
+
+The inspected environment module exposes horizontal axial adjacency and one effective depth parameter, but no vertical layer coordinate/adjacency/transport relation. This does not change the approved uniform-depth stacking model; multi-layer code support is simply unverified and is not needed for the single-layer M1 profile. Detailed source findings are in [M1 Route Feasibility Ledger §9](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
