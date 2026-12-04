@@ -1,7 +1,7 @@
 # Patch Phase-Volume Ownership — Decision Proposal
 
 **Date:** 2026-12-04  
-**Status:** Proposed for user decision; not approved or implemented.  
+**Status:** APPROVED by user on 2026-12-04; interface mapping in progress; runtime implementation not started.  
 **Affected contracts:** AUD-089, AUD-105, AUD-122, AUD-124, AUD-128, Step 0.1 patch geometry/phase-volume ledger.
 
 ## 1. Question
@@ -69,10 +69,10 @@ Adopt **Option B**: phase volumes are dynamic, patch-owned authoritative physica
 
 This recommendation is deliberately coarse-grained: it tracks aggregate phase occupancy, not molecules, particles, proteins or coordinates.
 
-## 5. Decision requested
+## 5. Approved decision
 
-Approve or reject the following exact rule:
+The user approved the following exact rule:
 
 > Patch phase volumes are dynamic patch-owned physical occupancy state initialized by the environment configuration. Any post-t0 operation that changes phase occupancy must include an explicit, physically supported aggregate phase-volume effect in the same AUD-089 atomic commit as its material/structure effects. Density metadata alone never authorizes a conversion. Unknown required volume effects block quantitative spatial-capacity evaluation. The sum of represented phase volumes may never exceed the fixed geometric patch capacity.
 
-Until approved, no runtime mutation API or schema change is made.
+Approval closes the ownership decision only. Runtime mutation/API/schema work remains gated on the AUD-089 mapping in [Phase-Volume Effect Mapping](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md); no implementation or test completion is implied.
