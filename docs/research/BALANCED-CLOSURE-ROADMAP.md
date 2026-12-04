@@ -252,3 +252,8 @@ The cycle's shared deliverables are:
 The current Rust `SimulationState::step()` advances only the discrete clock; biological/environmental execution and the transaction runtime remain unimplemented. No M1 viability, post-t0 self-maintenance, passing CI or executed acceptance tests are claimed. Reproduction remains M2 and growth is not required for M1 viability.
 
 Cycle 3 is an integration/closure work package, not authorization to add a parallel transaction model or to treat unresolved route effects as zero.
+
+
+### Cycle 3 WP1/WP2 source trace and founder manifest (2026-12-04)
+
+[BCC3-WP12-TRACE-01](BALANCED-CLOSURE-CYCLE-03-WP1-WP2-CONTRACT-TRACE-FOUNDER-MANIFEST.md) records the source-verified mapping from canonical AUD-089 records to the current Rust foundation, the current authoritative state-owner map, and an expanded M1 founder manifest/continuity checklist. Existing ID wrappers are explicitly distinguished from missing runtime records and behavior. The current exported core modules are configuration, environment, identity, material and quantity; no biological operation/transaction runtime is exported. Patch-local environmental inventories and initial phase-volume/capacity foundations exist, while organism-owned pools, ATP ledger, structure/information owners and atomic effect coordinator remain implementation gaps. The manifest incorporates approved AUD-122 water ownership, AUD-126 PG reference bundle and AUD-129 aggregate PG representation without presuming quantities or source routes. CI run #1255 was inspected: Rust and GUI jobs report failure but expose no steps/logs, so cause is undetermined. This advances WP1/WP2 documentation only; it does not implement runtime behavior or establish M1 viability.
