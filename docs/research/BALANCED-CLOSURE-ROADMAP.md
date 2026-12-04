@@ -1,0 +1,146 @@
+# EvoSim2.0 — Balanced Closure Roadmap
+
+**Record:** BCR-001  
+**Date:** 2026-12-04  
+**Branch:** `implementation/step-0-foundation`  
+**Status:** Method approved by user; baseline pass initiated. This is a first-pass roadmap, not a claim that every repository artifact or the live planning board has been exhaustively reconciled.
+
+## 1. Governing method
+
+EvoSim2.0 will close architectural, biological, accounting, spatial, evolutionary and implementation gaps through balanced cross-system cycles. Work is not sequenced as “finish one subsystem, then begin the next.” Each cycle advances the most consequential gaps across all workstreams, prioritizing shared dependencies and interfaces.
+
+A cycle must:
+1. inventory open questions and contradictions across all workstreams;
+2. classify each item by evidence and closure level;
+3. identify cross-system dependencies and shared blockers;
+4. select a balanced workload that advances multiple workstreams;
+5. make only decisions supported by biological, physical and architectural reasoning;
+6. run a cross-system consistency review;
+7. record decisions, remaining gaps, acceptance criteria and evidence;
+8. distinguish specification from implementation and executed validation.
+
+## 2. Closure vocabulary
+
+Every item is tracked separately across these dimensions:
+- **Decision:** undecided / proposed / approved / superseded.
+- **Specification:** absent / partial / contractually specified / source-grounded.
+- **Dependency closure:** open / partially mapped / closed for the selected profile.
+- **Accounting:** unproven / partially reconciled / conserved at the declared abstraction.
+- **Implementation:** not started / in progress / implemented.
+- **Validation:** not specified / specified-not-executed / executed-pass / executed-fail.
+- **Profile scope:** founder initialization / M1 post-time-zero operation / M2 reproduction / later evolutionary extension.
+
+No single “complete” label may conceal an open dimension. Unknown is not zero, absent, free, or implicitly supplied. A mechanism can be deferred if it is not required for the selected milestone; deferral is not closure.
+
+## 3. Workstreams and first-pass baseline
+
+### W1 — Environment and world
+**Established:** M1 environment class is controlled, aqueous, chemically defined and low-oxygen/anaerobic; glucose is the baseline fermentable substrate; biological external biomass/detritus/waste is excluded by provenance rules. Patch depth is uniform and 3D is represented by stacking patches; one layer suffices for the initial single-cell ecosystem.
+
+**Open:** exact abiotic N/P/S source species and source routes; nutrient/precursor availability and provenance; pH, temperature, osmolarity, buffer/product boundaries; environmental water quantity basis; discrete-layer hydrology and cross-layer movement/transport/collision/boundary rules; geometry units and calibration.
+
+**Balanced-cycle contribution:** define the minimum environmental source/condition contract needed by every selected M1 route, and reconcile the stacked-layer world model with local material ownership without prematurely implementing hydrodynamics.
+
+### W2 — Material economy and constituent accounting
+**Established:** R1–R10 functional identities; one authoritative acquired-material inventory; N/P/S are constituent metadata rather than separately spendable pools; environmental, acquired, R-pool, typed intermediate, carrier and structure-owned material are distinct; organic biological provenance is constrained.
+
+**Open:** complete selected source-to-usable-precursor routes; exact D4/D5 product and coproduct mappings; PG precursor source and ownership; complete constituent basis and units; residual/waste disposition; route-level conservation proof beyond the already specified examples.
+
+**Balanced-cycle contribution:** map source → acquisition → processing → typed intermediate/functional pool → structure/product/residual for each enabled M1 function, marking unsupported edges rather than assuming them.
+
+### W3 — Energy
+**Established:** ATP (E) is the single spendable intracellular energy ledger; material chemical energy is not a second spendable ledger; D1 passive glucose uptake has zero direct ATP delta; D2 has the approved abstract net yield of +2 ATP per glucose-equivalent; passive water exchange has zero direct ATP delta.
+
+**Open:** route-specific ATP costs/yields for PG precursor activation, carrier handling, translocation, polymerization, cross-linking, repair and other selected synthesis; first-transaction and first-maintenance feasibility; reserve/availability constraints; non-ATP work/gradient/heat representation if needed; full energy closure.
+
+**Balanced-cycle contribution:** construct a shared energy-dependency table for every currently enabled operation and identify which M1 functions cannot yet be evaluated for lack of energy evidence.
+
+### W4 — Structures and interfaces
+**Established:** one bacterial-type cytoplasmic membrane and external PG sacculus; membrane is the selective barrier, PG is the mechanical sacculus; aggregate/coarse-grained representation is the default; PG chemotype reference and carrier-state ontology approved; uniform-depth patches do not imply molecular-scale intracellular geometry.
+
+**Open:** membrane composition/source/assembly and permeability model; PG precursor supply, carrier lifecycle detail, compatible aggregate machinery, PG-specific D7 assembly interface, D8 operation granularity; membrane/PG mechanics, cell volume/turgor and lysis constraints; other machinery structures required by selected functions.
+
+**Balanced-cycle contribution:** close the common structure lifecycle contract across membrane, PG and essential machinery—source, synthesis, assembly, function, maintenance, loss and material disposition—at the same abstraction level.
+
+### W5 — Information and genetics
+**Established:** information payload is distinct from physical R10 carrier; copying consumes material/energy and is not equivalent to carrier synthesis; heritable configuration, expressed machinery, physiological activity and realized committed flux are distinct; variation is constrained by conservation, compatibility and valid transitions.
+
+**Open:** selected founder information/translation machinery and its dependencies; complete material/energy requirements for copying; mutation/variation boundaries and inheritance representation at the executable schema level; linkage between genotype, expression and capability; exact M2 copying/allocation interfaces.
+
+**Balanced-cycle contribution:** define the minimum information-to-expressed-function chain needed for an initialized founder and the shared representation/ownership contract that will later support M2, without prematurely closing reproductive strategy.
+
+### W6 — Transformations and processes
+**Established:** transformation hierarchy and shared engine/transaction contract; D1–D7 fundamental transformations and D8–D10 coordinating ProcessDefinitions in the initial profile; D8–D10 do not own material/energy ledgers; AUD-089 identity, idempotency, atomic commit, provenance and recovery contracts.
+
+**Open:** exact selected operation routes and per-operation inputs/outputs; supporting atomic-operation coverage and granularity; D7 PG target and D8 lifecycle decomposition; process feasibility, concurrency, scheduling and failure paths; complete source-to-product and structure-to-function dependencies.
+
+**Balanced-cycle contribution:** build one integrated operation/process dependency graph covering energy, material, structures, information, environment and failure, rather than deepening one process in isolation.
+
+### W7 — Evolution, lifecycle and reproduction
+**Established:** maximum evolutionary flexibility within biological constraints; variable mechanisms and alternative realizers should remain possible; D10 growth is optional; M1 baseline organism and M2 reproductive lineage are separate milestones; founder may be initialized fully formed at t0 without fictitious prehistory.
+
+**Open:** M1 maintenance/repair sufficiency and lifecycle failure closure; viable transitions among alternative capabilities; M2 reproductive strategy, candidate establishment, physical carrier/material allocation and failure disposition; selection and inheritance validation.
+
+**Balanced-cycle contribution:** distinguish what the founder receives at initialization from what it must subsequently maintain, acquire, synthesize, repair or reproduce; map lifecycle dependencies in parallel with material and energy closure.
+
+### W8 — Spatial representation
+**Established:** patch-spatial world; invariant uniform patch depth; stacking for 3D; initial single-cell ecosystem uses one patch depth; intracellular spatial resolution is independent and coarse/typed by default; refinement requires a concrete outcome and validation case.
+
+**Open:** numerical geometry/units; stack footprint and adjacency details; cross-layer movement, transport, collision and boundary behavior; environmental field/gradient representation; cell volume/shape relation to membrane and PG mechanics; any sub-patch resolution needed by real outcomes.
+
+**Balanced-cycle contribution:** establish the minimum spatial contracts required by transport, water/osmotic effects, structures and organism-environment interaction, without adding molecular coordinates or premature fluid simulation.
+
+### W9 — Executable architecture and validation
+**Established:** AUD-089 transaction contract, AUD-127–130 coarse-grained state ontology and cross-system ownership invariants; acceptance suites exist for multiple areas but are explicitly specified-not-executed.
+
+**Open:** canonical runtime schemas and type ownership; executable state-transition and transaction interfaces; profile/definition versioning; mapping from conceptual variables to code; integrated test harness and cross-system acceptance cases; actual build/test/simulation evidence.
+
+**Balanced-cycle contribution:** translate the shared state and transaction contracts into a minimal implementation-neutral schema map and integrated acceptance matrix, keeping software design aligned with the conceptual model.
+
+## 4. Cross-system blockers to track together
+
+The following are shared dependency clusters, not a fixed sequential work order:
+1. **Source-to-function closure:** environment → acquisition → processing → typed precursor/material → synthesis → structure/function.
+2. **Energy-feasible operation:** every selected operation must have a declared energy effect or a justified exact zero, and be feasible from the available energy state.
+3. **Structure lifecycle:** material source → assembly → functional state → maintenance/repair → loss/deconstruction → recovered/residual disposition.
+4. **Founder versus post-t0 boundary:** initial manifest may establish a completed founder; all subsequent and descendant changes must use ordinary operations and accounting.
+5. **Capability realization:** heritable potential → expressed machinery → operating conditions/capacity → requested operation → evaluated feasibility → committed effect.
+6. **Spatial/material interface:** patch-local source and organism/structure ownership must remain explicit across movement, exchange and stacked layers.
+7. **Executable traceability:** every conceptual variable and effect must map to an authoritative owner, schema field, operation and acceptance criterion.
+
+## 5. Balanced first-cycle workload
+
+The first cycle should produce a set of mutually consistent intermediate deliverables, not complete any one subsystem:
+
+- **Environment/world:** source-and-condition boundary table for the approved M1 environment and uniform stacked-patch world.
+- **Material:** integrated source-to-precursor/product/residual map for every enabled M1 function, with each edge labelled supported, conditional, unresolved or not required.
+- **Energy:** operation-by-operation ATP/other-energy accounting status matrix, including first-operation and first-maintenance feasibility.
+- **Structures:** common membrane/PG/machinery lifecycle and ownership map, including D7/D8 interface questions.
+- **Information:** founder information/translation dependency map and the distinct physical-carrier/copying boundary.
+- **Processes:** integrated dependency graph across D1–D10 and supporting atomic operations, including failure and retry paths.
+- **Evolution/lifecycle:** founder initialization versus post-t0 maintenance versus M2 reproduction boundary map.
+- **Spatial:** minimum geometry/adjacency/transport contract required by the above functions.
+- **Executable architecture:** authoritative-variable inventory and acceptance-test traceability matrix, explicitly marked unexecuted until run.
+
+The cycle may close some small decisions, but must not select unsupported chemistry, equations, coefficients, kinetics, geometry, or implementation details merely to make the table look complete.
+
+## 6. Governance and completion criteria
+
+A cycle is complete only when:
+- all nine workstreams have been reviewed;
+- the selected cross-system gaps have explicit owners, dependencies and status;
+- changes are reconciled against approved decisions and invariants;
+- unresolved assumptions and deferred items are visible;
+- acceptance criteria are attached to each material contract;
+- documentation is updated and read back;
+- the live tldraw planning board is reconciled with GitHub, with both read back before synchronization is claimed.
+
+The board remains the authoritative planning space. GitHub is the durable decision/register and implementation record. A tool timeout or failed read-back means synchronization is unverified, not successful.
+
+## 7. Initial audit limitations
+
+This baseline was prepared from the current Transformation Matrix Register, Decision Status Register and category/R1–R10 audit on the active implementation branch. It is therefore a grounded first pass over the current architecture, not yet a complete audit of every source page, code module, test file or board page. The tldraw board was open-requested during this pass but its content read-back disconnected before returning; no board edit or synchronization is claimed.
+
+## 8. Next action
+
+Run **Balanced Closure Cycle 1** using the nine deliverables in §5. Start by establishing a single integrated gap/dependency inventory and status vocabulary; then select a balanced batch of cross-system questions for joint resolution. Do not restart the former one-subsystem-at-a-time AUD-131–135 sequence.
