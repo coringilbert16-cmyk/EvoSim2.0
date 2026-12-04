@@ -1467,5 +1467,5 @@ Material inventories remain authoritative for material identity and quantity; ph
 - Maps material, ATP/cofactor, structure, information, spatial and dynamic phase-volume effects into one AUD-089 transaction boundary; no parallel transaction model is permitted.
 - Defines a candidate first executable vertical slice without selecting unsupported transport, nutrient, enzyme, coefficient or kinetic mechanisms.
 - Source inspection confirms the Rust kernel currently initializes validated configuration/world state, supports snapshots and advances a clock; `SimulationState::step()` does not execute biological or environmental processes. Strongly typed request/evaluation/transaction IDs exist, but their presence does not establish execution semantics.
-- Latest observed CI run #1254 fails both Rust and GUI jobs with empty step arrays and no runner assignment. No test command is established to have run; cause remains undetermined.
+- Latest observed CI run #1256 fails both Rust and GUI jobs with empty step arrays and no runner assignment; the same pattern recurred in runs #1254–#1256. No test command is established to have run; cause remains undetermined.
 - Acceptance cases are specified, not executed. No post-t0 self-maintenance, M1 viability, reproduction or working biological transaction runtime is claimed.
