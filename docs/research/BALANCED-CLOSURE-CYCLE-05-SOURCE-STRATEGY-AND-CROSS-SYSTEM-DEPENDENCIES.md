@@ -197,3 +197,21 @@ This decision does not approve a transporter, energetic coefficient, concentrati
 - Downstream sulfur allocation to protein, methionine (if synthesized), and sulfur-containing cofactors requires explicit route-specific inputs, outputs, coproducts and energy/redox effects.
 
 This decision does not approve a complete sulfur recipe, executable route, runtime implementation, test pass or M1 viability.
+
+## 12. Approved decision — selective hybrid amino-acid source strategy
+
+**Record:** BCC5-AA-DEC-01  
+**Status:** APPROVED BY USER · 2026-12-04 · source-policy direction only.
+
+Adopt a selective hybrid amino-acid strategy for M1:
+
+- Provide a finite, chemically defined abiotic environmental amino-acid source set sufficient for the actual amino-acid requirements of the selected founder functional machinery and the approved peptidoglycan chemotype.
+- Retain internal amino-acid biosynthesis as an evolvable heritable capability wherever a complete, materially and energetically closed route can be supported. This does not imply every biosynthetic route is enabled in the initial founder.
+- Do not assume all 20 proteinogenic amino acids must be supplied externally, and do not impose a universal Lactococcus auxotrophy list. Requirements must be derived from the actual selected machinery, structural chemistry and enabled biosynthesis routes.
+- Represent amino-acid demand and supply at an aggregate/coarse-grained level. Individual proteins, peptides or amino-acid molecules do not need to be spatially simulated to preserve the required material and transaction accounting.
+
+**Peptidoglycan dependency reminder:** the approved stem/bridge chemotype requires L-Ala, γ-D-Glu, L-Lys and D-Ala-D-Ala stem chemistry, plus a D-Asp bridge on L-Lys³. The D-Asp bridge precursor is produced from L-Asp by a supported racemization route and then ligated through the ATP-dependent AslA step; do not silently assume environmental D-Asp or zero energetic cost. GlcNAc/MurNAc sugar precursors are separate carbon/nitrogen-bearing precursor requirements, not amino acids.
+
+**Open closure work:** the exact amino-acid source species and amounts depend on the minimum founder machinery composition, PG precursor demand, selected biosynthesis routes and source transport realizers. Uptake energy, route stoichiometry, carbon/nitrogen/sulfur constituent balance, cofactors, provenance and AUD-089 transaction effects remain to be closed. T0 composite material may contain amino-acid-bearing constituents, but only valid enabled D5/D6 routes make a fraction usable; this does not create a founder-only post-T0 rule.
+
+This approval does not claim an exact recipe, complete synthesis network, runtime implementation, executed tests or M1 viability.
