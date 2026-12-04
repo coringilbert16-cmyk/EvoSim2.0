@@ -88,3 +88,18 @@ Numerical depth, inter-layer laws/rates, layer-footprint rules, dynamic layer cr
 - No biological shortcuts: growth and reproduction require causal processes.
 - No unnecessary attempt to simulate the entire universe.
 - No fixed biological ceiling, while also avoiding implementation of every known exception.
+
+
+## Approved Simulation-Resolution Rule — AUD-127–131
+
+Research may use molecular, enzymatic and pathway-level detail when needed to establish biological plausibility. The simulation must represent only the least detailed functional, material, energetic and spatial state sufficient to preserve consequential behavior and evolutionary flexibility. Supporting research detail is not automatically runtime state.
+
+Default representation is aggregate and typed: functional machinery and consequential capacity/activity/condition; aggregate material pools and intermediates; aggregate membrane and peptidoglycan structures; and only the minimum carrier/lifecycle states needed for ownership, compatibility, conservation and recycling. Do not instantiate individual molecules, enzymes, polymer repeats, molecular coordinates or every biochemical intermediate by default.
+
+Coarse-graining never relaxes chemical compatibility, constituent and matter conservation, energy accounting, finite resources, explicit inputs/outputs/coproducts, dependencies, ownership, atomic transaction effects or viable evolutionary transitions. Unknown required effects remain unresolved, not zero. Refine only when a concrete modeled outcome cannot be represented adequately; justify the minimum added state, accounting/dependency impact, computational cost and discriminating validation.
+
+For M1 peptidoglycan, AUD-126's approved Lactococcus lactis-like reference chemotype remains a chemical/structural descriptor, not a molecule-level pathway mandate. AUD-129's carrier representation is simplified to aggregate reusable carrier-equivalent quantities in the minimum accounting states needed to distinguish available, engaged and recovery/recycling states. Named lipid intermediates and detailed enzyme/reaction sequences remain research evidence unless a concrete simulation outcome requires them.
+
+For membrane lipid synthesis, named FASII enzymes and candidate phospholipid-synthesis components remain research references. The simulation-facing contract is a functional lipid-production/renewal capability with compatible aggregate inputs, outputs and coproducts, energy/redox requirements, machinery capability and lifecycle effects. No exact route, enzyme inventory, stoichiometry, coefficient or viability claim is established by this resolution decision.
+
+AUD-127 and AUD-128 remain governing approved rules; AUD-126 remains approved as the PG reference chemotype; AUD-129 remains approved with the aggregate carrier-state simplification recorded here. This refinement does not reopen or replace those scientific decisions. Documentation reconciliation: the current GitHub repository contains the Master Charter and Step 0.1 record, but no Decision Status Register or Transformation Matrix Register file at the previously referenced paths; do not claim those files were updated. Their authoritative board status is reconciled by the corresponding AUD-131 board record pending repository restoration or canonical-path confirmation.
