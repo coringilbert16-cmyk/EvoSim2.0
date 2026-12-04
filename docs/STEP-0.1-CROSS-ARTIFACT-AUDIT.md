@@ -1065,3 +1065,14 @@ The roadmap now decomposes the schema gaps into separate tasks. The configuratio
 Implement the approved typed records and configuration integration in balanced increments; test exact references, field coverage, profile scope, unit/basis, status/provenance, absent/zero/unresolved distinctions, non-double-counting and atomic validation. Then reconcile tests and source links, perform the adversarial Step 0.1 audit and run full CI on the exact closing commit.
 
 **No numerical chemistry, salinity metric, source identity/value, recipe equation, stochastic distribution, biological accessibility rule or new ecological range is approved by this audit.**
+
+
+## AUD-125 — first material inventory metadata implementation increment — 2026-12-04
+
+**STATUS: CODE WRITTEN; TEST/CI RESULT UNVERIFIED**
+
+The active Step 0.1 branch now contains `PatchMaterialInventoryMetadata` and `MaterialInventoryState` in `crates/evosim-core/src/configuration.rs`. This increment adds patch/material/version-keyed quantity-basis, status, provenance and requiredness metadata; distinguishes Present, ExplicitlyAbsent and Unresolved; validates state/status, unit/basis, patch and profile scope, duplicate/missing metadata, inventory presence and exact catalog references. Patch-owned quantities remain authoritative; explicit zero is represented by a present entry with zero quantity.
+
+The roadmap marks the inventory metadata task IN PROGRESS, not complete. Composition characterization metadata and broader profile coverage remain open.
+
+Push CI run [47441377925](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47441377925) on code commit `5ac8b8becdbac6a10ccac14577d72e98859360a0` reports Rust engine and GUI jobs failed, but both returned empty step records and unavailable logs. Cause is undetermined. No tests/build are claimed as passing. Obtain diagnostics or independently run the build before classifying this increment as verified.
