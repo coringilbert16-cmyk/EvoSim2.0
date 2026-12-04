@@ -153,3 +153,10 @@ Use the corrected namespaces and mapping to advance connected workstreams togeth
 - Convert acceptance cases into executable tests only after the required typed definitions and expected outcomes are closed.
 
 No runtime implementation, executed tests, fully closed D8 maintenance route or M1 viability is claimed by this record.
+
+
+## 10. Correction and Cycle 7 linkage
+
+This record supersedes its initial version's incorrect equivalence between D1–D7 and the seven functional categories. The authoritative mapping is D1/D3/D4 → category 1; D5 → category 2; D2 → category 3; D6 → category 4; D7/D10 → category 5; D9 → category 6; D8 → category 7. D1–D7 are the seven named fundamental transformation definitions; D8–D10 are ProcessDefinitions. Category numbers 1–7 are a separate orthogonal classification.
+
+The representative membrane-renewal interface is advanced in [BCC7-M1-CROSS-SYSTEM-VERTICAL-SLICE-01](BALANCED-CLOSURE-CYCLE-07-M1-CROSS-SYSTEM-VERTICAL-SLICE.md). It uses D4 → D5 → D6 → D7 coordinated by D8 without claiming route chemistry is closed.
