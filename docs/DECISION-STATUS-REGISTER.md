@@ -1535,3 +1535,15 @@ Material inventories remain authoritative for material identity and quantity; ph
 - No duplicate material ownership or parallel inventory is introduced.
 
 **Open:** exact composite definitions, constituent fractions and amounts; source provenance and quantity basis; which constituents the founder can use; sufficiency for required test transactions; residual/coproduct representation; route chemistry/energy; T0 manifest schema; executable acceptance tests. No implementation, test pass or M1 viability is claimed.
+
+
+### BCC5-P-DEC-01 — primary environmental orthophosphate source (2026-12-04)
+
+**Status:** APPROVED BY USER at source-direction level; uptake realizer, energetic mechanism, quantitative parameters, implementation and validation remain open.
+
+- Inorganic orthophosphate is the primary defined environmental phosphorus source for M1.
+- Alternative phosphate-acquisition routes remain evolvable heritable capabilities; this does not mean they are enabled in the initial founder.
+- Uptake is not assumed passive or energy-free. Lactococcus evidence supports energy-coupled uptake, but exact transporter and coupling mechanism are unresolved. Do not assign a direct ATP debit, PMF debit or zero-cost effect before the selected realizer is closed.
+- Any eventual uptake operation must debit environmental orthophosphate and credit the authoritative acquired-material inventory equally, preserving constituent accounting.
+- The finite T0 composite stock may contain phosphorus-bearing constituents for selective processing/recovery tests. These remain part of the seeded heterogeneous composite and do not replace environmental orthophosphate as the primary environmental source.
+- Exact concentration, transporter, energetic coefficient, kinetics, downstream allocation, route chemistry, runtime and executable tests remain open. No M1 viability is claimed.
