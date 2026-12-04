@@ -181,3 +181,21 @@ A candidate dataset research register has been added at [REFERENCE-FRESHWATER-DA
 ## 2026-12-02 — research evidence mapping update
 
 The research register now records the documented GLORICH parameter schema and qualifier semantics, LAGOS-US LIMNO layer/source limitations, GRQA harmonization and duplicate-detection findings, and the current GEMStat v3 open archive. These are schema/evidence findings only. No raw sample extraction, concentration analysis, dataset approval, implementation or tests are claimed. See [REFERENCE-FRESHWATER-DATASET-RESEARCH.md](REFERENCE-FRESHWATER-DATASET-RESEARCH.md).
+
+
+## 2026-12-04 approved environment-schema closure scope
+
+The approved schema gaps have been decomposed into executable requirements in [Step 0.1 Environment Schema Closure](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md). This is a scope/contract reconciliation, not a claim that the new Rust structures are implemented.
+
+The current code already provides versioned material definitions, chemical and heterogeneous composition primitives, patch-local typed material inventory entries, exact catalog resolution, general typed parameter/provenance records, patch condition and phase-volume metadata, and recipe-family identifiers/layer plans. It does not yet provide complete per-inventory-entry/composition status and provenance, dissolved-species inventory records, separate analytical-measurement records, derived-aggregate/speciation-validation records, optional environmental energy-source records, or complete reusable spatial-assignment/recipe-parameter provenance records.
+
+The approved next implementation increments are:
+1. Material inventory/composition status and provenance attached to immutable environment configuration, without duplicating patch-owned quantity values.
+2. Typed dissolved-species inventory, separate analytical observations, derived aggregates and speciation-validation results. This is representation/validation only; no equilibrium solver is implied.
+3. Optional profile-defined environmental energy-source records with static availability and optional temporal profile, keeping external supply separate from consumption and both separate from substrate inventories and ATP.
+4. Reusable initial-condition spatial assignments and recipe-layer parameter/provenance records, preserving explicit patch-over-uniform precedence and additive recipe layering as distinct rules.
+5. Configuration-wide requiredness, profile-scope, exact-reference, unit/basis, status/provenance and absent/zero/unresolved validation.
+
+No species catalogue, concentration, analytical value, salinity metric, source category/value, recipe equation, stochastic distribution, biological accessibility flag, preferred operating range or unapproved cross-field rule is selected by this schema scope. Such fields remain explicitly unresolved until their authority is established.
+
+The roadmap now tracks each gap separately. Step 0.1 remains open until implementation, adversarial tests, artifact reconciliation and final CI on the closing commit are complete.
