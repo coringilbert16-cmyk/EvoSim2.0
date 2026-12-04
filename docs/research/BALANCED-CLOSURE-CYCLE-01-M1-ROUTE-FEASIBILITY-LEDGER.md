@@ -345,3 +345,12 @@ This pass starts the next biological closure workload by mapping the already app
 **Next balanced closure work:** (1) derive the minimum R3 amino-acid demand envelope from the configured essential machinery target without selecting an arbitrary proteome; (2) reconcile the shared L-Ala/L-Lys and separate PG D-form demands; (3) identify a supportable R9 source-to-precursor candidate route; (4) advance membrane precursor carbon/redox and D2 energy partition together; and (5) resolve cysteine source persistence/form. Keep all five moving together and preserve unresolved values until evidence and approval support closure.
 
 **Evidence boundary:** BCC24 closes this source-to-function crosswalk only. No source species or quantity is newly approved; no D4/D5/D6/D7 route is declared chemically or energetically closed; no post-T0 maintenance execution or M1 viability is claimed.
+
+
+### 11.7 BCC25 — aggregate amino-acid demand envelope (2026-12-04)
+
+The new [BCC8 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-08-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) closes the accounting method for founder amino-acid demand without selecting a numerical recipe. It separates R3 proteinogenic L-amino-acid demand, derived symbolically from the selected aggregate machinery classes and their composition/renewal parameters, from PG-specific L/D precursor demand. Compatible L forms share one finite pool; D-Ala-D-Ala, γ-D-Glu and D-Asp remain separately typed. A source-deficit identity accounts for compatible initial stock and only complete enabled internal synthesis before calculating required environmental supply.
+
+**Reconciliation:** R3 composition is not inferred from an arbitrary proteome; the model may use aggregate class composition vectors. PG coefficients cannot be assigned until the target unit and bridge occupancy basis are defined. L-Ala/L-Lys/L-Asp/L-Glu are shared only where a configured operation consumes them; L forms never satisfy D-form obligations. T0 composite contributes only where an enabled route establishes a compatible released/converted fraction. D4 transfers whole source, D5 is conditional, and direct D6 acceptance requires explicit compatibility.
+
+**Current disposition:** BCC25 closes the demand-accounting method only. The selected post-T0 machinery renewal target, aggregate composition values, PG target/bridge basis, source membership/quantities, stereochemical route chemistry and energy coefficients remain open. No biological route or M1 viability is claimed closed.
