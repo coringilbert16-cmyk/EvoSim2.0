@@ -1341,3 +1341,13 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - Information Foundation is closed at functional/opaque abstraction. Step 6 state schemas and Step 7 identity, SI units, entity, transformation, persistence and event/observability contracts are specified. Phase-based execution and active-execution state are specified.
 - The board records partial Step 0.1 implementation of a patch phase-volume ledger and material-density property. No source-code or executed-test verification is claimed in this pass.
 - Governance AUD-131/BCC1-WP-01 cards and the Environment uniform-depth amendment were written and read back. Full board-wide parity remains open.
+
+
+### BCC1-M1-CAP-01 — M1 capability and seed/maintenance disposition (2026-12-04)
+
+**Status:** Cross-system functional classification recorded; no new biological decision. **Authority:** [M1 Capability and Seed/Maintenance Disposition](research/BALANCED-CLOSURE-CYCLE-01-M1-CAPABILITY-DISPOSITION.md).
+
+- The seven approved essential viability functions are mapped across founder t0 seed eligibility, post-t0 operation requirements and open shared dependencies.
+- Growth and reproduction are not essential for continued viability. Spatial movement remains an MVS working-simulation requirement, not an essential viability function. Reproduction/offspring establishment is M2 under AUD-112; D10 growth remains optional for M1 baseline viability.
+- A fully formed t0 founder is permitted, but every post-t0 state change uses ordinary operations and AUD-089. No post-t0 structural self-maintenance route is currently closed.
+- The combined capability/material/energy/operation graph remains the shared blocker; no M1 viability result is claimed.
