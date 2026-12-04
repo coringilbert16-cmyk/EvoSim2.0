@@ -257,3 +257,16 @@ The user approved uniform, invariant depth for every individual patch and three-
 **Evolution/configuration boundary:** uniform h is a world-geometry invariant, not an independently evolvable patch parameter. Additional patches/layers are permitted, but this approval does not establish organism-driven layer creation or genome control of stack count. No numerical depth, dynamic layer-change mechanism, persistence migration or computational strategy is selected.
 
 See `docs/EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md`. No implementation, tests, calibration or biological viability are claimed.
+
+
+## M1 runtime and balanced-closure source reconciliation — BCC21/BCC22 — 2026-12-04
+
+**Correct source baseline:** `coringilbert16-cmyk/EvoSim2.0`, branch `implementation/step-0-foundation`, inspected head `9b506333863a97d6c3122f523edf527d80adf817`. The separate `EvoSim-` repository is a legacy simulator, not the M1 implementation authority.
+
+The M1 core contains versioned configuration/provenance, finite axial-hex world geometry, uniform patch depth, patch-local material inventories and conditions, optional patch-owned `PatchPhaseVolumes` with initial capacity validation, SI quantities, material definitions/catalog and typed identity primitives. It also contains spatial occupancy registration/collision/path validation. The phase-volume ledger is initialized on a Patch and validated by World construction; no post-initialization update API or atomic AUD-089 integration is present.
+
+Typed `RequestId`, `EvaluationId`, `TransactionId`, transformation and process IDs exist, but corresponding request/evaluation/transaction records and a shared coordinator are not implemented. `SimulationState::step()` increments the tick only and explicitly does not execute biological or environmental processes. No organism biological state, R1–R10 internal pools, ATP ledger, membrane/PG/machinery owner, opaque R10 payload, D1–D10 runtime, or M1 acceptance suite exists in this core.
+
+CI runs #1244, #1248, #1255 and latest #1310 report Rust and GUI job failures with empty step records and unavailable logs. The cause is undetermined; no passing CI or specific code failure is established. Step 0.1 remains in progress. The initial single-layer M1 remains supported; stacked-layer runtime is a later spatial integration requirement.
+
+The documentation-only BCC7–BCC20/generalization/EVO-WORLD-002 updates are being synchronized with BCC21/BCC22 through a reviewable PR to the active implementation branch. The existing Decision Status Register, Transformation Matrix Register and Development Roadmap remain the canonical branch records; no parallel register or checklist is created.
