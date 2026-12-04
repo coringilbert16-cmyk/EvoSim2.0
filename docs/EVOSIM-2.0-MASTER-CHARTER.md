@@ -103,3 +103,18 @@ For M1 peptidoglycan, AUD-126's approved Lactococcus lactis-like reference chemo
 For membrane lipid synthesis, named FASII enzymes and candidate phospholipid-synthesis components remain research references. The simulation-facing contract is a functional lipid-production/renewal capability with compatible aggregate inputs, outputs and coproducts, energy/redox requirements, machinery capability and lifecycle effects. No exact route, enzyme inventory, stoichiometry, coefficient or viability claim is established by this resolution decision.
 
 AUD-127 and AUD-128 remain governing approved rules; AUD-126 remains approved as the PG reference chemotype; AUD-129 remains approved with the aggregate carrier-state simplification recorded here. This refinement does not reopen or replace those scientific decisions. Documentation reconciliation: the current GitHub repository contains the Master Charter and Step 0.1 record, but no Decision Status Register or Transformation Matrix Register file at the previously referenced paths; do not claim those files were updated. Their authoritative board status is reconciled by the corresponding AUD-131 board record pending repository restoration or canonical-path confirmation.
+
+
+## Approved minimum expression and functional-machinery abstraction — 2026-12-04
+
+The initial MVS uses the existing aggregate Information-system expression and regulation process with an opaque, finite, organism-owned heritable information state (R10). Expression guides configurable system characteristics; it does not directly create functioning capabilities.
+
+The functional realizer is the actual functioning machinery represented by accounted R3 material and/or owned assembled structures, with condition, capacity, composition/ownership, damage and loss state. Do not create a second, duplicated expression-machine inventory or a free-standing capability flag. This preserves the existing Information, Materials and Structures ownership boundaries.
+
+The candidate supply chain is D4 acquisition of finite environmental source material, D5 processing into compatible usable pools, D6 synthesis of R3 from R2 plus any defined co-inputs, and D7 assembly/renewal of functioning machinery structures. D8 coordinates maintenance requests and delegates material/energy work to ordinary operations; it is not a source of materials, ATP or restored condition.
+
+R9 remains the information-material precursor category used for maintaining/copying R10 through the relevant information-copying operations (Category 6). R9 is not a universal input to every expression event or to general R3 machinery production. ATP remains a separate energy currency, not a material resource type.
+
+T0 may seed the minimum functioning information state and machinery needed to begin ordinary operation. This initialization does not establish self-maintenance: post-T0 maintenance and replacement must use ordinary transactions and finite resources. If a realizer is lost, dependent functions become unavailable unless another functioning realizer supports them; no automatic regeneration is permitted.
+
+This abstraction is approved. The following remain open and must not be inferred: minimum functional machinery partition; D4/D5 source and precursor mappings; complete D6/D7 target composition, co-inputs, coproducts and material/constituent balances; ATP costs and energy coupling; competition with membrane and PG renewal; failure behavior; executable ledgers, implementation and tests. No molecular sequence, nucleotide, ribosome, individual enzyme/protein inventory or molecular kinetics is required unless a demonstrated modeled behavior cannot be represented at this resolution.
