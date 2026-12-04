@@ -4522,3 +4522,14 @@ A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc
 ### BCC1-CI-01 — retry disposition (2026-12-04)
 
 The failed jobs of run #1248 were retried as attempt 2. Both jobs failed again; job-step records remained empty and logs again returned BlobNotFound. The cause and whether any configured command began remain unknown. CI verification remains blocked; source-level presence is not CI validation.
+
+
+### BCC1-STEP01-02 — Step 0.1 integration boundary audit (2026-12-04)
+
+**Status:** Source-level boundary narrowed; runtime integration not established. **Authority:** [M1 Route Feasibility Ledger §9](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+- Patch phase volumes are attached to initial Patch/World configuration and checked against geometric capacity; no post-construction transaction-facing update API was found in the inspected environment/configuration modules.
+- Decide whether phase volumes are static initial patch metadata or dynamic authoritative state. If dynamic, material and phase-volume effects must commit atomically under AUD-089.
+- Density properties are version-pinned metadata with catalog linkage; no mass-to-volume conversion operation was found in the inspected material module.
+- Inspected environment code supports horizontal axial adjacency and one effective depth parameter; vertical layer relations were not found. This is not a single-layer M1 blocker.
+- These are bounded source-inspection findings, not proof of whole-repository absence or executed test results.
