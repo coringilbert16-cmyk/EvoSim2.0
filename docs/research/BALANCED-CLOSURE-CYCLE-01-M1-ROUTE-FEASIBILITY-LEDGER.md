@@ -108,3 +108,12 @@ Inspected source files:
 ## 6. Non-claims
 
 This ledger does not select exact environmental species, precursor recipes, genes/enzymes, molecular machinery inventory, ATP coefficients, kinetic laws, vertical topology, geometry values or scheduler rules. Source inspection is not test execution. No M1 viability or simulation result is claimed.
+
+
+## 7. CI verification status — 2026-12-04
+
+The repository CI workflow is configured for pushes to implementation branches. Its Rust job runs formatting, Clippy across all targets with warnings denied, and workspace tests; its GUI job installs dependencies and builds the web application.
+
+The latest observed push run for commit 620cec3bb61e6b74cd30b876bc001835920e62b0 is CI run #1244. GitHub reports the run completed with conclusion **failure**; both the Rust engine and GUI typecheck/build jobs report failure. The connector returned no job-step records and the job-log artifacts returned BlobNotFound. The commit combined-status endpoint returned no individual status entries. Therefore the failure is real at job/run level, but the failing step/cause and whether any test/build command actually started are **unknown**. Do not infer that Rust tests failed, that GUI compilation failed, or that the failure is infrastructure-only.
+
+**Current verification disposition:** source implementation present; inline tests present; latest CI run failed with diagnostics unavailable; test execution/result unknown. A successful rerun with inspectable job steps/logs is required before treating these source changes as verified by CI.
