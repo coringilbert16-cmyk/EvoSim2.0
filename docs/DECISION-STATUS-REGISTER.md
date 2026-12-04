@@ -1409,3 +1409,8 @@ A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc
 - Amino-acid supply remains strain/profile dependent.
 - Membrane lipid renewal requires a separate carbon/reducing-power/assembly route.
 - These are route constraints, not newly approved biology. M1 viability and all major source-to-structure routes remain unestablished.
+
+
+### BCC1-CI-01 — retry disposition (2026-12-04)
+
+Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. Step records were empty and log downloads returned BlobNotFound again. No failing command or infrastructure-only cause can be established. Keep verification status unresolved.
