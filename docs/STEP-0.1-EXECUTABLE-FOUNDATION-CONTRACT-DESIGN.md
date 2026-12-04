@@ -259,3 +259,34 @@ The approved abstract record contract distinguishes immutable-semantic Operation
 Approved transaction granularity is exactly one successful transaction per OperationRequest, containing all state changes of that atomic operation. Approved state-reference rule requires both authoritative starting basis and resulting state reference. D8–D10 remain process-level non-atomic and multiple underlying requests produce separate transactions. Append-only history preserves original provenance, prior executions, failures and Indeterminate/reconciliation history.
 
 Detailed invariants and the scope boundary are in Transformation Matrix Register §10.19. ID encoding, serialization/schema types, persistence, durability, recovery, locking/concurrency, evidence mechanism, retention, precision and tolerances remain open. Step 0.1 remains in progress; no implementation, tests or CI completion is implied.
+
+
+### BCC2-VOL-DEC-01 — patch phase-volume effect extension to AUD-089 (approved interface mapping)
+
+The approved dynamic phase-volume ownership rule is an extension to the existing AUD-089 transaction's complete state-change payload. It does not create a new transaction type, commit boundary, owner, event stream or ledger.
+
+For any operation that changes patch occupancy, the evaluated proposal and successful transaction must carry a collection of `PhaseVolumeEffect` records (or an equivalent typed state-change representation) with the following minimum semantic fields:
+
+- `patch_id`: exact existing patch identity whose occupancy changes.
+- `phase_category`: one of the already represented patch categories: aqueous, mineral-solid, organic-particle, other-occupied, or explicitly represented unoccupied/non-liquid volume. The effect must not introduce overlapping occupancy contributors.
+- `signed_delta`: signed aggregate physical-volume change, represented in canonical cubic metres (`m³`) with a typed quantity; no unlabelled scalar.
+- `physical_basis`: operation-supported aggregate basis and applicability/provenance. Density-derived effects additionally require compatible quantity basis, density basis and phase, reference conditions, and profile volume convention. Density alone is insufficient.
+- `effect_disposition`: explicit supported effect, explicit no-effect where physically established, or unresolved. Unresolved is not zero and cannot pass a quantitative capacity check when the operation could affect occupancy.
+- causal linkage: the existing OperationRequest, producing OperationExecution/evaluation, exact operation definition/version and transaction references supplied by AUD-089; do not duplicate or replace their identities.
+
+**Evaluation and commit invariants**
+
+1. Evaluation remains read-only and proposes all material, structure, occupancy and phase-volume effects together.
+2. A successful transaction contains every phase-volume effect required by the operation; there is no post-commit repair/update path.
+3. All affected patch owners and any associated organism/structure owners participate in the same all-or-none AUD-089 commit. Starting-state references and resulting-state references cover the phase-volume state as well as other affected authoritative state.
+4. For every affected patch, calculate the candidate post-commit category totals using checked arithmetic. No represented category may become negative; the represented total may not exceed that patch's fixed geometric capacity.
+5. Patch-to-patch transfer effects must debit and credit the appropriate patch owners in the same transaction. Equal volume deltas are required only when the physical operation establishes equal-volume transfer under the same basis; do not assume volume conservation across phase changes or non-additive mixture/solution behavior.
+6. A phase transition updates all affected categories atomically. Preserve total represented volume only where the physical operation establishes that invariant; otherwise require a supported aggregate outcome.
+7. Organism/structure occupancy and environmental material occupancy must be disjoint contributors. A structure cannot be counted once as organism occupancy and again as environmental `other-occupied` volume.
+8. The geometric capacity is invariant; a transaction cannot resize the patch to accommodate an over-capacity effect.
+9. Explicit no-effect is allowed only when the operation contract establishes no occupancy change. Missing/unknown effect is not interpreted as no-effect.
+10. The effect changes geometric occupancy accounting only. It cannot alter material identity, quantity, composition, or ownership; those remain in their existing ledgers/state changes.
+
+**Integration boundary and implementation status**
+
+The existing repository core currently contains initial patch phase-volume configuration, validation and geometric-capacity checks. The inspected `evosim-core/src` module set does not yet expose the complete AUD-089 request/evaluation/transaction/atomic-commit runtime. Therefore this mapping is specification-only at present: do not add a standalone phase-volume mutator to `Patch` or `World`, and do not claim atomic runtime support. Implement the effect only when the canonical transaction state-change representation and cross-owner commit coordinator are available to extend. The next implementation task is to identify/close that shared transaction runtime dependency, then integrate phase-volume effects into the single commit path and add tests for negative categories, over-capacity rejection, multi-patch atomicity, explicit no-effect, unresolved effect blocking, and phase-category transitions.
