@@ -112,3 +112,16 @@ The user approved uniform, invariant depth for every patch and three-dimensional
 **Required follow-up:** Reconcile world/patch identity, geometry, adjacency, footprint, movement and environmental transport contracts; initial-world configuration and checkpoint schemas; and visualization/inspection. Numerical depth, whether layer footprints must match, inter-layer physics, dynamic layer changes, persistence migration and computational scaling remain open. No implementation, tests, calibration or biological viability are claimed.
 
 See `docs/EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md`. The live planning board is authoritative.
+
+
+## M1 executable-runtime source audit — BCC21 — 2026-12-04
+
+The implementation baseline was checked against the current default-branch source of `coringilbert16-cmyk/EvoSim-` (head `182028dfbca430494ab0eff0c772b63856fd52bb`). `RuntimeState::step()` delegates to `Simulation::step()` and records history. The simulation tick performs environmental transport/chemistry and advances ambient/spatial-field state; it is not clock-only. However, `Simulation::step_with_transport_reuse()` explicitly removes organisms, active transformations and decomposing bodies from the active tick, runs the environmental tick, then restores those holders. Biological lifecycle, organism-owned reactions, decisions, movement, reproduction, maintenance and death therefore do not execute in this production phase.
+
+Legacy organism state includes genome, structure, physical-material storage, position/occupancy, stress and scalar usable energy. Existing energy-ledger APIs settle physical/structural/usable energy; they are not an M1 ATP ledger. Existing material storage is physical-material entries, not the approved aggregate R1–R10 material economy. Existing local reaction settlement is reusable, but the inspected crate has no generic AUD-089 OperationRequest → OperationExecution → Transaction/Commit implementation or shared biological effect coordinator. The viability validator's structural/genome-cavity checks do not establish metabolic viability.
+
+**Correction to source-status wording:** do not describe the whole production tick as clock-only. The precise boundary is active environmental simulation with biological execution deliberately dormant. BCC3's source-trace note should be read as the absence of the M1 biological execution/transaction runtime, not absence of environmental tick behavior.
+
+This is a bounded source audit; it does not establish that all legacy functionality is unusable. Reuse existing code only after a semantic mapping demonstrates that it satisfies the M1 state/ownership/atomicity contract. No implementation, passing CI, executed M1 acceptance tests or viability claim is made here.
+
+See `docs/research/BALANCED-CLOSURE-CYCLE-21-SHARED-OPERATION-RUNTIME-STATE-INTERFACE.md`.
