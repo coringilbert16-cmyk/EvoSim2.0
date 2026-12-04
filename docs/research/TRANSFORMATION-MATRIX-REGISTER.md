@@ -4501,3 +4501,8 @@ The ledger maps D1/D2/D3, passive water exchange, D4–D7, membrane and machiner
 **Status:** Latest CI run failed; cause and executed step are unknown. **Authority:** [M1 Route Feasibility Ledger §7](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
 
 Push-triggered CI run #1244 for commit 620cec3bb61e6b74cd30b876bc001835920e62b0 reports failure in both Rust engine and GUI jobs. Job-step results were empty and job logs unavailable (BlobNotFound); combined commit statuses returned no entries. The workflow is configured to run Rust fmt, Clippy and workspace tests plus GUI npm install/build, but available evidence does not establish which commands started or failed. Do not claim Rust tests or GUI build failed specifically, and do not claim infrastructure-only failure. Source-level feature presence remains verified; CI verification is blocked pending an inspectable successful rerun.
+
+
+### CI follow-up — run #1248 (2026-12-04)
+
+A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc0309caf22172 also completed with failure in both Rust engine and GUI jobs. Both job-step queries returned empty arrays; logs were unavailable. This corroborates a repeated job-level failure but still does not identify the failing step or establish whether any format/lint/test/build command began. The cause remains unknown; no specific test failure or infrastructure-only cause is asserted.
