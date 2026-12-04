@@ -157,3 +157,28 @@ Still required:
 6. Reconcile the Cycle 3 companion record, roadmap, decision register and governance board.
 
 **Non-claims:** no source-code implementation; no runtime transaction engine; no executed biological operation; no quantitative recipe, coefficient or ATP reserve; no completed maintenance route; no M1 viability; no M2 reproduction.
+
+
+## 10. Canonical Step 7.3.6 schema cross-reference (board verification, 2026-12-04)
+
+The reconstructed canonical schema card `shape:recovered-step7-3-6` on board page **14.1–14.3 — Core Data Contracts & Entity Schemas** was located and read. It specifies:
+
+- **ProcessDefinition / legacy ProcessInstance:** reusable scheduling/activation definition and per-owner lifecycle instance, with exact definition/version, owner, status, activation/timing/progress, priority/concurrency context and targets. Process state is not transformation state.
+- **Request / evaluation:** request identity, proposer/owner, targets, requested operation/version and source snapshot; evaluation pins the exact definition/version, request, run, immutable snapshot, model/parameter versions, feasibility, proposed extent/rate and explicit rejection/deferral reasons. Evaluation is read-only and does not reserve/debit inventory.
+- **Transaction:** causal request/evaluation references, exact rule versions, participating owners, input/output quantities, material/ATP effects, affected entities, commit status and event references. It records actual committed outcome, not a proposal.
+- **Atomicity:** all participating owners validate against one consistent snapshot; commit is atomic across affected domains; failure leaves no partial material, ATP, structure, occupancy or lifecycle effects; retries are idempotent.
+- **Evolution:** definition versions are immutable; mutations create provenance-linked versions; historical process/transaction records retain the exact version executed.
+
+### Later AUD-078–089 reconciliation controls the naming and granularity
+
+The older Step 7.3.6 card is a reconstructed schema baseline, not an alternative authority where later approved decisions refined it. Apply these reconciliations:
+
+1. Legacy **ProcessInstance** maps to canonical **ProcessExecution**; preserve the ProcessDefinition → ProcessExecution → ExecutionAttempt hierarchy.
+2. The operation path is **OperationRequest → OperationExecution → Transaction/Commit**. The older TransformationEvaluation content is evaluation detail owned by OperationExecution, not a competing independent transaction path.
+3. Exactly one successful Transaction/Commit per OperationRequest, containing every authoritative effect of that operation and exactly one authorizing request. D8–D10 coordinate multiple operation requests/transactions; no process-wide atomicity.
+4. Each successful transaction stores both authoritative `state_basis_ref` and `resulting_state_ref`; commit evidence, not a proposal or incomplete history, establishes success.
+5. AUD-087 outcomes and AUD-088 indeterminate/retry reconciliation govern request disposition. An Indeterminate request remains frozen until authoritative commit evidence resolves it; a proven no-commit retry preserves request semantics/identity and creates a new attempt/execution linkage as approved.
+
+The board's AUD-089 contract card `shape:audit-089-transaction-record-contract` on page **14.4–14.5 — Transformations & Processes** confirms the three primary records and append-only history. The canonical records have therefore been located and cross-referenced; remaining work is a finer field-by-field schema-to-Rust map, not schema discovery.
+
+**WP1 status:** canonical schema discovery complete; field-level implementation mapping remains in progress. No new transaction architecture is proposed.
