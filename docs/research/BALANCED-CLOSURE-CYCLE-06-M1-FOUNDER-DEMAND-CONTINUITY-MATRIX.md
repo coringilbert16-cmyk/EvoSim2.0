@@ -83,3 +83,9 @@ Advance all connected gaps together, without prematurely completing one isolated
 The approved source policies now constrain the nutrient strategy coherently, and the M1 architecture/chemotype are sufficiently defined to express aggregate demand without molecular-scale simulation. The largest remaining scientific dependency is not a universal amino-acid recipe: it is a bounded minimum founder functional-machinery set connected to PG and membrane renewal, carbon/energy, nutrient acquisition and one real D8 maintenance graph.
 
 This matrix is a dependency and work-sequencing artifact. It does not close the listed routes, select a new biological mechanism or claim that the founder can yet maintain itself.
+
+## 8. Minimum functional-machinery contract
+
+The minimum M1 functional-class definition is now recorded in [BCC6-M1-MACHINERY-CONTRACT-01](BALANCED-CLOSURE-CYCLE-06-M1-MINIMUM-FUNCTIONAL-MACHINERY-CONTRACT.md). It defines FM-01–FM-13: selective boundary/passive exchange; glucose acquisition; homolactic carbon/ATP metabolism; lactate disposition; defined-source acquisition; constituent processing; amino-acid supply; PG precursor/carrier/sacculus lifecycle; membrane lipid synthesis/renewal; nucleotide/cofactor supply; information expression/machinery renewal; ion/pH/osmotic homeostasis; and D8 transactional maintenance coordination.
+
+This is a functional-class contract, not a molecular inventory or closed pathway set. M1 does not require genome replication, D9, D10 growth, motility or excluded metabolic modes. T0 may be fully seeded, but post-T0 renewal uses ordinary operations and AUD-089. Exact realizers, source recipe, aggregate demand vector, energetic coefficients, executable D8 graph, runtime and tests remain open. No M1 viability is claimed.
