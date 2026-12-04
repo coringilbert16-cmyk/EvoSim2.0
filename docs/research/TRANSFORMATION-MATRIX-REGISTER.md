@@ -4545,3 +4545,13 @@ The failed jobs of run #1248 were retried as attempt 2. Both jobs failed again; 
 - Distinguishes ATP from PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable carrier states.
 - Adds 11 cross-workstream acceptance cases; all are specified, not executed.
 - No nutrient recipe, strain, transporter, molecular inventory, stoichiometric coefficient, energy law or new mechanism is approved. M1 route closure and viability remain open.
+
+
+### BCC2-M1-SOURCE-01 — M1 source and precursor candidate inventory (2026-12-04)
+
+**Status:** Coverage inventory specified; chemical species and route choices remain open. **Authority:** [M1 Source and Precursor Candidate Inventory](BALANCED-CLOSURE-CYCLE-02-M1-SOURCE-PRECURSOR-INVENTORY.md).
+
+- Covers environmental water/glucose, inorganic N/P/S and ions; amino acids; PG sugar/stem/carrier precursors; membrane lipid precursors; nucleotides; reducing equivalents; acetyl-CoA, PEP and ACP.
+- Distinguishes environmental acquisition, internal biosynthesis and hybrid routes while preserving a single authoritative inventory and AUD-089 transactions.
+- Adds ten source/precursor acceptance cases, specified but not executed.
+- No exact inorganic species, nutrient recipe, amino-acid profile, transporter, strain, stoichiometry or kinetic law selected. All source routes remain open.
