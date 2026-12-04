@@ -1031,3 +1031,37 @@ All three use AUD-086–AUD-089 request identity, idempotency, outcome, provenan
 **Required follow-up:** Update canonical board contracts; Decision Status Register; Master Charter; environment blueprint/specification; MVS and implementation map; Roadmap; typed configuration/World/Patch/checkpoint contracts; visualization; and tests. Numerical geometry, stack-footprint/gap rules, water-surface/bed datum, partial top-patch fill, inter-layer physics, movement, barriers/boundaries, dynamic layer changes, persistence and computational scaling remain open.
 
 **Implementation status:** Documentation synchronized in the implementation branch and main-branch summary documents. Rust code and tests are not changed by this decision yet. The authoritative tldraw board update was attempted, but the board editor timed out and the result could not be verified; do not claim board synchronization until read-back succeeds.
+
+
+## AUD-124 — Step 0.1 environment-schema closure reconciliation — 2026-12-04
+
+**STATUS: APPROVED SCOPE DECOMPOSED; IMPLEMENTATION OPEN**
+
+### Finding
+
+The existing Rust foundation covers versioned material identity/composition primitives, patch-local inventory entries, exact catalog references, generic typed configuration/provenance, represented condition/phase-volume metadata and recipe-family/layer identifiers. It does not yet cover the complete approved initial-world configuration schema.
+
+The Step 7.8 and environmental specifications contain additional approved requirements that were not separately visible in the Step 0.1 checklist: material inventory/composition status and provenance; identified dissolved-species inventory; separate bulk analytical observations; derived aggregates and speciation-validation results; optional environmental energy-source records; reusable initial-condition spatial assignments; and family-parameter/provenance records for material recipe layers.
+
+### Scope reconciliation
+
+The new [Step 0.1 Environment Schema Closure](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md) consolidates these requirements and preserves the approved distinctions:
+
+- Material inventory, composition and biological accessibility remain separate.
+- Dissolved species inventories, analytical observations and derived aggregates remain separate; analytical totals and derived aggregates are never added again as matter.
+- Initial species composition can be represented without an equilibrium solver.
+- Major dissolved ions, dissolved inorganic carbon species and dissolved nutrients are within the approved initial reference-profile scope; dissolved oxygen is optional; trace constituents remain unresolved unless required.
+- Salinity derives from dissolved composition; its reference metric/basis remains unresolved.
+- Optional energy sources are distinct from substrate inventories and ATP; static availability and optional temporal profiles are representable, but no source categories, identities, values or universal input are selected.
+- Uniform initial defaults, reusable spatial assignments and explicit patch overrides remain distinct from additive material recipe layers. Explicit patch overrides supersede uniform defaults; recipe contributions accumulate. Overlapping reusable assignment conflict rules and recipe algorithms remain open.
+- Only universal physical validity and other established schema invariants are enforced. No preferred biological ranges, ecological thresholds, guessed chemical equations or unsupported cross-field constraints are introduced.
+
+### Implementation disposition
+
+The roadmap now decomposes the schema gaps into separate tasks. The configuration implementation record links the closure contract and distinguishes existing code from work still open. No Rust schema implementation is claimed by this reconciliation entry.
+
+### Required next evidence
+
+Implement the approved typed records and configuration integration in balanced increments; test exact references, field coverage, profile scope, unit/basis, status/provenance, absent/zero/unresolved distinctions, non-double-counting and atomic validation. Then reconcile tests and source links, perform the adversarial Step 0.1 audit and run full CI on the exact closing commit.
+
+**No numerical chemistry, salinity metric, source identity/value, recipe equation, stochastic distribution, biological accessibility rule or new ecological range is approved by this audit.**
