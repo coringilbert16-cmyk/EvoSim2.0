@@ -35,7 +35,7 @@ No single “complete” label may conceal an open dimension. Unknown is not zer
 ## 3. Workstreams and first-pass baseline
 
 ### W1 — Environment and world
-**Established:** M1 environment class is controlled, aqueous, chemically defined and low-oxygen/anaerobic; glucose is the baseline fermentable substrate; biological external biomass/detritus/waste is excluded by provenance rules. Patch depth is uniform and 3D is represented by stacking patches; one layer suffices for the initial single-cell ecosystem.
+**Established:** M1 environment class is controlled, aqueous, chemically defined and low-oxygen/anaerobic; glucose is the baseline fermentable substrate; biological external biomass/detritus/waste is excluded by provenance rules. The finite horizontal world uses pointy-top axial-hex patches, six edge-sharing neighbors and no wraparound; organisms have explicit multi-patch footprints, twelve travel headings and local patch access without automatic pooling. Patch depth is uniform and 3D is represented by stacking; one layer suffices for the initial single-cell ecosystem. Environment design is recorded as closed at the approved conceptual level.
 
 **Open:** selected abiotic N/P/S source species, accessibility and organism-compatible source routes; nutrient/precursor availability and provenance; final validated aqueous composition/quantities and environmental condition coupling; water quantity basis; vertical inter-layer adjacency/transport and its reconciliation with organism footprint/movement; numerical d/h and physical calibration. Horizontal axial-hex adjacency, no-wrap boundaries, footprint-local access and SI geometry/unit framework are already specified.
 
@@ -63,16 +63,16 @@ No single “complete” label may conceal an open dimension. Unknown is not zer
 **Balanced-cycle contribution:** close the common structure lifecycle contract across membrane, PG and essential machinery—source, synthesis, assembly, function, maintenance, loss and material disposition—at the same abstraction level.
 
 ### W5 — Information and genetics
-**Established:** information payload is distinct from physical R10 carrier; copying consumes material/energy and is not equivalent to carrier synthesis; heritable configuration, expressed machinery, physiological activity and realized committed flux are distinct; variation is constrained by conservation, compatibility and valid transitions.
+**Established:** the Information Foundation is closed at the approved functional/opaque abstraction: finite organism-owned heritable information is carried by accounted physical material; information content and R10 carrier are distinct; expression, regulation, copying, inheritance and variation are defined as shared functions without nucleotide/protein-level simulation. Copying requires material/energy and is not equivalent to carrier synthesis. Heritable configuration, expression, physiology and realized committed flux remain distinct.
 
 **Open:** selected founder information/translation machinery and its dependencies; complete material/energy requirements for copying; mutation/variation boundaries and inheritance representation at the executable schema level; linkage between genotype, expression and capability; exact M2 copying/allocation interfaces.
 
 **Balanced-cycle contribution:** define the minimum information-to-expressed-function chain needed for an initialized founder and the shared representation/ownership contract that will later support M2, without prematurely closing reproductive strategy.
 
 ### W6 — Transformations and processes
-**Established:** transformation hierarchy and shared engine/transaction contract; D1–D7 fundamental transformations and D8–D10 coordinating ProcessDefinitions in the initial profile; D8–D10 do not own material/energy ledgers; AUD-089 identity, idempotency, atomic commit, provenance and recovery contracts.
+**Established:** transformation hierarchy and shared engine/transaction contract; D1–D7 Fundamental Transformations and D8–D10 coordinating ProcessDefinitions; D8–D10 do not own material/energy ledgers; AUD-085–089 process/attempt identity, request outcomes, idempotency, atomic commit, provenance and recovery contracts; phase-based execution cycle and active-execution state schema are specified.
 
-**Open:** exact selected operation routes and per-operation inputs/outputs; supporting atomic-operation coverage and granularity; D7 PG target and D8 lifecycle decomposition; process feasibility, concurrency, scheduling and failure paths; complete source-to-product and structure-to-function dependencies.
+**Open:** exact selected operation routes and per-operation inputs/outputs; supporting-operation mapping where target routes remain unresolved; D7 PG target recipe and D8 lifecycle decomposition; deterministic conflict priority/fairness, exact scheduler policy, locking/persistence and failure-reconciliation implementation; complete source-to-product and structure-to-function dependencies.
 
 **Balanced-cycle contribution:** build one integrated operation/process dependency graph covering energy, material, structures, information, environment and failure, rather than deepening one process in isolation.
 
