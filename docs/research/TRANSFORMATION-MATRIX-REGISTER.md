@@ -4081,3 +4081,206 @@ Specified, not executed:
 - **REP-16:** the same biological outcomes can be represented without unnecessary finer detail; any claimed need for refinement has a discriminating validation case.
 
 **Status:** Representation architecture specified at conceptual/contract level. Acceptance cases are NOT EXECUTED. No software schema, implementation, test passage, simulation, or viability result is claimed.
+
+
+## AUD-129 — M1 coarse-grained peptidoglycan representation and pathway interface
+
+**Status:** APPROVED by user on 2026-12-04 as the next design task. This section defines the minimum conceptual state and interfaces for the approved AUD-126 chemotype under AUD-127/128. It is not a complete biochemical recipe, exact enzyme/genome inventory, parameterization, or executable implementation.
+
+### 1. Design objective and resolution
+
+Represent M1 peptidoglycan (PG) as one aggregate, organized, structure-owned glycopeptide sacculus, supplied by typed aggregate precursor inventories and coordinated aggregate functional machinery. Preserve chemical compatibility, carrier reuse, material/constituent conservation, energy accounting, structural function and evolutionary mutability without instantiating individual molecules, PG repeats, enzymes, glycan strands, peptide stems, cross-links or molecular coordinates.
+
+The simulation must distinguish:
+- free precursor material;
+- carrier-bound precursor states;
+- carrier location/state transitions;
+- material incorporated into the PG sacculus;
+- structure condition and functional properties;
+- machinery capacity/activity and regulation;
+- committed material/energy effects.
+
+No additional R-type or D-category is introduced by this audit.
+
+### 2. Minimum typed aggregate precursor representation
+
+The following are chemical identity classes required by the AUD-126 reference. They are aggregate quantities, not molecule agents. A class is instantiated as an authoritative pool only when it is a separately available, consumed, produced, stored or otherwise consequential state in the selected M1 route. Intermediate identities may instead be represented within a validated operation state transition where independent storage is not required.
+
+**Glycan precursor identities**
+- UDP-GlcNAc.
+- UDP-MurNAc.
+- UDP-MurNAc-pentapeptide, carrying an explicitly compatible peptide-stem descriptor.
+
+**Peptide-stem and bridge precursor identities**
+- L-Ala.
+- D-Glu or the explicitly selected amidated D-iGln form. The M1 choice and any conversion/maturation route remain unresolved; they must not be silently merged where chemistry differs.
+- L-Lys.
+- D-Ala and D-Ala–D-Ala terminal precursor state.
+- D-Asp bridge precursor and, if amidation is enabled, D-Asn bridge form. D-Asp-to-D-Asn extent is a profile trait/state, not a universal fixed percentage.
+
+The model may use aggregate amino-acid/peptide precursor classes only if stereochemistry, identity, stoichiometry and route compatibility remain recoverable. Chemically incompatible forms must remain separately typed. A complete UDP-MurNAc-pentapeptide pool may carry a compact stem-chemotype descriptor rather than separately tracking each residue, provided full represented constituent accounting and compatibility are preserved.
+
+**Conditional additions**
+- Substrates, donors, cofactors and intermediates for any enabled glycan/peptide modification.
+- Additional precursor forms only where the selected route demonstrably requires them.
+
+This list does not assert that all pools are present in the founder or environmentally acquired. Each enabled input must have a closed D4/D5/D6 supply path or an explicit G1 founder quantity. No source, bioavailability, recipe, quantity, ratio or ATP cost is assigned here.
+
+### 3. Reusable undecaprenyl carrier as aggregate state
+
+Represent the undecaprenyl carrier as one conserved aggregate carrier-equivalent inventory partitioned among mutually exclusive chemical/location states. Do not instantiate individual carrier molecules.
+
+Minimum reference states:
+1. **Free undecaprenyl phosphate (UP):** available carrier state for lipid I formation.
+2. **Lipid I:** carrier-bound MurNAc-pentapeptide state.
+3. **Lipid II:** carrier-bound GlcNAc–MurNAc-pentapeptide state.
+4. **Translocated lipid II:** same carrier-bound cargo after a modeled membrane-face transition; location class changes, not carrier identity or ownership.
+5. **Released undecaprenyl pyrophosphate (UPP):** carrier after transfer of the PG building block to the growing structure.
+6. **Recycled UP:** carrier restored to the reusable phosphate state and available for another cycle.
+
+These are aggregate state quantities or operation intermediates. They are not six separate physical carrier inventories. Each carrier-equivalent occupies exactly one state at a time. The conserved carrier scaffold cannot be created, destroyed, duplicated, or counted as incorporated PG material by ordinary cycling.
+
+Carrier state transitions:
+- UP + compatible MurNAc-pentapeptide precursor → lipid I.
+- Lipid I + compatible GlcNAc precursor → lipid II.
+- Lipid II → translocated lipid II through the enabled translocation capability.
+- Translocated lipid II → PG-incorporated glycan/peptide material + released UPP through compatible polymerization/transfer.
+- Released UPP → recycled UP through explicit carrier-recycling chemistry.
+
+The transitions above are pathway-level interfaces, not a claim that each is one software transaction or that all reactions have been chemically parameterized. Each independently authoritative state change must be an explicit operation with complete material and energy accounting. If multiple tightly coupled steps are modeled as one atomic operation, its full input/output and carrier-state effects must be committed together. If an intermediate is exposed to failure, delay, regulation or evolutionary variation, represent it as a typed aggregate state.
+
+The carrier scaffold and attached cargo must not be double-counted. Phosphate groups and other chemical constituents transferred during loading, polymerization and recycling remain part of the full constituent balance. Carrier recycling is not a free reset, does not assume 100% recovery, and does not consume one carrier per PG repeat. Any carrier loss, sequestration, damage or inaccessible state requires explicit disposition and a separate causal route.
+
+### 4. Aggregate functional machinery
+
+Represent machinery as functional capability realizers with aggregate properties (capacity/abundance, activity, condition, selectivity, regulation, required localization class and dependencies). Do not instantiate enzyme molecules or infer exact gene inventory.
+
+The minimum functional roles to close for an enabled PG pathway are:
+1. UDP-GlcNAc precursor supply.
+2. UDP-MurNAc and compatible pentapeptide-stem precursor synthesis.
+3. D-amino-acid and D-Ala–D-Ala formation as required by the selected chemotype.
+4. D-Asp bridge formation/attachment and optional D-Asp amidation if enabled.
+5. Carrier loading to form lipid I and lipid II.
+6. Lipid II translocation across the cytoplasmic membrane.
+7. Glycan polymerization.
+8. Peptide-stem cross-linking/transpeptidation.
+9. Carrier dephosphorylation/recycling.
+10. Controlled PG hydrolase/remodeling and regulation coordinating synthesis with remodeling.
+
+These are functional roles, not a mandatory one-enzyme-per-role arrangement. One realizer may support multiple roles; a role may have alternative realizers. Exact enzyme families, gene identities, substrate specificity, localization and route topology remain to be selected against the M1 chemotype and G2 capability graph. A missing role may be supplied by G1 founder machinery only if explicitly declared; post-time-zero acquisition, synthesis, alteration and replacement require ordinary operations and AUD-089.
+
+### 5. Aggregate PG sacculus state
+
+Represent the PG sacculus as one aggregate structure with authoritative structure-owned composition and only those properties that affect enabled outcomes. Minimum conceptual fields:
+- structure identity/version and organism ownership;
+- total represented PG material quantity and declared composition basis/vector;
+- glycan and peptide-stem composition descriptors compatible with AUD-126;
+- cross-bridge identity and amidation descriptor/state where enabled;
+- aggregate cross-linking/architecture descriptor;
+- integrity/condition and functional status;
+- mechanical properties needed for turgor/shape/lysis outcomes;
+- coverage/continuity or thickness only if required by the selected M1 geometry/physical model;
+- provenance and committed incorporation history.
+
+Some properties may be derived from committed composition and configuration rather than independently stored. For example, a reported composition fraction or cross-link descriptor should not become a second spendable inventory. Do not select numeric cross-link density, strand length, wall thickness, elastic modulus, strength, insertion coordinates or lysis threshold in this audit.
+
+The PG sacculus is distinct from R8, the cytoplasmic membrane, free precursors, carrier material and machinery. Its composition includes the represented glycan, peptide stems, bridges and enabled modifications. It is not a selective membrane or a generic carbohydrate pool.
+
+### 6. D6/D7 interface boundary
+
+**D6 / precursor synthesis and carrier loading**
+- D6-compatible target-specific interfaces may synthesize explicitly typed PG precursor materials when all required inputs, co-inputs, machinery, conditions, coproducts, residuals and energy effects are declared.
+- Formation of lipid I/lipid II is represented as an explicit carrier-loading/material-synthesis interface using the carrier state and compatible precursor identities. Its exact canonical operation assignment and atomic granularity must be reconciled with the shared D1–D7 contracts before implementation; no new D-category is created.
+- D6 does not silently assemble or enlarge the PG sacculus merely by producing a precursor or lipid II.
+
+**D7 / PG-specific structural assembly**
+- Add a PG-specific target interface to D7, distinct from the generic R8 external-support interface.
+- D7 consumes compatible carrier-bound building-block material and other declared co-inputs, organizes it into structure-owned PG composition, and accounts for carrier release/recycling state as explicitly modeled.
+- The assembly contract validates chemotype compatibility, glycan/peptide/bridge representation, structure continuity/condition, constituent balance, carrier ownership, machinery/capability prerequisites and route-specific energy.
+- D7 creates organization and structural ownership, not matter. Incorporated material is debited from free/carrier-bound inventory and credited to PG structure-owned composition in the same atomic commit. No duplicate spendable copy remains.
+- If polymerization and cross-linking are separately modeled because an intermediate state has biological consequences, each is a separately accounted transition. Otherwise a coarser combined D7 operation is preferred.
+
+### 7. D8 maintenance, remodeling and lifecycle boundary
+
+D8 coordinates PG-related operations but does not own material, carrier, energy or structural ledgers. Underlying operations retain their own request identity, evaluation and atomic commit under AUD-089.
+
+Keep distinct:
+- **Synthesis/insertion:** new PG material is incorporated from available compatible precursors/carrier-bound building blocks.
+- **Remodeling:** existing PG bonds/architecture are changed by explicit controlled operations; released fragments and all products/residuals are accounted.
+- **Repair:** damaged or deficient structure is restored using compatible material, machinery and energy; not a free integrity reset.
+- **Replacement:** superseded PG material receives explicit disposition and new material is separately incorporated.
+- **Turnover/deconstruction:** intentional removal with explicit products and disposition.
+- **Causal loss/degradation:** loss of function/structure with explicit trigger and physical material disposition; not synonymous with remodeling or recovery.
+
+Hydrolase activity must be coordinated with synthesis and mechanical integrity. Released fragments are not automatically recovered into a usable pool. Any recovery is limited to actually recovered compatible material and is separately committed. Membrane and PG remain distinct but mechanically coupled structures. Cell elongation/division coordination is represented through aggregate capabilities and structure properties unless a specific spatial outcome requires local insertion zones.
+
+### 8. Material, carrier, constituent and energy accounting
+
+Every operation must:
+- debit every consumed free precursor and carrier-bound cargo quantity exactly once;
+- credit every product, coproduct, retained input, residual, released material and structure-owned quantity to an explicit destination;
+- preserve full represented constituent composition across free material, carrier states, PG structure and all other outputs;
+- conserve carrier scaffold quantity across free, loaded, translocated, released and recycled states, with explicit loss/inaccessible disposition where applicable;
+- distinguish reusable catalysts/machinery from consumed material;
+- debit/credit energy effects atomically with material effects under AUD-089;
+- prevent duplicate ownership or shadow inventories;
+- reject/defer/unresolve proposals lacking required composition, source, capacity, capability, energy or state information rather than assigning implicit zero or inventing a route.
+
+ATP effects remain route-specific and unresolved. ATP-consuming precursor activation/ligation, nucleotide-energy coupling, carrier handling/recycling and polymerization/remodeling must be accounted when selected, but no generic ATP-per-repeat value is set. Chemical energy in material and any nucleotide-triphosphate co-substrates must not be silently double-counted with ATP. This audit does not establish complete thermodynamic closure.
+
+### 9. Evolutionary flexibility and adaptive resolution
+
+Heritable variation may alter:
+- precursor-supply pathway configuration and alternative realizers;
+- aggregate machinery capacity, activity, regulation, substrate selectivity and efficiency;
+- carrier-pool capacity, allocation, recycling and susceptibility to loss;
+- PG chemotype only through a compatible heritable transition with viable intermediates and complete precursor/machinery compatibility;
+- bridge amidation/modification state;
+- aggregate PG architecture, cross-linking, mechanical properties, remodeling and repair capacity;
+- coordination with membrane expansion, cell shape and division.
+
+Evolution may also reduce, lose, replace or specialize functions. No mutation may directly bypass chemistry compatibility, resource availability, material/energy accounting, ownership or viable dependency transitions. Exact mutation operators and parameter ranges remain outside this audit.
+
+Refine beyond aggregate state only if a concrete outcome (e.g. localized septal insertion, anisotropic mechanics, heterogeneous damage or spatially distinct remodeling) cannot be represented at the current resolution. The refinement must satisfy all AUD-128 criteria. No molecular coordinates are justified merely by naming the biochemical mechanism.
+
+### 10. Unresolved items and implementation dependencies
+
+Not closed by AUD-129:
+- D-Glu versus D-iGln M1 precursor state and maturation route.
+- D-Asp/D-Asn amidation substrate/donor, machinery, regulation and profile parameter.
+- Exact precursor source routes, G1 initial quantities and constituent bases.
+- Exact D6/supporting-operation canonical assignments and transaction granularity for precursor synthesis, carrier loading, translocation, transfer/release and recycling.
+- Exact carrier recycling chemistry, losses and any cofactor/energy coupling.
+- Exact functional machinery realizers and G2 dependency graph.
+- D7 PG assembly implementation contract and D8 operation catalogue details.
+- ATP/energy coefficients, total-energy coupling and heat/dissipation where modeled.
+- Quantitative PG mechanics, geometry, wall thickness, growth/division coupling, turgor and failure thresholds.
+- Calibration, kinetics, capacities, executable state schema and validation implementation.
+
+These remain explicit unresolved dependencies, not permission to assume a value or silently omit a cost.
+
+### 11. Acceptance cases
+
+Specified, not executed:
+- **PG-REP-01:** no per-molecule, per-enzyme, per-repeat or molecular-coordinate objects are required by the default PG representation.
+- **PG-REP-02:** all required precursor chemical identities remain distinguishable where compatibility or accounting requires it.
+- **PG-REP-03:** UDP-MurNAc-pentapeptide carries a compatible chemotype descriptor and does not silently mix D-Glu/D-iGln variants.
+- **PG-REP-04:** D-Asp and optional D-Asn bridge forms remain explicit where their chemistry differs; no fixed amidation percentage is invented.
+- **PG-REP-05:** free precursor, carrier-bound precursor, incorporated PG and structure-owned material have exclusive ownership.
+- **PG-REP-06:** each carrier-equivalent occupies exactly one carrier state at a time.
+- **PG-REP-07:** carrier scaffold is conserved through loading, translocation, transfer/release and recycling, with explicit loss disposition.
+- **PG-REP-08:** carrier cargo and carrier scaffold are not double-counted.
+- **PG-REP-09:** translocation changes the declared location/interface state without duplicating carrier or cargo.
+- **PG-REP-10:** PG incorporation debits precursor/cargo and credits structure-owned composition atomically.
+- **PG-REP-11:** complete glycan, peptide, bridge and enabled modification composition is represented; PG is not substituted by R8.
+- **PG-REP-12:** machinery capacity/activity/regulation and realized operation extent are distinct.
+- **PG-REP-13:** D6 precursor production/loading does not silently assemble the PG sacculus.
+- **PG-REP-14:** D7 PG assembly is distinct from generic R8 support-layer assembly and membrane assembly.
+- **PG-REP-15:** D8 repair, remodeling, replacement, turnover and causal loss remain distinct, with explicit fragment disposition.
+- **PG-REP-16:** ATP/energy effects are route-specific, atomic and never silently assumed zero.
+- **PG-REP-17:** all represented constituents balance across precursor pools, carrier states, PG and coproduct/residual/release destinations.
+- **PG-REP-18:** failure/retry/idempotency cannot duplicate carrier, precursor, PG or energy effects.
+- **PG-REP-19:** any spatial refinement has a concrete outcome and discriminating validation case.
+- **PG-REP-20:** heritable changes can alter compatible pathway/structure traits without bypassing biological and accounting constraints.
+
+**Status:** Coarse-grained PG representation and pathway interfaces specified. Acceptance cases are NOT EXECUTED. No exact precursor route, enzyme inventory, numeric parameter, runtime schema, implementation, test passage, simulation or viability result is claimed.
