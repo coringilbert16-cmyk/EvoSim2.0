@@ -1256,3 +1256,21 @@ Proposed acceptance cases PG-16–PG-24 extend PG-01–PG-15; all are specified,
 **AUD-126 approval:** The detailed M1 *Lactococcus lactis*-like reference bundle is APPROVED: GlcNAc–MurNAc glycan; L-Ala–gamma-D-Glu–L-Lys–D-Ala–D-Ala stem reference; D-Asp bridge on position-3 L-Lys; D-Asp-to-D-Asn amidation as an explicit variable; D-Ala–D-Ala terminal reference. This is a coarse-grained chemical/structural specification, not a requirement to instantiate every PG repeat or molecular coordinate. Exact strain, modification rules, precursor routes, enzyme inventory, carrier lifecycle, energy, geometry and kinetics remain open.
 
 No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway parameters, implementation, tests, simulation, or viability result is approved or claimed by this decision.
+
+
+### AUD-128 — M1 coarse-grained state and representation architecture (2026-12-04)
+
+**Status: APPROVED.** Operationalizes AUD-127 across M1 subsystems without changing previously approved biological decisions.
+
+- The simulation stores the minimum explicit state needed to preserve selected biological, evolutionary, material, energetic and spatial outcomes.
+- Every proposed variable is classified as **authoritative state**, **derived state**, **configuration/trait**, or **observation/diagnostic**. Derived and diagnostic values are not separately spendable or independently mutated.
+- Default authoritative domains remain distinct: environment patches and local materials; organism identity/location/lifecycle; one acquired-material inventory; typed functional material/resource states; ATP and any explicitly enabled other energy states; information payload; physical carrier; aggregate machinery/capabilities; aggregate structures; and AUD-089 execution/transaction records.
+- R1–R10 remain the approved functional resource framework. A chemically typed precursor/intermediate is not a new R-type merely because it has a chemical identity. N/P/S remain constituent metadata in the single acquired-material inventory.
+- Membrane is one aggregate structural interface. PG is one aggregate composite glycopeptide structure with compatible composition, integrity, architecture/cross-link descriptors and mechanical properties. Individual lipids, PG repeats, strands, stems, cross-links, enzymes and molecule coordinates are not represented by default.
+- Metabolites/precursors are typed aggregate quantities or explicit intermediate states only where identity, pathway order, compatibility or conservation requires them. Machinery is represented through aggregate functional realizers and consequential capacity/activity/condition/regulation/selectivity/localization-class properties.
+- Keep heritable configuration, expressed phenotype, physiological state, environmental state and realized committed outcome distinct. A genetic capacity is not an inventory; expressed capacity is not realized flux; requested work is not committed effect.
+- Existing patch-level spatial world and organism/patch relationships remain explicit. Intracellular localization defaults to typed relationships/classes rather than molecular coordinates. Patch-level and intracellular spatial resolution are independent.
+- Aggregate conservation, chemical compatibility, provenance, ownership, energy, dependencies, resource limits and atomic transactions remain binding.
+- Any refinement must identify the concrete outcome, insufficiency of current aggregate representation, minimum additional state/space, accounting/dependency consequences, computational cost and validation criteria. Refinement is local and only as detailed as necessary.
+- PG is the first application: aggregate compatible precursor quantities, typed carrier lifecycle states and aggregate machinery; one aggregate sacculus. Carrier quantities remain conserved across free/loaded/translocated/released/recycled states. This does not close precursor routes, exact chemistry variants, machinery, D7/D8 contracts, energy coefficients or kinetics.
+- REP-01–REP-16 are specified, NOT EXECUTED. No runtime schema, implementation, test passage, simulation or viability result is claimed.
