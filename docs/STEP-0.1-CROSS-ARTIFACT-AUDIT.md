@@ -1031,3 +1031,18 @@ All three use AUD-086–AUD-089 request identity, idempotency, outcome, provenan
 **Required follow-up:** Update canonical board contracts; Decision Status Register; Master Charter; environment blueprint/specification; MVS and implementation map; Roadmap; typed configuration/World/Patch/checkpoint contracts; visualization; and tests. Numerical geometry, stack-footprint/gap rules, water-surface/bed datum, partial top-patch fill, inter-layer physics, movement, barriers/boundaries, dynamic layer changes, persistence and computational scaling remain open.
 
 **Implementation status:** Documentation synchronized in the implementation branch and main-branch summary documents. Rust code and tests are not changed by this decision yet. The authoritative tldraw board update was attempted, but the board editor timed out and the result could not be verified; do not claim board synchronization until read-back succeeds.
+
+
+## M1 implementation baseline and BCC21/BCC22 source audit — 2026-12-04
+
+The authoritative M1 implementation is `EvoSim2.0` branch `implementation/step-0-foundation`, exact inspected head `9b506333863a97d6c3122f523edf527d80adf817`. The separate `EvoSim-` repository is a legacy simulator and is not the M1 source baseline.
+
+**Verified existing foundations:** finite axial-hex World/Patch geometry; uniform effective patch depth; patch-local material inventory and environmental conditions; optional PatchPhaseVolumes with represented-volume/capacity validation at World construction; versioned material definitions/catalog and explicit quantity basis; typed IDs; immutable configuration/provenance and run pins; in-memory snapshot/restore validation; spatial occupancy registration, collision checks and caller-supplied movement-path validation.
+
+**Verified implementation boundary:** PatchPhaseVolumes is initialization/configuration state with no post-initialization update API or atomic material/structure effect integration. Typed RequestId/EvaluationId/TransactionId and transformation/process IDs exist, but no corresponding generic request/evaluation/transaction records or commit coordinator are implemented. SimulationState::step() advances the checked tick only; it explicitly does not execute biological or environmental processes. No organism state, R1–R10 internal pools, ATP ledger, membrane/PG/machinery owners, opaque R10 payload, D1–D10 runtime or M1 acceptance suite is present in the inspected core.
+
+**CI evidence:** runs #1244, #1248, #1255 and latest #1310 report both Rust engine and GUI typecheck/build jobs as failed. Their job-step lists are empty and logs unavailable. The cause is undetermined; do not classify this as a specific code failure or as a pass. Exact commit/run evidence is recorded in BCC22.
+
+**Cross-branch traceability:** main contains 33 documentation-only commits not yet in the active implementation branch, including BCC7–BCC20, the generalization audit, coarse-grained refinement and EVO-WORLD-002. The active implementation branch retains the Rust core and canonical Decision Status Register, Transformation Matrix Register and Development Roadmap. A dedicated documentation synchronization PR carries the new records into the active branch. Do not replace the existing registers/checklist or merge divergent histories without review.
+
+**Disposition:** Step 0.1 remains in progress. The existing foundations are reusable; no M1 biological execution, completed dynamic phase-volume transaction, passing current CI, finite-horizon maintenance cycle or M1 viability is established.
