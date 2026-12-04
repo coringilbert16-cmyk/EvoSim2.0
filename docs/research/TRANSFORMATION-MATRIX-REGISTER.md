@@ -4533,3 +4533,15 @@ The failed jobs of run #1248 were retried as attempt 2. Both jobs failed again; 
 - Density properties are version-pinned metadata with catalog linkage; no mass-to-volume conversion operation was found in the inspected material module.
 - Inspected environment code supports horizontal axial adjacency and one effective depth parameter; vertical layer relations were not found. This is not a single-layer M1 blocker.
 - These are bounded source-inspection findings, not proof of whole-repository absence or executed test results.
+
+
+### BCC2-EN-ROUTE-01 — balanced energy and cross-route comparison (2026-12-04)
+
+**Status:** Evidence-backed interfaces and acceptance requirements specified; no new mechanism selected. **Authority:** [Balanced Closure Cycle 2 — Energy and Cross-Route Comparison](BALANCED-CLOSURE-CYCLE-02-ENERGY-AND-ROUTE-COMPARISON.md).
+
+- Compares PTS, GlcU and permease-plus-glucokinase glucose entry without assuming they share the same D1/D2 boundary or energetic cost.
+- Preserves the approved +2 ATP homolactic D2 abstraction while requiring a declared boundary so transport/phosphorylation is not omitted or double-counted.
+- Maps qualitative energy/cofactor dependencies for UDP-GlcNAc, UDP-MurNAc, MurC–F, D-Asp bridge, fatty-acid synthesis and phospholipid assembly.
+- Distinguishes ATP from PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable carrier states.
+- Adds 11 cross-workstream acceptance cases; all are specified, not executed.
+- No nutrient recipe, strain, transporter, molecular inventory, stoichiometric coefficient, energy law or new mechanism is approved. M1 route closure and viability remain open.
