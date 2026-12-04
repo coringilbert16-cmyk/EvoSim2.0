@@ -125,3 +125,16 @@ Legacy organism state includes genome, structure, physical-material storage, pos
 This is a bounded source audit; it does not establish that all legacy functionality is unusable. Reuse existing code only after a semantic mapping demonstrates that it satisfies the M1 state/ownership/atomicity contract. No implementation, passing CI, executed M1 acceptance tests or viability claim is made here.
 
 See `docs/research/BALANCED-CLOSURE-CYCLE-21-SHARED-OPERATION-RUNTIME-STATE-INTERFACE.md`.
+
+
+## M1 authoritative state-to-code map — BCC22 — 2026-12-04
+
+The inspected `EvoSim-` default-branch head is `182028dfbca430494ab0eff0c772b63856fd52bb`. Main-branch source contains: `Environment` / `ActiveMaterialField` / `FieldCell` for a 2D physical/chemical material field; `Material` and `MaterialStorage` for named physical composition and discrete physical-material entries; `Organism` with legacy genome, physical structure, stored material, scalar usable energy and position; `EnergyLedger` / `EnergyTransaction` for physical/structural/world energy; `PhysicalConstituentGraph` for unit/bond geometry; `Genome` for traits/developmental blueprint; and legacy BREAK/COMBINE, movement, maintenance/death and reproduction code.
+
+These are not semantically equivalent to the approved M1 state owners: aggregate R1–R10 material economy, distinct ATP ledger, opaque R10 information, aggregate membrane/PG/machinery structures and AUD-089 request/execution/transaction records. No generic OperationRequest, OperationExecution, OperationTransaction or shared biological effect coordinator was found in the inspected main source. Existing local energy settlement and rollback patterns are candidate reuse, subject to semantic mapping.
+
+The production tick continues environmental chemistry/transport/field evolution but detaches organism and in-flight biological holders; biological behavior is dormant. Existing viability validation checks physical genome-cavity/structure conditions only. The inspected default branch is 2D; single-layer M1 remains possible, while stacked-layer support remains a later integration requirement.
+
+**Source traceability mismatch:** the live BCC1 card reports `PatchPhaseVolumes` and source verification, but no such symbol appears in the inspected default-branch tree or code search. The cited CI identifiers could not be resolved as workflow-run IDs in this repository. Preserve the prior record but reconcile its exact branch/commit before using it as current-main evidence.
+
+See `docs/research/BALANCED-CLOSURE-CYCLE-22-M1-AUTHORITATIVE-STATE-TO-RUST-IMPLEMENTATION-MAP.md`. No M1 runtime implementation, passing M1 acceptance suite or viability demonstration is established.
