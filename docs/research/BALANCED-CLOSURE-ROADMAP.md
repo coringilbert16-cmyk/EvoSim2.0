@@ -350,3 +350,12 @@ Next balanced work: close representative acquisition/processing/synthesis, PG an
 **Correction:** The initial cross-reference text incorrectly described the seven functional transformation categories as D1–D7. The authoritative Transformation Matrix Register and Transformation-Category/R1–R10 Equation Audit establish that these are separate namespaces. D1–D7 are seven named fundamental transformation definitions in the initial M1 profile; D8–D10 are three ProcessDefinitions. The seven category numbers classify these definitions: D1/D3/D4 → category 1; D5 → category 2; D2 → category 3; D6 → category 4; D7/D10 → category 5; D9 → category 6; D8 → category 7.
 
 The corrected [FM / D1–D10 / Transaction-Category Cross-Reference](BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md) supersedes the earlier wording. FM-01–FM-13 remain capability classes; D1–D10 remain named initial-profile definitions; categories 1–7 remain orthogonal functional classifications; AUD-089 remains the shared transaction-integrity contract. This correction changes no approved biological mechanism or runtime behavior.
+
+
+### BCC7-M1-CROSS-SYSTEM-VERTICAL-SLICE-01 — representative membrane-renewal vertical slice (2026-12-04)
+
+**Status:** Target-specific interface/closure contract and parallel dependency ledger; not a selected lipid chemistry, closed route, quantitative recipe, implementation, executed test or M1 viability claim. **Authority:** [Cycle 7 M1 Cross-System Vertical Slice](BALANCED-CLOSURE-CYCLE-07-M1-CROSS-SYSTEM-VERTICAL-SLICE.md).
+
+Selects membrane lipid renewal as the representative route: abiotic source → D4 whole-source acquisition (category 1) → D5 constituent processing (category 2) → D6 functional-material synthesis R4→R5 (category 4) → D7 membrane assembly (category 5), coordinated by D8 maintenance (category 7). The document defines symbolic conservation/ownership interfaces and AUD-089 child-operation requirements without inventing source compounds, lipid chemistry, stoichiometry, ATP costs or kinetics.
+
+Parallel work remains active across PG precursor/carrier/sacculus renewal, D1–D3 carbon/energy/lactate/pH, defined nutrient acquisition/processing, machinery renewal and local spatial/material conditions. D8 is not presumed to make the entire multi-step process one atomic transaction; each underlying operation commits atomically across its affected owners. Acceptance cases are specified, not executed. No route closure, runtime implementation, test pass, complete D8 maintenance or M1 viability is claimed.
