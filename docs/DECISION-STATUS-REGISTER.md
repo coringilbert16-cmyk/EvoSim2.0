@@ -1194,3 +1194,23 @@ Acceptance cases R1-01–R1-18 remain specified but unexecuted. Approval is arch
 - D8 may coordinate membrane maintenance but does not own this operation's inventories; D8–D10 remain coordinators. Membrane permeability/area/regulation and optional channels may evolve subject to biological/accounting constraints. Active ion/compatible-solute regulation remains separate.
 - Adds acceptance cases R1-19–R1-27 to existing R1-01–R1-18. All 27 are specified, **not executed**.
 - Unresolved: quantity units, water-activity/osmotic relation, flux law, permeability/area scaling, temperature/time integration, calibration, founder/environment quantities, cell-volume/turgor/PG mechanics and quantitative energy coupling. No implementation, test passage, quantitative conservation proof, simulation or viability claim.
+
+## AUD-125 — M1 peptidoglycan synthesis, sacculus assembly and maintenance pathway audit
+
+**Status:** Evidence-based pathway architecture and interface gaps documented; no exact PG chemotype or implementation approved.
+
+- PG is a composite glycopeptide mesh of alternating GlcNAc/MurNAc glycan strands and peptide stems/cross-links. It surrounds the cytoplasmic membrane, supports shape and helps resist turgor/osmotic lysis. It is not a selective membrane and cannot be represented by R8 structural carbohydrate alone.
+- General pathway: cytoplasmic UDP-GlcNAc/UDP-MurNAc-peptide precursor synthesis (MurA/B, MurC–F and lineage-specific racemases/ligases/side-chain enzymes); membrane carrier loading (MraY → Lipid I; MurG → Lipid II); membrane translocation (appropriate flippase, with MurJ/FtsW as distinct references); extracytoplasmic glycan polymerization and peptide cross-linking (PBPs and, in compatible systems, SEDS polymerase plus partner bPBP); lipid-carrier recycling; controlled hydrolase/tailoring/remodeling.
+- LAB chemotypes vary. *L. lactis* commonly uses an L-Lys stem position-three residue and D-Asp interpeptide bridge; *Lactiplantibacillus plantarum* is a contrasting reference with meso-DAP and direct cross-linking in described systems. Terminal stem residues and glycan/peptide modifications also vary. These are lineage-specific alternatives, not a menu to combine indiscriminately.
+- D4/D5 do not automatically supply PG precursors. Every source-to-precursor path requires validated acquisition/processing or explicit G1 founder inventory.
+- Current D6 target classes R3/R5/R10/R7/R8 do not include a complete PG precursor pool; R8 is insufficient. No new R-type is created. Resolve precursor identities/mappings explicitly rather than silently crediting R pools.
+- Current D7 external-support target interface is not chemically sufficient to represent PG. A PG-specific D7 target/assembly interface is required, extending the target-specific contract without creating a new transformation category or double-counting R8.
+- Reusable undecaprenyl-phosphate carrier must have explicit synthesis, activation, loaded/unloaded, translocation, release and recycling states. It cannot be duplicated or treated as consumed once per repeat unit.
+- D8 coordinates precursor supply, localized PG synthesis, hydrolase remodeling, repair, replacement and dismantling through distinct underlying atomic commits. Released fragments are not automatically recoverable free material; only identified, actually recovered products are credited.
+- Route-specific ATP/energy effects must be accounted. Mur ligation includes ATP-dependent steps; no generic ATP cost per repeat or silent zero cost is approved.
+- Founder may start with a completed PG sacculus at G1. Post-t0 repair/expansion and all descendant changes use ordinary operations/AUD-089.
+- Proposed acceptance cases PG-01–PG-15 are specified, **not executed**.
+- Next sequence: choose one coherent chemotype; close precursor supply and ownership; define carrier lifecycle; choose compatible flippase/polymerase/cross-linking/hydrolase machinery for M1 morphology; extend D7 PG assembly target; close D8/energy/constituent accounting.
+- Unresolved: exact chemotype, precursors and D4/D5/D6 mappings, enzyme inventory, carrier chemistry/quantities, D7 contract, ATP coefficients, kinetics, geometry, wall thickness and mechanical parameters. No implementation, tests, simulation or viability claim.
+
+**Evidence references:** Delcour et al. 1999, PMID 10532377; Chapot-Chartier & Kulakauskas 2014, PMCID PMC4155827; Chapot-Chartier & Kulakauskas 2020, PMCID PMC7476776; Rohs & Bernhardt 2021, DOI 10.1146/annurev-micro-020518-120056; Kahne & Ruiz 2022, DOI 10.1021/acs.chemrev.1c00773; Galinier et al. 2023, PMCID PMC10216114; Terrak & Kerff 2025, DOI 10.1128/mmbr.00070-25.
