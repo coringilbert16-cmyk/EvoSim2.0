@@ -166,7 +166,7 @@ All cases are specified, not executed. No M1 viability or implementation complet
 - No membrane phospholipid headgroup recipe or exact *L. lactis* assembly assignment.
 - No ATP coefficient for D3–D8 beyond the approved D2 abstract +2 and passive-water direct zero.
 - No numeric PMF, PEP, UTP, NADPH or carrier regeneration law.
-- No static/dynamic phase-volume ownership decision.
+- Dynamic patch-owned phase-volume state is approved; BCC2-VOL-MAP-01 specifies the semantic AUD-089 effect mapping, while runtime integration remains open.
 - No vertical layer topology or inter-layer transport.
 - No schema/runtime implementation or passing CI claim.
 
