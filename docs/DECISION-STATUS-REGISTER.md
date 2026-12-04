@@ -1481,3 +1481,15 @@ Material inventories remain authoritative for material identity and quantity; ph
 - Founder manifest expanded with T0 seed, post-t0 continuity, M2-deferred, open-blocker and not-enabled classifications. AUD-122, AUD-126 and AUD-129 are incorporated as approved interfaces/representation decisions; actual quantities, precursor sources and maintenance routes remain open.
 - CI run #1255: Rust and GUI jobs failed with no step records or log URL. Cause is undetermined; no code failure or passing test is inferred.
 - Documentation only. No transaction runtime, biological execution, post-t0 maintenance closure or M1 viability claim.
+
+
+### BCC3-EQ-AUDIT-01 — Transaction and reaction equation audit (2026-12-04)
+
+**Status:** Shared accounting equations established at specification level; definition-specific equations partial; executable kinetics and runtime not closed. **Authority:** [Cycle 3 Transaction and Reaction Equation Audit](research/BALANCED-CLOSURE-CYCLE-03-TRANSACTION-REACTION-EQUATION-AUDIT.md).
+
+- Shared state-change matrix, material/environment/structure/ATP balance equations, constituent conservation, feasibility constraints and per-definition rate-function interface are recorded.
+- D1: equal environmental glucose debit / R6 credit; ATP delta exactly zero; selective passive transfer, not conversion.
+- D2: approved aggregate net relationship of one glucose-equivalent to two lactate-equivalents; +2 abstract ATP per glucose-equivalent; no CO2 or O2 input. This is not an atomistic glycolysis model.
+- D3: equal lactate source debit / environmental credit; ATP coupling remains unknown, not zero.
+- D4–D10: complete route/target-specific equations remain open. D8–D10 are coordinators and own no direct material/ATP effects.
+- D1–D3 executable kinetic laws, capacities, time bases and calibration remain unresolved. No transaction/reaction runtime or executed biological operations are claimed.
