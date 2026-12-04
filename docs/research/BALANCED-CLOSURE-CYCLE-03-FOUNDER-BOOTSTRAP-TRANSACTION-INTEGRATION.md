@@ -22,7 +22,7 @@ A route is not closed because its capability is named, its founder machinery is 
 
 Cycle 2 established:
 - Operation-level distinctions among ATP, PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable carriers.
-- Candidate glucose entry routes and the requirement to state the D1/D2 chemical boundary.
+- Approved D1 selective passive glucose uptake to R6 and the explicit D1 transport-only / D2 conversion boundary; transporter traits and gradient/kinetic parameters remain open.
 - Cross-route precursor dependencies for PG, membrane lipids, amino acids, information expression and maintenance.
 - A source/precursor coverage inventory without selecting a universal medium or exact species.
 - Dynamic patch-owned phase-volume occupancy, initialized by configuration and updated only through physically supported effects in the same AUD-089 atomic commit as related material/structure effects.
@@ -55,7 +55,7 @@ Use the following status vocabulary for every capability:
 | Capability cluster | Permitted T0 seed | Required post-t0 behavior | Current closure |
 |---|---|---|---|
 | Boundary / water / osmotic stability | Functional membrane, PG sacculus, internal aqueous state, R1 pool and compatible initial condition | Passive water exchange; maintain boundary integrity and condition; explicit repair/replacement/loss | Water ownership and exchange ontology approved; quantitative water mechanics and structural continuity open |
-| Glucose acquisition | Functional transport realizer and finite local glucose source | D1 or selected coupled transport/conversion route with local source debit and organism credit | Abstract D1 interface specified; transporter, gradient/coupling, kinetics and D1/D2 boundary open |
+| Glucose acquisition | Functional transport realizer and finite local glucose source | D1 selective passive glucose uptake: local environmental glucose debit and equal organism R6 credit; no conversion and ATP delta 0 | D1 strategy and D1/D2 boundary established; molecular transporter realizer/traits, glucose-specific gradient basis, kinetics/capacity and quantities open |
 | Fermentation / ATP | Functional homolactic machinery, cofactors and finite initial ATP reserve | D2 substrate/product/ATP effects in one atomic operation | Abstract +2 ATP/glucose-equivalent approved; detailed co-inputs, reserve, boundary and runtime open |
 | Lactate handling | Initial internal product capacity and compatible export machinery if declared | D3 export or retained-product handling with patch capacity and pH consequences | Destination, mechanism, capacity, coupling and energy open |
 | PG synthesis / assembly | Functional PG sacculus, precursor/assembly machinery and any declared initial pools | Target-specific precursor supply, D6 synthesis, carrier handling and D7 incorporation/remodeling | Chemotype and aggregate representation approved; source routes, operation split, energy and post-t0 repair open |
@@ -88,10 +88,10 @@ Explicit no-effect is valid only where the operation contract establishes it. Om
 
 ## 6. Candidate first executable vertical slice
 
-The cycle compares a minimal slice rather than prematurely selecting one biological transport mechanism:
+The cycle uses the already-selected D1 passive transport strategy and avoids prematurely selecting molecular transporter identity or unsupported quantitative parameters:
 
 1. Initialize one fully declared founder and a finite single-layer local environment.
-2. Evaluate and commit one supported local acquisition operation, once its chosen transport boundary and required phase-volume disposition are explicit.
+2. Evaluate and commit D1 selective passive glucose uptake (environment glucose → R6, equal transfer, ATP delta 0, no conversion) once gradient/capacity inputs and the R6 runtime owner are available, with required phase-volume disposition.
 3. Evaluate and commit the approved homolactic conversion with complete material/cofactor/ATP effects at a declared D2 boundary.
 4. Handle lactate through an explicit retained-product or export disposition; do not silently discard it.
 5. Coordinate a maintenance attempt through D8, but do not claim success until at least one target-specific post-t0 maintenance route has complete source, realizer, energy, structure and commit closure.
@@ -142,7 +142,7 @@ All cases below are **specified, not executed**.
 
 - **WP1 — Contract-to-code trace:** map each AUD-089 record and state effect to existing Rust types/modules, identify missing canonical types and avoid parallel models.
 - **WP2 — Founder/bootstrap matrix:** turn the capability and route ledgers into one profile-scoped manifest checklist, preserving T0 seed vs post-t0 continuity.
-- **WP3 — Cross-route dependency closure:** compare the D1/D2/D3 candidate boundary and shared carbon/cofactor allocation with PG, membrane and information needs.
+- **WP3 — Cross-route dependency closure:** close D1 gradient/capacity and D2 co-input/energy dependencies, then compare D3 lactate handling and shared carbon/cofactor allocation with PG, membrane and information needs.
 - **WP4 — Lifecycle interfaces:** map membrane, PG and essential machinery assembly/repair/replacement/loss to the same operation/effect envelope.
 - **WP5 — Spatial/phase-volume integration:** bind BCC2-VOL-MAP-01 semantics to the transaction effect envelope; keep single-layer M1 minimal.
 - **WP6 — Validation/CI observability:** identify why current CI jobs fail or are unobservable; run relevant formatting, lint, tests and GUI checks only when the execution environment provides actual diagnostics.
@@ -159,7 +159,7 @@ Cycle 3 is ready for a later implementation milestone only when:
 - board and GitHub status are reconciled.
 
 This record does **not** claim:
-- a selected glucose transporter or PMF abstraction;
+- a molecular glucose-transporter identity/traits, calibrated gradient/kinetic law or PMF-based alternative; the initial-profile D1 strategy is already selective passive uptake;
 - a final nutrient recipe or exact N/P/S source species;
 - complete PG or membrane synthesis chemistry;
 - selected enzyme/gene inventory;
