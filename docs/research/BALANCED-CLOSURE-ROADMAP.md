@@ -221,3 +221,8 @@ The next balanced pass should connect a finite environmental source/precursor ca
 ### Cycle 2 source/precursor coverage inventory
 
 [BCC2-M1-SOURCE-01](BALANCED-CLOSURE-CYCLE-02-M1-SOURCE-PRECURSOR-INVENTORY.md) now identifies the required source and precursor families across water, glucose/carbon, N/P/S, ions, amino acids, PG sugars/stem/carrier, membrane lipids, nucleotides, reducing equivalents, acetyl-CoA, PEP and ACP. It distinguishes environmental acquisition, internal biosynthesis and hybrid alternatives, and adds ten acceptance cases. This is a route-coverage checklist only: no exact inorganic species, amino-acid medium, transporter, strain or recipe is selected. It links directly to the Cycle 2 energy comparison; neither artifact declares M1 viability.
+
+
+### Patch phase-volume ownership decision packet
+
+[BCC2-VOL-DEC-01](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md) compares static initial metadata with dynamic patch-owned occupancy state. Recommendation: dynamic authoritative phase-volume state, initialized from configuration and updated only by explicit, physically supported aggregate volume effects in the same AUD-089 atomic commit as material/structure effects. Density metadata alone cannot authorize conversion. This is a proposal awaiting user approval; no runtime mutation API or schema change has been made.
