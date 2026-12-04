@@ -1419,11 +1419,11 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 
 ### BCC1-STEP01-02 — Step 0.1 integration boundary status (2026-12-04)
 
-**Status:** Initial configuration support verified; dynamic runtime integration unresolved. **Authority:** M1 Route Feasibility Ledger §9.
+**Status:** Initial configuration support verified; phase-volume ownership subsequently approved as dynamic. Runtime integration unresolved. **Authority:** M1 Route Feasibility Ledger §9; BCC2-VOL-DEC-01; BCC2-VOL-MAP-01.
 
 - Phase-volume values are attached to initial patches/world and capacity-validated; no transaction-facing runtime update API was found in the inspected environment/configuration modules.
-- Ownership decision required: static initial patch metadata versus dynamic environmental state. If dynamic, update atomically with associated material transfers under AUD-089.
-- Density metadata/catalog linkage exists; conversion operation not found in the inspected material module.
+- Dynamic patch-owned occupancy is approved; associated material/structure and phase-volume effects must commit atomically under AUD-089.
+- Density metadata/catalog linkage exists; conversion operation not found in the inspected material module. Density metadata alone does not authorize conversion.
 - Vertical stacking remains conceptually approved, but vertical layer relations were not found in the inspected environment module; single-layer M1 remains sufficient.
 
 
@@ -1435,7 +1435,7 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 - Glucose transport alternatives have different conversion/energy boundaries. D2's approved +2 ATP is retained with its boundary explicitly unresolved.
 - PG precursor and membrane lipid routes expose ATP, nucleotide, redox and precursor dependencies; exact coefficients remain open.
 - Added 11 integrated acceptance cases, specified but not executed.
-- Next open decision: static initial patch phase-volume metadata versus dynamic authoritative environmental state. No runtime mutator added.
+- Phase-volume ownership has since been approved as dynamic patch-owned state; BCC2-VOL-MAP-01 maps its semantic effect to the existing AUD-089 transaction. Runtime integration remains open; no standalone mutator is permitted.
 - M1 viability remains unestablished; CI failure diagnostics remain unavailable.
 
 
@@ -1456,3 +1456,16 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 Patch phase volumes are dynamic patch-owned physical occupancy state initialized by environment configuration. Any post-t0 operation that changes phase occupancy must include an explicit, physically supported aggregate volume effect in the same AUD-089 atomic commit as its associated material/structure effects. Density metadata alone never authorizes conversion. Unknown required effects block quantitative spatial-capacity evaluation. The sum of represented phase volumes may never exceed fixed geometric patch capacity.
 
 Material inventories remain authoritative for material identity and quantity; phase-volume state remains authoritative for geometric occupancy. Phase volume is not a second material inventory. Decision and interface mapping are approved; runtime transaction integration and tests remain unimplemented. See [Phase-Volume Effect Mapping to AUD-089](research/BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md).
+
+
+### BCC3-M1-INTEGRATION-01 — founder bootstrap and transaction integration (2026-12-04)
+
+**Status:** Approved work package; source mapping and integrated closure in progress. **Authority:** [Balanced Closure Cycle 3 — Founder Bootstrap, Transaction Boundary and Executable Vertical Slice](research/BALANCED-CLOSURE-CYCLE-03-FOUNDER-BOOTSTRAP-TRANSACTION-INTEGRATION.md).
+
+- Advances all nine workstreams together toward an executable M1 founder.
+- Consolidates T0 founder-seed eligibility versus ordinary post-t0 continuity requirements.
+- Maps material, ATP/cofactor, structure, information, spatial and dynamic phase-volume effects into one AUD-089 transaction boundary; no parallel transaction model is permitted.
+- Defines a candidate first executable vertical slice without selecting unsupported transport, nutrient, enzyme, coefficient or kinetic mechanisms.
+- Source inspection confirms the Rust kernel currently initializes validated configuration/world state, supports snapshots and advances a clock; `SimulationState::step()` does not execute biological or environmental processes. Strongly typed request/evaluation/transaction IDs exist, but their presence does not establish execution semantics.
+- Latest observed CI run #1254 fails both Rust and GUI jobs with empty step arrays and no runner assignment. No test command is established to have run; cause remains undetermined.
+- Acceptance cases are specified, not executed. No post-t0 self-maintenance, M1 viability, reproduction or working biological transaction runtime is claimed.
