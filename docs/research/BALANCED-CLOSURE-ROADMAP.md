@@ -216,3 +216,8 @@ The follow-on source audit found phase-volume data attached to the initial Patch
 [BCC2-EN-ROUTE-01](BALANCED-CLOSURE-CYCLE-02-ENERGY-AND-ROUTE-COMPARISON.md) compares glucose uptake alternatives, homolactic fermentation, D3 export, PG precursor synthesis, D-Asp bridge installation, membrane lipid renewal, information expression and structure lifecycle together. It distinguishes ATP from PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable ACP/undecaprenyl carriers; preserves unknown energy effects; and defines eleven integrated acceptance cases. No transporter, strain, recipe, coefficient or new mechanism is selected. M1 route closure and viability remain unestablished.
 
 The next balanced pass should connect a finite environmental source/precursor candidate inventory to the operation matrix, resolve the static-versus-dynamic ownership of patch phase volumes before runtime mutation, and continue the CI diagnostics work independently.
+
+
+### Cycle 2 source/precursor coverage inventory
+
+[BCC2-M1-SOURCE-01](BALANCED-CLOSURE-CYCLE-02-M1-SOURCE-PRECURSOR-INVENTORY.md) now identifies the required source and precursor families across water, glucose/carbon, N/P/S, ions, amino acids, PG sugars/stem/carrier, membrane lipids, nucleotides, reducing equivalents, acetyl-CoA, PEP and ACP. It distinguishes environmental acquisition, internal biosynthesis and hybrid alternatives, and adds ten acceptance cases. This is a route-coverage checklist only: no exact inorganic species, amino-acid medium, transporter, strain or recipe is selected. It links directly to the Cycle 2 energy comparison; neither artifact declares M1 viability.
