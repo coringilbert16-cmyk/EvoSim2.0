@@ -89,3 +89,10 @@ This matrix is a dependency and work-sequencing artifact. It does not close the 
 The minimum M1 functional-class definition is now recorded in [BCC6-M1-MACHINERY-CONTRACT-01](BALANCED-CLOSURE-CYCLE-06-M1-MINIMUM-FUNCTIONAL-MACHINERY-CONTRACT.md). It defines FM-01–FM-13: selective boundary/passive exchange; glucose acquisition; homolactic carbon/ATP metabolism; lactate disposition; defined-source acquisition; constituent processing; amino-acid supply; PG precursor/carrier/sacculus lifecycle; membrane lipid synthesis/renewal; nucleotide/cofactor supply; information expression/machinery renewal; ion/pH/osmotic homeostasis; and D8 transactional maintenance coordination.
 
 This is a functional-class contract, not a molecular inventory or closed pathway set. M1 does not require genome replication, D9, D10 growth, motility or excluded metabolic modes. T0 may be fully seeded, but post-T0 renewal uses ordinary operations and AUD-089. Exact realizers, source recipe, aggregate demand vector, energetic coefficients, executable D8 graph, runtime and tests remain open. No M1 viability is claimed.
+
+
+## 9. BCC8 aggregate amino-acid demand envelope cross-reference
+
+The companion [BCC8-M1-AA-DEMAND-ENVELOPE-01](BALANCED-CLOSURE-CYCLE-08-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) now formalizes the symbolic split between (a) R3 proteinogenic L-amino-acid demand derived from selected aggregate machinery composition and renewal extent, and (b) separately typed PG L/D precursor demand. It defines one shared finite pool for compatible L forms, distinct D-form/dipeptide states, a source-deficit identity, and rules for counting only T0 composite fractions that a complete enabled route can actually release or convert.
+
+This closes the accounting method only. It does not define the selected machinery renewal target, numerical composition vector, PG target basis/bridge occupancy, source set, route, quantity or energy coefficient. The exact demand vector remains unresolved and must not be replaced by an arbitrary universal amino-acid recipe.
