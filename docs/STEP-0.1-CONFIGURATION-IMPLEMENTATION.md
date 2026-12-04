@@ -217,3 +217,6 @@ Implemented in `crates/evosim-core/src/configuration.rs` on the active Step 0.1 
 **Remaining in this slice:** composition characterization status/provenance; richer profile-defined absent/unresolved candidate coverage; tests for duplicate, wrong-profile, wrong-unit, wrong-basis, explicit-zero and required-unresolved cases; complete composition-to-catalog validation. This increment does not complete material schema coverage.
 
 **CI evidence:** push run [47441377925](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47441377925) on code commit `5ac8b8becdbac6a10ccac14577d72e98859360a0` reports both Rust engine and GUI jobs failed. GitHub returned empty job-step records and unavailable logs (BlobNotFound); the cause is undetermined. No passing test/build evidence is claimed. Re-run CI after the diagnostic path is available or after a verified local build; do not attribute the failure to code or infrastructure without evidence.
+
+
+CI retry note — run 47441377925 was retried using GitHub's failed-job rerun. The second attempt again reported both Rust engine and GUI jobs failed with empty step records and no retrievable logs. The result remains indeterminate, not a diagnosed compile/test failure and not a pass. The available container also has no Rust toolchain, so independent `cargo test`/format verification could not be run in this session.
