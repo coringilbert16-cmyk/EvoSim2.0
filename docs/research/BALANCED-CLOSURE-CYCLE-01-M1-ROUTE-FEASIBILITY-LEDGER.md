@@ -117,3 +117,8 @@ The repository CI workflow is configured for pushes to implementation branches. 
 The latest observed push run for commit 620cec3bb61e6b74cd30b876bc001835920e62b0 is CI run #1244. GitHub reports the run completed with conclusion **failure**; both the Rust engine and GUI typecheck/build jobs report failure. The connector returned no job-step records and the job-log artifacts returned BlobNotFound. The commit combined-status endpoint returned no individual status entries. Therefore the failure is real at job/run level, but the failing step/cause and whether any test/build command actually started are **unknown**. Do not infer that Rust tests failed, that GUI compilation failed, or that the failure is infrastructure-only.
 
 **Current verification disposition:** source implementation present; inline tests present; latest CI run failed with diagnostics unavailable; test execution/result unknown. A successful rerun with inspectable job steps/logs is required before treating these source changes as verified by CI.
+
+
+### CI follow-up — run #1248 (2026-12-04)
+
+A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc0309caf22172 also completed with failure in both Rust engine and GUI jobs. Both job-step queries returned empty arrays; logs were unavailable. This corroborates a repeated job-level failure but still does not identify the failing step or establish whether any format/lint/test/build command began. The cause remains unknown; no specific test failure or infrastructure-only cause is asserted.
