@@ -168,3 +168,10 @@ The Governance & Traceability page now contains AUD-131 and BCC1-WP-01 cards; th
 ## 12. M1 capability and seed/maintenance disposition
 
 The next balanced deliverable is recorded in [Balanced Closure Cycle 1 — M1 Capability and Seed/Maintenance Disposition](BALANCED-CLOSURE-CYCLE-01-M1-CAPABILITY-DISPOSITION.md). It maps the seven approved essential viability functions against founder-seed eligibility, post-time-zero operation requirements, MVS-only capabilities and M2-deferred reproduction. It does not approve a new founder manifest or claim M1 viability. Its principal finding is that a fully formed t0 founder is permitted, but no post-t0 structural self-maintenance route is currently closed; the combined capability/material/energy/operation dependency graph remains the shared blocker.
+
+
+## 13. Integrated M1 capability-to-realizer graph
+
+The next balanced artifact is [Balanced Closure Cycle 1 — Minimum M1 Capability-to-Realizer Graph](BALANCED-CLOSURE-CYCLE-01-M1-CAPABILITY-REALIZER-GRAPH.md). It connects the seven essential viability functions to candidate realizer classes, founder-seed boundaries, post-t0 continuity operations and shared material, energy, structure, information, spatial and transaction dependencies. It adds ten capability acceptance cases and twelve integrated open dependencies without selecting molecular machinery or numerical parameters.
+
+The graph reinforces the central M1 status: a fully formed founder is a valid initialization boundary, but sustained viability is not demonstrated and no post-t0 structural self-maintenance route is closed. The next pass should continue balanced closure across source inventory, operation-level energy, structure lifecycle, information expression, vertical spatial interfaces and executable schema/validation mapping.
