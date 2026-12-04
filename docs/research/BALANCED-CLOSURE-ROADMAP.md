@@ -298,3 +298,15 @@ The user approved inorganic orthophosphate as the primary defined environmental 
 ### BCC5-S-DEC-01 — approved primary environmental reduced-sulfur source (2026-12-04)
 
 The user approved cysteine as the primary defined environmental reduced-sulfur source for M1. Methionine acquisition and other sulfur-acquisition routes remain evolvable heritable capabilities, without implying they are enabled in the initial founder. Sulfate reduction is not a hidden M1 prerequisite; sulfate assimilation remains an optional evolvable capability if a complete route is later selected and closed. The approval selects source direction only: transporter, uptake energetic effect, concentration, kinetics and internal conversion routes remain open. Any eventual uptake transaction must debit environmental cysteine and credit the authoritative acquired-material inventory equally, preserving sulfur constituent accounting. Downstream sulfur allocation to protein and sulfur-containing cofactors requires explicit material, coproduct and energy/redox accounting. No runtime, test pass or M1 viability is claimed.
+
+### BCC5-AA-DEC-01 — selective hybrid amino-acid source strategy (2026-12-04)
+
+**Status:** APPROVED BY USER at source-policy direction level; exact source set, amounts, transport, biosynthesis routes, implementation and validation remain open.
+
+- M1 uses a finite, chemically defined abiotic amino-acid source set sufficient for the actual selected founder functional machinery and approved PG chemotype.
+- Internal amino-acid biosynthesis remains an evolvable heritable capability wherever a complete route can be closed; this does not imply every route is enabled in the founder.
+- No universal auxotrophy list and no assumption that all 20 amino acids must be supplied externally. Derive requirements from selected machinery, PG chemistry and enabled pathways.
+- Aggregate/coarse-grained amino-acid demand is sufficient; no individual protein/peptide/molecule simulation is required.
+- Approved PG stem/bridge demand includes L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and an L-Asp-derived D-Asp bridge. D-Asp production and ATP-dependent AslA ligation require explicit route accounting; do not assume free environmental D-Asp or zero cost.
+- Exact source species/amounts, transport energetic effects, biosynthetic routes, cofactors, provenance and AUD-089 transaction effects remain open. T0 composite fractions are usable only through valid enabled D5/D6 routes.
+- No exact recipe, runtime implementation, executed tests or M1 viability is claimed.
