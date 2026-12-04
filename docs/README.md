@@ -68,3 +68,8 @@ When documents differ, use the board for scientific authority, the Decision Stat
 - Do not infer missing identifiers, equations, coefficients, pathways, values or implementation completion.
 - Update links and affected cross-references whenever a file is renamed or a contract changes.
 - The active documentation branch is `implementation/step-0-foundation`. The default `main` branch is not assumed to contain this documentation set until it is explicitly reconciled.
+
+
+## Spatial architecture amendment
+
+- [EVO-WORLD-002 — Uniform Patch Depth and Stacked Spatial Layers](EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md): approved 2026-12-04. Uniform patch depth, 3D stacking, variable vertical stack count per horizontal column, one-depth initial MVS, and unresolved cross-layer mechanics.
