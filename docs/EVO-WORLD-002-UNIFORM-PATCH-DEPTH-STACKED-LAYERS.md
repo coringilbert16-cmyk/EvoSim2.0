@@ -10,7 +10,7 @@ Every environmental patch has one uniform, invariant physical depth, (h), shared
 
 Three-dimensional world geometry is represented by stacking patches in discrete spatial layers. Each layer is a finite axial-hex patch tessellation using the already approved pointy-top geometry and six lateral edge-sharing neighbors. The layer index adds the vertical coordinate to the existing axial coordinates; patch identity therefore distinguishes ((q,r,k)), where (k) is the layer index.
 
-The initial single-cell ecosystem uses exactly one patch layer. One patch's uniform depth is sufficient for the initial environment; no additional vertical layers are required to start the simulation.
+The initial single-cell ecosystem uses one patch depth in each configured horizontal column. One patch's uniform depth is sufficient for the initial environment; additional vertical patches are not required to start the simulation.
 
 For a regular pointy-top hex patch with centre-to-centre spacing (d):
 
