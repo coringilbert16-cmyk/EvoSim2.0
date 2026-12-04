@@ -1451,6 +1451,8 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 
 ### BCC2-VOL-DEC-01 — patch phase-volume ownership (2026-12-04)
 
-**Status:** Proposed; awaiting user decision. No code/schema change made. **Authority:** [Patch Phase-Volume Ownership — Decision Proposal](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md).
+**Status:** APPROVED by user. **Authority:** [Approved Patch Phase-Volume Ownership Decision](research/BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md).
 
-Recommendation: dynamic patch-owned authoritative occupancy state, initialized by environment configuration. Any post-t0 phase-occupancy change carries a physically supported aggregate volume effect in the same AUD-089 atomic commit as material/structure effects. Density metadata alone never authorizes conversion; unknown required volume effects block quantitative spatial-capacity evaluation. Preserve fixed geometric patch capacity. User approval required before implementation.
+Patch phase volumes are dynamic patch-owned physical occupancy state initialized by environment configuration. Any post-t0 operation that changes phase occupancy must include an explicit, physically supported aggregate volume effect in the same AUD-089 atomic commit as its associated material/structure effects. Density metadata alone never authorizes conversion. Unknown required effects block quantitative spatial-capacity evaluation. The sum of represented phase volumes may never exceed fixed geometric patch capacity.
+
+Material inventories remain authoritative for material identity and quantity; phase-volume state remains authoritative for geometric occupancy. Phase volume is not a second material inventory. Decision and interface mapping are approved; runtime transaction integration and tests remain unimplemented. See [Phase-Volume Effect Mapping to AUD-089](research/BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md).
