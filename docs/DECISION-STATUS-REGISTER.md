@@ -1373,3 +1373,13 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - Minimum M1 information-expression functions are described at functional class level; exact machinery and replacement routes remain open. M2 copying/carrier allocation remain separate.
 - Vertical adjacency and inter-layer transport must be explicit; horizontal axial-hex adjacency does not imply vertical connectivity. Single-layer M1 remains valid.
 - Existing state ownership and AUD-089 transaction contracts are reused; schema/code verification and executed validation remain open.
+
+
+### BCC1-M1-ROUTE-01 — M1 route feasibility ledger and Step 0.1 source audit (2026-12-04)
+
+**Status:** Route ledger specified; partial Step 0.1 implementation source-verified; no test execution. **Authority:** [M1 Route Feasibility Ledger](research/BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+- D1/D2/passive-water control rows and open D3–D8, source/precursor, structure lifecycle, information replacement, movement and viability rows are mapped to material, realizer, structure, energy, spatial, transaction and acceptance dependencies.
+- Repository source confirms PatchPhaseVolumes with explicit phase categories, optional absent-vs-zero semantics, checked sums and world-capacity validation; configuration metadata validation and inline test definitions are present.
+- Repository source confirms version-pinned MaterialDensityProperty with basis/phase/reference conditions/source/uncertainty, exact catalog-definition linkage and an explicit prohibition on assuming mass-to-volume conversion without compatible basis/convention.
+- Source-level presence is verified on implementation/step-0-foundation. Inline tests are present but were not executed. No build, CI or simulation result is claimed.
