@@ -95,3 +95,20 @@ The first physical mapping used a centre basis whose adjacent-coordinate separat
 Each of the six axial neighbor offsets therefore maps to a physical center exactly `d` away. Regression coverage checks all six offsets. The executable example was also migrated to the current `WorldGeometry` and `World` APIs and no longer refers to the retired `NeighborhoodTopology::EightDirectional` type.
 
 These edits implement the initial spatial-state and occupancy foundation only; they do not yet implement physical movement interpolation/rates, geometric position-to-footprint mapping, barrier semantics, environmental transport, or biological processes. Rust formatting has been applied to the new spatial implementation; a full CI run against the formatted source is being triggered. GitHub Actions run 46703688843 passed formatting, Clippy, all 46 Rust unit tests, and the GUI build for source commit `4d4bc0e34ae41a1300d09060a1de6eabea270abe`.
+
+
+## Approved spatial-model change — EVO-WORLD-002 — 2026-12-04
+
+The user approved uniform, invariant depth for every patch and three-dimensional world construction by stacking patches in discrete layers. This supersedes any interpretation of independently variable patch depth and any permanent two-dimensional-only world ceiling.
+
+**Canonical geometry:** Each layer is a finite axial-hex tessellation. Existing six edge-sharing neighbors remain lateral within a layer. Patch identity expands from `(q,r)` to `(q,r,k)`, where `k` is the discrete layer index. All patches share one world-configured depth `h); per-patch depth is not independently configurable. For planar hex area `A=(√3/2)d²`, each patch volume is `V=A·h`; a configured stack of `N` layers has total depth `N·h`. Patch position and volume remain derived from authoritative world geometry.
+
+**Initial MVS profile:** Exactly one layer. One patch's uniform depth is sufficient for the initial single-cell ecosystem. The one-layer starting profile is not a universal architecture limit.
+
+**Vertical relationships:** An explicitly present patch at the same `(q,r)` in the immediately adjacent layer is a vertical neighbor. No absent patch or layer is implicitly created; no wraparound. Cross-layer movement, transport, diffusion, collision, barriers, boundary behavior and occupancy require explicit physically valid contracts and retain full conservation/accounting. Vertical adjacency does not pool inventories or transfer material automatically.
+
+**Evolution/configuration boundary:** Uniform patch depth is a world-geometry invariant, not an independently evolvable patch parameter. The model permits additional configured layers and does not preclude later world-changing mechanisms, but this approval does not establish that organisms can create layers, that layer count is genome-controlled, or any mechanism/rate for layer creation or extension.
+
+**Required follow-up:** Reconcile world/patch identity, geometry, adjacency, footprint, movement and environmental transport contracts; initial-world configuration and checkpoint schemas; and visualization/inspection. Numerical depth, whether layer footprints must match, inter-layer physics, dynamic layer changes, persistence migration and computational scaling remain open. No implementation, tests, calibration or biological viability are claimed.
+
+See `docs/EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md`. The live planning board is authoritative.
