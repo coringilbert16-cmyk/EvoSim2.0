@@ -199,3 +199,8 @@ Push-triggered CI run #1244 (prior commit) and subsequent run #1248 (later commi
 ### Evidence-backed route-screen update — 2026-12-04
 
 BCC1-M1-ROUTE-01 §8 adds a literature-grounded screen across glucose transport/energy, the approved D-Asp PG bridge, amino-acid source dependence and membrane fatty-acid supply. It identifies cross-workstream coupling and leaves candidate mechanisms unselected. Immediate next work is to compare complete alternative routes against shared material, energy, machinery, structure, spatial and transaction criteria; no nutrient recipe or strain is approved.
+
+
+### CI retry outcome — 2026-12-04
+
+A failed-job rerun of CI #1248 (attempt 2) again ended with both Rust and GUI jobs failed; step arrays were empty and log downloads returned BlobNotFound. This retry did not reveal the failing command. Keep CI/test verification blocked and do not infer a specific code or infrastructure cause. See [M1 Route Feasibility Ledger §7](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
