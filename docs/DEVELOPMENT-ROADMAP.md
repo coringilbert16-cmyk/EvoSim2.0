@@ -865,3 +865,10 @@ The live developmental board remains the scientific authority and the existing D
 **Current result:** functional interfaces are better reconciled, but no complete source-to-usable-precursor-to-structure route is closed; no quantitative shared material/ATP balance is complete; no executable post-T0 maintenance cycle or M1 viability is demonstrated.
 
 **Next balanced work:** reconcile the active implementation branch's documentation with these board-approved records; finish Step 0.1 source/contract audit and CI diagnostics; finalize the M1 authoritative state owners and shared AUD-089 coordinator; then close the smallest executable vertical slice across all nine workstreams. Continue to preserve unknown effects as unresolved, not zero.
+
+
+### Step 0.1 boundary correction — 2026-12-04
+
+Step 0.1 is intentionally limited to repository/toolchain, identity/quantity/material, world/initial spatial-state and immutable configuration/run foundations. It explicitly excludes scheduler/runtime execution, transaction engine, ledgers, environmental redistribution, physical movement execution/interpolation, complete biological state, transformation mechanics, durable checkpoint/recovery and production GUI. These belong to Step 0.2 and later milestones. The clock-only `SimulationState::step()` is therefore the intended Step 0.1 shell, not a defect to fix inside this milestone.
+
+At this audit, Step 0.1 has **48 completed, 15 open and 1 in-progress** checklist items. The open items are the remaining profile/schema/quantity coverage, environmental energy-source configuration, range and cross-field validation, material/distribution schema, complete provenance/schema coverage, version migration policy, adversarial/public-API/test-map audits, abstraction review, documentation synchronization, Python CI when tests exist, and final exact-commit CI. Do not pull the BCC21 shared operation coordinator into Step 0.1; it belongs to later runtime integration.
