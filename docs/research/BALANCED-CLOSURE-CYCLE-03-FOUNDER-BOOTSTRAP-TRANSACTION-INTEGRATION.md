@@ -168,3 +168,27 @@ This record does **not** claim:
 - post-t0 self-maintenance, M1 viability, growth or reproduction.
 
 M1 viability remains unestablished. Reproduction remains M2. The initial founder may be fully formed at time zero, but all subsequent changes remain subject to ordinary biological and transaction rules.
+
+
+## 11. Source-verified implementation boundary (2026-12-04)
+
+The following findings were checked against the current `implementation/step-0-foundation` source, not inferred from the planning board:
+
+| Source module | Verified responsibility | Boundary relevant to Cycle 3 |
+|---|---|---|
+| `lib.rs` | `SimulationConfig`, `SimulationState`, initialization, clock, snapshots and restore validation | `SimulationState::step()` only increments `tick`; its source comment explicitly says biological and environmental processes are not executed |
+| `configuration.rs` | Parameter status, immutable environment/run configuration, provenance and initial-world validation | Configuration-time declaration is not a runtime biological operation or transaction |
+| `environment.rs` | Axial patch geometry, finite world, patch-local environment state, initial phase-volume values and capacity checks | Initial phase-volume representation is present; no AUD-089 transaction-facing runtime update path was found in the inspected API |
+| `material.rs` | Versioned material definitions, composition/density metadata and identity-preserving inventory-entry foundations | Does not implement the complete cross-owner material transaction or biological synthesis/processing engine |
+| `quantity.rs` | Validated SI quantities and explicit material quantity bases | Physical quantity types exist; they do not themselves define biochemical reaction stoichiometry or conversion rules |
+| `identity.rs` | Strongly typed IDs including request, evaluation, transaction, event, process and organism identities | Identity wrappers exist, but their presence alone does not establish OperationRequest, evaluation, atomic commit, idempotency or process-execution behavior |
+
+The module inventory exported by `lib.rs` is currently `configuration`, `environment`, `identity`, `material` and `quantity`. No operation/transaction execution module is exported there. This is a source-level inspection of the current core crate, not a claim that no related planning documents or UI concepts exist.
+
+**Implementation consequence:** Cycle 3 must define how the existing identity and state-owner foundations are extended into one canonical transaction runtime. It must not create an independent phase-volume mutator, material ledger, energy ledger or second execution engine. No biological behavior should be represented as implemented until it can be exercised through that runtime.
+
+## 12. CI observability check
+
+The latest push-triggered CI run observed during this pass was run #1254 for commit `b30152fc6928bc2ccf54f69edd588124a9c99f50`. Both jobs completed with failure, but each job record had an empty `steps` array, no runner assignment and no usable execution diagnostics. The workflow definition requests Rust formatting, Clippy and workspace tests, plus GUI install/build, but the observed run does not establish that any of those commands started.
+
+Disposition: **CI verification blocked / cause undetermined.** Do not classify this as a Rust code failure, a GUI code failure or a passing test. The next validation task is to restore observable CI execution or run the same checks in a known working environment and retain the actual command output.
