@@ -93,7 +93,7 @@ No single “complete” label may conceal an open dimension. Unknown is not zer
 ### W9 — Executable architecture and validation
 **Established:** AUD-089 transaction contract, AUD-127–130 coarse-grained state ontology and cross-system ownership invariants; acceptance suites exist for multiple areas but are explicitly specified-not-executed.
 
-**Open:** canonical runtime schemas and type ownership; executable state-transition and transaction interfaces; profile/definition versioning; mapping from conceptual variables to code; integrated test harness and cross-system acceptance cases; actual build/test/simulation evidence.
+**Open:** exact schema field/API/serialization details and full crosswalk to current approved biological state; code-level verification of board-recorded Step 0.1 implementation; remaining implementation coverage; integrated test harness and cross-system acceptance cases; actual build/test/CI/simulation evidence. Step 6 state schemas and Step 7 data contracts are specified at contract level; the board records partial Step 0.1 implementation, which still requires repository/code verification.
 
 **Balanced-cycle contribution:** translate the shared state and transaction contracts into a minimal implementation-neutral schema map and integrated acceptance matrix, keeping software design aligned with the conceptual model.
 
