@@ -135,6 +135,6 @@ Specified, not executed.
 **Next balanced work:** construct a minimal candidate source set with literature support for each specific species/realizer choice, while keeping the energy, machinery and approved phase-volume transaction-effect mapping synchronized. The current inventory is a coverage checklist, not a recipe.
 
 
-## 8. BCC8 demand-accounting cross-reference
+## 8. BCC25 demand-accounting cross-reference
 
-The [BCC8 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-08-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) defines how source coverage is derived from the selected R3 machinery renewal target plus separate PG precursor obligations. Source deficit is calculated only after compatible initial inventory and complete enabled internal-route output are accounted. D4 whole-source acquisition, D5 conditional processing and explicitly compatible direct D6 consumption remain distinct. This does not select source membership, source quantities or uptake routes.
+The [BCC25 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-25-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) defines how source coverage is derived from the selected R3 machinery renewal target plus separate PG precursor obligations. Source deficit is calculated only after compatible initial inventory and complete enabled internal-route output are accounted. D4 whole-source acquisition, D5 conditional processing and explicitly compatible direct D6 consumption remain distinct. This does not select source membership, source quantities or uptake routes.
