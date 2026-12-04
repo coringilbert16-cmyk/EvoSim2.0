@@ -1393,3 +1393,8 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - Job steps/logs were unavailable and commit combined statuses returned no entries. The failing command and whether tests/build started are unknown.
 - Source-level phase-volume and density-property implementations remain present; inline test definitions exist. No passing CI, executed test result or specific failing test is established.
 - Require an inspectable rerun before marking CI verification complete.
+
+
+### CI follow-up — run #1248 (2026-12-04)
+
+A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc0309caf22172 also completed with failure in both Rust engine and GUI jobs. Both job-step queries returned empty arrays; logs were unavailable. This corroborates a repeated job-level failure but still does not identify the failing step or establish whether any format/lint/test/build command began. The cause remains unknown; no specific test failure or infrastructure-only cause is asserted.
