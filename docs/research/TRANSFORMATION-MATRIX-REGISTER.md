@@ -4422,3 +4422,27 @@ Specified, not executed:
 - **XSR-20:** any claimed consistency is distinguished from route closure, implementation, test passage and viability.
 
 **Final status:** Cross-subsystem conceptual representation and ownership contracts reconciled without a direct contradiction in the reviewed approved decisions. Open interfaces are explicitly listed. XSR-01–XSR-20 are specified, NOT EXECUTED. No software schema, implementation, test passage, simulation, full conservation proof or biological viability result is claimed.
+
+
+## AUD-131 — Balanced cross-system closure baseline (2026-12-04)
+
+**Status:** Method approved by user; baseline recorded. This establishes the next working method and a first-pass roadmap; it does not claim exhaustive source/board reconciliation or closure of the listed gaps.
+
+The project will advance through balanced cross-system closure cycles rather than completing one subsystem in depth before moving to the next. Every cycle reviews environment/world, material and constituent economy, energy, structures/interfaces, information/genetics, transformations/processes, evolution/lifecycle/reproduction, spatial representation, and executable architecture/validation.
+
+The controlling roadmap is [Balanced Closure Roadmap](BALANCED-CLOSURE-ROADMAP.md). It defines separate decision, specification, dependency, accounting, implementation, validation and profile-scope statuses. Unknown is not zero, absent, free or implicitly supplied. Deferred is not closed. Acceptance cases specified but not executed remain unexecuted.
+
+**First-pass cross-system baseline:**
+- Environment/world: M1 environment class and uniform stacked-patch depth are approved; exact abiotic source species/routes, environmental conditions, discrete-layer hydrology and numerical geometry remain open.
+- Material economy: R1–R10, one acquired-material inventory, constituent metadata, provenance and distinct ownership domains are established; selected source-to-precursor/product/residual routes and complete constituent proof remain open.
+- Energy: ATP (E) is the single spendable intracellular energy ledger; selected D1/D2 and passive-water effects are established; PG and other route-specific energy closure and first-maintenance feasibility remain open.
+- Structures: monoderm membrane/PG architecture and coarse-grained PG reference are approved; membrane composition/assembly, PG source routes, carrier lifecycle, D7/D8 interfaces and membrane/PG mechanics remain open.
+- Information/genetics: payload/carrier and genotype/expression/physiology/realized-flux distinctions are established; founder information/translation dependencies and M2 copying/allocation details remain open.
+- Transformations/processes: hierarchy and AUD-089 transaction boundary are established; selected route completeness, supporting operation granularity, process scheduling/failure paths and integrated dependencies remain open.
+- Evolution/lifecycle: evolutionary flexibility within biological/accounting constraints and M1/M2 milestone separation are established; M1 maintenance sufficiency, viable transitions and M2 reproductive closure remain open.
+- Spatial: patch spatiality, uniform depth and stacking are established; geometry, adjacency/boundary rules, cross-layer interactions and spatial mechanics remain open.
+- Executable architecture: coarse-grained state ownership and transaction contracts are specified; canonical runtime schemas, integrated implementation and executed acceptance validation remain open.
+
+**First balanced cycle deliverables:** a shared gap/dependency inventory; source-to-function map; operation-level energy status matrix; structure lifecycle/ownership map; founder information/translation dependency map; integrated process/atomic-operation dependency graph; founder/post-t0/M2 boundary map; minimum spatial contract; and authoritative-variable-to-schema/test traceability matrix. These deliverables are developed together and reconciled across workstreams. No detailed chemistry or numeric parameter is to be selected merely to fill a gap.
+
+**Audit limitation:** this baseline uses the current Transformation Matrix Register, Decision Status Register and category/R1–R10 audit on `implementation/step-0-foundation`. It is a grounded first pass, not an exhaustive audit of all repository artifacts or every board page. The live tldraw board was open-requested, but content read-back disconnected before returning; no board edit or synchronization is claimed.
