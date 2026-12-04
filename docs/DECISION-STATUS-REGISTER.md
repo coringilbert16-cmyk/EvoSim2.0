@@ -1547,3 +1547,16 @@ Material inventories remain authoritative for material identity and quantity; ph
 - Any eventual uptake operation must debit environmental orthophosphate and credit the authoritative acquired-material inventory equally, preserving constituent accounting.
 - The finite T0 composite stock may contain phosphorus-bearing constituents for selective processing/recovery tests. These remain part of the seeded heterogeneous composite and do not replace environmental orthophosphate as the primary environmental source.
 - Exact concentration, transporter, energetic coefficient, kinetics, downstream allocation, route chemistry, runtime and executable tests remain open. No M1 viability is claimed.
+
+
+### BCC5-S-DEC-01 — primary environmental reduced-sulfur source (2026-12-04)
+
+**Status:** APPROVED BY USER at source-direction level; uptake realizer, energetic effect, concentration, kinetics, internal conversion, implementation and validation remain open.
+
+- Cysteine is the primary defined environmental reduced-sulfur source for M1.
+- Methionine acquisition and other sulfur-acquisition routes remain evolvable heritable capabilities; this does not mean they are enabled in the initial founder.
+- Sulfate reduction is not a hidden M1 prerequisite. Sulfate assimilation remains an optional evolvable capability if a complete route is later selected and closed.
+- No transporter, direct ATP/PMF effect, concentration, kinetic law or conversion route is selected. Required energetic effects must not be silently treated as zero.
+- Any eventual uptake transaction must debit environmental cysteine and credit the authoritative acquired-material inventory equally, preserving sulfur constituent accounting.
+- Downstream allocation to protein, methionine (if synthesized), and sulfur-containing cofactors requires explicit route-specific inputs, outputs, coproducts and energy/redox effects.
+- No complete sulfur recipe, executable route, runtime implementation, test pass or M1 viability is claimed.
