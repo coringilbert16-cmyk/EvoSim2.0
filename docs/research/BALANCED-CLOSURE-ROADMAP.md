@@ -226,3 +226,10 @@ The next balanced pass should connect a finite environmental source/precursor ca
 ### Patch phase-volume ownership decision packet
 
 [BCC2-VOL-DEC-01](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md) compares static initial metadata with dynamic patch-owned occupancy state. Recommendation: dynamic authoritative phase-volume state, initialized from configuration and updated only by explicit, physically supported aggregate volume effects in the same AUD-089 atomic commit as material/structure effects. Density metadata alone cannot authorize conversion. This is a proposal awaiting user approval; no runtime mutation API or schema change has been made.
+
+
+### BCC2-VOL-DEC-01 — phase-volume ownership decision (2026-12-04)
+
+**Status:** APPROVED. Dynamic patch-owned phase-volume occupancy is initialized by environment configuration; post-t0 occupancy changes require explicit physically supported aggregate effects in the same AUD-089 atomic commit as associated material/structure changes. Fixed geometric capacity is a hard post-commit invariant. Density metadata alone does not authorize conversion; unknown required effects block quantitative spatial-capacity evaluation.
+
+**Next implementation boundary:** map the effect into the existing AUD-089 transaction payload. Do not create a parallel transaction model or infer per-material coefficients. The detailed interface mapping is recorded in [Cycle 2 Phase-Volume Effect Mapping](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md). Decision and interface specification are approved; runtime mutation/atomic commit integration and validation remain open.
