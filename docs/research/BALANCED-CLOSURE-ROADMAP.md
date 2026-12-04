@@ -338,7 +338,7 @@ Next work: select compatible realizers and bound aggregate amino-acid/nucleotide
 
 **Status:** Architecture cross-reference and dependency audit; not a new biological approval, closed biochemical route, runtime implementation, executed test or M1 viability claim. **Authority:** [FM / D1–D10 / Transaction Cross-Reference](BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md).
 
-Maps all 13 FM functional-machinery classes to their primary and conditional D1–D10 dependencies, distinguishes the seven D1–D7 operation/transaction categories from atomic transaction instances, and separates D8–D10 process coordination from direct material/ATP ownership. AUD-089 is identified as the integrity protocol applied across all concrete operations, not another biological transformation category.
+Maps all 13 FM functional-machinery classes to their primary and conditional D1–D10 dependencies, distinguishes the seven functional categories (1–7) from the ten named initial-profile D1–D10 definitions, and separates D8–D10 process coordination from direct material/ATP ownership. AUD-089 is identified as the integrity protocol applied across all concrete operations, not another biological transformation category.
 
 The matrix preserves D1/D4 and D2/D5 distinctions, the typed ATP/cofactor boundary, single ownership of acquired/processed/synthesized/structure-owned material, and the M1 exclusion of D9 replication and D10 growth without imposing a permanent evolutionary prohibition. Mapping a dependency does not close its route or establish executability.
 
