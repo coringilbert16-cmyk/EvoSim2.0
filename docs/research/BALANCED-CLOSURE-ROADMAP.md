@@ -343,3 +343,10 @@ Maps all 13 FM functional-machinery classes to their primary and conditional D1�
 The matrix preserves D1/D4 and D2/D5 distinctions, the typed ATP/cofactor boundary, single ownership of acquired/processed/synthesized/structure-owned material, and the M1 exclusion of D9 replication and D10 growth without imposing a permanent evolutionary prohibition. Mapping a dependency does not close its route or establish executability.
 
 Next balanced work: close representative acquisition/processing/synthesis, PG and membrane renewal, D1–D3 carbon/energy, and one D8-coordinated post-T0 maintenance trace in parallel; then execute acceptance tests. No runtime implementation, test pass, complete maintenance route or M1 viability is claimed.
+
+
+### BCC6-FM-D1-D10-XREF-01 — namespace correction (2026-12-04)
+
+**Correction:** The initial cross-reference text incorrectly described the seven functional transformation categories as D1–D7. The authoritative Transformation Matrix Register and Transformation-Category/R1–R10 Equation Audit establish that these are separate namespaces. D1–D7 are seven named fundamental transformation definitions in the initial M1 profile; D8–D10 are three ProcessDefinitions. The seven category numbers classify these definitions: D1/D3/D4 → category 1; D5 → category 2; D2 → category 3; D6 → category 4; D7/D10 → category 5; D9 → category 6; D8 → category 7.
+
+The corrected [FM / D1–D10 / Transaction-Category Cross-Reference](BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md) supersedes the earlier wording. FM-01–FM-13 remain capability classes; D1–D10 remain named initial-profile definitions; categories 1–7 remain orthogonal functional classifications; AUD-089 remains the shared transaction-integrity contract. This correction changes no approved biological mechanism or runtime behavior.
