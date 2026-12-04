@@ -1331,3 +1331,13 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - Only D1, D2 and passive water exchange have the stated direct ATP effects; unresolved route energy effects remain unresolved.
 - The next balanced pass classifies the minimum M1 capabilities as founder-seeded, post-t0 route-supported, optional/deferred or unresolved, while retaining material, energy, spatial and schema dependencies.
 - All prior acceptance cases remain specified, NOT EXECUTED; no implementation, tests, simulation or viability claim is made.
+
+
+### BCC1-WP-01 — Board cross-read reconciliation (2026-12-04)
+
+**Status:** Read-back verified for the relevant board cards/pages; documentation corrected. No new biological decision.
+
+- Horizontal axial-hex topology, six neighbors/no wraparound, organism position/heading/explicit footprint, local patch access, adjacent-only redistribution and no automatic pooling were already specified. Uniform patch depth and 3D stacking are recorded in an Environment-page amendment.
+- Information Foundation is closed at functional/opaque abstraction. Step 6 state schemas and Step 7 identity, SI units, entity, transformation, persistence and event/observability contracts are specified. Phase-based execution and active-execution state are specified.
+- The board records partial Step 0.1 implementation of a patch phase-volume ledger and material-density property. No source-code or executed-test verification is claimed in this pass.
+- Governance AUD-131/BCC1-WP-01 cards and the Environment uniform-depth amendment were written and read back. Full board-wide parity remains open.
