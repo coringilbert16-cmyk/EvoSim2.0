@@ -1469,3 +1469,15 @@ Material inventories remain authoritative for material identity and quantity; ph
 - Source inspection confirms the Rust kernel currently initializes validated configuration/world state, supports snapshots and advances a clock; `SimulationState::step()` does not execute biological or environmental processes. Strongly typed request/evaluation/transaction IDs exist, but their presence does not establish execution semantics.
 - Latest observed CI run #1256 fails both Rust and GUI jobs with empty step arrays and no runner assignment; the same pattern recurred in runs #1254–#1256. No test command is established to have run; cause remains undetermined.
 - Acceptance cases are specified, not executed. No post-t0 self-maintenance, M1 viability, reproduction or working biological transaction runtime is claimed.
+
+
+### BCC3-WP12-TRACE-01 — AUD-089 contract-to-code trace and M1 founder manifest (2026-12-04)
+
+**Status:** Source-verified mapping and profile-scoped manifest checklist recorded; implementation and viability remain open. **Authority:** [Cycle 3 WP1/WP2 Contract-to-Code Trace and Founder Manifest](research/BALANCED-CLOSURE-CYCLE-03-WP1-WP2-CONTRACT-TRACE-FOUNDER-MANIFEST.md).
+
+- Canonical ProcessDefinition, ProcessExecution, ExecutionAttempt, OperationRequest, OperationExecution, TransformationEvaluation, Transaction/Commit and Event responsibilities are mapped against current Rust modules. Existing strong ID wrappers are not misrepresented as runtime records or behavior.
+- Current core exports configuration, environment, identity, material and quantity. No operation/transaction execution module is exported. The clock/snapshot foundation does not execute biology.
+- Current state ownership is separated into run configuration, patch-local environmental material/conditions, patch phase volumes, material definitions, typed quantities, organism pools, ATP, structures, information/carrier, spatial occupancy and transaction history. Missing runtime owners are recorded rather than silently assumed.
+- Founder manifest expanded with T0 seed, post-t0 continuity, M2-deferred, open-blocker and not-enabled classifications. AUD-122, AUD-126 and AUD-129 are incorporated as approved interfaces/representation decisions; actual quantities, precursor sources and maintenance routes remain open.
+- CI run #1255: Rust and GUI jobs failed with no step records or log URL. Cause is undetermined; no code failure or passing test is inferred.
+- Documentation only. No transaction runtime, biological execution, post-t0 maintenance closure or M1 viability claim.
