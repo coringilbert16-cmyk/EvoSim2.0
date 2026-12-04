@@ -139,7 +139,7 @@ The board remains the authoritative planning space. GitHub is the durable decisi
 
 ## 7. Initial audit limitations
 
-This baseline was prepared from the current Transformation Matrix Register, Decision Status Register and category/R1–R10 audit on the active implementation branch. It is therefore a grounded first pass over the current architecture, not yet a complete audit of every source page, code module, test file or board page. The tldraw board was open-requested during this pass but its content read-back disconnected before returning; no board edit or synchronization is claimed.
+This baseline was prepared from the current Transformation Matrix Register, Decision Status Register and category/R1–R10 audit on the active implementation branch. It is therefore a grounded first pass over the current architecture, not yet a complete audit of every source page, code module, test file or board page. During baseline construction, the first tldraw read-back disconnected. A subsequent successful read-back inspected the Governance & Traceability page, where the AUD-131 card was added and read back successfully. This confirms synchronization of the governance card only; the other board pages have not yet been reconciled.
 
 ## 8. Next action
 
