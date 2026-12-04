@@ -37,7 +37,7 @@ No single “complete” label may conceal an open dimension. Unknown is not zer
 ### W1 — Environment and world
 **Established:** M1 environment class is controlled, aqueous, chemically defined and low-oxygen/anaerobic; glucose is the baseline fermentable substrate; biological external biomass/detritus/waste is excluded by provenance rules. Patch depth is uniform and 3D is represented by stacking patches; one layer suffices for the initial single-cell ecosystem.
 
-**Open:** exact abiotic N/P/S source species and source routes; nutrient/precursor availability and provenance; pH, temperature, osmolarity, buffer/product boundaries; environmental water quantity basis; discrete-layer hydrology and cross-layer movement/transport/collision/boundary rules; geometry units and calibration.
+**Open:** selected abiotic N/P/S source species, accessibility and organism-compatible source routes; nutrient/precursor availability and provenance; final validated aqueous composition/quantities and environmental condition coupling; water quantity basis; vertical inter-layer adjacency/transport and its reconciliation with organism footprint/movement; numerical d/h and physical calibration. Horizontal axial-hex adjacency, no-wrap boundaries, footprint-local access and SI geometry/unit framework are already specified.
 
 **Balanced-cycle contribution:** define the minimum environmental source/condition contract needed by every selected M1 route, and reconcile the stacked-layer world model with local material ownership without prematurely implementing hydrodynamics.
 
@@ -84,9 +84,9 @@ No single “complete” label may conceal an open dimension. Unknown is not zer
 **Balanced-cycle contribution:** distinguish what the founder receives at initialization from what it must subsequently maintain, acquire, synthesize, repair or reproduce; map lifecycle dependencies in parallel with material and energy closure.
 
 ### W8 — Spatial representation
-**Established:** patch-spatial world; invariant uniform patch depth; stacking for 3D; initial single-cell ecosystem uses one patch depth; intracellular spatial resolution is independent and coarse/typed by default; refinement requires a concrete outcome and validation case.
+**Established:** finite pointy-top axial-hex horizontal world; six edge-sharing neighbors and no wraparound; organism position, heading and explicit multi-patch footprint are separate; patch access follows footprint; local interactions and adjacent-only redistribution; uniform patch depth with 3D represented by stacking; SI unit framework; shared d/h geometry reference with derived regular-hex area/volume; intracellular spatial resolution remains independently coarse/typed by default.
 
-**Open:** numerical geometry/units; stack footprint and adjacency details; cross-layer movement, transport, collision and boundary behavior; environmental field/gradient representation; cell volume/shape relation to membrane and PG mechanics; any sub-patch resolution needed by real outcomes.
+**Open:** vertical inter-layer adjacency/transport/boundaries and how layers compose organism footprint; exact configured d/h values; mapping of the reference cell geometry/capsule to occupied hex patches; contact area/transport interface; cell volume, turgor and PG mechanics; numerical environmental transport laws and calibration; any sub-patch resolution justified by a concrete outcome.
 
 **Balanced-cycle contribution:** establish the minimum spatial contracts required by transport, water/osmotic effects, structures and organism-environment interaction, without adding molecular coordinates or premature fluid simulation.
 
