@@ -1126,3 +1126,21 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Oxygen-dependent respiration, photosynthesis, alternative fermentation products, motility-driven nutrient search, HGT, dormancy/sporulation, external biological feeding, reproduction and D10-dependent growth are not enabled by this M1 decision.
 - Exact nutrient compounds, concentrations, recipe, pH, temperature, genotype-specific nutrient requirements, ATP costs/yields, growth, repair, viability, implementation and tests are not established.
 - Next priority: define the R1 water interface, separating environmental availability, organism-associated water, membrane exchange/transport, volume/osmotic consequences and transaction accounting. Do not create a hidden pool or assume all water exchange is energy-free.
+
+
+### AUD-122 — R1 water ownership, membrane exchange and osmotic interface (2026-12-03)
+
+**Status:** Evidence review complete; proposed M1 interface awaits user approval. **Authority:** Transformation Matrix Register §13.36; EVO-MAT-001; EVO-CONFIG-001; approved environment integration addendum; AUD-089, AUD-107, AUD-119 and AUD-121.
+
+- Environmental water remains a locally quantified environmental material. It is not an environmental R1 pool. R1 remains the organism-owned functional water pool supporting reaction-medium and transport/processing functions.
+- Preserve the approved environment policy: water availability is physical water quantity; organism membrane/capabilities govern accessibility; do not add a separate environmental accessibility field or automatic footprint-wide pooling.
+- The selected monoderm architecture exchanges water across its cytoplasmic membrane. The external PG sacculus constrains turgor and cell-volume mechanics; it is not a second selective membrane or water compartment.
+- Evidence supports osmotically driven water flux across bacterial cytoplasmic membranes and effects on cell hydration, volume, turgor and wall integrity. A water-permeable aquaglyceroporin has been characterized in *Lactococcus lactis*; it is an optional plausible channel mechanism, not a mandatory founder feature.
+- Recommend a supporting atomic operation mvs.water.passive_membrane_exchange for bidirectional passive water flux, with net direction driven by the transmembrane water-potential/osmotic gradient. This must not overload glucose-specific D1 or N/P/S-specific D4, create a new R-type/D-category, or bypass the shared transformation engine.
+- For this passive exchange only, direct ATP delta is zero. ATP/ion-gradient use associated with compatible-solute or ion regulation is separate and route-specific. *L. lactis* OpuA-mediated glycine-betaine uptake is a documented ATP-dependent solute-regulation example, not water pumping.
+- Every post-t0 influx debits local environmental water and credits R1 by equal quantity; efflux debits R1 and credits the local environment. Each is an atomic AUD-089 transaction. Initial G1 quantities require no prehistory; closed-world exchange conserves finite total water.
+- R1 quantity is not identical to cell volume. Water, solute state, membrane permeability, PG mechanics, turgor and volume are coupled but must not be duplicated or assigned arbitrary independent values.
+- Exact water quantity basis, source phase, water-activity/osmotic equation, permeability and flux coefficients, time integration, membrane-area scaling, founder R1/environment quantities, turgor/volume limits and optional osmoregulatory machinery remain unresolved.
+- Recommended approval scope is limited to the ontology, passive bidirectional exchange operation and ownership/accounting boundaries. Numerical physics, founder values, exact medium, optional channels and active osmotic regulation remain undecided. No quantitative conservation proof, viability, implementation or tests claimed.
+- Acceptance cases R1-01–R1-18 are specified in Matrix §13.36.9 and have not been executed.
+- Evidence references: Foster et al. 2024 (PMCID PMC11332354; DOI 10.1128/mmbr.00181-23); Bremer & Krämer 2019 (DOI 10.1146/annurev-micro-020518-115504); Froger et al. 2001 (DOI 10.1099/00221287-147-5-1129); van der Heide & Poolman 2000 (PMCID PMC16506; DOI 10.1073/pnas.97.13.7102); Chapot-Chartier & Kulakauskas 2014 (PMCID PMC4155827).
