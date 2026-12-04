@@ -1238,3 +1238,21 @@ Acceptance cases R1-01–R1-18 remain specified but unexecuted. Approval is arch
 Proposed acceptance cases PG-16–PG-24 extend PG-01–PG-15; all are specified, not executed. No implementation, tests, simulation, or viability claim is made.
 
 **Evidence:** Chapot-Chartier & Kulakauskas 2014 (PMCID PMC4155827; DOI 10.1186/1475-2859-13-S1-S9); Chapot-Chartier & Kulakauskas 2020 (PMCID PMC7476776); Bellais et al. 2009 (PMCID PMC2681893; DOI 10.1128/JB.00126-09); *L. lactis* precursor adaptation study (PMCID PMC2911304); Galinier et al. 2016 (PMCID PMC4900277).
+
+
+### AUD-127 — Coarse-grained biological representation and adaptive simulation resolution (2026-12-04)
+
+**Status: APPROVED.** EvoSim2.0 is a coarse-grained, functionally explicit, spatially economical biological simulation—not a molecule-by-molecule or molecular-dynamics simulation by default.
+
+- Proteins/enzymes are represented primarily as functional machinery/capability realizers with only consequential aggregate properties (e.g. abundance/capacity, activity, condition, regulation, dependencies, and localization class). Individual protein molecules and coordinates are not instantiated by default.
+- Lipids and metabolites are represented as typed aggregate material quantities/pools or explicit intermediate states where chemical identity affects compatibility, pathway order, or conservation. Individual molecules are not tracked by default.
+- Membranes are aggregate structural interfaces with composition and relevant functional properties. PG and other polymers are aggregate organized structures with composition, integrity, architecture/mechanical properties and functional state. Individual lipids, glycan strands, peptide stems and cross-links are not spatially instantiated by default.
+- The cell is represented through meaningful coarse-grained structures and interfaces. Molecular spatial coordinates, organelles, compartments or subcellular gradients are added only where the selected profile includes them and they materially affect outcomes.
+- Existing organism/patch spatial representation remains meaningful; it does not imply intracellular molecular-scale spatial simulation.
+- Refine resolution only where a concrete modeled outcome cannot be represented faithfully at the current level. Any refinement must state why aggregate representation is insufficient, the minimum additional state/space needed, its material/energy/ownership consequences, computational cost and validation criteria. Prefer the least detailed adequate representation.
+- Coarse-graining does not relax chemical compatibility, constituent conservation, material ownership, energy accounting, dependencies, resource limits, or viable evolutionary transitions. Named chemical species and enzymes establish typed material identities and functional roles, not a requirement for per-molecule objects.
+- Heritable variation may affect aggregate machinery capacity/activity/regulation, selectivity, pathway configuration, membrane and wall properties, and alternative realizers without requiring molecular instantiation. Resolution can be selectively refined or simplified and is not a permanent ceiling.
+
+**AUD-126 approval:** The detailed M1 *Lactococcus lactis*-like reference bundle is APPROVED: GlcNAc–MurNAc glycan; L-Ala–gamma-D-Glu–L-Lys–D-Ala–D-Ala stem reference; D-Asp bridge on position-3 L-Lys; D-Asp-to-D-Asn amidation as an explicit variable; D-Ala–D-Ala terminal reference. This is a coarse-grained chemical/structural specification, not a requirement to instantiate every PG repeat or molecular coordinate. Exact strain, modification rules, precursor routes, enzyme inventory, carrier lifecycle, energy, geometry and kinetics remain open.
+
+No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway parameters, implementation, tests, simulation, or viability result is approved or claimed by this decision.
