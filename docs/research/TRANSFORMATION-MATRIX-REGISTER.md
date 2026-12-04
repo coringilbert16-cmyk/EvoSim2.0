@@ -3908,3 +3908,46 @@ Proposed PG-16–PG-24 extend the AUD-125 suite; specified, not executed:
 **Evidence:** Chapot-Chartier & Kulakauskas, 2014 (PMCID PMC4155827; DOI 10.1186/1475-2859-13-S1-S9); Chapot-Chartier & Kulakauskas, 2020 (PMCID PMC7476776); Bellais et al., 2009 (PMCID PMC2681893; DOI 10.1128/JB.00126-09); Functional and Morphological Adaptation to Peptidoglycan Precursor Alteration in *L. lactis* (PMCID PMC2911304); Galinier et al., 2016 (PMCID PMC4900277).
 
 **Decision boundary:** AUD-126 approves the *L. lactis*-like reference anchor for M1 design only. The explicit chemotype bundle above is a recommendation awaiting user approval. No exact strain, complete precursor recipe, enzyme inventory, stoichiometry, ATP coefficient, kinetic model, implementation, test passage, simulation, or viability claim is established.
+
+
+## AUD-127 — Coarse-grained biological representation and adaptive simulation resolution
+
+**Status:** APPROVED by user on 2026-12-04. This is a governing modeling-resolution rule for EvoSim2.0, including the M1 cellular profile and later evolutionary extensions.
+
+### 1. Core rule
+
+EvoSim2.0 is a coarse-grained, functionally explicit, spatially economical biological simulation. It does **not** represent every protein, peptide, lipid, metabolite, or molecular complex as an independently instantiated and spatially located object. Chemical and molecular detail is used to constrain functional identity, compatibility, transformation rules, material/constituent conservation, energy coupling, and evolutionary possibilities—not to mandate molecule-by-molecule simulation.
+
+### 2. Default representation levels
+
+- **Molecular material:** represent as typed aggregate quantities, pools, or explicitly named intermediates when distinct chemical identity is necessary to determine compatibility, transformation, or accounting. Track composition vectors at the level required for conservation; do not instantiate each molecule.
+- **Proteins/enzymes and other machinery:** represent primarily as functional machinery/capability realizers with relevant aggregate properties such as abundance or capacity, activity, condition, localization class where consequential, dependencies, and heritable parameters. Do not track each protein molecule or its coordinate by default.
+- **Membranes/lipids:** represent membrane as a structural object/interface with aggregate composition and functional properties (e.g. permeability, integrity, area where needed). Lipid classes/precursors may be typed aggregate material pools. Do not simulate each lipid molecule or its position by default.
+- **Peptidoglycan and other polymers:** represent as an aggregate organized structure with composition, integrity, architecture/mechanical properties and functional state at the resolution required by the model. Glycan strands, peptide stems, and cross-links are chemical constraints or aggregate structure attributes, not individually located entities by default.
+- **Cellular structures:** represent meaningful structures and interfaces (e.g. cytoplasmic membrane, PG sacculus, selected internal structures) as coarse-grained state. Do not introduce organelles, compartments, or molecular spatial coordinates unless the profile actually includes them and their behavior matters.
+- **Environment:** retain the explicitly modeled patch-level spatial representation and local material inventories. Organism-level position/footprint and local patch relationships remain spatially meaningful; this does not imply molecular-scale spatial simulation inside a cell.
+
+### 3. When finer detail is justified
+
+Increase resolution only when a biological or simulation requirement cannot be represented faithfully at the current level and the added detail changes a relevant outcome. Examples include a membrane/cytosol distinction for transport, a localized division or wall-growth zone if the selected mechanism requires it, or distinct precursor/intermediate states when pathway order, substrate specificity, or conservation depends on them.
+
+Any refinement must identify: (a) the outcome it enables; (b) why the existing aggregate representation is insufficient; (c) the minimum additional state and spatial resolution needed; (d) material/energy/ownership consequences; and (e) computational cost and validation criteria. Prefer the least detailed representation that preserves the required behavior.
+
+### 4. Evolutionary flexibility without molecular over-simulation
+
+Evolution may alter aggregate machinery abundance/capacity, activity, regulation, affinity/selectivity, structure composition, permeability, mechanical properties, pathway configuration, and alternative functional realizers where biologically justified. These properties may be heritable and variable without instantiating every molecular component. Changes remain constrained by compatible chemistry, realizable machinery, dependencies, conservation, energy, and viable intermediate states. The abstraction must not erase meaningful trade-offs, resource limits, or incompatibilities.
+
+### 5. Binding constraints
+
+- A chemical species named in a pathway is a typed material identity or aggregate intermediate, not a requirement to instantiate each molecule.
+- An enzyme named as a reference mechanism identifies a functional catalytic role; exact gene/protein sequence and per-molecule behavior are not required unless a later model layer explicitly needs them.
+- Stoichiometric and constituent accounting must remain correct at the aggregate level. Coarse-graining does not permit hidden matter, double counting, free regeneration, or silent zero energy costs.
+- Spatial localization is represented only at the coarsest scale that preserves the relevant interaction. Membrane association, cytosolic versus external-face topology, and division-zone localization may be typed states/relationships without molecular coordinates.
+- A higher-resolution module may be added selectively and locally; it must not force unrelated subsystems into the same resolution.
+- The default is not a permanent ceiling. Model resolution is an explicit, versioned design choice that can be refined or simplified as needs evolve.
+
+### 6. AUD-126 detailed chemotype approval
+
+The user approved the proposed M1 *Lactococcus lactis*-like reference bundle: GlcNAc–MurNAc glycan; L-Ala–gamma-D-Glu–L-Lys–D-Ala–D-Ala stem reference; D-Asp interpeptide bridge attached to position-3 L-Lys; D-Asp-to-D-Asn amidation treated as an explicit variable; D-Ala–D-Ala terminal reference. This is a coarse-grained chemical/structural specification, not a request to instantiate every PG repeat or molecular coordinate. Exact strain, amidation rule, optional modifications, precursor routes, enzyme inventory, carrier lifecycle, energy, geometry and kinetics remain open.
+
+**Decision boundary:** This approval establishes the coarse-grained modeling philosophy and approves the detailed AUD-126 reference chemotype. It does not approve a molecular-dynamics layer, individual molecule agents, exact enzyme/genome inventory, quantitative pathway parameters, or implementation/tests. No simulation or viability result is claimed.
