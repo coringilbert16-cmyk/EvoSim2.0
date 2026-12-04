@@ -1,0 +1,159 @@
+# Balanced Closure Cycle 3 — WP1/WP2 Contract-to-Code Trace and Founder Manifest
+
+**Record:** BCC3-WP12-TRACE-01  
+**Date:** 2026-12-04  
+**Branch:** `implementation/step-0-foundation`  
+**Status:** Source-verified mapping and profile-scoped manifest checklist; no runtime implementation or viability proof.  
+**Authority:** AUD-089, AUD-096–105, AUD-112, AUD-117–130; BCC2-VOL-MAP-01; BCC3-M1-INTEGRATION-01.
+
+## 1. Purpose and guardrails
+
+This record completes the first source-level pass of Cycle 3 WP1 and WP2. It maps the already-approved AUD-089 records and effect domains onto the current Rust foundation, then turns the founder seed boundary into a checklist for the selected M1 profile.
+
+It does not create a second transaction schema. Names below distinguish (a) canonical planning records, (b) existing Rust types/modules, and (c) missing implementation. A typed identifier is not an implemented record; a data structure is not an execution path; a passing unit test for geometry is not proof of biological viability.
+
+The representation remains deliberately coarse-grained under AUD-128/129: aggregate pools, aggregate machinery, aggregate membrane and one aggregate PG sacculus. No individual molecular agents or molecular coordinates are required.
+
+## 2. Canonical AUD-089 record-to-code trace
+
+| Canonical record / responsibility | Approved meaning | Current Rust evidence | Implementation status / gap |
+|---|---|---|---|
+| ProcessDefinition | Immutable versioned process contract; defines objective, mode and coordinated work | `ProcessDefinitionId` identity wrapper exists | No process-definition record/runtime module exported by `evosim-core` |
+| ProcessExecution | One bounded execution pinned to exact definition version/configuration and evaluation baseline | `ProcessInstanceId` legacy identity wrapper exists; board reconciliation maps legacy ProcessInstance to ProcessExecution | No process execution record, scheduler or lifecycle runtime in exported core |
+| ExecutionAttempt | One attempt to carry out a ProcessExecution; retries preserve lineage/provenance | No dedicated attempt ID was identified in the exported identity module inspected | Missing runtime record and retry persistence |
+| OperationRequest | Immutable semantic request, request identity and pinned transformation definition/version | `RequestId` and `TransformationDefinitionId` wrappers exist | No request record, immutable semantic payload, idempotency index or admission path |
+| OperationExecution | Per-handling execution record; evaluation detail belongs here | `EvaluationId` wrapper exists | No execution record or execution-attempt linkage |
+| TransformationEvaluation | Read-only feasibility evaluation against one authoritative state basis; no reservation or mutation | No corresponding evaluation implementation found in exported core | Missing evaluator and typed proposed-effect representation |
+| Transaction / Commit | One successful authoritative state-change record, exactly one authorizing request; complete atomic effect; before/after state references | `TransactionId` wrapper exists | No transaction record, multi-owner commit coordinator, rollback boundary or commit evidence |
+| Event / history | Append-only observable execution and transaction history | `EventId` wrapper exists | No event log/history store or replay linkage |
+| State basis / resulting state | Transaction pins authoritative pre-state and resulting state references | `SimulationSnapshot` supports whole-state snapshot/restore | No transaction-scoped state-basis/result references or committed replay chain |
+
+**Important identity caveat:** the inspected `identity.rs` contains strong ID wrappers (including ProcessInstanceId, RequestId, EvaluationId, TransactionId and EventId). These validate non-empty identifiers only. They do not provide identity allocation, uniqueness persistence, idempotency, record schemas or transaction behavior.
+
+## 3. Current authoritative-state ownership map
+
+| State domain | Current source-level owner / representation | AUD-089 mapping consequence |
+|---|---|---|
+| Run configuration, seed, schema and version pins | `SimulationConfig`, `RunConfiguration`, `EnvironmentConfiguration` in configuration/lib foundation | Immutable initialization inputs; not mutable biological inventories |
+| World geometry and finite patch set | `environment::World`, `WorldGeometry`, `PatchCoordinate` | World identity and patch identity must be referenced by local effects |
+| Patch-local environmental materials and conditions | `environment::Patch` with `MaterialInventoryEntry` and environmental conditions | Patch is source/destination owner for local environmental transfers; no global pooling |
+| Patch phase-volume initialization and capacity | `PatchPhaseVolumes` and `WorldGeometry::patch_volume` | Initialization and capacity validation exist; post-t0 updates must be explicit BCC2-VOL-MAP-01 effects in the same transaction as related material/structure effects |
+| Material definitions and composition | `material` module; versioned material definitions, chemical/heterogeneous composition, density metadata and constituent references | Definition/catalog data is not an inventory and does not authorize conversion or mass-volume inference |
+| Material quantities and physical units | `quantity` module; validated SI quantities and explicit material quantity bases | Use typed compatible bases; no implicit unit conversion or biochemical stoichiometry inferred from quantity types |
+| Organism-owned acquired materials and R1–R10 | Not represented as a complete runtime owner in the exported core modules inspected | Must be added as one canonical organism-owned state model; avoid duplicate inventory ledgers |
+| ATP energy ledger | Not represented as an executable organism-owned ledger in the inspected core modules | Must remain separate from material quantities and typed non-ATP carriers; unresolved energy is not zero |
+| Structures and structure-owned composition | Structure identity exists; complete membrane/PG/machinery runtime owners not found in exported core | Assembly/repair/replacement/remodeling/deconstruction/loss effects need explicit target owners and atomic ownership transfer |
+| Information payload and physical carrier | Genome/version identity foundations exist; complete payload/carrier state runtime not found in exported core | Payload copy and physical R10 carrier remain separate state domains |
+| Organism spatial state and occupancy | Environment module contains organism spatial state/occupancy foundations and patch indexing | Spatial registration/movement is not a substitute for biological operation commits; biological effects must name local footprint/patch scope |
+| Clock and snapshots | `SimulationState` owns tick and snapshots of current configuration/world | `step()` only advances tick; snapshots do not constitute transaction history or biological execution |
+
+### State-ownership constraints
+
+1. Environmental water/material remains patch-owned; organism R1–R10 pools are organism-owned.
+2. Acquired material is one authoritative inventory; N/P/S are constituent metadata, not separate spendable inventories.
+3. Free pools and structure-owned composition cannot both own the same material.
+4. ATP is one spendable intracellular energy ledger; PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and carrier states remain typed material/cofactor state unless a distinct approved energy-store model is introduced.
+5. Information payload is not the physical R10 carrier.
+6. Patch phase-volume occupancy is patch-owned, dynamically authoritative after initialization, and changed only by supported effects committed atomically with related material/structure effects.
+7. Derived values (e.g. concentration, water activity, capacity estimates) must not become shadow inventories or independent mutable state without an explicit decision.
+
+## 4. Transaction boundary mapping — no parallel model
+
+The canonical operation path is:
+
+1. Resolve immutable OperationRequest semantics and pinned definition version.
+2. Create/associate an OperationExecution under the relevant ExecutionAttempt and ProcessExecution.
+3. Evaluate read-only against one consistent authoritative state basis.
+4. Produce a complete proposed effect set, including explicit material, ATP, carrier/cofactor, structure, information, phase-volume, spatial and event/history consequences.
+5. Validate every participating owner and invariant against that same state basis.
+6. Commit all affected authoritative owners atomically, recording one Transaction/Commit and before/after references.
+7. Record outcome/history. Failed or deferred attempts do not mutate authoritative state. Indeterminate commit remains frozen until authoritative evidence resolves it.
+8. A retry preserves request semantics and identity; it must not duplicate committed effects. Process-level failure does not undo earlier successful operation commits.
+
+This is a mapping of approved AUD-087–089 semantics, not a proposed new schema. D8–D10 coordinate multiple underlying requests; they do not own material or energy ledgers and do not introduce process-wide atomicity.
+
+## 5. M1 founder manifest checklist
+
+The founder is fully formed at T0. Its declared initial contents may be seeded without simulating prehistory. Every change after T0 uses ordinary operations and AUD-089 commits. The manifest is profile-specific, finite, versioned and provenance-bearing; it is not a universal cell template.
+
+| Manifest section | Minimum declaration | M1 disposition now |
+|---|---|---|
+| Identity/provenance | Run/profile/schema versions, founder identity, initialization event, T0 boundary, source and provenance for every seeded state | Required schema fields; actual run values not selected |
+| Spatial placement | World/patch identity, continuous position, heading, explicit footprint, initial occupancy | Configuration owns initial placement; organism owns live spatial state; environment maintains occupancy index |
+| Environment | Finite single-layer patch set, boundary conditions, local glucose and approved aqueous chemically defined low-oxygen environment; explicit local source quantities | Environmental class approved; exact recipe/quantities and N/P/S source species open |
+| Envelope | One selective cytoplasmic membrane; one external aggregate PG sacculus; condition, composition descriptor, capacity/headroom and owner | T0 seed permitted; exact membrane chemistry and membrane/PG renewal routes open |
+| PG chemotype | AUD-126 approved L. lactis-like reference: GlcNAc–MurNAc; L-Ala–γ-D-Glu–L-Lys–D-Ala–D-Ala; D-Asp bridge on L-Lys³; D-Asp→D-Asn amidation variable | Aggregate PG representation approved by AUD-129; no source, precursor supply or assembly machinery is presumed |
+| Internal functional pools | Explicit R1–R10 quantities and quantity bases; only profile-required pools populated | R1 water ownership approved (AUD-122); all founder quantities and other pool values open |
+| Acquired material | One organism-owned acquired-material inventory, distinct from R-pools and structures | Required by AUD-096; actual inventory owner/runtime missing |
+| Energy | Initial ATP reserve, quantity basis, provenance, reserve floor/first-operation feasibility; separate any other modeled stores | ATP is sole spendable energy ledger; actual reserve and operational ledger open |
+| Metabolic capability | Glucose entry realizer, homolactic conversion machinery, redox/cofactor state, lactate disposition machinery/capacity | May be T0-seeded; transporter route/boundary, full D2 co-inputs and lactate handling remain blockers |
+| Water/osmotic capability | Membrane permeability and initial water/solute state; R1 and patch water ownership | Passive exchange contract specified under AUD-124; quantitative osmotic/flux law and mechanical coupling open |
+| PG/membrane/machinery assembly | Aggregate precursor pools, reusable carrier states where required, assembly/repair/turnover capabilities and energy prerequisites | T0 machinery can be seeded; post-t0 supply and renewal are not closed |
+| Information/expression | Information payload, physical carrier, expression/translation machinery, already expressed essential proteins, integrity state | T0 seed permitted; copy chemistry and replacement routes open |
+| Lifecycle/damage | Initial condition/damage state, capacity/headroom, explicit loss/repair/replacement semantics | Contracts specified; profile-specific maintenance route remains open |
+| Optional/M2 | Reproduction, offspring establishment and any D10 growth machinery/state | M2-deferred; not required for M1 baseline viability |
+
+### Founder classification rules
+
+Every manifest entry must carry exactly one primary disposition:
+- **T0-SEED** — present and functional at initialization with declared amount/condition/provenance/owner.
+- **POST-T0** — future change or renewal requires an ordinary operation and commit.
+- **M2-DEFERRED** — excluded from M1 viability requirements.
+- **OPEN-BLOCKER** — required route is not yet fully supported.
+- **NOT-ENABLED** — intentionally excluded from this M1 profile.
+
+Unknown must remain distinct from absent and zero. A founder-seeded capability does not prove that the capability can be renewed. Do not use a future D6/D7 product to satisfy a T0 prerequisite unless an independently seeded precursor/realizer route exists.
+
+## 6. Integrated M1 capability and continuity ledger
+
+| Essential function | T0 seed that may be declared | First post-t0 continuity requirement | Blocking closure |
+|---|---|---|---|
+| Boundary/internal organization | Intact membrane, PG, aqueous state and compatible initial condition | Passive water exchange; integrity maintenance; repair/replacement/loss accounting | Quantitative water mechanics, membrane lipid supply/insertion and PG precursor/assembly routes |
+| Material acquisition | Functional glucose transporter and finite local glucose | Local patch debit and organism credit through selected D1/coupled boundary | Transport mechanism, gradient/coupling, kinetics, capacity and inventory owner |
+| Energy capture/use | Functional homolactic machinery, cofactors and finite ATP reserve | D2 conversion with complete material/cofactor/ATP disposition | Full D2 co-inputs, ATP ledger, reserve floor and operational feasibility |
+| Product handling | Initial lactate capacity and export/retention machinery if declared | Explicit lactate retention or local export; pH/capacity consequences | Export mechanism, coupling, capacity and pH model |
+| Structural integrity | Functional aggregate PG and membrane plus machinery | Target-specific precursor production, assembly/insertion, remodeling, repair and loss | No complete post-t0 PG/membrane renewal route |
+| Information/expression | Information payload/carrier, expression machinery and essential expressed proteins | Integrity maintenance and ordinary replacement of lost machinery | No complete information/expression/machinery replacement route |
+| Damage control/renewal | Initial functional damage-control capability | D8-coordinated maintenance composed of individually committed operations | No target-specific D8 maintenance route yet proven |
+
+**M1 is not viable yet.** The founder can be specified as a fully formed initial state, but no enabled post-t0 maintenance route has been demonstrated end-to-end.
+
+## 7. First vertical-slice gate
+
+A candidate operation is eligible for the first executable slice only when its source, target, realizer, typed material effects, ATP/cofactor effects, spatial scope, phase-volume disposition, failure semantics and AUD-089 commit are all specified.
+
+Current candidate order remains:
+1. Initialize declared founder and finite single-layer environment.
+2. Commit one supported local acquisition operation.
+3. Commit homolactic conversion at an explicit D2 boundary.
+4. Retain or export lactate explicitly.
+5. Attempt D8-coordinated maintenance only after one target-specific maintenance route closes.
+
+No transporter, coefficient, ATP reserve, precursor route or missing effect is selected by this checklist. If no candidate operation passes the gate, implementation remains blocked rather than inventing a mechanism.
+
+## 8. CI observability update
+
+Latest observed push run during this pass: GitHub Actions run **47378678381** (run #1255, push on `implementation/step-0-foundation`, commit `001e64d7b61436c2771646e5add332c3bcb47f12`). Both jobs are reported failed:
+- Rust engine
+- GUI typecheck and build
+
+The jobs endpoint returned no step records and no log URL. Therefore the failure cause is **undetermined**; it is not evidence of a Rust code failure, GUI code failure, or even that the requested commands started. The current state remains CI-unobservable, not passing.
+
+## 9. Work completed and next closure tasks
+
+Completed in this pass:
+- Source module inventory reconfirmed: `configuration`, `environment`, `identity`, `material`, `quantity`; no operation/transaction runtime module exported.
+- Canonical record-to-code gaps separated from existing ID wrappers.
+- State ownership boundaries mapped without creating parallel ledgers.
+- Founder manifest expanded with current approved AUD-122/126/128/129/130 decisions.
+- CI failure evidence refreshed and classified as undiagnosed/unobservable.
+
+Still required:
+1. Locate and cross-reference the complete canonical Step 7.3.6 schemas and all supporting AUD-087–089 details against this trace.
+2. Resolve remaining ID/record gaps only within the existing approved schema.
+3. Close the founder's first feasible post-t0 operation, including ATP reserve and all co-inputs.
+4. Close at least one post-t0 structural maintenance route before any M1 viability claim.
+5. Restore CI logs/step observability and run actual checks.
+6. Reconcile the Cycle 3 companion record, roadmap, decision register and governance board.
+
+**Non-claims:** no source-code implementation; no runtime transaction engine; no executed biological operation; no quantitative recipe, coefficient or ATP reserve; no completed maintenance route; no M1 viability; no M2 reproduction.
