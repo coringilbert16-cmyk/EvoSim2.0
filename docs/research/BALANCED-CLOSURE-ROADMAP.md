@@ -149,3 +149,8 @@ Run **Balanced Closure Cycle 1** using the nine deliverables in §5. Start by es
 ## 9. Cycle 1 integrated gap inventory
 
 The first integrated gap inventory is now recorded in [Balanced Closure Cycle 1 Gap Inventory](BALANCED-CLOSURE-CYCLE-01-GAP-INVENTORY.md). It contains 14 cross-workstream gap records, six shared dependency clusters and a balanced first work packet. These are candidate gaps and dependencies, not approvals of new mechanisms or evidence of closure. Each item remains open until its evidence-backed disposition and cross-artifact reconciliation are recorded.
+
+
+## 10. Cycle 1 shared interface packet
+
+The first balanced work packet is recorded in [Balanced Closure Cycle 1 — Shared Interface Work Packet](BALANCED-CLOSURE-CYCLE-01-SHARED-INTERFACE-PACKET.md). It reconciles the glucose/lactate path, passive water exchange, D4–D7 structure-material spine, PG maintenance boundary, founder information/capability dependencies, minimum spatial interface, authoritative-variable traceability and integrated acceptance matrix. It advances all workstreams without claiming that any major biological route is closed. The next pass addresses the minimum post-t0 M1 capability set and seed/maintenance boundary across all enabled functions.
