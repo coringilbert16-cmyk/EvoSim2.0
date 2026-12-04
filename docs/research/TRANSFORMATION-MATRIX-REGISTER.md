@@ -4494,3 +4494,10 @@ This pass clarifies source provenance and D4–D7 material handoffs; an operatio
 **Status:** Initial cross-system ledger populated; Step 0.1 source-level implementation presence verified; tests not executed. See [Balanced Closure Cycle 1 — M1 Route Feasibility Ledger](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
 
 The ledger maps D1/D2/D3, passive water exchange, D4–D7, membrane and machinery renewal, repair/loss, movement and M1 viability across source/input, output/disposition, realizer, structure, ATP, spatial access, transaction owner and acceptance evidence. D1, D2 and passive water preserve their approved direct ATP effects; unresolved effects remain explicit. Source inspection of environment.rs, configuration.rs, material.rs, quantity.rs and lib.rs on implementation/step-0-foundation verifies the patch phase-volume ledger and version-pinned material-density property, including validation and inline test definitions. The density property does not authorize mass-to-volume conversion without compatible basis/convention. Tests/build/CI were not executed; broader Step 0.1 coverage and runtime integration remain open.
+
+
+### BCC1-CI-01 — Step 0.1 verification run status (2026-12-04)
+
+**Status:** Latest CI run failed; cause and executed step are unknown. **Authority:** [M1 Route Feasibility Ledger §7](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+Push-triggered CI run #1244 for commit 620cec3bb61e6b74cd30b876bc001835920e62b0 reports failure in both Rust engine and GUI jobs. Job-step results were empty and job logs unavailable (BlobNotFound); combined commit statuses returned no entries. The workflow is configured to run Rust fmt, Clippy and workspace tests plus GUI npm install/build, but available evidence does not establish which commands started or failed. Do not claim Rust tests or GUI build failed specifically, and do not claim infrastructure-only failure. Source-level feature presence remains verified; CI verification is blocked pending an inspectable successful rerun.
