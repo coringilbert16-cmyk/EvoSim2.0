@@ -199,3 +199,21 @@ The approved next implementation increments are:
 No species catalogue, concentration, analytical value, salinity metric, source category/value, recipe equation, stochastic distribution, biological accessibility flag, preferred operating range or unapproved cross-field rule is selected by this schema scope. Such fields remain explicitly unresolved until their authority is established.
 
 The roadmap now tracks each gap separately. Step 0.1 remains open until implementation, adversarial tests, artifact reconciliation and final CI on the closing commit are complete.
+
+
+## AUD-125 — first material inventory metadata implementation increment — 2026-12-04
+
+**Status: CODE WRITTEN; CI VERIFICATION INDETERMINATE**
+
+Implemented in `crates/evosim-core/src/configuration.rs` on the active Step 0.1 branch:
+
+- `PatchMaterialInventoryMetadata` associates one patch/material/version field with quantity basis, status, provenance and profile requiredness without duplicating the patch-owned quantity.
+- `MaterialInventoryState` distinguishes `Present`, `ExplicitlyAbsent` and `Unresolved`. An explicit zero quantity remains a present inventory entry with zero quantity; it is not treated as absent.
+- Constructor validation checks material version, canonical quantity-basis unit and state/status consistency.
+- Environment configuration validates metadata patch references, profile scope, duplicate records, entry/state/basis consistency, missing metadata for present inventory entries and required unresolved fields.
+- Exact catalog validation also checks metadata material references.
+- Test cases were added for state distinction and required metadata coverage.
+
+**Remaining in this slice:** composition characterization status/provenance; richer profile-defined absent/unresolved candidate coverage; tests for duplicate, wrong-profile, wrong-unit, wrong-basis, explicit-zero and required-unresolved cases; complete composition-to-catalog validation. This increment does not complete material schema coverage.
+
+**CI evidence:** push run [47441377925](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47441377925) on code commit `5ac8b8becdbac6a10ccac14577d72e98859360a0` reports both Rust engine and GUI jobs failed. GitHub returned empty job-step records and unavailable logs (BlobNotFound); the cause is undetermined. No passing test/build evidence is claimed. Re-run CI after the diagnostic path is available or after a verified local build; do not attribute the failure to code or infrastructure without evidence.
