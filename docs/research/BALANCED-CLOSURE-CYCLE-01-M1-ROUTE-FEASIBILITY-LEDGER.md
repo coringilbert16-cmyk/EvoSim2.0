@@ -297,3 +297,19 @@ Advance these together:
 - Keep environment placement, spatial locality, phase-volume effects and acceptance cases attached to those same routes.
 
 **Evidence status:** This matrix is reconciled from BCC1–BCC22 and the authoritative board records available on 2026-12-04. It adds no new source species, recipes, quantities, coefficients, kinetic laws, genes, or molecular runtime state. It closes an audit/crosswalk deliverable only. All acceptance cases remain specified rather than executed unless separately evidenced; no complete post-T0 maintenance route, runtime execution or M1 viability is claimed.
+
+
+### 11.5 D1 glucose-entry candidate compatibility reconciliation
+
+The current initial-MVS D1 definition is **selective passive whole-glucose transfer**: environmental glucose is debited and organism-owned R6 glucose-equivalent is credited without a chemical-state change; the selected D1 operation has exactly zero direct ATP effect. The exact physical realizer, glucose-activity gradient basis, capacity and kinetics remain open.
+
+The candidate literature screen in §8.1 compares architectures but must not be read as making all of them realizers of the approved D1 definition:
+
+| Candidate architecture | Compatibility with current D1 | Treatment in M1 matrix |
+|---|---|---|
+| Selective passive glucose permeation down a compatible glucose chemical-activity gradient | Conceptually compatible if the material identity is preserved and no coupled conversion is hidden | Candidate realizer class only; exact transporter, gradient law, selectivity and capacity remain open |
+| PTS group translocation | Not a pure passive transfer: glucose chemical state changes during uptake and PEP is coupled | Not a current D1 realizer. Retain as a possible alternative profile architecture only if its coupled conversion and energy effects receive an explicit operation/composite mapping and approval |
+| Proton-coupled GlcU uptake | Not passive in the complete energy accounting; transport is coupled to proton-motive force | Not a current D1 realizer. Retain as an alternative research comparator; PMF owner/coupling and operation boundary would need explicit approval |
+| Permease plus ATP-dependent glucokinase | The transport step may preserve glucose identity, but phosphorylation is a separate chemical conversion and ATP investment | Do not collapse phosphorylation into D1. It may be considered only with an explicit operation boundary and reconciliation to the approved net D2 +2 ATP/glucose-equivalent result, preventing omission or double counting |
+
+**Reconciled interpretation:** D1's passive-transfer strategy is selected at the functional level; its molecular/physical transporter is not. PTS and proton-coupled GlcU remain evidence-backed alternatives, not approved D1 implementations. The +2 ATP/glucose-equivalent D2 result remains the approved abstract net fermentation effect; it does not authorize adding or omitting a separate transport/phosphorylation energy effect without an explicit boundary. This clarification changes no route, coefficient or realizer selection.
