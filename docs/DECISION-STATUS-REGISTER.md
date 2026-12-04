@@ -1597,3 +1597,10 @@ The matrix maps FM-01–FM-13 to primary and conditional D1–D10 dependencies a
 “Seven transactions” is clarified as shorthand for the seven D1–D7 operation/transaction categories, not seven atomic transaction instances or independent engines. D8–D10 coordinate processes; underlying operations own direct material and ATP effects. D1/D4 and D2/D5 remain distinct according to actual state transition and ownership boundaries. D9 replication and D10 growth are not M1 baseline requirements, but their omission is not a permanent evolutionary prohibition.
 
 The cross-reference is a dependency map only. Exact realizers, typed inputs/outputs, constituent and energy/cofactor accounting, capacities, executable vertical slices, tests and M1 viability remain open.
+
+
+### BCC6-FM-D1-D10-XREF-01 — namespace correction (2026-12-04)
+
+**Correction to the initial cross-reference wording:** D1–D7 are not the seven functional categories. D1–D7 are the seven named fundamental transformation definitions in the initial profile; D8–D10 are ProcessDefinitions. The seven functional categories are a separate classification system. The canonical mapping is D1/D3/D4 → category 1; D5 → category 2; D2 → category 3; D6 → category 4; D7/D10 → category 5; D9 → category 6; D8 → category 7.
+
+The corrected [cross-reference](research/BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md) supersedes the earlier statement. FM classes, D definitions, functional categories and AUD-089 transaction integrity remain distinct. No biological decision or runtime behavior is changed by this documentation correction.
