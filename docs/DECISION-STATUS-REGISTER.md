@@ -1436,3 +1436,13 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 - Added 11 integrated acceptance cases, specified but not executed.
 - Next open decision: static initial patch phase-volume metadata versus dynamic authoritative environmental state. No runtime mutator added.
 - M1 viability remains unestablished; CI failure diagnostics remain unavailable.
+
+
+### BCC2-M1-SOURCE-01 — M1 source and precursor candidate inventory (2026-12-04)
+
+**Status:** Coverage checklist added; no source species or recipe approved. **Authority:** [M1 Source and Precursor Candidate Inventory](BALANCED-CLOSURE-CYCLE-02-M1-SOURCE-PRECURSOR-INVENTORY.md).
+
+- Required material families and precursor coverage are mapped to environmental acquisition or internal biosynthesis interfaces.
+- Environmental presence does not imply bioavailability; finite source ownership, compatible uptake, conversion and coproduct accounting are required.
+- Hybrid uptake/biosynthesis alternatives are allowed only with one authoritative inventory.
+- Ten acceptance cases specified, not executed. M1 viability remains unestablished.
