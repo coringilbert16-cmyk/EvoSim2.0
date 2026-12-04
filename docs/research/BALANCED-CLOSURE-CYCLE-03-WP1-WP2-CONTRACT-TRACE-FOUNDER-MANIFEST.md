@@ -86,7 +86,7 @@ The founder is fully formed at T0. Its declared initial contents may be seeded w
 | Internal functional pools | Explicit R1–R10 quantities and quantity bases; only profile-required pools populated | R1 water ownership approved (AUD-122); all founder quantities and other pool values open |
 | Acquired material | One organism-owned acquired-material inventory, distinct from R-pools and structures | Required by AUD-096; actual inventory owner/runtime missing |
 | Energy | Initial ATP reserve, quantity basis, provenance, reserve floor/first-operation feasibility; separate any other modeled stores | ATP is sole spendable energy ledger; actual reserve and operational ledger open |
-| Metabolic capability | Glucose entry realizer, homolactic conversion machinery, redox/cofactor state, lactate disposition machinery/capacity | May be T0-seeded; transporter route/boundary, full D2 co-inputs and lactate handling remain blockers |
+| Metabolic capability | Glucose entry realizer, homolactic conversion machinery, redox/cofactor state, lactate disposition machinery/capacity | May be T0-seeded; D1 is already defined as selective passive glucose uptake to R6 (equal local transfer, ATP delta 0, no conversion). Transporter realizer/traits, gradient basis, capacity/kinetics, quantities, full D2 co-inputs and lactate handling remain blockers |
 | Water/osmotic capability | Membrane permeability and initial water/solute state; R1 and patch water ownership | Passive exchange contract specified under AUD-124; quantitative osmotic/flux law and mechanical coupling open |
 | PG/membrane/machinery assembly | Aggregate precursor pools, reusable carrier states where required, assembly/repair/turnover capabilities and energy prerequisites | T0 machinery can be seeded; post-t0 supply and renewal are not closed |
 | Information/expression | Information payload, physical carrier, expression/translation machinery, already expressed essential proteins, integrity state | T0 seed permitted; copy chemistry and replacement routes open |
@@ -109,7 +109,7 @@ Unknown must remain distinct from absent and zero. A founder-seeded capability d
 | Essential function | T0 seed that may be declared | First post-t0 continuity requirement | Blocking closure |
 |---|---|---|---|
 | Boundary/internal organization | Intact membrane, PG, aqueous state and compatible initial condition | Passive water exchange; integrity maintenance; repair/replacement/loss accounting | Quantitative water mechanics, membrane lipid supply/insertion and PG precursor/assembly routes |
-| Material acquisition | Functional glucose transporter and finite local glucose | Local patch debit and organism credit through selected D1/coupled boundary | Transport mechanism, gradient/coupling, kinetics, capacity and inventory owner |
+| Material acquisition | Functional glucose transporter and finite local glucose | D1 selective passive uptake: equal local patch glucose debit / organism R6 credit, ATP delta 0, no conversion; D2 begins at R6 | Molecular transporter realizer/traits, glucose-specific gradient basis, kinetics/capacity and organism-owned R6 runtime; D1 is not an unresolved choice among PTS/PMF routes in this approved M1 definition |
 | Energy capture/use | Functional homolactic machinery, cofactors and finite ATP reserve | D2 conversion with complete material/cofactor/ATP disposition | Full D2 co-inputs, ATP ledger, reserve floor and operational feasibility |
 | Product handling | Initial lactate capacity and export/retention machinery if declared | Explicit lactate retention or local export; pH/capacity consequences | Export mechanism, coupling, capacity and pH model |
 | Structural integrity | Functional aggregate PG and membrane plus machinery | Target-specific precursor production, assembly/insertion, remodeling, repair and loss | No complete post-t0 PG/membrane renewal route |
@@ -124,7 +124,7 @@ A candidate operation is eligible for the first executable slice only when its s
 
 Current candidate order remains:
 1. Initialize declared founder and finite single-layer environment.
-2. Commit one supported local acquisition operation.
+2. Commit the already-defined D1 selective passive glucose-uptake operation once its quantitative feasibility inputs and organism-owned R6 state are implemented.
 3. Commit homolactic conversion at an explicit D2 boundary.
 4. Retain or export lactate explicitly.
 5. Attempt D8-coordinated maintenance only after one target-specific maintenance route closes.
@@ -171,7 +171,7 @@ The reconstructed canonical schema card `shape:recovered-step7-3-6` on board pag
 
 ### Later AUD-078–089 reconciliation controls the naming and granularity
 
-The older Step 7.3.6 card is a reconstructed schema baseline, not an alternative authority where later approved decisions refined it. Apply these reconciliations:
+The older Step 7.3.6 card is a reconstructed schema baseline, not an alternative authority where later approved decisions refined it. A separate D1 definition card on page 14.4–14.5 establishes the selected initial-profile transport strategy as selective passive glucose uptake (environmental glucose → R6; equal transfer; ATP delta 0; no conversion); transporter traits, gradient basis, kinetics and quantities remain unresolved. Apply these reconciliations:
 
 1. Legacy **ProcessInstance** maps to canonical **ProcessExecution**; preserve the ProcessDefinition → ProcessExecution → ExecutionAttempt hierarchy.
 2. The operation path is **OperationRequest → OperationExecution → Transaction/Commit**. The older TransformationEvaluation content is evaluation detail owned by OperationExecution, not a competing independent transaction path.
