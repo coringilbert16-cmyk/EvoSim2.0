@@ -1308,3 +1308,14 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - D8–D10 coordinate underlying atomic operations; they do not own material/energy/structure ledgers. Every state effect follows AUD-089. Founder initialization is distinct from all post-time-zero and descendant operations.
 - Open seams explicitly recorded: PG precursor sources/routes, PG operation granularity, machinery/G2 graph, D7/D8 detail, energy closure, membrane/PG mechanics, geometry/units, M2 reproduction and executable schema/tests.
 - XSR-01–XSR-20 specified, NOT EXECUTED. No implementation, test passage, simulation, full conservation proof or viability result claimed.
+
+
+### AUD-131 — Balanced cross-system closure baseline (2026-12-04)
+
+**Status:** User-approved working methodology; first-pass roadmap recorded. **Authority:** [Balanced Closure Roadmap](research/BALANCED-CLOSURE-ROADMAP.md) and Transformation Matrix Register AUD-131.
+
+- Work advances through balanced cycles covering environment/world, material/constituent economy, energy, structures/interfaces, information/genetics, transformations/processes, evolution/lifecycle/reproduction, spatial representation and executable architecture/validation.
+- Each gap tracks decision, specification, dependency closure, accounting, implementation, validation and profile scope separately. Unknown is not zero; deferred is not closed; specified acceptance cases are not executed tests.
+- The first cycle will produce an integrated gap/dependency inventory and mutually reconciled source-to-function, energy, structure-lifecycle, information, process, lifecycle-boundary, spatial and executable traceability deliverables.
+- AUD-131–135 are not a mandated sequential subsystem queue; candidate tasks are re-prioritized inside each balanced cycle.
+- Initial baseline is grounded in the current transformation matrix, decision register and category/R1–R10 audit. It is not an exhaustive audit of every repository artifact or live board page. tldraw read-back disconnected during this pass; board synchronization is not claimed.
