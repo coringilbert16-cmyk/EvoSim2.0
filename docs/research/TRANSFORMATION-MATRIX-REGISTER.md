@@ -2461,7 +2461,7 @@ This crosswalk makes explicit which material paths are currently established and
 | D5 product → R4 lipid precursors | R4 functional identity is established; D6 lipid synthesis requires compatible inputs | D5-to-R4 product identity, chemistry, co-inputs and mapping are unresolved. Open. |
 | D5 product → R6 usable carbohydrates | D1 provides one glucose-equivalent route to R6 | No D5-derived R6 route is approved; do not infer one from elemental carbon. Open and not required if the existing D1 route suffices for a given profile. |
 | D5 product → R9 information-material precursors | R9 functional identity is established; D6 carrier-material synthesis is a separate target | D5-to-R9 product identity and mapping are unresolved. Open. |
-| Environmental water → R1 | R1 is defined as water; D4 v1 is an essential N/P/S acquisition definition and does not establish a water-acquisition route | No initial-profile water source/availability/ownership mapping is established by the current D4/D5 contracts. Determine whether R1 is an environmental co-input, organism-associated pool, or separately acquired material and define the required route. Do not silently treat environmental water as already intracellular. |
+| Environmental water → R1 | R1 is the organism-owned functional water pool; environmental water remains a distinct environmental material, and D4 v1 does not establish this exchange | No approved initial-profile exchange contract yet. AUD-122 proposes a supporting bidirectional passive membrane-exchange operation and the environment/R1 ownership boundary; user approval is pending. Do not treat environmental water as already intracellular. |
 | D5 unmapped outputs | AUD-101 requires explicit identity and accounting for unmapped outputs | Abstract disposition contract exists; actual output identities and destinations remain route-specific and unresolved. |
 
 This matrix does not imply that every D5 family must produce every R-pool. It identifies source/product interfaces requiring resolution for the selected profile. D6 may use compatible material declared in the founder state or supplied by another explicitly valid route; that does not close an unpopulated D5 mapping.
@@ -3486,7 +3486,7 @@ Recommend a **controlled, aqueous, chemically defined, low-oxygen/anaerobic envi
 
 #### 13.34.6 Critical open interfaces before the G1 founder manifest
 
-1. R1 water: define environmental availability, acquisition, intracellular ownership and material/energy neutrality.
+1. R1 water: define environmental availability, organism-associated ownership, membrane exchange and material/energy accounting; AUD-122 records the evidence review and proposal pending user approval.
 2. N/P/S: choose exact abiotic source species/forms and close D4/D5 routes, all co-constituents, product destinations and energy effects.
 3. PG precursors: choose the specific stem-peptide and amino-sugar precursor route, including nitrogen/carbon sources, ATP requirements, carrier-lipid recycling and wall assembly machinery. Do not equate PG with R8.
 4. Membrane lipids: close fatty-acid/headgroup precursor sources, synthesis/uptake, membrane expansion and protein insertion.
