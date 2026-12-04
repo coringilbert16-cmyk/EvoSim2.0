@@ -1292,3 +1292,19 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 - All material, carrier, constituent, ownership and route-specific energy effects remain atomic under AUD-089. No generic ATP-per-repeat coefficient, implicit zero cost, fixed carrier recovery or complete thermodynamic proof is established.
 - Evolution may change compatible precursor pathways, machinery capacity/regulation/selectivity, carrier allocation/recycling, bridge modification, PG architecture/mechanics and lifecycle functions, including loss/replacement/specialization, subject to viable transitions and conservation.
 - PG-REP-01–PG-REP-20 are specified, NOT EXECUTED. No exact source route, chemistry variant selection, enzyme inventory, numeric parameters, runtime schema, implementation, test passage, simulation or viability result is claimed.
+
+### AUD-130 — Cross-subsystem M1 representation and state-ownership reconciliation (2026-12-04)
+
+**Status: APPROVED.** Cross-audit of the approved M1 environment, spatial world, membrane, PG, material pools, energy, information, machinery, lifecycle and transaction architecture under AUD-127–129.
+
+- No direct contradiction was identified among the reviewed approved contracts. This is architectural consistency, not biochemical route closure or executable validation.
+- All variables must be classified as authoritative state, derived state, configuration/trait or observation/diagnostic. Every physical quantity has one authoritative owner; no duplicate spendable representation.
+- The world remains patch-spatial. Patch depth is uniform; additional 3D depth is represented by stacking patches/layers. One patch depth suffices for the initial single-cell ecosystem. Intracellular spatial resolution is independent and remains typed/coarse by default.
+- Environmental material remains local to its patch; acquired material, functional R1–R10 pools, typed intermediates, carrier states and structure-owned material are distinct ownership locations. N/P/S remain composition metadata, not spendable pools.
+- Cytoplasmic membrane and PG sacculus are distinct aggregate structures: membrane is the selective barrier; PG is the mechanical sacculus. Their coupled effects on water/volume/turgor must not duplicate authoritative state.
+- Environmental water remains local patch material; R1 is the single organism-owned functional water pool. AUD-124 transfers between them. Bound/chemically incorporated water is not simultaneously free R1.
+- ATP (E) remains the single spendable intracellular energy ledger. Material chemical energy is not a shadow currency. Unresolved route coupling is not zero. PG ATP/energy effects remain open.
+- Information payload and physical carrier remain distinct. Genotype-configured potential, expressed machinery, physiological activity and realized committed flux remain distinct.
+- D8–D10 coordinate underlying atomic operations; they do not own material/energy/structure ledgers. Every state effect follows AUD-089. Founder initialization is distinct from all post-time-zero and descendant operations.
+- Open seams explicitly recorded: PG precursor sources/routes, PG operation granularity, machinery/G2 graph, D7/D8 detail, energy closure, membrane/PG mechanics, geometry/units, M2 reproduction and executable schema/tests.
+- XSR-01–XSR-20 specified, NOT EXECUTED. No implementation, test passage, simulation, full conservation proof or viability result claimed.
