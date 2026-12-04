@@ -11,21 +11,23 @@ The target is one M1 operating loop in which all enabled biological operations a
 
 This is one shared execution/accounting framework, not a new transaction category or a separate runtime for each workstream.
 
-## 2. Implementation audit — current Rust baseline
+## 2. Implementation audit — authoritative M1 foundation branch
 
-The inspected implementation repository is `coringilbert16-cmyk/EvoSim-`, default-branch head `182028dfbca430494ab0eff0c772b63856fd52bb` (2026-11-28).
+The authoritative M1 implementation repository is `coringilbert16-cmyk/EvoSim2.0`, branch `implementation/step-0-foundation`, inspected at exact head `9b506333863a97d6c3122f523edf527d80adf817` (2026-12-04). The earlier separate `EvoSim-` repository audit is a legacy-simulator comparison only; it is not the M1 implementation baseline.
 
-Verified source findings:
+Verified M1 source findings:
 
-- `RuntimeState::step()` calls `Simulation::step()` and records history. The simulation tick is not clock-only: it advances environmental chemistry, transport and ambient/spatial-field state.
-- `Simulation::step_with_transport_reuse()` explicitly removes organism holders, active transformations and decomposing bodies from the active tick, runs the environmental tick, then restores those holders. Its comments state that organism lifecycle, organism-owned reactions, decisions, movement, reproduction, maintenance and death do not execute during this chemistry-first phase.
-- A legacy `Organism` record exists with genome, physical structure, physical-material storage, position/occupancy, stress and a scalar `usable_energy`. These holders are dormant in the active tick and do not constitute the approved M1 aggregate state model.
-- The existing `EnergyLedger` and `EnergyLedgerAuthority` support physical/structural/usable-energy settlement and environmental energy accounting. They are not an authoritative cellular ATP ledger.
-- Existing `MaterialStorage` stores physical material entries. It is not the single aggregate R1–R10 acquired/usable/structure-owned material economy specified for M1.
-- Existing chemistry/transformation code contains local staged and atomic settlement patterns, but the inspected crate has no generic implementation module for the AUD-089 OperationRequest → OperationExecution → Transaction/Commit record hierarchy or a shared biological effect coordinator.
-- The existing organism viability validator checks realized structural/genome-cavity conditions. It does not establish M1 metabolic viability or post-T0 self-maintenance.
+- `crates/evosim-core/src/lib.rs` defines `SimulationConfig`, `SimulationState` and `SimulationSnapshot`. `SimulationState` owns the run/configuration pins, `World` and tick. Its `step()` increments the checked tick only; it explicitly does not execute biological or environmental processes.
+- `environment.rs` implements finite axial-hex world geometry, explicit patches, uniform effective depth, patch-local material inventories and conditions, optional `PatchPhaseVolumes`, and a separate `SpatialOccupancy` index.
+- `PatchPhaseVolumes` is initialized on a `Patch` and capacity-checked by `World::new`. The current code exposes construction/getter access but no post-initialization phase-volume update API or atomic runtime transaction integration.
+- `material.rs` provides versioned material definitions, catalog, composition/density metadata and patch inventory entries. It does not implement the organism-owned R1–R10 inventory or internal material handoffs.
+- `quantity.rs` provides typed SI quantities, including energy, and explicit material quantity bases. It does not implement ATP ownership or metabolism.
+- `identity.rs` already defines typed IDs including `RequestId`, `EvaluationId`, `TransactionId`, `TransformationDefinitionId`, `ProcessDefinitionId` and `ProcessInstanceId`. These are identity primitives only; corresponding operation request/evaluation/transaction records and a shared commit coordinator are not implemented in the inspected core.
+- The inspected `evosim-core` source contains configuration, environment, identity, material, quantity and state-shell modules. It does not yet contain organism biological state, ATP/material ledgers, functional machinery/membrane/PG owners, information payload state, transformation execution, or lifecycle processes.
 
-This is a bounded source audit, not a claim that no reusable code exists. Reuse existing geometry, chemistry, material identity, energy validation, serialization, and rollback mechanisms where they satisfy the M1 contracts. Do not equate similarly named legacy state with the new authoritative M1 state without a semantic mapping.
+The branch implements substantial Step 0.1 foundations, not a working M1 runtime. Its source status is consistent with the BCC1/BCC3 boundary: patch phase-volume and material-density foundations exist; dynamic transaction integration and biological execution do not.
+
+CI on the inspected head ran as workflow #1310. Both Rust engine and GUI typecheck/build jobs failed, but each job has an empty step list and logs are unavailable. Earlier runs #1244, #1248 and #1255 likewise report failed Rust/GUI jobs with empty step records. The cause is undetermined; none establishes a passing CI run or a specific code failure.
 
 ## 3. Minimum shared state boundary
 
