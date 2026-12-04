@@ -3596,7 +3596,7 @@ Recommend a dedicated supporting atomic material-transfer operation, candidate c
 - Feasibility is bounded by actual environmental water quantity, current R1, membrane permeability, the driving gradient, geometry and declared structural constraints. Passive flux cannot draw from an empty source, exceed modeled destination limits or proceed against its driving gradient.
 - At equilibrium, net exchange is zero. The initial abstraction needs only a signed net transfer over a declared interval; no per-molecule simulation is implied.
 - **Influx:** debit local environmental water and credit R1 by the same represented quantity. **Efflux:** debit R1 and credit the local environmental water material by the same quantity. This is location/ownership movement, not chemical conversion; all quantities use one consistent declared basis.
-- **Direct ATP effect of passive water passage:** zero. This is mechanism-specific and does not make osmotic adaptation cost-free. ATP or ion-gradient costs for compatible-solute acquisition, solute synthesis, ion pumping, membrane remodeling or regulation belong to their own operations.
+- **Direct ATP effect of passive water passage:** zero. This is mechanism-specific and does not make osmotic adaptation cost-free or establish a zero total-energy effect. If the model represents mechanical work, stored turgor/free energy or dissipation associated with osmotic equilibration, account for it separately from ATP. ATP or ion-gradient costs for compatible-solute acquisition, solute synthesis, ion pumping, membrane remodeling or regulation belong to their own operations.
 - A zero-gradient/zero-permeability no-op has no material effect. Failed, rejected, deferred or interrupted requests make no partial authoritative change.
 
 This is proposed as a supporting atomic operation, not a new resource family, D-category, D1/D4 relabeling or second engine. Its addition and exact canonical contract require user approval. Its flux equation, time discretization and implementation schema remain undecided.
@@ -3620,7 +3620,7 @@ This is proposed as a supporting atomic operation, not a new resource family, D-
 
 1. User approval of the separate supporting atomic operation and ontology is pending.
 2. Exact water quantity basis (mass/moles/volume), density conversion and environmental phase/speciation are not selected.
-3. Water-activity/osmotic-potential relation, flux equation, permeability coefficient, membrane-area scaling, temperature dependence and time-step integration are not selected.
+3. Water-activity/osmotic-potential relation, flux equation, permeability coefficient, membrane-area scaling, temperature dependence and time-step integration are not selected. Any water-activity/osmotic descriptor must be derived from represented water and dissolved-material state, not introduced as an independent environmental accessibility or competing water-availability field.
 4. Founder R1 quantity, internal solute composition, environmental source quantities, water activity and compatible operating range are not selected.
 5. Exact cell-volume relation, PG mechanical parameters, turgor bounds and osmotic damage/lysis criteria are not selected.
 6. Aquaporin/aquaglyceroporin identity, abundance and regulation are optional heritable traits, not selected.
@@ -3646,7 +3646,7 @@ Approve this bounded M1 interface:
 - **R1-05:** Passive net flux follows the declared water-potential gradient and cannot proceed against it.
 - **R1-06:** Zero gradient yields zero net flux under the declared equilibrium abstraction.
 - **R1-07:** No environmental water means no positive influx; no available R1 means no positive efflux.
-- **R1-08:** Direct ATP delta is zero for passive water passage; solute-regulation energy effects remain separate.
+- **R1-08:** Direct ATP delta is zero for passive water passage; this does not assert zero total-energy transfer. Solute-regulation energy effects remain separate.
 - **R1-09:** Membrane permeability/area and capacity constrain flux; no environmental accessibility field is created.
 - **R1-10:** PG mechanical constraints and membrane selective permeability remain distinct.
 - **R1-11:** Water amount, cell volume and turgor are not identical or duplicate inventories.
