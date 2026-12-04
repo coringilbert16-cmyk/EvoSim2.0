@@ -84,13 +84,11 @@ Organism spatial state remains distinct from patch topology:
 
 The twelve organism headings are not the six patch-neighbor directions. Position, heading and footprint must not be inferred from one another.
 
-### 3.2A Lake-like water-column depth and equalization — APPROVED PRINCIPLE; IMPLEMENTATION OPEN
+### 3.2A Lake-like water-column depth and equalization — HIGH-LEVEL TARGET RETAINED; REPRESENTATION AMENDED BY EVO-WORLD-002
 
-For the environment-first lake-like reference, each patch has one aggregated water column and a patch-specific local water depth. There are no explicit vertical layers in the initial 2D representation. Bed elevation is distinct from water depth; water-surface elevation is derived from bed elevation plus depth. The existing world-geometry nominal effective depth h used by V=A h is not this local bathymetric field.
+The 2026-12-02 approval of a continuous nonuniform water-depth scalar per patch and a 2D-only aggregated water column is superseded by EVO-WORLD-002. Each patch has the same invariant depth h. A water-bearing vertical column at horizontal coordinate (q,r) is represented by explicitly present uniform-depth patches at layer indices k; differing local vertical extents are represented by differing stack counts, not by varying the depth of individual patches. The initial single-cell MVS uses one patch depth. Patch volume is V=A·h, with A=(√3/2)d².
 
-Connected water-bearing patches exchange water across adjacent hex edges and tend toward equalization of **water-surface elevation**, not equal water volume in every patch. Connected patches in one water body tend toward a common surface elevation; local depth and water volume may differ because bed elevations differ. Internal transfers conserve total water in a closed world; separately configured boundary fluxes remain explicit and accounted. Disconnected water components and explicit barriers do not exchange water.
-
-The user has approved the equalization target and conceptual/runtime behavior, but has not selected a flow equation, gradient discretization, rate/capacity, timestep, wetting/drying behavior, stability method or hydrodynamic solver. Exact measured bathymetry from a real lake is not required; the model uses configurable, deliberately selected bed elevations and patch depths sufficient for the simulation. Nonuniform patch depths must be supported. This does not authorize runtime flow implementation in Step 0.1 or automatic water movement during initial configuration generation. Existing aqueous phase-volume ledger support does not yet constitute bathymetry or water-flow support.
+The previously approved connected-water equalization target by water-surface elevation remains a high-level environmental behavior. Its exact reconciliation to discrete columns remains open: bed/base datum, water-surface derivation, vertical and lateral connectivity, partial occupancy of a top patch, wetting/drying, barriers, flow equations, rates/capacities, timestep and stability method. Vertical adjacency does not itself authorize water transfer. Internal transfers must conserve water; boundary fluxes remain explicit and accounted. Do not implement hydrodynamics or automatic water movement during initial configuration generation until the required contracts are approved.
 
 ### 3.2 Patch as the environmental spatial unit
 
