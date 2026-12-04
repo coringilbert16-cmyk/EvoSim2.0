@@ -1424,3 +1424,15 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 - Ownership decision required: static initial patch metadata versus dynamic environmental state. If dynamic, update atomically with associated material transfers under AUD-089.
 - Density metadata/catalog linkage exists; conversion operation not found in the inspected material module.
 - Vertical stacking remains conceptually approved, but vertical layer relations were not found in the inspected environment module; single-layer M1 remains sufficient.
+
+
+### BCC2-EN-ROUTE-01 — balanced energy and cross-route comparison (2026-12-04)
+
+**Status:** Interface/acceptance specification added; no new biological mechanism approved. **Authority:** [Balanced Closure Cycle 2 — Energy and Cross-Route Comparison](BALANCED-CLOSURE-CYCLE-02-ENERGY-AND-ROUTE-COMPARISON.md).
+
+- ATP, PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable carrier states remain distinct; no shadow ATP accounting.
+- Glucose transport alternatives have different conversion/energy boundaries. D2's approved +2 ATP is retained with its boundary explicitly unresolved.
+- PG precursor and membrane lipid routes expose ATP, nucleotide, redox and precursor dependencies; exact coefficients remain open.
+- Added 11 integrated acceptance cases, specified but not executed.
+- Next open decision: static initial patch phase-volume metadata versus dynamic authoritative environmental state. No runtime mutator added.
+- M1 viability remains unestablished; CI failure diagnostics remain unavailable.
