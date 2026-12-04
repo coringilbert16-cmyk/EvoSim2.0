@@ -110,7 +110,7 @@ Refine spatial resolution only when an outcome cannot be represented faithfully 
 | Operation request and transaction | OperationRequest / OperationExecution / Transaction | Request is intent; transaction is authoritative committed effect | AUD-089 engine | Idempotency, atomicity, provenance, owner and state version |
 | Patch geometry, footprint, membrane area, cell volume | Spatial/structural state owner to be finalized in schema | Configured/measured geometry distinguished from derived contact/area/volume | Spatial transitions and underlying operations | Units, boundaries and no duplicate geometry/volume state |
 
-This is not a final runtime schema. Each field still needs canonical type, units/domain where applicable, version, owner, mutation authority, derivation rule and test identifier.
+This is a traceability starter, not a new schema proposal. Canonical identity/reference rules, SI units, entity schemas, transformation, persistence and event contracts already exist on the board. Remaining work is to reconcile exact field/API/serialization details with current decisions, verify board-reported Step 0.1 implementation against repository code, and attach each authoritative field to mutation authority, derivation rule and acceptance evidence.
 
 ## 8. Integrated acceptance and validation matrix
 
