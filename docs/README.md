@@ -73,3 +73,26 @@ When documents differ, use the board for scientific authority, the Decision Stat
 ## Spatial architecture amendment
 
 - [EVO-WORLD-002 — Uniform Patch Depth and Stacked Spatial Layers](EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md): approved 2026-12-04. Uniform patch depth, 3D stacking, variable vertical stack count per horizontal column, one-depth initial MVS, and unresolved cross-layer mechanics.
+
+
+## December 4 M1 balanced-closure records
+
+- [BCC7 route dependency crosswalk](research/BALANCED-CLOSURE-CYCLE-07-ROUTE-DEPENDENCY-CROSSWALK.md)
+- [BCC8 source-to-precursor map](research/BALANCED-CLOSURE-CYCLE-08-SOURCE-TO-PRECURSOR-MAP.md)
+- [BCC9 maintenance feasibility integration](research/BALANCED-CLOSURE-CYCLE-09-MAINTENANCE-FEASIBILITY-INTEGRATION.md)
+- [BCC10 M1 integration dependency closure](research/BALANCED-CLOSURE-CYCLE-10-M1-INTEGRATION-DEPENDENCY-CLOSURE.md)
+- [BCC11 configured source inventory](research/BALANCED-CLOSURE-CYCLE-11-CONFIGURED-SOURCE-INVENTORY-D4-D5-RECONCILIATION.md)
+- [BCC12 environmental source provisioning principle](research/BALANCED-CLOSURE-CYCLE-12-ENVIRONMENTAL-SOURCE-PROVISIONING-PRINCIPLE.md)
+- [BCC13 initial source-form assessment](research/BALANCED-CLOSURE-CYCLE-13-INITIAL-SOURCE-FORM-ASSESSMENT.md)
+- [BCC14 environmental source placement and route compatibility](research/BALANCED-CLOSURE-CYCLE-14-ENVIRONMENTAL-SOURCE-PLACEMENT-AND-ROUTE-COMPATIBILITY.md)
+- [BCC15 D4/D5 source compatibility reconciliation](research/BALANCED-CLOSURE-CYCLE-15-D4-D5-SOURCE-COMPATIBILITY-RECONCILIATION.md)
+- [BCC16 R2 amino-acid handoff and PG boundary](research/BALANCED-CLOSURE-CYCLE-16-R2-AMINO-ACID-INPUT-HANDOFF-AND-PG-BOUNDARY.md)
+- [BCC17 aggregate R3 machinery and N/P/S requirements](research/BALANCED-CLOSURE-CYCLE-17-AGGREGATE-R3-MACHINERY-AND-NPS-REQUIREMENTS.md)
+- [BCC18 reference R3 composition and amino-acid source boundary](research/BALANCED-CLOSURE-CYCLE-18-REFERENCE-R3-COMPOSITION-AND-AMINO-ACID-SOURCE-BOUNDARY.md)
+- [BCC19 amino-acid route boundary and N/P/S compatibility](research/BALANCED-CLOSURE-CYCLE-19-AMINO-ACID-ROUTE-BOUNDARY-AND-NPS-SOURCE-COMPATIBILITY.md)
+- [BCC20 PG stereochemical precursors and bridge-ligation boundary](research/BALANCED-CLOSURE-CYCLE-20-PG-STEREOCHEMICAL-PRECURSORS-AND-BRIDGE-LIGATION-BOUNDARY.md)
+- [Generalization audit](research/GENERALIZATION-AUDIT-2026-12-04.md) and [coarse-grained implementation refinement](COARSE-GRAINED-IMPLEMENTATION-REFINEMENT-2026-12-04.md)
+- [BCC21 shared operation/runtime state interface](research/BALANCED-CLOSURE-CYCLE-21-SHARED-OPERATION-RUNTIME-STATE-INTERFACE.md)
+- [BCC22 M1 authoritative state-to-Rust map](research/BALANCED-CLOSURE-CYCLE-22-M1-AUTHORITATIVE-STATE-TO-RUST-IMPLEMENTATION-MAP.md)
+
+These are supporting closure records. The live board remains the scientific authority; the Decision Status Register remains the decision index; the Development Roadmap remains the implementation checklist. No route or viability claim is implied by documentation synchronization.
