@@ -1099,7 +1099,7 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 
 ### AUD-120 — Minimum M1 environment proposal
 
-**Status:** Evidence review complete; user confirmation requested. **Authority:** Transformation Matrix Register §13.34.
+**Status:** APPROVED as the bounded M1 environmental direction under AUD-121. **Authority:** Transformation Matrix Register §§13.34–13.35 and explicit user approval on 2026-12-03.
 
 - Recommended environment class: controlled aqueous, chemically defined, low-oxygen/anaerobic baseline; glucose as D1/D2 fermentable substrate; water and inorganic ions; chemically defined abiotic N/P/S source candidates; only those anabolic precursors, vitamins and cofactors required by selected genotype/machinery.
 - Avoid complex extracts (yeast extract, peptone, casein, lysate) and external biomass/detritus/waste. Chemically defined organic compounds require explicit abiotic provenance. No assumed external ecosystem.
@@ -1107,5 +1107,22 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Strict homolactic fermentation is the intended baseline; oxygen-dependent respiration, photosynthesis, motility, HGT, dormancy and reproduction are not enabled by this environmental proposal.
 - Peptidoglycan requires specific amino-sugar and peptide precursors, membrane lipid carrier, translocation and polymerization/crosslinking; it is not supplied merely by glucose or R8. Exact precursor route and ATP coupling remain open.
 - Explicit gaps: R1 water acquisition/ownership; exact N/P/S source species and D4/D5 routes; PG precursor and membrane lipid source routes; amino-acid/protein and vitamin/cofactor supply; lactate/pH boundary; G5 reserve and first-transaction/first-repair feasibility; G2/G6 transport and maintenance machinery.
-- User confirmation requested for environment class and enabled modes only. Exact compounds, concentrations, pH, temperature, recipes and nutrient requirements remain undecided. No growth medium, viable organism, implementation or tests claimed.
+- User approved the environmental class and intended baseline modes only under AUD-121. Exact compounds, concentrations, pH, temperature, recipes and nutrient requirements remain undecided. No growth medium, viable organism, implementation or tests claimed.
 - Evidence: Jensen & Hammer 1993 (PMCID PMC195913); van Niel & Hahn-Hägerdal 1999; Bolotin et al. 2001 (PMCID PMC311110); Chapot-Chartier & Kulakauskas 2014 (PMCID PMC4155827); Typas et al. 2012 (PMCID PMC3282409).
+
+
+### AUD-121 — Approval of the minimum M1 environmental envelope (2026-12-03)
+
+**Status:** APPROVED. **Authority:** explicit user approval of the AUD-120 environmental proposal; Transformation Matrix Register §13.35.
+
+- Approved a controlled, aqueous, chemically defined, low-oxygen/anaerobic M1 environment.
+- Glucose is the selected primary fermentable substrate for the existing D1 uptake and strict homolactic D2 baseline.
+- Water and inorganic ions/salts are present as environmental classes, but environmental availability does not silently create organism-associated or intracellular inventory. R1 water acquisition/ownership remains an explicit open interface.
+- N/P/S shall come from chemically defined abiotic source candidates; exact source species/speciation, D4/D5 routes, products and complete constituent disposition remain open.
+- Amino acids, anabolic precursors, membrane-lipid precursors, vitamins and cofactors may be supplied only as justified by the selected genotype/machinery and with explicit abiotic provenance and material/energy accounting. No particular natural *Lactococcus* strain's auxotrophies are imposed on the synthetic organism.
+- pH, buffer capacity, temperature, osmolarity/ionic strength and water activity remain profile parameters, with no numerical values or unlimited buffer/product sink approved.
+- Complex biological extracts, lysates, external biomass, detritus and biological waste remain excluded as default environmental nutrient sources under EVO-MAT-002.
+- Intended M1 modes: glucose uptake, strict homolactic fermentation, configurable lactate retention/export, water/ion availability, and selected precursor acquisition/synthesis only after route closure. A material- and energy-accounted D8 maintenance action remains required for M1 exit; its feasibility is not established by this approval.
+- Oxygen-dependent respiration, photosynthesis, alternative fermentation products, motility-driven nutrient search, HGT, dormancy/sporulation, external biological feeding, reproduction and D10-dependent growth are not enabled by this M1 decision.
+- Exact nutrient compounds, concentrations, recipe, pH, temperature, genotype-specific nutrient requirements, ATP costs/yields, growth, repair, viability, implementation and tests are not established.
+- Next priority: define the R1 water interface, separating environmental availability, organism-associated water, membrane exchange/transport, volume/osmotic consequences and transaction accounting. Do not create a hidden pool or assume all water exchange is energy-free.
