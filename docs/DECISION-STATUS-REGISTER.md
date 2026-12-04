@@ -1446,3 +1446,10 @@ Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. St
 - Environmental presence does not imply bioavailability; finite source ownership, compatible uptake, conversion and coproduct accounting are required.
 - Hybrid uptake/biosynthesis alternatives are allowed only with one authoritative inventory.
 - Ten acceptance cases specified, not executed. M1 viability remains unestablished.
+
+
+### BCC2-VOL-DEC-01 — patch phase-volume ownership (2026-12-04)
+
+**Status:** Proposed; awaiting user decision. No code/schema change made. **Authority:** [Patch Phase-Volume Ownership — Decision Proposal](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md).
+
+Recommendation: dynamic patch-owned authoritative occupancy state, initialized by environment configuration. Any post-t0 phase-occupancy change carries a physically supported aggregate volume effect in the same AUD-089 atomic commit as material/structure effects. Density metadata alone never authorizes conversion; unknown required volume effects block quantitative spatial-capacity evaluation. Preserve fixed geometric patch capacity. User approval required before implementation.
