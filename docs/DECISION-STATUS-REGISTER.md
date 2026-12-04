@@ -1493,3 +1493,14 @@ Material inventories remain authoritative for material identity and quantity; ph
 - D3: equal lactate source debit / environmental credit; ATP coupling remains unknown, not zero.
 - D4–D10: complete route/target-specific equations remain open. D8–D10 are coordinators and own no direct material/ATP effects.
 - D1–D3 executable kinetic laws, capacities, time bases and calibration remain unresolved. No transaction/reaction runtime or executed biological operations are claimed.
+
+
+### BCC4-D1-D10-MATRIX-01 — integrated mathematical definition matrix (2026-12-04)
+
+**Status:** First-pass integrated specification matrix recorded; no new biological mechanism or parameter approved. **Authority:** [Cycle 4 D1–D10 Mathematical Definition Matrix](research/BALANCED-CLOSURE-CYCLE-04-D1-D10-MATHEMATICAL-DEFINITION-MATRIX.md).
+
+- D1–D10 now share a field/effect/dependency/rate/status audit. D1 glucose uptake, D2 homolactic fermentation and D3 lactate export retain their approved effect boundaries; D4/D5 source and constituent processing, D6 target synthesis, D7 structure assembly and D8–D10 coordinator dependencies remain explicitly open where route chemistry is missing.
+- AUD-124 passive-water exchange is incorporated as a supporting atomic transfer operation, not a new D category or R pool. Quantitative water physics remain open.
+- AUD-126/129 PG chemotype, aggregate sacculus and exclusive undecaprenyl carrier lifecycle are incorporated; precursor synthesis, carrier transitions, polymerization/crosslinking, D7 assembly and D8 remodeling remain open.
+- AUD-127–130 coarse-grained state and ownership decisions are preserved. No molecule-by-molecule representation or parallel ledger is introduced.
+- Nine-workstream dependencies and T0/post-T0/M2 boundaries are reconciled. No M1 viability, executable kinetics, runtime transaction engine or executed acceptance tests are claimed.
