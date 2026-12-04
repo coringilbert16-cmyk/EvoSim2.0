@@ -1130,7 +1130,7 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 
 ### AUD-122 — R1 water ownership, membrane exchange and osmotic interface (2026-12-03)
 
-**Status:** Evidence review complete; proposed M1 interface awaits user approval. **Authority:** Transformation Matrix Register §13.36; EVO-MAT-001; EVO-CONFIG-001; approved environment integration addendum; AUD-089, AUD-107, AUD-119 and AUD-121.
+**Status:** APPROVED by user on 2026-12-04. The bounded M1 ontology, ownership boundary and passive bidirectional membrane-exchange operation are accepted; quantitative physics and calibration remain open. **Authority:** Transformation Matrix Register §13.36; EVO-MAT-001; EVO-CONFIG-001; approved environment integration addendum; AUD-089, AUD-107, AUD-119 and AUD-121.
 
 - Environmental water remains a locally quantified environmental material. It is not an environmental R1 pool. R1 remains the organism-owned functional water pool supporting reaction-medium and transport/processing functions.
 - Preserve the approved environment policy: water availability is physical water quantity; organism membrane/capabilities govern accessibility; do not add a separate environmental accessibility field or automatic footprint-wide pooling.
@@ -1155,3 +1155,23 @@ The initial single-cell MVS uses one patch depth in each configured horizontal c
 **Supersession:** EVO-WORLD-002 supersedes the 2026-12-02 approval's continuous nonuniform per-patch bathymetric depth field and its 2D-only aggregated-column representation. The approved high-level connected-water equalization by water-surface elevation remains a target, but its discrete-layer reconciliation is open. Bed datum, water-surface derivation, partial top-patch fill, vertical/lateral flow laws, rates, wetting/drying, and numerical integration remain undecided. This does not authorize hydrodynamic runtime implementation.
 
 Uniform h is a world-geometry invariant, not a per-patch genome trait. This approval does not establish organism-driven layer creation or genome control of layer count. Numerical h/d, column gap/overhang rules, differing layer footprints, cross-layer movement/transport/collision/boundary rules, persistence migration and computational scaling remain open. See [EVO-WORLD-002 decision](EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md). No implementation, tests, calibration or empirical viability are claimed.
+
+
+### AUD-123 — Approval of AUD-122 R1 water interface (2026-12-04)
+
+**Status:** APPROVED. **Authority:** User approval recorded 2026-12-04; Transformation Matrix Register §13.36; AUD-122.
+
+The user approved the AUD-122 recommendation. The following are now established M1 architectural decisions:
+
+- Environmental water remains a locally quantified environmental material; it is not an environmental R1 pool.
+- R1 remains the organism-owned functional water pool.
+- Add the supporting atomic operation **mvs.water.passive_membrane_exchange** for bidirectional passive water exchange across the cytoplasmic membrane, with net direction driven by the transmembrane water-potential/osmotic gradient.
+- Influx debits local environmental water and credits R1 by equal quantity; efflux debits R1 and credits the local environment by equal quantity. Post-initialization exchanges are atomic AUD-089 transactions.
+- Direct ATP effect of passive water passage is zero. This does not assert zero total-energy transfer if mechanical work, turgor storage or dissipation is represented. Solute/ion-based osmotic regulation remains separately accounted.
+- The cytoplasmic membrane is the selective barrier. The PG sacculus mechanically constrains turgor and volume; it is not a second selective membrane.
+- Finite membrane water permeability is a structural property. Aquaporins/aquaglyceroporins are optional evolutionary realizers, not required founder machinery.
+- No new R-type, D-category or transformation engine is introduced. The operation uses the existing shared transformation/transaction architecture.
+
+**Explicitly unresolved:** water quantity basis, derived water-activity/osmotic relation, flux law, permeability and area scaling, time integration, founder R1/environment quantities, cell-volume/turgor/PG mechanics, osmotic viability limits, optional channels and active solute/ion regulation. These must be closed before numerical simulation or viability claims that depend on them.
+
+Acceptance cases R1-01–R1-18 remain specified but unexecuted. Approval is architectural; it does not claim implementation, quantitative calibration, test passage or organism viability.
