@@ -153,3 +153,15 @@ No subsystem closes in isolation. A route closes only when material, energy, rea
 ## 11. Non-claims
 
 No chemical recipe, nutrient species, enzyme/gene inventory, exact expression machinery, PG operation decomposition, ATP coefficient, kinetic law, vertical adjacency topology, geometry calibration, scheduler policy or runtime schema is selected. No code implementation, executed test, simulation or M1 viability is claimed.
+
+
+## 12. Evidence-backed route-screen refinement — 2026-12-04
+
+A literature screen has now made four cross-workstream dependencies concrete without selecting new biology:
+
+- **Glucose transport and energy are coupled:** *L. lactis* reference routes include PEP-driven PTS group translocation and proton-motive-force-dependent GlcU transport followed by glucokinase. PTS couples transport to chemical conversion, while GlcU consumes an ion gradient. Therefore D1's zero direct ATP effect must not be misread as zero total energetic cost; D1/D2 mapping remains open until the chosen architecture and conversion boundary are explicit.
+- **The approved D-Asp PG bridge consumes ATP:** RacD forms D-Asp from L-Asp and ATP-dependent AslA attaches it to the UDP-MurNAc-pentapeptide precursor. AsnH-mediated amidation is separate and profile-variable. This creates a concrete L-Asp source dependency and D6 energy obligation.
+- **Amino-acid availability cannot be generalized from the species label:** defined-medium requirements are strain-dependent; one *L. lactis* C2 study documents multiple supplied amino-acid requirements. The M1 founder profile must not silently assume universal amino-acid prototrophy.
+- **Membrane renewal has a distinct precursor/energy path:** the reference fatty-acid pathway uses acetyl-CoA, malonyl-CoA, ACP and NADPH; downstream phospholipid assembly remains incompletely assigned in the cited *L. lactis* study.
+
+References and route implications are recorded in [M1 Route Feasibility Ledger §8](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md). These are candidate-route constraints only; no transporter, strain, nutrient recipe, gene inventory, stoichiometric coefficient or new biological mechanism is selected. No workstream is declared closed.
