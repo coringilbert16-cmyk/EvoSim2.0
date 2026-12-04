@@ -4517,3 +4517,8 @@ A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc
 - Amino-acid requirements are strain/profile dependent; no universal *L. lactis* prototrophy or recipe is assumed.
 - Membrane fatty-acid synthesis has a distinct acetyl-CoA/malonyl-CoA/ACP/NADPH dependency and an incompletely resolved downstream phospholipid assembly assignment.
 - No strain, transporter, nutrient species/recipe, gene inventory, coefficient or new biological mechanism is approved. All candidate routes remain open pending joint material/energy/realizer/structure/spatial/transaction closure.
+
+
+### BCC1-CI-01 — retry disposition (2026-12-04)
+
+The failed jobs of run #1248 were retried as attempt 2. Both jobs failed again; job-step records remained empty and logs again returned BlobNotFound. The cause and whether any configured command began remain unknown. CI verification remains blocked; source-level presence is not CI validation.
