@@ -154,3 +154,12 @@ The first integrated gap inventory is now recorded in [Balanced Closure Cycle 1 
 ## 10. Cycle 1 shared interface packet
 
 The first balanced work packet is recorded in [Balanced Closure Cycle 1 — Shared Interface Work Packet](BALANCED-CLOSURE-CYCLE-01-SHARED-INTERFACE-PACKET.md). It reconciles the glucose/lactate path, passive water exchange, D4–D7 structure-material spine, PG maintenance boundary, founder information/capability dependencies, minimum spatial interface, authoritative-variable traceability and integrated acceptance matrix. It advances all workstreams without claiming that any major biological route is closed. The next pass addresses the minimum post-t0 M1 capability set and seed/maintenance boundary across all enabled functions.
+
+
+## 11. Authoritative board cross-read and baseline corrections
+
+A direct read-back of the live tldraw board has refined the first-pass baseline. The horizontal world topology was already specified: finite pointy-top axial-hex patches, six edge-sharing neighbors, no wraparound; organism position, heading and explicit multi-patch footprint are distinct; local patch access follows the footprint; environmental redistribution is adjacent-only; no automatic pooling. Twelve travel headings are established. Uniform patch depth and 3D stacking are now represented by an explicit amendment on the Environment page. The remaining spatial questions concern vertical inter-layer adjacency/transport/boundaries, footprint-to-layer mapping, configured physical scale and the cell/PG mechanics needed by enabled outcomes—not horizontal adjacency.
+
+The board also confirms that the Information Foundation is closed at the functional/opaque abstraction; Step 6.1–6.8 state ownership/integration schemas and Step 7.1 identity, 7.2 SI units, 7.3 entity schemas, 7.4 transformation contracts, 7.6 persistence and 7.9 event/observability contracts are specified. The execution architecture includes phase-based scheduling and active-execution state. The board records partial Step 0.1 implementation of a patch phase-volume ledger and material-density property; GitHub code-level implementation and test verification were not established by this read-back.
+
+The Governance & Traceability page now contains AUD-131 and BCC1-WP-01 cards; the Environment page contains the uniform-depth/stacking amendment. Both were read back successfully. Other board pages were inspected for relevant contracts but have not all been exhaustively reconciled or amended.
