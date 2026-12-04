@@ -189,6 +189,6 @@ The module inventory exported by `lib.rs` is currently `configuration`, `environ
 
 ## 12. CI observability check
 
-The latest push-triggered CI run observed during this pass was run #1254 for commit `b30152fc6928bc2ccf54f69edd588124a9c99f50`. Both jobs completed with failure, but each job record had an empty `steps` array, no runner assignment and no usable execution diagnostics. The workflow definition requests Rust formatting, Clippy and workspace tests, plus GUI install/build, but the observed run does not establish that any of those commands started.
+The latest push-triggered CI run observed during this pass was run #1256 for commit `31d4594abac954aff076b69b8daffc6d2f05fa8c`. Both jobs completed with failure, but each job record had an empty `steps` array, no runner assignment and no usable execution diagnostics. The same pattern recurred in runs #1254–#1256. The workflow definition requests Rust formatting, Clippy and workspace tests, plus GUI install/build, but the observed run does not establish that any of those commands started.
 
 Disposition: **CI verification blocked / cause undetermined.** Do not classify this as a Rust code failure, a GUI code failure or a passing test. The next validation task is to restore observable CI execution or run the same checks in a known working environment and retain the actual command output.
