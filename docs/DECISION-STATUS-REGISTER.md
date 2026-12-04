@@ -308,9 +308,9 @@ The user approved the following **ESTABLISHED** environment-character decisions:
 The environment-first conceptual model and its unresolved structural gates are recorded in [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md). These approvals do not authorize numerical resource values or close the open structural decisions listed in that blueprint.
 
 
-## 2026-12-02 approval — 2D aggregated water column, per-patch depth and equalization
+## 2026-12-02 approval — historical water-column depth model (depth representation superseded by EVO-WORLD-002)
 
-The user approved the following environment representation and high-level behavior for the lake-like reference:
+The user approved the following environment representation and high-level behavior for the lake-like reference on 2026-12-02. The 2026-12-04 EVO-WORLD-002 decision supersedes the 2D/continuous per-patch depth representation below while retaining the high-level connected-water equalization target pending reconciliation:
 
 - **One aggregated water column per hex patch.** No explicit vertical water layers are required in the initial 2D representation.
 - **Nonuniform per-patch water depth.** Each patch has its own local water depth; the model must allow patches to have different depths and water volumes. Bed elevation is distinct from depth; water-surface elevation is derived from bed elevation plus local depth. Bathymetry is deliberately configured by the model rather than copied from exact measurements of a real lake; only enough variation to support the simulation is needed.
@@ -1144,3 +1144,14 @@ G6-01–G6-23 are specified acceptance cases, **not executed**. Causal loss trig
 - Recommended approval scope is limited to the ontology, passive bidirectional exchange operation and ownership/accounting boundaries. Numerical physics, founder values, exact medium, optional channels and active osmotic regulation remain undecided. No quantitative conservation proof, viability, implementation or tests claimed.
 - Acceptance cases R1-01–R1-18 are specified in Matrix §13.36.9 and have not been executed.
 - Evidence references: Foster et al. 2024 (PMCID PMC11332354; DOI 10.1128/mmbr.00181-23); Bremer & Krämer 2019 (DOI 10.1146/annurev-micro-020518-115504); Froger et al. 2001 (DOI 10.1099/00221287-147-5-1129); van der Heide & Poolman 2000 (PMCID PMC16506; DOI 10.1073/pnas.97.13.7102); Chapot-Chartier & Kulakauskas 2014 (PMCID PMC4155827).
+
+
+## 2026-12-04 approval — EVO-WORLD-002 uniform patch depth and stacked 3D world
+
+**Status: ESTABLISHED.** Every individual patch has the same invariant world-configured depth h. Three-dimensional space is represented by stacking uniform-depth patches vertically. Patch identity extends to (q,r,k), with axial (q,r) coordinates and discrete layer index k. Different horizontal columns may contain different counts of explicitly present patches, so local vertical extent is represented by stack count rather than by a variable depth field on each patch. Each patch volume is V=A·h, where A=(√3/2)d².
+
+The initial single-cell MVS uses one patch depth in each configured horizontal column; one patch depth is sufficient for the initial ecosystem. This is not a permanent one-layer ceiling. Six axial-hex neighbors remain lateral neighbors within a layer. Explicitly present patches directly above/below at the same (q,r) are vertical neighbors. No implicit patch creation or wraparound is permitted. Vertical adjacency does not imply automatic transport or pooling.
+
+**Supersession:** EVO-WORLD-002 supersedes the 2026-12-02 approval's continuous nonuniform per-patch bathymetric depth field and its 2D-only aggregated-column representation. The approved high-level connected-water equalization by water-surface elevation remains a target, but its discrete-layer reconciliation is open. Bed datum, water-surface derivation, partial top-patch fill, vertical/lateral flow laws, rates, wetting/drying, and numerical integration remain undecided. This does not authorize hydrodynamic runtime implementation.
+
+Uniform h is a world-geometry invariant, not a per-patch genome trait. This approval does not establish organism-driven layer creation or genome control of layer count. Numerical h/d, column gap/overhang rules, differing layer footprints, cross-layer movement/transport/collision/boundary rules, persistence migration and computational scaling remain open. See [EVO-WORLD-002 decision](EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md). No implementation, tests, calibration or empirical viability are claimed.
