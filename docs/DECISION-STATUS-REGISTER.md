@@ -1414,3 +1414,13 @@ A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc
 ### BCC1-CI-01 — retry disposition (2026-12-04)
 
 Run #1248 attempt 2 repeated the job-level failure in both Rust and GUI jobs. Step records were empty and log downloads returned BlobNotFound again. No failing command or infrastructure-only cause can be established. Keep verification status unresolved.
+
+
+### BCC1-STEP01-02 — Step 0.1 integration boundary status (2026-12-04)
+
+**Status:** Initial configuration support verified; dynamic runtime integration unresolved. **Authority:** M1 Route Feasibility Ledger §9.
+
+- Phase-volume values are attached to initial patches/world and capacity-validated; no transaction-facing runtime update API was found in the inspected environment/configuration modules.
+- Ownership decision required: static initial patch metadata versus dynamic environmental state. If dynamic, update atomically with associated material transfers under AUD-089.
+- Density metadata/catalog linkage exists; conversion operation not found in the inspected material module.
+- Vertical stacking remains conceptually approved, but vertical layer relations were not found in the inspected environment module; single-layer M1 remains sufficient.
