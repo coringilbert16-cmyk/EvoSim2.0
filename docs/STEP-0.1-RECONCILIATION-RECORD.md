@@ -270,3 +270,10 @@ Typed `RequestId`, `EvaluationId`, `TransactionId`, transformation and process I
 CI runs #1244, #1248, #1255 and latest #1310 report Rust and GUI job failures with empty step records and unavailable logs. The cause is undetermined; no passing CI or specific code failure is established. Step 0.1 remains in progress. The initial single-layer M1 remains supported; stacked-layer runtime is a later spatial integration requirement.
 
 The documentation-only BCC7–BCC20/generalization/EVO-WORLD-002 updates are being synchronized with BCC21/BCC22 through a reviewable PR to the active implementation branch. The existing Decision Status Register, Transformation Matrix Register and Development Roadmap remain the canonical branch records; no parallel register or checklist is created.
+
+
+## Step 0.1 milestone-boundary clarification — 2026-12-04
+
+The current M1 source audit must be read against the explicit Step 0.1 scope in the Development Roadmap and Executable Foundation Contract Design. Step 0.1 is a tested software/data foundation: repository/toolchain, typed identity and quantities, material identity/catalog, world/patch and initial spatial representation, immutable configuration and run identity. It does **not** require scheduler/runtime execution, transaction engine, material/energy ledgers, environmental redistribution, physical movement execution/interpolation, full organism state, transformation mechanics, durable checkpoints or production GUI. Those are later milestones. The current clock-only `SimulationState::step()` is consistent with this scope.
+
+The Roadmap currently records 48 completed, 15 open and 1 in-progress Step 0.1 items. Closure should focus on those explicit remaining foundation audits/schema items and a passing CI run on the exact final Step 0.1 commit. BCC21's shared AUD-089 coordinator remains a later runtime requirement and must not be used to expand Step 0.1 scope.
