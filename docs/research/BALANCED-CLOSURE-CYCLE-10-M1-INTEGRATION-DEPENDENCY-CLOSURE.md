@@ -15,7 +15,7 @@ The Development Checklist remains the sole M1 roadmap. This record is supporting
 |---|---|---|---|
 | Environment | Finite patch environment; uniform dissolved inventory; closed boundary; T0 composite material also approved | Partially defined | Reconcile the actual configured inventory with approved amino-acid, glutamine/glutamate, cysteine, phosphate, carbon, and other required source directions; retain non-usable constituents in T0 composite material |
 | Acquisition (D4) | Finite local acquisition and ownership transfer | Interface direction defined | Confirm each configured source is accessible and accepted by the appropriate existing acquisition transaction |
-| Processing (D5) | Processing creates only declared compatible usable pools; source/residual ownership is accounted | Handoff contract defined; source mappings incomplete | Map only required source-to-pool conversions; direct compatible acquisition need not be routed through unnecessary processing |
+| Processing (D5) | Processing creates only declared compatible usable pools; source/residual ownership is accounted | Handoff contract defined; source mappings incomplete | Map only required source-to-pool conversions; D5 is conditional, and a bypass is valid only where an existing consuming transaction explicitly accepts the acquired source as an input |
 | Synthesis (D6) | D6 consumes compatible usable pools and declared co-inputs; produces accounted functional material and coproducts | Functional role defined | Connect actual configured inputs and existing target requirements; unresolved yields/energy effects remain open |
 | Assembly (D7) | D7 incorporates synthesized material into owned structures without duplicate free inventory | Functional role defined | Confirm each required target has a complete material handoff and ownership transition |
 | Energy | ATP separate from R1–R10; finite substrate and ATP reserves; generation/consumption/dissipation must be accounted | Governing rules defined | Connect actual transaction costs and yields to one shared ledger; unknown costs are not zero |
@@ -31,7 +31,7 @@ Use three distinct stages and do not conflate them:
 
 1. **Environmental or T0 source inventory:** finite material exists in a specified location and composition.
 2. **Acquired inventory:** D4 transfers accessible material into organism ownership.
-3. **Usable pools:** D5 processes material only where compatibility or conversion requires it. If an acquired source already satisfies an existing transaction input contract, do not add an unnecessary processing step.
+3. **Usable pools:** D5 is conditional, not universal. D4 always transfers the complete represented source and its co-constituents into the single acquired-material inventory; D4 does not separate constituents or credit an R-pool. D5 is required where a declared processing/conversion route is needed. A D5 bypass is valid only if an existing consuming transaction explicitly accepts the acquired material as an input; do not infer a direct D4-to-R-pool shortcut.
 
 The approved source directions remain unchanged:
 - R2: finite defined abiotic amino-acid set sized to actual founder machinery and PG reference needs.
@@ -62,7 +62,7 @@ A material or constituent allocated to one operation cannot also be spent by ano
 - Confirms the D5-to-D6 interface and aggregate R9/membrane constituent-class definitions can be reused without further molecular detail.
 - Confirms the same shared-ledger rule applies across PG, membrane, machinery, and information maintenance.
 - Confirms D4 acquisition, D5 processing, D6 synthesis, and D7 assembly must remain distinct ownership/accounting transitions.
-- Confirms direct acquisition of an already compatible source should not be burdened with a redundant D5 conversion.
+- Confirms D5 is not universal, while preserving AUD-101: D4 never separates source constituents or credits an R-pool. A bypass is permitted only where an existing consuming transaction explicitly accepts acquired material.
 
 These are integration clarifications, not proof that any missing route or transaction is implemented.
 
@@ -94,3 +94,8 @@ The next integrated demonstration remains the existing post-T0 maintenance test:
 | M1 viability demonstrated | No |
 
 **Non-claims:** This record does not approve source quantities, new pathways, biochemical coefficients, transaction implementation, successful tests, or M1 viability.
+
+
+## Interface reconciliation note
+
+AUD-101 controls D4: transfer the whole represented source and all co-constituents into the one acquired-material inventory; no separation or direct R-pool credit. AUD-102 makes D5 conditional rather than universal. Therefore, skip D5 only when an existing consuming transaction explicitly declares the acquired source as a compatible input. No direct D4-to-R-pool shortcut is implied or approved. The configured T0 composite material must also retain abiotic provenance, finite ownership, usable and non-usable fractions, and ordinary D4/D5 handling; it is not environmental biological biomass or detritus.
