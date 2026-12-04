@@ -1586,3 +1586,14 @@ Next integrated closure target: bound minimum founder functional-machinery class
 Defines 13 minimum aggregate capability classes: selective boundary/passive exchange; glucose acquisition; homolactic metabolism; lactate disposition; defined-source acquisition; constituent processing; amino-acid supply; PG precursor/carrier/sacculus lifecycle; membrane lipid synthesis/renewal; nucleotide/cofactor supply; information expression/machinery renewal; ion/pH/osmotic homeostasis; and FM-13 D8 maintenance coordination/AUD-089 execution.
 
 The founder may be fully seeded at T0, but post-T0 renewal uses ordinary operations. M1 does not require genome replication/D9, D10 growth, motility, sporulation, dormancy or excluded metabolic modes. Exact realizers, source quantities, aggregate demand vectors, energy/cofactor effects, D8 graph, runtime and executed tests remain open. No M1 viability is claimed.
+
+
+### BCC6-FM-D1-D10-XREF-01 — FM / transformation / transaction cross-reference (2026-12-04)
+
+**Status:** Architecture cross-reference; no new biological mechanism or executable route approved. **Authority:** [FM / D1–D10 / Transaction Cross-Reference](research/BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md).
+
+The matrix maps FM-01–FM-13 to primary and conditional D1–D10 dependencies and clarifies three distinct concepts: functional-machinery capability (what the organism can do), transformation/operation category (what kind of state change is performed), and AUD-089 transaction integrity (how requests are evaluated, validated, atomically committed and safely retried).
+
+“Seven transactions” is clarified as shorthand for the seven D1–D7 operation/transaction categories, not seven atomic transaction instances or independent engines. D8–D10 coordinate processes; underlying operations own direct material and ATP effects. D1/D4 and D2/D5 remain distinct according to actual state transition and ownership boundaries. D9 replication and D10 growth are not M1 baseline requirements, but their omission is not a permanent evolutionary prohibition.
+
+The cross-reference is a dependency map only. Exact realizers, typed inputs/outputs, constituent and energy/cofactor accounting, capacities, executable vertical slices, tests and M1 viability remain open.
