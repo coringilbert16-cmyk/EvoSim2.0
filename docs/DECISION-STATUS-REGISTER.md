@@ -1398,3 +1398,14 @@ No molecular-dynamics layer, exact genome/enzyme inventory, quantitative pathway
 ### CI follow-up — run #1248 (2026-12-04)
 
 A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc0309caf22172 also completed with failure in both Rust engine and GUI jobs. Both job-step queries returned empty arrays; logs were unavailable. This corroborates a repeated job-level failure but still does not identify the failing step or establish whether any format/lint/test/build command began. The cause remains unknown; no specific test failure or infrastructure-only cause is asserted.
+
+
+### BCC1-M1-ROUTE-02 — evidence-backed route-screen status (2026-12-04)
+
+**Status:** Literature-grounded candidate constraints recorded; no mechanism or recipe selected. **Authority:** M1 Route Feasibility Ledger §8.
+
+- Glucose transport alternatives expose an unresolved D1/D2 conversion and energy boundary.
+- D-Asp bridge synthesis requires L-Asp supply and ATP-dependent AslA attachment; amidation remains separately configurable.
+- Amino-acid supply remains strain/profile dependent.
+- Membrane lipid renewal requires a separate carbon/reducing-power/assembly route.
+- These are route constraints, not newly approved biology. M1 viability and all major source-to-structure routes remain unestablished.
