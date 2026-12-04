@@ -183,3 +183,8 @@ Reference: *Transcriptional Regulation of Fatty Acid Biosynthesis in Lactococcus
 | All routes ↔ transaction/schema | Every coupled conversion and carrier/intermediate state needs one authoritative owner and atomic commit | Exact operation decomposition and canonical schema binding |
 
 **Cycle rule:** no candidate is promoted to selected mechanism until its complete material, energy, functional-realizer, structure, spatial and transaction path is jointly feasible. These findings refine route requirements; they do not amend AUD-117/126/128/129 or select a strain, transporter, nutrient recipe, enzyme inventory or coefficient.
+
+
+### CI retry — run #1248 attempt 2 (2026-12-04)
+
+The failed jobs were re-run using GitHub's failed-job rerun action. Attempt 2 again completed with failure in both Rust engine and GUI typecheck/build. The new job IDs (145169205680 and 145169206268) again returned empty step arrays; both log downloads again returned BlobNotFound. The retry therefore did not improve observability or establish a failing command. CI verification remains blocked; no code defect or infrastructure-only cause is inferred.
