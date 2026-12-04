@@ -322,3 +322,13 @@ The user approved cysteine as the primary defined environmental reduced-sulfur s
 - Integrates PG carrier/assembly/remodeling, membrane lipid synthesis/insertion, nucleotide/cofactor regeneration, D1–D3 energy boundaries and AUD-089 atomicity.
 - Next work proceeds across connected gaps in parallel: founder demand contract, PG precursor graph, membrane renewal, carbon/energy, nutrient transport/processing, machinery renewal, executable trace and tests.
 - No route closure, runtime implementation, executed acceptance test, D8 maintenance success or M1 viability is claimed.
+
+### BCC6-M1-MACHINERY-CONTRACT-01 — M1 minimum functional-machinery contract (2026-12-04)
+
+**Status:** Functional-class contract approved as the next work artifact; not a molecular inventory, strain/genome selection, complete route closure or M1 viability claim. **Authority:** [M1 Minimum Functional-Machinery Contract](BALANCED-CLOSURE-CYCLE-06-M1-MINIMUM-FUNCTIONAL-MACHINERY-CONTRACT.md).
+
+Defines 13 aggregate classes: (FM-01) selective boundary/passive exchange; (FM-02) glucose acquisition; (FM-03) homolactic carbon/ATP metabolism; (FM-04) lactate disposition/local acid-base tolerance; (FM-05) defined-source acquisition; (FM-06) constituent processing/precursor interconversion; (FM-07) amino-acid supply/allocation; (FM-08) PG precursor/carrier/sacculus lifecycle; (FM-09) membrane lipid synthesis/assembly/renewal; (FM-10) nucleotide/cofactor supply/regeneration; (FM-11) information expression/machinery renewal; (FM-12) ion/pH/osmotic homeostasis; (FM-13) D8 maintenance coordination/AUD-089 execution.
+
+The contract distinguishes T0 seeded capability from post-T0 ordinary-operation renewal. M1 does not require genome replication, D9, D10 growth, motility, sporulation, dormancy or excluded metabolic modes. It explicitly retains unknown transport/energy effects as open, preserves PG D-amino-acid stereochemistry and ATP-dependent AslA bridge ligation, and requires at least one complete D8 maintenance route plus essential machinery renewal before M1 viability can be claimed.
+
+Next work: select compatible realizers and bound aggregate amino-acid/nucleotide/cofactor/PG/membrane demand; close PG, membrane, D1–D3, nutrient and expression/maintenance dependencies in parallel. Exact genes/proteins, recipes, quantities, kinetics, runtime and executed tests remain open.
