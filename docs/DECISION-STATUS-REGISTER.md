@@ -1568,3 +1568,13 @@ Material inventories remain authoritative for material identity and quantity; ph
 Adopt a finite, chemically defined abiotic amino-acid source set sufficient for the selected founder's actual functional-machinery and approved peptidoglycan requirements. Retain internal amino-acid biosynthesis as an evolvable capability wherever a complete route can be supported. Do not assume all 20 amino acids require external supply or impose a universal auxotrophy list. Use aggregate/coarse-grained amino-acid demand; molecule-by-molecule protein or peptide simulation is unnecessary.
 
 The approved PG chemotype requires L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and an L-Asp-derived D-Asp bridge; D-Asp formation and ATP-dependent AslA ligation require explicit route accounting. Exact amino-acid species/amounts, founder machinery demand, transport, biosynthetic routes, energy/cofactor effects, provenance, implementation and tests remain open. T0 composite fractions require valid enabled D5/D6 routes for use. No exact recipe or M1 viability is claimed.
+
+### BCC6-M1-DEMAND-CONTINUITY-01 — M1 founder demand and continuity matrix (2026-12-04)
+
+**Status:** Integrated dependency audit and work plan; not a new biological approval. **Authority:** [Cycle 6 M1 Founder Demand and Continuity Matrix](research/BALANCED-CLOSURE-CYCLE-06-M1-FOUNDER-DEMAND-CONTINUITY-MATRIX.md).
+
+The matrix maps approved M1 capabilities to aggregate T0 requirements and post-T0 continuity across nutrient acquisition, D1–D3 carbon/energy, PG, membrane, nucleotide/cofactor supply, expression and D8 maintenance. It preserves all approved source-policy boundaries and AUD-089 ownership/atomicity.
+
+PG demand is stereochemically explicit: L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and an L-Asp-derived D-Asp bridge. D-Ala, D-Glu and D-Asp conversions or direct sources require explicit realizers; AslA bridge ligation is ATP-dependent. The exact external amino-acid set follows actual aggregate founder machinery and PG demand, not a universal recipe.
+
+Next integrated closure target: bound minimum founder functional-machinery classes and aggregate amino-acid demand, while advancing PG precursor/carrier/repair, membrane renewal, D1–D3 energy, N/P/S/amino-acid transport and processing, machinery renewal and executable AUD-089 trace in parallel. This is a work plan, not route closure. No runtime, test pass, complete D8 maintenance or M1 viability is claimed.
