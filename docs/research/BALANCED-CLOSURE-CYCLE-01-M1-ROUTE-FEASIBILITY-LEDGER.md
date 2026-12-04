@@ -358,3 +358,8 @@ The new [BCC25 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-25-M
 ### CI follow-up — run #1339 (2026-12-04)
 
 The push-triggered CI run #1339 for the BCC25 documentation commit 88643efd424dc87cc8387e4004b3e6ea8e9c3eb1 completed with failure. GitHub reports both the Rust engine and GUI typecheck/build jobs as failed; the job response contains no step records and no retrievable job-log URL. The cause and whether any individual format/lint/test/build command started remain unknown. This documentation-only commit does not modify Rust or GUI source, but its failed CI run still cannot be represented as a passing verification. Source-level biological runtime remains unimplemented; no test pass or M1 viability is claimed.
+
+
+### CI follow-up — run #1346 (2026-12-04)
+
+The subsequent push-triggered CI run #1346 for commit 566f00362251fb7f81acbbdfb383d2497dda5747 also completed with failure in both GUI typecheck/build and Rust engine jobs. GitHub again returned no job-step records or retrievable logs. The failure cause and whether any command began remain unknown. No code test/build result is inferred and no passing CI claim is made.
