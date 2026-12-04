@@ -70,6 +70,16 @@ Material inventory, transport, energy accounting, spatial conditions, and evolut
 
 Abstractions must preserve these constraints at the level relevant to the biological behavior being modeled.
 
+## Spatial World Geometry — EVO-WORLD-002
+
+The world is built from finite axial-hex patch layers. Every patch has the same uniform, invariant physical depth; depth is shared world geometry, never an independently variable per-patch property. Three-dimensional space is represented by stacking these two-dimensional axial-hex layers. Each layer retains six lateral edge-sharing neighbors; explicitly present patches at the same axial coordinates in immediately adjacent layers are vertical neighbors.
+
+The initial single-cell ecosystem uses one layer. One patch's uniform depth is sufficient for the initial environment. The world model must not impose a permanent one-layer ceiling, but this does not imply that organisms can directly create layers or that layer count is genome-controlled. Additional layers require explicit world configuration or a separately justified and specified world-changing mechanism.
+
+Patch identity distinguishes axial coordinates and layer index. Patch volume is derived from shared planar hex geometry and the uniform depth. Cross-layer movement, transport, diffusion, collision, barriers, occupancy and boundary behavior require explicit physically valid contracts; adjacency never implies automatic pooling or unaccounted transfer. Uniform depth, conservation, reproducibility and single authoritative state ownership remain mandatory.
+
+Numerical depth, inter-layer laws/rates, layer-footprint rules, dynamic layer creation/removal, persistence migration and computational scaling remain open. See `docs/EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md`.
+
 ## Project Boundaries
 
 - No artificial evolutionary goals or arbitrary scoring of complexity, intelligence, or efficiency.
