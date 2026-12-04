@@ -4555,3 +4555,14 @@ The failed jobs of run #1248 were retried as attempt 2. Both jobs failed again; 
 - Distinguishes environmental acquisition, internal biosynthesis and hybrid routes while preserving a single authoritative inventory and AUD-089 transactions.
 - Adds ten source/precursor acceptance cases, specified but not executed.
 - No exact inorganic species, nutrient recipe, amino-acid profile, transporter, strain, stoichiometry or kinetic law selected. All source routes remain open.
+
+
+### BCC2-VOL-DEC-01 — approved dynamic patch phase-volume ownership (2026-12-04)
+
+**Decision:** APPROVED by user. Phase volumes are dynamic patch-owned physical occupancy state initialized by environment configuration. Any post-t0 operation that changes phase occupancy must carry an explicit, physically supported aggregate phase-volume effect in the same AUD-089 atomic commit as its associated material/structure effects. Density metadata alone never authorizes conversion. Unknown required effects block quantitative spatial-capacity evaluation. The represented phase-volume sum may never exceed fixed geometric patch capacity.
+
+**Ownership boundary:** material inventories remain authoritative for material identity and quantity; patch phase-volume state is authoritative for geometric occupancy. Phase volume is not a second material inventory and cannot create, destroy or transfer matter. Organism/structure occupancy and environmental material occupancy must be represented as non-overlapping contributors.
+
+**AUD-089 mapping:** the approved transaction already groups all state changes of one successful OperationRequest into one atomic transaction, with complete affected scope, conservation accounting, authoritative starting basis and resulting state reference. A phase-volume effect therefore belongs inside that existing transaction state-change payload, not in a parallel transaction or post-commit side channel. The effect must identify patch, existing phase/category, signed aggregate volume delta in m³, physical basis/provenance, and causal operation/request linkage. Multiple affected patches/categories are represented as a set of effects within the same transaction. Exact schema encoding and runtime integration remain unimplemented and are tracked separately in [Phase-Volume Effect Mapping to AUD-089](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md).
+
+**Status boundary:** decision approved; interface contract mapped; executable transaction/commit integration not implemented or tested. Existing Step 0.1 phase-volume initialization/capacity validation remains distinct from post-t0 mutation.
