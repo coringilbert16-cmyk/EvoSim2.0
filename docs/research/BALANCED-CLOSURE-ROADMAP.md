@@ -215,7 +215,7 @@ The follow-on source audit found phase-volume data attached to the initial Patch
 
 [BCC2-EN-ROUTE-01](BALANCED-CLOSURE-CYCLE-02-ENERGY-AND-ROUTE-COMPARISON.md) compares glucose uptake alternatives, homolactic fermentation, D3 export, PG precursor synthesis, D-Asp bridge installation, membrane lipid renewal, information expression and structure lifecycle together. It distinguishes ATP from PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable ACP/undecaprenyl carriers; preserves unknown energy effects; and defines eleven integrated acceptance cases. No transporter, strain, recipe, coefficient or new mechanism is selected. M1 route closure and viability remain unestablished.
 
-The next balanced pass should connect a finite environmental source/precursor candidate inventory to the operation matrix, resolve the static-versus-dynamic ownership of patch phase volumes before runtime mutation, and continue the CI diagnostics work independently.
+The source/precursor inventory and phase-volume ownership decision have since been completed as Cycle 2 deliverables. Cycle 3 now advances the shared founder-bootstrap, transaction-effect and executable vertical-slice interfaces; CI diagnostics remain an independent validation workstream.
 
 
 ### Cycle 2 source/precursor coverage inventory
@@ -225,7 +225,7 @@ The next balanced pass should connect a finite environmental source/precursor ca
 
 ### Patch phase-volume ownership decision packet
 
-[BCC2-VOL-DEC-01](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md) compares static initial metadata with dynamic patch-owned occupancy state. Recommendation: dynamic authoritative phase-volume state, initialized from configuration and updated only by explicit, physically supported aggregate volume effects in the same AUD-089 atomic commit as material/structure effects. Density metadata alone cannot authorize conversion. This is a proposal awaiting user approval; no runtime mutation API or schema change has been made.
+[BCC2-VOL-DEC-01](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-OWNERSHIP-PROPOSAL.md) compares static initial metadata with dynamic patch-owned occupancy state. Recommendation: dynamic authoritative phase-volume state, initialized from configuration and updated only by explicit, physically supported aggregate volume effects in the same AUD-089 atomic commit as material/structure effects. Density metadata alone cannot authorize conversion. The proposal was subsequently approved by the user under BCC2-VOL-DEC-01. The semantic effect mapping is specified in BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md; runtime mutation and atomic commit integration remain unimplemented.
 
 
 ### BCC2-VOL-DEC-01 — phase-volume ownership decision (2026-12-04)
@@ -233,3 +233,22 @@ The next balanced pass should connect a finite environmental source/precursor ca
 **Status:** APPROVED. Dynamic patch-owned phase-volume occupancy is initialized by environment configuration; post-t0 occupancy changes require explicit physically supported aggregate effects in the same AUD-089 atomic commit as associated material/structure changes. Fixed geometric capacity is a hard post-commit invariant. Density metadata alone does not authorize conversion; unknown required effects block quantitative spatial-capacity evaluation.
 
 **Next implementation boundary:** map the effect into the existing AUD-089 transaction payload. Do not create a parallel transaction model or infer per-material coefficients. The detailed interface mapping is recorded in [Cycle 2 Phase-Volume Effect Mapping](BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md). Decision and interface specification are approved; runtime mutation/atomic commit integration and validation remain open.
+
+
+## 17. Balanced Closure Cycle 3 — founder bootstrap, transaction boundary and executable vertical slice
+
+[BCC3-M1-INTEGRATION-01](BALANCED-CLOSURE-CYCLE-03-FOUNDER-BOOTSTRAP-TRANSACTION-INTEGRATION.md) establishes the next integrated pass across all nine workstreams. It consolidates the founder-seed versus post-t0 continuity boundary; maps the canonical AUD-089 effect envelope across materials, ATP/cofactors, structures, information, spatial ownership and dynamic phase volumes; and defines the candidate first executable M1 vertical slice without selecting unsupported biological mechanisms or numerical coefficients.
+
+The cycle's shared deliverables are:
+- one founder/bootstrap matrix for all essential capabilities;
+- one source-to-operation-to-output dependency map;
+- one target-specific structural and machinery lifecycle map;
+- one information-expression and replacement dependency map;
+- one single-layer spatial/phase-volume contract;
+- one canonical transaction-to-code trace using the existing AUD-089 model;
+- acceptance cases tied to executable schemas and tests;
+- explicit CI diagnostics and validation status.
+
+The current Rust `SimulationState::step()` advances only the discrete clock; biological/environmental execution and the transaction runtime remain unimplemented. No M1 viability, post-t0 self-maintenance, passing CI or executed acceptance tests are claimed. Reproduction remains M2 and growth is not required for M1 viability.
+
+Cycle 3 is an integration/closure work package, not authorization to add a parallel transaction model or to treat unresolved route effects as zero.
