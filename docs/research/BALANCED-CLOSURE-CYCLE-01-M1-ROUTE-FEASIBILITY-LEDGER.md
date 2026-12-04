@@ -122,3 +122,64 @@ The latest observed push run for commit 620cec3bb61e6b74cd30b876bc001835920e62b0
 ### CI follow-up — run #1248 (2026-12-04)
 
 A subsequent push-triggered CI run #1248 for commit ef96d281ca6a200c33b6f2e811cc0309caf22172 also completed with failure in both Rust engine and GUI jobs. Both job-step queries returned empty arrays; logs were unavailable. This corroborates a repeated job-level failure but still does not identify the failing step or establish whether any format/lint/test/build command began. The cause remains unknown; no specific test failure or infrastructure-only cause is asserted.
+
+
+## 8. Evidence-backed candidate route screen — 2026-12-04
+
+**Disposition:** candidate mechanisms screened; none selected or approved as the M1 implementation. The purpose is to expose cross-workstream coupling before any one route is chosen.
+
+### 8.1 Glucose entry and the D1/D2 boundary
+
+Reference literature describes at least three glucose-entry architectures in *Lactococcus lactis*:
+
+1. Mannose/cellobiose PTS: glucose is transported and phosphorylated together using phosphoenolpyruvate (PEP).
+2. GlcU permease: glucose transport is proton-motive-force dependent; imported free glucose is subsequently phosphorylated by glucokinase.
+3. Permease plus ATP-dependent glucokinase is also described as an alternative route in the broader *L. lactis* sugar-transport literature.
+
+These are not energetically interchangeable. A PTS route changes glucose's chemical state during import and therefore cannot be represented as a pure D1 whole-material transfer without an explicit coupled-operation mapping. A GlcU route preserves the free-glucose identity at transport but consumes proton-motive force; the subsequent glucokinase investment must be included in the D2 energy balance. The approved statement that D1 has zero *direct ATP* effect does not establish that every candidate uptake mechanism is energetically free.
+
+**Interface consequence:** retain D1 as the abstract transfer contract, but do not assign a realizer until the model states whether transport is passive, ion-coupled or group-translocating and maps any coupled conversion to an atomic operation. D2's +2 ATP/glucose-equivalent remains the approved abstract homolactic yield, not permission to omit required co-inputs or double-count ATP investment. A quantitative implementation must declare whether +2 is net across the complete glucose-to-lactate route or a narrower reaction segment; the current ledger treats it as the approved abstract net effect and leaves detailed reaction decomposition open.
+
+Reference: Overview on sugar metabolism and its control in *Lactococcus lactis*, FEMS Microbiology Reviews, https://academic.oup.com/femsre/article/29/3/531/546375 ; characterization of glucose uptake systems, https://onlinelibrary.wiley.com/doi/10.1111/j.1365-2958.2008.06564.x .
+
+### 8.2 Approved D-Asp PG bridge: route evidence and energy consequence
+
+For the selected D-Asp bridge reference, literature supports the following functional sequence:
+
+- L-Asp is converted to D-Asp by RacD.
+- ATP-dependent AslA ligates D-Asp to the epsilon-amino group of the position-3 L-Lys in the UDP-MurNAc-pentapeptide precursor.
+- AsnH can amidate incorporated D-Asp; this is a separable modification, not a prerequisite to silently assume at a fixed fraction.
+
+This evidence aligns with AUD-126's chemotype and clarifies that the bridge is not simply an imported D-Asp pool. It introduces a specific ATP-consuming precursor operation and an L-Asp supply dependency. AsnH status/modification fraction remains a profile choice; the reference observation of partial amidation is not itself an adopted simulation percentage.
+
+**Interface consequence:** D4/D5 must supply L-Asp and the selected UDP-MurNAc-pentapeptide state; D6 must represent RacD and AslA functional capability classes and account for AslA's ATP use; D7 receives the correctly typed bridge-bearing precursor. The D6 operation split and exact ATP coefficient remain open pending a complete stoichiometric/energy contract.
+
+References: Bellais et al., *Identification of an essential gene responsible for D-Asp incorporation in the Lactococcus lactis peptidoglycan crossbridge*, https://pubmed.ncbi.nlm.nih.gov/17083466/ ; Veiga et al., *Identification of the asparagine synthase responsible for D-Asp amidation*, https://pmc.ncbi.nlm.nih.gov/articles/PMC2681893/ ; *Cell wall homeostasis in lactic acid bacteria*, https://academic.oup.com/femsre/article/44/5/538/5851275 .
+
+### 8.3 Amino-acid supply is strain/profile dependent
+
+A published *L. lactis* C2 defined-medium study reports a requirement for multiple supplied amino acids and additional supplementation in its experimental medium. This is sufficient to reject the assumption that a generic *L. lactis*-like founder can synthesize every required amino acid from glucose and inorganic nitrogen. It does not establish the requirements of every *L. lactis* strain or of the abstract EvoSim2.0 founder.
+
+**Interface consequence:** keep amino-acid supply as a route comparison between abiotic uptake and internally synthesized supply, with strain/profile dependence explicit. L-Asp, L-Lys, L-Ala, D-Glu/D-iGln and D-Ala/D-Ala requirements must be individually covered; no universal auxotrophy list or complete recipe is selected.
+
+Reference: *A Deficiency in Aspartate Biosynthesis in Lactococcus lactis subsp. lactis C2 Causes Slow Milk Coagulation*, https://pmc.ncbi.nlm.nih.gov/articles/PMC106214/ .
+
+### 8.4 Membrane lipid precursor route
+
+The *L. lactis* fatty-acid-biosynthesis literature describes acetyl-CoA carboxylase production of malonyl-CoA, ACP-linked fatty-acid elongation and reductive steps involving NADPH. The same study notes that parts of the downstream acyl-ACP-to-phospholipid assignment were not resolved for *L. lactis* in that work.
+
+**Interface consequence:** membrane renewal needs its own D4/D5/D6 route and energy/reducing-equivalent accounting; it cannot be inferred from the PG route or from a generic membrane-lipid pool. The current evidence is not sufficient to select an exact phospholipid recipe or close the full membrane assembly route.
+
+Reference: *Transcriptional Regulation of Fatty Acid Biosynthesis in Lactococcus lactis*, https://journals.asm.org/doi/full/10.1128/jb.02043-12 .
+
+### 8.5 Shared blockers exposed by this screen
+
+| Shared dependency | New evidence | What remains unresolved |
+|---|---|---|
+| Glucose import ↔ energy | PTS, proton-coupled GlcU and permease/kinase alternatives have different coupling and conversion boundaries | Selected transport architecture; energy carrier representation; D1/D2 atomic mapping |
+| PG bridge ↔ precursor supply ↔ ATP | L-Asp → D-Asp → AslA attachment; AslA is ATP-dependent | Full substrate route, stoichiometry, ATP coefficient and operation granularity |
+| Amino acids ↔ founder/profile ↔ environmental recipe | Defined-medium requirements vary by strain | Chosen reference profile and uptake-versus-biosynthesis disposition for each required amino acid |
+| Membrane ↔ carbon/reducing power ↔ assembly | Fatty-acid synthesis requires acetyl-CoA, malonyl-CoA, ACP and reducing power | Full phospholipid route, energy/reducing-equivalent ledger, assembly/insertion mechanism |
+| All routes ↔ transaction/schema | Every coupled conversion and carrier/intermediate state needs one authoritative owner and atomic commit | Exact operation decomposition and canonical schema binding |
+
+**Cycle rule:** no candidate is promoted to selected mechanism until its complete material, energy, functional-realizer, structure, spatial and transaction path is jointly feasible. These findings refine route requirements; they do not amend AUD-117/126/128/129 or select a strain, transporter, nutrient recipe, enzyme inventory or coefficient.
