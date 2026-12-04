@@ -1046,3 +1046,10 @@ The authoritative M1 implementation is `EvoSim2.0` branch `implementation/step-0
 **Cross-branch traceability:** main contains 33 documentation-only commits not yet in the active implementation branch, including BCC7–BCC20, the generalization audit, coarse-grained refinement and EVO-WORLD-002. The active implementation branch retains the Rust core and canonical Decision Status Register, Transformation Matrix Register and Development Roadmap. A dedicated documentation synchronization PR carries the new records into the active branch. Do not replace the existing registers/checklist or merge divergent histories without review.
 
 **Disposition:** Step 0.1 remains in progress. The existing foundations are reusable; no M1 biological execution, completed dynamic phase-volume transaction, passing current CI, finite-horizon maintenance cycle or M1 viability is established.
+
+
+## Step 0.1 exit-gate reconciliation — 2026-12-04
+
+The executable-foundation contract explicitly limits Step 0.1 to repository/toolchain, typed identity/quantity/material, world/initial spatial-state and immutable configuration/run foundations. Full scheduling, process/request/transaction execution, ledgers, environmental redistribution, movement execution/interpolation, complete biological state, transformation mechanics, durable checkpoints and production GUI are explicitly excluded from Step 0.1 and belong to later milestones. The clock-only `SimulationState::step()` is therefore consistent with the approved Step 0.1 boundary.
+
+The current Development Roadmap count is 48 complete, 15 open and 1 in progress for Step 0.1. The exit gate is the remaining foundation schema/profile and adversarial/API/test-map audits plus full CI on the exact final Step 0.1 commit. BCC21's shared AUD-089 operation coordinator is a later Step 0.2/M1 runtime dependency, not a Step 0.1 blocker.
