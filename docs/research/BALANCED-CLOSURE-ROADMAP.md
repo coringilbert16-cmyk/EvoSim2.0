@@ -194,3 +194,8 @@ The board's partial Step 0.1 implementation claim is now **verified at source le
 ### CI verification blocker — 2026-12-04
 
 Push-triggered CI run #1244 (prior commit) and subsequent run #1248 (later commit) both report failure in both Rust and GUI jobs. Job-step records and logs were unavailable, and no individual commit status entries were returned. The workflow is configured for Rust formatting, Clippy, workspace tests and GUI install/build, but the failing step and whether those commands started are unknown. Source-level implementation remains verified; CI/test verification is not. See [M1 Route Feasibility Ledger §7](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+
+### Evidence-backed route-screen update — 2026-12-04
+
+BCC1-M1-ROUTE-01 §8 adds a literature-grounded screen across glucose transport/energy, the approved D-Asp PG bridge, amino-acid source dependence and membrane fatty-acid supply. It identifies cross-workstream coupling and leaves candidate mechanisms unselected. Immediate next work is to compare complete alternative routes against shared material, energy, machinery, structure, spatial and transaction criteria; no nutrient recipe or strain is approved.
