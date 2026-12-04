@@ -188,3 +188,42 @@ Reference: *Transcriptional Regulation of Fatty Acid Biosynthesis in Lactococcus
 ### CI retry — run #1248 attempt 2 (2026-12-04)
 
 The failed jobs were re-run using GitHub's failed-job rerun action. Attempt 2 again completed with failure in both Rust engine and GUI typecheck/build. The new job IDs (145169205680 and 145169206268) again returned empty step arrays; both log downloads again returned BlobNotFound. The retry therefore did not improve observability or establish a failing command. CI verification remains blocked; no code defect or infrastructure-only cause is inferred.
+
+
+## 9. Step 0.1 follow-on integration audit — source findings
+
+A follow-on inspection of `environment.rs`, `configuration.rs` and `material.rs` narrows the implementation boundary:
+
+### 9.1 Phase-volume ledger is currently an initial-world property
+
+- `Patch` owns an optional `PatchPhaseVolumes`; construction attaches it through a builder and public access is read-only.
+- `World::new` validates the represented phase-volume sum against geometric patch volume.
+- `EnvironmentConfiguration` owns the initial world and separately validates phase-volume status/provenance metadata against that initial world.
+- In the inspected `World`/patch API, no post-construction phase-volume mutation or transaction-facing update operation was found.
+
+**Disposition:** geometric capacity validation and initial-configuration provenance are source-verified. Dynamic phase-volume conservation/updates are not established. Before adding a runtime mutation path, decide whether the approved phase-volume ledger is (a) static initial patch geometry/composition metadata, or (b) dynamic authoritative environmental state that must change with material transfers and phase transitions. If (b), updates must be part of the same AUD-089 atomic transaction as the corresponding material changes; no shadow or independently committed volume ledger is acceptable. Do not add a runtime mutator until that ownership/scope decision is made.
+
+### 9.2 Density is metadata, not a conversion implementation
+
+- `MaterialDensityProperty` stores version-pinned density, basis, phase, reference temperature/pressure, source and uncertainty.
+- `MaterialCatalog` validates exact material-definition linkage and exposes density-property lookup.
+- The inspected material module contains no mass-to-volume conversion operation; its API explicitly does not authorize conversion by merely possessing a density property.
+
+**Disposition:** typed density metadata is implemented at source level; actual density-based conversion behavior is not established by this audit. Any later conversion must require a compatible density basis/phase and approved volume convention, and must not conflate pure-substance density with particulate bulk, effective aggregate or solution density.
+
+### 9.3 Vertical stacking is not established in the inspected environment model
+
+The inspected environment source represents axial horizontal coordinates, six horizontal neighbors, pointy-top geometry and one effective depth parameter. No layer coordinate, vertical adjacency, inter-layer transport or vertical boundary relation was found in the inspected environment module. This does not invalidate the approved uniform-depth, stacked-patch conceptual model; it means code support for multiple stacked layers is not yet verified. The single-layer M1 profile does not require vertical links.
+
+### 9.4 Updated implementation disposition
+
+| Feature | Source-level finding | Status |
+|---|---|---|
+| Initial patch phase-volume representation and capacity validation | Present | Verified |
+| Initial configuration status/provenance validation | Present | Verified |
+| Dynamic phase-volume transaction integration | No update API found in inspected environment/configuration code | Unverified / scope decision required |
+| Version-pinned density metadata and catalog linkage | Present | Verified |
+| Mass-to-volume conversion operation | Not found in inspected material module | Not established |
+| Vertical stacked-layer topology | Not found in inspected environment module | Not established; not required for single-layer M1 |
+
+These are source-inspection findings, not executed tests or whole-repository proof of absence. See the approved uniform-depth decision: implement vertical relations only when the profile actually enables multiple layers and their adjacency/transport contracts are approved.
