@@ -138,3 +138,14 @@ The production tick continues environmental chemistry/transport/field evolution 
 **Source traceability mismatch:** the live BCC1 card reports `PatchPhaseVolumes` and source verification, but no such symbol appears in the inspected default-branch tree or code search. The cited CI identifiers could not be resolved as workflow-run IDs in this repository. Preserve the prior record but reconcile its exact branch/commit before using it as current-main evidence.
 
 See `docs/research/BALANCED-CLOSURE-CYCLE-22-M1-AUTHORITATIVE-STATE-TO-RUST-IMPLEMENTATION-MAP.md`. No M1 runtime implementation, passing M1 acceptance suite or viability demonstration is established.
+
+
+## Corrected M1 implementation baseline — BCC21/BCC22 — 2026-12-04
+
+The authoritative M1 Rust source is `coringilbert16-cmyk/EvoSim2.0`, branch `implementation/step-0-foundation`, head `9b506333863a97d6c3122f523edf527d80adf817`. The separate `EvoSim-` repository is a legacy simulator and is not the M1 implementation baseline. The M1 branch contains `PatchPhaseVolumes`, finite axial-hex world geometry, patch-local material inventories, material definitions/catalog, SI quantities, configuration provenance, typed identities and spatial occupancy validation. `SimulationState::step()` increments the tick only; no environmental or biological processes execute.
+
+The phase-volume ledger is initialized on a Patch and capacity-validated at World construction, but no post-initialization update API or atomic AUD-089 effect integration exists. Typed `RequestId`, `EvaluationId` and `TransactionId` exist, but corresponding operation records/coordinator do not. There is no M1 organism state, aggregate R1–R10 economy, ATP owner, membrane/PG/machinery state, opaque R10 payload, D1–D10 runtime or M1 acceptance suite.
+
+The earlier BCC22 statement that `PatchPhaseVolumes` was absent is superseded: that check inspected the separate legacy repository. BCC1's source identification is confirmed against the correct M1 branch. CI #1244, #1248, #1255 and latest #1310 report failed Rust/GUI jobs with empty step records and unavailable logs; cause remains undetermined, so no passing CI or specific code failure is established.
+
+Branch synchronization remains open: main has 33 documentation-only commits not in the active implementation branch, including BCC7–BCC20, the generalization audit and EVO-WORLD-002. The active branch has the Rust core and earlier Step 0.1/decision/matrix/roadmap records. Bring the documentation into alignment through a dedicated PR, preserving existing branch-specific registers and checklist history. See BCC22 for the nine-workstream map and route forward.
