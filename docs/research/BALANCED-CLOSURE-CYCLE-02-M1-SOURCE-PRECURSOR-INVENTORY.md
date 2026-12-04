@@ -87,7 +87,7 @@ Environmental uptake and internal biosynthesis may both remain available for the
 | Membrane transport / PMF | glucose/solute uptake, pH control, ion balance | PMF use must connect to proton pumping and membrane condition |
 | PG carrier | lipid I/II delivery and carrier recycling | Carrier scaffold conserved and partitioned; no double ownership |
 | Expression / machinery | all post-t0 synthesis and repair routes | Essential realizer replacement must itself be supported by expression, material and energy routes |
-| Patch phase volume | water/material transfer and environmental occupancy | Ownership and conversion policy must be resolved before dynamic volume effects are coded |
+| Patch phase volume | water/material transfer and environmental occupancy | Dynamic patch-owned state approved; BCC2-VOL-MAP-01 specifies atomic effect semantics; runtime integration remains open |
 
 ## 5. Minimal profile choices still required
 
@@ -132,4 +132,4 @@ Specified, not executed.
 - No membrane lipid headgroup or PG variant beyond the approved AUD-126 chemotype is selected.
 - No source route or M1 viability is declared closed.
 
-**Next balanced work:** resolve the phase-volume ownership decision and construct a minimal candidate source set with literature support for each specific species/realizer choice, while keeping the energy and machinery graphs synchronized. The current inventory is a coverage checklist, not a recipe.
+**Next balanced work:** construct a minimal candidate source set with literature support for each specific species/realizer choice, while keeping the energy, machinery and approved phase-volume transaction-effect mapping synchronized. The current inventory is a coverage checklist, not a recipe.
