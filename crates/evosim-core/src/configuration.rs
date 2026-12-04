@@ -14,8 +14,8 @@ use crate::{
         CatalogVersionId, ConfigurationId, ConfigurationVersionId, MaterialDefinitionId,
         ModelVersionId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
     },
-    material::MaterialCatalog,
-    quantity::UnitTagged,
+    material::{MaterialCatalog, MaterialInventoryEntry},
+    quantity::{MaterialQuantityBasis, UnitTagged},
 };
 use std::{collections::HashSet, fmt};
 
@@ -428,6 +428,138 @@ impl PatchPhaseVolumeMetadata {
     }
 }
 
+/// State of one profile-admitted patch/material inventory field.
+/// Present includes an explicit zero quantity; absence and unresolved are
+/// separate configuration states and neither is converted to zero.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MaterialInventoryState {
+    Present,
+    ExplicitlyAbsent,
+    Unresolved,
+}
+
+/// Status and provenance for one profile-admitted patch/material inventory
+/// field. The actual quantity remains owned by the patch inventory entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchMaterialInventoryMetadata {
+    patch_id: PatchId,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    quantity_basis: MaterialQuantityBasis,
+    state: MaterialInventoryState,
+    status: ParameterStatus,
+    provenance: ParameterProvenance,
+    required: bool,
+}
+
+impl PatchMaterialInventoryMetadata {
+    pub fn new(
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        quantity_basis: MaterialQuantityBasis,
+        state: MaterialInventoryState,
+        status: ParameterStatus,
+        provenance: ParameterProvenance,
+        required: bool,
+    ) -> Result<Self, ConfigurationError> {
+        if material_version == 0 {
+            return Err(ConfigurationError::ZeroMaterialVersion);
+        }
+        let expected_unit = match quantity_basis {
+            MaterialQuantityBasis::AmountOfSubstance => "mol",
+            MaterialQuantityBasis::Mass => "kg",
+            MaterialQuantityBasis::Count => "count",
+        };
+        if provenance.unit_symbol() != expected_unit {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: provenance.unit_symbol().to_owned(),
+                value: expected_unit.to_owned(),
+            });
+        }
+        match (state, status) {
+            (MaterialInventoryState::Unresolved, ParameterStatus::Unresolved)
+            | (
+                MaterialInventoryState::Present | MaterialInventoryState::ExplicitlyAbsent,
+                ParameterStatus::Approved | ParameterStatus::Derived | ParameterStatus::Provisional,
+            ) => {}
+            _ => return Err(ConfigurationError::PatchMaterialInventoryStateStatusMismatch),
+        }
+        Ok(Self {
+            patch_id,
+            material_id,
+            material_version,
+            quantity_basis,
+            state,
+            status,
+            provenance,
+            required,
+        })
+    }
+
+    pub fn patch_id(&self) -> &PatchId {
+        &self.patch_id
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId {
+        &self.material_id
+    }
+
+    pub const fn material_version(&self) -> u32 {
+        self.material_version
+    }
+
+    pub const fn quantity_basis(&self) -> MaterialQuantityBasis {
+        self.quantity_basis
+    }
+
+    pub const fn state(&self) -> MaterialInventoryState {
+        self.state
+    }
+
+    pub const fn status(&self) -> ParameterStatus {
+        self.status
+    }
+
+    pub fn provenance(&self) -> &ParameterProvenance {
+        &self.provenance
+    }
+
+    pub const fn is_required(&self) -> bool {
+        self.required
+    }
+
+    fn validate_against(
+        &self,
+        inventory: &[MaterialInventoryEntry],
+    ) -> Result<(), ConfigurationError> {
+        let entry = inventory.iter().find(|entry| {
+            entry.material_id() == &self.material_id
+                && entry.material_version() == self.material_version
+        });
+        match (self.state, entry) {
+            (MaterialInventoryState::Present, Some(entry))
+                if entry.quantity().basis() == self.quantity_basis => Ok(()),
+            (MaterialInventoryState::ExplicitlyAbsent | MaterialInventoryState::Unresolved, None) => {
+                if self.state == MaterialInventoryState::Unresolved && self.required {
+                    Err(ConfigurationError::UnresolvedRequiredPatchMaterialInventory {
+                        patch_id: self.patch_id.clone(),
+                        material_id: self.material_id.clone(),
+                        material_version: self.material_version,
+                    })
+                } else {
+                    Ok(())
+                }
+            }
+            _ => Err(ConfigurationError::PatchMaterialInventoryStateValueMismatch {
+                patch_id: self.patch_id.clone(),
+                material_id: self.material_id.clone(),
+                material_version: self.material_version,
+            }),
+        }
+    }
+}
+
 /// A profile-specific parameter set validates every required parameter before
 /// it can be used to initialize a run.
 pub trait RunParameterSet {
@@ -515,6 +647,7 @@ pub struct EnvironmentConfiguration<P> {
     initial_world: World,
     patch_condition_metadata: Vec<PatchConditionMetadata>,
     patch_phase_volume_metadata: Vec<PatchPhaseVolumeMetadata>,
+    patch_material_inventory_metadata: Vec<PatchMaterialInventoryMetadata>,
 }
 
 impl<P> EnvironmentConfiguration<P> {
@@ -529,6 +662,7 @@ impl<P> EnvironmentConfiguration<P> {
             initial_world,
             patch_condition_metadata: Vec::new(),
             patch_phase_volume_metadata: Vec::new(),
+            patch_material_inventory_metadata: Vec::new(),
         }
     }
 
@@ -546,6 +680,19 @@ impl<P> EnvironmentConfiguration<P> {
     ) -> Self {
         self.patch_phase_volume_metadata = metadata;
         self
+    }
+
+    /// Attach profile-scoped status/provenance for admitted patch/material fields.
+    pub fn with_patch_material_inventory_metadata(
+        mut self,
+        metadata: Vec<PatchMaterialInventoryMetadata>,
+    ) -> Self {
+        self.patch_material_inventory_metadata = metadata;
+        self
+    }
+
+    pub fn patch_material_inventory_metadata(&self) -> &[PatchMaterialInventoryMetadata] {
+        &self.patch_material_inventory_metadata
     }
 
     pub fn id(&self) -> &ConfigurationId {
@@ -601,7 +748,8 @@ impl<P> EnvironmentConfiguration<P> {
         }
         self.parameters.validate_for_run()?;
         self.validate_patch_condition_metadata()?;
-        self.validate_patch_phase_volume_metadata()
+        self.validate_patch_phase_volume_metadata()?;
+        self.validate_patch_material_inventory_metadata()
     }
 
     fn validate_patch_condition_metadata(&self) -> Result<(), ConfigurationError> {
@@ -696,6 +844,58 @@ impl<P> EnvironmentConfiguration<P> {
         Ok(())
     }
 
+    fn validate_patch_material_inventory_metadata(&self) -> Result<(), ConfigurationError> {
+        let mut seen = HashSet::with_capacity(self.patch_material_inventory_metadata.len());
+        for metadata in &self.patch_material_inventory_metadata {
+            let patch = self
+                .initial_world
+                .patches()
+                .iter()
+                .find(|patch| patch.id() == metadata.patch_id())
+                .ok_or_else(|| ConfigurationError::UnknownPatchMaterialInventoryMetadataPatch {
+                    patch_id: metadata.patch_id().clone(),
+                })?;
+            if metadata.provenance().profile_scope() != self.profile_id() {
+                return Err(ConfigurationError::PatchMaterialInventoryProfileScopeMismatch {
+                    patch_id: metadata.patch_id().clone(),
+                    material_id: metadata.material_id().clone(),
+                    material_version: metadata.material_version(),
+                });
+            }
+            let key = (
+                metadata.patch_id().clone(),
+                metadata.material_id().clone(),
+                metadata.material_version(),
+            );
+            if !seen.insert(key) {
+                return Err(ConfigurationError::DuplicatePatchMaterialInventoryMetadata {
+                    patch_id: metadata.patch_id().clone(),
+                    material_id: metadata.material_id().clone(),
+                    material_version: metadata.material_version(),
+                });
+            }
+            metadata.validate_against(patch.material_inventories())?;
+        }
+
+        for patch in self.initial_world.patches() {
+            for entry in patch.material_inventories() {
+                let key = (
+                    patch.id().clone(),
+                    entry.material_id().clone(),
+                    entry.material_version(),
+                );
+                if !seen.contains(&key) {
+                    return Err(ConfigurationError::MissingPatchMaterialInventoryMetadata {
+                        patch_id: patch.id().clone(),
+                        material_id: entry.material_id().clone(),
+                        material_version: entry.material_version(),
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Validate every patch-local material reference against the exact
     /// version-pinned catalog selected by this configuration.
     pub fn validate_against_catalog(
@@ -721,6 +921,18 @@ impl<P> EnvironmentConfiguration<P> {
                         material_version: entry.material_version(),
                     });
                 }
+            }
+        }
+        for metadata in &self.patch_material_inventory_metadata {
+            if catalog
+                .resolve_definition(metadata.material_id(), metadata.material_version())
+                .is_none()
+            {
+                return Err(ConfigurationError::UnknownMaterialReference {
+                    patch_id: metadata.patch_id().clone(),
+                    material_id: metadata.material_id().clone(),
+                    material_version: metadata.material_version(),
+                });
             }
         }
         Ok(())
@@ -826,6 +1038,36 @@ pub enum ConfigurationError {
         material_id: MaterialDefinitionId,
         material_version: u32,
     },
+    UnknownPatchMaterialInventoryMetadataPatch {
+        patch_id: PatchId,
+    },
+    MissingPatchMaterialInventoryMetadata {
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    DuplicatePatchMaterialInventoryMetadata {
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    PatchMaterialInventoryProfileScopeMismatch {
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    PatchMaterialInventoryStateStatusMismatch,
+    PatchMaterialInventoryStateValueMismatch {
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    UnresolvedRequiredPatchMaterialInventory {
+        patch_id: PatchId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    },
+    ZeroMaterialVersion,
     UnknownPatchConditionMetadataPatch {
         patch_id: PatchId,
     },
@@ -915,6 +1157,14 @@ impl fmt::Display for ConfigurationError {
                 f,
                 "patch {patch_id} references unknown material {material_id} version {material_version}"
             ),
+            Self::UnknownPatchMaterialInventoryMetadataPatch { patch_id } => write!(f, "material inventory metadata references unknown patch {patch_id}"),
+            Self::MissingPatchMaterialInventoryMetadata { patch_id, material_id, material_version } => write!(f, "patch {patch_id} is missing status/provenance for material {material_id} version {material_version}"),
+            Self::DuplicatePatchMaterialInventoryMetadata { patch_id, material_id, material_version } => write!(f, "patch {patch_id} has duplicate status/provenance for material {material_id} version {material_version}"),
+            Self::PatchMaterialInventoryProfileScopeMismatch { patch_id, material_id, material_version } => write!(f, "patch {patch_id} material {material_id} version {material_version} provenance does not match the selected profile"),
+            Self::PatchMaterialInventoryStateStatusMismatch => f.write_str("material inventory state does not match its approval status"),
+            Self::PatchMaterialInventoryStateValueMismatch { patch_id, material_id, material_version } => write!(f, "patch {patch_id} material {material_id} version {material_version} state does not match inventory presence or quantity basis"),
+            Self::UnresolvedRequiredPatchMaterialInventory { patch_id, material_id, material_version } => write!(f, "patch {patch_id} has unresolved required material {material_id} version {material_version}"),
+            Self::ZeroMaterialVersion => f.write_str("material definition version must be greater than zero"),
             Self::UnknownPatchConditionMetadataPatch { patch_id } => write!(
                 f,
                 "condition metadata references unknown patch {patch_id}"
@@ -1134,9 +1384,28 @@ mod tests {
             vec![patch],
         )
         .unwrap();
+        let profile_id = base.profile_id().clone();
+        let inventory_metadata = PatchMaterialInventoryMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            MaterialDefinitionId::new(material_id).unwrap(),
+            material_version,
+            MaterialQuantityBasis::AmountOfSubstance,
+            MaterialInventoryState::Present,
+            ParameterStatus::Approved,
+            ParameterProvenance::new(
+                "mol",
+                "test fixture",
+                "explicit patch-local inventory amount",
+                profile_id,
+            )
+            .unwrap(),
+            true,
+        )
+        .unwrap();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
             .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
             .with_patch_phase_volume_metadata(base.patch_phase_volume_metadata().to_vec())
+            .with_patch_material_inventory_metadata(vec![inventory_metadata])
     }
 
     fn provenance() -> ParameterProvenance {
@@ -1746,6 +2015,87 @@ mod tests {
                 .unwrap_err(),
             ConfigurationError::EmptyRationale
         );
+    }
+
+    #[test]
+    fn patch_material_inventory_metadata_preserves_present_absent_and_unresolved_states() {
+        let profile = ProfileId::new("profile:initial-world").unwrap();
+        let material = MaterialDefinitionId::new("material:test").unwrap();
+        let provenance = |status: ParameterStatus| {
+            ParameterProvenance::new(
+                "mol",
+                "test fixture",
+                "inventory field state test",
+                profile.clone(),
+            )
+            .unwrap()
+        };
+        let present = PatchMaterialInventoryMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            material.clone(),
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            MaterialInventoryState::Present,
+            ParameterStatus::Approved,
+            provenance(ParameterStatus::Approved),
+            true,
+        )
+        .unwrap();
+        let absent = PatchMaterialInventoryMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            material.clone(),
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            MaterialInventoryState::ExplicitlyAbsent,
+            ParameterStatus::Approved,
+            provenance(ParameterStatus::Approved),
+            false,
+        )
+        .unwrap();
+        let unresolved = PatchMaterialInventoryMetadata::new(
+            PatchId::new("patch-0-0").unwrap(),
+            material,
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            MaterialInventoryState::Unresolved,
+            ParameterStatus::Unresolved,
+            provenance(ParameterStatus::Unresolved),
+            false,
+        )
+        .unwrap();
+        assert_eq!(present.state(), MaterialInventoryState::Present);
+        assert_eq!(absent.state(), MaterialInventoryState::ExplicitlyAbsent);
+        assert_eq!(unresolved.state(), MaterialInventoryState::Unresolved);
+        assert_eq!(
+            PatchMaterialInventoryMetadata::new(
+                PatchId::new("patch-0-0").unwrap(),
+                MaterialDefinitionId::new("material:test").unwrap(),
+                1,
+                MaterialQuantityBasis::AmountOfSubstance,
+                MaterialInventoryState::Unresolved,
+                ParameterStatus::Approved,
+                provenance(ParameterStatus::Approved),
+                false,
+            ),
+            Err(ConfigurationError::PatchMaterialInventoryStateStatusMismatch)
+        );
+    }
+
+    #[test]
+    fn patch_material_inventory_metadata_requires_matching_entry_and_basis() {
+        let environment = environment_configuration_with_inventory("material:test", 1);
+        assert!(environment.validate_for_run().is_ok());
+        let without_metadata = EnvironmentConfiguration::new(
+            environment.metadata().clone(),
+            environment.parameters().clone(),
+            environment.initial_world().clone(),
+        )
+        .with_patch_condition_metadata(environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(environment.patch_phase_volume_metadata().to_vec());
+        assert!(matches!(
+            without_metadata.validate_for_run(),
+            Err(ConfigurationError::MissingPatchMaterialInventoryMetadata { .. })
+        ));
     }
 
     #[test]
