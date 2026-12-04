@@ -1,91 +1,71 @@
 # Balanced Closure Cycle 22 — M1 Authoritative State to Rust Implementation Map
 
 **Date:** 2026-12-04  
-**Status:** DEFAULT-BRANCH SOURCE MAP RECORDED; IMPLEMENTATION RECONCILIATION OPEN  
-**Governing decisions:** AUD-078–AUD-089, AUD-096–AUD-103, AUD-127–AUD-131, BCC1–BCC21  
-**Scope:** Map the approved coarse-grained M1 state/operation requirements to the inspected Rust implementation. This is an evidence map, not an implementation plan approval or viability claim.
+**Status:** M1 DEFAULT-BRANCH SOURCE MAP RECORDED; BRANCH SYNCHRONIZATION OPEN  
+**Governing decisions:** AUD-078–AUD-089, AUD-096–AUD-103, AUD-122–AUD-131, BCC1–BCC21  
+**Scope:** Map the approved coarse-grained M1 requirements to the actual Step 0.1 Rust foundation. This is an evidence map, not a new biological decision or viability claim.
 
-## 1. Source baseline and traceability warning
+## 1. Correct source baseline
 
-Inspected repository: `coringilbert16-cmyk/EvoSim-`  
-Inspected default branch: `main`  
-Exact head: `182028dfbca430494ab0eff0c772b63856fd52bb` (2026-11-28)
+**Authoritative M1 implementation repository:** `coringilbert16-cmyk/EvoSim2.0`  
+**Active implementation branch:** `implementation/step-0-foundation`  
+**Inspected exact head:** `9b506333863a97d6c3122f523edf527d80adf817` (2026-12-04)
 
-The source map below is limited to this exact default-branch head. It must not be generalized to uninspected branches or later commits.
+Correction: the earlier BCC22 draft inspected the separate `EvoSim-` repository. That repository is a legacy simulator and is not the M1 implementation authority. Its source absence of `PatchPhaseVolumes` was therefore irrelevant to the BCC1 M1 source audit. The actual M1 branch contains `PatchPhaseVolumes`, as BCC1 reported. BCC3's statement that `SimulationState::step()` advances the clock only is also correct for this M1 branch.
 
-**Traceability mismatch:** the live BCC1 route-feasibility card reports that `PatchPhaseVolumes` exists and that source implementation was verified, while the inspected default-branch tree contains no `PatchPhaseVolumes` symbol. Repository code search on the same default branch returned no matches for `PatchPhaseVolumes`, `SimulationState`, `OperationRequest`, or `OperationExecution`. The card's referenced CI identifiers (#1244, #1248, #1255) could not be resolved as workflow-run IDs in this repository. The exact branch/commit/repository used for that earlier source audit therefore remains unverified.
+**Branch synchronization:** GitHub comparison reports that `main` and `implementation/step-0-foundation` have diverged: main contains 33 commits not in the implementation branch; the implementation branch contains 1,341 commits not in main. The 33 main-only changes reported by comparison are documentation-only: BCC7–BCC20, the December 4 generalization/coarse-graining audits, EVO-WORLD-002 and related charter/reconciliation updates. Main's current tree is a documentation summary; the active implementation branch contains the Rust core and older BCC1–BCC7 records. No open PR for the active implementation branch was found. Do not merge histories wholesale without review; synchronize the documentation-only changes through a dedicated reviewable PR.
 
-Do not erase the earlier audit. Preserve it as a recorded source check with its own evidence boundary, and reconcile the source commit/branch before treating its implementation claims as current-main facts.
+## 2. Current M1 implementation evidence
 
-## 2. Nine-workstream implementation map
+| Area | Existing implementation | Boundary |
+|---|---|---|
+| Run/configuration | `SimulationConfig`, `SimulationState`, `SimulationSnapshot`; typed run/config/schema/model/catalog/profile pins; in-memory snapshot/restore validation | `SimulationState::step()` increments the tick only. No environment or biological processes execute. |
+| World/patch | Finite pointy-top axial hex world; stable `PatchId`; `PatchCoordinate(q,r)`; `WorldGeometry` with one uniform effective depth; explicit finite patch set; closed/open/reservoir boundary types | No vertical layer coordinate `k` or stacked-column membership in this branch. Initial single-layer M1 is still supported; layered world integration remains later work. |
+| Phase volume | Optional patch-owned `PatchPhaseVolumes`: aqueous, mineral-solid, organic-particle, other occupied and optional unoccupied/non-liquid volume; represented sum checked against geometric patch capacity by `World::new` | Initial/configuration-time state only. No post-initialization update API, operation effect, or atomic commit with material/structure changes. |
+| Spatial occupancy | Separate `SpatialOccupancy` index; organism ID, continuous position, 12-heading orientation and explicit patch footprint; registration, collision checks, path validation, movement replacement and removal | It is an environment-owned spatial projection, not authoritative organism biological state. Actual movement execution/interpolation and position-to-footprint mapping remain open. |
+| Material | Versioned `MaterialDefinition`, `MaterialCatalog`, `MaterialInventoryEntry`, composition hierarchy, density provenance and explicit quantity basis | Patch-local material inventory only. No organism-owned aggregate R1–R10 pools or D4–D7 internal handoffs. |
+| Quantities | Typed SI wrappers; material amount/mass/count bases; checked arithmetic; energy as a separate physical quantity | No ATP ledger, energy-generation operation or metabolic/maintenance energy effects. |
+| Identity | Typed IDs for run/config/world/patch/organism/genome/capability/structure/material/energy source/transformation/process/request/evaluation/transaction/event/checkpoint/population | IDs do not constitute state records or execution behavior. No generic AUD-089 operation record hierarchy or coordinator is implemented. |
 
-| Workstream | Existing main-branch evidence | M1 requirement not yet represented by this evidence | Status |
-|---|---|---|---|
-| 1. Environment/world | `Environment`, `ActiveMaterialField`, `FieldCell`; local material/physical-material holders; environmental transport and chemistry; world dimensions and grid revisions | Approved finite hex patch ownership and configuration mapping; M1 source/access/depletion contract; dynamic patch phase-volume ownership; explicit stacked-layer identity/relations (single-layer M1 remains sufficient) | PARTIAL |
-| 2. Material/constituent economy | `Material` composition and internal bonds; `BaseResource` catalog; `MaterialStorage`; physical-material identity and transfer/rollback | One aggregate organism-owned acquired-material inventory; typed R1–R10 pools and D4/D5/D6/D7 handoffs; T0 composite aggregate manifest; constituent and residual disposition under the approved M1 abstraction | PARTIAL |
-| 3. Energy | `EnergyLedger`, `EnergyTransaction`, `EnergyLedgerAuthority`; organism scalar `usable_energy`; environmental chemistry energy holders and world inventory snapshots | Distinct authoritative ATP balance; operation-level M1 ATP generation/debit/other-energy effects; shared ATP feasibility across metabolism and maintenance | PARTIAL |
-| 4. Structures/interfaces | `PhysicalConstituentGraph` / `OrganismStructure`, structural units, bonds, stable constituent IDs, geometry and cavity validation | Coarse-grained structure-owned membrane, PG sacculus and functional machinery composition/condition/capacity; target-specific assembly and maintenance effects without molecule-level agents | PARTIAL |
-| 5. Information/genetics | `Genome` with behavioral/developmental traits and developmental blueprint; genome-cavity identity | Opaque finite R10 payload and ownership; template-copy/maintenance transaction; explicit connection from information/expression to functioning aggregate realizers | PARTIAL |
-| 6. Transformations/processes | Environmental and stored-material BREAK/COMBINE; chemical reaction discovery/scheduling; energy-specific staged settlement and rollback | M1 D1–D10 definitions/equations and supporting operations connected to one generic AUD-089 request/execution/transaction coordinator; complete typed effect plans | PARTIAL |
-| 7. Evolution/lifecycle | Legacy decision, movement, stress, damage/death, reproduction and construction functions exist in source | These biological functions are detached from the active production tick; M1 post-T0 maintenance/repair/renewal and heritable capability execution are not demonstrated. Reproduction remains M2 | PARTIAL |
-| 8. Spatial representation | 2D environmental material field; organism position, occupied cells and movement-related code; physical geometry and local movement helpers | Approved finite hex-world mapping, M1 local access/occupancy/interaction connection, uniform-depth stacked-layer schema; organism movement is not active in the current tick | PARTIAL |
-| 9. Executable architecture/validation | `RuntimeState`, `Simulation`, serialization/history, extensive chemistry/geometry tests, energy/material conservation tests | M1 aggregate state owners, ATP/material ledgers, generic operation coordinator, active biological tick phase, M1 acceptance tests and finite-horizon viability evidence | MISSING at M1 integration level |
+## 3. Nine-workstream disposition
 
-## 3. Exact semantic boundaries — do not conflate legacy state
-
-### Environment and material
-
-- `FieldCell` stores unstructured `Material` entries and realized `PhysicalMaterial` objects. The field is a physical/chemical simulation representation, not the approved M1 set of typed aggregate resource pools.
-- `MaterialStorage` stores `StoredMaterial::Physical(PhysicalMaterial)` entries. It is not the M1 aggregate acquired-material inventory.
-- `Material` carries named composition parts and internal bonds. Composition metadata is useful evidence, but does not itself implement the M1 D4 whole-source acquisition or D5 conditional processing boundary.
-
-### Energy
-
-- `EnergyLedger` records physical usable, resonant, structural, world input/output, work and heat terms.
-- `EnergyTransaction` is an energy-settlement record for those physical/structural operations.
-- `Organism.usable_energy` is a legacy scalar holder used by existing organism mechanics.
-- None of these is an M1 ATP ledger. No conversion from world energy, structural potential, PEP, redox carriers or other energy-bearing state into ATP may be inferred without an explicit approved operation and balance.
-
-### Structure and information
-
-- `OrganismStructure` is backed by a physical constituent graph of units and bonds. It can support geometry/identity research, but is not the default M1 representation for aggregate membrane, PG and machinery state.
-- `Genome` stores legacy traits and a developmental blueprint. It is not the approved opaque R10 information payload, and existing reproduction/mutation does not by itself implement the approved M1 information-copying contract.
-- `validate_realized_organism` checks a sealed genome cavity and extra physical structure. It is not a metabolic or self-maintenance viability validator.
-
-### Operations and tick execution
-
-- `ActiveTransformation` and BREAK/COMBINE are legacy multi-tick physical/chemical operations, not the generic AUD-089 operation record hierarchy.
-- `EnergyLedgerAuthority` is a reusable energy-settlement interface, not the shared biological transaction coordinator.
-- `Simulation::step_with_transport_reuse()` explicitly detaches organism and in-flight biological holders during the active environmental tick, then restores them. The environmental world continues to advance; biological organism behavior does not.
-- The current `Simulation` and `ActiveMaterialField` are 2D. The inspected default branch has no explicit stacked-layer patch identity. This does not block the approved single-layer M1 starting scenario, but it is a later world-integration gap.
+| Workstream | Status | Evidence-based gap |
+|---|---|---|
+| 1. Environment/world | PARTIAL | Finite hex patches, uniform patch depth, conditions, local material inventories and initial phase-volume capacity checks exist. Runtime source/transport/redistribution and dynamic phase-volume effects are not implemented. Stacked layers are not represented; single-layer M1 remains sufficient. |
+| 2. Material/constituent economy | PARTIAL | Versioned material catalog, composition, quantity basis and patch-local inventories exist. Aggregate organism-owned R1–R10 pools, T0 seed manifest and D4–D7 ownership handoffs are absent. |
+| 3. Energy/metabolism | MISSING at M1 level | EnergyJoule and energy-source identity primitives exist. No ATP state owner, ATP balance, metabolic operations or maintenance-energy settlement exists. |
+| 4. Structures/interfaces | MISSING at M1 level | Spatial footprints and occupancy exist. No organism structure, membrane, PG sacculus or functional machinery owner/condition/capacity exists. |
+| 5. Information/genetics | MISSING at M1 level | Genome and version identifiers exist. No genome payload, opaque R10 state, expression/realizer linkage or copy/maintenance operation exists. |
+| 6. Transformations/processes | MISSING at runtime level | Transformation/process/request/evaluation/transaction IDs exist. No canonical execution records, read-only evaluator, typed effect plan, atomic commit coordinator or D1–D10 runtime exists. |
+| 7. Evolution/lifecycle | MISSING at M1 level | No organism biological state, capabilities, maintenance, repair, death, reproduction or inheritance runtime exists in this core. |
+| 8. Spatial representation | PARTIAL | Hex topology, positions, headings, footprints, occupancy and movement-path validation exist. Movement execution, biological capability/cost, vertical layer relations and 3D footprints remain open. |
+| 9. Executable architecture/validation | MISSING at M1 integration level | Simulation state/config/snapshot shell exists, but tick execution is clock-only. No environmental dynamics, biological execution, M1 acceptance suite or finite-horizon viability evidence exists. |
 
 ## 4. Reuse / adapt / build disposition
 
-**Reuse where semantics match:** stable identities and ownership patterns; physical geometry/collision primitives where M1 needs them; local environmental field access; material composition validation; energy validation and conservation patterns; deterministic scheduling patterns; serialization/history; staged preflight/rollback techniques; existing contract-test conventions.
+**Reuse:** typed identities; SI quantities and checked arithmetic; versioned material definitions/catalog; patch-local inventory references; hex geometry; world boundaries; spatial occupancy validation; immutable configuration/provenance; snapshot/version checks.
 
-**Adapt behind M1-specific interfaces:** world/patch state; aggregate material pools; energy ownership; structure and machinery state; information state; operation evaluation and lifecycle. Keep the M1 representation coarse-grained even where research and legacy simulation code are molecular/physical.
+**Adapt behind M1-specific contracts:** patch-local phase-volume state (add operation-scoped dynamic effects); material inventory ownership (extend from patch-local environment into explicit organism-owned aggregate pools); spatial occupancy (connect to organism-owned state through the approved atomic cross-owner boundary); request/evaluation/transaction identity primitives (add canonical records and behavior).
 
-**Build because no matching M1 contract was found in inspected main:** authoritative aggregate R1–R10 organism inventory; distinct ATP ledger; opaque R10 state and copy/maintenance effect; aggregate membrane/PG/machinery owner state; generic AUD-089 request/execution/commit records and atomic effect coordinator; biological tick execution path; M1 end-to-end acceptance suite.
+**Build:** ATP owner/ledger; aggregate R1–R10 internal material economy; T0 composite seed/organism state; aggregate membrane/PG/machinery owners; opaque R10 information state; D1–D10 and supporting operation definitions; AUD-089 request/execution/transaction records and atomic coordinator; tick-phase execution; M1 acceptance tests.
 
-This does not require a second physics engine, a second environmental chemistry engine, or a new ledger for each subsystem.
+This is not a request to create one subsystem per biological function or simulate every molecule. The shared state owners and operation coordinator must serve all nine workstreams.
 
-## 5. Minimum dependency-ordered implementation slice
+## 5. Step 0.1 status
 
-The source map does not justify starting with biochemical route code. The highest-leverage implementation order is:
+Step 0.1 is **in progress**, not complete. Implemented foundations include typed IDs, SI quantities and explicit material quantity bases, versioned material identity/catalog, finite hex world geometry, patch-local material inventories and conditions, optional phase-volume state with initial capacity validation, configuration provenance/status and run/snapshot pins, and spatial occupancy validation.
 
-1. Reconcile the exact code branch/commit behind the BCC1 `PatchPhaseVolumes` and CI evidence; establish one verified source baseline.
-2. Define the M1 authoritative state schema and owner mapping for world/patch, organism material pools, ATP, structures/machinery, information, condition and spatial state.
-3. Implement the generic AUD-089 operation record and atomic coordinator against that state basis, reusing existing preflight/rollback patterns where valid.
-4. Add contract tests for ownership, stale state, idempotency, conservation, ATP separation, atomic failure and history.
-5. Connect a minimal biological tick phase to finite local environment state and the coordinator.
-6. Only then connect the smallest essential M1 operations and their complete material/energy effects, continuing all nine workstreams in balanced passes.
+Remaining work includes configuration/profile coverage and environmental energy-source schema; adversarial public-API verification; dynamic phase-volume/material effects under the existing AUD-089 boundary; movement execution/interpolation and position-to-footprint mapping (where required by approved scope); runtime scheduling/process/event/transaction implementation; complete snapshot/checkpoint persistence; and CI diagnostics. Runtime transport/dynamics remain separately scoped beyond the configuration foundation. EVO-WORLD-002 stacked layers are approved but not required for the initial single-layer M1.
 
-No exact type names, serialization format, scheduling order, biological route, coefficient or kinetic law is selected by this record.
+Latest exact active-branch CI (#1310) failed both Rust and GUI jobs with empty step records and unavailable logs. Earlier #1244, #1248 and #1255 have the same diagnostics limitation. Cause is undetermined; no pass or specific code failure is established.
 
-## 6. Disposition
+## 6. Immediate route forward
 
-**Closed:** default-branch source map for the inspected head; reuse/adapt/build boundaries; corrected distinction between active environmental simulation and dormant biological execution.
+1. Synchronize main's documentation-only BCC7–BCC20, generalization and EVO-WORLD-002 updates into the active implementation branch through a dedicated PR. Preserve the Decision Status Register, Transformation Matrix Register and Development Roadmap already on the implementation branch; reconcile them against the newer board decisions rather than replacing them.
+2. Close the remaining Step 0.1 foundation and cross-artifact audit items, without pulling later runtime biology into Step 0.1.
+3. Finalize the M1 authoritative state-owner schema (world/patch, aggregate material pools, ATP, structure/machinery, information, condition and spatial state).
+4. Implement the shared AUD-089 operation coordinator using existing typed IDs and atomicity requirements.
+5. Connect the smallest M1 execution slice across all nine workstreams; do not begin pathway-specific code before its complete material, ATP, realizer, structure, spatial and transaction effects are closed.
+6. Demonstrate the finite-resource post-T0 maintenance loop before calling M1 viable.
 
-**Open:** reconcile the BCC1 source-evidence mismatch; map approved state owners to final Rust schemas; implement and test the M1 state/operation interface; connect biological execution; close operation-specific routes and prove finite-horizon maintenance.
-
-**No claim:** this map does not establish that the current main branch is the only relevant implementation branch, that legacy code is unusable, that the M1 runtime exists, or that an organism is viable.
+No new route, species, quantity, coefficient, kinetic law, runtime order or biological requirement is approved here.
