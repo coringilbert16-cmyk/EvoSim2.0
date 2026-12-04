@@ -4446,3 +4446,14 @@ The controlling roadmap is [Balanced Closure Roadmap](BALANCED-CLOSURE-ROADMAP.m
 **First balanced cycle deliverables:** a shared gap/dependency inventory; source-to-function map; operation-level energy status matrix; structure lifecycle/ownership map; founder information/translation dependency map; integrated process/atomic-operation dependency graph; founder/post-t0/M2 boundary map; minimum spatial contract; and authoritative-variable-to-schema/test traceability matrix. These deliverables are developed together and reconciled across workstreams. No detailed chemistry or numeric parameter is to be selected merely to fill a gap.
 
 **Audit limitation:** this baseline uses the current Transformation Matrix Register, Decision Status Register and category/R1–R10 audit on `implementation/step-0-foundation`. It is a grounded first pass, not an exhaustive audit of all repository artifacts or every board page. During baseline construction, the first tldraw read-back disconnected. A subsequent successful read-back inspected the Governance & Traceability page, where the AUD-131 card was added and read back successfully. This confirms synchronization of the governance card only; the other board pages have not yet been reconciled.
+
+
+## BCC1-WP-01 — Balanced Closure Cycle 1 shared interface packet (2026-12-04)
+
+**Status:** Cross-system interface map specified; no new biological mechanism or parameter approved. See [Balanced Closure Cycle 1 — Shared Interface Work Packet](BALANCED-CLOSURE-CYCLE-01-SHARED-INTERFACE-PACKET.md).
+
+The packet jointly maps: (1) glucose/lactate, water exchange, D4–D7 structure-material, PG maintenance and information-copying paths; (2) operation-level ATP status; (3) membrane, PG, machinery and information lifecycle ownership; (4) founder capability and information/translation dependencies; (5) minimum spatial fields for patch-local transfer and membrane/PG coupling; and (6) authoritative-variable-to-operation/acceptance traceability.
+
+Key cross-system finding: the glucose/lactate leg and passive water exchange have bounded abstract transaction contracts, but machinery/kinetics/physical calibration remain open. D4→D5→D6→D7 is an abstract preparation spine, not a closed source-to-structure route. Founder time-zero initialization is not proof of post-time-zero maintenance. No post-t0 M1 structural self-maintenance route is currently closed. Only D1, D2 and passive water exchange have the stated direct ATP effects; other required unresolved energy couplings remain unknown, not zero.
+
+This packet specifies no new chemistry, recipe, coefficient, gene/enzyme inventory, kinetic law, geometry calibration or runtime schema. Existing acceptance cases remain specified, NOT EXECUTED. No implementation, simulation, test passage or M1 viability claim is made.
