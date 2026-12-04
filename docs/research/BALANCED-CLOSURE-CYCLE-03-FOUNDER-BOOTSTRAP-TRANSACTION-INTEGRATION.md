@@ -192,3 +192,27 @@ The module inventory exported by `lib.rs` is currently `configuration`, `environ
 The latest push-triggered CI run observed during this pass was run #1256 for commit `31d4594abac954aff076b69b8daffc6d2f05fa8c`. Both jobs completed with failure, but each job record had an empty `steps` array, no runner assignment and no usable execution diagnostics. The same pattern recurred in runs #1254–#1256. The workflow definition requests Rust formatting, Clippy and workspace tests, plus GUI install/build, but the observed run does not establish that any of those commands started.
 
 Disposition: **CI verification blocked / cause undetermined.** Do not classify this as a Rust code failure, a GUI code failure or a passing test. The next validation task is to restore observable CI execution or run the same checks in a known working environment and retain the actual command output.
+
+
+## 13. Reconciliation to the existing canonical execution contract
+
+The live board's **Step 7.3.6 — Execution, Transformation & Transaction Schemas** already specifies the semantic record boundaries. Cycle 3 preserves and maps these; it does not replace them.
+
+| Existing canonical record | Required semantic content | Current Rust source finding |
+|---|---|---|
+| ProcessDefinition | Reusable scheduling/activation behavior and supported-operation references | No process-definition runtime type in the exported core module set |
+| ProcessInstance | Exact definition/version, authorized owner, lifecycle status, activation conditions, timing/progress, priority/concurrency context and targets | `ProcessInstanceId` exists; process-instance state/coordination not implemented in inspected core |
+| OperationRequest | Request ID, proposer/owner, target entities, requested operation/version and source snapshot | `RequestId` exists; request record/evaluation path not implemented in inspected core |
+| TransformationEvaluation | Exact definition/version, request/run/snapshot, model/parameter versions, feasibility, proposed extent/rate and explicit rejection/deferral reasons | `EvaluationId` exists; read-only evaluation record/path not implemented in inspected core |
+| Transaction | Transaction ID, causal request/evaluation, exact rule versions, participating owners, input/output quantities, material/ATP effects, affected entities, commit status and event references | `TransactionId` exists; atomic commit record/coordinator not implemented in inspected core |
+| Event | Causal transaction and affected-entity references | `EventId` exists; authoritative event emission/history path not implemented in inspected core |
+
+The board contract further establishes:
+- Process state is not transformation state.
+- Evaluation does not mutate authoritative state or reserve/debit inventory.
+- All participating owners validate against one consistent snapshot.
+- Commit is atomic across affected domains; failure leaves no partial material, ATP, structure, occupancy or lifecycle effects.
+- Retries are explicitly idempotent.
+- Transformation definition versions are immutable; mutations create provenance-linked versions, and historical executions retain the exact version used.
+
+**Cycle 3 implementation rule:** extend these exact semantic records with the approved phase-volume effect and any other missing typed state effects inside the same proposal/commit path. Do not add a new record hierarchy or infer that the existing identifier wrappers already implement these contracts.
