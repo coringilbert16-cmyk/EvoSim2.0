@@ -3833,3 +3833,78 @@ Proposed acceptance coverage (not executed):
 - **PG-15:** The selected precursor, carrier, polymerase, cross-linking and hydrolase machinery form a dependency-closed path for each enabled PG operation.
 
 This audit does not select a PG chemotype, strain, exact precursor recipe, enzyme inventory, carrier quantities, D6/R-pool mappings, D7 implementation, ATP coefficients, kinetics, geometry, wall thickness or mechanical parameters. It does not claim a complete material/energy proof, implementation, test passage, simulation or viable phenotype.
+
+
+## AUD-126 — M1 peptidoglycan chemotype: *Lactococcus lactis*-like reference target
+
+**Status:** The *L. lactis*-like reference anchor is approved for M1 design. The detailed chemotype below is a proposed coherent target for explicit user review; it is not yet an approved exact strain, genotype, complete recipe, or executable pathway.
+
+### 1. Proposed core chemotype
+
+Use one internally coherent, *L. lactis*-like LAB pattern:
+
+- **Glycan backbone:** alternating N-acetylglucosamine (GlcNAc) and N-acetylmuramic acid (MurNAc), joined through the characteristic beta-1,4 glycosidic linkage. Each MurNAc carries a peptide stem.
+- **Peptide stem reference:** L-Ala–gamma-D-Glu–L-Lys–D-Ala–D-Ala. The D-Glu may occur as the corresponding amidated D-isoglutamine form in characterized material; the exact M1 state and maturation rule remain to be selected.
+- **Cross-bridge reference:** a single D-Asp residue attached to the epsilon-amino group of position-3 L-Lys, connecting to the D-Ala at position 4 of a neighboring stem. This is the D-Asp-bridged L-Lys pattern documented for *L. lactis* MG1363 and other examined LAB, not a universal LAB rule.
+- **Terminal stem:** D-Ala–D-Ala is the M1 reference. Do not import the D-Ala–D-Lac alternative associated with other LAB chemotypes or engineered substitutions.
+- **Cross-bridge maturation:** D-Asp amidation to D-Asn is a documented *L. lactis* modification. Treat its extent as an explicit heritable/regulated profile property, not a fixed universal percentage or an assumed all-or-none rule.
+- **Glycan/peptide modifications:** O-acetylation, N-deacetylation, and other amidation are optional profile properties. They are not mandatory founder features and require their own chemistry, machinery, and accounting if enabled.
+- **Network architecture:** cross-link density, glycan strand length, spatial distribution, and wall thickness remain profile/physical-model parameters. No numeric values are selected.
+
+### 2. Compatibility and anti-mixing constraints
+
+- Do not substitute meso-diaminopimelate (mDAP) at stem position 3 or use the direct D-Ala-to-mDAP cross-link characteristic of the contrasting *Lactiplantibacillus plantarum* reference while retaining the L-Lys/D-Asp bridge.
+- Do not substitute L-Orn, L-Ala oligomer bridges, or D-Lac termini without selecting and auditing a different coherent chemotype.
+- Enzyme and pathway choices must be compatible with the selected substrate stereochemistry, stem composition, bridge attachment, timing of bridge addition, and morphology. Similar enzyme names across organisms do not prove interchangeable specificity.
+- The reference does not require adoption of an entire natural strain genome, its auxotrophies, regulation, or every accessory wall component.
+
+### 3. Precursor and pathway implications
+
+The proposed chemotype requires explicit identities and supply paths for, at minimum:
+
+1. UDP-GlcNAc.
+2. UDP-MurNAc and UDP-MurNAc-pentapeptide.
+3. L-Ala, D-Glu (or the explicitly selected amidated form), L-Lys, D-Ala and the D-Ala–D-Ala dipeptide.
+4. D-Asp for the interpeptide bridge, plus the selected amidation substrate/donor and machinery if D-Asn formation is enabled.
+5. Undecaprenyl-phosphate carrier and its loaded, translocated, released, and recycled states.
+6. Any selected glycan/peptide modification substrates and cofactors.
+
+The familiar reference pathway uses Glm-family enzymes for UDP-GlcNAc supply; MurA/MurB and MurC–MurF for UDP-MurNAc-pentapeptide production; D-Ala racemase and D-Ala-D-Ala ligase for the terminal dipeptide; RacD/AslA-type activities for D-Asp production and bridge attachment in the characterized *L. lactis* system; MraY/MurG for lipid I/II formation; compatible flippase and polymerization/cross-linking machinery; and carrier recycling. These are pathway reference functions, not yet a selected M1 enzyme/gene inventory.
+
+Every precursor must be supplied by a closed, constituent-balanced D4/D5/D6 route or explicitly declared in the G1 founder manifest. No environmental compound is presumed bioavailable, and no precursor is silently credited to R2, R3, R4, R5, R8, or another existing R-pool. In particular, R8 is not a proxy for the complete glycopeptide sacculus.
+
+### 4. Matrix and transaction consequences
+
+- Preserve PG as a distinct composite structural material owned by the PG sacculus after incorporation. Its full glycan, stem peptide, cross-bridge, and enabled modifications are included in structure-owned composition.
+- D6 may synthesize or modify explicitly defined precursor/material species only through separately specified target interfaces; D7 requires a PG-specific structural assembly target extending the current generic external-support contract.
+- Undecaprenyl carrier is reusable process material, not a PG repeat-unit constituent. Its state transitions and ownership must be explicit; it cannot be consumed once per repeat or duplicated across free, loaded, translocated, and recycled inventories.
+- D8 coordinates precursor supply, insertion, remodeling, repair, replacement, and turnover. The underlying operations retain separate identities and atomic AUD-089 commits. Hydrolase products are not automatically recoverable.
+- Material, constituent, carrier, ATP, and any explicitly modeled non-ATP energy effects must be reconciled at each commit. No generic ATP cost per repeat, zero-cost synthesis assumption, or fixed recycling efficiency is approved.
+- The time-zero founder may contain a completed sacculus and its declared machinery under G1. All post-t0 synthesis, repair, remodeling, and descendant construction use normal operations and transaction accounting.
+
+### 5. Unresolved before pathway closure
+
+- Exact D-Glu/D-iGln state, D-Asp/D-Asn amidation extent and regulation, and any additional M1 modifications.
+- Exact precursor identities, source species, abiotic provenance, D4/D5/D6 mappings, and full composition/energy balances.
+- Whether every required precursor is synthesized de novo or selected for defined environmental acquisition; no medium additions are approved here.
+- M1 carrier identity/chain-length details, carrier-pool capacity, recycling chemistry and quantitative lifecycle.
+- Exact *L. lactis*-compatible M1 enzymes/genes, flippase, glycan polymerase, transpeptidases, hydrolases, localization, regulation, and division coordination.
+- D7 PG-specific assembly contract, D8 operation-level contracts, route-specific ATP/energy coupling, kinetic parameters, morphology, mechanical properties, and executable validation.
+
+### 6. Acceptance cases
+
+Proposed PG-16–PG-24 extend the AUD-125 suite; specified, not executed:
+
+- **PG-16:** stem stereochemistry and residue order match the selected chemotype.
+- **PG-17:** bridge attachment and cross-link direction are chemically compatible with L-Lys/D-Asp.
+- **PG-18:** D-Asp amidation is represented as a declared, balanced modification with no assumed fixed fraction.
+- **PG-19:** D-Ala-D-Ala termini are not silently replaced by D-Ala-D-Lac.
+- **PG-20:** mDAP-direct, ornithine, and alternative bridge chemotypes cannot enter the M1 route without an explicit profile transition.
+- **PG-21:** all precursor identities have either a closed supply route or explicit G1 inventory; unknown is not zero.
+- **PG-22:** no precursor is double-counted across R-pools, acquired inventory, free material, carrier states, and structure-owned PG.
+- **PG-23:** carrier recycling conserves carrier material and ownership across repeated synthesis cycles.
+- **PG-24:** PG assembly and maintenance reconcile the full glycopeptide composition and route-specific energy under AUD-089.
+
+**Evidence:** Chapot-Chartier & Kulakauskas, 2014 (PMCID PMC4155827; DOI 10.1186/1475-2859-13-S1-S9); Chapot-Chartier & Kulakauskas, 2020 (PMCID PMC7476776); Bellais et al., 2009 (PMCID PMC2681893; DOI 10.1128/JB.00126-09); Functional and Morphological Adaptation to Peptidoglycan Precursor Alteration in *L. lactis* (PMCID PMC2911304); Galinier et al., 2016 (PMCID PMC4900277).
+
+**Decision boundary:** AUD-126 approves the *L. lactis*-like reference anchor for M1 design only. The explicit chemotype bundle above is a recommendation awaiting user approval. No exact strain, complete precursor recipe, enzyme inventory, stoichiometry, ATP coefficient, kinetic model, implementation, test passage, simulation, or viability claim is established.
