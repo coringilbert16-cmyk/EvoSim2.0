@@ -3550,3 +3550,118 @@ Oxygen-dependent respiration, photosynthesis, alternative fermentation end-produ
 #### 13.35.4 Next dependency
 
 Proceed with the R1 water interface before selecting exact nutrient species or populating the G1 founder manifest. The next audit must distinguish environmental water availability from organism-associated water state and specify how exchange, ownership, capacity/volume, osmotic effects and transaction accounting are represented without inventing a hidden water inventory or assuming that all water movement is energy-free.
+
+
+### 13.36 AUD-122 — R1 water ownership, membrane exchange and osmotic interface audit
+
+**Status:** Evidence review complete; proposed M1 interface awaits user approval. **Authority:** EVO-MAT-001, EVO-CONFIG-001, approved environment integration addendum, AUD-089, AUD-107, AUD-119, AUD-121 and the evidence references below.
+
+#### 13.36.1 Scope and controlling decisions
+
+This audit resolves the interface between environmental water, organism-owned R1 and the selected Candidate-A monoderm envelope. It does not select a quantitative water-transport law, founder quantity, medium recipe or viable operating range.
+
+- EVO-MAT-001 defines R1 as internal functional water supporting reaction-medium and transport/processing functions. R1–R10 are organism-usable internal resources, not environmental compounds.
+- Environmental materials retain their own identities and local quantities. An environmental material becomes an internal R-pool resource only through an explicit compatible operation.
+- EVO-CONFIG-001 and the environment integration addendum establish that environmental water availability is represented by physical water quantity only; organism capabilities govern access, with no separate environmental-accessibility measure. Environmental patch quantities remain local.
+- AUD-119 selects one bacterial-type cytoplasmic membrane and an external peptidoglycan sacculus. The membrane is the selective permeability barrier; the PG sacculus is the mechanical wall, not a second membrane or aqueous compartment.
+- AUD-089 requires all post-initialization material/ownership changes to occur through explicit requests and atomic commits.
+- D1 v1 is glucose-specific. D4 v1 is N/P/S-source acquisition into the single acquired-material inventory. Neither silently defines water exchange or credits R1.
+
+#### 13.36.2 Biological evidence
+
+Bacterial cytoplasmic membranes are semipermeable. Water moves across them in response to osmotic differences; changes in external osmolality affect intracellular hydration, cell volume, turgor and envelope integrity. Hypo-osmotic change can drive influx and increased turgor; hyperosmotic change can drive efflux, reduced volume/turgor and plasmolysis.
+
+A water-permeable aquaglyceroporin has been functionally characterized in *Lactococcus lactis*. This establishes an optional, biologically plausible channel mechanism for a Candidate-A-like reference lineage, not a universal requirement for the synthetic founder.
+
+Bacterial osmotic adaptation can also change intracellular solute content. In *L. lactis*, OpuA-mediated glycine-betaine uptake is an ATP-dependent compatible-solute transport system responsive to osmotic stress. It is solute transport, not active pumping of water. Any compatible-solute uptake/synthesis/release or ion regulation must be represented as its own material/energy operation.
+
+Water-driven turgor mechanically loads the PG sacculus and affects wall growth/remodeling. R1 quantity, cell volume and wall condition therefore cannot be treated as unrelated variables.
+
+#### 13.36.3 Recommended ontology and ownership
+
+- **Environmental water:** a locally quantified environmental material in the environmental patch/material system. It is not an environmental R1 pool.
+- **R1:** the single organism-owned functional water pool representing available intracellular water for reaction-medium and transport/processing functions. Environmental quantity is not credited to R1 until an explicit transfer commits.
+- Do not create a second cell-water, hydration or environmental-accessibility inventory that duplicates environmental water or R1. Cell volume and hydration consequences are coupled physical state, not duplicate water pools.
+- Water chemically consumed, generated or retained in products/structures is accounted within the relevant operation's composition at the declared model resolution; it cannot simultaneously remain counted as free R1 water. No separate hydration-shell inventory is required unless a later behavior demonstrates the need.
+- G1 may independently declare initial environmental water and founder R1 as time-zero conditions, without a fabricated prehistory. After time zero, exchange uses the normal operation/commit contract.
+
+#### 13.36.4 Proposed M1 exchange operation
+
+Recommend a dedicated supporting atomic material-transfer operation, candidate canonical ID **mvs.water.passive_membrane_exchange**, using the existing shared transformation engine and AUD-089.
+
+- It represents **bidirectional passive water flux** across the cytoplasmic membrane. Net direction follows the transmembrane water chemical-potential/osmotic gradient; it is not one-way nutrient uptake.
+- Baseline physical realization is finite water permeability of the lipid membrane. Aquaporin/aquaglyceroporin channels may later evolve as additional or replacement permeability realizers and alter effective flux capacity; they are not required as a universal founder feature.
+- The PG sacculus constrains deformation, turgor and cell-volume response; it is not treated as the selective membrane.
+- A request identifies the organism, local environmental source patch/material, current R1 state, membrane structure/version, effective permeability, relevant area/geometry, osmotic driving condition, current volume/wall constraints, requested interval/extent and operation version.
+- Feasibility is bounded by actual environmental water quantity, current R1, membrane permeability, the driving gradient, geometry and declared structural constraints. Passive flux cannot draw from an empty source, exceed modeled destination limits or proceed against its driving gradient.
+- At equilibrium, net exchange is zero. The initial abstraction needs only a signed net transfer over a declared interval; no per-molecule simulation is implied.
+- **Influx:** debit local environmental water and credit R1 by the same represented quantity. **Efflux:** debit R1 and credit the local environmental water material by the same quantity. This is location/ownership movement, not chemical conversion; all quantities use one consistent declared basis.
+- **Direct ATP effect of passive water passage:** zero. This is mechanism-specific and does not make osmotic adaptation cost-free. ATP or ion-gradient costs for compatible-solute acquisition, solute synthesis, ion pumping, membrane remodeling or regulation belong to their own operations.
+- A zero-gradient/zero-permeability no-op has no material effect. Failed, rejected, deferred or interrupted requests make no partial authoritative change.
+
+This is proposed as a supporting atomic operation, not a new resource family, D-category, D1/D4 relabeling or second engine. Its addition and exact canonical contract require user approval. Its flux equation, time discretization and implementation schema remain undecided.
+
+#### 13.36.5 Coupling to volume, turgor and wall mechanics
+
+- R1 quantity is not identical to cell volume. Volume also depends on solutes, macromolecules, internal organization and structural geometry.
+- Water exchange changes hydration and contributes to volume/turgor. Turgor loads the PG sacculus; excessive influx can threaten envelope integrity, while water loss can reduce turgor and alter concentration/crowding.
+- The quantitative relationship among water activity, intracellular/extracellular osmotic state, membrane permeability, cell volume, wall elasticity, turgor and damage limits remains open. Avoid arbitrary independent values where a consistent physical model should derive them.
+- “Aqueous” does not establish isotonicity or a viable water-activity range. Medium composition and founder intracellular state must eventually be mutually compatible.
+
+#### 13.36.6 Environment and conservation integration
+
+- Environmental water quantity remains a physical material quantity at patch level; no separate environmental accessibility scalar is added.
+- Organism membrane structure/permeability and expressed channels determine the organism-side exchange mechanism. Local environmental material quantity and physical conditions determine the external side of feasibility.
+- In a CLOSED world, water may move between environmental material and organism R1 but cannot appear from or disappear into an unmodeled reservoir. Initial total water is finite and accounted. OPEN/RESERVOIR boundaries use explicit source/sink transactions under existing boundary rules.
+- Spatial exchange uses only water at actual accessible boundary patches; no automatic pooling across an organism footprint.
+- Water exchange does not itself alter environmental pH, salinity or temperature. Such changes follow underlying material/energy processes; condition variables cannot create or destroy water.
+
+#### 13.36.7 Open decisions and limits
+
+1. User approval of the separate supporting atomic operation and ontology is pending.
+2. Exact water quantity basis (mass/moles/volume), density conversion and environmental phase/speciation are not selected.
+3. Water-activity/osmotic-potential relation, flux equation, permeability coefficient, membrane-area scaling, temperature dependence and time-step integration are not selected.
+4. Founder R1 quantity, internal solute composition, environmental source quantities, water activity and compatible operating range are not selected.
+5. Exact cell-volume relation, PG mechanical parameters, turgor bounds and osmotic damage/lysis criteria are not selected.
+6. Aquaporin/aquaglyceroporin identity, abundance and regulation are optional heritable traits, not selected.
+7. Active solute/ion regulation, compatible-solute uptake/synthesis/release, energy coupling and stress-response machinery remain separate optional route decisions.
+8. No exact recipe, concentrations, transport capacity, coefficient, quantitative conservation proof, viable phenotype, implementation or test result is claimed.
+
+#### 13.36.8 Proposed decision for user confirmation
+
+Approve this bounded M1 interface:
+- Keep environmental water as a physical environmental material quantity and R1 as the organism-owned internal functional water pool.
+- Add a separate supporting atomic operation for bidirectional passive membrane water exchange; do not overload glucose-specific D1 or N/P/S-specific D4.
+- Make baseline exchange passive and gradient-driven, with no direct ATP debit/credit for water passage itself.
+- Treat finite membrane water permeability as a structure property; aquaporins/aquaglyceroporins remain optional evolutionary additions, not required founder machinery.
+- Treat PG as the mechanical wall constraining turgor/volume response, not as a second selective membrane.
+- Leave osmotic solute/ion regulation and quantitative flux/volume/turgor laws unresolved pending separate evidence-backed closure.
+
+#### 13.36.9 Acceptance cases (specified, not executed)
+
+- **R1-01:** Environmental water remains environmental material, not an R1 pool.
+- **R1-02:** G1 independently initializes environmental water and organism-owned R1 without fabricated prehistory.
+- **R1-03:** Influx transfers equal quantity from environment to R1 in one atomic commit.
+- **R1-04:** Efflux transfers equal quantity from R1 to the appropriate local environment patch in one atomic commit.
+- **R1-05:** Passive net flux follows the declared water-potential gradient and cannot proceed against it.
+- **R1-06:** Zero gradient yields zero net flux under the declared equilibrium abstraction.
+- **R1-07:** No environmental water means no positive influx; no available R1 means no positive efflux.
+- **R1-08:** Direct ATP delta is zero for passive water passage; solute-regulation energy effects remain separate.
+- **R1-09:** Membrane permeability/area and capacity constrain flux; no environmental accessibility field is created.
+- **R1-10:** PG mechanical constraints and membrane selective permeability remain distinct.
+- **R1-11:** Water amount, cell volume and turgor are not identical or duplicate inventories.
+- **R1-12:** Bound/chemically incorporated water is not double-counted in free R1.
+- **R1-13:** Optional aquaporin expression may alter permeability without becoming mandatory.
+- **R1-14:** Compatible-solute or ion-based osmotic adjustment has its own material/energy transaction.
+- **R1-15:** CLOSED-world exchange conserves total environmental plus organism-associated water.
+- **R1-16:** Failed/retried requests obey AUD-086–089 identity, idempotency and atomicity.
+- **R1-17:** Local patch quantities remain local; no footprint-wide automatic pooling occurs.
+- **R1-18:** Numerical flux, volume/turgor and viability claims await chemistry/physics and calibration.
+
+#### 13.36.10 Evidence references
+
+- Foster AJ, van den Noort M, Poolman B. 2024. “Bacterial cell volume regulation and the importance of cyclic di-AMP.” *Microbiology and Molecular Biology Reviews* 88(2):e00181-23. DOI: 10.1128/mmbr.00181-23; PMCID: PMC11332354.
+- Bremer E, Krämer R. 2019. “Responses of Microorganisms to Osmotic Stress.” *Annual Review of Microbiology* 73:313–334. DOI: 10.1146/annurev-micro-020518-115504.
+- Froger A et al. 2001. “Functional characterization of a microbial aquaglyceroporin.” *Microbiology* 147:1129–1138. DOI: 10.1099/00221287-147-5-1129. Demonstrates a water- and glycerol-permeable MIP in *Lactococcus lactis*; it does not establish a universal requirement.
+- van der Heide T, Poolman B. 2000. “Osmoregulated ABC-transport system of Lactococcus lactis senses water stress via changes in the physical state of the membrane.” *Proceedings of the National Academy of Sciences* 97(13):7102–7106. DOI: 10.1073/pnas.97.13.7102; PMCID: PMC16506. OpuA is an ATP-dependent compatible-solute transporter, not a water pump.
+- Chapot-Chartier MP, Kulakauskas S. 2014. “Cell wall structure and function in lactic acid bacteria.” *Microbial Cell Factories* 13(Suppl 1):S9. DOI: 10.1186/1475-2859-13-S1-S9; PMCID: PMC4155827.
