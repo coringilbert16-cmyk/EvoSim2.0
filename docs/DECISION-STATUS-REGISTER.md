@@ -1214,3 +1214,27 @@ Acceptance cases R1-01–R1-18 remain specified but unexecuted. Approval is arch
 - Unresolved: exact chemotype, precursors and D4/D5/D6 mappings, enzyme inventory, carrier chemistry/quantities, D7 contract, ATP coefficients, kinetics, geometry, wall thickness and mechanical parameters. No implementation, tests, simulation or viability claim.
 
 **Evidence references:** Delcour et al. 1999, PMID 10532377; Chapot-Chartier & Kulakauskas 2014, PMCID PMC4155827; Chapot-Chartier & Kulakauskas 2020, PMCID PMC7476776; Rohs & Bernhardt 2021, DOI 10.1146/annurev-micro-020518-120056; Kahne & Ruiz 2022, DOI 10.1021/acs.chemrev.1c00773; Galinier et al. 2023, PMCID PMC10216114; Terrak & Kerff 2025, DOI 10.1128/mmbr.00070-25.
+
+
+### AUD-126 — M1 peptidoglycan chemotype reference target (2026-12-04)
+
+**Status:** The *Lactococcus lactis*-like reference anchor is approved for M1 design. The detailed chemotype bundle is proposed for explicit user review; it is not yet an approved exact strain, genotype, complete recipe, or executable pathway.
+
+**Proposed coherent reference bundle**
+- Glycan: alternating GlcNAc–MurNAc backbone with peptide stems on MurNAc.
+- Stem reference: L-Ala–gamma-D-Glu–L-Lys–D-Ala–D-Ala. D-Glu versus amidated D-isoglutamine state remains to be selected.
+- Cross-bridge: D-Asp attached to the epsilon-amino group of position-3 L-Lys and connecting to D-Ala position 4 of a neighboring stem. D-Asp amidation to D-Asn is a documented *L. lactis* modification; extent is a declared profile property, not a fixed universal percentage.
+- D-Ala–D-Ala is the reference terminal dipeptide. Do not import D-Ala–D-Lac, mDAP-direct, L-Orn, or L-Ala-oligomer bridge alternatives without selecting and auditing a different coherent chemotype.
+- O-acetylation, N-deacetylation, additional amidation, cross-link density, strand length, and wall thickness remain optional or unresolved; no numerical values or mandatory founder modifications are selected.
+
+**Required precursor classes:** UDP-GlcNAc; UDP-MurNAc-pentapeptide; L-Ala, D-Glu/D-iGln, L-Lys, D-Ala and D-Ala–D-Ala; D-Asp and any selected amidation inputs; undecaprenyl-phosphate carrier; and substrates/cofactors for any enabled modifications. Reference functions include Glm-family UDP-GlcNAc supply, MurA/MurB and MurC–MurF, D-Ala racemase/ligase, RacD/AslA-type D-Asp bridge production/attachment, MraY/MurG lipid I/II formation, compatible translocation/polymerization/cross-linking, and carrier recycling. This is a reference pathway, not a selected gene/enzyme inventory.
+
+**Compatibility rules:** Do not mix the L-Lys/D-Asp bridge with mDAP-direct, L-Orn, L-Ala oligomer-bridge, or D-Lac terminal chemotypes as if they were interchangeable options. Enzyme specificity, stereochemistry, bridge timing, morphology, and precursor availability must agree. No complete natural strain genome, auxotrophy set, or accessory wall system is adopted.
+
+**Accounting and architecture:** PG remains a composite structure-owned glycopeptide, not R8. No PG precursor is silently credited to an R-pool. Each precursor must have a closed D4/D5/D6 supply route or explicit G1 founder inventory. Undecaprenyl carrier is reusable and must have explicit loaded/translocated/released/recycled states without duplicate ownership or per-repeat consumption. A PG-specific D7 assembly target is required; D8 coordinates separately committed synthesis, insertion, remodeling, repair, replacement, and turnover operations. Material, constituent, ATP, and modeled energy effects follow AUD-089.
+
+**Open:** exact D-Glu/D-iGln state; D-Asp/D-Asn amidation extent; modifications; precursor source chemistry and D4/D5/D6 mappings; carrier lifecycle; exact enzyme/gene set and localization; D7/D8 contracts; energy coupling; kinetics; morphology/mechanics; executable validation.
+
+Proposed acceptance cases PG-16–PG-24 extend PG-01–PG-15; all are specified, not executed. No implementation, tests, simulation, or viability claim is made.
+
+**Evidence:** Chapot-Chartier & Kulakauskas 2014 (PMCID PMC4155827; DOI 10.1186/1475-2859-13-S1-S9); Chapot-Chartier & Kulakauskas 2020 (PMCID PMC7476776); Bellais et al. 2009 (PMCID PMC2681893; DOI 10.1128/JB.00126-09); *L. lactis* precursor adaptation study (PMCID PMC2911304); Galinier et al. 2016 (PMCID PMC4900277).
