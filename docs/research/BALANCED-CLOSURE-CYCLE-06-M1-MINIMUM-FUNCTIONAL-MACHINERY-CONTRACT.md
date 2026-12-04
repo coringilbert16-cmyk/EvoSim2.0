@@ -314,3 +314,8 @@ This does not mean every class has a closed molecular route. The next balanced c
 - Only then derive exact T0/environment quantities and acceptance tests.
 
 No exact gene set, protein inventory, transporter, strain, recipe, kinetic constant, runtime implementation, executed test or M1 viability is claimed by this contract.
+
+
+## 9. Cross-reference to transformation and transaction architecture
+
+The companion [FM / D1–D10 / Transaction Cross-Reference](BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md) maps FM-01–FM-13 to D1–D10 and clarifies the seven D1–D7 operation/transaction categories. It distinguishes functional capability from operation category and from AUD-089 transaction integrity. The cross-reference is a dependency map, not proof that any mapped route is executable or closed.
