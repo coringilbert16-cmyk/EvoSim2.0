@@ -3951,3 +3951,133 @@ Evolution may alter aggregate machinery abundance/capacity, activity, regulation
 The user approved the proposed M1 *Lactococcus lactis*-like reference bundle: GlcNAc–MurNAc glycan; L-Ala–gamma-D-Glu–L-Lys–D-Ala–D-Ala stem reference; D-Asp interpeptide bridge attached to position-3 L-Lys; D-Asp-to-D-Asn amidation treated as an explicit variable; D-Ala–D-Ala terminal reference. This is a coarse-grained chemical/structural specification, not a request to instantiate every PG repeat or molecular coordinate. Exact strain, amidation rule, optional modifications, precursor routes, enzyme inventory, carrier lifecycle, energy, geometry and kinetics remain open.
 
 **Decision boundary:** This approval establishes the coarse-grained modeling philosophy and approves the detailed AUD-126 reference chemotype. It does not approve a molecular-dynamics layer, individual molecule agents, exact enzyme/genome inventory, quantitative pathway parameters, or implementation/tests. No simulation or viability result is claimed.
+
+
+## AUD-128 — M1 coarse-grained state and representation architecture
+
+**Status:** APPROVED by user on 2026-12-04. This audit operationalizes AUD-127 as a cross-subsystem representation contract. It does not select unresolved chemistry, numerical parameters, exact machinery, or an implementation schema.
+
+### 1. Governing representation rule
+
+The simulation stores the smallest set of explicit state needed to reproduce the selected biological, evolutionary, material, energetic, and spatial outcomes. Biological descriptions may be chemically detailed while their simulation representation remains aggregate. A named molecule, enzyme, pathway stage, or structural motif is not automatically an independently instantiated simulation entity.
+
+For every proposed state variable, distinguish:
+- **Authoritative state:** independently stored state whose change requires an authorized initialization or committed operation.
+- **Derived state:** computed from authoritative state and model rules; it is not independently spendable or separately mutated.
+- **Configuration/trait:** versioned inherited or run-level specification that constrains possible behavior but is not itself a current material quantity.
+- **Observation/diagnostic:** reported value that does not independently change the simulated world.
+
+Do not duplicate one physical quantity across these classes or across inventories.
+
+### 2. Default state ontology
+
+1. **Environment patch:** explicit spatial unit with local environmental material quantities and conditions. Spatial patch identity and adjacency remain explicit. Do not instantiate molecules or sub-patch fields unless a modeled outcome requires them.
+2. **Organism:** explicit identity, location/footprint, orientation where enabled, lifecycle status, and links to its authoritative biological state.
+3. **Material inventory:** aggregate quantities of typed material identities, each with a declared composition basis and ownership/location. The one acquired-material inventory remains authoritative; N/P/S are constituent metadata, not separate spendable pools.
+4. **Functional resource pools R1–R10:** retain the approved functional abstraction. A typed precursor/intermediate may be represented inside a compatible material inventory or as a separately owned typed state when identity, pathway order, or conservation requires it. It is not a new R-type merely because it has a chemical name.
+5. **Energy state:** ATP (E) and any explicitly enabled non-ATP store/potential remain separately typed, with no implicit fungibility or duplicate accounting.
+6. **Information state:** heritable payload/template state is distinct from physical carrier material, expression state, and genome-configured traits. Copying information does not create physical carrier or material.
+7. **Machinery/capability:** aggregate functional realizers and their consequential properties. Do not create one agent per enzyme/protein by default.
+8. **Structure:** aggregate organized material with composition, ownership, condition, integrity, functional properties, and only the mechanical/geometric attributes needed by enabled outcomes.
+9. **Process/execution/transaction records:** retain AUD-078–089 identity, provenance, evaluation, commit, and retry distinctions. These are records of requests and state changes, not biological material.
+
+### 3. Subsystem representation contract
+
+| Subsystem | Default authoritative representation | Derived or optional detail |
+|---|---|---|
+| Cytoplasmic membrane | One aggregate structural interface with composition, integrity, permeability and other enabled properties | Area, local zones, channel classes or topology only where needed |
+| PG sacculus | One aggregate composite glycopeptide structure with compatible composition, integrity, cross-link/architecture descriptors and mechanical properties | Strand-length distributions, local insertion zones or finer topology only if required |
+| Other cellular structures | Aggregate structure and owned composition | Additional compartments or organelles only when selected and consequential |
+| Metabolites/precursors | Typed aggregate quantities and named intermediate states where pathway compatibility/order requires them | Individual molecule identity, trajectory or coordinates are excluded by default |
+| Machinery | Functional capability realizers with aggregate abundance/capacity, activity, condition, regulation, selectivity and required localization class | Individual proteins, subunits or molecular interactions only after a refinement case |
+| Energy | Aggregate ATP and explicitly declared additional energy states | Gradients, potentials, work or dissipation only when the selected model needs them |
+| Information | Distinct payload/template instances or references with explicit ownership and copying semantics | Sequence-level detail only at the resolution required for mutation, compatibility or inheritance |
+| Environment | Local patch material inventories and conditions | Within-patch gradients or finer spatial fields only when they change uptake, exposure or ecological outcomes |
+
+The table establishes representation defaults, not a complete runtime schema or a claim that every listed property is required in M1.
+
+### 4. Property ownership and evolutionary layers
+
+Keep the following dimensions separate:
+- **Heritable configuration:** genome-configured capacities, pathway alternatives, structural traits, regulatory potential and other inherited parameters.
+- **Expressed phenotype:** currently expressed machinery and structure properties resulting from genotype, regulation, development and environment.
+- **Physiological state:** current activity, condition, reserves, damage, internal composition and other time-varying state.
+- **Environmental state:** local patch materials and conditions.
+- **Realized outcome:** actual committed uptake, synthesis, assembly, repair, flux, growth or other event.
+
+A genetic capacity is not a current inventory; an expressed capacity is not a realized flux; a requested operation is not a committed effect. Evolution may alter any biologically mutable layer without overriding physical, chemical, transaction or conservation invariants.
+
+### 5. Material identity, aggregation and conservation
+
+- Aggregate quantities require an explicit identity, quantity basis/units, composition vector or justified composition abstraction, ownership, location, and provenance as applicable.
+- Distinct chemical identities must remain distinct when they have different compatibility, transformation, transport, or accounting consequences.
+- Chemically equivalent states may be aggregated only when doing so preserves all enabled outcomes and does not erase provenance or ownership distinctions that matter.
+- A material may change typed state only through an explicit operation with complete input/output disposition. No silent precursor regeneration, carrier regeneration, coproduct deletion, or conversion between R-pools.
+- Structure incorporation transfers ownership from free material to structure-owned composition in the same atomic commit. The same quantity cannot remain spendable in both places.
+- Constituent conservation is checked over aggregate quantities and all represented outputs/residuals/releases. Coarse-graining changes representation, not conservation obligations.
+
+### 6. Spatial-resolution contract
+
+- Preserve the existing explicit patch-level world, local material inventories, organism position/footprint and adjacency relationships.
+- Intracellular localization defaults to typed relationships/classes (e.g. cytosolic, membrane-associated, membrane external face, structure-incorporated) rather than molecular coordinates.
+- Add a spatial zone or gradient only when a selected mechanism or outcome depends on where within the organism/structure an event occurs.
+- A membrane/cytosol or inner/outer-face distinction may be represented as a typed interface/state relationship without simulating molecule positions.
+- Patch-level spatial resolution and intracellular resolution are independent choices. Increasing one does not force refinement of the other.
+
+### 7. Adaptive refinement test
+
+A proposal to add state, spatial resolution, or molecular detail must document all of the following:
+1. The concrete biological/evolutionary/simulation outcome to be represented.
+2. The failure mode of the current aggregate representation.
+3. The minimum additional state and spatial resolution that resolves that failure.
+4. Material, constituent, energy, ownership, dependency and transaction consequences.
+5. Computational and data-model cost.
+6. Validation cases that distinguish the refined model from the coarser one.
+7. Whether the refinement is profile-specific, optional, heritable, reversible, or required.
+
+If no concrete outcome requires the detail, retain the aggregate representation. Refinement is local and reversible where scientifically appropriate; it is not a permanent global increase in model complexity.
+
+### 8. First application: M1 peptidoglycan
+
+The AUD-126 chemotype remains the approved chemical reference, represented as:
+- aggregate quantities of compatible glycan and peptide precursor material;
+- explicitly typed intermediate/carrier states only where pathway identity and carrier lifecycle require them;
+- aggregate functional machinery for precursor synthesis, carrier handling, translocation, polymerization, cross-linking and controlled remodeling;
+- one aggregate PG sacculus with composition, integrity, architecture/cross-link descriptors and mechanical properties;
+- explicit operation-level material, carrier, constituent and energy accounting.
+
+Do not instantiate individual UDP-sugars, amino acids, peptide stems, lipid carriers, glycan strands, cross-links, enzymes or their coordinates. Do not erase chemical distinctions needed to prevent incompatible chemotypes or invalid precursor use. The undecaprenyl carrier is an aggregate reusable pool/state with explicit free, loaded, translocated, released and recycled quantities; transitions conserve carrier ownership and do not consume one carrier per PG repeat.
+
+The PG application is a representation contract only. It does not close precursor supply, choose D-Glu versus D-iGln, set D-Asp/D-Asn proportions, select exact machinery, define a complete D7 PG recipe, assign ATP coefficients, or establish kinetics/mechanics.
+
+### 9. Cross-audit implications and boundaries
+
+- AUD-086–089 transaction and conservation contracts remain unchanged.
+- AUD-090 evolutionary mutability applies to aggregate traits and capacities; no molecular instantiation is implied.
+- AUD-105–111 founder, capability and closure-gate contracts remain unchanged.
+- AUD-117–124 M1 architecture, environment and water interfaces remain unchanged.
+- AUD-126 chemotype remains approved; its pathway descriptions constrain compatibility, not simulation object count.
+- AUD-127 remains the governing adaptive-resolution rule; AUD-128 makes its state/property distinctions and subsystem defaults operational.
+- This audit does not establish a full software schema, data serialization, exact units, quantitative parameters, executable tests, implementation, or viability.
+
+### 10. Acceptance cases
+
+Specified, not executed:
+- **REP-01:** every stored state variable is classified as authoritative, derived, configuration/trait, or observation.
+- **REP-02:** no physical material quantity is duplicated across inventories, pools, structures or carrier states.
+- **REP-03:** every aggregate material state has sufficient identity/composition/ownership/provenance for enabled accounting.
+- **REP-04:** chemical identities remain distinct wherever compatibility or pathway order requires them.
+- **REP-05:** enzyme/protein functions are represented by aggregate realizers unless an approved refinement case exists.
+- **REP-06:** membrane and PG are aggregate structures; no per-lipid or per-repeat objects are required.
+- **REP-07:** machinery capacity, expressed activity and realized operation extent remain distinct.
+- **REP-08:** heritable configuration, expressed phenotype, physiological state and environmental state remain distinct.
+- **REP-09:** information payload and physical carrier remain distinct and separately owned.
+- **REP-10:** intracellular localization is no finer than required by enabled outcomes.
+- **REP-11:** patch-level spatial state remains explicit and is not conflated with intracellular molecular resolution.
+- **REP-12:** any refinement proposal satisfies all seven adaptive-refinement criteria.
+- **REP-13:** material/constituent/energy changes remain atomic under AUD-089.
+- **REP-14:** PG aggregate representation preserves the approved chemotype and reusable carrier lifecycle without molecular agents.
+- **REP-15:** no unresolved parameter, source route, energy effect or physical law is silently assigned a value.
+- **REP-16:** the same biological outcomes can be represented without unnecessary finer detail; any claimed need for refinement has a discriminating validation case.
+
+**Status:** Representation architecture specified at conceptual/contract level. Acceptance cases are NOT EXECUTED. No software schema, implementation, test passage, simulation, or viability result is claimed.
