@@ -209,3 +209,10 @@ A failed-job rerun of CI #1248 (attempt 2) again ended with both Rust and GUI jo
 ### Step 0.1 integration boundary refinement — 2026-12-04
 
 The follow-on source audit found phase-volume data attached to the initial Patch/World configuration with geometric capacity validation, but no post-construction transaction-facing update API in the inspected environment/configuration code. Resolve whether phase volumes are static initial patch metadata or dynamic authoritative environmental state before adding runtime mutation. Density metadata/catalog linkage exists, but a conversion operation was not found in the inspected material module. The inspected environment module has horizontal axial adjacency and one effective depth parameter, but no vertical layer relations; this is not a blocker for single-layer M1. See [M1 Route Feasibility Ledger §9](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEASIBILITY-LEDGER.md).
+
+
+## 16. Balanced Closure Cycle 2 — energy and cross-route comparison
+
+[BCC2-EN-ROUTE-01](BALANCED-CLOSURE-CYCLE-02-ENERGY-AND-ROUTE-COMPARISON.md) compares glucose uptake alternatives, homolactic fermentation, D3 export, PG precursor synthesis, D-Asp bridge installation, membrane lipid renewal, information expression and structure lifecycle together. It distinguishes ATP from PEP, PMF, UTP, NAD(P)(H), acetyl-CoA and reusable ACP/undecaprenyl carriers; preserves unknown energy effects; and defines eleven integrated acceptance cases. No transporter, strain, recipe, coefficient or new mechanism is selected. M1 route closure and viability remain unestablished.
+
+The next balanced pass should connect a finite environmental source/precursor candidate inventory to the operation matrix, resolve the static-versus-dynamic ownership of patch phase volumes before runtime mutation, and continue the CI diagnostics work independently.
