@@ -3,7 +3,7 @@
 **Record:** BCC5-SOURCE-STRATEGY-01  
 **Date:** 2026-12-04  
 **Branch:** `implementation/step-0-foundation`  
-**Status:** Evidence-backed packet with user-approved nitrogen and primary phosphorus source directions; exact transport realizers, routes, quantities and validation remain open.
+**Status:** Evidence-backed packet with user-approved nitrogen, primary phosphorus and primary reduced-sulfur source directions; exact transport realizers, routes, quantities and validation remain open.
 
 ## 1. Purpose and boundary
 
@@ -48,8 +48,10 @@ The finite T0 composite stock may also contain phosphorus-bearing constituents. 
 - A 2026 comparative study generated 439 *Lactococcus lactis* and *Lactococcus cremoris* genome-scale models. Cysteine was predicted essential in 89% of strains, methionine in about 2%; only 11% of models could grow without cysteine when sulfate was the sole sulfur source, largely because sulfate-to-sulfide assimilation was absent in 89% of models. Amino-acid auxotrophies ranged from 1 to 9. These are model predictions across a strain collection, not universal biological laws, but they expose a major risk in assuming sulfate reduction. (Bras et al., 2026, DOI: https://doi.org/10.1128/msystems.01517-25)
 - Earlier *Lactococcus* studies likewise describe strain-dependent amino-acid requirements and strong reliance on exogenous amino acids/peptides in dairy environments.
 
-### Candidate strategy (not approved)
-Do not make sulfate reduction a hidden prerequisite of the M1 founder. Consider a chemically defined reduced-sulfur source set (for example cysteine and/or methionine) as abiotic environmental inputs, with uptake and allocation explicitly represented. Preserve sulfate assimilation as an optional heritable capability if a complete route is later selected and closed.
+### Approved source direction
+Use cysteine as the primary defined environmental reduced-sulfur source for M1. Methionine acquisition and other sulfur-acquisition routes remain available as evolvable heritable capabilities; their inclusion does not imply that they are enabled in the initial founder. Do not make sulfate reduction a hidden prerequisite of M1. Sulfate assimilation remains an optional heritable capability if a complete route is later selected and closed.
+
+The approval selects the source direction only. It does not approve a cysteine transporter, uptake-energy effect, concentration, kinetics, or internal conversion route. Any enabled uptake must debit environmental cysteine and credit the authoritative acquired-material inventory equally, with sulfur constituent accounting preserved. Downstream conversion/allocation to protein and sulfur-containing cofactors requires explicit route-specific material, energy and coproduct accounting.
 
 **Cross-system constraint:** sulfur is present in cysteine, methionine, cofactors and other compounds. A source strategy must close all enabled sulfur-containing products and distinguish direct uptake from biosynthesis. Do not infer that supplying one sulfur amino acid automatically supplies the other or all sulfur-containing cofactors.
 
@@ -108,7 +110,7 @@ The minimum source set cannot be finalized until the founder's aggregate protein
 Present one scientific decision at a time:
 1. Close the approved staged-hybrid nitrogen direction at the level of exact source species, transport and route chemistry.
 2. Close the approved orthophosphate-primary phosphorus direction at the level of transporter, energetic coupling and route equations.
-3. Select the sulfur-source strategy without assuming sulfate reduction.
+3. Close the approved cysteine-primary reduced-sulfur direction at the level of transporter, energetic coupling and route equations, without assuming sulfate reduction.
 4. Define amino-acid source coverage only after checking actual founder machinery and PG precursor needs.
 5. Reconcile all choices with D1–D8, structure renewal, spatial access and executable ownership.
 
@@ -181,3 +183,17 @@ Exact composite identities, constituent fractions, quantity basis and amounts; w
 - Phosphate allocation across nucleotide, membrane and other functional/structural requirements remains route-specific and open. Acidification/pH effects are represented only if supported by the selected transport/environment model.
 
 This decision does not approve a transporter, energetic coefficient, concentration, complete P recipe, route chemistry, runtime implementation, test pass or M1 viability.
+
+
+## 13. Approved decision — primary environmental reduced-sulfur source (2026-12-04)
+
+**Status:** APPROVED BY USER · source-direction decision only. Exact uptake realizer, energetic mechanism/effect, concentration, kinetics and internal conversion routes remain open.
+
+- Cysteine is the primary defined environmental reduced-sulfur source for M1.
+- Methionine acquisition and other sulfur-acquisition routes remain evolvable heritable capabilities; this does not mean they are enabled in the initial founder.
+- Sulfate reduction is not a hidden M1 prerequisite. Sulfate assimilation remains an optional evolvable capability if a complete route is later selected and closed.
+- No transporter, direct ATP/PMF effect, concentration, kinetic law or conversion route is selected by this approval. Required energetic effects must not be silently treated as zero.
+- Any eventual uptake transaction must debit environmental cysteine and credit the authoritative acquired-material inventory equally, preserving sulfur constituent accounting.
+- Downstream sulfur allocation to protein, methionine (if synthesized), and sulfur-containing cofactors requires explicit route-specific inputs, outputs, coproducts and energy/redox effects.
+
+This decision does not approve a complete sulfur recipe, executable route, runtime implementation, test pass or M1 viability.
