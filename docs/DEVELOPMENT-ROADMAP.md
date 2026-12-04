@@ -836,3 +836,32 @@ The spatial architecture decision is approved and documented. This is a specific
 - [ ] Add geometry, adjacency, occupancy, movement, transport, conservation, determinism and persistence tests after the contracts are approved.
 
 The initial single-cell MVS uses one patch depth. Additional layers are not required for initial viability. No numerical h/d, dynamic layer-creation mechanism, genome control of layer count or implementation completion is implied.
+
+
+## December 4 — balanced M1 closure and generalization records
+
+The live developmental board remains the scientific authority and the existing Development Roadmap remains the implementation progress checklist. The following supporting records are now synchronized on the documentation synchronization branch; they do not replace this checklist or mark routes/viability complete.
+
+| Record | Closure contribution | Remaining boundary |
+|---|---|---|
+| [BCC7 route dependency crosswalk](research/BALANCED-CLOSURE-CYCLE-07-ROUTE-DEPENDENCY-CROSSWALK.md) | Connects existing source directions to R2/R9/R4/R5, PG, R3 and maintenance dependencies | Exact source membership, amounts, routes, ATP and executable evidence remain open |
+| [BCC8 source-to-precursor map](research/BALANCED-CLOSURE-CYCLE-08-SOURCE-TO-PRECURSOR-MAP.md) | Functional R2/R9/R4/R5/R3 source handoffs | No complete routes or quantities |
+| [BCC9 maintenance feasibility integration](research/BALANCED-CLOSURE-CYCLE-09-MAINTENANCE-FEASIBILITY-INTEGRATION.md) | Integrates shared precursor and post-T0 maintenance demands | Source/quantitative closure remains open |
+| [BCC10 M1 integration dependency closure](research/BALANCED-CLOSURE-CYCLE-10-M1-INTEGRATION-DEPENDENCY-CLOSURE.md) | Reconciles D4 whole-source acquisition and conditional D5 processing | No source-to-transaction route is fully closed |
+| [BCC11 configured source inventory](research/BALANCED-CLOSURE-CYCLE-11-CONFIGURED-SOURCE-INVENTORY-D4-D5-RECONCILIATION.md) | Audits configured environment and T0 composite against D4/D5 | Source-specific mappings and sufficiency remain open |
+| [BCC12 environmental provisioning principle](research/BALANCED-CLOSURE-CYCLE-12-ENVIRONMENTAL-SOURCE-PROVISIONING-PRINCIPLE.md) | Records user-approved ability to provision missing environmental materials | No species, recipe or quantity selected |
+| [BCC13 initial source-form assessment](research/BALANCED-CLOSURE-CYCLE-13-INITIAL-SOURCE-FORM-ASSESSMENT.md) | Compares source-form compatibility | No final source form selected |
+| [BCC14 source placement and route compatibility](research/BALANCED-CLOSURE-CYCLE-14-ENVIRONMENTAL-SOURCE-PLACEMENT-AND-ROUTE-COMPATIBILITY.md) | Connects placement/accessibility to route requirements | No route closure |
+| [BCC15 D4/D5 compatibility reconciliation](research/BALANCED-CLOSURE-CYCLE-15-D4-D5-SOURCE-COMPATIBILITY-RECONCILIATION.md) | Clarifies source-versus-processing compatibility | Quantities, coproducts and energy remain open |
+| [BCC16 R2 amino-acid handoff](research/BALANCED-CLOSURE-CYCLE-16-R2-AMINO-ACID-INPUT-HANDOFF-AND-PG-BOUNDARY.md) | Allows compatible acquired amino acids to be direct D6 inputs where processing is unnecessary | Minimum source set and PG-specific chemistry remain open |
+| [BCC17 aggregate R3 machinery](research/BALANCED-CLOSURE-CYCLE-17-AGGREGATE-R3-MACHINERY-AND-NPS-REQUIREMENTS.md) | Specifies functional machinery obligations and shared N/P/S demand | No proteome, final composition or quantities |
+| [BCC18 reference R3 composition](research/BALANCED-CLOSURE-CYCLE-18-REFERENCE-R3-COMPOSITION-AND-AMINO-ACID-SOURCE-BOUNDARY.md) | Establishes a reference composition envelope and source boundary | No exact amino-acid recipe or sufficiency |
+| [BCC19 amino-acid route and N/P/S boundary](research/BALANCED-CLOSURE-CYCLE-19-AMINO-ACID-ROUTE-BOUNDARY-AND-NPS-SOURCE-COMPATIBILITY.md) | Separates source supply from biosynthesis and clarifies compatibility | No final source recipe or route closure |
+| [BCC20 PG precursor and bridge-ligation boundary](research/BALANCED-CLOSURE-CYCLE-20-PG-STEREOCHEMICAL-PRECURSORS-AND-BRIDGE-LIGATION-BOUNDARY.md) | Specifies minimum PG precursor and ligation obligations at functional level | Exact sources, routes, energy and quantities remain open |
+| [Generalization audit](research/GENERALIZATION-AUDIT-2026-12-04.md) and [coarse-grained refinement](COARSE-GRAINED-IMPLEMENTATION-REFINEMENT-2026-12-04.md) | Makes the minimum sufficient functional representation rule binding across BCC8–20 | No molecular detail becomes runtime state by default |
+| [BCC21 shared operation/state interface](research/BALANCED-CLOSURE-CYCLE-21-SHARED-OPERATION-RUNTIME-STATE-INTERFACE.md) | Specifies one shared request/evaluation/effect/atomic-commit boundary | Runtime implementation and acceptance tests remain open |
+| [BCC22 M1 state-to-Rust map](research/BALANCED-CLOSURE-CYCLE-22-M1-AUTHORITATIVE-STATE-TO-RUST-IMPLEMENTATION-MAP.md) | Maps all nine workstreams to the Step 0.1 Rust foundation | Aggregate ATP/material/structure/info owners and biological execution are absent |
+
+**Current result:** functional interfaces are better reconciled, but no complete source-to-usable-precursor-to-structure route is closed; no quantitative shared material/ATP balance is complete; no executable post-T0 maintenance cycle or M1 viability is demonstrated.
+
+**Next balanced work:** reconcile the active implementation branch's documentation with these board-approved records; finish Step 0.1 source/contract audit and CI diagnostics; finalize the M1 authoritative state owners and shared AUD-089 coordinator; then close the smallest executable vertical slice across all nine workstreams. Continue to preserve unknown effects as unresolved, not zero.
