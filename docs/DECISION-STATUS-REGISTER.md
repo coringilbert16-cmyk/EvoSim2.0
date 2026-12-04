@@ -1578,3 +1578,11 @@ The matrix maps approved M1 capabilities to aggregate T0 requirements and post-T
 PG demand is stereochemically explicit: L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and an L-Asp-derived D-Asp bridge. D-Ala, D-Glu and D-Asp conversions or direct sources require explicit realizers; AslA bridge ligation is ATP-dependent. The exact external amino-acid set follows actual aggregate founder machinery and PG demand, not a universal recipe.
 
 Next integrated closure target: bound minimum founder functional-machinery classes and aggregate amino-acid demand, while advancing PG precursor/carrier/repair, membrane renewal, D1–D3 energy, N/P/S/amino-acid transport and processing, machinery renewal and executable AUD-089 trace in parallel. This is a work plan, not route closure. No runtime, test pass, complete D8 maintenance or M1 viability is claimed.
+
+### BCC6-M1-MACHINERY-CONTRACT-01 — M1 minimum functional-machinery contract (2026-12-04)
+
+**Status:** Functional-class contract recorded; no molecular realization or complete route newly approved. **Authority:** [M1 Minimum Functional-Machinery Contract](research/BALANCED-CLOSURE-CYCLE-06-M1-MINIMUM-FUNCTIONAL-MACHINERY-CONTRACT.md).
+
+Defines 13 minimum aggregate capability classes: selective boundary/passive exchange; glucose acquisition; homolactic metabolism; lactate disposition; defined-source acquisition; constituent processing; amino-acid supply; PG precursor/carrier/sacculus lifecycle; membrane lipid synthesis/renewal; nucleotide/cofactor supply; information expression/machinery renewal; ion/pH/osmotic homeostasis; and D8 maintenance coordination/AUD-089 execution.
+
+The founder may be fully seeded at T0, but post-T0 renewal uses ordinary operations. M1 does not require genome replication/D9, D10 growth, motility, sporulation, dormancy or excluded metabolic modes. Exact realizers, source quantities, aggregate demand vectors, energy/cofactor effects, D8 graph, runtime and executed tests remain open. No M1 viability is claimed.
