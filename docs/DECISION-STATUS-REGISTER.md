@@ -1560,3 +1560,11 @@ Material inventories remain authoritative for material identity and quantity; ph
 - Any eventual uptake transaction must debit environmental cysteine and credit the authoritative acquired-material inventory equally, preserving sulfur constituent accounting.
 - Downstream allocation to protein, methionine (if synthesized), and sulfur-containing cofactors requires explicit route-specific inputs, outputs, coproducts and energy/redox effects.
 - No complete sulfur recipe, executable route, runtime implementation, test pass or M1 viability is claimed.
+
+### BCC5-AA-DEC-01 — selective hybrid amino-acid source strategy (2026-12-04)
+
+**Status:** APPROVED BY USER · source-policy direction only.
+
+Adopt a finite, chemically defined abiotic amino-acid source set sufficient for the selected founder's actual functional-machinery and approved peptidoglycan requirements. Retain internal amino-acid biosynthesis as an evolvable capability wherever a complete route can be supported. Do not assume all 20 amino acids require external supply or impose a universal auxotrophy list. Use aggregate/coarse-grained amino-acid demand; molecule-by-molecule protein or peptide simulation is unnecessary.
+
+The approved PG chemotype requires L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala and an L-Asp-derived D-Asp bridge; D-Asp formation and ATP-dependent AslA ligation require explicit route accounting. Exact amino-acid species/amounts, founder machinery demand, transport, biosynthetic routes, energy/cofactor effects, provenance, implementation and tests remain open. T0 composite fractions require valid enabled D5/D6 routes for use. No exact recipe or M1 viability is claimed.
