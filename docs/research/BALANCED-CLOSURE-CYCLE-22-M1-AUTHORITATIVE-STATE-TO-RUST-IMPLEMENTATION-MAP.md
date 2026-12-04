@@ -51,13 +51,15 @@ Correction: the earlier BCC22 draft inspected the separate `EvoSim-` repository.
 
 This is not a request to create one subsystem per biological function or simulate every molecule. The shared state owners and operation coordinator must serve all nine workstreams.
 
-## 5. Step 0.1 status
+## 5. Step 0.1 status — precise milestone boundary
 
-Step 0.1 is **in progress**, not complete. Implemented foundations include typed IDs, SI quantities and explicit material quantity bases, versioned material identity/catalog, finite hex world geometry, patch-local material inventories and conditions, optional phase-volume state with initial capacity validation, configuration provenance/status and run/snapshot pins, and spatial occupancy validation.
+Step 0.1 is **in progress**, with 48 checklist items complete, 15 open and 1 in progress in the inspected Development Roadmap. Its scope is deliberately limited to repository/toolchain foundations, canonical identities and quantities, material identity/catalog, world and initial spatial-state representation, and immutable configuration/run identity contracts.
 
-Remaining work includes configuration/profile coverage and environmental energy-source schema; adversarial public-API verification; dynamic phase-volume/material effects under the existing AUD-089 boundary; movement execution/interpolation and position-to-footprint mapping (where required by approved scope); runtime scheduling/process/event/transaction implementation; complete snapshot/checkpoint persistence; and CI diagnostics. Runtime transport/dynamics remain separately scoped beyond the configuration foundation. EVO-WORLD-002 stacked layers are approved but not required for the initial single-layer M1.
+The Step 0.1 contract explicitly excludes full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, environmental redistribution, physical movement execution/interpolation, complete biological state, transformation mechanics and a production GUI. These belong to later milestones. Accordingly, `SimulationState::step()` advancing the clock only is the intended Step 0.1 foundation shell, not a Step 0.1 defect. The shared AUD-089 coordinator in BCC21 is a later runtime requirement (Step 0.2 and subsequent M1 integration), not an exit criterion for Step 0.1.
 
-Latest exact active-branch CI (#1310) failed both Rust and GUI jobs with empty step records and unavailable logs. Earlier #1244, #1248 and #1255 have the same diagnostics limitation. Cause is undetermined; no pass or specific code failure is established.
+The 15 open Step 0.1 checklist items are: Python analysis CI when tests exist; any additional compound quantity types; remaining Step 7.8 profile/schema coverage; typed environmental energy-source configuration; approved range/cross-field validation; profile-specific initial material/distribution schema; complete field status/provenance; complete typed initial-world schema; version evolution/migration policy; adversarial foundation audit; public API invariant audit; contract-to-test coverage audit; unused/duplicated abstraction review; documentation/checklist synchronization; and full CI on the exact final Step 0.1 commit. One profile/schema item remains marked in progress. No runtime scheduler, operation engine or biological state should be pulled into Step 0.1 to close these gaps.
+
+Current active-branch CI head #1310 failed the Rust and GUI jobs with empty step records and unavailable logs. This does not establish a specific code defect or a pass. The prior full CI pass recorded on commit `f3e89700b5cda004d7964decff86bed178280dca` is historical evidence, not verification of the current head.
 
 ## 6. Immediate route forward
 
