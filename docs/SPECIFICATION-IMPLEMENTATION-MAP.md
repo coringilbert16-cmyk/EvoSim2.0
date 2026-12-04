@@ -145,8 +145,8 @@ This is a reconstruction from surviving approved sources; the original Step 7.8 
 
 ### Approved contract
 
-- **World geometry:** finite two-dimensional hexagonal tessellation of environmental patches.
-- **Patch adjacency:** six edge-sharing neighbors for an interior patch; fewer at finite boundaries; no wraparound.
+- **World geometry:** finite three-dimensional stack of uniform-depth axial-hex patch prisms. Every patch shares invariant world-configured depth h. Patch identity is (q,r,k); vertical column extent is represented by the number of explicitly present patches at each (q,r). The initial single-cell MVS uses one patch depth.
+- **Patch adjacency:** six lateral edge-sharing neighbors within a layer; explicitly present patches directly above/below at the same (q,r) are vertical neighbors. No implicit patch creation or wraparound. Vertical adjacency does not imply automatic transfer.
 - **Environmental redistribution:** material redistribution may occur only between edge-adjacent patches, subject to material-specific transport properties, local gradients, barriers and environmental conditions. Transfers conserve quantities; no automatic pooling.
 - **Organism movement:** twelve distinct base travel headings, evenly spaced at 30° intervals (0°, 30°, …, 330°) in a defined world reference frame. These are distinct headings, not twelve modes mapped onto the six patch neighbors.
 - **Spatial separation:** organism position and movement displacement are represented independently of patch identity and the six-neighbor environmental transport graph. Organisms may travel at any of the twelve headings across patch boundaries.
@@ -161,7 +161,7 @@ Stable patch identity, material definitions and inventories, patch-local conditi
 
 ### Contracts deliberately left open
 
-The hex coordinate/indexing convention (axial `(q, r)`), pointy-top physical mapping, center spacing/depth, explicit finite patch-set boundary, and continuous organism position representation are now specified. Organism positions use world-frame Cartesian `(x, y)` coordinates in metres, which may be negative. Footprints are explicit sets of axial patch coordinates and are not inferred from position, heading, or a prescribed body shape. Movement distance/rate calibration, path interpolation/collision tolerance, geometric position-to-footprint mapping, and detailed boundary/barrier interaction remain open. Do not infer them from the twelve-heading decision.
+The hex coordinate/indexing convention (axial `(q, r)`), pointy-top physical mapping, centre spacing, uniform patch depth h, discrete layer index k, explicit finite 3D patch-set membership, and continuous organism position representation are now specified at the abstract level. Numerical d/h, column gap/overhang rules, vertical footprint mapping, inter-layer physics and persistence migration remain open. Organism positions use world-frame Cartesian `(x, y)` coordinates in metres, which may be negative. Footprints are explicit sets of axial patch coordinates and are not inferred from position, heading, or a prescribed body shape. Movement distance/rate calibration, path interpolation/collision tolerance, geometric position-to-footprint mapping, and detailed boundary/barrier interaction remain open. Do not infer them from the twelve-heading decision.
 
 ### Required implementation-map and test changes
 
@@ -171,3 +171,10 @@ The Environment/World/Spatial Transport contract uses hex-patch identity and six
 ## Approved spatial-model supersession — 2026-12-01
 
 Any earlier mapping language that describes a square patch grid or four/eight-direction patch adjacency is superseded. The approved environment is a finite pointy-top hexagonal tessellation indexed by axial coordinates `(q, r)`, with six edge-sharing neighbors. Organism movement has twelve distinct 30-degree headings, independently represented from patch adjacency. The physical center mapping is `X = X₀ + d(q + r/2)`, `Y = Y₀ + (√3/2)dr`, where `d` is the center-to-center spacing. Environmental redistribution, when implemented, is limited to adjacent patches and must preserve material identity and quantity. This supersession does not imply movement, occupancy, collision, or transport execution is complete.
+
+
+## Approved spatial-model amendment — EVO-WORLD-002 (2026-12-04)
+
+Every patch has one uniform invariant depth h. The world is three-dimensional by stacking patches vertically; patch identity is (q,r,k). A vertical column may contain a different count of uniform-depth patches from another column, representing different local vertical extents without variable patch geometry. Six lateral axial-hex neighbors remain within each layer; explicitly present patches directly above/below at the same (q,r) are vertical neighbors. The initial single-cell MVS uses one patch depth; one layer is not a permanent ceiling.
+
+This supersedes the earlier 2D-only/continuous nonuniform per-patch depth representation. The connected-water equalization target by water-surface elevation remains approved at a high level, but its discrete-layer reconciliation is open. Cross-layer movement, transport, diffusion, collision, barriers, boundary behavior, water-surface/bed datum, top-patch partial fill, dynamic layer changes and persistence require separate contracts. Uniform h is a world-geometry invariant, not a per-patch genome trait. See EVO-WORLD-002 decision record.
