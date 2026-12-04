@@ -1594,7 +1594,7 @@ The founder may be fully seeded at T0, but post-T0 renewal uses ordinary operati
 
 The matrix maps FM-01–FM-13 to primary and conditional D1–D10 dependencies and clarifies three distinct concepts: functional-machinery capability (what the organism can do), transformation/operation category (what kind of state change is performed), and AUD-089 transaction integrity (how requests are evaluated, validated, atomically committed and safely retried).
 
-“Seven transactions” is clarified as shorthand for the seven D1–D7 operation/transaction categories, not seven atomic transaction instances or independent engines. D8–D10 coordinate processes; underlying operations own direct material and ATP effects. D1/D4 and D2/D5 remain distinct according to actual state transition and ownership boundaries. D9 replication and D10 growth are not M1 baseline requirements, but their omission is not a permanent evolutionary prohibition.
+“Seven transactions” refers to the seven functional transformation categories (1–7), not D1–D7 and not seven atomic transaction instances. D1–D7 are the seven named fundamental transformation definitions in the initial profile; D8–D10 are ProcessDefinitions. D8–D10 coordinate processes; underlying operations own direct material and ATP effects. D1/D4 and D2/D5 remain distinct according to actual state transition and ownership boundaries. D9 replication and D10 growth are not M1 baseline requirements, but their omission is not a permanent evolutionary prohibition.
 
 The cross-reference is a dependency map only. Exact realizers, typed inputs/outputs, constituent and energy/cofactor accounting, capacities, executable vertical slices, tests and M1 viability remain open.
 
