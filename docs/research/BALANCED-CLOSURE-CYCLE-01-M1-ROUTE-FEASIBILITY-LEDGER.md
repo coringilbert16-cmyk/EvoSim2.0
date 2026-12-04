@@ -1,0 +1,110 @@
+# Balanced Closure Cycle 1 — M1 Route Feasibility Ledger
+
+**Record:** BCC1-M1-ROUTE-01  
+**Date:** 2026-12-04  
+**Status:** Initial route ledger populated; only abstract D1/D2/water interfaces have established direct effects. Most biological routes remain open.  
+**Authority:** AUD-089, AUD-105–130; BCC1-M1-GRAPH-01; BCC1-IFC-01; branch implementation/step-0-foundation source inspection.
+
+## 1. Ledger rules
+
+Each row carries source, typed input/output, realizer, structure, ATP, spatial access, transaction owner and acceptance evidence. The ledger distinguishes:
+- **Established:** approved interface/effect at its stated abstraction.
+- **Specified/open:** a contract or functional class exists, but route inputs/evidence are incomplete.
+- **Unresolved:** no defensible route/effect is available.
+- **Conditional:** applies only if the profile enables that operation.
+- **Founder-seeded:** permitted in G1 t0 state; not proof of post-t0 continuity.
+
+A route is feasible only when every required material, realizer, structure, energy, environment/spatial and transaction dependency is satisfied. A capability label does not create machinery. Unknown is not zero. D8–D10 coordinate operations and do not own underlying material/energy effects.
+
+## 2. Initial M1 route feasibility table
+
+| Route / capability | Source and typed inputs | Output / disposition | Candidate realizer class | Structure dependency | ATP / other energy | Spatial access | Transaction / owner | Status and acceptance |
+|---|---|---|---|---|---|---|---|---|
+| D1 glucose uptake | Local patch abiotic glucose; represented chemical identity and finite quantity | Equal environment debit / organism R6 glucose-equivalent credit; no conversion | Selective passive glucose transport class; exact transporter/kinetics open | Selective cytoplasmic membrane; condition/permeability | Direct ATP = 0; no gradient/transport law selected | Organism footprint must include source patch; local access only | D1 atomic transfer; Environment patch + organism R6; AUD-089 | **Specified/open**: internal free-glucose activity/gradient, realizer, capacity and source quantity. D1-01+ |
+| D2 homolactic fermentation | Organism R6 glucose-equivalent; any required co-inputs still to be resolved | Lactate-equivalent product plus approved abstract ATP yield | Homolactic fermentation machinery class | Functional internal machinery; expression/precursor continuity | +2 ATP per glucose-equivalent reacted; other effects/co-inputs not fully closed | Organism internal; no patch transfer in conversion | D2 atomic conversion; organism material + ATP owners | **Partially established**: abstract yield; full reaction/co-input/machinery/capacity feasibility open. D2 acceptance set |
+| D3 product export | Organism lactate-equivalent product | Equal organism debit / same local patch credit | Product export transport class, conditional on export | Cytoplasmic membrane and export machinery | Unresolved; not assumed ATP-neutral | Destination is local patch in organism footprint | D3 atomic transfer; organism product + Environment patch | **Conditional/open**: export disposition, transporter and energy coupling. D3 acceptance set |
+| Passive water exchange | Local environmental water ↔ organism R1 | Equal quantity debit/credit; signed passive net flux | Baseline membrane permeability; optional channel realizer not required | Cytoplasmic membrane selective barrier; PG mechanical support | Direct ATP = 0; mechanical/turgor energy separate if modeled | Same local patch; no pooling | mvs.water.passive_membrane_exchange; Environment water + organism R1; AUD-089 | **Contract specified/open**: quantity basis, water-potential/flux law, permeability and cell mechanics. R1-01–27 specified |
+| D4 abiotic source acquisition | Explicit finite abiotic source species at local patch | Whole compatible source material to organism acquired-material inventory | Source-specific acquisition/transport class | Compatible membrane/interface and capacity | Unresolved | Patch-local access via footprint | D4 atomic transfer; Environment patch + acquired-material owner | **Unresolved** for N/P/S/cofactor/precursor source species and routes. IFC-01/02 |
+| D5 source/precursor processing | Typed acquired materials and required co-inputs | Typed intermediates/products plus coproducts/residuals; constituent balance | Target-specific processing machinery class | Internal machinery/assembly condition | Unresolved | Internal; source acquisition already local | D5 atomic conversion; organism acquired/intermediate owners | **Unresolved** complete recipes, constituent partitions, route capacity and energy. IFC-02/03 |
+| D6 PG precursor synthesis/loading | Compatible typed D5 intermediates and precursor/cofactor inputs; reusable carrier state | UDP-sugar/stem/bridge precursor and mutually exclusive carrier/cargo state changes | Aggregate precursor synthesis, stem/bridge formation and carrier-loading classes | Functional machinery; carrier partition ownership | Unresolved | Internal | D6 atomic synthesis/loading; organism material/carrier owners | **Specified/open** by AUD-126/129; exact source route, operation mapping, carrier chemistry/energy open. PG-REP-01–20 specified |
+| D7 PG incorporation | Compatible PG precursors, lipid-carrier state and existing sacculus | Structure-owned aggregate PG composition/architecture updated; carrier/cargo reconciled | Translocation, polymerization and cross-linking capability classes | PG sacculus; cytoplasmic membrane interface; carrier states | Unresolved | Internal membrane/wall interface | PG-specific D7 atomic assembly; free precursor/carrier + PG structure owners | **Specified/open**: operation granularity, insertion/assembly contract, energy and mechanical outcome open. PG acceptance cases |
+| Membrane renewal | Compatible membrane constituent pools and assembly inputs | Structure-owned membrane composition/condition updated; old material disposition explicit | Lipid/headgroup production, membrane assembly/insertion and remodeling classes | Cytoplasmic membrane | Unresolved | Internal membrane boundary | D5/D6 supply + membrane-targeted D7; D8 coordinates | **Unresolved** route/recipe, assembly and lifecycle/energy. IFC-04 |
+| Essential machinery replacement | Amino-acid/other typed precursor and cofactor inputs; finite heritable instructions | New functional machinery structure/realizer; old structure explicitly repaired/replaced/lost | Template reading, translation/monomer activation, polymerization, maturation/folding and assembly classes | Information system plus internal machinery/assembly structures | Unresolved | Internal | Expression/synthesis/assembly atomic operations; material/energy/structure owners; D8 coordinates maintenance | **Specified/open** functional interfaces; minimum dependency order and full source/energy route open. IFC-05 |
+| Repair / remodeling | Existing structure, damage/condition evidence, compatible replacement constituents | Target condition/composition changes with explicit before/after and residual accounting | Target-specific repair/remodeling machinery class | Membrane, PG or machinery target | Unresolved | Target structure location/interface | D8 process coordination; underlying D5/D6/D7 and lifecycle operation own commits | **Unresolved** triggers, granularity, feasibility and energy. IFC-04 |
+| Deliberate deconstruction/recovery | Structure selected for controlled dismantling | Explicit recovered fraction to owned material inventory; unrecovered fraction to residuals | Controlled deconstruction machinery class | Target structure | Unresolved | Target structure location | mvs.functional_structure.deconstruction_recovery; structure/material owners | **Operation identity established; route/yield/energy open**. Recovery never presumed complete |
+| Causal loss/degradation | Structure/material under explicit causal loss event | Explicit loss and residual disposition; no automatic recovered credit | Degradation/loss machinery or modeled causal damage class | Target structure | Unresolved | Target structure location/environment as defined | mvs.functional_structure.loss_degradation; structure/residual owners | **Operation identity established; causes, products/residuals and energy open** |
+| Spatial movement (MVS scope) | Organism live position, heading, footprint and local world topology | Validated new position/heading/footprint/occupancy | Movement/locomotion realizer class; not selected | Cell envelope and organism geometry | Unresolved; no movement ATP cost assumed | Existing horizontal twelve headings; vertical transition only if explicitly enabled | Spatial transition authority and transaction mapping to be reconciled | **Scope requirement; mechanics, footprint translation, collision/path and cost open** |
+| M1 viability horizon | All seven essential functions, finite environment and founder seed | Sustained functioning without unaccounted state changes | Combined capability graph | All essential structures | Full operation-level energy closure required | Valid local patch access and physical operating envelope | All underlying atomic operations under AUD-089 | **Not established**; no simulation or executed viability test claimed |
+
+## 3. Route-closure dependency clusters
+
+### RFL-A — Glucose and energy control path
+D1 → R6 → D2 → lactate-equivalent + ATP; optional D3 export. D1/D2 are the strongest abstract control rows. Close the glucose gradient, transporter class, D2 co-inputs/capacity and first-operation ATP feasibility together. D3 remains independent and conditional.
+
+### RFL-B — Water and envelope stability
+Local environmental water ↔ R1 via the approved passive exchange operation; membrane is selective barrier, PG mechanical support. Close water basis/flux, volume/turgor and envelope mechanics without duplicating water or energy ownership.
+
+### RFL-C — Source-to-structure supply
+D4 → D5 → D6 → target-specific D7. Must be populated separately for membrane, PG and essential machinery. Each row traces whole-source provenance, typed constituents, compatible intermediates, coproducts/residuals and energy. No route closes by assuming precursor presence.
+
+### RFL-D — Information-to-machinery continuity
+Founder payload/carrier/expression machinery may be seeded; post-t0 essential machinery replacement requires expression, precursor, energy, assembly and old-structure disposition. M2 payload copying/carrier allocation remains separate.
+
+### RFL-E — Lifecycle and spatial continuity
+D8 coordinates; underlying operations commit. Explicit loss differs from deliberate recovery. Local material access follows footprint. Uniform-depth stacked layers add no implied vertical transfer or movement.
+
+## 4. Step 0.1 source-code verification
+
+Repository: coringilbert16-cmyk/EvoSim2.0  
+Branch: implementation/step-0-foundation  
+Inspected source files:
+- crates/evosim-core/src/environment.rs
+- crates/evosim-core/src/configuration.rs
+- crates/evosim-core/src/material.rs
+- crates/evosim-core/src/quantity.rs
+- crates/evosim-core/src/lib.rs
+
+### 4.1 Patch phase-volume ledger — source implementation verified
+
+- PatchPhaseVolumes stores explicit aqueous, mineral-solid, organic-particle and other-occupied volumes, plus optional unoccupied/non-liquid volume.
+- The API distinguishes an absent ledger from an explicitly present all-zero ledger.
+- Occupied/represented volume is summed with checked arithmetic.
+- World construction compares represented phase volume with geometric patch volume and rejects over-capacity values.
+- Configuration metadata is field-specific and carries status/provenance; validation checks patch identity, profile scope, duplicate/missing fields and consistency between status and value presence. Required unresolved values block configuration validation.
+- Simulation snapshot/restore copies phase-volume metadata.
+- Inline unit tests are present for category preservation, occupied/represented totals, over-capacity rejection including explicit unoccupied space, optional absence, absent-vs-explicit-zero semantics, required unresolved values, missing/duplicate fields, unit/profile mismatch and status/value mismatch.
+
+### 4.2 Material-density property — source implementation verified
+
+- MassDensityKgPerCubicMetre is a distinct positive finite typed quantity.
+- MaterialDensityProperty is pinned to material ID/version and carries density, semantic basis, physical phase, reference temperature/pressure, source and uncertainty.
+- Density bases distinguish pure-substance reference, particulate bulk, effective aggregate and mixture/solution; phases distinguish aqueous, liquid, gas, solid and mixed.
+- Uncertainty is either an explicit range or a nonempty rationale for unreported uncertainty.
+- MaterialCatalog verifies that a density property references an exact existing material definition/version.
+- The source explicitly states that the property does not itself authorize mass-to-volume conversion; callers must choose a compatible density basis and approved volume convention.
+- Inline unit tests are present for positive/finite typing, metadata retention, version/source validation and exact catalog resolution/rejection.
+
+### 4.3 Verification boundary
+
+**Source-level implementation presence is verified.** The board's partial Step 0.1 claim is supported by the inspected branch source. The relevant test definitions are present in source, but **tests were not executed in this audit**. No cargo test/build/CI result is claimed.
+
+### 4.4 Remaining implementation questions
+
+- Whether every intended Step 0.1 contract is covered beyond these two features.
+- Whether density-to-volume conversion is implemented anywhere else and, if so, whether it requires an explicit compatible basis/profile convention.
+- Whether phase-volume ledger updates are transactionally tied to material inventory changes or remain configuration-time state only.
+- Whether vertical stacking/layer topology is represented in code; no evidence was inspected establishing it.
+- Whether runtime schema serialization, persistence and acceptance tests fully reconcile with board contracts.
+
+## 5. Immediate next work
+
+1. Populate the source and precursor rows with evidence-backed candidate routes only after identifying which source species are necessary for the selected M1 capabilities.
+2. Close the operation energy matrix in lockstep with those rows; retain unknown effects as blockers.
+3. Map each membrane/PG/machinery lifecycle operation to an exact underlying atomic operation contract without giving D8 ownership of biological effects.
+4. Reconcile the functional information-expression classes to the current canonical schema and realizer/capability representation.
+5. Inspect the remaining Step 0.1 code and tests, then run the approved repository test/build workflow when an execution environment is available.
+6. Add vertical-layer code only after the spatial relation is approved; the single-layer M1 profile does not require inventing it now.
+
+## 6. Non-claims
+
+This ledger does not select exact environmental species, precursor recipes, genes/enzymes, molecular machinery inventory, ATP coefficients, kinetic laws, vertical topology, geometry values or scheduler rules. Source inspection is not test execution. No M1 viability or simulation result is claimed.
