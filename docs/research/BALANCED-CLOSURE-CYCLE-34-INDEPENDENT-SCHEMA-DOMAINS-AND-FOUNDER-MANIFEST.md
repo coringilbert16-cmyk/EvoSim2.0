@@ -96,16 +96,37 @@ BCC31/BCC3 already define the required checklist. BCC34 does not create a parall
 | Biological condition/lifecycle | T0 condition, damage/loss state and only those gates needed to validate enabled operations | Exact condition model/fields remain open; future repair/renewal is an ordinary post-T0 operation |
 | Enabled-operation gates | Explicit references to enabled D1/D2 and their T0 prerequisites; unresolved required gates block | Reuse BCC30/BCC21 contracts; do not duplicate process definitions or encode future products as T0 stock |
 
-### 4.1 R1–R10 definition boundary
+### 4.1 Canonical R1–R10 functional identities
 
-Do not infer ten enum variants, ten identical quantity fields, or a common unit from the notation R1–R10. The implementation must trace each pool identifier to its canonical definition, material/quantity basis, ownership and unresolved/present semantics before creating a typed collection.
+The authoritative Materials — Resource Families & Accounting decision defines all ten internal functional identities. These are aggregate accounting categories, not individual molecules or a closed environmental inventory.
 
-The following limited mappings are already supported:
+| Pool | Canonical functional identity | Founder-state interpretation |
+|---|---|---|
+| R1 | Water | Organism-owned functional water pool supporting reaction-medium and transport/processing functions |
+| R2 | Amino-acid building blocks | Compatible amino-acid building-block pool supporting protein production |
+| R3 | Functional proteins | Available functional protein material; once assembled into machinery/structures, composition belongs to the assembled structure rather than a duplicate free pool |
+| R4 | Lipid precursors | Inputs for functional lipid production |
+| R5 | Functional lipids | Boundary/membrane material and other configured lipid functions |
+| R6 | Usable carbohydrates | Inputs to energy transformations and synthesis; D1's designated glucose-equivalent destination |
+| R7 | Stored carbohydrates | Reserve material; mobilization into usable carbohydrate is not implied without a compatible operation |
+| R8 | Structural carbohydrates | Structural-carbohydrate resource where required; it is not automatically peptidoglycan |
+| R9 | Information-material precursors | Functional inputs for maintaining or copying heritable information-bearing material/state |
+| R10 | Heritable information-bearing material/state | Physical material carrying finite heritable information; the abstract genome/information content remains distinct from its carrier |
 
-- **R1:** organism-owned water pool; its passive exchange contract is specified, while quantitative flux/mechanics remain open.
-- **R6:** designated organism-owned glucose-equivalent destination for D1; D1 debits the exact local patch source and credits R6 equally, with no conversion and direct ATP effect zero.
-- **R3 demand:** BCC25 defines a symbolic proteinogenic L-amino-acid demand envelope for aggregate machinery renewal. That demand equation does not, by itself, authorize an invented Rust pool enum or establish every field of an R3 runtime record.
-- Other R-pool identities, quantity bases and runtime field definitions must be sourced from their canonical contracts before implementation. Untraced definitions remain unresolved.
+**ATP is separate:** it is the single intracellular spendable energy currency, not an eleventh R-type and not a material pool.
+
+**Demand clarification:** BCC25's symbolic proteinogenic L-amino-acid demand is the constituent demand for renewing selected R3 functional machinery. Those amino-acid building blocks are R2 inputs; the equation does not redefine R3 as an amino-acid pool.
+
+**Ownership and conversion boundaries:**
+- R1 is organism-owned; environmental water remains local environmental material. Passive exchange transfers equal compatible quantities between the local patch and R1.
+- D1 transfers local environmental glucose to R6 with equal source debit and destination credit, no conversion, and direct ATP delta zero.
+- R2 building blocks are not credited merely because a source contains nitrogen or amino-acid constituents; compatible acquisition/processing routes are required.
+- R3/R5/R8 material incorporated into assembled structures is structure-owned and is no longer simultaneously available as free pool stock.
+- R6 usable carbohydrate and R7 stored carbohydrate are distinct; storage does not imply mobilization.
+- R8 is not a generic label for PG. PG retains its separately defined aggregate structure/chemotype and precursor/assembly requirements.
+- R9 precursors and R10 carrier material are distinct from the abstract heritable information payload. Information copying is M2; R9 is a baseline M1 gate only if the selected carrier/maintenance design requires post-T0 material renewal.
+
+**Still unresolved before Rust pool types are finalized:** exact quantity basis and typed quantity representation for each profile-enabled pool; exact material identities/composition for heterogeneous or profile-specific inputs; present/explicitly-absent/unresolved field representation for each pool; ATP identity/basis/reserve semantics; and the selected profile's actual finite quantities. Step 7.2 establishes the dimensional policy (molar amount where a defined compound supports it; explicit alternative bases for non-molecular/bulk materials) but leaves the exact basis for each R pool open. Do not assume all ten pools share one unit or one `MaterialQuantity` variant.
 
 ### 4.2 Explicit non-duplication rules
 
@@ -163,7 +184,7 @@ Initialization performs validation and materialization only. It does not perform
 - Founder Rust state records, staged initializer and snapshot schema integration.
 - Any biochemical route, D1/D2 executable feasibility, post-T0 maintenance, transaction runtime or M1 viability.
 
-**Next safe source step:** first implement the independent version-domain correction and its focused tests, without adding organism state. In parallel, finish a source-trace table for all R1–R10 canonical definitions. Only after that trace is complete should the minimum typed founder records be authored. Keep the Development Checklist completion counts unchanged until code and evidence meet each item's stated completion level.
+**Next safe source step:** implement/verify the independent version-domain correction once CI is diagnosable. The canonical R1–R10 functional identities are now traced; next resolve only their profile-relevant quantity bases and present/absent/unresolved field semantics, then author minimum typed founder records. Do not reopen the already-established functional identities or invent a common unit. Keep the Development Checklist completion counts unchanged until code and evidence meet each item's stated completion level.
 
 No Rust source code, numerical founder values, biochemical routes, checklist completion status or M1 viability status are changed or claimed by BCC34.
 
@@ -185,3 +206,8 @@ The independent version-domain correction has now been implemented on `implement
 
 CI VERIFICATION FOLLOW-UP — BCC34 SOURCE IMPLEMENTATION — 2026-12-04
 Push run #47456169145 (code commit `6fd2f42ccc295ee17b8dfa741f6af9ee50986473`) and documentation sync run #47456246015 both completed with Rust engine and GUI typecheck/build jobs reporting failure. Both runs expose null step lists and null job-log URLs. The failing command, whether compilation/tests began, and the cause remain unknown. No test/build pass or specific source defect is established. CI observability remains blocked; retrying without diagnostics would not resolve the cause. Source changes are on `implementation/step-0-foundation`; PR #3 remains open/unmerged and its head is separate. No checklist completion or M1 viability status changes.
+
+
+## 9. Canonical resource-identity trace — board source read-back
+
+The Materials — Resource Families & Accounting board card (`shape:materials-resource-families`) was read directly during BCC34 and its complete functional identity table is now transcribed in §4.1. This closes the identity crosswalk that the earlier BCC34 draft had conservatively left as an open source lookup. The remaining implementation question is not what R1–R10 mean; it is the profile-specific quantity basis, typed representation and field-state semantics for each enabled pool. Preserve the distinctions between R2 amino-acid building blocks and R3 functional proteins; R6 usable and R7 stored carbohydrates; R8 structural carbohydrate and the separate PG structure; and R9 precursors, R10 physical carrier and opaque heritable information content.
