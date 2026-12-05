@@ -5,6 +5,8 @@
 //! each retaining its own catalog-pinned quantity basis. ATP is a distinct
 //! organism-owned energy currency and is not an R1–R10 material pool.
 
+use std::collections::HashSet;
+
 use crate::{
     identity::MaterialDefinitionId,
     material::MaterialInventoryEntry,
@@ -73,6 +75,9 @@ pub enum ResourcePoolContents {
 pub enum ResourcePoolError {
     EmptyPresentPool,
     DuplicateMaterialEntry,
+    IncompleteResourcePoolSet,
+    DuplicateResourceCategory,
+    DuplicateMaterialOwnership,
 }
 
 impl std::fmt::Display for ResourcePoolError {
@@ -83,6 +88,15 @@ impl std::fmt::Display for ResourcePoolError {
             }
             Self::DuplicateMaterialEntry => {
                 f.write_str("a resource pool cannot contain duplicate material ID/version entries")
+            }
+            Self::IncompleteResourcePoolSet => {
+                f.write_str("organism resource state must contain exactly one record for each R1-R10 category")
+            }
+            Self::DuplicateResourceCategory => {
+                f.write_str("organism resource state cannot contain a category more than once")
+            }
+            Self::DuplicateMaterialOwnership => {
+                f.write_str("one material ID/version cannot be owned by multiple internal resource pools")
             }
         }
     }
@@ -161,6 +175,72 @@ impl AtpReserve {
 
     pub fn checked_sub(self, amount: AmountOfSubstanceMol) -> Result<Self, QuantityError> {
         Ok(Self::new(self.amount.checked_sub(amount)?))
+    }
+}
+
+
+ 
+/// One authoritative organism-owned aggregate for all ten internal resource
+/// categories and the single ATP reserve. This is a resource/energy substate,
+/// not yet the complete organism state root.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismResourceState {
+    pools: [ResourcePoolState; 10],
+    atp_reserve: AtpReserve,
+}
+
+impl OrganismResourceState {
+    pub fn new(
+        mut pools: Vec<ResourcePoolState>,
+        atp_reserve: AtpReserve,
+    ) -> Result<Self, ResourcePoolError> {
+        if pools.len() != InternalResourceType::ALL.len() {
+            return Err(ResourcePoolError::IncompleteResourcePoolSet);
+        }
+
+        pools.sort_by_key(|pool| pool.resource_type().ordinal());
+        for (index, pool) in pools.iter().enumerate() {
+            if pool.resource_type().ordinal() as usize != index + 1 {
+                if index > 0
+                    && pools[index - 1].resource_type().ordinal()
+                        == pool.resource_type().ordinal()
+                {
+                    return Err(ResourcePoolError::DuplicateResourceCategory);
+                }
+                return Err(ResourcePoolError::IncompleteResourcePoolSet);
+            }
+        }
+
+        // A catalog-pinned material quantity has one owner. It cannot appear
+        // in two R-pools, even when the two functional labels differ.
+        let mut owners = HashSet::new();
+        for pool in &pools {
+            if let ResourcePoolContents::Present(entries) = pool.contents() {
+                for entry in entries {
+                    let key = (entry.material_id().clone(), entry.material_version());
+                    if !owners.insert(key) {
+                        return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                    }
+                }
+            }
+        }
+
+        let pools = pools
+            .try_into()
+            .map_err(|_| ResourcePoolError::IncompleteResourcePoolSet)?;
+        Ok(Self { pools, atp_reserve })
+    }
+
+    pub fn pools(&self) -> &[ResourcePoolState; 10] {
+        &self.pools
+    }
+
+    pub fn pool(&self, resource_type: InternalResourceType) -> &ResourcePoolState {
+        &self.pools[resource_type.ordinal() as usize - 1]
+    }
+
+    pub const fn atp_reserve(&self) -> AtpReserve {
+        self.atp_reserve
     }
 }
 
@@ -263,6 +343,78 @@ mod tests {
                 ResourcePoolContents::Present(vec![duplicate.clone(), duplicate])
             ),
             Err(ResourcePoolError::DuplicateMaterialEntry)
+        );
+    }
+
+
+    fn empty_pool_set() -> Vec<ResourcePoolState> {
+        InternalResourceType::ALL
+            .into_iter()
+            .map(|kind| {
+                ResourcePoolState::new(kind, ResourcePoolContents::ExplicitlyAbsent).unwrap()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn organism_resource_state_requires_exactly_one_of_each_pool() {
+        let atp = AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap());
+        let state = OrganismResourceState::new(empty_pool_set(), atp).unwrap();
+        assert_eq!(state.pools().len(), 10);
+        assert_eq!(
+            state.pool(InternalResourceType::HeritableInformationMaterial).resource_type(),
+            InternalResourceType::HeritableInformationMaterial
+        );
+
+        let mut missing = empty_pool_set();
+        missing.pop();
+        assert_eq!(
+            OrganismResourceState::new(missing, atp),
+            Err(ResourcePoolError::IncompleteResourcePoolSet)
+        );
+
+        let mut duplicate = empty_pool_set();
+        duplicate[9] = ResourcePoolState::new(
+            InternalResourceType::Water,
+            ResourcePoolContents::ExplicitlyAbsent,
+        )
+        .unwrap();
+        assert_eq!(
+            OrganismResourceState::new(duplicate, atp),
+            Err(ResourcePoolError::DuplicateResourceCategory)
+        );
+    }
+
+    #[test]
+    fn organism_resource_state_prevents_cross_pool_material_double_ownership() {
+        let mut pools = empty_pool_set();
+        let water = entry(
+            "material:shared",
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        );
+        let amino = entry(
+            "material:shared",
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        );
+        pools[0] = ResourcePoolState::new(
+            InternalResourceType::Water,
+            ResourcePoolContents::Present(vec![water]),
+        )
+        .unwrap();
+        pools[1] = ResourcePoolState::new(
+            InternalResourceType::AminoAcidBuildingBlocks,
+            ResourcePoolContents::Present(vec![amino]),
+        )
+        .unwrap();
+
+        assert_eq!(
+            OrganismResourceState::new(
+                pools,
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap())
+            ),
+            Err(ResourcePoolError::DuplicateMaterialOwnership)
         );
     }
 
