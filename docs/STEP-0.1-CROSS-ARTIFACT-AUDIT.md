@@ -1278,3 +1278,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC61 source implementation cross-reference — 2026-12-05
 
 [BCC61](research/BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md) integrates optional typed capability instances into OrganismMachineryState, validates identity/class/host against existing functional realizers, and preserves the binding through OrganismStateAggregate revalidation. It also adds distinct external-aqueous/internal-cytosol free-substrate state with explicit material identity/version, amount, volume and provenance. It does not yet derive those observations from patch/organism inventories, validate against a genome profile owner, supply chemical activity/transport law, or implement the D1 evaluator. Tests are authored, not verified; CI runner allocation remains blocked. No D1/M1 acceptance is claimed.
+
+
+## BCC62 source implementation cross-reference — 2026-12-05
+
+[BCC62](research/BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md) adds exact capability substrate identity/version references, profile-pinned chemical-activity evidence, and a read-only D1 feasibility evaluator pinned to a runtime revision. The evaluator requires Approved/Derived evidence and classifies Eligible/Blocked/Unresolved; Eligible is not a transport rate or transaction. The executable response law, source-derived external/internal glucose observations, membrane-area model, end-to-end tests and BCC53/BCC51/BCC52 integration remain open. CI has not executed steps; no source verification or M1 acceptance is claimed.
