@@ -78,6 +78,7 @@ impl SimulationRuntimeState {
             .ok_or(RuntimeStateError::OrganismNotFound)?;
         let patch = self.world.patch_at(patch_coordinate)
             .ok_or(RuntimeStateError::Environment(EnvironmentError::CoordinateNotPresent))?;
+        let source_patch_id = patch.id().clone();
         let source_index = patch.material_inventories().iter()
             .position(|entry| entry.material_id() == material_id)
             .ok_or(RuntimeStateError::SourceMaterialNotFound)?;
@@ -141,7 +142,7 @@ impl SimulationRuntimeState {
         self.organisms[organism_index] = replacement_organism;
 
         Ok(MaterialTransferReceipt {
-            source_patch_id: patch.id().clone(),
+            source_patch_id,
             organism_id: organism_id.clone(),
             material_id: material_id.clone(),
             material_version,
