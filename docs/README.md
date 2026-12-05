@@ -206,3 +206,8 @@ See [BCC58 — D1 Realizer-Trait Ownership and Configuration Source Map](researc
 ### BCC59 — Approved project direction and pre-evolution acceptance
 
 See [BCC59 — Approved Project Direction and Pre-Evolution Acceptance](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md). Captures the user's approval of generalized quantitative biology, finite explicit environment, finite heterogeneous bootstrap founder stock, sustained self-maintenance, successful reproduction/viable descendants and evolution only after reproduction works. M1/M2/M3 boundaries remain distinct: viable founder, reproduction, evolution. The combined pre-evolution proof requires M1 and M2.
+
+
+### BCC60 — Profile-pinned capability/realizer definition foundation
+
+See [BCC60 — Profile-Pinned Capability/Realizer Definition Foundation](research/BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md). Adds a reusable versioned profile-pinned capability/realizer definition, explicit provenance/status-bearing substrate and response-law evidence, distinct expression state and a host-structure instance reference. The schema is not yet integrated into the organism root; free-glucose state, D1 evaluator and execution remain open. CI verification is pending/opaque.
