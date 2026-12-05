@@ -256,3 +256,8 @@ The runtime scaffolding row in §2A now has an additional implementation home: `
 ## BCC51 source crosswalk correction — 2026-12-05
 
 `transaction.rs` now includes generic `VersionedState<S>::commit`, staging all fallible request/execution/transaction-registry updates before replacing the in-memory state value and revision. It enforces basis/result and cross-record identity links and at-most-one registered transaction per request. This is an in-memory exclusive-mutation boundary only; it is not yet integrated into `SimulationState`, durable/concurrent, or a domain-specific material/energy conservation validator. See [BCC51](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINATOR.md). Tests are authored but unverified.
+
+
+## BCC52 source crosswalk correction — 2026-12-05
+
+`runtime.rs` and `lib.rs` integrate the authoritative biological/environmental state root. SimulationState now owns one VersionedState containing World, OrganismStateAggregate values (including material pools/ATP and biological state) and SpatialOccupancy. `SimulationState::commit_runtime_state` delegates cross-owner publication to the BCC51/AUD-089 coordinator; snapshots retain the root and schema is now 2. Environment-configuration schema remains independent. Registration validates footprint/world/collision against the same world before adding the aggregate. No automatic founder publication, domain conservation validator, complete movement update, biological operation or M1 viability is implemented. See [BCC52](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIME-ROOT-INTEGRATION.md). Tests are authored but unverified.
