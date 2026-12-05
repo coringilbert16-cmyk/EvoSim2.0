@@ -150,3 +150,8 @@ See [BCC46 — ExecutionAttempt Lifecycle State-Machine Implementation](research
 ### BCC47 — Process execution and ordered attempt history
 
 See [BCC47 — Process Execution and Ordered Attempt History](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATTEMPT-HISTORY.md) for ProcessExecution identity, pinned definition/organism references, ordered attempt history and the explicit verification boundary.
+
+
+### BCC48 — Operation request identity and outcome layer
+
+See [BCC48 — Operation Request Identity and Outcome Layer](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md) for the OperationRequest reference envelope, process/external origin distinction and five approved request outcomes, with transaction reconciliation and atomic commit explicitly outstanding.
