@@ -425,3 +425,8 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### BCC55 — D1 passive-uptake evidence contract (2026-12-05)
 
 [BCC55](BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md) specifies the minimum physical evidence needed before the existing D1 transfer-accounting primitive can be used as passive glucose uptake. It distinguishes internal free glucose from aggregate R6 and requires source-backed phase accessibility, external/internal activity, membrane area/selectivity, FM-02 expression/abundance and kinetic response, inward gradient, operating conditions and evaluation interval. The next code step is a read-only tri-state feasibility evaluator pinned to a SimulationState revision; only Eligible proposals may proceed to transaction staging/commit. No arbitrary capacity or parameter is introduced. D1 execution and M1 viability remain unproven; no checklist completion is recorded.
+
+
+### BCC56 — Bacterial passive glucose-facilitator evidence screen (2026-12-05)
+
+[BCC56](BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md) identifies *Zymomonas mobilis* Glf as a real bacterial facilitated-diffusion glucose-transport archetype. Evidence supports passive glucose entry independent of glucokinase, but cross-study substrate selectivity differs and kinetic values are not transferable to M1. No organism, transporter or numerical profile parameter is selected. The next closure is to resolve the model's abstract-vs-reference-organism profile strategy and the remaining BCC55 physical evidence inputs.
