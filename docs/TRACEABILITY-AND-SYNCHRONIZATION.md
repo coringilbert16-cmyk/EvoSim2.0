@@ -246,3 +246,8 @@ The runtime scaffolding row in §2A now has an additional implementation home: `
 ## BCC49 source crosswalk correction — 2026-12-05
 
 `operation_execution.rs` now supplies per-request OperationExecution identity/linkage and append-only ordered event references for evaluation, proposal, arbitration, diagnostics and request outcomes. It is exported from `lib.rs`. Local event ordinals are not simulation ticks or timestamps; durable history, detailed result schemas, Transaction/Commit records and atomic state mutation remain unimplemented. See [BCC49](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md). Tests are authored but unverified.
+
+
+## BCC50 source crosswalk correction — 2026-12-05
+
+`transaction.rs` now supplies an AUD-089 Transaction record and in-memory request/transaction uniqueness index. It links exactly one OperationRequest and its OperationExecution, pins the definition ID/version, and references scope, basis/result state, complete state-change records, conservation accounting, commit evidence and order. It does not apply changes, validate referenced conservation payloads, prove commit evidence, or provide durable/concurrent atomicity. The OperationRequest now also pins its exact definition version. See [BCC50](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UNIQUENESS.md). Tests are authored but unverified.
