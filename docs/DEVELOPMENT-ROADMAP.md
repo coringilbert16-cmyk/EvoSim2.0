@@ -918,3 +918,8 @@ See [BCC45](research/BALANCED-CLOSURE-CYCLE-45-M1-TARGET-DEMAND-AND-BOOTSTRAP-DE
 ## BCC46 — ExecutionAttempt lifecycle state-machine implementation — 2026-12-05
 
 See [BCC46](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLEMENTATION.md). The approved seven-state ExecutionAttempt transition relation is now implemented as a pure Rust state machine in `crates/evosim-core/src/execution.rs` and exported from `lib.rs`. Tests are authored but CI provides no inspectable steps/logs; no test pass is claimed. This is the first orchestration primitive only; ProcessExecution identity/history, OperationRequest/OperationExecution/Transaction records, atomic commits, D8 scheduling and biological execution remain open.
+
+
+## BCC47 — Process execution and ordered attempt history — 2026-12-05
+
+See [BCC47](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATTEMPT-HISTORY.md). Added typed ProcessExecution/ExecutionAttempt identities and in-memory ProcessExecution history pinned to a ProcessDefinition version and owning organism. Attempts receive ordered ordinals; failed attempts remain in history and retries append a new attempt. The approved lifecycle remains metadata-only. Tests are authored but unverified; no checklist completion or M1 viability change.
