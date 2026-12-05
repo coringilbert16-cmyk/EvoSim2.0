@@ -318,3 +318,8 @@ Capability substrate acceptance now pins material identity and version. Added pr
 ## BCC63 — Founder genome/profile binding — 2026-12-05
 
 Added GenomeProfileBinding between opaque genome ID/version and the generalized profile ID, held as configuration metadata by OrganismInformationState. OrganismStateAggregate preserves this binding and requires all typed capability instances to match it. No sequence-level genome detail or species selection is introduced. A versioned profile catalog and capability-definition resolution remain open. Tests are authored, not verified due CI runner allocation failure. See [BCC63](research/BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md).
+
+
+## BCC64 — D1 evaluator binding and exact-version guard — 2026-12-05
+
+D1 evaluation now binds to the actual FunctionalRealizerState, validates capability ID/definition version/profile/class/host and derives functional condition from the realizer. External/internal free-substrate evidence must match the capability profile, and accepted substrate identity/version must match exactly. A mismatch test is authored. CI still does not allocate runners; no test pass or D1 execution is claimed. See [BCC64](research/BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md).
