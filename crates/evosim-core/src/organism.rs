@@ -228,6 +228,16 @@ impl AcquiredMaterialInventory {
     pub fn contents(&self) -> &AcquiredMaterialContents {
         &self.contents
     }
+
+    pub fn has_positive_stock(&self) -> bool {
+        match &self.contents {
+            AcquiredMaterialContents::Present(entries) => entries
+                .iter()
+                .any(|entry| material_quantity_is_positive(entry.quantity())),
+            AcquiredMaterialContents::ExplicitlyAbsent
+            | AcquiredMaterialContents::Unresolved => false,
+        }
+    }
 }
 
 /// The single organism-owned ATP reserve.
