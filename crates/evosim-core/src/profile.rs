@@ -60,7 +60,28 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new() })
+    }
+
+    /// Declare the exact capability definitions required for founder readiness.
+    pub fn with_required_capabilities(mut self, required: Vec<CapabilityRequirement>) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(required.len());
+        for requirement in &required {
+            if !seen.insert(requirement.clone()) {
+                return Err(ProfileCatalogError::DuplicateRequiredCapability {
+                    capability_id: requirement.capability_id().clone(),
+                    capability_version: requirement.definition_version(),
+                });
+            }
+            if self.resolve_capability(requirement.capability_id(), requirement.definition_version()).is_none() {
+                return Err(ProfileCatalogError::RequiredCapabilityDefinitionNotFound {
+                    capability_id: requirement.capability_id().clone(),
+                    capability_version: requirement.definition_version(),
+                });
+            }
+        }
+        self.required_capabilities = required;
+        Ok(self)
     }
 
     pub fn id(&self) -> &ProfileId { &self.id }
