@@ -338,3 +338,8 @@ Added `founder_profile.rs` with `validate_founder_profile`, a read-only pre-publ
 ## BCC67 — Run-pinned profile catalog and founder validation — 2026-12-05
 
 Added an optional explicit profile-version pin to EnvironmentConfigurationMetadata and RunConfiguration; snapshot/environment matching includes it. SimulationConfig accepts a ProfileCatalog only if catalog version and exact profile ID/version match the run pins. SimulationState and SimulationSnapshot retain the catalog; restore revalidates those pins. SimulationState now exposes a founder-validation method bound to its retained catalog and run-owned pins. Legacy configurations without a profile-version pin remain explicitly unpinned. Compilation/tests are unverified due GitHub Actions usage limits. See [BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md).
+
+
+## BCC68 — Profile-required capabilities and founder completeness — 2026-12-05
+
+Added exact-version `CapabilityRequirement` declarations to ProfileDefinition and a validated `with_required_capabilities` builder. The run-bound founder validator rejects missing required typed capability instances. Existing profiles default to an empty requirement set pending approved profile population; no required capability set is invented. Presence does not establish expression, function, physical feasibility or M1 viability. CI/tests remain unverified. See [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md).
