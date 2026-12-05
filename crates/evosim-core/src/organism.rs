@@ -401,6 +401,7 @@ pub enum StructuralFunction {
 pub enum StructureStateError {
     EmptyPresentComposition,
     EmptyPresentStructureSet,
+    InvalidStructureDefinitionVersion,
     DuplicateStructureId,
     DuplicateStructureMaterial,
     DuplicateMaterialOwnership,
@@ -417,6 +418,9 @@ impl std::fmt::Display for StructureStateError {
             }
             Self::EmptyPresentStructureSet => {
                 f.write_str("a present organism structure set must contain at least one structure")
+            }
+            Self::InvalidStructureDefinitionVersion => {
+                f.write_str("structure definition version must be greater than zero")
             }
             Self::DuplicateStructureId => {
                 f.write_str("organism structure state contains a duplicate structure ID")
@@ -447,6 +451,7 @@ impl std::error::Error for StructureStateError {}
 pub struct StructureState {
     id: StructureId,
     kind: StructureKind,
+    definition_version: u32,
     composition: StructureComposition,
     integrity: StructuralIntegrity,
     function: StructuralFunction,
@@ -456,10 +461,14 @@ impl StructureState {
     pub fn new(
         id: StructureId,
         kind: StructureKind,
+        definition_version: u32,
         composition: StructureComposition,
         integrity: StructuralIntegrity,
         function: StructuralFunction,
     ) -> Result<Self, StructureStateError> {
+        if definition_version == 0 {
+            return Err(StructureStateError::InvalidStructureDefinitionVersion);
+        }
         if let StructureComposition::Present(entries) = &composition {
             if entries.is_empty() {
                 return Err(StructureStateError::EmptyPresentComposition);
@@ -476,6 +485,7 @@ impl StructureState {
         Ok(Self {
             id,
             kind,
+            definition_version,
             composition,
             integrity,
             function,
@@ -488,6 +498,10 @@ impl StructureState {
 
     pub const fn kind(&self) -> StructureKind {
         self.kind
+    }
+
+    pub const fn definition_version(&self) -> u32 {
+        self.definition_version
     }
 
     pub fn composition(&self) -> &StructureComposition {
@@ -659,7 +673,9 @@ impl OrganismStructureState {
         &self.pg_carrier
     }
 
-    pub fn is_fully_resolved(&self) -> bool {
+    /// Reports local representation completeness only; profile-required
+    /// structure kinds and operation compatibility are validated separately.
+    pub fn is_locally_resolved(&self) -> bool {
         matches!(
             &self.structures,
             OrganismStructureContents::Present(structures)
@@ -954,6 +970,7 @@ mod tests {
         StructureState::new(
             StructureId::new(id).unwrap(),
             kind,
+            1,
             composition,
             StructuralIntegrity::Intact,
             StructuralFunction::Functional,
@@ -967,6 +984,7 @@ mod tests {
             StructureState::new(
                 StructureId::new("structure:membrane").unwrap(),
                 StructureKind::CytoplasmicMembrane,
+                1,
                 StructureComposition::Present(Vec::new()),
                 StructuralIntegrity::Intact,
                 StructuralFunction::Functional,
@@ -983,6 +1001,7 @@ mod tests {
             StructureState::new(
                 StructureId::new("structure:membrane").unwrap(),
                 StructureKind::CytoplasmicMembrane,
+                1,
                 StructureComposition::Present(vec![item.clone(), item]),
                 StructuralIntegrity::Intact,
                 StructuralFunction::Functional,
