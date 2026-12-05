@@ -986,6 +986,7 @@ pub enum InformationStateError {
     EmptyCarrierReferenceSet,
     DuplicateCarrierReference,
     R10CarrierNotPresent,
+    R10CarrierQuantityNotPositive,
 }
 
 impl std::fmt::Display for InformationStateError {
@@ -1002,6 +1003,9 @@ impl std::fmt::Display for InformationStateError {
             }
             Self::R10CarrierNotPresent => {
                 f.write_str("every heritable information carrier reference must resolve in the R10 pool")
+            }
+            Self::R10CarrierQuantityNotPositive => {
+                f.write_str("every referenced R10 carrier material must have a positive quantity")
             }
         }
     }
@@ -1037,11 +1041,20 @@ impl OrganismInformationState {
                 return Err(InformationStateError::R10CarrierNotPresent);
             };
             for reference in information.carrier_materials() {
-                if !r10.iter().any(|entry| {
-                    entry.material_id() == reference.material_id()
-                        && entry.material_version() == reference.material_version()
-                }) {
-                    return Err(InformationStateError::R10CarrierNotPresent);
+                let carrier = r10
+                    .iter()
+                    .find(|entry| {
+                        entry.material_id() == reference.material_id()
+                            && entry.material_version() == reference.material_version()
+                    })
+                    .ok_or(InformationStateError::R10CarrierNotPresent)?;
+                let positive = match carrier.quantity() {
+                    MaterialQuantity::Amount(amount) => amount.value() > 0.0,
+                    MaterialQuantity::Mass(mass) => mass.value() > 0.0,
+                    MaterialQuantity::Count(count) => count > 0,
+                };
+                if !positive {
+                    return Err(InformationStateError::R10CarrierQuantityNotPositive);
                 }
             }
         }
@@ -1120,7 +1133,7 @@ pub struct OrganismConditionState {
 }
 
 impl OrganismConditionState {
-    pub const fn new(contents: OrganismConditionContents) -> Self {
+    pub fn new(contents: OrganismConditionContents) -> Self {
         Self { contents }
     }
 
