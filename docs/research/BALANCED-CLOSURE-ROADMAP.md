@@ -438,3 +438,7 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### BCC58 — D1 realizer-trait ownership source map (2026-12-05)
 
 [BCC58](BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md) maps the source boundary for implementing BCC55/BCC57. The current FM realizer state has no trait payload; generic parameter provenance exists but belongs to environment/run configuration; opaque information is not a genome configuration. The next reusable schema layer is a versioned genome-configured capability/realizer definition, with organism-owned dynamic expression and free-glucose state kept separate.
+
+### BCC59 — Approved direction and milestone sequencing (2026-12-05)
+
+[BCC59](BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md) records the user's approved project direction: generalized quantitative/coarse-grained biology; finite explicit environmental resources with no spontaneous creation or implicit replenishment; finite heterogeneous T0 bootstrap stock that does not replace acquisition; sustained founder maintenance; successful reproduction and viable offspring before evolution. M1, M2 and M3 remain distinct gates. Evolutionary dynamics are deferred until M2 reproduction acceptance is evidenced. Unknown quantities and scientific mechanisms remain unresolved rather than guessed.
