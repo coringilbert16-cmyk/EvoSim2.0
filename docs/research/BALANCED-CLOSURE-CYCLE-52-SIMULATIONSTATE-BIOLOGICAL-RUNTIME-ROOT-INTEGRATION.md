@@ -52,3 +52,8 @@ Tests are authored but **not verified**. The repository's CI has repeatedly retu
 ## 6. Next closure target
 
 Implement an authoritative cross-owner material transfer candidate against this root: exact local Patch inventory debit plus equal organism R6 credit, with no duplicate acquired-material credit, no conversion and direct ATP delta zero. Before wiring the operation, close the material-entry quantity arithmetic and inventory replacement APIs and validate complete conservation from the actual source/destination records. D1 remains blocked until its physical realizer, local availability, gradient and capacity basis are also resolved.
+
+
+## 7. CI and source read-back
+
+The source push triggered CI run [#47474125845](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47474125845) (run 1614). Rust engine and GUI typecheck/build jobs both report failure with null step lists and null log URLs; direct Rust job-log retrieval returns HTTP 404 / `BlobNotFound`. It is unknown whether compilation or tests started, so no build/test pass or source defect is established. Direct GitHub read-back confirms `runtime.rs` defines the root and `lib.rs` owns it through `VersionedState<SimulationRuntimeState>`, delegates commits, and retains it in snapshots. Source presence is not behavioral verification.
