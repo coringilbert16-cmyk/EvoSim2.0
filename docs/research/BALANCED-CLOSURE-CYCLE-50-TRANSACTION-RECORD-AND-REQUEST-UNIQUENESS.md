@@ -56,3 +56,8 @@ The references point to future authoritative records; they do not fabricate or d
 Build the atomic commit coordinator around authoritative state owners and immutable state-basis revalidation. It must ensure either every declared change plus the unique transaction record is accepted, or none is applied. Then connect the first approved D1 vertical slice only after its realizer, local source, capacity and physical feasibility contract are closed.
 
 No checklist completion or M1 viability status changes.
+
+
+## 6. CI follow-up
+
+The synchronization push triggered CI run [#47473014031](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47473014031) (run 1597). Both Rust engine and GUI typecheck/build jobs report failure with null step lists and null log URLs. Direct Rust job-log retrieval returned HTTP 404 / `BlobNotFound`. It is unknown whether compilation or tests started; no passing verification or specific source defect is established.
