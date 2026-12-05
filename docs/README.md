@@ -185,3 +185,8 @@ See [BCC53 — Exact Patch-to-R6 Material Transfer Accounting Primitive](researc
 ### BCC54 — D1 passive uptake physical-feasibility source audit
 
 See [BCC54 — D1 Passive Uptake Physical-Feasibility Source Audit](research/BALANCED-CLOSURE-CYCLE-54-D1-PASSIVE-UPTAKE-PHYSICAL-FEASIBILITY-SOURCE-AUDIT.md) for the remaining evidence gap between exact material transfer accounting and physically eligible passive glucose uptake.
+
+
+### BCC55 — D1 passive-uptake evidence contract
+
+See [BCC55 — D1 Passive-Uptake Evidence Contract and Evaluator Boundary](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md) for the minimum evidence needed to evaluate passive glucose uptake without inventing concentrations, transporter parameters, capacity or phase mappings. It distinguishes internal free glucose from aggregate R6 and defines a read-only Eligible/Blocked/Unresolved evaluator boundary. D1 remains unenabled pending profile evidence.
