@@ -667,7 +667,7 @@ impl OrganismStructureState {
                     && structures.iter().all(|structure| {
                         matches!(structure.composition(), StructureComposition::Present(_))
                     })
-        ) && !matches!(self.pg_carrier, PeptidoglycanCarrierContents::Unresolved)
+        ) && !matches!(&self.pg_carrier, PeptidoglycanCarrierContents::Unresolved)
     }
 }
 
@@ -859,6 +859,7 @@ mod tests {
             Err(QuantityError::Negative)
         );
     }
+
     #[test]
     fn acquired_material_inventory_preserves_present_absent_and_unresolved() {
         assert!(
