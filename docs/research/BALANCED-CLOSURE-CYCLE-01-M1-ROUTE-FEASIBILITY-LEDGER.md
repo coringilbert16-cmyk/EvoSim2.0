@@ -363,3 +363,14 @@ The push-triggered CI run #1339 for the BCC25 documentation commit 88643efd424dc
 ### CI follow-up — run #1346 (2026-12-04)
 
 The subsequent push-triggered CI run #1346 for commit 566f00362251fb7f81acbbdfb383d2497dda5747 also completed with failure in both GUI typecheck/build and Rust engine jobs. GitHub again returned no job-step records or retrievable logs. The failure cause and whether any command began remain unknown. No code test/build result is inferred and no passing CI claim is made.
+
+
+### 11.8 BCC26 — first machinery renewal comparison and PG target basis (2026-12-04)
+
+The [BCC26 renewal-target and PG-demand-basis contract](BALANCED-CLOSURE-CYCLE-26-M1-RENEWAL-TARGET-AND-PG-DEMAND-BASIS.md) compares the existing FM aggregate classes as candidates for the first post-T0 essential-machinery renewal demonstration. FM-02 glucose acquisition, FM-03 homolactic metabolism, FM-05/06 source acquisition/processing, FM-08 PG renewal, FM-09 membrane renewal and FM-11 expression/renewal are compared by functional role, dependency/circularity and unresolved resource burden.
+
+**Comparative result:** FM-03 is a strong candidate for the next detailed feasibility comparison because D1/D2 have the strongest existing abstract operation boundaries and D2 supports the ATP budget. It is not selected: no complete composition, energy, source or assembly comparison yet proves it is lower-burden than FM-02, and FM-11 remains a shared enabling dependency that must not be treated as free. FM-09 remains the selected membrane vertical slice; PG and membrane closure continue in parallel.
+
+BCC26 also defines PG demand semantics: a configured target amount (q_{PG}) with a declared versioned basis, precursor coefficients ν_i per target unit, and a separately declared bridge-occupancy descriptor (b) with an explicit denominator. Bridge-dependent D-Asp demand must reference that descriptor; no bridge ratio, repeat-unit basis or sacculus replacement fraction is invented. Repair/partial renewal/full replacement must be distinguished.
+
+**Still open:** FM-02/FM-03 common-basis comparison; selected aggregate composition and renewal unit; FM-11 enabling burden; PG target basis, chemotype, bridge denominator and coefficients; D-form generation/ligation; all material/ATP/cofactor balances; executable D8 maintenance. No route, implementation, test pass or M1 viability is claimed.
