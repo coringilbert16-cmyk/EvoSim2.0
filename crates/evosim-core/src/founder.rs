@@ -12,7 +12,12 @@ use crate::{
     configuration::RunConfiguration,
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
-    organism::OrganismStateAggregate,
+    organism::{
+        FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
+        InformationIntegrity, OrganismConditionContents, OrganismInformationContents,
+        OrganismLifecycleState, OrganismStateAggregate, OrganismStructureContents,
+        PeptidoglycanCarrierContents, StructureKind,
+    },
 };
 
 /// Required founder domains that are not yet represented by closed state
@@ -33,6 +38,159 @@ pub enum FounderStateDomain {
 pub enum FounderDomainStatus {
     Resolved,
     Unresolved,
+    Blocked,
+}
+
+/// The approved M1 baseline's qualitative founder requirements. The
+/// profile ID is supplied by the selected run; no profile ID or biological
+/// quantity is invented here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct M1BaselineRequirements {
+    profile_id: ProfileId,
+}
+
+impl M1BaselineRequirements {
+    const REQUIRED_STRUCTURES: [StructureKind; 2] = [
+        StructureKind::CytoplasmicMembrane,
+        StructureKind::PeptidoglycanSacculus,
+    ];
+
+    const REQUIRED_MACHINERY: [FunctionalMachineryClass; 13] = [
+        FunctionalMachineryClass::Fm01BoundaryPassiveExchange,
+        FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        FunctionalMachineryClass::Fm03HomolacticCarbonAtp,
+        FunctionalMachineryClass::Fm04LactateDisposition,
+        FunctionalMachineryClass::Fm05DefinedSourceAcquisition,
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+        FunctionalMachineryClass::Fm07AminoAcidSupply,
+        FunctionalMachineryClass::Fm08PeptidoglycanLifecycle,
+        FunctionalMachineryClass::Fm09MembraneLipidRenewal,
+        FunctionalMachineryClass::Fm10NucleotideCofactorSupply,
+        FunctionalMachineryClass::Fm11InformationExpressionMachineryRenewal,
+        FunctionalMachineryClass::Fm12IonPhOsmoticHomeostasis,
+        FunctionalMachineryClass::Fm13MaintenanceCoordination,
+    ];
+
+    pub fn new(profile_id: ProfileId) -> Self {
+        Self { profile_id }
+    }
+
+    pub fn profile_id(&self) -> &ProfileId {
+        &self.profile_id
+    }
+
+    pub const fn required_structure_kinds() -> &'static [StructureKind] {
+        &Self::REQUIRED_STRUCTURES
+    }
+
+    pub const fn required_machinery_classes() -> &'static [FunctionalMachineryClass] {
+        &Self::REQUIRED_MACHINERY
+    }
+
+    fn evaluate(&self, organism: &OrganismStateAggregate) -> Vec<FounderRequirementBlocker> {
+        let mut blockers = Vec::new();
+
+        if let OrganismStructureContents::Present(structures) =
+            organism.structures().structures()
+        {
+            for required in Self::REQUIRED_STRUCTURES {
+                let matching: Vec<_> = structures
+                    .iter()
+                    .filter(|structure| structure.kind() == required)
+                    .collect();
+                if matching.len() != 1 {
+                    blockers.push(FounderRequirementBlocker::StructureCardinalityMismatch {
+                        kind: required,
+                        actual_count: matching.len(),
+                    });
+                } else if !matching[0].has_positive_composition() {
+                    blockers.push(
+                        FounderRequirementBlocker::StructureCompositionNotPositive(required),
+                    );
+                }
+            }
+        }
+
+        match organism.structures().pg_carrier() {
+            PeptidoglycanCarrierContents::Present(carrier) if !carrier.has_positive_total() => {
+                blockers.push(FounderRequirementBlocker::PgCarrierNotPositive);
+            }
+            PeptidoglycanCarrierContents::ExplicitlyAbsent => {
+                blockers.push(FounderRequirementBlocker::PgCarrierAbsent);
+            }
+            PeptidoglycanCarrierContents::Present(_)
+            | PeptidoglycanCarrierContents::Unresolved => {}
+        }
+
+        if let FunctionalMachineryContents::Present(realizers) =
+            organism.machinery().contents()
+        {
+            for required in Self::REQUIRED_MACHINERY {
+                let matching: Vec<_> = realizers
+                    .iter()
+                    .filter(|realizer| realizer.class() == required)
+                    .collect();
+                if matching.is_empty() {
+                    blockers.push(FounderRequirementBlocker::MissingMachineryClass(required));
+                } else if !matching.iter().any(|realizer| {
+                    realizer.condition() == FunctionalRealizerCondition::Functional
+                }) {
+                    blockers.push(
+                        FounderRequirementBlocker::NoFunctionalRealizerForClass(required),
+                    );
+                }
+            }
+        }
+
+        if let OrganismInformationContents::Present(information) =
+            organism.information().contents()
+        {
+            if information.integrity() != InformationIntegrity::Intact {
+                blockers.push(FounderRequirementBlocker::InformationCompromised);
+            }
+        }
+
+        if let OrganismConditionContents::Present(condition) =
+            organism.condition().contents()
+        {
+            if condition.lifecycle() != OrganismLifecycleState::Living {
+                blockers.push(FounderRequirementBlocker::FounderNotLiving);
+            }
+        }
+
+        blockers
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderRequirementBlocker {
+    StructureCardinalityMismatch {
+        kind: StructureKind,
+        actual_count: usize,
+    },
+    StructureCompositionNotPositive(StructureKind),
+    PgCarrierAbsent,
+    PgCarrierNotPositive,
+    MissingMachineryClass(FunctionalMachineryClass),
+    NoFunctionalRealizerForClass(FunctionalMachineryClass),
+    InformationCompromised,
+    FounderNotLiving,
+}
+
+impl FounderRequirementBlocker {
+    fn domain(&self) -> FounderStateDomain {
+        match self {
+            Self::StructureCardinalityMismatch { .. }
+            | Self::StructureCompositionNotPositive(_)
+            | Self::PgCarrierAbsent
+            | Self::PgCarrierNotPositive => FounderStateDomain::Structures,
+            Self::MissingMachineryClass(_) | Self::NoFunctionalRealizerForClass(_) => {
+                FounderStateDomain::EssentialMachinery
+            }
+            Self::InformationCompromised => FounderStateDomain::HeritableInformationAndCarrier,
+            Self::FounderNotLiving => FounderStateDomain::BiologicalCondition,
+        }
+    }
 }
 
 /// A profile/run-pinned founder candidate. This is a seed envelope, not a
@@ -69,13 +227,16 @@ impl FounderSeedEnvelope {
 pub struct FounderReadinessReport {
     organism_id: OrganismId,
     unresolved_domains: Vec<FounderStateDomain>,
+    blocked_requirements: Vec<FounderRequirementBlocker>,
 }
 
 impl FounderReadinessReport {
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
 
     pub fn status(&self, domain: FounderStateDomain) -> FounderDomainStatus {
-        if self.unresolved_domains.contains(&domain) {
+        if self.blocked_requirements.iter().any(|blocker| blocker.domain() == domain) {
+            FounderDomainStatus::Blocked
+        } else if self.unresolved_domains.contains(&domain) {
             FounderDomainStatus::Unresolved
         } else {
             FounderDomainStatus::Resolved
@@ -86,8 +247,12 @@ impl FounderReadinessReport {
         &self.unresolved_domains
     }
 
+    pub fn blocked_requirements(&self) -> &[FounderRequirementBlocker] {
+        &self.blocked_requirements
+    }
+
     pub fn is_publishable(&self) -> bool {
-        self.unresolved_domains.is_empty()
+        self.unresolved_domains.is_empty() && self.blocked_requirements.is_empty()
     }
 }
 
@@ -115,6 +280,7 @@ pub enum FounderAssessmentError {
     DuplicateOrganismId,
     RunIdMismatch,
     ProfileIdMismatch,
+    RequirementsProfileIdMismatch,
     InvalidSpatialState(EnvironmentError),
 }
 
@@ -125,6 +291,7 @@ impl std::fmt::Display for FounderAssessmentError {
             Self::DuplicateOrganismId => f.write_str("founder batch contains a duplicate organism ID"),
             Self::RunIdMismatch => f.write_str("founder seed run ID does not match the active run"),
             Self::ProfileIdMismatch => f.write_str("founder seed profile ID does not match the active profile"),
+            Self::RequirementsProfileIdMismatch => f.write_str("M1 founder requirements do not match the active profile"),
             Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
         }
     }
@@ -140,10 +307,14 @@ pub fn assess_founder_batch(
     run: &RunConfiguration,
     world: &World,
     existing_occupancy: &SpatialOccupancy,
+    requirements: &M1BaselineRequirements,
     seeds: &[FounderSeedEnvelope],
 ) -> Result<FounderBatchAssessment, FounderAssessmentError> {
     if seeds.is_empty() {
         return Err(FounderAssessmentError::EmptyFounderBatch);
+    }
+    if requirements.profile_id() != run.profile_id() {
+        return Err(FounderAssessmentError::RequirementsProfileIdMismatch);
     }
 
     let mut seen = HashSet::with_capacity(seeds.len());
@@ -180,9 +351,11 @@ pub fn assess_founder_batch(
         }
         unresolved_domains.push(FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance);
         unresolved_domains.push(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility);
+        let blocked_requirements = requirements.evaluate(seed.organism());
         reports.push(FounderReadinessReport {
             organism_id: seed.organism_id().clone(),
             unresolved_domains,
+            blocked_requirements,
         });
     }
 
