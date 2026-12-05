@@ -85,3 +85,5 @@ See [BCC33 — Source-level Founder-State Implementation Map](research/BALANCED-
 
 ## Balanced closure cycle 34
 - [BCC34 — Independent Schema Domains and Founder Manifest](research/BALANCED-CLOSURE-CYCLE-34-INDEPENDENT-SCHEMA-DOMAINS-AND-FOUNDER-MANIFEST.md)
+
+- BCC34 schema-separation implementation: `research/BALANCED-CLOSURE-CYCLE-34-INDEPENDENT-SCHEMA-DOMAINS-AND-FOUNDER-MANIFEST.md`
