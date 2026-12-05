@@ -964,3 +964,8 @@ See [BCC54](research/BALANCED-CLOSURE-CYCLE-54-D1-PASSIVE-UPTAKE-PHYSICAL-FEASIB
 
 
 **BCC54 board-source refinement:** The authoritative D1 card further specifies that the gradient needs an internal *free-glucose* activity/concentration basis; total R6 cannot automatically represent this if it aggregates species. Realized capacity should emerge from expressed transporter abundance, affinity, turnover, selectivity, membrane area/condition and gradient, not an opaque independent cap. Step 7.11B.3's uniform dissolved-glucose concentration rule remains pending a numerical target and actual aqueous volumes. No transporter species or parameter selected.
+
+
+## BCC55 — D1 passive-uptake evidence contract — 2026-12-05
+
+See [BCC55](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md). Converted the BCC54 source audit into a minimum profile-pinned evidence contract and read-only evaluator specification. D1 remains the approved passive route. Physical uptake must be derived from external and internal free-glucose activity, accessible phases/volumes, membrane area/selectivity, FM-02 expression/abundance and sourced affinity/turnover/response under supported conditions. Total R6 is not internal free glucose; arbitrary capacity is prohibited. Evaluator outcomes are Eligible/Blocked/Unresolved and pin one state revision. No evaluator/runtime fields were added because profile values, source evidence and phase/kinetic semantics remain unresolved. D1 execution and M1 viability remain unproven; no checklist completion.
