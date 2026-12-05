@@ -160,7 +160,7 @@ impl std::error::Error for OperationRequestError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::identity::{InvalidId, OrganismId};
+    use crate::identity::InvalidId;
 
     fn id<T>(value: &str, constructor: impl FnOnce(String) -> Result<T, InvalidId>) -> T {
         constructor(value.to_owned()).expect("valid test identity")
