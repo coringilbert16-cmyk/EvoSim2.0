@@ -140,3 +140,8 @@ See [BCC43 — Founder Provenance and Pinned-Catalog Closure](research/BALANCED-
 ### BCC45 — M1 target-demand and bootstrap dependency closure
 
 See [BCC45 — M1 Target-Demand and Bootstrap Dependency Closure](research/BALANCED-CLOSURE-CYCLE-45-M1-TARGET-DEMAND-AND-BOOTSTRAP-DEPENDENCY-CLOSURE.md) for the consolidated symbolic demand equations, first-operation sequence, FM-02/FM-03 comparison boundary and D8/FM-11 continuity gates.
+
+
+### BCC46 — ExecutionAttempt lifecycle state-machine implementation
+
+See [BCC46 — ExecutionAttempt Lifecycle State-Machine Implementation](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLEMENTATION.md) for the pure Rust implementation of the approved seven-state attempt lifecycle and its verification boundary.
