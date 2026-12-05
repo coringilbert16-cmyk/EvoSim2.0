@@ -172,8 +172,6 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
-    pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
-
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
     }
@@ -294,6 +292,8 @@ impl<P> SimulationSnapshot<P> {
     pub fn environment_configuration(&self) -> &EnvironmentConfiguration<P> {
         &self.environment_configuration
     }
+
+    pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
