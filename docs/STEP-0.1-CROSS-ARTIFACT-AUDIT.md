@@ -1298,3 +1298,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC65 source implementation cross-reference — 2026-12-05
 
 [BCC65](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md) adds an exact-version ProfileCatalog and ProfileDefinition in `crates/evosim-core/src/profile.rs`, exported from `lib.rs`. It validates nonzero versions, duplicate profile versions, capability/profile scope and duplicate capability-definition versions; lookups have no latest-version fallback. The existing MaterialCatalog remains the sole material catalog. Founder/run configuration and snapshot provenance do not yet retain the ProfileCatalog or profile version, so genome/profile binding is not yet catalog-resolved at initialization. Tests are authored but unverified; no compile/test pass or M1 acceptance is claimed.
+
+
+## BCC66 source implementation cross-reference — 2026-12-05
+
+[BCC66](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md) adds a read-only founder profile validator in `crates/evosim-core/src/founder_profile.rs`. It resolves an exact profile version, requires a matching genome/profile binding, and resolves each typed capability instance by exact ID/version within that profile. It is not yet wired to the catalog version pinned in immutable run configuration/snapshots; no end-to-end initialization test or M1 acceptance is claimed. Tests and compilation remain unverified.
