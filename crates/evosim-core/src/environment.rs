@@ -369,6 +369,22 @@ impl Patch {
     pub const fn phase_volumes(&self) -> Option<&PatchPhaseVolumes> {
         self.phase_volumes.as_ref()
     }
+
+    /// Return this patch with a replacement authoritative inventory. Identity,
+    /// coordinate, conditions and resolved phase-volume state are preserved.
+    pub fn with_material_inventories(
+        self,
+        material_inventories: Vec<MaterialInventoryEntry>,
+    ) -> Result<Self, EnvironmentError> {
+        let mut replacement = Self::new(
+            self.id,
+            self.coordinate,
+            material_inventories,
+            self.conditions,
+        )?;
+        replacement.phase_volumes = self.phase_volumes;
+        Ok(replacement)
+    }
 }
 
 /// Continuous world-frame Cartesian position in metres. Coordinates may be
@@ -714,6 +730,17 @@ impl World {
         self.patches
             .iter()
             .find(|patch| patch.coordinate() == coordinate)
+    }
+
+    /// Return a revalidated World with exactly one existing patch replaced.
+    /// The replacement must retain the original patch identity and coordinate.
+    pub fn replace_patch(&self, replacement: Patch) -> Result<Self, EnvironmentError> {
+        let index = self.patches.iter().position(|patch| {
+            patch.id() == replacement.id() && patch.coordinate() == replacement.coordinate()
+        }).ok_or(EnvironmentError::CoordinateNotPresent)?;
+        let mut patches = self.patches.clone();
+        patches[index] = replacement;
+        Self::new(self.id.clone(), self.geometry, self.boundary.clone(), patches)
     }
 
     /// Return only extant adjacent patches, in the contract's canonical order.
