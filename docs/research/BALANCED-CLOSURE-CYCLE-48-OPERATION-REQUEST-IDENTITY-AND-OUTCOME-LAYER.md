@@ -20,7 +20,7 @@ Implements the initial source layer for Transformation Matrix Register §§10.15
 Added `crates/evosim-core/src/request.rs` and exported it from `lib.rs`.
 
 - `OperationRequestOrigin` distinguishes process origin (both parent references) from explicit external context.
-- `OperationRequest` stores a typed request ID, transformation-definition ID, origin, opaque input/target references and ordered outcome history.
+- `OperationRequest` stores a typed request ID, exact transformation-definition ID/version, origin, opaque input/target references and ordered outcome history.
 - Request identity and semantic reference fields are private with read-only accessors; there are no mutators for those fields.
 - `OperationRequestOutcome` contains the five approved dispositions.
 - `handling_rule()` distinguishes terminal outcomes, same-request Deferred reevaluation, Failed retry only after no-commit confirmation, and Indeterminate reconciliation before retry.
@@ -59,3 +59,6 @@ No checklist completion or M1 viability status changes.
 ## 6. CI follow-up
 
 The synchronization push triggered CI run [#47472693281](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47472693281) (run 1579). Both GUI typecheck/build and Rust engine jobs report failure with null step lists and null log URLs. Direct Rust job-log retrieval returned HTTP 404 / `BlobNotFound`. It is unknown whether compilation or tests started; no pass or source defect is established. Verification remains blocked by CI observability.
+
+
+**BCC50 source refinement:** The request now requires and pins a nonblank exact transformation-definition version. This closes the definition-version field in AUD-089's request record; canonical semantic payload, prior-request lineage, creation time and context-reference schema remain open.
