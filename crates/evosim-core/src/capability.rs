@@ -1,0 +1,410 @@
+//! Versioned, genome/profile-configured functional capability definitions.
+//!
+//! Immutable capability definitions are kept separate from mutable expression
+//! state and from environment configuration. This module establishes the
+//! ownership boundary; it does not select a transporter, transport law,
+//! substrate set, or numeric kinetic parameter for M1.
+
+use crate::{
+    configuration::{ParameterProvenance, ParameterStatus},
+    identity::{CapabilityId, MaterialDefinitionId, ProfileId, StructureId},
+    organism::FunctionalMachineryClass,
+};
+
+/// A profile-scoped evidence value. Unresolved values carry provenance but no
+/// numeric or categorical default; resolved values must carry an explicit
+/// value. This mirrors the project's configuration provenance semantics
+/// without making organism capability state part of EnvironmentConfiguration.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EvidenceValue<T> {
+    status: ParameterStatus,
+    value: Option<T>,
+    provenance: ParameterProvenance,
+}
+
+impl<T> EvidenceValue<T> {
+    pub fn new(
+        status: ParameterStatus,
+        value: Option<T>,
+        provenance: ParameterProvenance,
+        profile_id: &ProfileId,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if provenance.profile_scope() != profile_id {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        match (status, value.is_some()) {
+            (ParameterStatus::Unresolved, true) => {
+                return Err(CapabilityDefinitionError::UnresolvedValueHasPayload);
+            }
+            (ParameterStatus::Unresolved, false) => {}
+            (_, false) => return Err(CapabilityDefinitionError::ResolvedValueMissing),
+            (_, true) => {}
+        }
+        Ok(Self { status, value, provenance })
+    }
+
+    pub const fn status(&self) -> ParameterStatus {
+        self.status
+    }
+
+    pub fn value(&self) -> Option<&T> {
+        self.value.as_ref()
+    }
+
+    pub fn provenance(&self) -> &ParameterProvenance {
+        &self.provenance
+    }
+
+    pub const fn is_resolved(&self) -> bool {
+        !matches!(self.status, ParameterStatus::Unresolved)
+    }
+}
+
+/// A sourced, versioned response-law reference. The law's equations and
+/// coefficients live in a separately governed model definition; this
+/// reference does not embed or invent them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransportResponseLawReference {
+    law_id: String,
+    law_version: u32,
+    supported_domain: String,
+}
+
+impl TransportResponseLawReference {
+    pub fn new(
+        law_id: impl Into<String>,
+        law_version: u32,
+        supported_domain: impl Into<String>,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        let law_id = law_id.into();
+        let supported_domain = supported_domain.into();
+        if law_id.trim().is_empty() || supported_domain.trim().is_empty() {
+            return Err(CapabilityDefinitionError::EmptyLawReference);
+        }
+        if law_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        Ok(Self { law_id, law_version, supported_domain })
+    }
+
+    pub fn law_id(&self) -> &str {
+        &self.law_id
+    }
+
+    pub const fn law_version(&self) -> u32 {
+        self.law_version
+    }
+
+    pub fn supported_domain(&self) -> &str {
+        &self.supported_domain
+    }
+}
+
+/// Immutable genome/profile-configured capability and physical-realizer
+/// definition. It is referenced by an organism instance; it does not own
+/// membrane material, expression, or current internal substrate quantity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CapabilityRealizerDefinition {
+    capability_id: CapabilityId,
+    definition_version: u32,
+    profile_id: ProfileId,
+    machinery_class: FunctionalMachineryClass,
+    accepted_substrates: EvidenceValue<Vec<MaterialDefinitionId>>,
+    response_law: EvidenceValue<TransportResponseLawReference>,
+}
+
+impl CapabilityRealizerDefinition {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        capability_id: CapabilityId,
+        definition_version: u32,
+        profile_id: ProfileId,
+        machinery_class: FunctionalMachineryClass,
+        accepted_substrates: EvidenceValue<Vec<MaterialDefinitionId>>,
+        response_law: EvidenceValue<TransportResponseLawReference>,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if definition_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        if accepted_substrates.provenance().profile_scope() != &profile_id
+            || response_law.provenance().profile_scope() != &profile_id
+        {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if let Some(substrates) = accepted_substrates.value() {
+            if substrates.is_empty() {
+                return Err(CapabilityDefinitionError::EmptySubstrateSet);
+            }
+            for (index, substrate) in substrates.iter().enumerate() {
+                if substrates[..index].contains(substrate) {
+                    return Err(CapabilityDefinitionError::DuplicateSubstrate);
+                }
+            }
+        }
+        Ok(Self {
+            capability_id,
+            definition_version,
+            profile_id,
+            machinery_class,
+            accepted_substrates,
+            response_law,
+        })
+    }
+
+    pub fn capability_id(&self) -> &CapabilityId {
+        &self.capability_id
+    }
+
+    pub const fn definition_version(&self) -> u32 {
+        self.definition_version
+    }
+
+    pub fn profile_id(&self) -> &ProfileId {
+        &self.profile_id
+    }
+
+    pub const fn machinery_class(&self) -> FunctionalMachineryClass {
+        self.machinery_class
+    }
+
+    pub fn accepted_substrates(&self) -> &EvidenceValue<Vec<MaterialDefinitionId>> {
+        &self.accepted_substrates
+    }
+
+    pub fn response_law(&self) -> &EvidenceValue<TransportResponseLawReference> {
+        &self.response_law
+    }
+
+    pub const fn is_evidence_complete(&self) -> bool {
+        self.accepted_substrates.is_resolved() && self.response_law.is_resolved()
+    }
+}
+
+/// Mutable organism-owned expression/abundance state for one configured
+/// capability instance. A value is meaningful only with its explicit unit,
+/// source, rationale and profile provenance. No default expression is inferred.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CapabilityExpressionState {
+    status: ParameterStatus,
+    relative_abundance: Option<f64>,
+    provenance: ParameterProvenance,
+}
+
+impl CapabilityExpressionState {
+    pub fn new(
+        status: ParameterStatus,
+        relative_abundance: Option<f64>,
+        provenance: ParameterProvenance,
+        profile_id: &ProfileId,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if provenance.profile_scope() != profile_id {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        match (status, relative_abundance) {
+            (ParameterStatus::Unresolved, Some(_)) => {
+                return Err(CapabilityDefinitionError::UnresolvedValueHasPayload);
+            }
+            (ParameterStatus::Unresolved, None) => {}
+            (_, None) => return Err(CapabilityDefinitionError::ResolvedValueMissing),
+            (_, Some(value)) if !value.is_finite() || value < 0.0 => {
+                return Err(CapabilityDefinitionError::InvalidExpressionAbundance);
+            }
+            (_, Some(_)) => {}
+        }
+        if provenance.unit_symbol() != "1" {
+            return Err(CapabilityDefinitionError::ExpressionUnitMustBeDimensionless);
+        }
+        Ok(Self { status, relative_abundance, provenance })
+    }
+
+    pub const fn status(&self) -> ParameterStatus {
+        self.status
+    }
+
+    pub const fn relative_abundance(&self) -> Option<f64> {
+        self.relative_abundance
+    }
+
+    pub fn provenance(&self) -> &ParameterProvenance {
+        &self.provenance
+    }
+
+    pub const fn is_resolved(&self) -> bool {
+        !matches!(self.status, ParameterStatus::Unresolved)
+    }
+}
+
+/// Organism-owned instance binding immutable capability definition version to
+/// an existing host structure and its mutable expression state. Structural
+/// material remains owned only by the structure aggregate.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CapabilityInstanceState {
+    capability_id: CapabilityId,
+    definition_version: u32,
+    host_structure: StructureId,
+    expression: CapabilityExpressionState,
+}
+
+impl CapabilityInstanceState {
+    pub fn new(
+        definition: &CapabilityRealizerDefinition,
+        host_structure: StructureId,
+        expression: CapabilityExpressionState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if expression.provenance().profile_scope() != definition.profile_id() {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        Ok(Self {
+            capability_id: definition.capability_id().clone(),
+            definition_version: definition.definition_version(),
+            host_structure,
+            expression,
+        })
+    }
+
+    pub fn capability_id(&self) -> &CapabilityId {
+        &self.capability_id
+    }
+
+    pub const fn definition_version(&self) -> u32 {
+        self.definition_version
+    }
+
+    pub fn host_structure(&self) -> &StructureId {
+        &self.host_structure
+    }
+
+    pub fn expression(&self) -> &CapabilityExpressionState {
+        &self.expression
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CapabilityDefinitionError {
+    InvalidVersion,
+    ProfileScopeMismatch,
+    UnresolvedValueHasPayload,
+    ResolvedValueMissing,
+    EmptyLawReference,
+    EmptySubstrateSet,
+    DuplicateSubstrate,
+    InvalidExpressionAbundance,
+    ExpressionUnitMustBeDimensionless,
+}
+
+impl std::fmt::Display for CapabilityDefinitionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidVersion => f.write_str("capability and response-law versions must be nonzero"),
+            Self::ProfileScopeMismatch => f.write_str("capability evidence provenance must match its profile scope"),
+            Self::UnresolvedValueHasPayload => f.write_str("unresolved capability evidence cannot carry a value"),
+            Self::ResolvedValueMissing => f.write_str("resolved capability evidence must carry a value"),
+            Self::EmptyLawReference => f.write_str("transport response-law reference must identify a law and supported domain"),
+            Self::EmptySubstrateSet => f.write_str("a resolved substrate-acceptance set cannot be empty"),
+            Self::DuplicateSubstrate => f.write_str("substrate-acceptance set cannot contain duplicate material identities"),
+            Self::InvalidExpressionAbundance => f.write_str("relative expression abundance must be finite and nonnegative"),
+            Self::ExpressionUnitMustBeDimensionless => f.write_str("relative expression abundance provenance must use unit symbol 1"),
+        }
+    }
+}
+
+impl std::error::Error for CapabilityDefinitionError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::identity::{MaterialDefinitionId, ProfileId};
+
+    fn provenance(profile: &ProfileId, unit: &str) -> ParameterProvenance {
+        ParameterProvenance::new(unit, "test evidence", "test-only provenance", profile.clone()).unwrap()
+    }
+
+    #[test]
+    fn unresolved_definition_traits_remain_explicit_and_do_not_gain_defaults() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance(&profile, "material identity"), &profile,
+        ).unwrap();
+        let law = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance(&profile, "law reference"), &profile,
+        ).unwrap();
+        let definition = CapabilityRealizerDefinition::new(
+            CapabilityId::new("capability:d1-passive-glucose").unwrap(),
+            1,
+            profile,
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            accepted,
+            law,
+        ).unwrap();
+        assert!(!definition.is_evidence_complete());
+        assert!(definition.accepted_substrates().value().is_none());
+        assert!(definition.response_law().value().is_none());
+    }
+
+    #[test]
+    fn expression_state_rejects_unresolved_payload_and_invalid_abundance() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            CapabilityExpressionState::new(
+                ParameterStatus::Unresolved, Some(0.0), provenance(&profile, "1"), &profile,
+            ),
+            Err(CapabilityDefinitionError::UnresolvedValueHasPayload)
+        );
+        assert_eq!(
+            CapabilityExpressionState::new(
+                ParameterStatus::Provisional, Some(f64::NAN), provenance(&profile, "1"), &profile,
+            ),
+            Err(CapabilityDefinitionError::InvalidExpressionAbundance)
+        );
+    }
+
+    #[test]
+    fn definition_rejects_cross_profile_evidence() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let other = ProfileId::new("profile:other").unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance(&other, "material identity"), &other,
+        ).unwrap();
+        let law = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance(&profile, "law reference"), &profile,
+        ).unwrap();
+        assert_eq!(
+            CapabilityRealizerDefinition::new(
+                CapabilityId::new("capability:d1-passive-glucose").unwrap(),
+                1, profile, FunctionalMachineryClass::Fm02GlucoseAcquisition, accepted, law,
+            ),
+            Err(CapabilityDefinitionError::ProfileScopeMismatch)
+        );
+    }
+
+    #[test]
+    fn expression_abundance_requires_dimensionless_provenance() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            CapabilityExpressionState::new(
+                ParameterStatus::Provisional, Some(0.0), provenance(&profile, "mol"), &profile,
+            ),
+            Err(CapabilityDefinitionError::ExpressionUnitMustBeDimensionless)
+        );
+    }
+
+    #[test]
+    fn duplicate_substrate_identity_is_rejected() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Derived, Some(vec![glucose.clone(), glucose]),
+            provenance(&profile, "material identity"), &profile,
+        ).unwrap();
+        let law = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance(&profile, "law reference"), &profile,
+        ).unwrap();
+        assert_eq!(
+            CapabilityRealizerDefinition::new(
+                CapabilityId::new("capability:d1-passive-glucose").unwrap(),
+                1, profile, FunctionalMachineryClass::Fm02GlucoseAcquisition, accepted, law,
+            ),
+            Err(CapabilityDefinitionError::DuplicateSubstrate)
+        );
+    }
+}
