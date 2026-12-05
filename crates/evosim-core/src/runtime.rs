@@ -12,7 +12,7 @@ use crate::{
     identity::{MaterialDefinitionId, OrganismId, PatchId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
-        InternalResourceType, OrganismMaterialState, OrganismStateAggregate,
+        InternalResourceType, OrganismStateAggregate,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{MaterialQuantity, QuantityError},
@@ -228,3 +228,184 @@ impl fmt::Display for RuntimeStateError {
     }
 }
 impl std::error::Error for RuntimeStateError {}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        environment::{
+            BoundaryCondition, EnvironmentalConditions, OrganismHeading, OrganismSpatialState,
+            Patch, SpatialFootprint, WorldGeometry, WorldOrigin, WorldPosition,
+        },
+        identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, StructureId, WorldId},
+        organism::{
+            AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+            BiologicalConditionState, FunctionalMachineryClass, FunctionalMachineryContents,
+            FunctionalRealizerCondition, FunctionalRealizerState, OrganismConditionContents,
+            OrganismConditionState, OrganismInformationContents, OrganismInformationState,
+            OrganismMachineryState, OrganismMaterialState, OrganismResourceState,
+            OrganismStructureContents, OrganismStructureState, OrganismLifecycleState,
+            PeptidoglycanCarrierContents, ResourcePoolState, StructureComposition,
+            StructureKind, StructureState, StructuralFunction, StructuralIntegrity,
+        },
+        quantity::{
+            AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue,
+            PressurePascal, TemperatureKelvin,
+        },
+    };
+
+    fn inventory_entry(id: &str, quantity: MaterialQuantity) -> MaterialInventoryEntry {
+        MaterialInventoryEntry::new(MaterialDefinitionId::new(id).unwrap(), 1, quantity).unwrap()
+    }
+
+    fn world() -> World {
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![inventory_entry(
+                "material:glucose",
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            )],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        World::new(
+            WorldId::new("world:test").unwrap(),
+            geometry,
+            BoundaryCondition::Closed,
+            vec![patch],
+        ).unwrap()
+    }
+
+    fn organism(r6_contents: ResourcePoolContents) -> OrganismStateAggregate {
+        let pools = InternalResourceType::ALL.into_iter().map(|kind| {
+            let contents = if kind == InternalResourceType::UsableCarbohydrates {
+                r6_contents.clone()
+            } else {
+                ResourcePoolContents::ExplicitlyAbsent
+            };
+            ResourcePoolState::new(kind, contents).unwrap()
+        }).collect();
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                pools,
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
+                inventory_entry("material:composite-seed", MaterialQuantity::Mass(MassKg::new(1.0).unwrap())),
+            ])).unwrap(),
+        ).unwrap();
+        let membrane = StructureState::new(
+            StructureId::new("structure:membrane").unwrap(),
+            StructureKind::CytoplasmicMembrane,
+            1,
+            StructureComposition::Present(vec![inventory_entry(
+                "material:membrane-composition",
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            )]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![membrane]),
+            PeptidoglycanCarrierContents::ExplicitlyAbsent,
+            &materials,
+        ).unwrap();
+        let machinery = OrganismMachineryState::new(
+            FunctionalMachineryContents::Present(vec![FunctionalRealizerState::new(
+                CapabilityId::new("capability:glucose-uptake").unwrap(),
+                FunctionalMachineryClass::Fm02GlucoseAcquisition,
+                StructureId::new("structure:membrane").unwrap(),
+                FunctionalRealizerCondition::Functional,
+                Vec::new(),
+            )]),
+            &structures,
+        ).unwrap();
+        let information = OrganismInformationState::new(OrganismInformationContents::Unresolved, &materials).unwrap();
+        let condition = OrganismConditionState::new(OrganismConditionContents::Present(
+            BiologicalConditionState::new(OrganismLifecycleState::Living, None).unwrap(),
+        ));
+        OrganismStateAggregate::new(
+            OrganismId::new("organism:1").unwrap(),
+            OrganismSpatialState::new(
+                WorldPosition::new(0.0, 0.0).unwrap(),
+                OrganismHeading::H0,
+                SpatialFootprint::new(vec![PatchCoordinate::new(0, 0)]).unwrap(),
+            ),
+            materials,
+            structures,
+            machinery,
+            information,
+            condition,
+        ).unwrap()
+    }
+
+    #[test]
+    fn patch_to_r6_transfer_debits_and_credits_equal_typed_quantity_once() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+
+        let receipt = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        ).unwrap();
+
+        assert_eq!(receipt.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()));
+        let source = runtime.world().patch_at(PatchCoordinate::new(0, 0)).unwrap()
+            .material_inventories().iter().find(|entry| entry.material_id().as_str() == "material:glucose").unwrap();
+        assert_eq!(source.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()));
+
+        let organism = &runtime.organisms()[0];
+        let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Present(entries) = r6.contents() else { panic!("R6 should now be present") };
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].quantity(), receipt.quantity());
+        assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.0).unwrap());
+        assert_eq!(organism.materials().acquired_material().contents(),
+            &AcquiredMaterialContents::Present(vec![inventory_entry("material:composite-seed", MaterialQuantity::Mass(MassKg::new(1.0).unwrap()))]));
+    }
+
+    #[test]
+    fn insufficient_source_leaves_candidate_unchanged() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::Quantity(QuantityError::Negative)));
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn unresolved_r6_blocks_transfer_without_debiting_source() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Unresolved)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::UnresolvedR6));
+        assert_eq!(runtime, before);
+    }
+}
