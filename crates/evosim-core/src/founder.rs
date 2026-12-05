@@ -13,10 +13,12 @@ use crate::{
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
     organism::{
-        FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
+        AcquiredMaterialContents, FunctionalMachineryClass, FunctionalMachineryContents,
+        FunctionalRealizerCondition,
         InformationIntegrity, OrganismConditionContents, OrganismInformationContents,
         OrganismLifecycleState, OrganismStateAggregate, OrganismStructureContents,
-        PeptidoglycanCarrierContents, StructureComposition, StructureKind,
+        PeptidoglycanCarrierContents, StructuralFunction, StructuralIntegrity,
+        StructureComposition, StructureKind,
     },
 };
 
@@ -28,6 +30,7 @@ pub enum FounderStateDomain {
     EssentialMachinery,
     HeritableInformationAndCarrier,
     BiologicalCondition,
+    AcquiredMaterialInventory,
     AcquiredMaterialCompatibilityAndProvenance,
     ProfileRequirednessAndBootstrapFeasibility,
 }
@@ -103,14 +106,24 @@ impl M1BaselineRequirements {
                         kind: required,
                         actual_count: matching.len(),
                     });
-                } else if matches!(
-                    matching[0].composition(),
-                    StructureComposition::Present(_)
-                ) && !matching[0].has_positive_composition()
-                {
-                    blockers.push(
-                        FounderRequirementBlocker::StructureCompositionNotPositive(required),
-                    );
+                } else {
+                    let structure = matching[0];
+                    if matches!(
+                        structure.composition(),
+                        StructureComposition::Present(_)
+                    ) && !structure.has_positive_composition()
+                    {
+                        blockers.push(
+                            FounderRequirementBlocker::StructureCompositionNotPositive(required),
+                        );
+                    }
+                    if structure.integrity() != StructuralIntegrity::Intact
+                        || structure.function() != StructuralFunction::Functional
+                    {
+                        blockers.push(
+                            FounderRequirementBlocker::StructureNotIntactAndFunctional(required),
+                        );
+                    }
                 }
             }
         }
@@ -137,13 +150,38 @@ impl M1BaselineRequirements {
                 if matching.is_empty() {
                     blockers.push(FounderRequirementBlocker::MissingMachineryClass(required));
                 } else if !matching.iter().any(|realizer| {
+                    let host_is_functional = match organism.structures().structures() {
+                        OrganismStructureContents::Present(structures) => structures
+                            .iter()
+                            .find(|structure| structure.id() == realizer.host_structure())
+                            .is_some_and(|structure| {
+                                structure.integrity() == StructuralIntegrity::Intact
+                                    && structure.function() == StructuralFunction::Functional
+                            }),
+                        OrganismStructureContents::Unresolved => false,
+                    };
                     realizer.condition() == FunctionalRealizerCondition::Functional
+                        && host_is_functional
                 }) {
                     blockers.push(
                         FounderRequirementBlocker::NoFunctionalRealizerForClass(required),
                     );
                 }
             }
+        }
+
+        match organism.materials().acquired_material().contents() {
+            AcquiredMaterialContents::Present(_) if !organism
+                .materials()
+                .acquired_material()
+                .has_positive_stock() =>
+            {
+                blockers.push(FounderRequirementBlocker::AcquiredMaterialStockNotPositive);
+            }
+            AcquiredMaterialContents::ExplicitlyAbsent => {
+                blockers.push(FounderRequirementBlocker::AcquiredMaterialStockAbsent);
+            }
+            AcquiredMaterialContents::Present(_) | AcquiredMaterialContents::Unresolved => {}
         }
 
         if let OrganismInformationContents::Present(information) =
@@ -173,10 +211,13 @@ pub enum FounderRequirementBlocker {
         actual_count: usize,
     },
     StructureCompositionNotPositive(StructureKind),
+    StructureNotIntactAndFunctional(StructureKind),
     PgCarrierAbsent,
     PgCarrierNotPositive,
     MissingMachineryClass(FunctionalMachineryClass),
     NoFunctionalRealizerForClass(FunctionalMachineryClass),
+    AcquiredMaterialStockAbsent,
+    AcquiredMaterialStockNotPositive,
     InformationCompromised,
     FounderNotLiving,
 }
@@ -186,10 +227,14 @@ impl FounderRequirementBlocker {
         match self {
             Self::StructureCardinalityMismatch { .. }
             | Self::StructureCompositionNotPositive(_)
+            | Self::StructureNotIntactAndFunctional(_)
             | Self::PgCarrierAbsent
             | Self::PgCarrierNotPositive => FounderStateDomain::Structures,
             Self::MissingMachineryClass(_) | Self::NoFunctionalRealizerForClass(_) => {
                 FounderStateDomain::EssentialMachinery
+            }
+            Self::AcquiredMaterialStockAbsent | Self::AcquiredMaterialStockNotPositive => {
+                FounderStateDomain::AcquiredMaterialInventory
             }
             Self::InformationCompromised => FounderStateDomain::HeritableInformationAndCarrier,
             Self::FounderNotLiving => FounderStateDomain::BiologicalCondition,
@@ -352,6 +397,12 @@ pub fn assess_founder_batch(
         }
         if !seed.organism().condition().is_locally_resolved() {
             unresolved_domains.push(FounderStateDomain::BiologicalCondition);
+        }
+        if matches!(
+            seed.organism().materials().acquired_material().contents(),
+            AcquiredMaterialContents::Unresolved
+        ) {
+            unresolved_domains.push(FounderStateDomain::AcquiredMaterialInventory);
         }
         unresolved_domains.push(FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance);
         unresolved_domains.push(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility);
