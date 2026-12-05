@@ -1184,3 +1184,20 @@ A static source review also found and removed an unused `MaterialDefinitionId` i
 Push run [#47468341649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47468341649) for the founder update reports Rust and GUI jobs failed; both job-step lists/log URLs are null and direct log retrieval returns `BlobNotFound`. The failure cause remains unknown. No tests/build are claimed as passing; local `rustc`/`cargo` remain unavailable.
 
 No checklist item is marked complete. No M1 viability, executable operation or founder publication is claimed.
+
+
+## BCC39 — aggregate structure state and peptidoglycan carrier accounting — 2026-12-04
+
+**STATUS: COARSE-GRAINED SOURCE TYPES AND INVARIANTS ADDED; CI VERIFICATION UNAVAILABLE**
+
+Added `StructureKind`, `StructureComposition`, `StructuralIntegrity`, `StructuralFunction`, `StructureState`, `OrganismStructureContents`, `PeptidoglycanCarrierPool`, `PeptidoglycanCarrierContents`, and `OrganismStructureState` to `organism.rs`.
+
+The representation uses aggregate structure classes (cytoplasmic membrane, PG sacculus, internal assembly, accessory), structure-owned material composition, separate integrity and functional-condition axes, and explicit unresolved composition. It does not add molecular agents, numeric geometry, permeability, mechanical coefficients or capacity values. Profile validation must still establish the selected M1 membrane and PG structure requirements.
+
+The PG carrier is a distinct aggregate owner, not R10 and not part of the PG sacculus composition. It uses the AUD-129 available, engaged and recovery/recycling partitions under one material ID/version and one shared quantity basis. Total carrier quantity is derived from the partitions; checked arithmetic rejects incompatible bases or overflow.
+
+`OrganismStructureState::new` validates nonempty present structure sets, unique structure IDs, and no duplicate material ID/version ownership across R1–R10, acquired material, structure compositions and the PG carrier. `is_fully_resolved` checks that structure compositions and PG carrier state are represented; it does not establish profile-required structure presence or biological viability.
+
+Focused tests were authored for empty/duplicate structure composition, PG carrier basis and conservation, duplicate material ownership against resource pools, and duplicate structure IDs. Tests are not verified. CI run [#47468827647](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47468827647) reports both Rust and GUI jobs failed; job steps/log URLs are null and direct log retrieval returns `BlobNotFound`. The cause remains unknown; no build/test pass or source defect is claimed.
+
+The new structure aggregate is not yet included in `FounderSeedEnvelope`; founder readiness continues to mark Structures unresolved. No complete organism root, founder publication, snapshot integration, transaction runtime, checklist completion or M1 viability is claimed.
