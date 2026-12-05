@@ -17,6 +17,23 @@ pub struct ProfileDefinition {
     id: ProfileId,
     version: u32,
     capabilities: Vec<CapabilityRealizerDefinition>,
+    required_capabilities: Vec<CapabilityRequirement>,
+}
+
+/// Exact capability definition required for a founder to satisfy profile readiness.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct CapabilityRequirement {
+    capability_id: CapabilityId,
+    definition_version: u32,
+}
+
+impl CapabilityRequirement {
+    pub fn new(capability_id: CapabilityId, definition_version: u32) -> Result<Self, ProfileCatalogError> {
+        if definition_version == 0 { return Err(ProfileCatalogError::ZeroCapabilityVersion); }
+        Ok(Self { capability_id, definition_version })
+    }
+    pub fn capability_id(&self) -> &CapabilityId { &self.capability_id }
+    pub const fn definition_version(&self) -> u32 { self.definition_version }
 }
 
 impl ProfileDefinition {
@@ -49,6 +66,7 @@ impl ProfileDefinition {
     pub fn id(&self) -> &ProfileId { &self.id }
     pub const fn version(&self) -> u32 { self.version }
     pub fn capabilities(&self) -> &[CapabilityRealizerDefinition] { &self.capabilities }
+    pub fn required_capabilities(&self) -> &[CapabilityRequirement] { &self.required_capabilities }
 
     /// Resolve only the requested capability definition version.
     pub fn resolve_capability(
@@ -73,6 +91,9 @@ pub struct ProfileCatalog {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileCatalogError {
     ZeroProfileVersion,
+    ZeroCapabilityVersion,
+    DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
+    RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
     DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
@@ -82,6 +103,9 @@ impl std::fmt::Display for ProfileCatalogError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
+            Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
+            Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
+            Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
             Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
                 f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
             ),
