@@ -1273,3 +1273,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC60 source implementation cross-reference — 2026-12-05
 
 [BCC60 — Profile-Pinned Capability/Realizer Definition Foundation](research/BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md) records the first reusable capability-definition source increment in `capability.rs`. The module is exported, but its instance state is not yet integrated into OrganismStateAggregate. Free-glucose state, D1 evaluation context/result/evaluator and transaction integration remain open. Tests are authored, not verified; CI run #47519405380 initially surfaced no job steps or artifacts and retry attempt 2 is pending read-back. This does not close any checklist item or demonstrate M1 viability.
+
+
+## BCC61 source implementation cross-reference — 2026-12-05
+
+[BCC61](research/BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md) integrates optional typed capability instances into OrganismMachineryState, validates identity/class/host against existing functional realizers, and preserves the binding through OrganismStateAggregate revalidation. It also adds distinct external-aqueous/internal-cytosol free-substrate state with explicit material identity/version, amount, volume and provenance. It does not yet derive those observations from patch/organism inventories, validate against a genome profile owner, supply chemical activity/transport law, or implement the D1 evaluator. Tests are authored, not verified; CI runner allocation remains blocked. No D1/M1 acceptance is claimed.
