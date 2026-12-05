@@ -80,6 +80,10 @@ impl OperationRequest {
         input_references: Vec<String>,
         target_references: Vec<String>,
     ) -> Result<Self, OperationRequestError> {
+        let definition_version = definition_version.into();
+        if definition_version.trim().is_empty() {
+            return Err(OperationRequestError::EmptyDefinitionVersion);
+        }
         if let OperationRequestOrigin::External { context } = &origin {
             if context.trim().is_empty() {
                 return Err(OperationRequestError::EmptyExternalOrigin);
@@ -129,6 +133,7 @@ impl OperationRequest {
 
     pub fn id(&self) -> &OperationRequestId { &self.id }
     pub fn definition_id(&self) -> &TransformationDefinitionId { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
     pub fn definition_version(&self) -> &str { &self.definition_version }
     pub fn origin(&self) -> &OperationRequestOrigin { &self.origin }
     pub fn input_references(&self) -> &[String] { &self.input_references }
