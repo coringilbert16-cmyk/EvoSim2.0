@@ -1293,3 +1293,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC64 source implementation cross-reference — 2026-12-05
 
 [BCC64](research/BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md) strengthens the D1 evaluator to consume the authoritative FunctionalRealizerState, validate ID/definition-version/profile/class/host, and derive its condition from the realizer. Free-substrate state must match the capability profile; exact accepted material identity/version is enforced. A mismatched-version blocking test is authored, not verified. Source inventory derivation, response law, membrane-area model and transaction integration remain open.
+
+
+## BCC65 source implementation cross-reference — 2026-12-05
+
+[BCC65](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md) adds an exact-version ProfileCatalog and ProfileDefinition in `crates/evosim-core/src/profile.rs`, exported from `lib.rs`. It validates nonzero versions, duplicate profile versions, capability/profile scope and duplicate capability-definition versions; lookups have no latest-version fallback. The existing MaterialCatalog remains the sole material catalog. Founder/run configuration and snapshot provenance do not yet retain the ProfileCatalog or profile version, so genome/profile binding is not yet catalog-resolved at initialization. Tests are authored but unverified; no compile/test pass or M1 acceptance is claimed.
