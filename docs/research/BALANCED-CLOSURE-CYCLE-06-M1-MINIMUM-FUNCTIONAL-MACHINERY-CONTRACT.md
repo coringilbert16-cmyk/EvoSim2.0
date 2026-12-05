@@ -319,3 +319,10 @@ No exact gene set, protein inventory, transporter, strain, recipe, kinetic const
 ## 9. Cross-reference to transformation and transaction architecture
 
 The companion [FM / D1–D10 / Transaction Cross-Reference](BALANCED-CLOSURE-CYCLE-06-FM-D1-D10-TRANSACTION-CROSS-REFERENCE.md) maps FM-01–FM-13 to D1–D10 and clarifies the separate seven functional categories (1–7) and ten initial-profile D1–D10 definitions. It distinguishes functional capability from operation category and from AUD-089 transaction integrity. The cross-reference is a dependency map, not proof that any mapped route is executable or closed.
+
+
+## 10. BCC26 renewal-target comparison cross-reference
+
+[BCC26](BALANCED-CLOSURE-CYCLE-26-M1-RENEWAL-TARGET-AND-PG-DEMAND-BASIS.md) compares aggregate FM candidates for the first post-T0 essential-machinery renewal demonstration. FM-03 is identified only as a leading candidate for further common-basis feasibility comparison; FM-02 and shared FM-11 enabling dependencies remain unresolved comparators. No first renewal target is approved or selected. The common comparison basis requires a versioned aggregate target, declared renewal unit, evidence-backed R3 composition, complete typed input/output and energy effects, dependency order, common finite horizon and AUD-089 trace.
+
+The PG demand basis separately requires a declared target amount/unit, chemotype/architecture, precursor coefficients and bridge-occupancy descriptor with denominator. Repair, partial renewal and full replacement are distinct target purposes. These requirements refine the minimum machinery contract but do not select a molecular realizer, PG basis, coefficient, route or runtime implementation.
