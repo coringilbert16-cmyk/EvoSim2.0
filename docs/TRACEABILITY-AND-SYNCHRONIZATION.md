@@ -303,3 +303,8 @@ User-approved direction: generalized quantitative biology with evidence-backed c
 ## BCC60 — Capability/realizer definition foundation — 2026-12-05
 
 Added `crates/evosim-core/src/capability.rs` and exported the module. The first reusable schema separates immutable profile-pinned capability/realizer definition and evidence from mutable expression state and host-structure instance binding. It reuses provenance/status semantics without putting organism capability state into EnvironmentConfiguration. It is not yet attached to OrganismStateAggregate; external/internal free-glucose state, revision-pinned D1 evaluation and D1 execution remain open. Focused tests are authored but not verified; see [BCC60](research/BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md).
+
+
+## BCC61 — Organism capability binding and free-substrate state — 2026-12-05
+
+OrganismMachineryState now owns typed capability instances and validates their identity/class/host against functional realizers; OrganismStateAggregate revalidation preserves those bindings. Added external-aqueous/internal-cytosol free-substrate state with explicit material version, amount, phase volume and separate provenance; concentration is derived only from complete compatible state. This does not derive free glucose from patch inventory/R6, and concentration difference is not chemical activity or a transport response law. D1 remains disabled. See [BCC61](research/BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md).
