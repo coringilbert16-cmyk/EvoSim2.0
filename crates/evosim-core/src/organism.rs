@@ -1822,6 +1822,91 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn typed_capability_instances_bind_to_existing_realizers_and_survive_revalidation() {
+        use crate::{
+            capability::{
+                CapabilityExpressionState, CapabilityRealizerDefinition, EvidenceValue,
+            },
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::ProfileId,
+        };
+
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(),
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![structure(
+                "structure:membrane",
+                StructureKind::CytoplasmicMembrane,
+                StructureComposition::Unresolved,
+            )]),
+            PeptidoglycanCarrierContents::Unresolved,
+            &materials,
+        )
+        .unwrap();
+        let capability_id = CapabilityId::new("capability:glucose-uptake").unwrap();
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let substrate_provenance = ParameterProvenance::new(
+            "material identity", "test evidence", "test only", profile.clone(),
+        ).unwrap();
+        let law_provenance = ParameterProvenance::new(
+            "law reference", "test evidence", "test only", profile.clone(),
+        ).unwrap();
+        let expression_provenance = ParameterProvenance::new(
+            "1", "test evidence", "test only", profile.clone(),
+        ).unwrap();
+        let definition = CapabilityRealizerDefinition::new(
+            capability_id.clone(),
+            1,
+            profile.clone(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            EvidenceValue::new(ParameterStatus::Unresolved, None, substrate_provenance, &profile).unwrap(),
+            EvidenceValue::new(ParameterStatus::Unresolved, None, law_provenance, &profile).unwrap(),
+        ).unwrap();
+        let expression = CapabilityExpressionState::new(
+            ParameterStatus::Unresolved, None, expression_provenance, &profile,
+        ).unwrap();
+        let instance = CapabilityInstanceState::new(
+            &definition, StructureId::new("structure:membrane").unwrap(), expression,
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            capability_id.clone(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            StructureId::new("structure:membrane").unwrap(),
+            FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let machinery = OrganismMachineryState::new(
+            FunctionalMachineryContents::Present(vec![realizer]),
+            &structures,
+        ).unwrap().with_capability_instances(vec![instance]).unwrap();
+
+        assert_eq!(machinery.capability_instances().len(), 1);
+        assert_eq!(machinery.capability_instances()[0].capability_id(), &capability_id);
+        assert_eq!(machinery.revalidate(&structures).unwrap().capability_instances().len(), 1);
+
+        let wrong_host = CapabilityInstanceState::new(
+            &definition, StructureId::new("structure:other").unwrap(),
+            CapabilityExpressionState::new(
+                ParameterStatus::Unresolved, None,
+                ParameterProvenance::new("1", "test evidence", "test only", profile.clone()).unwrap(),
+                &profile,
+            ).unwrap(),
+        ).unwrap();
+        assert_eq!(
+            machinery.clone().with_capability_instances(vec![wrong_host]),
+            Err(FunctionalMachineryError::CapabilityInstanceHostMismatch)
+        );
+    }
+
     #[test]
     fn heritable_information_reference_must_resolve_in_r10_without_duplicating_quantity() {
         let mut pools = empty_pool_set();
