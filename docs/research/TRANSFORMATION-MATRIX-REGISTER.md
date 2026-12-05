@@ -4667,3 +4667,15 @@ BCC55 specifies the minimum source-backed evidence and read-only feasibility eva
 ### D1 evidence-screen addendum — BCC56
 
 A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The D1 functional mechanism is compatible with passive whole-glucose transfer, and Glf-mediated transport is separable from glucokinase. Substrate selectivity is not conclusively glucose-exclusive across the studies; reported kinetics are assay-specific and cannot be transferred into M1. No M1 transporter/species/parameter is selected. See [BCC56](BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md).
+
+### BCC57 — M1 reference profile and D1 realizer abstraction
+
+[BCC57 — M1 Reference Profile and D1 Realizer Abstraction](BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) reconciles the M1 reference organism as a generalized, genome-configured heterotrophic-prokaryote profile without selecting a named species. D1's realizer remains a profile-configured functional capability; the Glf precedent in BCC56 is not promoted into a selected transporter or parameter set. This profile boundary does not establish D1 feasibility, executable uptake or M1 viability.
+
+### BCC58 — D1 realizer trait ownership source map
+
+[BCC58 — D1 Realizer Trait Ownership Source Map](BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md) identifies the next missing reusable runtime concepts: a versioned capability/realizer definition with provenance and status, dynamic expression/abundance state, separate external and internal free-glucose state, and a D1 evaluation context/result pinned to a state revision. These traits should be owned by reusable capability/realizer and compartment state rather than duplicated as D1-specific fields across every FM class. The source map is not implementation: no D1 evaluator, evidence-complete realizer, or uptake route is yet established.
+
+### BCC59 — approved project direction and pre-evolution acceptance
+
+[BCC59 — Approved Project Direction and Pre-Evolution Acceptance](BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md) governs sequencing and acceptance: M1 must demonstrate a functioning, viable, self-maintaining founder in a finite explicit environment; M2 must then demonstrate reproduction, inheritance/material allocation and viable offspring establishment; only after M2 passes may M3 evolution begin. The founder receives finite heterogeneous bootstrap stock sufficient to start enabled essential processes, but not inexhaustible stock or hidden replenishment. This direction changes neither D1–D10 definitions nor their implementation status and does not mark any milestone passed.
