@@ -1,0 +1,75 @@
+//! Founder-to-profile-catalog compatibility validation.
+//!
+//! This is a pre-publication validation gate. It checks the selected founder
+//! profile against the exact pinned profile version and verifies every typed
+//! capability instance resolves to the exact definition version in that
+//! profile. It does not publish or mutate founder/runtime state.
+
+use crate::{
+    founder::FounderSeedEnvelope,
+    profile::ProfileCatalog,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderProfileError {
+    ProfileVersionNotFound,
+    EnvelopeProfileMismatch,
+    MissingGenomeProfileBinding,
+    GenomeProfileMismatch,
+    CapabilityInstanceProfileMismatch,
+    CapabilityDefinitionNotFound,
+}
+
+impl std::fmt::Display for FounderProfileError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ProfileVersionNotFound => f.write_str("selected profile ID/version is absent from the pinned profile catalog"),
+            Self::EnvelopeProfileMismatch => f.write_str("founder seed envelope profile does not match the resolved catalog profile"),
+            Self::MissingGenomeProfileBinding => f.write_str("founder has no explicit genome/profile binding"),
+            Self::GenomeProfileMismatch => f.write_str("founder genome/profile binding does not match the resolved catalog profile"),
+            Self::CapabilityInstanceProfileMismatch => f.write_str("founder capability instance is scoped to a different profile"),
+            Self::CapabilityDefinitionNotFound => f.write_str("founder capability instance definition/version is absent from the resolved profile"),
+        }
+    }
+}
+
+impl std::error::Error for FounderProfileError {}
+
+/// Validate a founder seed envelope against an exact profile version in the
+/// run's pinned profile catalog. No fallback to another version is permitted.
+pub fn validate_founder_profile(
+    envelope: &FounderSeedEnvelope,
+    catalog: &ProfileCatalog,
+    profile_version: u32,
+) -> Result<(), FounderProfileError> {
+    let profile = catalog
+        .resolve_profile(envelope.profile_id(), profile_version)
+        .ok_or(FounderProfileError::ProfileVersionNotFound)?;
+
+    if envelope.profile_id() != profile.id() {
+        return Err(FounderProfileError::EnvelopeProfileMismatch);
+    }
+
+    let genome_binding = envelope
+        .organism()
+        .information()
+        .profile_binding()
+        .ok_or(FounderProfileError::MissingGenomeProfileBinding)?;
+    if genome_binding.profile_id() != profile.id() {
+        return Err(FounderProfileError::GenomeProfileMismatch);
+    }
+
+    for instance in envelope.organism().machinery().capability_instances() {
+        if instance.profile_id() != profile.id() {
+            return Err(FounderProfileError::CapabilityInstanceProfileMismatch);
+        }
+        if profile
+            .resolve_capability(instance.capability_id(), instance.definition_version())
+            .is_none()
+        {
+            return Err(FounderProfileError::CapabilityDefinitionNotFound);
+        }
+    }
+
+    Ok(())
+}
