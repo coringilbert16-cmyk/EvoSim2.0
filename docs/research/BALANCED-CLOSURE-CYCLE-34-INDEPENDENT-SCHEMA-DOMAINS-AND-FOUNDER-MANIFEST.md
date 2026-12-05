@@ -1,7 +1,7 @@
 # BCC34 — Independent schema domains and minimum founder manifest
 
 **Date:** 2026-12-04  
-**Status:** Contract-level closure and source crosswalk; no Rust source changes, biological values, routes or M1 completion claims.  
+**Status:** Contract-level closure plus initial Rust schema-separation implementation; CI pending. No biological values, routes or M1 completion claims.  
 **Authority:** BCC32, BCC33, BCC31, BCC30, BCC25, BCC3 founder manifest, BCC21/AUD-087–089, Step 0.1 configuration contracts and the Development Checklist.  
 **Branch:** `implementation/step-0-foundation`
 
@@ -166,3 +166,18 @@ Initialization performs validation and materialization only. It does not perform
 **Next safe source step:** first implement the independent version-domain correction and its focused tests, without adding organism state. In parallel, finish a source-trace table for all R1–R10 canonical definitions. Only after that trace is complete should the minimum typed founder records be authored. Keep the Development Checklist completion counts unchanged until code and evidence meet each item's stated completion level.
 
 No Rust source code, numerical founder values, biochemical routes, checklist completion status or M1 viability status are changed or claimed by BCC34.
+
+## 8. Initial source implementation — 2026-12-04
+
+The independent version-domain correction has now been implemented on `implementation/step-0-foundation`:
+
+- `lib.rs` defines `ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION` and `SIMULATION_SNAPSHOT_SCHEMA_VERSION` as separate supported-version constants.
+- `SimulationConfig::new()` validates the environment configuration against the environment-schema constant.
+- `SimulationState`/`SimulationSnapshot` initialization and restore use the snapshot-schema constant only.
+- `RunConfiguration` now names its retained pin `environment_schema_version`; `matches_environment()` compares it only with the retained EnvironmentConfiguration.
+- The erroneous restore comparison between RunConfiguration's environment schema and SimulationSnapshot's state schema has been removed.
+- The mismatch regression test now explicitly keeps the snapshot schema supported while providing a mismatched RunConfiguration environment pin, proving the two validation domains are independent.
+
+**Verification:** GitHub Actions push run #47456169145 was created for commit `6fd2f42ccc295ee17b8dfa741f6af9ee50986473` and was queued at the time of this update. Build/test outcome is not yet known. No local Rust toolchain is available in the current execution environment. Do not treat this implementation as verified until CI exposes usable results.
+
+**Still open:** exact canonical type/basis mapping for all R1–R10 pools; ATP typed identity/basis/reserve semantics; profile founder values; organism state types and staged initializer; snapshot integration for organism roots; coordinator and biological operations. No founder-state code or biological route was implemented in this source pass.
