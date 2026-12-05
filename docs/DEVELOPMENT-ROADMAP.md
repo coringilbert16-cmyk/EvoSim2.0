@@ -933,3 +933,8 @@ See [BCC48](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OU
 ## BCC49 — OperationExecution append-only history — 2026-12-05
 
 See [BCC49](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md). Added a distinct OperationExecution record linked to one request, optional responsible attempt and required evaluation-context reference. Evaluation/proposal/arbitration/diagnostic/outcome references are retained as ordered append-only events; Committed requires a TransactionId reference. Tests are authored but unverified. Durable history, detailed schemas, transaction records, atomic commit and biological execution remain open.
+
+
+## BCC50 — Transaction record and request uniqueness index — 2026-12-05
+
+See [BCC50](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UNIQUENESS.md). Added a typed Transaction record linking one OperationRequest to its OperationExecution, exact definition version, commit scope, state basis/result, state-change references, conservation references, evidence and order. An in-memory registry rejects duplicate transaction IDs and a second transaction for the same request. This is not an atomic commit engine or durable/concurrency-safe uniqueness mechanism; it does not mutate state or prove evidence. Tests are authored but unverified.
