@@ -9,7 +9,8 @@ use std::collections::HashSet;
 
 use crate::{
     identity::{
-        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, StructureId,
+        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
+        StructureId,
     },
     material::MaterialInventoryEntry,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
@@ -1143,6 +1144,107 @@ impl OrganismConditionState {
 
     pub fn is_locally_resolved(&self) -> bool {
         matches!(&self.contents, OrganismConditionContents::Present(_))
+    }
+}
+
+/// One authoritative aggregate for an organism's current M1 biological
+/// state. Configuration/run pins and environmental occupancy indexes remain
+/// owned by their established domains; this aggregate owns the organism's
+/// biological state and explicit spatial state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismStateAggregate {
+    organism_id: OrganismId,
+    spatial_state: crate::environment::OrganismSpatialState,
+    materials: OrganismMaterialState,
+    structures: OrganismStructureState,
+    machinery: OrganismMachineryState,
+    information: OrganismInformationState,
+    condition: OrganismConditionState,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OrganismStateAggregateError {
+    InvalidStructureState(StructureStateError),
+    InvalidMachineryState(FunctionalMachineryError),
+    InvalidInformationState(InformationStateError),
+}
+
+impl std::fmt::Display for OrganismStateAggregateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidStructureState(error) => {
+                write!(f, "organism structure validation failed: {error}")
+            }
+            Self::InvalidMachineryState(error) => {
+                write!(f, "organism machinery validation failed: {error}")
+            }
+            Self::InvalidInformationState(error) => {
+                write!(f, "organism information validation failed: {error}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for OrganismStateAggregateError {}
+
+impl OrganismStateAggregate {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        organism_id: OrganismId,
+        spatial_state: crate::environment::OrganismSpatialState,
+        materials: OrganismMaterialState,
+        structures: OrganismStructureState,
+        machinery: OrganismMachineryState,
+        information: OrganismInformationState,
+        condition: OrganismConditionState,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let structures = OrganismStructureState::new(
+            structures.structures().clone(),
+            structures.pg_carrier().clone(),
+            &materials,
+        )
+        .map_err(OrganismStateAggregateError::InvalidStructureState)?;
+        let machinery = OrganismMachineryState::new(machinery.contents().clone(), &structures)
+            .map_err(OrganismStateAggregateError::InvalidMachineryState)?;
+        let information = OrganismInformationState::new(information.contents().clone(), &materials)
+            .map_err(OrganismStateAggregateError::InvalidInformationState)?;
+        Ok(Self {
+            organism_id,
+            spatial_state,
+            materials,
+            structures,
+            machinery,
+            information,
+            condition,
+        })
+    }
+
+    pub fn organism_id(&self) -> &OrganismId {
+        &self.organism_id
+    }
+
+    pub fn spatial_state(&self) -> &crate::environment::OrganismSpatialState {
+        &self.spatial_state
+    }
+
+    pub fn materials(&self) -> &OrganismMaterialState {
+        &self.materials
+    }
+
+    pub fn structures(&self) -> &OrganismStructureState {
+        &self.structures
+    }
+
+    pub fn machinery(&self) -> &OrganismMachineryState {
+        &self.machinery
+    }
+
+    pub fn information(&self) -> &OrganismInformationState {
+        &self.information
+    }
+
+    pub fn condition(&self) -> &OrganismConditionState {
+        &self.condition
     }
 }
 
