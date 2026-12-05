@@ -12,7 +12,7 @@ use crate::{
     configuration::RunConfiguration,
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
-    organism::OrganismResourceState,
+    organism::OrganismMaterialState,
 };
 
 /// Required founder domains that are not yet represented by closed state
@@ -23,6 +23,7 @@ pub enum FounderStateDomain {
     EssentialMachinery,
     HeritableInformationAndCarrier,
     BiologicalCondition,
+    AcquiredMaterialInventoryAndProvenance,
 }
 
 /// Readiness is intentionally explicit: unresolved domains are not treated as
@@ -40,7 +41,7 @@ pub struct FounderSeedEnvelope {
     profile_id: ProfileId,
     organism_id: OrganismId,
     spatial_state: OrganismSpatialState,
-    resources: OrganismResourceState,
+    materials: OrganismMaterialState,
 }
 
 impl FounderSeedEnvelope {
@@ -49,14 +50,14 @@ impl FounderSeedEnvelope {
         profile_id: ProfileId,
         organism_id: OrganismId,
         spatial_state: OrganismSpatialState,
-        resources: OrganismResourceState,
+        materials: OrganismMaterialState,
     ) -> Self {
         Self {
             run_id,
             profile_id,
             organism_id,
             spatial_state,
-            resources,
+            materials,
         }
     }
 
@@ -64,7 +65,7 @@ impl FounderSeedEnvelope {
     pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
     pub fn spatial_state(&self) -> &OrganismSpatialState { &self.spatial_state }
-    pub fn resources(&self) -> &OrganismResourceState { &self.resources }
+    pub fn materials(&self) -> &OrganismMaterialState { &self.materials }
 }
 
 /// Readiness result for one candidate. The four unresolved domains are
@@ -173,6 +174,7 @@ pub fn assess_founder_batch(
                 FounderStateDomain::EssentialMachinery,
                 FounderStateDomain::HeritableInformationAndCarrier,
                 FounderStateDomain::BiologicalCondition,
+                FounderStateDomain::AcquiredMaterialInventoryAndProvenance,
             ],
         });
     }
