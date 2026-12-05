@@ -4603,3 +4603,10 @@ The [BCC26 comparison and PG demand-basis contract](BALANCED-CLOSURE-CYCLE-26-M1
 ### BCC28 — D1/D2 renewal and membrane-energy cross-reference
 
 [BCC28](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE-ENERGY-COMPARISON.md) keeps FM-02/D1 and FM-03/D2 unranked pending common-basis target composition, dependency and finite resource evidence. FM-11 is a shared enabling dependency, not a free or duplicated cost. Membrane carbon allocation, ATP and NADPH/redox effects must reconcile with D2's approved net +2 ATP/glucose-equivalent boundary without double counting carbon or conflating NADH/NADPH, PEP, PMF, UTP, acetyl-CoA or ACP. No new operation, route, coefficient or runtime behavior is approved.
+
+
+### BCC29 — PG assembly and machinery continuity (2026-12-04)
+
+[BCC29](BALANCED-CLOSURE-CYCLE-29-PG-ASSEMBLY-AND-MACHINERY-CONTINUITY.md) refines the existing D6/D7 and D8/FM-11 mappings without adding a new transformation definition. PG precursor completion, carrier loading, disaccharide completion, translocation, glycan incorporation, cross-linking and carrier recovery are distinct functional state transitions where their typed inputs, owners, carrier states, energy or structure effects differ. D8 coordinates the maintenance process but does not own or create those effects; each child operation remains subject to BCC21/AUD-089.
+
+The current reference PG architecture remains L-Lys with an L-Asp-derived D-Asp bridge; an mDAP-based canonical pathway is not interchangeable. FM-11's T0-seeded expression/production realizer requires a feasible first post-T0 operation, target renewal and an explicit continuity/own-renewal route. No new D1–D10 definition, chemotype, enzyme inventory, coefficient, runtime behavior or M1 viability is selected/closed.
