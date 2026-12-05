@@ -86,10 +86,23 @@ impl ProfileDefinition {
         Ok(self)
     }
 
-    /// Declare required coarse machinery classes independently of typed capability IDs.\n    pub fn with_required_machinery_classes(mut self, required: Vec<FunctionalMachineryClass>) -> Result<Self, ProfileCatalogError> {\n        let mut seen = HashSet::with_capacity(required.len());\n        for class in &required {\n            if !seen.insert(*class) {\n                return Err(ProfileCatalogError::DuplicateRequiredMachineryClass(*class));\n            }\n        }\n        self.required_machinery_classes = required;\n        Ok(self)\n    }\n\n    pub fn id(&self) -> &ProfileId { &self.id }
+    /// Declare required coarse machinery classes independently of typed capability IDs.
+    pub fn with_required_machinery_classes(mut self, required: Vec<FunctionalMachineryClass>) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(required.len());
+        for class in &required {
+            if !seen.insert(*class) {
+                return Err(ProfileCatalogError::DuplicateRequiredMachineryClass(*class));
+            }
+        }
+        self.required_machinery_classes = required;
+        Ok(self)
+    }
+
+    pub fn id(&self) -> &ProfileId { &self.id }
     pub const fn version(&self) -> u32 { self.version }
     pub fn capabilities(&self) -> &[CapabilityRealizerDefinition] { &self.capabilities }
-    pub fn required_capabilities(&self) -> &[CapabilityRequirement] { &self.required_capabilities }\n    pub fn required_machinery_classes(&self) -> &[FunctionalMachineryClass] { &self.required_machinery_classes }
+    pub fn required_capabilities(&self) -> &[CapabilityRequirement] { &self.required_capabilities }
+    pub fn required_machinery_classes(&self) -> &[FunctionalMachineryClass] { &self.required_machinery_classes }
 
     /// Resolve only the requested capability definition version.
     pub fn resolve_capability(
@@ -116,7 +129,8 @@ pub enum ProfileCatalogError {
     ZeroProfileVersion,
     ZeroCapabilityVersion,
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
-    RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },\n    DuplicateRequiredMachineryClass(FunctionalMachineryClass),
+    RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
+    DuplicateRequiredMachineryClass(FunctionalMachineryClass),
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
     DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
@@ -128,7 +142,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
-            Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),\n            Self::DuplicateRequiredMachineryClass(class) => write!(f, "required machinery class {class:?} is duplicated"),
+            Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
+            Self::DuplicateRequiredMachineryClass(class) => write!(f, "required machinery class {class:?} is duplicated"),
             Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
                 f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
             ),
