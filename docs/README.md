@@ -105,3 +105,8 @@ See [BCC38 — Acquired-Material Inventory and Founder Ownership](research/BALAN
 ### BCC39 — Aggregate structure and PG carrier state
 
 See [BCC39 — Aggregate Structure State and Peptidoglycan Carrier Accounting](research/BALANCED-CLOSURE-CYCLE-39-AGGREGATE-STRUCTURE-AND-PG-CARRIER-STATE.md) for the coarse-grained structure owner, cross-domain material uniqueness and AUD-129 carrier partitions.
+
+
+### BCC40 — Machinery, information and lifecycle state
+
+See [BCC40 — Aggregate Machinery, Opaque Information and Lifecycle Condition](research/BALANCED-CLOSURE-CYCLE-40-MACHINERY-INFORMATION-AND-LIFECYCLE-STATE.md) for the FM-class realizer state, R10-bound opaque information, lifecycle condition and founder-envelope cross-domain validation.
