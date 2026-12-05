@@ -19,7 +19,10 @@ use environment::World;
 use identity::RunId;
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Supported schema for immutable environment-configuration records.
 pub const ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION: u32 = 1;
+/// Supported schema for persisted simulation-state snapshots. This version is independent
+/// of the environment-configuration schema retained inside a snapshot.
 pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -408,7 +411,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_snapshot_with_mismatched_configuration_schema() {
+    fn rejects_snapshot_when_run_environment_schema_pin_mismatches_retained_environment() {
         let mut snapshot = SimulationState::initialize(simulation_config(1, "test")).snapshot();
         snapshot.run_configuration = RunConfiguration::new(
             RunId::new("test").unwrap(),
@@ -416,6 +419,9 @@ mod tests {
             &environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION + 1),
         )
         .unwrap();
+        // The snapshot schema remains supported; rejection is specifically the
+        // mismatched environment-schema pin retained by RunConfiguration.
+        assert_eq!(snapshot.schema_version, SIMULATION_SNAPSHOT_SCHEMA_VERSION);
         assert!(SimulationState::restore(snapshot).is_err());
     }
 
