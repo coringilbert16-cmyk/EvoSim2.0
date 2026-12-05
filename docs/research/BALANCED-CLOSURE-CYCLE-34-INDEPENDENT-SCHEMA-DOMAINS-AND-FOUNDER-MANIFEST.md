@@ -87,7 +87,7 @@ BCC31/BCC3 already define the required checklist. BCC34 does not create a parall
 |---|---|---|
 | Run/profile and founder identity | Existing run/profile/configuration/model/catalog pins; unique typed OrganismId; founder seed identity/provenance and T0 boundary | Reuse existing typed IDs and RunConfiguration; initialization identity/event linkage remains open |
 | Spatial placement | Existing World reference; authoritative OrganismSpatialState (position, heading, explicit footprint); occupancy projection | Reuse existing spatial types; founder-to-occupancy staged initialization is not implemented |
-| Internal aggregate pools | Only profile-required R1–R10 pools, each with canonical typed identity, quantity basis, amount/status, provenance and one owner | No complete R1–R10 runtime record exists; exact type and per-pool fields cannot be authored until definitions are traced |
+| Internal aggregate pools | Only profile-required R1–R10 pools, each with canonical typed identity, quantity basis, amount/status, provenance and one owner | No complete R1–R10 runtime record exists; canonical functional identities are traced, while per-pool quantity bases and typed field semantics remain open |
 | Separately acquired material | Only a distinct acquired amount required by an approved operation and not already represented by an R-pool or structure | Do not add a parallel generic inventory by default; D1 glucose is credited directly to R6 |
 | ATP | One finite organism-owned ATP reserve/ledger and its approved quantity/accounting basis | ATP owner is specified conceptually; typed identity, basis, reserve/capacity semantics and runtime remain open |
 | Structures | Aggregate membrane and PG state, identity/version, composition descriptor, condition/capacity and provenance required by the enabled profile | Aggregate representations/reference PG chemotype exist conceptually; complete founder runtime fields and membrane chemistry remain open |
@@ -184,7 +184,7 @@ Initialization performs validation and materialization only. It does not perform
 - Founder Rust state records, staged initializer and snapshot schema integration.
 - Any biochemical route, D1/D2 executable feasibility, post-T0 maintenance, transaction runtime or M1 viability.
 
-**Next safe source step:** implement/verify the independent version-domain correction once CI is diagnosable. The canonical R1–R10 functional identities are now traced; next resolve only their profile-relevant quantity bases and present/absent/unresolved field semantics, then author minimum typed founder records. Do not reopen the already-established functional identities or invent a common unit. Keep the Development Checklist completion counts unchanged until code and evidence meet each item's stated completion level.
+**Next safe source step:** obtain actionable CI diagnostics and verify the independent version-domain correction with focused tests. Then resolve only profile-relevant per-pool quantity bases and present/absent/unresolved field semantics before authoring minimum typed founder records. The canonical R1–R10 functional identities are now traced; next resolve only their profile-relevant quantity bases and present/absent/unresolved field semantics, then author minimum typed founder records. Do not reopen the already-established functional identities or invent a common unit. Keep the Development Checklist completion counts unchanged until code and evidence meet each item's stated completion level.
 
 No Rust source code, numerical founder values, biochemical routes, checklist completion status or M1 viability status are changed or claimed by BCC34.
 
@@ -201,7 +201,7 @@ The independent version-domain correction has now been implemented on `implement
 
 **Verification:** GitHub Actions push run #47456169145 was created for commit `6fd2f42ccc295ee17b8dfa741f6af9ee50986473` and was queued at the time of this update. Build/test outcome is not yet known. No local Rust toolchain is available in the current execution environment. Do not treat this implementation as verified until CI exposes usable results.
 
-**Still open:** exact canonical type/basis mapping for all R1–R10 pools; ATP typed identity/basis/reserve semantics; profile founder values; organism state types and staged initializer; snapshot integration for organism roots; coordinator and biological operations. No founder-state code or biological route was implemented in this source pass.
+**Still open:** profile-relevant quantity bases and typed field semantics for R1–R10 pools; ATP typed identity/basis/reserve semantics; profile founder values; organism state types and staged initializer; snapshot integration for organism roots; coordinator and biological operations. No founder-state code or biological route was implemented in this source pass.
 
 
 CI VERIFICATION FOLLOW-UP — BCC34 SOURCE IMPLEMENTATION — 2026-12-04
@@ -211,3 +211,6 @@ Push run #47456169145 (code commit `6fd2f42ccc295ee17b8dfa741f6af9ee50986473`) a
 ## 9. Canonical resource-identity trace — board source read-back
 
 The Materials — Resource Families & Accounting board card (`shape:materials-resource-families`) was read directly during BCC34 and its complete functional identity table is now transcribed in §4.1. This closes the identity crosswalk that the earlier BCC34 draft had conservatively left as an open source lookup. The remaining implementation question is not what R1–R10 mean; it is the profile-specific quantity basis, typed representation and field-state semantics for each enabled pool. Preserve the distinctions between R2 amino-acid building blocks and R3 functional proteins; R6 usable and R7 stored carbohydrates; R8 structural carbohydrate and the separate PG structure; and R9 precursors, R10 physical carrier and opaque heritable information content.
+
+
+CI LOG RETRIEVAL ATTEMPT — 2026-12-04: Direct job-log retrieval was attempted for both jobs in runs #47456169145 and #47456246015. All four requests returned GitHub storage `BlobNotFound` (HTTP 404); step lists and log URLs remain null. The CI cause cannot be determined from the available evidence.
