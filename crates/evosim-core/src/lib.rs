@@ -14,6 +14,7 @@ pub mod identity;
 pub mod material;
 pub mod organism;
 pub mod quantity;
+pub mod request;
 
 use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
