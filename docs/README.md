@@ -160,3 +160,8 @@ See [BCC48 — Operation Request Identity and Outcome Layer](research/BALANCED-C
 ### BCC49 — OperationExecution append-only history
 
 See [BCC49 — OperationExecution Append-Only History](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md) for per-request execution history, attempt/evaluation-context linkage and ordered references to evaluation, proposal, arbitration, diagnostics and outcomes.
+
+
+### BCC50 — Transaction record and request uniqueness index
+
+See [BCC50 — Transaction Record and Request Uniqueness Index](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UNIQUENESS.md) for the AUD-089 transaction metadata, exact request/execution/definition linkage, state basis/result references and in-memory at-most-one-transaction-per-request guard. Atomic state mutation and durable concurrency-safe commit remain outstanding.
