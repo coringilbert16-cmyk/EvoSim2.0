@@ -1288,3 +1288,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC63 source implementation cross-reference — 2026-12-05
 
 [BCC63](research/BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md) adds explicit genome ID/version to profile ID binding in OrganismInformationState. OrganismStateAggregate preserves the binding and validates typed capability-instance profile ownership against it; missing binding or mismatched genome identity is rejected. This closes the previously identified profile-owner gap at the source-schema level, but does not provide profile-catalog resolution or prove capability definitions exist in a selected catalog version. D1 evidence derivation, response law, accounting integration and M1 viability remain open. Tests are authored, not verified.
+
+
+## BCC64 source implementation cross-reference — 2026-12-05
+
+[BCC64](research/BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md) strengthens the D1 evaluator to consume the authoritative FunctionalRealizerState, validate ID/definition-version/profile/class/host, and derive its condition from the realizer. Free-substrate state must match the capability profile; exact accepted material identity/version is enforced. A mismatched-version blocking test is authored, not verified. Source inventory derivation, response law, membrane-area model and transaction integration remain open.
