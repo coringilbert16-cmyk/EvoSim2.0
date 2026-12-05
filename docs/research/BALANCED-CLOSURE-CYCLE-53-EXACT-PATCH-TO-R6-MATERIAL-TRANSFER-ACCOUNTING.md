@@ -49,7 +49,7 @@ Tests are authored but **not verified**.
 
 This primitive intentionally does not:
 - Establish that the selected material definition is biologically glucose; the caller must resolve the exact pinned definition through the catalog/operation definition.
-- Evaluate FM-01/FΜ-02 realizer eligibility or its required structural host.
+- Evaluate FM-01/FM-02 realizer eligibility or its required structural host.
 - Evaluate local concentration/activity gradient, passive-entry conditions, uptake capacity or other physical feasibility.
 - Select a quantity, environmental concentration, rate or uptake coefficient.
 - Create OperationRequest, OperationExecution, Transaction or commit evidence automatically.
