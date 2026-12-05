@@ -13,7 +13,7 @@ use crate::{
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
     organism::{
-        BiologicalConditionError, FunctionalMachineryError, InformationStateError,
+        FunctionalMachineryError, InformationStateError,
         OrganismConditionState, OrganismInformationState, OrganismMachineryState,
         OrganismMaterialState, OrganismStructureState, StructureStateError,
     },
@@ -44,7 +44,6 @@ pub enum FounderSeedError {
     InvalidStructureState(StructureStateError),
     InvalidMachineryState(FunctionalMachineryError),
     InvalidInformationState(InformationStateError),
-    InvalidConditionState(BiologicalConditionError),
 }
 
 impl std::fmt::Display for FounderSeedError {
@@ -53,7 +52,6 @@ impl std::fmt::Display for FounderSeedError {
             Self::InvalidStructureState(error) => write!(f, "founder structure validation failed: {error}"),
             Self::InvalidMachineryState(error) => write!(f, "founder machinery validation failed: {error}"),
             Self::InvalidInformationState(error) => write!(f, "founder information validation failed: {error}"),
-            Self::InvalidConditionState(error) => write!(f, "founder condition validation failed: {error}"),
         }
     }
 }
@@ -97,7 +95,6 @@ impl FounderSeedEnvelope {
             .map_err(FounderSeedError::InvalidMachineryState)?;
         let information = OrganismInformationState::new(information.contents().clone(), &materials)
             .map_err(FounderSeedError::InvalidInformationState)?;
-        let _ = &condition;
         Ok(Self {
             run_id,
             profile_id,
