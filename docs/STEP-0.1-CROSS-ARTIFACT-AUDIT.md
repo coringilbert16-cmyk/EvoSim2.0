@@ -1247,3 +1247,10 @@ Readiness now distinguishes Resolved, Unresolved and Blocked. Known requirement 
 Two gates remain unresolved: acquired-material source provenance/catalog/profile compatibility; and quantitative resource/energy sufficiency plus enabled-route/bootstrap/first-action feasibility. No universal positive R1–R10 list, founder amounts, ATP reserve, reaction cost or numeric viability horizon is invented.
 
 Focused tests were authored for missing PG, absent PG carrier, missing FM classes, lifecycle pass and profile pinning. They have not been executed. CI run #47470247574 reports both jobs failed with empty steps, `BlobNotFound` logs and no artifacts; no command-level cause is known. No build/test pass or M1 viability is claimed.
+
+
+## BCC55 — D1 passive-uptake evidence contract — 2026-12-05
+
+BCC55 converts the BCC54 source-level physical-feasibility findings into an explicit minimum evidence contract. The approved D1 route remains selective passive uptake. A physical evaluation requires catalog-pinned glucose identity, accessible source phase and external free-glucose activity/concentration, a distinct internal free-glucose state (not aggregate R6), compatible compartment/volume basis, membrane effective area and selectivity, functional FM-02 realizer expression/abundance and sourced affinity/turnover/response, comparable inward gradient, supported conditions and an explicit evaluation interval. Uptake is derived from a sourced passive transport law; stock/headroom are accounting bounds, not an independent capacity guess.
+
+The next runtime increment is a read-only evaluator returning Eligible/Blocked/Unresolved against one pinned SimulationState revision. It must not mutate or commit. Eligible output is then revalidated and passed to BCC53 staging plus the BCC51/BCC52 transaction publication path, with free-glucose and phase-volume state reconciled. Current code does not contain these physical evidence fields; no evaluator or D1 execution is claimed. No M1 checklist item or viability status changes. See [BCC55](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md).
