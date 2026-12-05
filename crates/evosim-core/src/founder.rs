@@ -12,9 +12,7 @@ use crate::{
     configuration::RunConfiguration,
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
-    organism::{
-        OrganismStateAggregate,
-    },
+    organism::OrganismStateAggregate,
 };
 
 /// Required founder domains that are not yet represented by closed state
