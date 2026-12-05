@@ -328,3 +328,8 @@ D1 evaluation now binds to the actual FunctionalRealizerState, validates capabil
 ## BCC65 — Exact-version organism profile catalog — 2026-12-05
 
 Added `profile.rs` with immutable `ProfileDefinition` and `ProfileCatalog`. Profile ID/version pairs and capability ID/definition-version pairs are resolved exactly; zero versions, duplicate entries and profile-scope mismatches are rejected. The module reuses existing capability definitions and CatalogVersionId and does not duplicate MaterialCatalog. The catalog is not yet pinned into founder/run configuration or snapshot provenance. Focused tests are authored but unverified because GitHub Actions execution is unavailable. See [BCC65](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md).
+
+
+## BCC66 — Founder validation against the profile catalog — 2026-12-05
+
+Added `founder_profile.rs` with `validate_founder_profile`, a read-only pre-publication validator. It requires the exact selected profile version, matching envelope and genome/profile binding, and exact catalog resolution for each typed capability instance. This does not yet prove the catalog is the same immutable catalog version pinned by the run; run/snapshot pin integration remains open. CI is unavailable due Actions usage limits, so compilation/tests are unverified. See [BCC66](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md).
