@@ -12,7 +12,10 @@ use crate::{
     configuration::RunConfiguration,
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
-    organism::OrganismMaterialState,
+    organism::{
+        OrganismConditionState, OrganismInformationState, OrganismMachineryState,
+        OrganismMaterialState, OrganismStructureState,
+    },
 };
 
 /// Required founder domains that are not yet represented by closed state
@@ -24,6 +27,7 @@ pub enum FounderStateDomain {
     HeritableInformationAndCarrier,
     BiologicalCondition,
     AcquiredMaterialCompatibilityAndProvenance,
+    ProfileRequirednessAndBootstrapFeasibility,
 }
 
 /// Readiness is intentionally explicit: unresolved domains are not treated as
@@ -42,6 +46,10 @@ pub struct FounderSeedEnvelope {
     organism_id: OrganismId,
     spatial_state: OrganismSpatialState,
     materials: OrganismMaterialState,
+    structures: OrganismStructureState,
+    machinery: OrganismMachineryState,
+    information: OrganismInformationState,
+    condition: OrganismConditionState,
 }
 
 impl FounderSeedEnvelope {
@@ -51,6 +59,10 @@ impl FounderSeedEnvelope {
         organism_id: OrganismId,
         spatial_state: OrganismSpatialState,
         materials: OrganismMaterialState,
+        structures: OrganismStructureState,
+        machinery: OrganismMachineryState,
+        information: OrganismInformationState,
+        condition: OrganismConditionState,
     ) -> Self {
         Self {
             run_id,
@@ -58,6 +70,10 @@ impl FounderSeedEnvelope {
             organism_id,
             spatial_state,
             materials,
+            structures,
+            machinery,
+            information,
+            condition,
         }
     }
 
@@ -66,9 +82,13 @@ impl FounderSeedEnvelope {
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
     pub fn spatial_state(&self) -> &OrganismSpatialState { &self.spatial_state }
     pub fn materials(&self) -> &OrganismMaterialState { &self.materials }
+    pub fn structures(&self) -> &OrganismStructureState { &self.structures }
+    pub fn machinery(&self) -> &OrganismMachineryState { &self.machinery }
+    pub fn information(&self) -> &OrganismInformationState { &self.information }
+    pub fn condition(&self) -> &OrganismConditionState { &self.condition }
 }
 
-/// Readiness result for one candidate. The five unresolved domains are
+/// Readiness result for one candidate. Unresolved state domains and profile gates are
 /// mandatory blockers until their actual state contracts are implemented.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FounderReadinessReport {
@@ -104,8 +124,8 @@ impl FounderBatchAssessment {
     pub fn reports(&self) -> &[FounderReadinessReport] { &self.reports }
 
     /// A batch is publishable only when every candidate has every required
-    /// founder domain resolved. Current implementation always reports the
-    /// five unimplemented domains as unresolved.
+    /// founder domain resolved. Profile-requiredness and acquired-material
+    /// provenance remain unresolved until the selected profile is validated.
     pub fn is_publishable(&self) -> bool {
         !self.reports.is_empty() && self.reports.iter().all(FounderReadinessReport::is_publishable)
     }
@@ -167,15 +187,24 @@ pub fn assess_founder_batch(
             .register(world, seed.organism_id().clone(), seed.spatial_state().clone())
             .map_err(FounderAssessmentError::InvalidSpatialState)?;
 
+        let mut unresolved_domains = Vec::new();
+        if !seed.structures().is_locally_resolved() {
+            unresolved_domains.push(FounderStateDomain::Structures);
+        }
+        if !seed.machinery().is_locally_resolved() {
+            unresolved_domains.push(FounderStateDomain::EssentialMachinery);
+        }
+        if !seed.information().is_locally_resolved() {
+            unresolved_domains.push(FounderStateDomain::HeritableInformationAndCarrier);
+        }
+        if !seed.condition().is_locally_resolved() {
+            unresolved_domains.push(FounderStateDomain::BiologicalCondition);
+        }
+        unresolved_domains.push(FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance);
+        unresolved_domains.push(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility);
         reports.push(FounderReadinessReport {
             organism_id: seed.organism_id().clone(),
-            unresolved_domains: vec![
-                FounderStateDomain::Structures,
-                FounderStateDomain::EssentialMachinery,
-                FounderStateDomain::HeritableInformationAndCarrier,
-                FounderStateDomain::BiologicalCondition,
-                FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance,
-            ],
+            unresolved_domains,
         });
     }
 
