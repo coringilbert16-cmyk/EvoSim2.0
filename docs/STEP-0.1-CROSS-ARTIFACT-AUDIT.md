@@ -1315,3 +1315,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC68 source implementation cross-reference — 2026-12-05
 
 [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md) adds exact capability ID/version requirements to ProfileDefinition and enforces their presence in run-bound founder validation. Requirements are validated against profile definitions and duplicate/zero versions are rejected. The generalized M1 profile's actual required typed-capability list remains unpopulated pending reconciliation with the approved M1 baseline and D1–D8 matrix. Presence is not functionality or viability; CI/tests unverified.
+
+
+### BCC69 — Profile requirement representation
+
+The M1 founder baseline's 13 required machinery classes are distinct from typed capability IDs. Profile definitions now have a separate optional required-machinery-class list, and the run-pinned founder validator checks presence in organism-owned machinery. This is not yet a populated M1 profile, nor a proof of M1 process completeness or viability. Canonical record: `research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md`.
