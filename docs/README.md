@@ -78,3 +78,7 @@ When documents differ, use the board for scientific authority, the Decision Stat
 ### BCC32 — Minimum founder-state ownership and initialization
 
 See [BCC32 — Minimum Aggregate Founder-State Ownership and Initialization](research/BALANCED-CLOSURE-CYCLE-32-MINIMUM-FOUNDER-STATE-OWNERSHIP-AND-INITIALIZATION.md) for the organism/environment state-owner boundary, T0 initialization contract, D1/D2 owner mapping, snapshot/restore requirements and acceptance specifications.
+
+### BCC33 — Source-level founder-state implementation map
+
+See [BCC33 — Source-level Founder-State Implementation Map](research/BALANCED-CLOSURE-CYCLE-33-SOURCE-LEVEL-FOUNDER-STATE-IMPLEMENTATION-MAP.md) for the Rust reuse map, missing organism-state boundary, all-or-none initializer design and snapshot schema-version blocker.
