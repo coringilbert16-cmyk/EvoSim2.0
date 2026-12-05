@@ -19,7 +19,8 @@ use environment::World;
 use identity::RunId;
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const STATE_SCHEMA_VERSION: u32 = 1;
+pub const ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION: u32 = 1;
+pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SimulationError {
@@ -63,10 +64,10 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
         environment: &EnvironmentConfiguration<P>,
     ) -> Result<Self, SimulationError> {
         let actual_schema = environment.schema_version().value();
-        if actual_schema != STATE_SCHEMA_VERSION {
+        if actual_schema != ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION {
             return Err(SimulationError::UnsupportedConfigurationSchema {
                 actual: actual_schema,
-                expected: STATE_SCHEMA_VERSION,
+                expected: ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION,
             });
         }
         Ok(Self {
@@ -91,7 +92,7 @@ pub struct SimulationState<P> {
 impl<P: Clone> SimulationState<P> {
     pub fn initialize(config: SimulationConfig<P>) -> Self {
         Self {
-            schema_version: STATE_SCHEMA_VERSION,
+            schema_version: SIMULATION_SNAPSHOT_SCHEMA_VERSION,
             engine_version: ENGINE_VERSION.to_owned(),
             run_configuration: config.run_configuration,
             environment_configuration: config.environment_configuration,
@@ -146,16 +147,11 @@ impl<P: Clone> SimulationState<P> {
     }
 
     pub fn restore(snapshot: SimulationSnapshot<P>) -> Result<Self, SimulationError> {
-        if snapshot.schema_version != STATE_SCHEMA_VERSION {
+        if snapshot.schema_version != SIMULATION_SNAPSHOT_SCHEMA_VERSION {
             return Err(SimulationError::InvalidSnapshot(format!(
                 "schema {} is not supported (expected {})",
-                snapshot.schema_version, STATE_SCHEMA_VERSION
+                snapshot.schema_version, SIMULATION_SNAPSHOT_SCHEMA_VERSION
             )));
-        }
-        if snapshot.run_configuration.schema_version().value() != snapshot.schema_version {
-            return Err(SimulationError::InvalidSnapshot(
-                "run configuration schema does not match snapshot schema".into(),
-            ));
         }
         if !snapshot
             .run_configuration
@@ -348,7 +344,7 @@ mod tests {
         SimulationConfig::new(
             RunId::new(run_id).unwrap(),
             seed,
-            &environment_configuration(STATE_SCHEMA_VERSION),
+            &environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION),
         )
         .unwrap()
     }
@@ -407,7 +403,7 @@ mod tests {
     #[test]
     fn rejects_unknown_snapshot_schema() {
         let mut snapshot = SimulationState::initialize(simulation_config(1, "test")).snapshot();
-        snapshot.schema_version = STATE_SCHEMA_VERSION + 1;
+        snapshot.schema_version = SIMULATION_SNAPSHOT_SCHEMA_VERSION + 1;
         assert!(SimulationState::restore(snapshot).is_err());
     }
 
@@ -417,7 +413,7 @@ mod tests {
         snapshot.run_configuration = RunConfiguration::new(
             RunId::new("test").unwrap(),
             1,
-            &environment_configuration(STATE_SCHEMA_VERSION + 1),
+            &environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION + 1),
         )
         .unwrap();
         assert!(SimulationState::restore(snapshot).is_err());
@@ -462,12 +458,12 @@ mod tests {
             SimulationConfig::new(
                 RunId::new("unsupported").unwrap(),
                 1,
-                &environment_configuration(STATE_SCHEMA_VERSION + 1),
+                &environment_configuration(SIMULATION_SNAPSHOT_SCHEMA_VERSION + 1),
             )
             .unwrap_err(),
             SimulationError::UnsupportedConfigurationSchema {
-                actual: STATE_SCHEMA_VERSION + 1,
-                expected: STATE_SCHEMA_VERSION,
+                actual: ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION + 1,
+                expected: ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION,
             }
         );
     }
