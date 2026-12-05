@@ -13,9 +13,7 @@ use crate::{
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
     organism::{
-        FunctionalMachineryError, InformationStateError,
-        OrganismConditionState, OrganismInformationState, OrganismMachineryState,
-        OrganismMaterialState, OrganismStructureState, StructureStateError,
+        OrganismStateAggregate,
     },
 };
 
@@ -39,84 +37,32 @@ pub enum FounderDomainStatus {
     Unresolved,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum FounderSeedError {
-    InvalidStructureState(StructureStateError),
-    InvalidMachineryState(FunctionalMachineryError),
-    InvalidInformationState(InformationStateError),
-}
-
-impl std::fmt::Display for FounderSeedError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::InvalidStructureState(error) => write!(f, "founder structure validation failed: {error}"),
-            Self::InvalidMachineryState(error) => write!(f, "founder machinery validation failed: {error}"),
-            Self::InvalidInformationState(error) => write!(f, "founder information validation failed: {error}"),
-        }
-    }
-}
-
-impl std::error::Error for FounderSeedError {}
-
 /// A profile/run-pinned founder candidate. This is a seed envelope, not a
 /// materialized organism state root.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FounderSeedEnvelope {
     run_id: RunId,
     profile_id: ProfileId,
-    organism_id: OrganismId,
-    spatial_state: OrganismSpatialState,
-    materials: OrganismMaterialState,
-    structures: OrganismStructureState,
-    machinery: OrganismMachineryState,
-    information: OrganismInformationState,
-    condition: OrganismConditionState,
+    organism: OrganismStateAggregate,
 }
 
 impl FounderSeedEnvelope {
     pub fn new(
         run_id: RunId,
         profile_id: ProfileId,
-        organism_id: OrganismId,
-        spatial_state: OrganismSpatialState,
-        materials: OrganismMaterialState,
-        structures: OrganismStructureState,
-        machinery: OrganismMachineryState,
-        information: OrganismInformationState,
-        condition: OrganismConditionState,
-    ) -> Result<Self, FounderSeedError> {
-        let structures = OrganismStructureState::new(
-            structures.structures().clone(),
-            structures.pg_carrier().clone(),
-            &materials,
-        )
-        .map_err(FounderSeedError::InvalidStructureState)?;
-        let machinery = OrganismMachineryState::new(machinery.contents().clone(), &structures)
-            .map_err(FounderSeedError::InvalidMachineryState)?;
-        let information = OrganismInformationState::new(information.contents().clone(), &materials)
-            .map_err(FounderSeedError::InvalidInformationState)?;
-        Ok(Self {
+        organism: OrganismStateAggregate,
+    ) -> Self {
+        Self {
             run_id,
             profile_id,
-            organism_id,
-            spatial_state,
-            materials,
-            structures,
-            machinery,
-            information,
-            condition,
-        })
+            organism,
+        }
     }
 
     pub fn run_id(&self) -> &RunId { &self.run_id }
     pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
-    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
-    pub fn spatial_state(&self) -> &OrganismSpatialState { &self.spatial_state }
-    pub fn materials(&self) -> &OrganismMaterialState { &self.materials }
-    pub fn structures(&self) -> &OrganismStructureState { &self.structures }
-    pub fn machinery(&self) -> &OrganismMachineryState { &self.machinery }
-    pub fn information(&self) -> &OrganismInformationState { &self.information }
-    pub fn condition(&self) -> &OrganismConditionState { &self.condition }
+    pub fn organism(&self) -> &OrganismStateAggregate { &self.organism }
+    pub fn organism_id(&self) -> &OrganismId { self.organism.organism_id() }
 }
 
 /// Readiness result for one candidate. Unresolved state domains and profile
@@ -218,20 +164,20 @@ pub fn assess_founder_batch(
         }
 
         staged_occupancy
-            .register(world, seed.organism_id().clone(), seed.spatial_state().clone())
+            .register(world, seed.organism_id().clone(), seed.organism().spatial_state().clone())
             .map_err(FounderAssessmentError::InvalidSpatialState)?;
 
         let mut unresolved_domains = Vec::new();
-        if !seed.structures().is_locally_resolved() {
+        if !seed.organism().structures().is_locally_resolved() {
             unresolved_domains.push(FounderStateDomain::Structures);
         }
-        if !seed.machinery().is_locally_resolved() {
+        if !seed.organism().machinery().is_locally_resolved() {
             unresolved_domains.push(FounderStateDomain::EssentialMachinery);
         }
-        if !seed.information().is_locally_resolved() {
+        if !seed.organism().information().is_locally_resolved() {
             unresolved_domains.push(FounderStateDomain::HeritableInformationAndCarrier);
         }
-        if !seed.condition().is_locally_resolved() {
+        if !seed.organism().condition().is_locally_resolved() {
             unresolved_domains.push(FounderStateDomain::BiologicalCondition);
         }
         unresolved_domains.push(FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance);
