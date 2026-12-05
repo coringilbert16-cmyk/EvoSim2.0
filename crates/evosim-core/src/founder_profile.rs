@@ -38,7 +38,8 @@ impl std::fmt::Display for FounderProfileError {
             Self::GenomeProfileMismatch => f.write_str("founder genome/profile binding does not match the resolved catalog profile"),
             Self::CapabilityInstanceProfileMismatch => f.write_str("founder capability instance is scoped to a different profile"),
             Self::CapabilityDefinitionNotFound => f.write_str("founder capability instance definition/version is absent from the resolved profile"),
-            Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),\n            Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
+            Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),
+            Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
         }
     }
 }
@@ -86,7 +87,18 @@ pub fn validate_founder_profile(
         }
     }
 
-    for required_class in profile.required_machinery_classes() {\n        let class_present = match envelope.organism().machinery().contents() {\n            crate::organism::FunctionalMachineryContents::Present(realizers) =>\n                realizers.iter().any(|realizer| realizer.class() == *required_class),\n            crate::organism::FunctionalMachineryContents::Unresolved => false,\n        };\n        if !class_present {\n            return Err(FounderProfileError::RequiredMachineryClassMissing);\n        }\n    }\n\n    for required in profile.required_capabilities() {
+    for required_class in profile.required_machinery_classes() {
+        let class_present = match envelope.organism().machinery().contents() {
+            crate::organism::FunctionalMachineryContents::Present(realizers) =>
+                realizers.iter().any(|realizer| realizer.class() == *required_class),
+            crate::organism::FunctionalMachineryContents::Unresolved => false,
+        };
+        if !class_present {
+            return Err(FounderProfileError::RequiredMachineryClassMissing);
+        }
+    }
+
+    for required in profile.required_capabilities() {
         if !instances.iter().any(|instance| {
             instance.capability_id() == required.capability_id()
                 && instance.definition_version() == required.definition_version()
