@@ -91,3 +91,12 @@ See [BCC33 — Source-level Founder-State Implementation Map](research/BALANCED-
 - [BCC35 — Founder Resource Quantities and ATP Reserve](research/BALANCED-CLOSURE-CYCLE-35-FOUNDER-RESOURCE-QUANTITIES-AND-ATP-RESERVE.md)
 
 - [BCC36 — Organism Resource Aggregate and Ownership](research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-AND-OWNERSHIP.md)
+
+
+### BCC37 — Founder source reconciliation
+
+See [BCC37 — Founder Source Reconciliation and State-Domain Closure](research/BALANCED-CLOSURE-CYCLE-37-FOUNDER-SOURCE-RECONCILIATION-AND-STATE-DOMAIN-CLOSURE.md) for the superseding source inventory after BCC34–BCC36, current founder publication blockers and the next aggregate state-domain scope.
+
+### BCC38 — Acquired-material inventory and founder ownership
+
+See [BCC38 — Acquired-Material Inventory and Founder Ownership](research/BALANCED-CLOSURE-CYCLE-38-ACQUIRED-MATERIAL-INVENTORY-AND-FOUNDER-OWNERSHIP.md) for the new acquired-material owner, cross-pool ownership validation, founder seed integration and verification boundary.
