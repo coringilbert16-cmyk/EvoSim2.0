@@ -1169,3 +1169,18 @@ Continue the approved founder completion sequence without inventing biological v
 These state types must remain profile-scoped and coarse-grained. Exact composition, quantities, energy costs, chemistry and route selection remain unresolved unless separately approved and required by the selected M1 profile.
 
 **No checklist completion, passing CI, executable biological process, sustained maintenance or M1 viability is claimed.**
+
+
+## BCC38 — acquired-material inventory and founder ownership integration — 2026-12-04
+
+**STATUS: SOURCE STRUCTURAL IMPLEMENTATION ADDED; CI VERIFICATION UNAVAILABLE**
+
+Added `AcquiredMaterialContents` (Present, ExplicitlyAbsent, Unresolved), `AcquiredMaterialInventory`, and `OrganismMaterialState` to `organism.rs`. A present inventory must contain entries; duplicate material ID/version entries are rejected. `OrganismMaterialState` groups the existing R1–R10 plus ATP aggregate with the single separate acquired-material inventory and rejects duplicate material ownership across those domains. This implements the approved distinction between free functional pools and the T0 composite acquired-material stock; it does not select any material identity, quantity, composition or provenance.
+
+Updated `FounderSeedEnvelope` to compose `OrganismMaterialState`. Founder readiness now names acquired-material profile compatibility/provenance as an additional unresolved domain alongside structures, essential machinery, heritable information/carrier and biological condition. The acquired-material container is represented, but source provenance, catalog/profile compatibility and selected-profile requiredness remain unvalidated. Founder publication remains blocked.
+
+A static source review also found and removed an unused `MaterialDefinitionId` import from `organism.rs`, a likely Clippy warning under the configured `-D warnings` gate. This is a source hygiene correction, not a verified CI fix.
+
+Push run [#47468341649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47468341649) for the founder update reports Rust and GUI jobs failed; both job-step lists/log URLs are null and direct log retrieval returns `BlobNotFound`. The failure cause remains unknown. No tests/build are claimed as passing; local `rustc`/`cargo` remain unavailable.
+
+No checklist item is marked complete. No M1 viability, executable operation or founder publication is claimed.
