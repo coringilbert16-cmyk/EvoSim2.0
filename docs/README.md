@@ -190,3 +190,7 @@ See [BCC54 — D1 Passive Uptake Physical-Feasibility Source Audit](research/BAL
 ### BCC55 — D1 passive-uptake evidence contract
 
 See [BCC55 — D1 Passive-Uptake Evidence Contract and Evaluator Boundary](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md) for the minimum evidence needed to evaluate passive glucose uptake without inventing concentrations, transporter parameters, capacity or phase mappings. It distinguishes internal free glucose from aggregate R6 and defines a read-only Eligible/Blocked/Unresolved evaluator boundary. D1 remains unenabled pending profile evidence.
+
+### BCC56 — Bacterial passive glucose-facilitator evidence screen
+
+See [BCC56 — Bacterial Passive Glucose-Facilitator Candidate Evidence Screen](research/BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md) for primary research supporting Glf-mediated bacterial facilitated glucose diffusion, the separation of transport from glucokinase, and unresolved substrate-selectivity/parameter-transfer limits. This is a candidate archetype only, not an M1 transporter or species selection.
