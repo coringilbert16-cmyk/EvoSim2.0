@@ -11,7 +11,7 @@ use crate::{
     capability::CapabilityInstanceState,
     identity::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
-        StructureId,
+        StructureId, ProfileId,
     },
     material::MaterialInventoryEntry,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
@@ -840,6 +840,8 @@ pub enum FunctionalMachineryError {
     CapabilityInstanceWithoutRealizer,
     CapabilityInstanceClassMismatch,
     CapabilityInstanceHostMismatch,
+    MissingGenomeProfileBinding,
+    CapabilityProfileMismatch,
 }
 
 impl std::fmt::Display for FunctionalMachineryError {
@@ -873,6 +875,8 @@ impl std::fmt::Display for FunctionalMachineryError {
             Self::CapabilityInstanceWithoutRealizer => f.write_str("capability instance has no matching functional realizer"),
             Self::CapabilityInstanceClassMismatch => f.write_str("capability instance class differs from its functional realizer"),
             Self::CapabilityInstanceHostMismatch => f.write_str("capability instance host differs from its functional realizer"),
+            Self::MissingGenomeProfileBinding => f.write_str("typed capability instances require an explicit genome-profile binding"),
+            Self::CapabilityProfileMismatch => f.write_str("capability instance profile differs from the organism genome-profile binding"),
         }
     }
 }
@@ -986,6 +990,24 @@ impl OrganismMachineryState {
             .with_capability_instances(self.capability_instances.clone())
     }
 
+    /// Revalidates typed instances against the organism's explicit genome
+    /// profile. An absent profile cannot silently authorize a configured
+    /// capability definition.
+    pub fn revalidate_for_profile(
+        &self,
+        structures: &OrganismStructureState,
+        profile_id: Option<&ProfileId>,
+    ) -> Result<Self, FunctionalMachineryError> {
+        let validated = self.revalidate(structures)?;
+        if !validated.capability_instances.is_empty() {
+            let profile_id = profile_id.ok_or(FunctionalMachineryError::MissingGenomeProfileBinding)?;
+            if validated.capability_instances.iter().any(|instance| instance.profile_id() != profile_id) {
+                return Err(FunctionalMachineryError::CapabilityProfileMismatch);
+            }
+        }
+        Ok(validated)
+    }
+
     pub fn contents(&self) -> &FunctionalMachineryContents {
         &self.contents
     }
@@ -1088,6 +1110,30 @@ impl HeritableInformationState {
     }
 }
 
+/// Explicit link between the organism's opaque heritable genome identity
+/// and the generalized M1 reference-profile configuration. This is a
+/// configuration binding, not a sequence-level genome representation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GenomeProfileBinding {
+    genome_id: GenomeId,
+    genome_version: GenomeVersionId,
+    profile_id: ProfileId,
+}
+
+impl GenomeProfileBinding {
+    pub fn new(
+        genome_id: GenomeId,
+        genome_version: GenomeVersionId,
+        profile_id: ProfileId,
+    ) -> Self {
+        Self { genome_id, genome_version, profile_id }
+    }
+
+    pub fn genome_id(&self) -> &GenomeId { &self.genome_id }
+    pub fn genome_version(&self) -> &GenomeVersionId { &self.genome_version }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InformationStateError {
     InvalidCarrierMaterialVersion,
@@ -1095,6 +1141,8 @@ pub enum InformationStateError {
     DuplicateCarrierReference,
     R10CarrierNotPresent,
     R10CarrierQuantityNotPositive,
+    GenomeProfileBindingRequiresInformation,
+    GenomeProfileIdentityMismatch,
 }
 
 impl std::fmt::Display for InformationStateError {
@@ -1115,6 +1163,8 @@ impl std::fmt::Display for InformationStateError {
             Self::R10CarrierQuantityNotPositive => {
                 f.write_str("every referenced R10 carrier material must have a positive quantity")
             }
+            Self::GenomeProfileBindingRequiresInformation => f.write_str("genome-profile binding requires a present heritable information identity"),
+            Self::GenomeProfileIdentityMismatch => f.write_str("genome-profile binding must match the organism's heritable genome identity and version"),
         }
     }
 }
@@ -1133,6 +1183,7 @@ pub enum OrganismInformationContents {
 #[derive(Debug, Clone, PartialEq)]
 pub struct OrganismInformationState {
     contents: OrganismInformationContents,
+    profile_binding: Option<GenomeProfileBinding>,
 }
 
 impl OrganismInformationState {
@@ -1161,7 +1212,28 @@ impl OrganismInformationState {
                 }
             }
         }
-        Ok(Self { contents })
+        Ok(Self { contents, profile_binding: None })
+    }
+
+    /// Bind the present opaque genome identity/version to a selected profile.
+    pub fn with_profile_binding(
+        mut self,
+        binding: GenomeProfileBinding,
+    ) -> Result<Self, InformationStateError> {
+        let OrganismInformationContents::Present(information) = &self.contents else {
+            return Err(InformationStateError::GenomeProfileBindingRequiresInformation);
+        };
+        if information.genome_id() != binding.genome_id()
+            || information.genome_version() != binding.genome_version()
+        {
+            return Err(InformationStateError::GenomeProfileIdentityMismatch);
+        }
+        self.profile_binding = Some(binding);
+        Ok(self)
+    }
+
+    pub fn profile_binding(&self) -> Option<&GenomeProfileBinding> {
+        self.profile_binding.as_ref()
     }
 
     pub fn contents(&self) -> &OrganismInformationContents {
@@ -1306,10 +1378,18 @@ impl OrganismStateAggregate {
             &materials,
         )
         .map_err(OrganismStateAggregateError::InvalidStructureState)?;
-        let machinery = machinery.revalidate(&structures)
-            .map_err(OrganismStateAggregateError::InvalidMachineryState)?;
         let information = OrganismInformationState::new(information.contents().clone(), &materials)
             .map_err(OrganismStateAggregateError::InvalidInformationState)?;
+        let information = if let Some(binding) = information.profile_binding().cloned() {
+            information.with_profile_binding(binding)
+                .map_err(OrganismStateAggregateError::InvalidInformationState)?
+        } else {
+            information
+        };
+        let machinery = machinery.revalidate_for_profile(
+            &structures,
+            information.profile_binding().map(GenomeProfileBinding::profile_id),
+        ).map_err(OrganismStateAggregateError::InvalidMachineryState)?;
         Ok(Self {
             organism_id,
             spatial_state,
