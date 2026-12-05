@@ -45,7 +45,7 @@ These ten named operation/process cards are present on board page **14.4–14.5 
 
 | D-ID | Canonical definition ID | Category | Board card | Current scope/status |
 |---|---|---:|---|---|
-| D1 | `mvs.glucose.selective_passive_uptake` | 1 — Acquisition & Release | `shape:mvs-tx-glucose-selective-uptake-v1` | Definition structure established; profile quantities and kinetics unresolved |
+| D1 | `mvs.glucose.selective_passive_uptake` | 1 — Acquisition & Release | `shape:mvs-tx-glucose-selective-uptake-v1` | Passive route and evidence contract specified (BCC55); profile values, phase mapping, transport law/kinetics and evaluator unresolved |
 | D2 | `mvs.glucose.homolactic_fermentation` | 3 — Energy Transformation | `shape:mvs-tx-homolactic-fermentation-v1` | Pathway and net stoichiometry approved; executable kinetics, product handling and costs unresolved |
 | D3 | `mvs.lactate.release_export` | 1 — Acquisition & Release | `shape:mvs-tx-lactate-release-export-v1` | Release function and conserved transfer defined; transport mechanism, coupling, kinetics and capacity unresolved |
 | D4 | `mvs.essential_constituent.selective_uptake` | 1 — Acquisition & Release | `shape:mvs-tx-essential-constituent-uptake-v1` | Generic acquisition contract established; element-specific source mappings, transport capabilities and kinetics unresolved |
@@ -112,7 +112,7 @@ This is a first-pass extraction from the individual transformation cards and the
 
 | D-ID | Explicit R1–R10 relationship | Material location / structural effect | ATP (E) | Definition-level gap |
 |---|---|---|---|---|
-| D1 | R6 receives glucose-equivalent material; no other R-type is directly changed | Equal environmental glucose debit and organism-owned R6 credit; transport only | **0 exactly** for the selected passive uptake definition | Uptake rate/capacity, permeability/selectivity mapping, source amount and operating range |
+| D1 | R6 receives glucose-equivalent material; internal free-glucose state must remain separately identifiable from aggregate R6 | Equal environmental glucose debit and organism-owned R6 credit; transport only | **0 exactly** for the selected passive uptake definition | External/internal free-glucose activity, phase accessibility/volumes, membrane area and selectivity, FM-02 expression/abundance and sourced affinity/turnover/response, transport law, evaluation interval and operating range; see BCC55 |
 | D2 | R6 consumed; lactate product is not an R1–R10 type | R6 glucose-equivalent converted to two lactate-equivalent material products | **+2 abstract ATP per glucose-equivalent** reacted; approved net yield | Rate/capacity, product tolerance/handling, operating range and kinetics |
 | D3 | No R-type conversion or creation | Equal lactate-equivalent debit from organism-associated product/intermediate inventory and credit to local environmental output | Unresolved; only changes if configured route explicitly declares coupling | Transport mechanism, direction/gradient, ATP coupling, kinetics, destination capacity and tolerance |
 | D4 | No canonical R-type mapping is yet fixed; selected N, P or S remains separately identified in an organism-owned constituent/precursor inventory | Environmental source material is debited and credited to the one authoritative organism-owned acquired-material inventory; constituent identities and co-constituents are retained; no conversion | ATP effect unresolved until the D4 transport strategy is selected; passive and energy-coupled strategies remain distinct, so neither a universal zero nor a fixed cost is assumed | Element-specific source compounds, receiving-pool mapping, transport strategy and rates |
@@ -4657,3 +4657,8 @@ Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-
 
 
 BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the OrganismResourceState aggregate/ownership implementation, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began remain unknown; no passing test/build or source defect established. CI observability remains blocked. Canonical BCC36 §6. No checklist completion or M1 viability status change.
+
+
+### 5.3 D1 evidence-contract cross-reference
+
+BCC55 specifies the minimum source-backed evidence and read-only feasibility evaluator required before the D1 definition can be executed. The D1 row's R6 credit is an accounting destination, not a substitute for a distinct internal free-glucose activity/concentration state. Source availability and destination headroom bound a derived physical uptake proposal; they do not define transporter capacity. D1 remains blocked until the selected M1 profile supplies catalog identity, phase/compartment mapping, comparable external/internal free-glucose state, membrane and FM-02 transport traits, supported passive law/conditions and interval. See [BCC55 — D1 Passive-Uptake Evidence Contract](BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md).
