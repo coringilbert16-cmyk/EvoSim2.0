@@ -226,3 +226,8 @@ See [BCC62 — Revision-Pinned D1 Feasibility Evaluation Foundation](research/BA
 ### BCC63 — Founder genome/profile binding
 
 See [BCC63 — Founder Genome/Profile Binding](research/BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md). OrganismInformationState now carries an explicit binding between opaque genome ID/version and generalized profile ID. OrganismStateAggregate requires typed capability instances to match that binding and preserves it during reconstruction. No genome sequence detail or species choice is introduced. Profile-catalog resolution and D1 execution remain open; CI remains unverified.
+
+
+### BCC64 — D1 evaluator binding and exact-version guard
+
+See [BCC64 — D1 Evaluator Binding and Exact-Version Guard](research/BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md). The read-only evaluator now checks the actual organism-owned functional realizer's identity, version, class and host, derives condition from that realizer, and verifies free-substrate profile plus exact accepted material version. Tests are authored but unverified; no D1 execution or M1 acceptance is claimed.
