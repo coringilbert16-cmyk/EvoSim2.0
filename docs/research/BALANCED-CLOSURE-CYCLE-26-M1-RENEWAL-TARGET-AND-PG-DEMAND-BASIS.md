@@ -49,28 +49,20 @@ Candidate comparison may identify a preferred target only after these fields can
 
 The PG demand model needs a target quantity before it can assign coefficients. Define:
 
-- (q_{PG}): the configured amount of PG renewal or maintenance target over the declared horizon, expressed in a versioned, explicitly declared target basis;
-- (
-u_i): the amount of typed precursor (i) required per unit of that target basis for the selected PG chemotype and declared architecture;
-- (b): the declared bridge-occupancy descriptor for that target, with its own basis and provenance;
-- (D_i^{PG}): the resulting demand for typed precursor (i).
+- \`q_PG\`: the configured amount of PG renewal or maintenance target over the declared horizon, expressed in a versioned, explicitly declared target basis;
+- \`nu_i\`: the amount of typed precursor \`i\` required per unit of that target basis for the selected PG chemotype and declared architecture;
+- \`b\`: the declared bridge-occupancy descriptor for that target, with its own basis and provenance;
+- \`D_i_PG\`: the resulting demand for typed precursor \`i\`.
 
 For a precursor whose coefficient is directly defined per target unit:
 
-[
-D_i^{PG}=q_{PG}
-u_i
-]
+\`D_i_PG = q_PG × nu_i\`
 
 Where bridge demand depends on occupancy, the coefficient must explicitly reference the bridge basis rather than hide occupancy inside an unexplained constant. Conceptually:
 
-[
-D_{D-Asp}^{PG}=q_{PG},
-u_{bridge}(b)
-]
+\`D_D-Asp_PG = q_PG × nu_bridge(b)\`
 
-This is a dependency expression, not an approved numerical equation for a particular chemotype. The function or coefficient (
-u_{bridge}), the meaning and range of (b), and the relationship between target units and actual bridge-bearing sites remain unresolved until a supported PG architecture is selected.
+This is a dependency expression, not an approved numerical equation for a particular chemotype. The function or coefficient \`nu_bridge\`, the meaning and range of \`b\`, and the relationship between target units and actual bridge-bearing sites remain unresolved until a supported PG architecture is selected.
 
 ### Required separation
 
