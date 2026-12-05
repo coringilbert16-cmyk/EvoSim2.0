@@ -961,3 +961,6 @@ See [BCC53](research/BALANCED-CLOSURE-CYCLE-53-EXACT-PATCH-TO-R6-MATERIAL-TRANSF
 ## BCC54 — D1 passive uptake physical-feasibility source audit — 2026-12-05
 
 See [BCC54](research/BALANCED-CLOSURE-CYCLE-54-D1-PASSIVE-UPTAKE-PHYSICAL-FEASIBILITY-SOURCE-AUDIT.md). Source audit confirms current types can represent finite patch inventory, material ID/version/quantity, T/pH/pressure, phase volumes, structure integrity/function and FM realizer class/host/condition. They do not represent the glucose activity/gradient, phase accessibility, selective permeability, passive transport capacity/headroom or approved operating range required by D1. BCC53 closes accounting only. No values or mechanism are guessed; D1 remains blocked pending a minimal evidence-backed feasibility contract.
+
+
+**BCC54 board-source refinement:** The authoritative D1 card further specifies that the gradient needs an internal *free-glucose* activity/concentration basis; total R6 cannot automatically represent this if it aggregates species. Realized capacity should emerge from expressed transporter abundance, affinity, turnover, selectivity, membrane area/condition and gradient, not an opaque independent cap. Step 7.11B.3's uniform dissolved-glucose concentration rule remains pending a numerical target and actual aqueous volumes. No transporter species or parameter selected.
