@@ -6,7 +6,7 @@
 //! bootstrap feasibility remain unresolved; local state completeness is not
 //! proof of a viable or publishable M1 founder.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     configuration::RunConfiguration,
@@ -15,7 +15,8 @@ use crate::{
     organism::{
         AcquiredMaterialContents, FunctionalMachineryClass, FunctionalMachineryContents,
         FunctionalRealizerCondition,
-        InformationIntegrity, OrganismConditionContents, OrganismInformationContents,
+        InformationIntegrity, MaterialDefinitionReference, OrganismConditionContents,
+        OrganismInformationContents,
         OrganismLifecycleState, OrganismStateAggregate, OrganismStructureContents,
         PeptidoglycanCarrierContents, StructuralFunction, StructuralIntegrity,
         StructureComposition, StructureKind,
@@ -162,7 +163,7 @@ pub enum FounderStateDomain {
     HeritableInformationAndCarrier,
     BiologicalCondition,
     AcquiredMaterialInventory,
-    AcquiredMaterialCompatibilityAndProvenance,
+    AcquiredMaterialSourceIdentityAndCatalogCompatibility,
     ProfileRequirednessAndBootstrapFeasibility,
 }
 
@@ -379,6 +380,241 @@ impl FounderRequirementBlocker {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FounderMaterialOrigin {
+    /// Material belongs to the preassembled biological founder state at T0.
+    BiologicalFounderSeed,
+    /// Material belongs to the separately owned abiotic heterogeneous T0 stock.
+    AbioticCompositeStock,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FounderMaterialProvenance {
+    reference: MaterialDefinitionReference,
+    origin: FounderMaterialOrigin,
+}
+
+impl FounderMaterialProvenance {
+    pub fn new(
+        reference: MaterialDefinitionReference,
+        origin: FounderMaterialOrigin,
+    ) -> Self {
+        Self { reference, origin }
+    }
+
+    pub fn reference(&self) -> &MaterialDefinitionReference {
+        &self.reference
+    }
+
+    pub const fn origin(&self) -> FounderMaterialOrigin {
+        self.origin
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderSeedProvenanceContents {
+    Present(Vec<FounderMaterialProvenance>),
+    Unresolved,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderProvenanceError {
+    EmptyPresentProvenance,
+    InvalidMaterialVersion,
+    DuplicateMaterialReference,
+    OwnerStateUnresolved,
+    DuplicateOwnedMaterialReference,
+    MissingMaterialProvenance,
+    UnknownMaterialProvenance,
+    MaterialOriginMismatch,
+}
+
+impl std::fmt::Display for FounderProvenanceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EmptyPresentProvenance => {
+                f.write_str("present founder provenance must contain at least one material record")
+            }
+            Self::InvalidMaterialVersion => {
+                f.write_str("founder provenance material version must be greater than zero")
+            }
+            Self::DuplicateMaterialReference => {
+                f.write_str("founder provenance cannot repeat a material ID/version")
+            }
+            Self::OwnerStateUnresolved => {
+                f.write_str("founder material owners must be resolved before provenance can be complete")
+            }
+            Self::DuplicateOwnedMaterialReference => {
+                f.write_str("one material ID/version is listed under multiple founder owners")
+            }
+            Self::MissingMaterialProvenance => {
+                f.write_str("a founder-owned material has no provenance record")
+            }
+            Self::UnknownMaterialProvenance => {
+                f.write_str("founder provenance contains a material not owned by the organism")
+            }
+            Self::MaterialOriginMismatch => {
+                f.write_str("founder material origin does not match its authoritative owner")
+            }
+        }
+    }
+}
+
+impl std::error::Error for FounderProvenanceError {}
+
+/// T0 material-origin manifest. It classifies the preassembled organism state
+/// separately from the abiotic composite stock; exact source identities and
+/// catalog composition remain profile-level obligations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FounderSeedProvenance {
+    contents: FounderSeedProvenanceContents,
+}
+
+impl FounderSeedProvenance {
+    pub fn new(
+        contents: FounderSeedProvenanceContents,
+    ) -> Result<Self, FounderProvenanceError> {
+        if let FounderSeedProvenanceContents::Present(records) = &contents {
+            if records.is_empty() {
+                return Err(FounderProvenanceError::EmptyPresentProvenance);
+            }
+            let mut seen = HashSet::new();
+            for record in records {
+                if !seen.insert(record.reference().clone()) {
+                    return Err(FounderProvenanceError::DuplicateMaterialReference);
+                }
+            }
+        }
+        Ok(Self { contents })
+    }
+
+    pub fn contents(&self) -> &FounderSeedProvenanceContents {
+        &self.contents
+    }
+
+    pub fn is_locally_resolved(&self) -> bool {
+        matches!(&self.contents, FounderSeedProvenanceContents::Present(_))
+    }
+
+    pub fn validate_against(
+        &self,
+        organism: &OrganismStateAggregate,
+    ) -> Result<(), FounderProvenanceError> {
+        let FounderSeedProvenanceContents::Present(records) = &self.contents else {
+            return Ok(());
+        };
+        let mut expected = HashMap::new();
+
+        for pool in organism.materials().resources().pools() {
+            match pool.contents() {
+                crate::organism::ResourcePoolContents::Present(entries) => {
+                    for entry in entries {
+                        let reference = MaterialDefinitionReference::new(
+                            entry.material_id().clone(),
+                            entry.material_version(),
+                        )
+                        .map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                        if expected
+                            .insert(reference, FounderMaterialOrigin::BiologicalFounderSeed)
+                            .is_some()
+                        {
+                            return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                        }
+                    }
+                }
+                crate::organism::ResourcePoolContents::ExplicitlyAbsent => {}
+                crate::organism::ResourcePoolContents::Unresolved => {
+                    return Err(FounderProvenanceError::OwnerStateUnresolved);
+                }
+            }
+        }
+
+        match organism.materials().acquired_material().contents() {
+            AcquiredMaterialContents::Present(entries) => {
+                for entry in entries {
+                    let reference = MaterialDefinitionReference::new(
+                        entry.material_id().clone(),
+                        entry.material_version(),
+                    )
+                    .map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                    if expected
+                        .insert(reference, FounderMaterialOrigin::AbioticCompositeStock)
+                        .is_some()
+                    {
+                        return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                    }
+                }
+            }
+            AcquiredMaterialContents::ExplicitlyAbsent => {}
+            AcquiredMaterialContents::Unresolved => {
+                return Err(FounderProvenanceError::OwnerStateUnresolved);
+            }
+        }
+
+        let crate::organism::OrganismStructureContents::Present(structures) =
+            organism.structures().structures()
+        else {
+            return Err(FounderProvenanceError::OwnerStateUnresolved);
+        };
+        for structure in structures {
+            let crate::organism::StructureComposition::Present(entries) =
+                structure.composition()
+            else {
+                return Err(FounderProvenanceError::OwnerStateUnresolved);
+            };
+            for entry in entries {
+                let reference = MaterialDefinitionReference::new(
+                    entry.material_id().clone(),
+                    entry.material_version(),
+                )
+                .map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                if expected
+                    .insert(reference, FounderMaterialOrigin::BiologicalFounderSeed)
+                    .is_some()
+                {
+                    return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                }
+            }
+        }
+
+        match organism.structures().pg_carrier() {
+            PeptidoglycanCarrierContents::Present(carrier) => {
+                let reference = MaterialDefinitionReference::new(
+                    carrier.material_id().clone(),
+                    carrier.material_version(),
+                )
+                .map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                if expected
+                    .insert(reference, FounderMaterialOrigin::BiologicalFounderSeed)
+                    .is_some()
+                {
+                    return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                }
+            }
+            PeptidoglycanCarrierContents::ExplicitlyAbsent => {}
+            PeptidoglycanCarrierContents::Unresolved => {
+                return Err(FounderProvenanceError::OwnerStateUnresolved);
+            }
+        }
+
+        let mut supplied = HashMap::new();
+        for record in records {
+            supplied.insert(record.reference().clone(), record.origin());
+        }
+        for (reference, expected_origin) in expected {
+            match supplied.remove(&reference) {
+                Some(origin) if origin == expected_origin => {}
+                Some(_) => return Err(FounderProvenanceError::MaterialOriginMismatch),
+                None => return Err(FounderProvenanceError::MissingMaterialProvenance),
+            }
+        }
+        if !supplied.is_empty() {
+            return Err(FounderProvenanceError::UnknownMaterialProvenance);
+        }
+        Ok(())
+    }
+}
+
 /// A profile/run-pinned founder candidate. This is a seed envelope, not a
 /// materialized organism state root.
 #[derive(Debug, Clone, PartialEq)]
@@ -386,6 +622,7 @@ pub struct FounderSeedEnvelope {
     run_id: RunId,
     profile_id: ProfileId,
     organism: OrganismStateAggregate,
+    provenance: FounderSeedProvenance,
 }
 
 impl FounderSeedEnvelope {
@@ -393,17 +630,21 @@ impl FounderSeedEnvelope {
         run_id: RunId,
         profile_id: ProfileId,
         organism: OrganismStateAggregate,
-    ) -> Self {
-        Self {
+        provenance: FounderSeedProvenance,
+    ) -> Result<Self, FounderProvenanceError> {
+        provenance.validate_against(&organism)?;
+        Ok(Self {
             run_id,
             profile_id,
             organism,
-        }
+            provenance,
+        })
     }
 
     pub fn run_id(&self) -> &RunId { &self.run_id }
     pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
     pub fn organism(&self) -> &OrganismStateAggregate { &self.organism }
+    pub fn provenance(&self) -> &FounderSeedProvenance { &self.provenance }
     pub fn organism_id(&self) -> &OrganismId { self.organism.organism_id() }
 }
 
