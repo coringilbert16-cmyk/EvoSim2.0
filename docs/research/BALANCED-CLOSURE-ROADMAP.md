@@ -404,3 +404,12 @@ This is a meaningful closure of the accounting method, not the numerical demand 
 ### BCC28 — machinery and membrane/fermentation resource comparison (2026-12-04)
 
 [BCC28](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE-ENERGY-COMPARISON.md) compares FM-02/D1 and FM-03/D2 on a common qualitative basis and leaves them unranked because their target compositions, dependency graphs and renewal resource burdens are not yet comparable. FM-11 is a shared enabling dependency and must be charged once. BCC28 also defines the shared carbon, ATP and redox accounting obligations between D2 and membrane synthesis; the endogenous FASII plus glucose-derived G3P route remains a candidate proposal, not an adopted route. Cysteine source direction remains approved, while persistence/acquisition/use are open. No target, membrane route, flux, coefficient, runtime behavior or M1 viability is selected/closed.
+
+
+### BCC29 — PG assembly and machinery continuity (2026-12-04)
+
+[BCC29](BALANCED-CLOSURE-CYCLE-29-PG-ASSEMBLY-AND-MACHINERY-CONTINUITY.md) advances PG beyond D-form precursor supply by separating nucleotide-precursor completion, lipid-carrier loading, disaccharide completion, translocation, glycan incorporation, cross-linking, carrier recovery and repair/remodeling. It protects the current L-Lys/D-Asp reference architecture from accidental substitution with an mDAP-based example pathway.
+
+The same pass makes FM-11's post-T0 bootstrap and own-renewal obligations explicit: seeded expression machinery is finite, must perform a feasible first operation, renew other essential machinery, and have a supported continuity/repair path of its own. D8 coordinates the sequence; each child operation retains BCC21/AUD-089 atomic ownership and commit behavior.
+
+Next balanced work remains across PG route/chemotype and carrier selection, membrane-interface and energy coupling, FM-11 aggregate target/dependency burden, source acquisition and cysteine persistence, D2 carbon/ATP partition, and executable runtime/acceptance tests. No route, target, quantity, coefficient, implementation or M1 viability is closed by this cycle.
