@@ -180,3 +180,8 @@ See [BCC52 — SimulationState Biological Runtime Root Integration](research/BAL
 ### BCC53 — Exact patch-to-R6 material transfer accounting
 
 See [BCC53 — Exact Patch-to-R6 Material Transfer Accounting Primitive](research/BALANCED-CLOSURE-CYCLE-53-EXACT-PATCH-TO-R6-MATERIAL-TRANSFER-ACCOUNTING.md) for the equal typed debit/credit candidate primitive, before/after evidence and all-or-none candidate validation. This is not complete D1 execution.
+
+
+### BCC54 — D1 passive uptake physical-feasibility source audit
+
+See [BCC54 — D1 Passive Uptake Physical-Feasibility Source Audit](research/BALANCED-CLOSURE-CYCLE-54-D1-PASSIVE-UPTAKE-PHYSICAL-FEASIBILITY-SOURCE-AUDIT.md) for the remaining evidence gap between exact material transfer accounting and physically eligible passive glucose uptake.
