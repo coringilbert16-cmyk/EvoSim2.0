@@ -1219,3 +1219,18 @@ Updated `FounderSeedEnvelope` to compose material, structure, machinery, informa
 Focused tests were authored for machinery host references, positive R10 carrier binding and lifecycle/death-record consistency. Tests are not executed/passed. The latest observed CI run #47468992321 belongs to the preceding structure revision and is opaque/failed; no CI result is available yet for the current BCC40 source revision. The current environment has no Rust compiler/Cargo. No verification claim is made.
 
 No complete OrganismStateRoot, SimulationState/snapshot integration, all-or-none initializer, executable biological process, profile bootstrap proof, M1 viability or checklist completion is claimed.
+
+
+## BCC41 — authoritative organism state aggregate and founder envelope — 2026-12-04
+
+**STATUS: ONE M1 BIOLOGICAL STATE AGGREGATE ADDED; PROFILE GATES, PUBLICATION AND VERIFICATION OPEN**
+
+Added `OrganismStateAggregate` as the single authoritative M1 organism state aggregate. It owns organism identity, explicit spatial state, material/energy state, structures/PG carrier, functional machinery, opaque heritable information and lifecycle condition. Its constructor revalidates cross-domain material uniqueness, machinery host/dependency references and positive R10 carrier references.
+
+Changed `FounderSeedEnvelope` to wrap one `OrganismStateAggregate` plus run/profile pins. It no longer stores independent copies of the organism's subdomains. Batch assessment reads state through the aggregate and still stages spatial occupancy on a private clone without publishing.
+
+The two remaining readiness gates are acquired-material catalog/profile compatibility and abiotic provenance, plus selected-profile requiredness/bootstrap feasibility. Local state representation is not viability. No live SimulationState integration, snapshot/restore, transaction runtime or M1 acceptance pass is present.
+
+Added a focused test for cross-domain material double ownership at aggregate construction. Tests remain unexecuted. CI run [#47469696722](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47469696722) reports Rust and GUI jobs failed with empty step lists, `BlobNotFound` job logs and no diagnostic artifacts, despite the new capture-artifact workflow. The command-level cause is unknown; no Rust build/test pass is claimed.
+
+No checklist completion or M1 viability is claimed.
