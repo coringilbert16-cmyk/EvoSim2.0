@@ -1305,3 +1305,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC66 source implementation cross-reference — 2026-12-05
 
 [BCC66](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md) adds a read-only founder profile validator in `crates/evosim-core/src/founder_profile.rs`. It first checks the supplied catalog's CatalogVersionId against the expected run pin, then resolves an exact profile version, requires a matching genome/profile binding, and resolves each typed capability instance by exact ID/version within that profile. It is not yet wired to the catalog version pinned in immutable run configuration/snapshots; no end-to-end initialization test or M1 acceptance is claimed. Tests and compilation remain unverified.
+
+
+## BCC67 source implementation cross-reference — 2026-12-05
+
+[BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md) adds an optional exact profile-version pin to immutable environment/run configuration and carries it through environment matching and snapshots. SimulationConfig accepts only a ProfileCatalog whose CatalogVersionId and exact profile ID/version match the run pins; SimulationState/Snapshot retain it and restore revalidates it. A SimulationState method validates founders against only the run-owned catalog and pins. Legacy unpinned configurations remain supported but cannot use this gate. Founder required-capability completeness and publication integration remain open; tests/compile unverified.
