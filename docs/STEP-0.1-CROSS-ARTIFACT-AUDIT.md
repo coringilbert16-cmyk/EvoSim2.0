@@ -1234,3 +1234,16 @@ The two remaining readiness gates are acquired-material catalog/profile compatib
 Added a focused test for cross-domain material double ownership at aggregate construction. Tests remain unexecuted. CI run [#47469696722](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47469696722) reports Rust and GUI jobs failed with empty step lists, `BlobNotFound` job logs and no diagnostic artifacts, despite the new capture-artifact workflow. The command-level cause is unknown; no Rust build/test pass is claimed.
 
 No checklist completion or M1 viability is claimed.
+
+
+## BCC42 — qualitative M1 founder requirement validator — 2026-12-04
+
+**STATUS: APPROVED QUALITATIVE REQUIREDNESS ENCODED; QUANTITATIVE/PROVENANCE GATES OPEN; TESTS UNVERIFIED**
+
+Added `M1BaselineRequirements`, bound to the active ProfileId. The validator checks exactly one cytoplasmic membrane and one PG sacculus, positive structure composition, intact/functional structure condition, positive PG carrier, at least one functional realizer for each FM-01–FM-13 class with a valid and functional host structure, intact heritable information with positive exact R10 carrier references, Living T0 lifecycle, and a Present/positive T0 acquired-material inventory.
+
+Readiness now distinguishes Resolved, Unresolved and Blocked. Known requirement failures are reported as blockers rather than unknowns. The assessment requires the baseline requirement profile pin to match the active run profile and still stages all footprints on a cloned occupancy projection without publishing.
+
+Two gates remain unresolved: acquired-material source provenance/catalog/profile compatibility; and quantitative resource/energy sufficiency plus enabled-route/bootstrap/first-action feasibility. No universal positive R1–R10 list, founder amounts, ATP reserve, reaction cost or numeric viability horizon is invented.
+
+Focused tests were authored for missing PG, absent PG carrier, missing FM classes, lifecycle pass and profile pinning. They have not been executed. CI run #47470247574 reports both jobs failed with empty steps, `BlobNotFound` logs and no artifacts; no command-level cause is known. No build/test pass or M1 viability is claimed.
