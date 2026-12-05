@@ -340,7 +340,7 @@ impl std::error::Error for TransactionError {}
 mod tests {
     use super::*;
     use crate::identity::{
-        ExecutionAttemptId, InvalidId, OperationExecutionId, ProcessExecutionId,
+        ExecutionAttemptId, InvalidId, OperationExecutionId, ProcessExecutionId, SnapshotId,
     };
     use crate::operation_execution::OperationExecutionEventKind;
     use crate::request::{OperationRequestOrigin, OperationRequestOutcome};
@@ -491,4 +491,75 @@ mod tests {
             transaction_id: Some(transaction.id().clone()),
         }).expect("committed outcome link");
     }
+    #[test]
+    fn atomic_commit_updates_state_request_execution_and_transaction_history_together() {
+        let basis = id("state:before-10", SnapshotId::new);
+        let resulting = id("state:after-10", SnapshotId::new);
+        let mut state = VersionedState::new(basis.clone(), "before".to_owned());
+        let mut request = request();
+        let mut execution = execution(&request);
+        let transaction = transaction(&request, &execution);
+
+        state.commit(
+            &basis,
+            resulting.clone(),
+            "after".to_owned(),
+            &mut request,
+            &mut execution,
+            transaction,
+        ).expect("atomic commit");
+
+        assert_eq!(state.value(), "after");
+        assert_eq!(state.revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        assert!(matches!(
+            execution.events().last().map(OperationExecutionEvent::kind),
+            Some(OperationExecutionEventKind::OutcomeRecorded {
+                outcome: OperationRequestOutcome::Committed,
+                transaction_id: Some(_),
+            })
+        ));
+    }
+
+    #[test]
+    fn stale_basis_rejects_commit_without_partial_metadata_or_state_changes() {
+        let basis = id("state:before-10", SnapshotId::new);
+        let current = id("state:other", SnapshotId::new);
+        let resulting = id("state:after-10", SnapshotId::new);
+        let mut state = VersionedState::new(current, "unchanged".to_owned());
+        let mut request = request();
+        let mut execution = execution(&request);
+        let transaction = transaction(&request, &execution);
+
+        assert_eq!(
+            state.commit(&basis, resulting, "candidate".to_owned(), &mut request, &mut execution, transaction),
+            Err(AtomicCommitError::StaleStateBasis)
+        );
+        assert_eq!(state.value(), "unchanged");
+        assert_eq!(state.transactions().transactions().len(), 0);
+        assert_eq!(request.latest_outcome(), None);
+        assert!(execution.events().is_empty());
+    }
+
+    #[test]
+    fn indeterminate_request_cannot_commit_until_reconciliation() {
+        let basis = id("state:before-10", SnapshotId::new);
+        let resulting = id("state:after-10", SnapshotId::new);
+        let mut state = VersionedState::new(basis.clone(), "unchanged".to_owned());
+        let mut request = request();
+        request.record_outcome(OperationRequestOutcome::Indeterminate).expect("indeterminate");
+        let mut execution = execution(&request);
+        let transaction = transaction(&request, &execution);
+
+        assert_eq!(
+            state.commit(&basis, resulting, "candidate".to_owned(), &mut request, &mut execution, transaction),
+            Err(AtomicCommitError::RequestOutcome(OperationRequestError::ReconciliationRequired))
+        );
+        assert_eq!(state.value(), "unchanged");
+        assert_eq!(state.transactions().transactions().len(), 0);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Indeterminate));
+        assert!(execution.events().is_empty());
+    }
+
 }
