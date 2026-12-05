@@ -94,3 +94,8 @@ The next balanced closure should implement only the missing aggregate state doma
 ## 7. Non-claims
 
 This record does not select lipid chemistry, PG recipe coefficients, machinery protein identities, information sequence representation, founder quantities, ATP reserve values, operation costs, kinetic laws or environmental recipes. It does not implement the listed state domains, run tests, close M1 routes, or establish organism viability.
+
+
+## 8. BCC38 supersession — acquired-material owner added
+
+BCC38 adds `AcquiredMaterialInventory` and `OrganismMaterialState` to `organism.rs`. The latter groups the R1–R10/ATP aggregate with the single distinct acquired-material owner and rejects material ID/version duplication between them. `FounderSeedEnvelope` now composes `OrganismMaterialState`. Its readiness report has five unresolved domains: Structures, EssentialMachinery, HeritableInformationAndCarrier, BiologicalCondition, and AcquiredMaterialCompatibilityAndProvenance. The inventory's presence/absence/unresolved state is represented, but its profile compatibility and abiotic source provenance are not closed. This supersedes the narrower source inventory and four-domain count in §§2–3 above. All verification limitations in §5 remain.
