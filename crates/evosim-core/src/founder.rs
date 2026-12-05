@@ -22,6 +22,138 @@ use crate::{
     },
 };
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        environment::{
+            OrganismHeading, OrganismSpatialState, PatchCoordinate, SpatialFootprint, WorldPosition,
+        },
+        identity::{CapabilityId, MaterialDefinitionId, OrganismId, StructureId},
+        material::MaterialInventoryEntry,
+        organism::{
+            AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+            BiologicalConditionState, FunctionalRealizerState, InternalResourceType,
+            OrganismConditionState, OrganismInformationState, OrganismMachineryState,
+            OrganismMaterialState, OrganismResourceState, OrganismStructureState,
+            PeptidoglycanCarrierContents, ResourcePoolContents, ResourcePoolState,
+            StructureComposition, StructureState, StructuralFunction, StructuralIntegrity,
+        },
+        quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity},
+    };
+
+    fn material_entry(id: &str, quantity: MaterialQuantity) -> MaterialInventoryEntry {
+        MaterialInventoryEntry::new(
+            MaterialDefinitionId::new(id).unwrap(),
+            1,
+            quantity,
+        )
+        .unwrap()
+    }
+
+    fn partial_m1_organism() -> OrganismStateAggregate {
+        let pools = InternalResourceType::ALL
+            .into_iter()
+            .map(|kind| {
+                ResourcePoolState::new(kind, ResourcePoolContents::ExplicitlyAbsent).unwrap()
+            })
+            .collect();
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                pools,
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
+                material_entry(
+                    "material:composite-seed",
+                    MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+                ),
+            ]))
+            .unwrap(),
+        )
+        .unwrap();
+        let membrane = StructureState::new(
+            StructureId::new("structure:membrane").unwrap(),
+            StructureKind::CytoplasmicMembrane,
+            1,
+            StructureComposition::Present(vec![material_entry(
+                "material:membrane-composition",
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            )]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        )
+        .unwrap();
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![membrane]),
+            PeptidoglycanCarrierContents::ExplicitlyAbsent,
+            &materials,
+        )
+        .unwrap();
+        let machinery = OrganismMachineryState::new(
+            FunctionalMachineryContents::Present(vec![FunctionalRealizerState::new(
+                CapabilityId::new("capability:glucose-uptake").unwrap(),
+                FunctionalMachineryClass::Fm02GlucoseAcquisition,
+                StructureId::new("structure:membrane").unwrap(),
+                FunctionalRealizerCondition::Functional,
+                Vec::new(),
+            )]),
+            &structures,
+        )
+        .unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Unresolved,
+            &materials,
+        )
+        .unwrap();
+        let condition = OrganismConditionState::new(OrganismConditionContents::Present(
+            BiologicalConditionState::new(OrganismLifecycleState::Living, None).unwrap(),
+        ));
+        OrganismStateAggregate::new(
+            OrganismId::new("organism:founder").unwrap(),
+            OrganismSpatialState::new(
+                WorldPosition::new(0.0, 0.0).unwrap(),
+                OrganismHeading::H0,
+                SpatialFootprint::new(vec![PatchCoordinate::new(0, 0)]).unwrap(),
+            ),
+            materials,
+            structures,
+            machinery,
+            information,
+            condition,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn m1_requirements_block_missing_structure_and_functional_machinery_classes() {
+        let requirements = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap());
+        let blockers = requirements.evaluate(&partial_m1_organism());
+
+        assert!(blockers.contains(
+            &FounderRequirementBlocker::StructureCardinalityMismatch {
+                kind: StructureKind::PeptidoglycanSacculus,
+                actual_count: 0,
+            }
+        ));
+        assert!(blockers.contains(&FounderRequirementBlocker::PgCarrierAbsent));
+        assert!(blockers.contains(&FounderRequirementBlocker::MissingMachineryClass(
+            FunctionalMachineryClass::Fm01BoundaryPassiveExchange
+        )));
+        assert!(!blockers.contains(&FounderRequirementBlocker::FounderNotLiving));
+    }
+
+    #[test]
+    fn m1_requirements_are_bound_to_a_profile_id() {
+        let profile_id = ProfileId::new("profile:m1").unwrap();
+        let requirements = M1BaselineRequirements::new(profile_id.clone());
+        assert_eq!(requirements.profile_id(), &profile_id);
+        assert_eq!(M1BaselineRequirements::required_structure_kinds().len(), 2);
+        assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 13);
+    }
+}
+
 /// Founder-state domains and profile gates used by the M1 readiness assessment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FounderStateDomain {
