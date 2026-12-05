@@ -8,10 +8,10 @@ use std::collections::HashSet;
 use std::fmt;
 
 use crate::identity::{
-    OperationRequestId, TransactionId, TransformationDefinitionId,
+    OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
-use crate::operation_execution::OperationExecution;
-use crate::request::OperationRequest;
+use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
+use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
 
 /// Authoritative state domain included in one atomic transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -191,6 +191,128 @@ impl TransactionRegistry {
         self.transactions.iter().find(|transaction| transaction.request_id() == request_id)
     }
 }
+
+/// In-memory versioned authoritative state and transaction history.
+///
+/// The commit method stages every fallible metadata update before replacing
+/// state, request outcome, execution history and transaction index. Exclusive
+/// `&mut` access serializes this instance; durable/concurrent persistence and
+/// domain-specific candidate validation remain separate responsibilities.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VersionedState<S> {
+    revision: SnapshotId,
+    value: S,
+    transactions: TransactionRegistry,
+}
+
+impl<S> VersionedState<S> {
+    pub fn new(revision: SnapshotId, value: S) -> Self {
+        Self {
+            revision,
+            value,
+            transactions: TransactionRegistry::default(),
+        }
+    }
+
+    pub fn revision(&self) -> &SnapshotId { &self.revision }
+    pub fn value(&self) -> &S { &self.value }
+    pub fn transactions(&self) -> &TransactionRegistry { &self.transactions }
+
+    /// Atomically replace the state value and append its authoritative commit
+    /// record plus request/execution outcome history in this in-memory owner.
+    ///
+    /// The candidate value must already have passed domain-specific validation.
+    /// This method checks the basis/result references and all cross-record links,
+    /// then stages every fallible operation on clones before applying any change.
+    pub fn commit(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        if expected_basis != &self.revision {
+            return Err(AtomicCommitError::StaleStateBasis);
+        }
+        if expected_basis == &resulting_revision {
+            return Err(AtomicCommitError::UnchangedStateRevision);
+        }
+        if transaction.state_basis_reference() != expected_basis.as_str()
+            || transaction.resulting_state_reference() != resulting_revision.as_str()
+        {
+            return Err(AtomicCommitError::TransactionStateReferenceMismatch);
+        }
+        if transaction.request_id() != request.id() {
+            return Err(AtomicCommitError::RequestLinkMismatch);
+        }
+        if transaction.operation_execution_id() != execution.id()
+            || execution.request_id() != request.id()
+        {
+            return Err(AtomicCommitError::ExecutionLinkMismatch);
+        }
+
+        // Stage every operation that can fail before touching authoritative state.
+        let mut next_transactions = self.transactions.clone();
+        next_transactions.register(transaction.clone())?;
+
+        let mut next_request = request.clone();
+        next_request.record_outcome(OperationRequestOutcome::Committed)?;
+
+        let mut next_execution = execution.clone();
+        next_execution.append_event(OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(transaction.id().clone()),
+        })?;
+
+        // No fallible work remains: publish the complete in-memory commit.
+        self.value = candidate_value;
+        self.revision = resulting_revision;
+        self.transactions = next_transactions;
+        *request = next_request;
+        *execution = next_execution;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AtomicCommitError {
+    StaleStateBasis,
+    UnchangedStateRevision,
+    TransactionStateReferenceMismatch,
+    RequestLinkMismatch,
+    ExecutionLinkMismatch,
+    Transaction(TransactionError),
+    RequestOutcome(OperationRequestError),
+    ExecutionHistory(OperationExecutionError),
+}
+
+impl From<TransactionError> for AtomicCommitError {
+    fn from(error: TransactionError) -> Self { Self::Transaction(error) }
+}
+impl From<OperationRequestError> for AtomicCommitError {
+    fn from(error: OperationRequestError) -> Self { Self::RequestOutcome(error) }
+}
+impl From<OperationExecutionError> for AtomicCommitError {
+    fn from(error: OperationExecutionError) -> Self { Self::ExecutionHistory(error) }
+}
+
+impl fmt::Display for AtomicCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::StaleStateBasis => f.write_str("transaction state basis is stale"),
+            Self::UnchangedStateRevision => f.write_str("committed state must have a distinct resulting revision"),
+            Self::TransactionStateReferenceMismatch => f.write_str("transaction basis/result references do not match the commit revisions"),
+            Self::RequestLinkMismatch => f.write_str("transaction does not belong to the supplied OperationRequest"),
+            Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
+            Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
+            Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
+            Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for AtomicCommitError {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransactionError {
