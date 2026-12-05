@@ -1904,6 +1904,53 @@ mod tests {
     }
 
 
+
+    #[test]
+    fn genome_profile_binding_must_match_the_opaque_heritable_genome_identity() {
+        let mut pools = empty_pool_set();
+        pools[9] = ResourcePoolState::new(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![entry(
+                "material:r10-carrier", 1, MaterialQuantity::Count(1),
+            )]),
+        ).unwrap();
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                pools, AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        ).unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Present(HeritableInformationState::new(
+                GenomeId::new("genome:founder").unwrap(),
+                GenomeVersionId::new("genome-version:1").unwrap(),
+                InformationIntegrity::Intact,
+                vec![MaterialDefinitionReference::new(
+                    MaterialDefinitionId::new("material:r10-carrier").unwrap(), 1,
+                ).unwrap()],
+            ).unwrap()),
+            &materials,
+        ).unwrap();
+        let binding = GenomeProfileBinding::new(
+            GenomeId::new("genome:founder").unwrap(),
+            GenomeVersionId::new("genome-version:1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+        );
+        let bound = information.clone().with_profile_binding(binding).unwrap();
+        assert_eq!(
+            bound.profile_binding().unwrap().profile_id().as_str(),
+            "profile:m1-reference"
+        );
+        assert_eq!(
+            information.with_profile_binding(GenomeProfileBinding::new(
+                GenomeId::new("genome:other").unwrap(),
+                GenomeVersionId::new("genome-version:1").unwrap(),
+                ProfileId::new("profile:m1-reference").unwrap(),
+            )),
+            Err(InformationStateError::GenomeProfileIdentityMismatch)
+        );
+    }
+
     #[test]
     fn typed_capability_instances_bind_to_existing_realizers_and_survive_revalidation() {
         use crate::{
@@ -1973,6 +2020,11 @@ mod tests {
         assert_eq!(machinery.capability_instances().len(), 1);
         assert_eq!(machinery.capability_instances()[0].capability_id(), &capability_id);
         assert_eq!(machinery.revalidate(&structures).unwrap().capability_instances().len(), 1);
+        assert_eq!(machinery.revalidate_for_profile(&structures, Some(&profile)).unwrap().capability_instances().len(), 1);
+        assert_eq!(
+            machinery.revalidate_for_profile(&structures, None),
+            Err(FunctionalMachineryError::MissingGenomeProfileBinding)
+        );
 
         let wrong_host = CapabilityInstanceState::new(
             &definition, StructureId::new("structure:other").unwrap(),
