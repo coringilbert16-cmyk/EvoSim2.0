@@ -12,9 +12,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      - name: Run Rust checks and capture diagnostics
+        shell: bash
+        run: |
+          set +e
+          cargo fmt --all -- --check > cargo-fmt.log 2>&1
+          fmt_status=$?
+          cargo clippy --workspace --all-targets -- -D warnings > cargo-clippy.log 2>&1
+          clippy_status=$?
+          cargo test --workspace > cargo-test.log 2>&1
+          test_status=$?
+          {
+            echo "cargo fmt exit: $fmt_status"
+            echo "cargo clippy exit: $clippy_status"
+            echo "cargo test exit: $test_status"
+          } > rust-check-summary.txt
+          if [ "$fmt_status" -ne 0 ] || [ "$clippy_status" -ne 0 ] || [ "$test_status" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Upload Rust diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-ci-diagnostics-${{ github.run_id }}
+          path: |
+            cargo-fmt.log
+            cargo-clippy.log
+            cargo-test.log
+            rust-check-summary.txt
+          if-no-files-found: warn
+          retention-days: 7
 
   gui:
     name: GUI typecheck and build
@@ -27,5 +54,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run build
+      - name: Install and build GUI with captured diagnostics
+        shell: bash
+        run: |
+          set +e
+          npm install > npm-install.log 2>&1
+          install_status=$?
+          npm run build > npm-build.log 2>&1
+          build_status=$?
+          {
+            echo "npm install exit: $install_status"
+            echo "npm run build exit: $build_status"
+          } > gui-check-summary.txt
+          if [ "$install_status" -ne 0 ] || [ "$build_status" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Upload GUI diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gui-ci-diagnostics-${{ github.run_id }}
+          path: |
+            web/npm-install.log
+            web/npm-build.log
+            web/gui-check-summary.txt
+          if-no-files-found: warn
+          retention-days: 7
