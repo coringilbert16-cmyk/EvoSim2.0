@@ -16,7 +16,7 @@ use crate::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
         InformationIntegrity, OrganismConditionContents, OrganismInformationContents,
         OrganismLifecycleState, OrganismStateAggregate, OrganismStructureContents,
-        PeptidoglycanCarrierContents, StructureKind,
+        PeptidoglycanCarrierContents, StructureComposition, StructureKind,
     },
 };
 
@@ -103,7 +103,11 @@ impl M1BaselineRequirements {
                         kind: required,
                         actual_count: matching.len(),
                     });
-                } else if !matching[0].has_positive_composition() {
+                } else if matches!(
+                    matching[0].composition(),
+                    StructureComposition::Present(_)
+                ) && !matching[0].has_positive_composition()
+                {
                     blockers.push(
                         FounderRequirementBlocker::StructureCompositionNotPositive(required),
                     );
