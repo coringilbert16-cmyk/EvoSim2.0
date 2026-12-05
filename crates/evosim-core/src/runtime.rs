@@ -87,7 +87,8 @@ impl SimulationRuntimeState {
             return Err(RuntimeStateError::MaterialVersionMismatch);
         }
 
-        let source_remainder = source_entry.quantity().checked_sub(quantity)?;
+        let source_quantity_before = source_entry.quantity();
+        let source_remainder = source_quantity_before.checked_sub(quantity)?;
         let mut source_entries = patch.material_inventories().to_vec();
         if material_quantity_is_zero(source_remainder) {
             source_entries.remove(source_index);
@@ -108,20 +109,25 @@ impl SimulationRuntimeState {
             ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
         };
-        if let Some(destination_index) = destination_entries.iter()
-            .position(|entry| entry.material_id() == material_id)
+        let destination_index = destination_entries.iter()
+            .position(|entry| entry.material_id() == material_id);
+        let destination_quantity_before = destination_index.map(|index| destination_entries[index].quantity());
+        let destination_quantity_after;
+        if let Some(destination_index) = destination_index
         {
             let destination_entry = &destination_entries[destination_index];
             if destination_entry.material_version() != material_version {
                 return Err(RuntimeStateError::MaterialVersionMismatch);
             }
             let destination_quantity = destination_entry.quantity().checked_add(quantity)?;
+            destination_quantity_after = destination_quantity;
             destination_entries[destination_index] = MaterialInventoryEntry::new(
                 material_id.clone(),
                 material_version,
                 destination_quantity,
             )?;
         } else {
+            destination_quantity_after = quantity;
             destination_entries.push(MaterialInventoryEntry::new(
                 material_id.clone(),
                 material_version,
@@ -133,6 +139,8 @@ impl SimulationRuntimeState {
             InternalResourceType::UsableCarbohydrates,
             ResourcePoolContents::Present(destination_entries),
         )?;
+        let atp_reserve_before = organism.materials().resources().atp_reserve().amount();
+        let atp_reserve_after = resources.atp_reserve().amount();
         let materials = organism.materials().with_resources(resources)?;
         let replacement_organism = organism.with_materials(materials)?;
 
@@ -147,6 +155,12 @@ impl SimulationRuntimeState {
             material_id: material_id.clone(),
             material_version,
             quantity,
+            source_quantity_before,
+            source_quantity_after: if material_quantity_is_zero(source_remainder) { None } else { Some(source_remainder) },
+            destination_quantity_before,
+            destination_quantity_after,
+            atp_reserve_before,
+            atp_reserve_after,
         })
     }
 }
@@ -158,6 +172,12 @@ pub struct MaterialTransferReceipt {
     material_id: MaterialDefinitionId,
     material_version: u32,
     quantity: MaterialQuantity,
+    source_quantity_before: MaterialQuantity,
+    source_quantity_after: Option<MaterialQuantity>,
+    destination_quantity_before: Option<MaterialQuantity>,
+    destination_quantity_after: MaterialQuantity,
+    atp_reserve_before: crate::quantity::AmountOfSubstanceMol,
+    atp_reserve_after: crate::quantity::AmountOfSubstanceMol,
 }
 
 impl MaterialTransferReceipt {
@@ -166,6 +186,12 @@ impl MaterialTransferReceipt {
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
     pub const fn quantity(&self) -> MaterialQuantity { self.quantity }
+    pub const fn source_quantity_before(&self) -> MaterialQuantity { self.source_quantity_before }
+    pub const fn source_quantity_after(&self) -> Option<MaterialQuantity> { self.source_quantity_after }
+    pub const fn destination_quantity_before(&self) -> Option<MaterialQuantity> { self.destination_quantity_before }
+    pub const fn destination_quantity_after(&self) -> MaterialQuantity { self.destination_quantity_after }
+    pub const fn atp_reserve_before(&self) -> crate::quantity::AmountOfSubstanceMol { self.atp_reserve_before }
+    pub const fn atp_reserve_after(&self) -> crate::quantity::AmountOfSubstanceMol { self.atp_reserve_after }
 }
 
 fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
@@ -363,6 +389,11 @@ mod tests {
         ).unwrap();
 
         assert_eq!(receipt.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()));
+        assert_eq!(receipt.source_quantity_before(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
+        assert_eq!(receipt.source_quantity_after(), Some(MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap())));
+        assert_eq!(receipt.destination_quantity_before(), None);
+        assert_eq!(receipt.destination_quantity_after(), receipt.quantity());
+        assert_eq!(receipt.atp_reserve_before(), receipt.atp_reserve_after());
         let source = runtime.world().patch_at(PatchCoordinate::new(0, 0)).unwrap()
             .material_inventories().iter().find(|entry| entry.material_id().as_str() == "material:glucose").unwrap();
         assert_eq!(source.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()));
