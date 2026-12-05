@@ -221,3 +221,8 @@ See [BCC61 — Organism Capability Binding and Free-Substrate State](research/BA
 ### BCC62 — Revision-pinned D1 feasibility evaluation foundation
 
 See [BCC62 — Revision-Pinned D1 Feasibility Evaluation Foundation](research/BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md). Capability substrate acceptance is now exact material identity/version; separate profile-pinned chemical-activity evidence and a read-only revision-pinned D1 evaluator classify Eligible/Blocked/Unresolved. Only Approved/Derived evidence can authorize eligibility. Eligible means prerequisites for later rate evaluation, not transport execution. No response law, rate or parameter is selected; CI remains unverified.
+
+
+### BCC63 — Founder genome/profile binding
+
+See [BCC63 — Founder Genome/Profile Binding](research/BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md). OrganismInformationState now carries an explicit binding between opaque genome ID/version and generalized profile ID. OrganismStateAggregate requires typed capability instances to match that binding and preserves it during reconstruction. No genome sequence detail or species choice is introduced. Profile-catalog resolution and D1 execution remain open; CI remains unverified.
