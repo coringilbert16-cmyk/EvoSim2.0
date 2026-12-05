@@ -34,9 +34,9 @@ These tests are source-authored only. GitHub Actions execution is currently unav
 ## Remaining integration work
 
 1. Pin the selected profile ID **and profile version** in founder/run configuration, alongside the already-retained catalog version.
-2. Resolve each founder genome's profile binding through the pinned `ProfileCatalog`; reject missing or mismatched versions before machinery validation.
-3. Ensure the profile catalog itself is retained by immutable run configuration/snapshot provenance, not fetched as an unpinned ambient dependency.
-4. Add an integration test proving a founder cannot initialize with a profile or capability version absent from the pinned catalog.
+2. **Completed in BCC66:** provide a read-only founder validator that resolves the exact profile version, checks the genome/profile binding, and verifies every typed capability instance against the exact capability definition version.
+3. Pin the selected profile ID/version and catalog version in immutable run configuration and snapshot provenance; ensure founder initialization receives that exact catalog rather than an unpinned caller-supplied catalog.
+4. Add an integration test proving a founder cannot initialize with a profile or capability version absent from the run-pinned catalog.
 5. Continue D1 substrate derivation only from explicit phase-resolved environmental stock and authoritative internal compartment state. Aggregate patch inventory plus aqueous volume remains insufficient to infer dissolved glucose.
 
 ## Verification boundary
