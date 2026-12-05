@@ -155,3 +155,8 @@ See [BCC47 — Process Execution and Ordered Attempt History](research/BALANCED-
 ### BCC48 — Operation request identity and outcome layer
 
 See [BCC48 — Operation Request Identity and Outcome Layer](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md) for the OperationRequest reference envelope, process/external origin distinction and five approved request outcomes, with transaction reconciliation and atomic commit explicitly outstanding.
+
+
+### BCC49 — OperationExecution append-only history
+
+See [BCC49 — OperationExecution Append-Only History](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md) for per-request execution history, attempt/evaluation-context linkage and ordered references to evaluation, proposal, arbitration, diagnostics and outcomes.
