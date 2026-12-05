@@ -63,3 +63,8 @@ Birth time remains tied to simulation-time semantics, which are not yet defined 
 ## 7. Non-claims
 
 No T0 material identities or quantities, source composition, chemistry, ATP reserve, energy costs, reaction rates, structure recipes, genome sequence, M1 viability, published organism, executed biological transaction or checklist completion is claimed.
+
+
+## 8. BCC42 supersession — qualitative M1 requirements encoded
+
+BCC42 adds `M1BaselineRequirements`, bound to the active profile ID, and qualitative checks for exactly one intact/functional cytoplasmic membrane and PG sacculus, positive structure composition, positive PG carrier, at least one functional FM-01–FM-13 realizer hosted by an intact/functionally available positive-composition structure, intact heritable information bound to positive R10 carrier stock, Living T0 lifecycle, and Present/positive acquired T0 stock. The readiness report now distinguishes Resolved, Unresolved and Blocked. Acquired-material provenance/compatibility and quantitative resource/energy/route/bootstrap feasibility remain unresolved, so no founder is publishable. See BCC42.
