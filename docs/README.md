@@ -194,3 +194,7 @@ See [BCC55 — D1 Passive-Uptake Evidence Contract and Evaluator Boundary](resea
 ### BCC56 — Bacterial passive glucose-facilitator evidence screen
 
 See [BCC56 — Bacterial Passive Glucose-Facilitator Candidate Evidence Screen](research/BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md) for primary research supporting Glf-mediated bacterial facilitated glucose diffusion, the separation of transport from glucokinase, and unresolved substrate-selectivity/parameter-transfer limits. This is a candidate archetype only, not an M1 transporter or species selection.
+
+### BCC57 — M1 reference-profile and D1 realizer abstraction
+
+See [BCC57 — M1 Reference-Profile Identity and D1 Realizer Abstraction Resolution](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) for the Master Charter reconciliation: M1 is a genome-configured reference profile, not a named species. Glf is a biological precedent/calibration reference only; the model uses generalized aggregate capability traits rather than a species-specific transporter implementation.
