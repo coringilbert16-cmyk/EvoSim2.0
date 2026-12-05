@@ -613,6 +613,7 @@ pub struct EnvironmentConfigurationMetadata {
     catalog_version_id: CatalogVersionId,
     schema_version: SchemaVersion,
     profile_id: ProfileId,
+    profile_version: Option<u32>,
 }
 
 impl EnvironmentConfigurationMetadata {
@@ -634,8 +635,18 @@ impl EnvironmentConfigurationMetadata {
             catalog_version_id,
             schema_version,
             profile_id,
+            profile_version: None,
         })
     }
+
+    /// Pin an exact organism profile version. None remains an explicit legacy/unresolved pin.
+    pub fn with_profile_version(mut self, profile_version: u32) -> Result<Self, ConfigurationError> {
+        if profile_version == 0 { return Err(ConfigurationError::ZeroProfileVersion); }
+        self.profile_version = Some(profile_version);
+        Ok(self)
+    }
+
+    pub fn profile_version(&self) -> Option<u32> { self.profile_version }
 }
 
 /// A versioned, immutable environment definition. Editing an environment
@@ -717,6 +728,10 @@ impl<P> EnvironmentConfiguration<P> {
 
     pub fn profile_id(&self) -> &ProfileId {
         &self.metadata.profile_id
+    }
+
+    pub const fn profile_version(&self) -> Option<u32> {
+        self.metadata.profile_version
     }
 
     pub fn metadata(&self) -> &EnvironmentConfigurationMetadata {
@@ -951,6 +966,7 @@ pub struct RunConfiguration {
     catalog_version_id: CatalogVersionId,
     environment_schema_version: SchemaVersion,
     profile_id: ProfileId,
+    profile_version: Option<u32>,
 }
 
 impl RunConfiguration {
@@ -969,6 +985,7 @@ impl RunConfiguration {
             catalog_version_id: environment.catalog_version_id().clone(),
             environment_schema_version: environment.schema_version(),
             profile_id: environment.profile_id().clone(),
+            profile_version: environment.profile_version(),
         })
     }
 
@@ -1004,6 +1021,8 @@ impl RunConfiguration {
         &self.profile_id
     }
 
+    pub const fn profile_version(&self) -> Option<u32> { self.profile_version }
+
     pub fn matches_environment<P>(&self, environment: &EnvironmentConfiguration<P>) -> bool {
         self.configuration_id == *environment.id()
             && self.configuration_version_id == *environment.version_id()
@@ -1011,6 +1030,7 @@ impl RunConfiguration {
             && self.catalog_version_id == *environment.catalog_version_id()
             && self.environment_schema_version == environment.schema_version()
             && self.profile_id == *environment.profile_id()
+            && self.profile_version == environment.profile_version()
     }
 }
 
@@ -1115,6 +1135,7 @@ pub enum ConfigurationError {
         field: PatchPhaseVolumeField,
     },
     ZeroSchemaVersion,
+    ZeroProfileVersion,
 }
 
 impl fmt::Display for ConfigurationError {
@@ -1196,6 +1217,7 @@ impl fmt::Display for ConfigurationError {
             Self::PatchPhaseVolumeStatusValueMismatch { patch_id, field } => write!(f, "patch {patch_id} {field:?} phase-volume status does not match value presence"),
             Self::UnresolvedRequiredPatchPhaseVolume { patch_id, field } => write!(f, "patch {patch_id} has unresolved required {field:?} phase volume"),
             Self::ZeroSchemaVersion => f.write_str("schema version must be greater than zero"),
+            Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
         }
     }
 }
