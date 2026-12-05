@@ -13,8 +13,9 @@ use crate::{
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{OrganismId, ProfileId, RunId},
     organism::{
+        BiologicalConditionError, FunctionalMachineryError, InformationStateError,
         OrganismConditionState, OrganismInformationState, OrganismMachineryState,
-        OrganismMaterialState, OrganismStructureState,
+        OrganismMaterialState, OrganismStructureState, StructureStateError,
     },
 };
 
@@ -37,6 +38,27 @@ pub enum FounderDomainStatus {
     Resolved,
     Unresolved,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderSeedError {
+    InvalidStructureState(StructureStateError),
+    InvalidMachineryState(FunctionalMachineryError),
+    InvalidInformationState(InformationStateError),
+    InvalidConditionState(BiologicalConditionError),
+}
+
+impl std::fmt::Display for FounderSeedError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidStructureState(error) => write!(f, "founder structure validation failed: {error}"),
+            Self::InvalidMachineryState(error) => write!(f, "founder machinery validation failed: {error}"),
+            Self::InvalidInformationState(error) => write!(f, "founder information validation failed: {error}"),
+            Self::InvalidConditionState(error) => write!(f, "founder condition validation failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for FounderSeedError {}
 
 /// A profile/run-pinned founder candidate. This is a seed envelope, not a
 /// materialized organism state root.
@@ -64,8 +86,19 @@ impl FounderSeedEnvelope {
         machinery: OrganismMachineryState,
         information: OrganismInformationState,
         condition: OrganismConditionState,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, FounderSeedError> {
+        let structures = OrganismStructureState::new(
+            structures.structures().clone(),
+            structures.pg_carrier().clone(),
+            &materials,
+        )
+        .map_err(FounderSeedError::InvalidStructureState)?;
+        let machinery = OrganismMachineryState::new(machinery.contents().clone(), &structures)
+            .map_err(FounderSeedError::InvalidMachineryState)?;
+        let information = OrganismInformationState::new(information.contents().clone(), &materials)
+            .map_err(FounderSeedError::InvalidInformationState)?;
+        let _ = &condition;
+        Ok(Self {
             run_id,
             profile_id,
             organism_id,
@@ -75,7 +108,7 @@ impl FounderSeedEnvelope {
             machinery,
             information,
             condition,
-        }
+        })
     }
 
     pub fn run_id(&self) -> &RunId { &self.run_id }
