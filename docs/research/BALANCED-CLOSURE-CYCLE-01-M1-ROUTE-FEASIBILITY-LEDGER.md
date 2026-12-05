@@ -486,7 +486,7 @@ Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-
 BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the OrganismResourceState aggregate/ownership implementation, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began remain unknown; no passing test/build or source defect established. CI observability remains blocked. Canonical BCC36 §6. No checklist completion or M1 viability status change.
 
 
-### 11.7 BCC55 — D1 passive-uptake evidence contract supersession note (2026-12-05)
+### 11.16 BCC55 — D1 passive-uptake evidence contract supersession note (2026-12-05)
 
 This later decision supersedes the earlier open strategy language in §§8.1, 8.5 and 11.5 only as to the **functional transport strategy**: D1 is the approved selective passive/facilitated whole-glucose transfer down an inward free-glucose activity gradient, with no chemical-state change and exactly zero direct ATP effect. It does **not** select a molecular transporter or supply a numerical rate law/parameter.
 
