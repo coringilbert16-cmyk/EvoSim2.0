@@ -928,3 +928,8 @@ See [BCC47](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATT
 ## BCC48 — Operation request identity and outcome layer — 2026-12-05
 
 See [BCC48](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md). Added the OperationRequest identity envelope, process/external origin distinction, five approved authoritative outcomes and conservative handling guards. Full canonical semantic payload, global deduplication, OperationExecution history, transaction reconciliation and atomic commit remain open. Tests are authored but unverified; no checklist completion or M1 viability change.
+
+
+## BCC49 — OperationExecution append-only history — 2026-12-05
+
+See [BCC49](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md). Added a distinct OperationExecution record linked to one request, optional responsible attempt and required evaluation-context reference. Evaluation/proposal/arbitration/diagnostic/outcome references are retained as ordered append-only events; Committed requires a TransactionId reference. Tests are authored but unverified. Durable history, detailed schemas, transaction records, atomic commit and biological execution remain open.
