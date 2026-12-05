@@ -417,3 +417,8 @@ BCC29 also formalizes FM-11 bootstrap/continuity: T0 may seed a functioning mini
 BCC30 makes the gate explicit: fully declared finite T0/local source state; functional seeded D1 realizer; supported gradient/capacity basis; organism-owned R6 destination; read-only evaluation; revalidation; atomic multi-owner commit; no-effect rejection and idempotent retry. D2 is a separate downstream gate requiring acquired R6, functioning homolactic machinery, complete co-input/cofactor/product disposition and an authoritative finite ATP reserve/ledger. Lactate cannot be silently discarded.
 
 **Remaining blockers:** actual profile-specific founder/environment manifest and quantities; D1 realizer/gradient/capacity/R6 runtime; D2 complete co-input and ATP reserve/ledger; lactate disposition; post-T0 maintenance route/FM-11 continuity; transaction runtime and executed tests. This is documentation closure only; no checklist item, route, quantity, implementation, test or M1 viability is marked complete.
+
+
+### CI follow-up — BCC30 documentation commit (2026-12-04)
+
+Push workflow run **47452358198** completed with both Rust engine and GUI typecheck/build jobs failed. Both jobs returned empty step records; log retrieval returned BlobNotFound. The failing command and whether either job began executing remain unknown. No test/build pass is claimed and no cause is inferred. BCC30 is documentation-only; the CI observability issue remains an independent blocker.
