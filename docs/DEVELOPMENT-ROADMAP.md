@@ -911,3 +911,10 @@ See [BCC44](research/BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-RO
 ## BCC45 — M1 target-demand and bootstrap dependency closure — 2026-12-05
 
 See [BCC45](research/BALANCED-CLOSURE-CYCLE-45-M1-TARGET-DEMAND-AND-BOOTSTRAP-DEPENDENCY-CLOSURE.md). The existing symbolic R3/PG demand contracts and D1/D2 bootstrap sequence are now reconciled with membrane carbon/redox coupling, source compatibility, FM-11 continuity and the D8 maintenance gate. FM-02/FM-03 remain unranked as first renewal targets. The next work is to resolve only evidence-backed aggregate target composition and source/route data, then close the D1/D2 effect ledger and maintenance child operation. No checklist completion or M1 viability claim is made.
+
+
+
+
+## BCC46 — ExecutionAttempt lifecycle state-machine implementation — 2026-12-05
+
+See [BCC46](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLEMENTATION.md). The approved seven-state ExecutionAttempt transition relation is now implemented as a pure Rust state machine in `crates/evosim-core/src/execution.rs` and exported from `lib.rs`. Tests are authored but CI provides no inspectable steps/logs; no test pass is claimed. This is the first orchestration primitive only; ProcessExecution identity/history, OperationRequest/OperationExecution/Transaction records, atomic commits, D8 scheduling and biological execution remain open.
