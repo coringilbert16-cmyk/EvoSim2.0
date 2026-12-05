@@ -300,7 +300,7 @@ pub enum FounderStateDomain {
     BiologicalCondition,
     AcquiredMaterialInventory,
     FounderSeedProvenance,
-    AcquiredMaterialSourceIdentityAndCatalogCompatibility,
+    FounderMaterialSourceProvenanceAndProfileCompatibility,
     ProfileRequirednessAndBootstrapFeasibility,
 }
 
@@ -867,8 +867,8 @@ impl FounderBatchAssessment {
     pub fn reports(&self) -> &[FounderReadinessReport] { &self.reports }
 
     /// A batch is publishable only when every candidate has every required
-    /// founder domain resolved. Profile-requiredness and acquired-material
-    /// provenance remain unresolved until the selected profile is validated.
+    /// founder domain resolved. Scientific source provenance, profile
+    /// compatibility, profile-requiredness and bootstrap feasibility remain open.
     pub fn is_publishable(&self) -> bool {
         !self.reports.is_empty() && self.reports.iter().all(FounderReadinessReport::is_publishable)
     }
@@ -979,7 +979,7 @@ pub fn assess_founder_batch(
             unresolved_domains.push(FounderStateDomain::FounderSeedProvenance);
         }
         unresolved_domains.push(
-            FounderStateDomain::AcquiredMaterialSourceIdentityAndCatalogCompatibility,
+            FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
         );
         unresolved_domains.push(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility);
         let blocked_requirements = requirements.evaluate(seed.organism());
