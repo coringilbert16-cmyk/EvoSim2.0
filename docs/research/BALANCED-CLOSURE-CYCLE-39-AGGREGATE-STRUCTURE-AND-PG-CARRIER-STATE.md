@@ -66,3 +66,8 @@ No structure composition, material identity, quantity, chemotype, membrane lipid
 ### BCC39 source follow-up — structure definition version and local resolution boundary
 
 Each `StructureState` now carries a nonzero `definition_version` alongside its stable `StructureId` and aggregate kind. The prior `is_fully_resolved` name has been narrowed to `is_locally_resolved`: it checks only that represented structure compositions and PG-carrier knowledge are locally resolved; it does not assert that profile-required membrane/PG kinds, machinery dependencies, material compatibility or M1 readiness are satisfied. CI run #47468992321 again reports both jobs failed with unavailable steps/logs; direct retrieval returns `BlobNotFound`. No verification claim changes.
+
+
+## 9. BCC40 supersession — machinery, information and condition domains composed
+
+BCC40 adds aggregate FM-01–FM-13 functional realizer state and dependency validation, opaque genome payload identity bound by reference to positive R10 carrier material, and lifecycle condition state with death-event consistency. `FounderSeedEnvelope` now composes materials, structures, machinery, information, condition and spatial/identity pins, revalidating cross-domain references. Founder readiness now dynamically reports locally unresolved domains and retains two unresolved profile gates: acquired-material compatibility/provenance and profile-requiredness/bootstrap feasibility. This supersedes the statement in §6 that only material and structure state exist in the founder envelope. The current source remains unverified; no root publication or M1 viability is claimed.
