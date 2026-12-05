@@ -8,8 +8,8 @@
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     identity::{CapabilityId, MaterialDefinitionId, ProfileId, StructureId},
-    organism::FunctionalMachineryClass,
-    quantity::{AmountOfSubstanceMol, VolumeCubicMetre},
+    organism::{FunctionalMachineryClass, FunctionalRealizerCondition},
+    quantity::{AmountOfSubstanceMol, AreaSquareMetre, VolumeCubicMetre},
 };
 
 /// A profile-scoped evidence value. Unresolved values carry provenance but no
@@ -311,6 +311,192 @@ impl FreeSubstrateGradientState {
     }
 }
 
+/// Profile-pinned chemical-activity evidence for one substrate in the
+/// external aqueous and internal cytosol compartments. Activities are
+/// dimensionless relative to the source-defined standard state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChemicalActivityGradientState {
+    profile_id: ProfileId,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    external_activity: EvidenceValue<f64>,
+    internal_activity: EvidenceValue<f64>,
+}
+
+impl ChemicalActivityGradientState {
+    pub fn new(
+        profile_id: ProfileId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        external_activity: EvidenceValue<f64>,
+        internal_activity: EvidenceValue<f64>,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if material_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        for evidence in [&external_activity, &internal_activity] {
+            if evidence.provenance().profile_scope() != &profile_id {
+                return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+            }
+            if evidence.provenance().unit_symbol() != "1" {
+                return Err(CapabilityDefinitionError::ActivityUnitMismatch);
+            }
+            if let Some(value) = evidence.value() {
+                if !value.is_finite() || *value <= 0.0 {
+                    return Err(CapabilityDefinitionError::InvalidChemicalActivity);
+                }
+            }
+        }
+        Ok(Self { profile_id, material_id, material_version, external_activity, internal_activity })
+    }
+
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub fn external_activity(&self) -> &EvidenceValue<f64> { &self.external_activity }
+    pub fn internal_activity(&self) -> &EvidenceValue<f64> { &self.internal_activity }
+
+    pub fn external_minus_internal(&self) -> Option<f64> {
+        Some(*self.external_activity.value()? - *self.internal_activity.value()?)
+    }
+
+    pub const fn is_resolved(&self) -> bool {
+        self.external_activity.is_resolved() && self.internal_activity.is_resolved()
+    }
+}
+
+/// Read-only D1 evaluation input pinned to one authoritative runtime revision.
+/// The evaluator never mutates state, invents missing evidence, or computes a
+/// transport rate. Eligible means prerequisites for rate evaluation are met.
+pub struct D1EvaluationContext<'a> {
+    pub state_revision: u64,
+    pub definition: &'a CapabilityRealizerDefinition,
+    pub instance: &'a CapabilityInstanceState,
+    pub free_substrate: &'a FreeSubstrateGradientState,
+    pub chemical_activity: Option<&'a ChemicalActivityGradientState>,
+    pub membrane_area: Option<&'a EvidenceValue<AreaSquareMetre>>,
+    pub realizer_condition: FunctionalRealizerCondition,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum D1EvaluationStatus {
+    Eligible,
+    Blocked,
+    Unresolved,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum D1EvaluationReason {
+    InvalidStateRevision,
+    DefinitionInstanceMismatch,
+    WrongMachineryClass,
+    RealizerNonfunctional,
+    ExpressionUnresolved,
+    ExpressionAbsent,
+    FreeSubstrateUnresolved,
+    SubstrateNotAccepted,
+    ActivityEvidenceUnresolved,
+    ActivityGradientNotInward,
+    MembraneAreaUnresolved,
+    MembraneAreaInvalid,
+    ResponseLawUnresolved,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct D1EvaluationResult {
+    state_revision: u64,
+    status: D1EvaluationStatus,
+    reason: Option<D1EvaluationReason>,
+}
+
+impl D1EvaluationResult {
+    pub const fn state_revision(&self) -> u64 { self.state_revision }
+    pub const fn status(&self) -> D1EvaluationStatus { self.status }
+    pub const fn reason(&self) -> Option<D1EvaluationReason> { self.reason }
+}
+
+pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
+    let result = |status, reason| D1EvaluationResult {
+        state_revision: context.state_revision,
+        status,
+        reason,
+    };
+    let blocked = |reason| result(D1EvaluationStatus::Blocked, Some(reason));
+    let unresolved = |reason| result(D1EvaluationStatus::Unresolved, Some(reason));
+
+    if context.state_revision == 0 {
+        return unresolved(D1EvaluationReason::InvalidStateRevision);
+    }
+    let definition = context.definition;
+    let instance = context.instance;
+    if definition.capability_id() != instance.capability_id()
+        || definition.definition_version() != instance.definition_version()
+        || definition.profile_id() != instance.profile_id()
+        || definition.machinery_class() != instance.machinery_class()
+    {
+        return blocked(D1EvaluationReason::DefinitionInstanceMismatch);
+    }
+    if definition.machinery_class() != FunctionalMachineryClass::Fm02GlucoseAcquisition {
+        return blocked(D1EvaluationReason::WrongMachineryClass);
+    }
+    if context.realizer_condition != FunctionalRealizerCondition::Functional {
+        return blocked(D1EvaluationReason::RealizerNonfunctional);
+    }
+    if !instance.expression().is_resolved() {
+        return unresolved(D1EvaluationReason::ExpressionUnresolved);
+    }
+    if instance.expression().relative_abundance() == Some(0.0) {
+        return blocked(D1EvaluationReason::ExpressionAbsent);
+    }
+    if !definition.accepted_substrates().is_resolved() {
+        return unresolved(D1EvaluationReason::SubstrateNotAccepted);
+    }
+    if !context.free_substrate.is_resolved() {
+        return unresolved(D1EvaluationReason::FreeSubstrateUnresolved);
+    }
+    let Some(material_id) = context.free_substrate.external().material_id() else {
+        return unresolved(D1EvaluationReason::FreeSubstrateUnresolved);
+    };
+    if !definition.accepted_substrates().value().is_some_and(|ids| ids.contains(material_id)) {
+        return blocked(D1EvaluationReason::SubstrateNotAccepted);
+    }
+    let Some(activity) = context.chemical_activity else {
+        return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+    };
+    if !activity.is_resolved()
+        || activity.profile_id() != definition.profile_id()
+        || activity.material_id() != material_id
+        || Some(activity.material_version()) != context.free_substrate.external().material_version()
+        || context.free_substrate.internal().material_id() != Some(activity.material_id())
+        || Some(activity.material_version()) != context.free_substrate.internal().material_version()
+    {
+        return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+    }
+    let Some(activity_difference) = activity.external_minus_internal() else {
+        return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+    };
+    if activity_difference <= 0.0 {
+        return blocked(D1EvaluationReason::ActivityGradientNotInward);
+    }
+    let Some(area) = context.membrane_area else {
+        return unresolved(D1EvaluationReason::MembraneAreaUnresolved);
+    };
+    if !area.is_resolved()
+        || area.provenance().profile_scope() != definition.profile_id()
+        || area.provenance().unit_symbol() != "m^2"
+    {
+        return unresolved(D1EvaluationReason::MembraneAreaUnresolved);
+    }
+    if area.value().is_none_or(|value| value.value() <= 0.0 || !value.value().is_finite()) {
+        return blocked(D1EvaluationReason::MembraneAreaInvalid);
+    }
+    if !definition.response_law().is_resolved() {
+        return unresolved(D1EvaluationReason::ResponseLawUnresolved);
+    }
+
+    result(D1EvaluationStatus::Eligible, None)
+}
+
 /// Mutable organism-owned expression/abundance state for one configured
 /// capability instance. A value is meaningful only with its explicit unit,
 /// source, rationale and profile provenance. No default expression is inferred.
@@ -439,6 +625,8 @@ pub enum CapabilityDefinitionError {
     InvalidFreeSubstrateVolume,
     FreeSubstrateCompartmentMismatch,
     FreeSubstrateIdentityMismatch,
+    ActivityUnitMismatch,
+    InvalidChemicalActivity,
 }
 
 impl std::fmt::Display for CapabilityDefinitionError {
@@ -459,6 +647,8 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::InvalidFreeSubstrateVolume => f.write_str("free-substrate phase volume must be finite and positive"),
             Self::FreeSubstrateCompartmentMismatch => f.write_str("free-substrate gradient requires external aqueous and internal cytosol states"),
             Self::FreeSubstrateIdentityMismatch => f.write_str("external and internal free-substrate states must reference the same material version"),
+            Self::ActivityUnitMismatch => f.write_str("chemical activity evidence must be dimensionless"),
+            Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and positive"),
         }
     }
 }
