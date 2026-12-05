@@ -4593,3 +4593,8 @@ The [BCC25 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-25-M1-AG
 ### BCC26 — machinery-renewal target and PG demand cross-reference
 
 The [BCC26 comparison and PG demand-basis contract](BALANCED-CLOSURE-CYCLE-26-M1-RENEWAL-TARGET-AND-PG-DEMAND-BASIS.md) compares FM-02, FM-03, FM-05/06, FM-08, FM-09 and FM-11 as aggregate candidates for the first post-T0 essential-machinery renewal demonstration. FM-03 is a leading candidate for detailed feasibility comparison, not an approved realizer or selected target; FM-02 and FM-11 enabling dependencies remain part of the same comparison. BCC26 also separates PG target amount/unit, per-target precursor coefficients and bridge-occupancy descriptor/denominator, without selecting a numeric basis or chemotype. No D1–D10 operation semantics, biochemical route, coefficient, runtime implementation or M1 viability is changed or closed.
+
+
+### BCC27 — PG stereochemical route cross-reference
+
+[BCC27](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) separates candidate L→D racemization, D-Ala-D-Ala ligation, D-Glu incorporation, D-Asp ligation to a Lys-bearing precursor, and optional D-Asp amidation. The transformation register must preserve free versus bound precursor states, stereochemical identity, shared L-form debits, PLP dependency for alanine racemase, cofactor-independent candidate MurI/RacD routes, and ATP-dependent Ddl/AslA operations. These are evidence-backed route archetypes only; no species-specific enzyme set, complete D1–D10 route, coefficient, runtime behavior or M1 viability is selected.
