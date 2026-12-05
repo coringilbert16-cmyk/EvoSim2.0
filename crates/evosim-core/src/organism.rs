@@ -1638,6 +1638,47 @@ mod tests {
     }
 
     #[test]
+    fn heritable_information_rejects_zero_quantity_r10_carrier() {
+        let mut pools = empty_pool_set();
+        pools[9] = ResourcePoolState::new(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![entry(
+                "material:r10-carrier",
+                1,
+                MaterialQuantity::Count(0),
+            )]),
+        )
+        .unwrap();
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                pools,
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+        let information = HeritableInformationState::new(
+            GenomeId::new("genome:opaque").unwrap(),
+            GenomeVersionId::new("genome-version:1").unwrap(),
+            InformationIntegrity::Intact,
+            vec![MaterialDefinitionReference::new(
+                MaterialDefinitionId::new("material:r10-carrier").unwrap(),
+                1,
+            )
+            .unwrap()],
+        )
+        .unwrap();
+        assert_eq!(
+            OrganismInformationState::new(
+                OrganismInformationContents::Present(information),
+                &materials,
+            ),
+            Err(InformationStateError::R10CarrierQuantityNotPositive)
+        );
+    }
+
+    #[test]
     fn lifecycle_state_requires_death_event_only_when_dead() {
         assert_eq!(
             BiologicalConditionState::new(OrganismLifecycleState::Dead, None),
