@@ -1204,3 +1204,18 @@ The new structure aggregate is not yet included in `FounderSeedEnvelope`; founde
 
 
 **BCC39 source follow-up:** `StructureState` now includes a nonzero structure-definition version, and the local composition/carrier completeness helper is named `is_locally_resolved` to avoid implying M1 profile validation. Push run [#47468992321](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47468992321) again reports both jobs failed with null step/log records; direct job-log retrieval returns `BlobNotFound`. No Rust build/test pass is claimed.
+
+
+## BCC40 — aggregate machinery, opaque information and lifecycle condition — 2026-12-04
+
+**STATUS: REMAINING COARSE-GRAINED FOUNDER DOMAINS ADDED; PROFILE GATES AND ROOT PUBLICATION OPEN; CI NOT AVAILABLE FOR CURRENT REVISION**
+
+Added functional realizer classes FM-01–FM-13, realizer condition, host StructureId and capability/structure dependency references. Dependency references are checked for existence, duplicates and self-dependency; cycles remain available for separate bootstrap analysis. Machinery material remains structure-owned.
+
+Added opaque heritable information state using GenomeId/GenomeVersionId and exact R10 material ID/version references. Information state does not duplicate carrier quantities or model sequences. Each referenced R10 material must exist and have positive quantity. Added lifecycle condition state (Developing/Living/Dead) with death-event consistency; viability remains derived, not a stored score.
+
+Updated `FounderSeedEnvelope` to compose material, structure, machinery, information, condition and spatial/identity state. Its constructor revalidates structure-to-material ownership, machinery-to-structure references and information-to-R10 references. Readiness now dynamically marks locally unresolved state domains and always retains two profile gates: acquired-material compatibility/provenance and profile-requiredness/bootstrap feasibility. Founder publication remains blocked.
+
+Focused tests were authored for machinery host references, positive R10 carrier binding and lifecycle/death-record consistency. Tests are not executed/passed. The latest observed CI run #47468992321 belongs to the preceding structure revision and is opaque/failed; no CI result is available yet for the current BCC40 source revision. The current environment has no Rust compiler/Cargo. No verification claim is made.
+
+No complete OrganismStateRoot, SimulationState/snapshot integration, all-or-none initializer, executable biological process, profile bootstrap proof, M1 viability or checklist completion is claimed.
