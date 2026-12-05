@@ -236,3 +236,8 @@ Added `crates/evosim-core/src/execution.rs`, exported from `lib.rs`. It implemen
 ## BCC47 source crosswalk correction — 2026-12-05
 
 The runtime scaffolding row in §2A now has an additional implementation home: `execution.rs` supplies the approved ExecutionAttempt lifecycle plus ProcessExecution identity/version/organism pinning and ordered attempt history. `identity.rs` supplies ProcessExecutionId and ExecutionAttemptId (and reserved OperationRequestId/OperationExecutionId types for the next layer). These remain in-memory orchestration records only; OperationRequest/OperationExecution/Transaction records, scheduler, atomic commit and biological execution are not implemented. BCC47 tests are authored but unverified. See [BCC47](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATTEMPT-HISTORY.md).
+
+
+## BCC48 source crosswalk correction — 2026-12-05
+
+`request.rs` now supplies an in-memory OperationRequest reference envelope and the five AUD-087 outcomes. It is exported from `lib.rs`. The request keeps process/external origin distinct and stores outcome history separately from any future OperationExecution and Transaction/Commit records. The semantic payload is not yet canonical/complete; no persistent registry, concurrency-safe deduplication, OperationExecution history, transaction reconciliation or atomic state commit exists. See [BCC48](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md). Tests are authored but unverified.
