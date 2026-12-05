@@ -1,7 +1,7 @@
 # BCC34 — Independent schema domains and minimum founder manifest
 
 **Date:** 2026-12-04  
-**Status:** Contract-level closure plus initial Rust schema-separation implementation; CI pending. No biological values, routes or M1 completion claims.  
+**Status:** Contract-level closure plus initial Rust schema-separation implementation; CI jobs failed with unavailable diagnostics. Canonical R1–R10 identities source-traced. No biological values, routes or M1 completion claims.  
 **Authority:** BCC32, BCC33, BCC31, BCC30, BCC25, BCC3 founder manifest, BCC21/AUD-087–089, Step 0.1 configuration contracts and the Development Checklist.  
 **Branch:** `implementation/step-0-foundation`
 
