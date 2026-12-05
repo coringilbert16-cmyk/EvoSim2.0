@@ -890,3 +890,10 @@ Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-
 
 
 BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the OrganismResourceState aggregate/ownership implementation, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began remain unknown; no passing test/build or source defect established. CI observability remains blocked. Canonical BCC36 §6. No checklist completion or M1 viability status change.
+
+
+
+
+## BCC43 — founder provenance and pinned-catalog closure — 2026-12-05
+
+See [BCC43](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CATALOG-CLOSURE.md). The founder T0 ownership/origin manifest now covers all represented material owners and validates every present material ID/version against the exact run-pinned immutable catalog. Catalog membership is now distinguished from scientific source provenance and M1 profile compatibility. The latter, route/category compatibility, profile-specific T0 quantities, ATP reserve and bootstrap feasibility remain open. Focused tests are authored but unverified. This is later M1 founder scaffolding and does not change Step 0.1 checklist completion or claim a functioning organism.
