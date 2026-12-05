@@ -120,3 +120,8 @@ See [BCC41 — Organism State Aggregate and Founder Envelope](research/BALANCED-
 ### BCC42 — Qualitative M1 founder requirements
 
 See [BCC42 — Qualitative M1 Founder Requirement Validator](research/BALANCED-CLOSURE-CYCLE-42-QUALITATIVE-M1-FOUNDER-REQUIREMENTS.md) for profile-bound structural, machinery, information, lifecycle and T0 acquired-stock gates, with blocked/unresolved distinction.
+
+
+### BCC43 — Founder provenance and pinned-catalog closure
+
+See [BCC43 — Founder Provenance and Pinned-Catalog Closure](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CATALOG-CLOSURE.md) for T0 owner/origin reconciliation and exact run-pinned catalog reference validation, with scientific source/profile compatibility and quantitative bootstrap gates remaining open.
