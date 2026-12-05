@@ -282,6 +282,20 @@ mod tests {
     }
 
     #[test]
+    fn unresolved_founder_provenance_remains_unresolved_during_catalog_validation() {
+        let provenance =
+            FounderSeedProvenance::new(FounderSeedProvenanceContents::Unresolved).unwrap();
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:m1-test").unwrap(),
+            Vec::new(),
+            Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(provenance.validate_catalog(&catalog), Ok(()));
+        assert!(!provenance.is_locally_resolved());
+    }
+
+    #[test]
     fn m1_requirements_are_bound_to_a_profile_id() {
         let profile_id = ProfileId::new("profile:m1").unwrap();
         let requirements = M1BaselineRequirements::new(profile_id.clone());
