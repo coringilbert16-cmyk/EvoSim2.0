@@ -163,6 +163,7 @@ pub enum FounderStateDomain {
     HeritableInformationAndCarrier,
     BiologicalCondition,
     AcquiredMaterialInventory,
+    FounderSeedProvenance,
     AcquiredMaterialSourceIdentityAndCatalogCompatibility,
     ProfileRequirednessAndBootstrapFeasibility,
 }
@@ -782,7 +783,12 @@ pub fn assess_founder_batch(
         ) {
             unresolved_domains.push(FounderStateDomain::AcquiredMaterialInventory);
         }
-        unresolved_domains.push(FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance);
+        if !seed.provenance().is_locally_resolved() {
+            unresolved_domains.push(FounderStateDomain::FounderSeedProvenance);
+        }
+        unresolved_domains.push(
+            FounderStateDomain::AcquiredMaterialSourceIdentityAndCatalogCompatibility,
+        );
         unresolved_domains.push(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility);
         let blocked_requirements = requirements.evaluate(seed.organism());
         reports.push(FounderReadinessReport {
