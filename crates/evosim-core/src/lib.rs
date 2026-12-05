@@ -6,6 +6,7 @@
 
 use std::fmt;
 
+pub mod capability;
 pub mod configuration;
 pub mod environment;
 pub mod execution;
