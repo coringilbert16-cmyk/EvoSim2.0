@@ -135,3 +135,8 @@ See [BCC44 — M1 Founder Material-Demand and Route-Interface Reconciliation](re
 ### BCC43 — Founder provenance and pinned-catalog closure
 
 See [BCC43 — Founder Provenance and Pinned-Catalog Closure](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CATALOG-CLOSURE.md) for T0 material ownership/origin reconciliation and exact run-pinned catalog-reference validation, with scientific source/profile compatibility and quantitative bootstrap gates remaining open.
+
+
+### BCC45 — M1 target-demand and bootstrap dependency closure
+
+See [BCC45 — M1 Target-Demand and Bootstrap Dependency Closure](research/BALANCED-CLOSURE-CYCLE-45-M1-TARGET-DEMAND-AND-BOOTSTRAP-DEPENDENCY-CLOSURE.md) for the consolidated symbolic demand equations, first-operation sequence, FM-02/FM-03 comparison boundary and D8/FM-11 continuity gates.
