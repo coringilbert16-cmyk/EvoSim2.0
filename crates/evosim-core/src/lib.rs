@@ -458,7 +458,7 @@ mod tests {
             SimulationConfig::new(
                 RunId::new("unsupported").unwrap(),
                 1,
-                &environment_configuration(SIMULATION_SNAPSHOT_SCHEMA_VERSION + 1),
+                &environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION + 1),
             )
             .unwrap_err(),
             SimulationError::UnsupportedConfigurationSchema {
