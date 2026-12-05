@@ -175,3 +175,8 @@ See [BCC51 — In-Memory Atomic Commit Coordinator](research/BALANCED-CLOSURE-CY
 ### BCC52 — SimulationState biological runtime root integration
 
 See [BCC52 — SimulationState Biological Runtime Root Integration](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIME-ROOT-INTEGRATION.md) for the unified versioned SimulationState owner of World, organism aggregates, spatial occupancy and transaction history.
+
+
+### BCC53 — Exact patch-to-R6 material transfer accounting
+
+See [BCC53 — Exact Patch-to-R6 Material Transfer Accounting Primitive](research/BALANCED-CLOSURE-CYCLE-53-EXACT-PATCH-TO-R6-MATERIAL-TRANSFER-ACCOUNTING.md) for the equal typed debit/credit candidate primitive, before/after evidence and all-or-none candidate validation. This is not complete D1 execution.
