@@ -948,3 +948,8 @@ See [BCC51](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINAT
 ## BCC52 — SimulationState biological runtime root integration — 2026-12-05
 
 See [BCC52](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIME-ROOT-INTEGRATION.md). Added `SimulationRuntimeState` owning the World, complete OrganismStateAggregate collection and validated SpatialOccupancy index; replaced SimulationState's separate World field with `VersionedState<SimulationRuntimeState>`; added SimulationState commit delegation; snapshots retain the versioned root. Snapshot schema advanced to 2. Source implemented; tests authored but unverified. Founder publication, movement/update API, domain conservation validation, durable recovery, D1 and M1 viability remain open.
+
+
+## BCC53 — Exact patch-to-R6 transfer accounting primitive — 2026-12-05
+
+See [BCC53](research/BALANCED-CLOSURE-CYCLE-53-EXACT-PATCH-TO-R6-MATERIAL-TRANSFER-ACCOUNTING.md). Added validated Patch/World inventory replacement, organism R-pool/material replacement, and `SimulationRuntimeState::stage_material_transfer_to_r6`. The candidate effect debits an exact patch material ID/version and typed quantity, credits the same amount directly to R6, records before/after balances, preserves ATP and acquired stock, and leaves the candidate unchanged on validation failure. This is an accounting primitive only: no catalog-semantic glucose check, realizer/gradient/capacity evaluation, request/transaction construction or authoritative commit. Tests authored but unverified; D1 and M1 viability remain open.
