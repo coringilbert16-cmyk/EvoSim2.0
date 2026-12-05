@@ -897,3 +897,10 @@ BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the Organ
 ## BCC43 — founder provenance and pinned-catalog closure — 2026-12-05
 
 See [BCC43](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CATALOG-CLOSURE.md). The founder T0 ownership/origin manifest now covers all represented material owners and validates every present material ID/version against the exact run-pinned immutable catalog. Catalog membership is now distinguished from scientific source provenance and M1 profile compatibility. The latter, route/category compatibility, profile-specific T0 quantities, ATP reserve and bootstrap feasibility remain open. Focused tests are authored but unverified. This is later M1 founder scaffolding and does not change Step 0.1 checklist completion or claim a functioning organism.
+
+
+
+
+## BCC44 — M1 founder material-demand and route-interface reconciliation — 2026-12-05
+
+See [BCC44](research/BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md). This reconciles existing source/target/transaction decisions across R3, PG/R8, membrane/R4–R5, R9/R10, energy and homeostasis. The remaining gap is specific target composition, source acceptance and balanced route instances, not a missing generic transaction category. No checklist completion or M1 viability status changes.
