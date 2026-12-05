@@ -82,3 +82,6 @@ See [BCC32 — Minimum Aggregate Founder-State Ownership and Initialization](res
 ### BCC33 — Source-level founder-state implementation map
 
 See [BCC33 — Source-level Founder-State Implementation Map](research/BALANCED-CLOSURE-CYCLE-33-SOURCE-LEVEL-FOUNDER-STATE-IMPLEMENTATION-MAP.md) for the Rust reuse map, missing organism-state boundary, all-or-none initializer design and snapshot schema-version blocker.
+
+## Balanced closure cycle 34
+- [BCC34 — Independent Schema Domains and Founder Manifest](research/BALANCED-CLOSURE-CYCLE-34-INDEPENDENT-SCHEMA-DOMAINS-AND-FOUNDER-MANIFEST.md)
