@@ -408,3 +408,12 @@ The [BCC29 PG assembly and machinery continuity contract](BALANCED-CLOSURE-CYCLE
 BCC29 also formalizes FM-11 bootstrap/continuity: T0 may seed a functioning minimum expression/production realizer, but post-T0 target renewal and the realizer's own repair/replacement require explicit dependencies, compatible inputs, finite energy and structure effects. A functioning producer must remain available through renewal or use a supported handoff. D8 coordinates; child operations commit independently and atomically under BCC21/AUD-089.
 
 **Still open:** selected PG chemotype and complete precursor/carrier/assembly route; carrier identity and recovery; membrane interface and cross-linking realizer; AslA/downstream energy ledger; FM-11 composition and maintenance target; first post-T0 operation feasibility; finite-horizon source/energy sufficiency; executable runtime and tests. No route, target, implementation, test pass or M1 viability is claimed complete.
+
+
+### 11.12 BCC30 — T0-to-first-operation feasibility (2026-12-04)
+
+[BCC30](BALANCED-CLOSURE-CYCLE-30-T0-FIRST-OPERATION-FEASIBILITY.md) reconciles the first-operation question with the earlier BCC3 vertical-slice sequence. D1 remains the designated first-operation candidate under its already-approved boundary: selective passive whole-glucose transfer from the local patch to organism R6, equal compatible transfer, no conversion and direct ATP delta exactly zero. It is a candidate, not executable today.
+
+BCC30 makes the gate explicit: fully declared finite T0/local source state; functional seeded D1 realizer; supported gradient/capacity basis; organism-owned R6 destination; read-only evaluation; revalidation; atomic multi-owner commit; no-effect rejection and idempotent retry. D2 is a separate downstream gate requiring acquired R6, functioning homolactic machinery, complete co-input/cofactor/product disposition and an authoritative finite ATP reserve/ledger. Lactate cannot be silently discarded.
+
+**Remaining blockers:** actual profile-specific founder/environment manifest and quantities; D1 realizer/gradient/capacity/R6 runtime; D2 complete co-input and ATP reserve/ledger; lactate disposition; post-T0 maintenance route/FM-11 continuity; transaction runtime and executed tests. This is documentation closure only; no checklist item, route, quantity, implementation, test or M1 viability is marked complete.
