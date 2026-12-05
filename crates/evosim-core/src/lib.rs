@@ -27,6 +27,7 @@ use configuration::{
 };
 use environment::World;
 use identity::{RunId, SnapshotId};
+use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
 use runtime::SimulationRuntimeState;
@@ -74,6 +75,7 @@ pub struct SimulationConfig<P> {
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
     initial_world: World,
+    profile_catalog: Option<ProfileCatalog>,
 }
 
 impl<P: RunParameterSet + Clone> SimulationConfig<P> {
@@ -94,7 +96,25 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
                 .map_err(SimulationError::InvalidConfiguration)?,
             environment_configuration: environment.clone(),
             initial_world: environment.initial_world().clone(),
+            profile_catalog: None,
         })
+    }
+
+    /// Attach the immutable profile catalog selected for this run. Its catalog
+    /// version must match the environment configuration pin, and its exact
+    /// profile version must resolve without fallback.
+    pub fn with_profile_catalog(mut self, catalog: ProfileCatalog) -> Result<Self, SimulationError> {
+        if catalog.catalog_version() != self.run_configuration.catalog_version_id() {
+            return Err(SimulationError::InvalidSnapshot("profile catalog version does not match run catalog pin".into()));
+        }
+        let profile_version = self.run_configuration.profile_version().ok_or_else(||
+            SimulationError::InvalidSnapshot("run configuration has no explicit profile version pin".into())
+        )?;
+        if catalog.resolve_profile(self.run_configuration.profile_id(), profile_version).is_none() {
+            return Err(SimulationError::InvalidSnapshot("exact profile ID/version is absent from pinned profile catalog".into()));
+        }
+        self.profile_catalog = Some(catalog);
+        Ok(self)
     }
 }
 
@@ -104,6 +124,7 @@ pub struct SimulationState<P> {
     engine_version: String,
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
+    profile_catalog: Option<ProfileCatalog>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -117,6 +138,7 @@ impl<P: Clone> SimulationState<P> {
             engine_version: ENGINE_VERSION.to_owned(),
             run_configuration: config.run_configuration,
             environment_configuration: config.environment_configuration,
+            profile_catalog: config.profile_catalog,
             runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
@@ -147,6 +169,10 @@ impl<P: Clone> SimulationState<P> {
     pub fn environment_configuration(&self) -> &EnvironmentConfiguration<P> {
         &self.environment_configuration
     }
+
+    pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
+
+    pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
@@ -195,6 +221,7 @@ impl<P: Clone> SimulationState<P> {
             engine_version: self.engine_version.clone(),
             run_configuration: self.run_configuration.clone(),
             environment_configuration: self.environment_configuration.clone(),
+            profile_catalog: self.profile_catalog.clone(),
             runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
@@ -215,6 +242,17 @@ impl<P: Clone> SimulationState<P> {
                 "run configuration pins do not match the retained environment configuration".into(),
             ));
         }
+        if let Some(catalog) = &snapshot.profile_catalog {
+            if catalog.catalog_version() != snapshot.run_configuration.catalog_version_id() {
+                return Err(SimulationError::InvalidSnapshot("retained profile catalog does not match run catalog pin".into()));
+            }
+            let profile_version = snapshot.run_configuration.profile_version().ok_or_else(||
+                SimulationError::InvalidSnapshot("retained profile catalog has no corresponding profile version pin".into())
+            )?;
+            if catalog.resolve_profile(snapshot.run_configuration.profile_id(), profile_version).is_none() {
+                return Err(SimulationError::InvalidSnapshot("retained profile catalog does not resolve the pinned profile ID/version".into()));
+            }
+        }
         if snapshot.engine_version != ENGINE_VERSION {
             return Err(SimulationError::InvalidSnapshot(format!(
                 "engine version {} is not supported (expected {})",
@@ -226,6 +264,7 @@ impl<P: Clone> SimulationState<P> {
             engine_version: snapshot.engine_version,
             run_configuration: snapshot.run_configuration,
             environment_configuration: snapshot.environment_configuration,
+            profile_catalog: snapshot.profile_catalog,
             runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
@@ -238,6 +277,7 @@ pub struct SimulationSnapshot<P> {
     engine_version: String,
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
+    profile_catalog: Option<ProfileCatalog>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
