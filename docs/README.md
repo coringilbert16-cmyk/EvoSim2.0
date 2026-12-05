@@ -236,3 +236,8 @@ See [BCC64 — D1 Evaluator Binding and Exact-Version Guard](research/BALANCED-C
 ### BCC65 — Exact-version organism profile catalog
 
 See [BCC65 — Exact-Version Organism Profile Catalog](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md). Adds immutable versioned profile definitions and a catalog that resolves exact profile and capability-definition versions, rejecting duplicate or mismatched definitions. It reuses the existing material catalog and capability schema. Founder/run configuration pinning and catalog-backed founder initialization remain the next integration steps. Tests are authored but unverified because GitHub Actions execution is unavailable.
+
+
+### BCC66 — Founder validation against the profile catalog
+
+See [BCC66 — Founder Profile Catalog Validation](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md). Adds a read-only pre-publication gate that resolves the exact profile version, checks the founder genome/profile binding, and verifies each typed capability instance against its exact catalog definition version. The run-pinned catalog/version still needs to be threaded through immutable run configuration and snapshots. Tests/CI remain unverified.
