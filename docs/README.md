@@ -110,3 +110,8 @@ See [BCC39 — Aggregate Structure State and Peptidoglycan Carrier Accounting](r
 ### BCC40 — Machinery, information and lifecycle state
 
 See [BCC40 — Aggregate Machinery, Opaque Information and Lifecycle Condition](research/BALANCED-CLOSURE-CYCLE-40-MACHINERY-INFORMATION-AND-LIFECYCLE-STATE.md) for the FM-class realizer state, R10-bound opaque information, lifecycle condition and founder-envelope cross-domain validation.
+
+
+### BCC41 — One authoritative organism state aggregate
+
+See [BCC41 — Organism State Aggregate and Founder Envelope](research/BALANCED-CLOSURE-CYCLE-41-ORGANISM-STATE-AGGREGATE-AND-FOUNDER-ENVELOPE.md) for the single organism-owned M1 state aggregate, cross-domain invariants and non-publishing founder assessment boundary.
