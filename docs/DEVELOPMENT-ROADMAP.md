@@ -904,3 +904,10 @@ See [BCC43](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CAT
 ## BCC44 — M1 founder material-demand and route-interface reconciliation — 2026-12-05
 
 See [BCC44](research/BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md). This reconciles existing source/target/transaction decisions across R3, PG/R8, membrane/R4–R5, R9/R10, energy and homeostasis. The remaining gap is specific target composition, source acceptance and balanced route instances, not a missing generic transaction category. No checklist completion or M1 viability status changes.
+
+
+
+
+## BCC45 — M1 target-demand and bootstrap dependency closure — 2026-12-05
+
+See [BCC45](research/BALANCED-CLOSURE-CYCLE-45-M1-TARGET-DEMAND-AND-BOOTSTRAP-DEPENDENCY-CLOSURE.md). The existing symbolic R3/PG demand contracts and D1/D2 bootstrap sequence are now reconciled with membrane carbon/redox coupling, source compatibility, FM-11 continuity and the D8 maintenance gate. FM-02/FM-03 remain unranked as first renewal targets. The next work is to resolve only evidence-backed aggregate target composition and source/route data, then close the D1/D2 effect ledger and maintenance child operation. No checklist completion or M1 viability claim is made.
