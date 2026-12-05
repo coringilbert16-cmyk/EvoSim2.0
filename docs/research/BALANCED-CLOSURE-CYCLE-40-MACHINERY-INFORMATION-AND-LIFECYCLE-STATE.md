@@ -78,3 +78,8 @@ The latest observed CI run is #47468992321 on the preceding structure revision. 
 ## 9. Non-claims
 
 No exact machinery composition, protein inventory, genome sequence, material source identity, founder quantity, chemistry, energy cost, kinetic law, structure recipe, reproduction behavior, M1 viability or Step 0.1 checklist completion is claimed.
+
+
+## 10. BCC41 supersession — one authoritative organism aggregate
+
+BCC41 adds `OrganismStateAggregate`, which owns organism identity, explicit spatial state, material/energy state, structures/PG carrier, machinery, opaque information and lifecycle condition. Its constructor revalidates cross-domain material ownership, machinery-to-structure references and information-to-R10 references. `FounderSeedEnvelope` now wraps this single aggregate plus run/profile pins rather than storing each state domain independently. It remains a non-publishing candidate; acquired-material provenance/profile compatibility and profile-requiredness/bootstrap feasibility remain unresolved. This supersedes §5's earlier description of the founder envelope as a flat list of independently stored domains.
