@@ -130,3 +130,8 @@ See [BCC43 — Founder Provenance and Pinned-Catalog Closure](research/BALANCED-
 ### BCC44 — M1 founder material-demand and route-interface reconciliation
 
 See [BCC44 — M1 Founder Material-Demand and Route-Interface Reconciliation](research/BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md) for the integrated D1/D2 and D4/D5/D6/D7 source-to-target crosswalk across the founder's essential material demands.
+
+
+### BCC43 — Founder provenance and pinned-catalog closure
+
+See [BCC43 — Founder Provenance and Pinned-Catalog Closure](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CATALOG-CLOSURE.md) for T0 material ownership/origin reconciliation and exact run-pinned catalog-reference validation, with scientific source/profile compatibility and quantitative bootstrap gates remaining open.
