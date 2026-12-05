@@ -4689,3 +4689,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC61 — organism capability binding and free-substrate state
 
 [BCC61](BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md) integrates typed capability instances into organism machinery ownership and validates each against a matching functional realizer's identity, class and host structure. It adds explicit external-aqueous and internal-cytosol free-substrate state snapshots with material identity/version, amount, phase volume and provenance. It does not derive these values from total inventories, supply a chemical-activity/transport response law, or enable D1. D1 evaluation and accounting integration remain open.
+
+
+### BCC62 — revision-pinned D1 feasibility evaluation foundation
+
+[BCC62](BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md) adds exact substrate material-version references, profile-pinned chemical-activity evidence and a read-only D1 evaluator returning Eligible/Blocked/Unresolved against a specific state revision. Only Approved/Derived evidence may support eligibility. The evaluator does not compute transport rate or commit material transfer. Executable response law, sourced external/internal glucose state, membrane-area model, end-to-end verification and atomic accounting integration remain open.
