@@ -216,3 +216,8 @@ The board contract further establishes:
 - Transformation definition versions are immutable; mutations create provenance-linked versions, and historical executions retain the exact version used.
 
 **Cycle 3 implementation rule:** extend these exact semantic records with the approved phase-volume effect and any other missing typed state effects inside the same proposal/commit path. Do not add a new record hierarchy or infer that the existing identifier wrappers already implement these contracts.
+
+
+## 13. BCC30 first-operation gate reconciliation (2026-12-04)
+
+[BCC30 — T0-to-first-operation feasibility](BALANCED-CLOSURE-CYCLE-30-T0-FIRST-OPERATION-FEASIBILITY.md) formalizes, without replacing, the candidate D1 → D2 → lactate disposition → D8 maintenance sequence in §6. D1 remains the designated first-operation candidate under the existing passive-transfer contract; it is not executable until its T0 realizer, local source, supported gradient/capacity basis, R6 destination and AUD-089 runtime path are present. D2 is independently gated by acquired R6, homolactic realizer, complete co-input/cofactor/product disposition and a finite ATP reserve/ledger. BCC30 adds explicit no-effect rejection, stale-plan revalidation and idempotent retry gates. No biochemical mechanism, quantity, coefficient, implementation or viability status changes.
