@@ -313,3 +313,8 @@ OrganismMachineryState now owns typed capability instances and validates their i
 ## BCC62 — Revision-pinned D1 feasibility evaluation foundation — 2026-12-05
 
 Capability substrate acceptance now pins material identity and version. Added profile-pinned chemical-activity evidence and a read-only D1 evaluator returning Eligible/Blocked/Unresolved at a specified runtime revision; only Approved/Derived evidence is execution-ready. Eligibility is only a prerequisite for rate evaluation and does not calculate or commit transport. No executable response law or rate parameter is selected. CI jobs still fail before runner allocation; tests remain unverified. See [BCC62](research/BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md).
+
+
+## BCC63 — Founder genome/profile binding — 2026-12-05
+
+Added GenomeProfileBinding between opaque genome ID/version and the generalized profile ID, held as configuration metadata by OrganismInformationState. OrganismStateAggregate preserves this binding and requires all typed capability instances to match it. No sequence-level genome detail or species selection is introduced. A versioned profile catalog and capability-definition resolution remain open. Tests are authored, not verified due CI runner allocation failure. See [BCC63](research/BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md).
