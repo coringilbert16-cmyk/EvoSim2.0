@@ -930,6 +930,69 @@ mod tests {
         assert_eq!(result.reason(), Some(D1EvaluationReason::WrongMachineryClass));
     }
 
+
+    #[test]
+    fn d1_evaluator_blocks_a_different_substrate_material_version() {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(vec![CapabilitySubstrateReference::new(glucose.clone(), 1).unwrap()]),
+            provenance(&profile, "material identity/version"),
+            &profile,
+        ).unwrap();
+        let definition = CapabilityRealizerDefinition::new(
+            CapabilityId::new("capability:d1-passive-glucose").unwrap(),
+            1,
+            profile.clone(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            accepted,
+            EvidenceValue::new(
+                ParameterStatus::Unresolved, None,
+                provenance(&profile, "law reference"), &profile,
+            ).unwrap(),
+        ).unwrap();
+        let instance = CapabilityInstanceState::new(
+            &definition,
+            StructureId::new("structure:membrane").unwrap(),
+            CapabilityExpressionState::new(
+                ParameterStatus::Approved, Some(1.0), provenance(&profile, "1"), &profile,
+            ).unwrap(),
+        ).unwrap();
+        let external = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            Some(glucose.clone()), Some(2),
+            Some(AmountOfSubstanceMol::new(2.0).unwrap()),
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        let internal = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::InternalCytosol, profile.clone(),
+            Some(glucose), Some(2),
+            Some(AmountOfSubstanceMol::new(1.0).unwrap()),
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        let free_substrate = FreeSubstrateGradientState::new(external, internal).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let result = evaluate_d1(D1EvaluationContext {
+            state_revision: 9,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &free_substrate,
+            chemical_activity: None,
+            membrane_area: None,
+            realizer: &realizer,
+        });
+        assert_eq!(result.status(), D1EvaluationStatus::Blocked);
+        assert_eq!(result.reason(), Some(D1EvaluationReason::SubstrateNotAccepted));
+    }
+
     #[test]
     fn duplicate_substrate_identity_is_rejected() {
         let profile = ProfileId::new("profile:m1-reference").unwrap();
