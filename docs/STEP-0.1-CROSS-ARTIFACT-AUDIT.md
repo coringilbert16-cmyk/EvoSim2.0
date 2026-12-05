@@ -1268,3 +1268,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 | [BCC59 — Approved Project Direction and Pre-Evolution Acceptance](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md) | Governs milestone order and acceptance: M1 sustained founder viability, then M2 reproduction/inheritance/offspring viability, then M3 evolution. Finite environment and finite founder bootstrap; no implicit replenishment. | Direction is approved and synchronized; no milestone is thereby passed. CI/build/test verification remains separately required. |
 
 **Current synchronization disposition:** BCC56–BCC59 are now represented in this audit. This does not close Step 0.1, certify the D1 implementation, establish a passing CI baseline, or demonstrate M1 viability. The source and verification gaps above remain open.
+
+
+## BCC60 source implementation cross-reference — 2026-12-05
+
+[BCC60 — Profile-Pinned Capability/Realizer Definition Foundation](research/BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md) records the first reusable capability-definition source increment in `capability.rs`. The module is exported, but its instance state is not yet integrated into OrganismStateAggregate. Free-glucose state, D1 evaluation context/result/evaluator and transaction integration remain open. Tests are authored, not verified; CI run #47519405380 initially surfaced no job steps or artifacts and retry attempt 2 is pending read-back. This does not close any checklist item or demonstrate M1 viability.
