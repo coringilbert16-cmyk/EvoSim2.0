@@ -66,6 +66,28 @@ impl<T> EvidenceValue<T> {
     }
 }
 
+/// Exact material identity/version accepted by a configured capability.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct CapabilitySubstrateReference {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+}
+
+impl CapabilitySubstrateReference {
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if material_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        Ok(Self { material_id, material_version })
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+}
+
 /// A sourced, versioned response-law reference. The law's equations and
 /// coefficients live in a separately governed model definition; this
 /// reference does not embed or invent them.
@@ -115,7 +137,7 @@ pub struct CapabilityRealizerDefinition {
     definition_version: u32,
     profile_id: ProfileId,
     machinery_class: FunctionalMachineryClass,
-    accepted_substrates: EvidenceValue<Vec<MaterialDefinitionId>>,
+    accepted_substrates: EvidenceValue<Vec<CapabilitySubstrateReference>>,
     response_law: EvidenceValue<TransportResponseLawReference>,
 }
 
@@ -126,7 +148,7 @@ impl CapabilityRealizerDefinition {
         definition_version: u32,
         profile_id: ProfileId,
         machinery_class: FunctionalMachineryClass,
-        accepted_substrates: EvidenceValue<Vec<MaterialDefinitionId>>,
+        accepted_substrates: EvidenceValue<Vec<CapabilitySubstrateReference>>,
         response_law: EvidenceValue<TransportResponseLawReference>,
     ) -> Result<Self, CapabilityDefinitionError> {
         if definition_version == 0 {
@@ -173,7 +195,7 @@ impl CapabilityRealizerDefinition {
         self.machinery_class
     }
 
-    pub fn accepted_substrates(&self) -> &EvidenceValue<Vec<MaterialDefinitionId>> {
+    pub fn accepted_substrates(&self) -> &EvidenceValue<Vec<CapabilitySubstrateReference>> {
         &self.accepted_substrates
     }
 
@@ -462,7 +484,7 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     let Some(material_id) = context.free_substrate.external().material_id() else {
         return unresolved(D1EvaluationReason::FreeSubstrateUnresolved);
     };
-    if !definition.accepted_substrates().value().is_some_and(|ids| ids.contains(material_id)) {
+    if !definition.accepted_substrates().value().is_some_and(|ids| ids.iter().any(|item| item.material_id() == material_id && Some(item.material_version()) == context.free_substrate.external().material_version())) {
         return blocked(D1EvaluationReason::SubstrateNotAccepted);
     }
     let Some(activity) = context.chemical_activity else {
@@ -897,7 +919,7 @@ mod tests {
     #[test]
     fn duplicate_substrate_identity_is_rejected() {
         let profile = ProfileId::new("profile:m1-reference").unwrap();
-        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let glucose = CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:glucose").unwrap(), 1).unwrap();
         let accepted = EvidenceValue::new(
             ParameterStatus::Derived, Some(vec![glucose.clone(), glucose]),
             provenance(&profile, "material identity"), &profile,
