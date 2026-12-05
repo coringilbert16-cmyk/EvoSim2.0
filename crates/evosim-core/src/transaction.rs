@@ -267,11 +267,15 @@ impl<S> VersionedState<S> {
         })?;
 
         // No fallible work remains: publish the complete in-memory commit.
-        self.value = candidate_value;
+        // Move the prior value out without dropping it until all new records
+        // and the new revision are installed; a user-defined Drop on S cannot
+        // interrupt publication halfway through.
+        let previous_value = std::mem::replace(&mut self.value, candidate_value);
         self.revision = resulting_revision;
         self.transactions = next_transactions;
         *request = next_request;
         *execution = next_execution;
+        drop(previous_value);
         Ok(())
     }
 }
