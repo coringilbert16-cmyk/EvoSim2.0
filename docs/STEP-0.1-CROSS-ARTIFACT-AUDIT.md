@@ -1310,3 +1310,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC67 source implementation cross-reference — 2026-12-05
 
 [BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md) adds an optional exact profile-version pin to immutable environment/run configuration and carries it through environment matching and snapshots. SimulationConfig accepts only a ProfileCatalog whose CatalogVersionId and exact profile ID/version match the run pins; SimulationState/Snapshot retain it and restore revalidates it. A SimulationState method validates founders against only the run-owned catalog and pins. Legacy unpinned configurations remain supported but cannot use this gate. Founder required-capability completeness and publication integration remain open; tests/compile unverified.
+
+
+## BCC68 source implementation cross-reference — 2026-12-05
+
+[BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md) adds exact capability ID/version requirements to ProfileDefinition and enforces their presence in run-bound founder validation. Requirements are validated against profile definitions and duplicate/zero versions are rejected. The generalized M1 profile's actual required typed-capability list remains unpopulated pending reconciliation with the approved M1 baseline and D1–D8 matrix. Presence is not functionality or viability; CI/tests unverified.
