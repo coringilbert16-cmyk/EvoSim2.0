@@ -115,3 +115,8 @@ See [BCC40 — Aggregate Machinery, Opaque Information and Lifecycle Condition](
 ### BCC41 — One authoritative organism state aggregate
 
 See [BCC41 — Organism State Aggregate and Founder Envelope](research/BALANCED-CLOSURE-CYCLE-41-ORGANISM-STATE-AGGREGATE-AND-FOUNDER-ENVELOPE.md) for the single organism-owned M1 state aggregate, cross-domain invariants and non-publishing founder assessment boundary.
+
+
+### BCC42 — Qualitative M1 founder requirements
+
+See [BCC42 — Qualitative M1 Founder Requirement Validator](research/BALANCED-CLOSURE-CYCLE-42-QUALITATIVE-M1-FOUNDER-REQUIREMENTS.md) for profile-bound structural, machinery, information, lifecycle and T0 acquired-stock gates, with blocked/unresolved distinction.
