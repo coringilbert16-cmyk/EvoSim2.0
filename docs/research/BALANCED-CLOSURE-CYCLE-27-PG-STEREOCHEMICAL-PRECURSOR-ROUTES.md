@@ -93,3 +93,8 @@ In particular:
 **Still open:** species/profile selection; actual enzyme/aggregate realizer membership; PLP source and lifecycle; ATP stoichiometry and coproducts for ligations; exact PG chemotype and target/bridge basis; nucleotide precursor and carrier supply; downstream polymerization/crosslinking; all finite-horizon balances; implementation and execution.
 
 No new source species, medium recipe, molecular sequence, numeric coefficient, enzyme inventory, energy yield, reaction kinetics or biological mechanism is selected. No PG renewal route, D8 maintenance cycle, test execution or M1 viability is claimed complete.
+
+
+## 9. BCC28 shared resource-budget follow-up
+
+[BCC28](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE-ENERGY-COMPARISON.md) places BCC27's PG precursor operations into the same finite-horizon constituent and energy ledger as FM-02/D1, FM-03/D2, FM-11 and membrane synthesis. PG ATP demands cannot be evaluated independently of membrane synthesis and machinery renewal. BCC27's stereochemical route distinctions remain candidate archetypes; no PG target, coefficient, species-specific enzyme inventory or complete route is selected.
