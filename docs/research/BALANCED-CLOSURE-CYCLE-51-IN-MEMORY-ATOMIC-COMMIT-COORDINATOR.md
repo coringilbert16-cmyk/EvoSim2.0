@@ -62,3 +62,6 @@ The synchronization push triggered CI run [#47473282475](https://github.com/cori
 ## 7. Source read-back
 
 Direct GitHub read-back confirms the `execution`, `request`, `operation_execution` and `transaction` modules are exported by `lib.rs`; the request pins one nonblank definition version; and `VersionedState::commit` stages request/execution/registry updates before replacing the value and revision. This is a source-presence/trace check, not compilation or behavioral verification.
+
+
+**Source refinement CI follow-up:** The subsequent source push for the delayed-drop publication ordering triggered CI run [#47473405753](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47473405753) (run 1608). Both jobs again report failure with null steps/log URLs; direct Rust log retrieval returns `BlobNotFound`. Compilation and test execution remain unknown.
