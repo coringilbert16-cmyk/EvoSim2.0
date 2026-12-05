@@ -145,3 +145,8 @@ See [BCC45 — M1 Target-Demand and Bootstrap Dependency Closure](research/BALAN
 ### BCC46 — ExecutionAttempt lifecycle state-machine implementation
 
 See [BCC46 — ExecutionAttempt Lifecycle State-Machine Implementation](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLEMENTATION.md) for the pure Rust implementation of the approved seven-state attempt lifecycle and its verification boundary.
+
+
+### BCC47 — Process execution and ordered attempt history
+
+See [BCC47 — Process Execution and Ordered Attempt History](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATTEMPT-HISTORY.md) for ProcessExecution identity, pinned definition/organism references, ordered attempt history and the explicit verification boundary.
