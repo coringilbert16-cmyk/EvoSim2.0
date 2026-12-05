@@ -1201,3 +1201,6 @@ The PG carrier is a distinct aggregate owner, not R10 and not part of the PG sac
 Focused tests were authored for empty/duplicate structure composition, PG carrier basis and conservation, duplicate material ownership against resource pools, and duplicate structure IDs. Tests are not verified. CI run [#47468827647](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47468827647) reports both Rust and GUI jobs failed; job steps/log URLs are null and direct log retrieval returns `BlobNotFound`. The cause remains unknown; no build/test pass or source defect is claimed.
 
 The new structure aggregate is not yet included in `FounderSeedEnvelope`; founder readiness continues to mark Structures unresolved. No complete organism root, founder publication, snapshot integration, transaction runtime, checklist completion or M1 viability is claimed.
+
+
+**BCC39 source follow-up:** `StructureState` now includes a nonzero structure-definition version, and the local composition/carrier completeness helper is named `is_locally_resolved` to avoid implying M1 profile validation. Push run [#47468992321](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47468992321) again reports both jobs failed with null step/log records; direct job-log retrieval returns `BlobNotFound`. No Rust build/test pass is claimed.
