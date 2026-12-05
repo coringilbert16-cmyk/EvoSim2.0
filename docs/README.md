@@ -165,3 +165,8 @@ See [BCC49 — OperationExecution Append-Only History](research/BALANCED-CLOSURE
 ### BCC50 — Transaction record and request uniqueness index
 
 See [BCC50 — Transaction Record and Request Uniqueness Index](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UNIQUENESS.md) for the AUD-089 transaction metadata, exact request/execution/definition linkage, state basis/result references and in-memory at-most-one-transaction-per-request guard. Atomic state mutation and durable concurrency-safe commit remain outstanding.
+
+
+### BCC51 — In-memory atomic commit coordinator
+
+See [BCC51 — In-Memory Atomic Commit Coordinator](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINATOR.md) for the generic versioned-state commit boundary that stages request, execution and transaction history before replacing the in-memory state, with durability, SimulationState integration and biological accounting still outstanding.
