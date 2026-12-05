@@ -15,6 +15,7 @@ pub mod material;
 pub mod organism;
 pub mod operation_execution;
 pub mod quantity;
+pub mod transaction;
 pub mod request;
 
 use configuration::{
