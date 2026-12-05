@@ -117,3 +117,19 @@ Do not assert D1/D2 execution, biochemical balances or M1 viability in this init
 **Not implemented:** no Rust source changed; no new organism type, initializer, state field, schema version, biological value, route, test or checklist completion is claimed. CI is not treated as passing.
 
 **Next balanced closure pass:** resolve the version-domain contract and trace the exact minimum founder-seed fields against canonical Step 7.3.6/AUD-087–089 and R1–R10 records. Then implement only the approved structural types and all-or-none initialization scaffolding, with tests. Keep biological processes and transaction execution out of that implementation pass.
+
+
+## 10. Source reconciliation supersession — BCC35–BCC37 (2026-12-04)
+
+The source baseline and disposition above are historical and are superseded where they say no organism/founder modules exist or that implementation has not begun. Subsequent work changed the source:
+
+- BCC34 separated environment-configuration and simulation-snapshot schema version domains in `lib.rs`.
+- BCC35 added `organism.rs` primitives: `InternalResourceType`, `ResourcePoolContents`, `ResourcePoolState` and `AtpReserve`.
+- BCC36 added `OrganismResourceState`, enforcing exactly one canonical R1–R10 pool record, one ATP reserve, and uniqueness of material ID/version ownership across those pools.
+- The current `founder.rs` adds `FounderSeedEnvelope`, `FounderReadinessReport`, `FounderBatchAssessment` and `assess_founder_batch`. The seed envelope composes run/profile/organism identity, `OrganismSpatialState` and `OrganismResourceState`. Batch assessment validates run/profile pins, duplicate organism IDs and spatial registration against a cloned occupancy projection.
+
+**Current implementation boundary:** this is partial organism-domain scaffolding, not a complete organism root or initializer. `assess_founder_batch` deliberately marks Structures, EssentialMachinery, HeritableInformationAndCarrier, and BiologicalCondition unresolved for every founder; `is_publishable()` therefore remains false. The cloned occupancy projection is used for validation only and is not published. No organism roots are inserted into `SimulationState`, no snapshot integration is present, and no biological process or transaction executes.
+
+**Verification correction:** BCC35/BCC36 tests are authored but not verified. CI run #47457612392 reports both jobs failed with null step lists/log URLs; direct job-log retrieval returned `BlobNotFound`. This does not identify a source-code defect or prove that build/test commands ran. The current execution environment also lacks `rustc` and `cargo`; no independent Rust verification is available.
+
+**Disposition:** BCC33's architectural mapping remains useful. Its statements that organism/founder source modules are absent, and its next-step sequencing before BCC34–BCC36, are historical only. Use BCC37 and the current source files as the present implementation baseline. No Step 0.1 checklist completion or M1 viability claim is made.
