@@ -260,11 +260,14 @@ impl std::error::Error for RuntimeStateError {}
 mod tests {
     use super::*;
     use crate::{
+        operation_execution::OperationExecution,
+        request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
+        transaction::{CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference, Transaction, VersionedState},
         environment::{
             BoundaryCondition, EnvironmentalConditions, OrganismHeading, OrganismSpatialState,
             Patch, SpatialFootprint, WorldGeometry, WorldOrigin, WorldPosition,
         },
-        identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, StructureId, WorldId},
+        identity::{CapabilityId, MaterialDefinitionId, OperationExecutionId, OperationRequestId, OrganismId, PatchId, SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId},
         organism::{
             AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
             BiologicalConditionState, FunctionalMachineryClass, FunctionalMachineryContents,
@@ -481,6 +484,75 @@ mod tests {
         );
         assert_eq!(wrong_version, Err(RuntimeStateError::MaterialVersionMismatch));
         assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn transfer_candidate_publishes_with_one_transaction_or_not_at_all() {
+        let mut initial = SimulationRuntimeState::new(world());
+        initial.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let mut candidate = initial.clone();
+        let receipt = candidate.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        ).unwrap();
+
+        let basis = SnapshotId::new("state:before").unwrap();
+        let resulting = SnapshotId::new("state:after").unwrap();
+        let mut versioned = VersionedState::new(basis.clone(), initial);
+        let mut request = OperationRequest::new(
+            OperationRequestId::new("request:d1").unwrap(),
+            TransformationDefinitionId::new("mvs.glucose.selective_passive_uptake").unwrap(),
+            "v1",
+            OperationRequestOrigin::External { context: "runtime-transfer-test".to_owned() },
+            vec!["environment:patch:0/material:glucose".to_owned()],
+            vec!["organism:1/R6".to_owned()],
+        ).unwrap();
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:d1").unwrap(),
+            request.id().clone(),
+            None,
+            "state:before",
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:d1").unwrap(),
+            &request,
+            &execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Environment, receipt.source_patch_id().as_str()).unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Organism, receipt.organism_id().as_str()).unwrap(),
+            ],
+            basis.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "receipt:source-debit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "receipt:R6-credit").unwrap(),
+            ],
+            vec!["receipt:equal-material-quantity-and-ATP-unchanged".to_owned()],
+            resulting.as_str(),
+            "evidence:runtime-transfer-test",
+            "order:runtime-transfer-test",
+        ).unwrap();
+
+        versioned.commit(
+            &basis,
+            resulting.clone(),
+            candidate,
+            &mut request,
+            &mut execution,
+            transaction,
+        ).unwrap();
+
+        assert_eq!(versioned.revision(), &resulting);
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        assert_eq!(versioned.value().world().patch_at(PatchCoordinate::new(0, 0)).unwrap().material_inventories()[0].quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()));
+        let ResourcePoolContents::Present(entries) = versioned.value().organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents() else { panic!("R6 should be present") };
+        assert_eq!(entries[0].quantity(), receipt.quantity());
+        assert_eq!(execution.events().len(), 1);
     }
 
 }
