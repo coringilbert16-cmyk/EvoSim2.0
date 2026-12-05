@@ -202,3 +202,7 @@ See [BCC57 — M1 Reference-Profile Identity and D1 Realizer Abstraction Resolut
 ### BCC58 — D1 realizer-trait ownership source map
 
 See [BCC58 — D1 Realizer-Trait Ownership and Configuration Source Map](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md) for the source-level ownership boundary: existing FM realizer state is minimal; configuration provenance is profile-scoped to the environment/run; opaque R10 information is not a typed genome-configuration owner. The missing reusable layer is a versioned genome-configured capability/realizer definition, plus separately owned dynamic expression and free-glucose state.
+
+### BCC59 — Approved project direction and pre-evolution acceptance
+
+See [BCC59 — Approved Project Direction and Pre-Evolution Acceptance](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md). Captures the user's approval of generalized quantitative biology, finite explicit environment, finite heterogeneous bootstrap founder stock, sustained self-maintenance, successful reproduction/viable descendants and evolution only after reproduction works. M1/M2/M3 boundaries remain distinct: viable founder, reproduction, evolution. The combined pre-evolution proof requires M1 and M2.
