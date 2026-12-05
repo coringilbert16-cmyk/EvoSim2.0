@@ -95,7 +95,7 @@ impl std::fmt::Display for ResourcePoolError {
                 f.write_str("organism resource state cannot contain a category more than once")
             }
             Self::DuplicateMaterialOwnership => {
-                f.write_str("one material ID/version cannot be owned by multiple internal resource pools")
+                f.write_str("one material ID/version cannot have multiple organism-owned material owners")
             }
         }
     }
@@ -171,10 +171,14 @@ impl std::fmt::Display for AcquiredMaterialError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::EmptyPresentInventory => {
-                f.write_str("a present acquired-material inventory must contain at least one entry")
+                f.write_str(
+                    "a present acquired-material inventory must contain at least one entry",
+                )
             }
             Self::DuplicateMaterialEntry => {
-                f.write_str("acquired-material inventory cannot contain duplicate material ID/version entries")
+                f.write_str(
+                    "acquired-material inventory cannot contain duplicate material ID/version entries",
+                )
             }
         }
     }
@@ -192,9 +196,7 @@ pub struct AcquiredMaterialInventory {
 }
 
 impl AcquiredMaterialInventory {
-    pub fn new(
-        contents: AcquiredMaterialContents,
-    ) -> Result<Self, AcquiredMaterialError> {
+    pub fn new(contents: AcquiredMaterialContents) -> Result<Self, AcquiredMaterialError> {
         if let AcquiredMaterialContents::Present(entries) = &contents {
             if entries.is_empty() {
                 return Err(AcquiredMaterialError::EmptyPresentInventory);
@@ -247,7 +249,7 @@ impl AtpReserve {
 }
 
 
- 
+
 /// One authoritative organism-owned aggregate for all ten internal resource
 /// categories and the single ATP reserve. This is a resource/energy substate,
 /// not yet the complete organism state root.
@@ -345,7 +347,10 @@ impl OrganismMaterialState {
                 }
             }
         }
-        Ok(Self { resources, acquired_material })
+        Ok(Self {
+            resources,
+            acquired_material,
+        })
     }
 
     pub fn resources(&self) -> &OrganismResourceState {
@@ -547,11 +552,16 @@ mod tests {
     }
     #[test]
     fn acquired_material_inventory_preserves_present_absent_and_unresolved() {
-        assert!(AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).is_ok());
+        assert!(
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).is_ok()
+        );
         assert!(AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).is_ok());
-        assert!(AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
-            entry("material:composite-seed", 1, MaterialQuantity::Mass(MassKg::new(0.25).unwrap()))
-        ])).is_ok());
+        assert!(AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![entry(
+            "material:composite-seed",
+            1,
+            MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+        )]))
+        .is_ok());
         assert_eq!(
             AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(Vec::new())),
             Err(AcquiredMaterialError::EmptyPresentInventory)
@@ -584,14 +594,21 @@ mod tests {
                 1,
                 MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
             )]),
-        ).unwrap();
+        )
+        .unwrap();
         let resources = OrganismResourceState::new(
             pools,
             AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
-        ).unwrap();
+        )
+        .unwrap();
         let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
-            entry("material:shared", 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()))
-        ])).unwrap();
+            entry(
+                "material:shared",
+                1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            ),
+        ]))
+        .unwrap();
         assert_eq!(
             OrganismMaterialState::new(resources, acquired),
             Err(ResourcePoolError::DuplicateMaterialOwnership)
@@ -603,15 +620,20 @@ mod tests {
         let resources = OrganismResourceState::new(
             empty_pool_set(),
             AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
-        ).unwrap();
+        )
+        .unwrap();
         let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
-            entry("material:composite-seed", 1, MaterialQuantity::Mass(MassKg::new(0.25).unwrap()))
-        ])).unwrap();
+            entry(
+                "material:composite-seed",
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+            ),
+        ]))
+        .unwrap();
         let state = OrganismMaterialState::new(resources, acquired).unwrap();
         assert!(matches!(
             state.acquired_material().contents(),
             AcquiredMaterialContents::Present(_)
         ));
     }
-
 }
