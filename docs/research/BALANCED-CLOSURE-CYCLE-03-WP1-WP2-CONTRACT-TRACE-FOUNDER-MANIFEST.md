@@ -182,3 +182,8 @@ The older Step 7.3.6 card is a reconstructed schema baseline, not an alternative
 The board's AUD-089 contract card `shape:audit-089-transaction-record-contract` on page **14.4–14.5 — Transformations & Processes** confirms the three primary records and append-only history. The canonical records have therefore been located and cross-referenced; remaining work is a finer field-by-field schema-to-Rust map, not schema discovery.
 
 **WP1 status:** canonical schema discovery complete; field-level implementation mapping remains in progress. No new transaction architecture is proposed.
+
+
+## 11. BCC30 first-operation manifest cross-reference (2026-12-04)
+
+[BCC30](BALANCED-CLOSURE-CYCLE-30-T0-FIRST-OPERATION-FEASIBILITY.md) turns the founder-manifest categories in §§5–7 into the ordered D1/D2 feasibility gate. D1's designated first-operation status is inherited from BCC3, not newly selected. The profile-specific manifest still lacks actual finite quantities/condition values, a fully declared D1 realizer and gradient/capacity basis, and the executable organism-owned R6/transaction state. D2 separately requires complete co-input/cofactor/product disposition and an authoritative ATP reserve/ledger. This cross-reference does not populate unknown founder values or mark any route/acceptance case complete.
