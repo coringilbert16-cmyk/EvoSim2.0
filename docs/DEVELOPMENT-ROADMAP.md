@@ -938,3 +938,8 @@ See [BCC49](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-H
 ## BCC50 — Transaction record and request uniqueness index — 2026-12-05
 
 See [BCC50](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UNIQUENESS.md). Added a typed Transaction record linking one OperationRequest to its OperationExecution, exact definition version, commit scope, state basis/result, state-change references, conservation references, evidence and order. An in-memory registry rejects duplicate transaction IDs and a second transaction for the same request. This is not an atomic commit engine or durable/concurrency-safe uniqueness mechanism; it does not mutate state or prove evidence. Tests are authored but unverified.
+
+
+## BCC51 — In-memory atomic commit coordinator — 2026-12-05
+
+See [BCC51](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINATOR.md). Added generic `VersionedState<S>` in `transaction.rs`. It validates state-basis/result references and request/execution links, stages the registry and outcome histories, then atomically replaces the in-memory value/revision and associated metadata. Stale-basis and unresolved Indeterminate requests leave state untouched. Tests are authored but unverified. This is not durable/concurrent, not integrated into `SimulationState`, and does not validate biological material/ATP deltas.
