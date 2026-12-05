@@ -544,6 +544,57 @@ mod tests {
     }
 
     #[test]
+    fn free_substrate_states_keep_external_and_internal_compartments_distinct() {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let external = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::ExternalAqueous,
+            profile.clone(),
+            Some(glucose.clone()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(2.0).unwrap()),
+            Some(VolumeCubicMetre::new(2.0).unwrap()),
+            provenance(&profile, "mol"),
+            provenance(&profile, "m^3"),
+        ).unwrap();
+        let internal = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::InternalCytosol,
+            profile.clone(),
+            Some(glucose),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(0.5).unwrap()),
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            provenance(&profile, "mol"),
+            provenance(&profile, "m^3"),
+        ).unwrap();
+        let gradient = FreeSubstrateGradientState::new(external, internal).unwrap();
+        assert!(gradient.is_resolved());
+        assert_eq!(gradient.concentration_difference_mol_per_m3(), Some(0.5));
+    }
+
+    #[test]
+    fn free_substrate_gradient_rejects_different_material_versions() {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let make = |compartment, version| CompartmentFreeSubstrateState::new(
+            compartment, profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(version),
+            Some(AmountOfSubstanceMol::new(1.0).unwrap()),
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        assert_eq!(
+            FreeSubstrateGradientState::new(
+                make(SubstrateCompartment::ExternalAqueous, 1),
+                make(SubstrateCompartment::InternalCytosol, 2),
+            ),
+            Err(CapabilityDefinitionError::FreeSubstrateIdentityMismatch)
+        );
+    }
+
+    #[test]
     fn duplicate_substrate_identity_is_rejected() {
         let profile = ProfileId::new("profile:m1-reference").unwrap();
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
