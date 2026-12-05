@@ -4699,3 +4699,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC63 — founder genome/profile binding
 
 [BCC63](BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md) adds a configuration binding between opaque genome identity/version and generalized M1 profile identity. The organism aggregate requires every typed capability instance to use the bound profile and preserves the binding during revalidation. This does not yet resolve profile/capability-definition versions through a catalog. D1 execution and M1 acceptance remain open.
+
+
+### BCC64 — D1 evaluator binding and exact-version guard
+
+[BCC64](BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md) binds feasibility evaluation to the actual organism-owned functional realizer and enforces capability/profile/host/class/version consistency plus exact accepted substrate identity/version. This is still read-only feasibility classification, not transport execution or transaction publication.
