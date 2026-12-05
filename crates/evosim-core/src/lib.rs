@@ -10,6 +10,7 @@ pub mod configuration;
 pub mod environment;
 pub mod identity;
 pub mod material;
+pub mod organism;
 pub mod quantity;
 
 use configuration::{
