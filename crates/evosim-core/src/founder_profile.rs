@@ -22,6 +22,7 @@ pub enum FounderProfileError {
     GenomeProfileMismatch,
     CapabilityInstanceProfileMismatch,
     CapabilityDefinitionNotFound,
+    RequiredCapabilityMissing,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -36,6 +37,7 @@ impl std::fmt::Display for FounderProfileError {
             Self::GenomeProfileMismatch => f.write_str("founder genome/profile binding does not match the resolved catalog profile"),
             Self::CapabilityInstanceProfileMismatch => f.write_str("founder capability instance is scoped to a different profile"),
             Self::CapabilityDefinitionNotFound => f.write_str("founder capability instance definition/version is absent from the resolved profile"),
+            Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),
         }
     }
 }
@@ -70,7 +72,8 @@ pub fn validate_founder_profile(
         return Err(FounderProfileError::GenomeProfileMismatch);
     }
 
-    for instance in envelope.organism().machinery().capability_instances() {
+    let instances = envelope.organism().machinery().capability_instances();
+    for instance in instances {
         if instance.profile_id() != profile.id() {
             return Err(FounderProfileError::CapabilityInstanceProfileMismatch);
         }
@@ -79,6 +82,16 @@ pub fn validate_founder_profile(
             .is_none()
         {
             return Err(FounderProfileError::CapabilityDefinitionNotFound);
+        }
+    }
+
+    for required in profile.required_capabilities() {
+        if !instances.iter().any(|instance| {
+            instance.capability_id() == required.capability_id()
+                && instance.definition_version() == required.definition_version()
+                && instance.profile_id() == profile.id()
+        }) {
+            return Err(FounderProfileError::RequiredCapabilityMissing);
         }
     }
 
