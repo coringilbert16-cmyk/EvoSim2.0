@@ -227,6 +227,36 @@ mod tests {
     }
 
     #[test]
+    fn profile_records_required_machinery_classes_separately_from_capability_ids() {
+        let profile = ProfileDefinition::new(
+            ProfileId::new("profile:m1").unwrap(),
+            1,
+            Vec::new(),
+        ).unwrap().with_required_machinery_classes(vec![
+            FunctionalMachineryClass::Fm01BoundaryPassiveExchange,
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        ]).unwrap();
+
+        assert_eq!(profile.required_machinery_classes(), &[
+            FunctionalMachineryClass::Fm01BoundaryPassiveExchange,
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        ]);
+        assert!(matches!(
+            ProfileDefinition::new(
+                ProfileId::new("profile:duplicate").unwrap(),
+                1,
+                Vec::new(),
+            ).unwrap().with_required_machinery_classes(vec![
+                FunctionalMachineryClass::Fm02GlucoseAcquisition,
+                FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            ]),
+            Err(ProfileCatalogError::DuplicateRequiredMachineryClass(
+                FunctionalMachineryClass::Fm02GlucoseAcquisition
+            ))
+        ));
+    }
+
+    #[test]
     fn profile_rejects_zero_version() {
         assert_eq!(
             ProfileDefinition::new(
