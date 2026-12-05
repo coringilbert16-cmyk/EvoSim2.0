@@ -4679,3 +4679,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC59 — approved project direction and pre-evolution acceptance
 
 [BCC59 — Approved Project Direction and Pre-Evolution Acceptance](BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md) governs sequencing and acceptance: M1 must demonstrate a functioning, viable, self-maintaining founder in a finite explicit environment; M2 must then demonstrate reproduction, inheritance/material allocation and viable offspring establishment; only after M2 passes may M3 evolution begin. The founder receives finite heterogeneous bootstrap stock sufficient to start enabled essential processes, but not inexhaustible stock or hidden replenishment. This direction changes neither D1–D10 definitions nor their implementation status and does not mark any milestone passed.
+
+
+### BCC60 — profile-pinned capability/realizer definition foundation
+
+[BCC60](BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md) adds a reusable, versioned, profile-pinned capability/realizer definition with explicit substrate-acceptance and response-law evidence status/provenance, a separate expression-state type and host-structure instance binding. It does not select a transporter, species, kinetic law or parameter. The module is not yet integrated into OrganismStateAggregate; environmental/internal free-glucose state and the revision-pinned D1 evaluator remain unimplemented. No D1 route or M1 viability is closed.
