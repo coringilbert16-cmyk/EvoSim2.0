@@ -226,3 +226,8 @@ BCC45 consolidates BCC25–BCC31 and BCC1 M1 Route Feasibility Ledger into one s
 
 
 BCC45 verification follow-up — push run [#47471957101](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47471957101) reports Rust and GUI jobs failed with null step lists; direct job-log retrieval returns `BlobNotFound`. No command-level result is available. BCC45 changes documentation only. Source read-back confirms `SimulationState` still contains only run/configuration, World and tick; `step()` advances the clock without executing biological/environmental processes. Founder assessment validates/stages on cloned occupancy but does not publish. D1/D2/D8 transaction runtime and live organism collection remain unimplemented. No build/test pass or M1 viability is claimed.
+
+
+## BCC46 — ExecutionAttempt lifecycle state-machine implementation — 2026-12-05
+
+Added `crates/evosim-core/src/execution.rs`, exported from `lib.rs`. It implements the exact approved seven-state ExecutionAttempt lifecycle and permitted transition relation from Transformation Matrix Register §10.13. Deferred/Interrupted resume only through Evaluating; Failed and Completed are terminal for that attempt. Transitions are pure orchestration metadata and have no biological/environmental effects. Focused tests cover all permitted transitions and representative forbidden/terminal cases. CI run [#47472186294](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47472186294) reports both jobs failed with null steps and `BlobNotFound` logs; test execution is unknown. See [BCC46](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLEMENTATION.md). Process/request/transaction records, D8 scheduling, atomic commits and biological execution remain unimplemented.
