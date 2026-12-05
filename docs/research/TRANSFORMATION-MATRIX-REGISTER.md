@@ -4694,3 +4694,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC62 — revision-pinned D1 feasibility evaluation foundation
 
 [BCC62](BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md) adds exact substrate material-version references, profile-pinned chemical-activity evidence and a read-only D1 evaluator returning Eligible/Blocked/Unresolved against a specific state revision. Only Approved/Derived evidence may support eligibility. The evaluator does not compute transport rate or commit material transfer. Executable response law, sourced external/internal glucose state, membrane-area model, end-to-end verification and atomic accounting integration remain open.
+
+
+### BCC63 — founder genome/profile binding
+
+[BCC63](BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md) adds a configuration binding between opaque genome identity/version and generalized M1 profile identity. The organism aggregate requires every typed capability instance to use the bound profile and preserves the binding during revalidation. This does not yet resolve profile/capability-definition versions through a catalog. D1 execution and M1 acceptance remain open.
