@@ -1,0 +1,178 @@
+//! Versioned profile definitions and exact-resolution profile catalog.
+//!
+//! A profile groups the capability definitions available to a configured
+//! organism model. The catalog resolves exact profile and capability versions;
+//! it never selects a latest version or supplies missing biological defaults.
+
+use std::collections::HashSet;
+
+use crate::{
+    capability::CapabilityRealizerDefinition,
+    identity::{CatalogVersionId, CapabilityId, ProfileId},
+};
+
+/// One immutable, versioned organism profile and its configured capabilities.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileDefinition {
+    id: ProfileId,
+    version: u32,
+    capabilities: Vec<CapabilityRealizerDefinition>,
+}
+
+impl ProfileDefinition {
+    pub fn new(
+        id: ProfileId,
+        version: u32,
+        capabilities: Vec<CapabilityRealizerDefinition>,
+    ) -> Result<Self, ProfileCatalogError> {
+        if version == 0 {
+            return Err(ProfileCatalogError::ZeroProfileVersion);
+        }
+        let mut seen = HashSet::with_capacity(capabilities.len());
+        for capability in &capabilities {
+            if capability.profile_id() != &id {
+                return Err(ProfileCatalogError::CapabilityProfileMismatch {
+                    capability_id: capability.capability_id().clone(),
+                });
+            }
+            let key = (capability.capability_id().clone(), capability.definition_version());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateCapabilityDefinition {
+                    capability_id: key.0,
+                    capability_version: key.1,
+                });
+            }
+        }
+        Ok(Self { id, version, capabilities })
+    }
+
+    pub fn id(&self) -> &ProfileId { &self.id }
+    pub const fn version(&self) -> u32 { self.version }
+    pub fn capabilities(&self) -> &[CapabilityRealizerDefinition] { &self.capabilities }
+
+    /// Resolve only the requested capability definition version.
+    pub fn resolve_capability(
+        &self,
+        capability_id: &CapabilityId,
+        definition_version: u32,
+    ) -> Option<&CapabilityRealizerDefinition> {
+        self.capabilities.iter().find(|definition| {
+            definition.capability_id() == capability_id
+                && definition.definition_version() == definition_version
+        })
+    }
+}
+
+/// Immutable catalog of versioned organism profiles.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileCatalog {
+    catalog_version: CatalogVersionId,
+    profiles: Vec<ProfileDefinition>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProfileCatalogError {
+    ZeroProfileVersion,
+    DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
+    CapabilityProfileMismatch { capability_id: CapabilityId },
+    DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
+}
+
+impl std::fmt::Display for ProfileCatalogError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
+            Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
+                f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
+            ),
+            Self::CapabilityProfileMismatch { capability_id } => write!(
+                f, "capability {capability_id} is scoped to a different profile"
+            ),
+            Self::DuplicateCapabilityDefinition { capability_id, capability_version } => write!(
+                f, "profile contains duplicate capability {capability_id} version {capability_version}"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ProfileCatalogError {}
+
+impl ProfileCatalog {
+    pub fn new(
+        catalog_version: CatalogVersionId,
+        profiles: Vec<ProfileDefinition>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(profiles.len());
+        for profile in &profiles {
+            let key = (profile.id().clone(), profile.version());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateProfileVersion {
+                    profile_id: key.0,
+                    profile_version: key.1,
+                });
+            }
+        }
+        Ok(Self { catalog_version, profiles })
+    }
+
+    pub fn catalog_version(&self) -> &CatalogVersionId { &self.catalog_version }
+    pub fn profiles(&self) -> &[ProfileDefinition] { &self.profiles }
+
+    /// Resolve an exact profile version. There is deliberately no latest-version fallback.
+    pub fn resolve_profile(
+        &self,
+        profile_id: &ProfileId,
+        profile_version: u32,
+    ) -> Option<&ProfileDefinition> {
+        self.profiles.iter().find(|profile| {
+            profile.id() == profile_id && profile.version() == profile_version
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalog_resolves_exact_profile_version_and_never_falls_forward() {
+        let profile_id = ProfileId::new("profile:generalized-heterotroph").unwrap();
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:profiles:v1").unwrap(),
+            vec![
+                ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap(),
+                ProfileDefinition::new(profile_id.clone(), 2, Vec::new()).unwrap(),
+            ],
+        ).unwrap();
+
+        assert_eq!(catalog.resolve_profile(&profile_id, 1).unwrap().version(), 1);
+        assert_eq!(catalog.resolve_profile(&profile_id, 2).unwrap().version(), 2);
+        assert!(catalog.resolve_profile(&profile_id, 3).is_none());
+    }
+
+    #[test]
+    fn catalog_rejects_duplicate_profile_versions() {
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let first = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap();
+        let duplicate = ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(
+                CatalogVersionId::new("catalog:test").unwrap(),
+                vec![first, duplicate],
+            ),
+            Err(ProfileCatalogError::DuplicateProfileVersion { .. })
+        ));
+    }
+
+    #[test]
+    fn profile_rejects_zero_version() {
+        assert_eq!(
+            ProfileDefinition::new(
+                ProfileId::new("profile:test").unwrap(),
+                0,
+                Vec::new(),
+            ).unwrap_err(),
+            ProfileCatalogError::ZeroProfileVersion,
+        );
+    }
+}
