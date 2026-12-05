@@ -4684,3 +4684,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC60 — profile-pinned capability/realizer definition foundation
 
 [BCC60](BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md) adds a reusable, versioned, profile-pinned capability/realizer definition with explicit substrate-acceptance and response-law evidence status/provenance, a separate expression-state type and host-structure instance binding. It does not select a transporter, species, kinetic law or parameter. The module is not yet integrated into OrganismStateAggregate; environmental/internal free-glucose state and the revision-pinned D1 evaluator remain unimplemented. No D1 route or M1 viability is closed.
+
+
+### BCC61 — organism capability binding and free-substrate state
+
+[BCC61](BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md) integrates typed capability instances into organism machinery ownership and validates each against a matching functional realizer's identity, class and host structure. It adds explicit external-aqueous and internal-cytosol free-substrate state snapshots with material identity/version, amount, phase volume and provenance. It does not derive these values from total inventories, supply a chemical-activity/transport response law, or enable D1. D1 evaluation and accounting integration remain open.
