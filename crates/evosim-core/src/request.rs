@@ -64,6 +64,7 @@ pub enum RequestHandlingRule {
 pub struct OperationRequest {
     id: OperationRequestId,
     definition_id: TransformationDefinitionId,
+    definition_version: String,
     origin: OperationRequestOrigin,
     input_references: Vec<String>,
     target_references: Vec<String>,
@@ -74,6 +75,7 @@ impl OperationRequest {
     pub fn new(
         id: OperationRequestId,
         definition_id: TransformationDefinitionId,
+        definition_version: impl Into<String>,
         origin: OperationRequestOrigin,
         input_references: Vec<String>,
         target_references: Vec<String>,
@@ -91,6 +93,7 @@ impl OperationRequest {
         Ok(Self {
             id,
             definition_id,
+            definition_version,
             origin,
             input_references,
             target_references,
@@ -126,6 +129,7 @@ impl OperationRequest {
 
     pub fn id(&self) -> &OperationRequestId { &self.id }
     pub fn definition_id(&self) -> &TransformationDefinitionId { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
     pub fn origin(&self) -> &OperationRequestOrigin { &self.origin }
     pub fn input_references(&self) -> &[String] { &self.input_references }
     pub fn target_references(&self) -> &[String] { &self.target_references }
@@ -137,6 +141,7 @@ impl OperationRequest {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OperationRequestError {
+    EmptyDefinitionVersion,
     EmptyExternalOrigin,
     EmptyStateReference,
     TerminalOutcome,
@@ -147,6 +152,7 @@ pub enum OperationRequestError {
 impl fmt::Display for OperationRequestError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::EmptyDefinitionVersion => f.write_str("operation request requires a nonblank exact definition version"),
             Self::EmptyExternalOrigin => f.write_str("external operation request requires an explicit nonblank origin context"),
             Self::EmptyStateReference => f.write_str("operation request state references must not be blank"),
             Self::TerminalOutcome => f.write_str("Committed and Rejected operation requests are terminal"),
@@ -170,6 +176,7 @@ mod tests {
         OperationRequest::new(
             id("request-1", OperationRequestId::new),
             id("mvs.glucose.selective_passive_uptake", TransformationDefinitionId::new),
+            "v1",
             origin,
             vec!["patch:1/glucose".to_owned()],
             vec!["organism:1/R6".to_owned()],
@@ -193,6 +200,7 @@ mod tests {
             OperationRequest::new(
                 id("request-2", OperationRequestId::new),
                 id("d1", TransformationDefinitionId::new),
+                "v1",
                 OperationRequestOrigin::External { context: "  ".to_owned() },
                 Vec::new(),
                 Vec::new(),
