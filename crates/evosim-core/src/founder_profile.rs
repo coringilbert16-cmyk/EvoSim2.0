@@ -7,11 +7,13 @@
 
 use crate::{
     founder::FounderSeedEnvelope,
+    identity::CatalogVersionId,
     profile::ProfileCatalog,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FounderProfileError {
+    CatalogVersionMismatch,
     ProfileVersionNotFound,
     EnvelopeProfileMismatch,
     MissingGenomeProfileBinding,
@@ -23,6 +25,7 @@ pub enum FounderProfileError {
 impl std::fmt::Display for FounderProfileError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::CatalogVersionMismatch => f.write_str("profile catalog version does not match the run's pinned catalog version"),
             Self::ProfileVersionNotFound => f.write_str("selected profile ID/version is absent from the pinned profile catalog"),
             Self::EnvelopeProfileMismatch => f.write_str("founder seed envelope profile does not match the resolved catalog profile"),
             Self::MissingGenomeProfileBinding => f.write_str("founder has no explicit genome/profile binding"),
@@ -40,8 +43,12 @@ impl std::error::Error for FounderProfileError {}
 pub fn validate_founder_profile(
     envelope: &FounderSeedEnvelope,
     catalog: &ProfileCatalog,
+    expected_catalog_version: &CatalogVersionId,
     profile_version: u32,
 ) -> Result<(), FounderProfileError> {
+    if catalog.catalog_version() != expected_catalog_version {
+        return Err(FounderProfileError::CatalogVersionMismatch);
+    }
     let profile = catalog
         .resolve_profile(envelope.profile_id(), profile_version)
         .ok_or(FounderProfileError::ProfileVersionNotFound)?;
