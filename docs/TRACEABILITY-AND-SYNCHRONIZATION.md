@@ -298,3 +298,8 @@ Source inspection confirms FunctionalRealizerState stores capability class/host/
 ## BCC59 — Approved project direction and acceptance boundary — 2026-12-05
 
 User-approved direction: generalized quantitative biology with evidence-backed coarse-grained equations and explicit uncertainty; finite explicit environment with no spontaneous material/hidden input/implicit replenishment; finite heterogeneous T0 bootstrap stock that does not replace environmental acquisition; sustained essential-function maintenance; reproduction with viable descendant establishment; evolution only after reproduction is proven. Preserve M1 (viable founder), M2 (reproduction), M3 (evolution) as separate gates. See [BCC59](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md). Assistant is delegated implementation detail decisions within the boundaries; scientific and scope changes require user direction. Requirements approval is not implementation/test/viability evidence.
+
+
+## BCC60 — Capability/realizer definition foundation — 2026-12-05
+
+Added `crates/evosim-core/src/capability.rs` and exported the module. The first reusable schema separates immutable profile-pinned capability/realizer definition and evidence from mutable expression state and host-structure instance binding. It reuses provenance/status semantics without putting organism capability state into EnvironmentConfiguration. It is not yet attached to OrganismStateAggregate; external/internal free-glucose state, revision-pinned D1 evaluation and D1 execution remain open. Focused tests are authored but not verified; see [BCC60](research/BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md).
