@@ -16,6 +16,14 @@ use crate::{
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
 };
 
+fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
+    match quantity {
+        MaterialQuantity::Amount(amount) => amount.value() > 0.0,
+        MaterialQuantity::Mass(mass) => mass.value() > 0.0,
+        MaterialQuantity::Count(count) => count > 0,
+    }
+}
+
 /// The ten approved internal functional resource categories.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum InternalResourceType {
@@ -518,6 +526,15 @@ impl StructureState {
     pub const fn function(&self) -> StructuralFunction {
         self.function
     }
+
+    pub fn has_positive_composition(&self) -> bool {
+        match &self.composition {
+            StructureComposition::Present(entries) => entries
+                .iter()
+                .any(|entry| material_quantity_is_positive(entry.quantity())),
+            StructureComposition::Unresolved => false,
+        }
+    }
 }
 
 /// Knowledge state for the organism's structure collection. M1 requires
@@ -594,6 +611,12 @@ impl PeptidoglycanCarrierPool {
         self.available
             .checked_add(self.engaged)?
             .checked_add(self.recovery_recycling)
+    }
+
+    pub fn has_positive_total(&self) -> bool {
+        self.total()
+            .map(material_quantity_is_positive)
+            .unwrap_or(false)
     }
 }
 
@@ -1049,12 +1072,7 @@ impl OrganismInformationState {
                             && entry.material_version() == reference.material_version()
                     })
                     .ok_or(InformationStateError::R10CarrierNotPresent)?;
-                let positive = match carrier.quantity() {
-                    MaterialQuantity::Amount(amount) => amount.value() > 0.0,
-                    MaterialQuantity::Mass(mass) => mass.value() > 0.0,
-                    MaterialQuantity::Count(count) => count > 0,
-                };
-                if !positive {
+                if !material_quantity_is_positive(carrier.quantity()) {
                     return Err(InformationStateError::R10CarrierQuantityNotPositive);
                 }
             }
