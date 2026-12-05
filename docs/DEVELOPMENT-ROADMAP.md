@@ -977,3 +977,7 @@ See [BCC56](research/BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILIT
 ## BCC57 — M1 reference-profile and D1 realizer abstraction — 2026-12-05
 
 See [BCC57](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md). The Master Charter resolves M1 as a genome-configured heterotrophic-prokaryote reference profile, not a named species. Accordingly, Glf is retained as a mechanistic/calibration precedent only; the runtime realizer should be a generalized profile-configured passive facilitated-transport capability with aggregate expression, selectivity, response/turnover and membrane/gradient traits. No species or numeric parameter is selected. BCC55's evidence contract and read-only evaluator boundary remain in force.
+
+## BCC58 — D1 realizer-trait ownership source map — 2026-12-05
+
+See [BCC58](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md). Source inspection maps existing FM-02 class/host/condition/dependencies, generic profile-scoped configuration parameter provenance, opaque R10-linked information, and the unified runtime owner. It finds no separate versioned organism capability/realizer definition, dynamic expression state, distinct external/internal free-glucose state or D1 evaluation context/result. The next schema should add a reusable genome-configured capability/realizer definition rather than D1-specific fields to every FM class; mutable expression and free-glucose state remain organism/world-owned. No code or checklist completion claimed.
