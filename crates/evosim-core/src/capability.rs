@@ -59,6 +59,11 @@ impl<T> EvidenceValue<T> {
     pub const fn is_resolved(&self) -> bool {
         !matches!(self.status, ParameterStatus::Unresolved)
     }
+
+    /// Only approved or derived evidence can authorize an executable route.
+    pub const fn is_execution_ready(&self) -> bool {
+        matches!(self.status, ParameterStatus::Approved | ParameterStatus::Derived)
+    }
 }
 
 /// A sourced, versioned response-law reference. The law's equations and
@@ -442,13 +447,13 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     if context.realizer_condition != FunctionalRealizerCondition::Functional {
         return blocked(D1EvaluationReason::RealizerNonfunctional);
     }
-    if !instance.expression().is_resolved() {
+    if !instance.expression().is_execution_ready() {
         return unresolved(D1EvaluationReason::ExpressionUnresolved);
     }
     if instance.expression().relative_abundance() == Some(0.0) {
         return blocked(D1EvaluationReason::ExpressionAbsent);
     }
-    if !definition.accepted_substrates().is_resolved() {
+    if !definition.accepted_substrates().is_execution_ready() {
         return unresolved(D1EvaluationReason::SubstrateNotAccepted);
     }
     if !context.free_substrate.is_resolved() {
@@ -464,6 +469,8 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
         return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
     };
     if !activity.is_resolved()
+        || !activity.external_activity().is_execution_ready()
+        || !activity.internal_activity().is_execution_ready()
         || activity.profile_id() != definition.profile_id()
         || activity.material_id() != material_id
         || Some(activity.material_version()) != context.free_substrate.external().material_version()
@@ -481,7 +488,7 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     let Some(area) = context.membrane_area else {
         return unresolved(D1EvaluationReason::MembraneAreaUnresolved);
     };
-    if !area.is_resolved()
+    if !area.is_execution_ready()
         || area.provenance().profile_scope() != definition.profile_id()
         || area.provenance().unit_symbol() != "m^2"
     {
@@ -490,7 +497,7 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     if area.value().is_none_or(|value| value.value() <= 0.0 || !value.value().is_finite()) {
         return blocked(D1EvaluationReason::MembraneAreaInvalid);
     }
-    if !definition.response_law().is_resolved() {
+    if !definition.response_law().is_execution_ready() {
         return unresolved(D1EvaluationReason::ResponseLawUnresolved);
     }
 
@@ -548,6 +555,10 @@ impl CapabilityExpressionState {
 
     pub const fn is_resolved(&self) -> bool {
         !matches!(self.status, ParameterStatus::Unresolved)
+    }
+
+    pub const fn is_execution_ready(&self) -> bool {
+        matches!(self.status, ParameterStatus::Approved | ParameterStatus::Derived)
     }
 }
 
