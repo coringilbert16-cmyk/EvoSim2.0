@@ -392,3 +392,8 @@ The [BCC28 comparison contract](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE
 BCC28 also defines the shared carbon, ATP and redox accounting obligations for membrane synthesis against D2. The existing endogenous FASII plus glucose-derived G3P route remains a candidate proposal, not an adopted route. No carbon branch, flux fraction, NADPH regeneration, acetyl-CoA supply or ATP coefficient is selected. Cysteine remains the approved reduced-sulfur source direction; persistence, D4 acquisition and D6 use remain open.
 
 **Still open:** common-basis target compositions and finite-horizon comparison; membrane route approval and full precursor/redox balance; PG assembly and AslA ledger; cysteine persistence/use; AUD-089 runtime implementation and D8 maintenance execution. No route, test pass or M1 viability is claimed complete.
+
+
+### CI follow-up — run #1364 (2026-12-04)
+
+The push-triggered CI run #1364 for the BCC27/BCC28 synchronization commit completed with failure in both the Rust engine and GUI typecheck/build jobs. GitHub returned empty job-step records and the job-log download endpoints returned BlobNotFound. The failing command and whether any build/test command began remain unknown. The synchronized work in this pass is documentation-only; no passing CI or test result is claimed.
