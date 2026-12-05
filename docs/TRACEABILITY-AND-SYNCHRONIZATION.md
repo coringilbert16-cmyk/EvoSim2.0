@@ -269,3 +269,8 @@ Added source APIs for validated patch inventory replacement, World patch replace
 
 
 **BCC53 follow-up:** The runtime tests now include a candidate-to-Transaction commit path asserting patch residual, R6 credit, revision, transaction registry and Committed request outcome. Test remains unverified. Phase-volume ledger reconciliation is explicitly still open. CI run [#47474650802](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47474650802) has null steps/logs and direct log retrieval returns BlobNotFound; no compile/test result can be established.
+
+
+## BCC54 source crosswalk correction — 2026-12-05
+
+The D1 source audit confirms the current model has finite patch inventory and exact typed transfer accounting, but no supported local glucose activity/concentration or inward gradient, phase-accessibility mapping, selective membrane permeability, passive realizer capacity/headroom or operating range. A functional FM class and intact structure do not establish these physical properties. See [BCC54](research/BALANCED-CLOSURE-CYCLE-54-D1-PASSIVE-UPTAKE-PHYSICAL-FEASIBILITY-SOURCE-AUDIT.md). No mechanism, parameter or checklist completion is inferred; D1 execution remains blocked.
