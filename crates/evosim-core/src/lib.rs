@@ -172,6 +172,25 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
+    /// Validate a founder against this run's retained, version-pinned profile catalog.
+    pub fn validate_founder_profile(
+        &self,
+        envelope: &founder::FounderSeedEnvelope,
+    ) -> Result<(), founder_profile::FounderProfileError> {
+        let catalog = self.profile_catalog.as_ref().ok_or(
+            founder_profile::FounderProfileError::ProfileCatalogNotRetained,
+        )?;
+        let profile_version = self.run_configuration.profile_version().ok_or(
+            founder_profile::FounderProfileError::ProfileVersionNotPinned,
+        )?;
+        founder_profile::validate_founder_profile(
+            envelope,
+            catalog,
+            self.run_configuration.catalog_version_id(),
+            profile_version,
+        )
+    }
+
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
     }
