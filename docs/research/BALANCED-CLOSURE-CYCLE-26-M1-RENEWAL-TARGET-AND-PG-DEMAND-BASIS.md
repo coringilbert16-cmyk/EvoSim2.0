@@ -107,3 +107,8 @@ where initial compatible stock (I_i), output from complete enabled internal rout
 6. Map any candidate renewal child operations to BCC21/AUD-089 ownership and commit boundaries; no process-level atomicity is inferred.
 
 **Closure statement:** BCC26 closes the comparison and accounting basis needed to evaluate a first machinery renewal target and a PG demand instance. It does not select the target or PG architecture, close any biochemical route, implement runtime behavior, execute tests, demonstrate a D8 maintenance cycle, or establish M1 viability.
+
+
+## 9. BCC27 follow-up — PG stereochemical precursor routes
+
+[BCC27](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) decomposes the PG precursor gap into distinct candidate operations for D-Ala, D-Ala-D-Ala, D-Glu and D-Asp, including the separate ATP-dependent D-Asp ligation to a Lys-bearing nucleotide precursor. It does not select a species-specific enzyme inventory or PG chemotype. BCC26's PG target amount, per-target coefficient and bridge-occupancy descriptor remain the demand interface. The symbolic expressions in §4 are written as `D_i_PG = q_PG × nu_i` and `D_D-Asp_PG = q_PG × nu_bridge(b)`; the latter is a dependency expression only, not a selected coefficient or numerical formula.
