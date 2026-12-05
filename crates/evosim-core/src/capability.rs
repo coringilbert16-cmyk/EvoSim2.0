@@ -242,6 +242,8 @@ pub struct CapabilityInstanceState {
     capability_id: CapabilityId,
     definition_version: u32,
     host_structure: StructureId,
+    profile_id: ProfileId,
+    machinery_class: FunctionalMachineryClass,
     expression: CapabilityExpressionState,
 }
 
@@ -258,6 +260,8 @@ impl CapabilityInstanceState {
             capability_id: definition.capability_id().clone(),
             definition_version: definition.definition_version(),
             host_structure,
+            profile_id: definition.profile_id().clone(),
+            machinery_class: definition.machinery_class(),
             expression,
         })
     }
@@ -272,6 +276,14 @@ impl CapabilityInstanceState {
 
     pub fn host_structure(&self) -> &StructureId {
         &self.host_structure
+    }
+
+    pub fn profile_id(&self) -> &ProfileId {
+        &self.profile_id
+    }
+
+    pub const fn machinery_class(&self) -> FunctionalMachineryClass {
+        self.machinery_class
     }
 
     pub fn expression(&self) -> &CapabilityExpressionState {
