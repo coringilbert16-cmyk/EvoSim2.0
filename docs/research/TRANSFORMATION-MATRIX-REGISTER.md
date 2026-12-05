@@ -4723,3 +4723,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC68 — profile-required capabilities and founder completeness
 
 [BCC68](BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md) adds exact required capability ID/version pairs to profile definitions and makes run-bound founder validation reject missing instances. The generic profile requirement list is empty unless explicitly populated; the generalized M1 profile's actual list remains to be reconciled against M1 baseline and D1–D8. Presence does not establish function or viability.
+
+
+### BCC69 — Profile machinery-class requirement link
+
+The profile catalog now represents required coarse machinery classes separately from exact-version capability requirements. This preserves the existing M1 machinery-class baseline without inventing capability IDs. Founder validation checks class presence; functional host validation remains in the M1 baseline gate. No D1–D10 mapping or executable process route is implied. See `BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md`.
