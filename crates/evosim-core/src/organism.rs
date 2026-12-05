@@ -334,6 +334,19 @@ impl OrganismResourceState {
     pub const fn atp_reserve(&self) -> AtpReserve {
         self.atp_reserve
     }
+
+    /// Rebuild this resource aggregate with one category replaced, retaining
+    /// the single ATP reserve and rechecking category/ownership invariants.
+    pub fn with_pool_contents(
+        &self,
+        resource_type: InternalResourceType,
+        contents: ResourcePoolContents,
+    ) -> Result<Self, ResourcePoolError> {
+        let mut pools = self.pools.to_vec();
+        pools[resource_type.ordinal() as usize - 1] =
+            ResourcePoolState::new(resource_type, contents)?;
+        Self::new(pools, self.atp_reserve)
+    }
 }
 
 /// Material and energy ownership substate: the R1–R10 resource aggregate
