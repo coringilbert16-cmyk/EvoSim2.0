@@ -8,7 +8,6 @@
 use std::collections::HashSet;
 
 use crate::{
-    identity::MaterialDefinitionId,
     material::MaterialInventoryEntry,
     quantity::{AmountOfSubstanceMol, QuantityError},
 };
