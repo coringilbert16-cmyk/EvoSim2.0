@@ -294,7 +294,10 @@ mod tests {
             panic!("expected a present pool");
         };
         assert_eq!(entries.len(), 2);
-        assert_eq!(entries[0].quantity().basis(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(
+            entries[0].quantity().basis(),
+            crate::quantity::MaterialQuantityBasis::AmountOfSubstance
+        );
         assert_eq!(entries[1].quantity().basis(), crate::quantity::MaterialQuantityBasis::Mass);
     }
 
