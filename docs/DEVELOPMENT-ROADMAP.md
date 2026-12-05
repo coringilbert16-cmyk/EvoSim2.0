@@ -953,3 +953,6 @@ See [BCC52](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIM
 ## BCC53 — Exact patch-to-R6 transfer accounting primitive — 2026-12-05
 
 See [BCC53](research/BALANCED-CLOSURE-CYCLE-53-EXACT-PATCH-TO-R6-MATERIAL-TRANSFER-ACCOUNTING.md). Added validated Patch/World inventory replacement, organism R-pool/material replacement, and `SimulationRuntimeState::stage_material_transfer_to_r6`. The candidate effect debits an exact patch material ID/version and typed quantity, credits the same amount directly to R6, records before/after balances, preserves ATP and acquired stock, and leaves the candidate unchanged on validation failure. This is an accounting primitive only: no catalog-semantic glucose check, realizer/gradient/capacity evaluation, request/transaction construction or authoritative commit. Tests authored but unverified; D1 and M1 viability remain open.
+
+
+**BCC53 follow-up:** Added an end-to-end candidate/commit regression test covering the exact patch debit/R6 credit through VersionedState::commit, including revision, transaction registry and Committed request outcome. It is authored but unverified. Phase-volume reconciliation remains open. Latest CI run #47474650802 again has null steps/logs; no verification claim.
