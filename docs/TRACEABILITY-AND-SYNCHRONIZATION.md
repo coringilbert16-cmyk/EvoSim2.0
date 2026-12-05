@@ -323,3 +323,8 @@ Added GenomeProfileBinding between opaque genome ID/version and the generalized 
 ## BCC64 — D1 evaluator binding and exact-version guard — 2026-12-05
 
 D1 evaluation now binds to the actual FunctionalRealizerState, validates capability ID/definition version/profile/class/host and derives functional condition from the realizer. External/internal free-substrate evidence must match the capability profile, and accepted substrate identity/version must match exactly. A mismatch test is authored. CI still does not allocate runners; no test pass or D1 execution is claimed. See [BCC64](research/BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md).
+
+
+## BCC65 — Exact-version organism profile catalog — 2026-12-05
+
+Added `profile.rs` with immutable `ProfileDefinition` and `ProfileCatalog`. Profile ID/version pairs and capability ID/definition-version pairs are resolved exactly; zero versions, duplicate entries and profile-scope mismatches are rejected. The module reuses existing capability definitions and CatalogVersionId and does not duplicate MaterialCatalog. The catalog is not yet pinned into founder/run configuration or snapshot provenance. Focused tests are authored but unverified because GitHub Actions execution is unavailable. See [BCC65](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md).
