@@ -397,3 +397,14 @@ BCC28 also defines the shared carbon, ATP and redox accounting obligations for m
 ### CI follow-up — run #1364 (2026-12-04)
 
 The push-triggered CI run #1364 for the BCC27/BCC28 synchronization commit completed with failure in both the Rust engine and GUI typecheck/build jobs. GitHub returned empty job-step records and the job-log download endpoints returned BlobNotFound. The failing command and whether any build/test command began remain unknown. The synchronized work in this pass is documentation-only; no passing CI or test result is claimed.
+
+
+### 11.11 BCC29 — PG assembly and machinery-renewal continuity (2026-12-04)
+
+The [BCC29 PG assembly and machinery continuity contract](BALANCED-CLOSURE-CYCLE-29-PG-ASSEMBLY-AND-MACHINERY-CONTINUITY.md) closes the functional-stage map between stereochemical precursor supply and completed PG: nucleotide-linked precursor completion; lipid-carrier loading; disaccharide completion; membrane translocation; glycan incorporation; peptide cross-linking; carrier recovery; and repair/remodeling. These stages may share aggregate realizers, but typed precursor, carrier, structure, energy and ownership changes remain distinct wherever consequential.
+
+**Compatibility safeguard:** the current reference PG obligation is L-Lys plus an L-Asp-derived D-Asp bridge. It must not silently inherit an mDAP-based stem recipe from canonical examples in other organisms. D-Asp ligation to a Lys-bearing precursor remains separate from completed wall cross-linking.
+
+BCC29 also formalizes FM-11 bootstrap/continuity: T0 may seed a functioning minimum expression/production realizer, but post-T0 target renewal and the realizer's own repair/replacement require explicit dependencies, compatible inputs, finite energy and structure effects. A functioning producer must remain available through renewal or use a supported handoff. D8 coordinates; child operations commit independently and atomically under BCC21/AUD-089.
+
+**Still open:** selected PG chemotype and complete precursor/carrier/assembly route; carrier identity and recovery; membrane interface and cross-linking realizer; AslA/downstream energy ledger; FM-11 composition and maintenance target; first post-T0 operation feasibility; finite-horizon source/energy sufficiency; executable runtime and tests. No route, target, implementation, test pass or M1 viability is claimed complete.
