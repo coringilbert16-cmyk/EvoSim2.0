@@ -211,3 +211,8 @@ See [BCC59 — Approved Project Direction and Pre-Evolution Acceptance](research
 ### BCC60 — Profile-pinned capability/realizer definition foundation
 
 See [BCC60 — Profile-Pinned Capability/Realizer Definition Foundation](research/BALANCED-CLOSURE-CYCLE-60-PROFILE-PINNED-CAPABILITY-REALIZER-DEFINITION-FOUNDATION.md). Adds a reusable versioned profile-pinned capability/realizer definition, explicit provenance/status-bearing substrate and response-law evidence, distinct expression state and a host-structure instance reference. The schema is not yet integrated into the organism root; free-glucose state, D1 evaluator and execution remain open. CI verification is pending/opaque.
+
+
+### BCC61 — Organism capability binding and free-substrate state
+
+See [BCC61 — Organism Capability Binding and Free-Substrate State](research/BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md). Typed capability instances are now owned by OrganismMachineryState and validated against functional realizer identity, class and host structure; aggregate revalidation preserves them. Separate external aqueous/internal cytosol free-substrate state now records material identity/version, amount, phase volume and provenance. These are evidence/state references, not additional inventory. Concentration difference alone is not chemical activity or a transporter law; D1 remains disabled and unverified.
