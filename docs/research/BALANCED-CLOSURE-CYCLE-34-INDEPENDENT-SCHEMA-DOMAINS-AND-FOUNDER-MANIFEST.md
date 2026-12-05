@@ -1,0 +1,168 @@
+# BCC34 — Independent schema domains and minimum founder manifest
+
+**Date:** 2026-12-04  
+**Status:** Contract-level closure and source crosswalk; no Rust source changes, biological values, routes or M1 completion claims.  
+**Authority:** BCC32, BCC33, BCC31, BCC30, BCC25, BCC3 founder manifest, BCC21/AUD-087–089, Step 0.1 configuration contracts and the Development Checklist.  
+**Branch:** `implementation/step-0-foundation`
+
+## 1. Purpose and result
+
+BCC34 closes the version-domain distinction needed before organism state is added to snapshots, and reconciles the minimum founder declaration against the canonical R1–R10 and T0/post-T0 requirements.
+
+**Result:** environment-configuration schema and persisted simulation-snapshot schema are independent compatibility domains. The environment configuration owns its schema pin; the run configuration retains that environment pin; the snapshot owns its own schema pin. A snapshot schema change must not force an environment schema change, and vice versa.
+
+The founder manifest is a profile-specific declaration of the minimum aggregate T0 state, not a new universal cell schema. The required domains are known, but exact R1–R10 typed records, quantities and several biological subfields remain open. No Rust types should yet invent those missing definitions.
+
+## 2. Source-verified version coupling
+
+The active branch source was inspected directly:
+
+- `EnvironmentConfigurationMetadata` owns `schema_version: SchemaVersion`.
+- `EnvironmentConfiguration::schema_version()` exposes that environment-configuration version.
+- `RunConfiguration` copies the same environment schema version alongside configuration, model, catalog and profile pins; `matches_environment()` checks those pins.
+- `lib.rs` declares `STATE_SCHEMA_VERSION = 1`.
+- `SimulationConfig::new()` currently compares `EnvironmentConfiguration::schema_version()` directly to `STATE_SCHEMA_VERSION`.
+- `SimulationState` and `SimulationSnapshot` both carry `schema_version`; restore checks that state version and also requires the run-configuration schema version to equal the snapshot schema version.
+
+The defect is therefore not that the two fields happen to share the number 1. It is that one constant is used as the compatibility authority for two different record formats, and restore explicitly equates the environment pin with the snapshot pin.
+
+The current snapshot is an in-memory typed clone/restore structure. No serialized migration format or backwards-compatibility promise was identified in the audited source. BCC34 does not invent one.
+
+## 3. Independent version-domain contract
+
+### 3.1 Ownership
+
+| Version domain | Sole authority | What it versions | Must not version |
+|---|---|---|---|
+| Environment-configuration schema | `EnvironmentConfigurationMetadata` | Shape and interpretation of immutable environment configuration and its metadata | Organism runtime or snapshot record layout |
+| Simulation-snapshot schema | `SimulationSnapshot` / `SimulationState` | Persisted simulation-state record layout, including later organism roots and state-owned projections | Environment configuration format merely because it is retained inside a snapshot |
+
+`RunConfiguration` retains the environment-configuration schema pin because it already records which exact environment definition a run uses. It does not own or duplicate the snapshot schema version.
+
+### 3.2 Required source-level correction
+
+The implementation change, to be made in a later approved source pass, must:
+
+1. Introduce separately named supported-version constants, e.g. `ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION` and `SIMULATION_SNAPSHOT_SCHEMA_VERSION`. Keep their values independently maintained.
+2. Make `SimulationConfig::new()` validate the environment configuration against the environment-schema constant only.
+3. Keep the snapshot/state version field and restore check tied only to the snapshot-schema constant.
+4. Rename the `RunConfiguration` field/accessor from ambiguous `schema_version` to `environment_schema_version` (or an equally explicit name); retain its equality check against the retained `EnvironmentConfiguration`.
+5. Remove the restore invariant that compares the run's environment-schema pin to the snapshot-schema version. Replace it with two independent checks: supported snapshot schema, and run/environment pin agreement.
+6. Preserve exact configuration/model/catalog/profile pin validation and engine-version validation.
+7. Add tests proving the domains vary independently.
+
+The existing `SchemaVersion` value wrapper can be reused initially with semantically explicit field/accessor names and separate support constants. A second generic schema type hierarchy is not justified yet; introduce distinct nominal wrappers only if a later serialization/migration boundary demonstrates a concrete type-safety need.
+
+### 3.3 Compatibility matrix
+
+| Change | Environment schema pin | Snapshot schema pin | Expected compatibility |
+|---|---:|---:|---|
+| Environment configuration format changes only | Changes to its supported version | Unchanged | New environment format is validated independently; snapshot record version does not change solely for this reason |
+| Snapshot gains organism roots or changes state-record layout | Unchanged | Changes to its supported version | Existing environment configuration remains valid under its own schema |
+| Both record formats change | Changes | Changes | Both domains are independently checked |
+| Run retains mismatched environment configuration pins | Any | Any | Reject restore/configuration validation |
+| Unsupported snapshot schema | Any | Unsupported | Reject snapshot restore |
+| Unsupported environment schema | Unsupported | Any | Reject run configuration before state initialization |
+
+This contract establishes independent exact-version support, not automatic migration. Until a versioned serialized format and explicit migration specification exist, unsupported versions are rejected. No promise is made to migrate old snapshots.
+
+### 3.4 Required regression tests
+
+- Environment schema v1 with snapshot schema v1 is accepted when both are supported.
+- A supported environment schema change does not require changing the snapshot schema constant.
+- A snapshot schema change does not require changing the environment schema constant.
+- Unsupported environment schema is rejected by run configuration validation.
+- Unsupported snapshot schema is rejected by restore.
+- RunConfiguration environment-schema pin mismatch against the retained EnvironmentConfiguration is rejected.
+- Restore preserves engine/configuration/model/catalog/profile pins and tick.
+- No test equates the two independent version values.
+
+These are acceptance specifications; they have not been implemented or executed in BCC34.
+
+## 4. Founder manifest: minimum logical sections
+
+BCC31/BCC3 already define the required checklist. BCC34 does not create a parallel manifest or require every possible biological pool to be populated. A selected M1 profile must declare the following logical sections, with explicit provenance and present/explicitly-absent/unresolved distinctions wherever applicable.
+
+| Logical section | Minimum declaration | Source-level disposition |
+|---|---|---|
+| Run/profile and founder identity | Existing run/profile/configuration/model/catalog pins; unique typed OrganismId; founder seed identity/provenance and T0 boundary | Reuse existing typed IDs and RunConfiguration; initialization identity/event linkage remains open |
+| Spatial placement | Existing World reference; authoritative OrganismSpatialState (position, heading, explicit footprint); occupancy projection | Reuse existing spatial types; founder-to-occupancy staged initialization is not implemented |
+| Internal aggregate pools | Only profile-required R1–R10 pools, each with canonical typed identity, quantity basis, amount/status, provenance and one owner | No complete R1–R10 runtime record exists; exact type and per-pool fields cannot be authored until definitions are traced |
+| Separately acquired material | Only a distinct acquired amount required by an approved operation and not already represented by an R-pool or structure | Do not add a parallel generic inventory by default; D1 glucose is credited directly to R6 |
+| ATP | One finite organism-owned ATP reserve/ledger and its approved quantity/accounting basis | ATP owner is specified conceptually; typed identity, basis, reserve/capacity semantics and runtime remain open |
+| Structures | Aggregate membrane and PG state, identity/version, composition descriptor, condition/capacity and provenance required by the enabled profile | Aggregate representations/reference PG chemotype exist conceptually; complete founder runtime fields and membrane chemistry remain open |
+| Machinery/realizers | Actual aggregate functional structures with identity, composition reference, owner, condition and capacity for each T0-enabled operation | No bare capability flags; no individual protein inventory; minimum composition and renewal routes remain open |
+| Information | Opaque heritable payload reference/state; distinguish payload from physical R10 carrier and any separately required carrier-maintenance state | Opaque abstraction approved; exact payload/carrier state types and maintenance demand remain open |
+| Biological condition/lifecycle | T0 condition, damage/loss state and only those gates needed to validate enabled operations | Exact condition model/fields remain open; future repair/renewal is an ordinary post-T0 operation |
+| Enabled-operation gates | Explicit references to enabled D1/D2 and their T0 prerequisites; unresolved required gates block | Reuse BCC30/BCC21 contracts; do not duplicate process definitions or encode future products as T0 stock |
+
+### 4.1 R1–R10 definition boundary
+
+Do not infer ten enum variants, ten identical quantity fields, or a common unit from the notation R1–R10. The implementation must trace each pool identifier to its canonical definition, material/quantity basis, ownership and unresolved/present semantics before creating a typed collection.
+
+The following limited mappings are already supported:
+
+- **R1:** organism-owned water pool; its passive exchange contract is specified, while quantitative flux/mechanics remain open.
+- **R6:** designated organism-owned glucose-equivalent destination for D1; D1 debits the exact local patch source and credits R6 equally, with no conversion and direct ATP effect zero.
+- **R3 demand:** BCC25 defines a symbolic proteinogenic L-amino-acid demand envelope for aggregate machinery renewal. That demand equation does not, by itself, authorize an invented Rust pool enum or establish every field of an R3 runtime record.
+- Other R-pool identities, quantity bases and runtime field definitions must be sourced from their canonical contracts before implementation. Untraced definitions remain unresolved.
+
+### 4.2 Explicit non-duplication rules
+
+- Environment patch inventory, organism R-pools, separately acquired material and structure-owned composition are distinct owners, not shadow copies.
+- D1 glucose has one destination owner: R6. Do not also credit a generic acquired-material balance.
+- Structure-owned constituents are not simultaneously free-pool inventory.
+- ATP is one ledger and is not interchangeable with PEP, PMF, UTP, NAD(P)H, acetyl-CoA or other cofactors.
+- Information payload and physical R10 carrier are separate concepts.
+- Unknown required state is unresolved and blocks the relevant operation; it is not zero or silently absent.
+
+## 5. T0 versus post-T0 founder boundary
+
+| At T0 | After T0 |
+|---|---|
+| Declare finite environment and founder identity/provenance | Changes require ordinary approved operations |
+| Seed finite pools and one ATP reserve with explicit ownership | Every pool/ATP change is accounted and committed |
+| Seed aggregate membrane/PG and functioning essential machinery/realizers with condition and provenance | Repair, replacement and renewal use ordinary operations |
+| Seed opaque information payload and any required physical carrier | Integrity/maintenance changes are explicit operations |
+| Declare initial spatial state and validate occupancy | Movement/location changes update authoritative organism state and occupancy consistently |
+| Declare D1/D2 enabled gates and their prerequisites | D1/D2 evaluate read-only, revalidate and commit atomically under BCC21/AUD-089 |
+| Declare initial condition/damage state | D8 coordinates; child operations own and commit actual repair/renewal effects |
+
+Initialization performs validation and materialization only. It does not perform uptake, conversion, equilibration, synthesis, repair, energy generation or any other hidden biological effect. Multi-founder initialization stages every founder and a temporary occupancy projection, then publishes the state only after all validation succeeds.
+
+## 6. Nine-workstream balanced impact
+
+| Workstream | BCC34 closure | Still open |
+|---|---|---|
+| W1 Environment/world | Environment schema pin is independently owned; finite world and placement references reused | Complete profile inventory/provenance and dynamic occupancy effects |
+| W2 Material economy | Pool ownership and no-duplicate rules reconciled to founder fields | Full R1–R10 typed definitions; D4/D5 sources and D6/D7 routes |
+| W3 Energy | One ATP owner and independent schema treatment established | ATP type/basis/reserve and full energy ledger |
+| W4 Structures/interfaces | Aggregate membrane/PG founder fields identified | Complete composition, renewal and repair routes |
+| W5 Information/genetics | Payload/carrier distinction preserved | R10 carrier state and minimum expression-realizer composition/continuity |
+| W6 Transformations | D1/D2 gates referenced, not duplicated | Executable operations and D4–D7 route closure |
+| W7 Lifecycle | T0 seed vs post-T0 ordinary renewal separated | D8-coordinated maintenance execution and continuity |
+| W8 Spatial | Existing spatial owner and occupancy projection reused | Atomic live occupancy updates and movement |
+| W9 Architecture/validation | Independent version contracts and acceptance tests specified | Rust types, initializer, snapshot integration, coordinator, CI diagnostics and executed tests |
+
+## 7. BCC34 disposition and next implementation boundary
+
+**Closed at contract level:**
+- Independent ownership and compatibility of environment-configuration and simulation-snapshot schema versions.
+- RunConfiguration's schema pin is explicitly an environment-configuration pin.
+- Required independent validation rules and regression-test set.
+- Minimum founder manifest logical sections and T0/post-T0 boundary.
+- No-duplicate ownership rules, including D1-to-R6.
+- Reuse boundary for existing IDs, World, OrganismSpatialState, SpatialOccupancy, MaterialQuantity and configuration pins.
+
+**Not closed:**
+- Exact canonical definitions and typed quantity bases for every R1–R10 pool.
+- ATP identity/basis/reserve semantics.
+- Exact profile founder quantities and required/absent/unresolved entries.
+- Complete aggregate structure/machinery composition and condition fields.
+- R10 carrier state and maintenance demand.
+- Founder Rust state records, staged initializer and snapshot schema integration.
+- Any biochemical route, D1/D2 executable feasibility, post-T0 maintenance, transaction runtime or M1 viability.
+
+**Next safe source step:** first implement the independent version-domain correction and its focused tests, without adding organism state. In parallel, finish a source-trace table for all R1–R10 canonical definitions. Only after that trace is complete should the minimum typed founder records be authored. Keep the Development Checklist completion counts unchanged until code and evidence meet each item's stated completion level.
+
+No Rust source code, numerical founder values, biochemical routes, checklist completion status or M1 viability status are changed or claimed by BCC34.
