@@ -981,3 +981,9 @@ See [BCC57](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALI
 ## BCC58 — D1 realizer-trait ownership source map — 2026-12-05
 
 See [BCC58](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md). Source inspection maps existing FM-02 class/host/condition/dependencies, generic profile-scoped configuration parameter provenance, opaque R10-linked information, and the unified runtime owner. It finds no separate versioned organism capability/realizer definition, dynamic expression state, distinct external/internal free-glucose state or D1 evaluation context/result. The next schema should add a reusable genome-configured capability/realizer definition rather than D1-specific fields to every FM class; mutable expression and free-glucose state remain organism/world-owned. No code or checklist completion claimed.
+
+## BCC59 — Approved project direction and pre-evolution acceptance
+
+The user approved generalized quantitative/coarse-grained biology, a finite explicit initial environment with no spontaneous material or implicit replenishment, a finite heterogeneous T0 bootstrap stock that cannot replace ongoing environmental acquisition, sustained essential-function maintenance, successful reproduction with viable descendants, and evolution only after reproduction is proven. See [BCC59](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md).
+
+**Milestone interpretation:** preserve M1 = viable self-maintaining founder; M2 = successful reproduction and viable descendant establishment; M3 = evolution. The combined pre-evolution acceptance gate requires M1 and M2. Do not begin M3 before M2 evidence passes. Implementation details within these boundaries are delegated; scientific, biological or scope-changing decisions remain escalated. No existing checklist completion is inferred from this approval.
