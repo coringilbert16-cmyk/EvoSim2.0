@@ -1090,3 +1090,7 @@ The existing founder manifest is not a populated or executable manifest. Environ
 ### CI follow-up — BCC31 synchronization commit (2026-12-04)
 
 Push run [47453009407](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47453009407) for the BCC31 synchronization commit `6604f53a921ec168a3f8a2776fac0278f89896ae` completed with failure in both Rust engine and GUI typecheck/build jobs. Both job-step queries returned empty arrays; log retrieval returned BlobNotFound. The failing command and whether any command began remain unknown. No passing build/test claim is made; CI observability remains an independent blocker.
+
+## AUD-132 — BCC32 founder-state ownership and initialization boundary (2026-12-04)
+
+[BCC32](research/BALANCED-CLOSURE-CYCLE-32-MINIMUM-FOUNDER-STATE-OWNERSHIP-AND-INITIALIZATION.md) establishes the later runtime contract that consumes Step 0.1 configuration without expanding Step 0.1 scope. Environment remains owner of patch inventories, conditions, boundaries and occupancy projection; organism owns biological pools, ATP, structures, machinery, information, condition and authoritative spatial state. SimulationState aggregates both; cross-owner effects require the BCC21/AUD-089 coordinator. T0 founder initialization consumes existing configuration plus seed declarations, validates and stages all founders/occupancy, then publishes all-or-none with no hidden biological effects. D1 credits R6 directly; no shadow acquired-material pool. This is specification only; Step 0.1 remains unchanged.
