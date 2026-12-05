@@ -394,3 +394,8 @@ This is a meaningful closure of the accounting method, not the numerical demand 
 ### BCC26 — first machinery renewal comparison and PG demand basis (2026-12-04)
 
 [BCC26](BALANCED-CLOSURE-CYCLE-26-M1-RENEWAL-TARGET-AND-PG-DEMAND-BASIS.md) establishes a common comparison basis for the first post-T0 machinery renewal target and separates PG target amount, per-target precursor coefficients and bridge-occupancy descriptor. FM-03 is a leading candidate for detailed comparison, not a selected target; FM-02 and the shared enabling burden of FM-11 must be compared on the same finite resource horizon. The selected FM-09 membrane vertical slice and PG closure remain parallel workstreams. No target, chemotype, coefficient, biochemical route, runtime behavior or M1 viability is approved/closed by this cycle.
+
+
+### BCC27 — PG stereochemical precursor routes (2026-12-04)
+
+[BCC27](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) decomposes PG D-form supply and incorporation into distinct candidate operations: alanine racemization, D-Ala-D-Ala ligation, glutamate racemization and incorporation, aspartate racemization, D-Asp ligation to a Lys-bearing precursor, and optional species-specific D-Asp amidation. The accounting preserves stereochemical identity, shared L-form pools, PLP dependency for alanine racemase, cofactor independence of characterized MurI/RacD routes, and ATP coupling of Ddl/AslA. No organism, enzyme inventory, PG chemotype, numerical coefficient, or complete route is selected. Downstream PG assembly, cofactor lifecycle, AslA energy ledger, and shared finite resource feasibility remain open.
