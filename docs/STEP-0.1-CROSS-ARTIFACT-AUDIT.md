@@ -1130,3 +1130,42 @@ Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-
 
 
 BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the OrganismResourceState aggregate/ownership implementation, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began remain unknown; no passing test/build or source defect established. CI observability remains blocked. Canonical BCC36 §6. No checklist completion or M1 viability status change.
+
+
+## BCC37 — source reconciliation after founder-state implementation — 2026-12-04
+
+**STATUS: SOURCE/DOCUMENTATION RECONCILIATION COMPLETE; RUST VERIFICATION BLOCKED BY UNAVAILABLE CI LOGS**
+
+### Current source facts
+
+- `lib.rs` exports `organism` and `founder`; it still owns the configuration/world/tick shell. `SimulationState::step()` advances the tick only.
+- `organism.rs` defines the ten functional R1–R10 category identities, per-category contents/status, molar ATP reserve and the fixed `OrganismResourceState` aggregate.
+- `OrganismResourceState::new` enforces exactly one of each R1–R10 category, canonical order, no duplicate material ID/version within or across R-pools, and one required ATP reserve. It does not yet validate material-to-category compatibility or uniqueness against acquired-material/structure owners that are not implemented.
+- `founder.rs` defines a run/profile-pinned `FounderSeedEnvelope` composing typed organism identity, existing spatial state and `OrganismResourceState`. `assess_founder_batch` checks run/profile pins, duplicate IDs and occupancy registration using a cloned projection.
+- The assessment always reports four required domains unresolved: Structures, EssentialMachinery, HeritableInformationAndCarrier, BiologicalCondition. Consequently no batch is publishable. The staged occupancy clone is discarded; no organism or occupancy state is published.
+- No complete organism root, `SimulationState` integration, snapshot/restore integration, transaction coordinator, biological process executor or post-T0 maintenance operation exists in this source baseline.
+
+### Discrepancies corrected
+
+1. BCC33's original source inventory predates BCC34–BCC36 and must not be used as a current statement that organism/founder modules are absent.
+2. The traceability module crosswalk now records the partial `organism.rs` and `founder.rs` implementation while retaining the explicit later-runtime boundary.
+3. The master Development Roadmap remains the sole checklist. No item is newly marked complete: source existence without executed verification and integrated behavior is insufficient.
+
+### Verification finding
+
+Run #47457612392 reports Rust engine and GUI jobs as failed, but both job records contain null step lists/log URLs. Direct retrieval of both job logs returned `BlobNotFound`. The failure cause and whether build/test commands ran are unknown. The current execution container has no `rustc` or `cargo`, and external GitHub clone access is unavailable; no independent build/test could be performed. Do not rerun the same opaque CI attempt as if it were diagnosis. A usable CI/logging path or a Rust-enabled execution environment is required.
+
+### Next implementation boundary
+
+Continue the approved founder completion sequence without inventing biological values or expanding molecular resolution:
+
+1. Define the minimum aggregate structure state against the approved one-membrane/one-PG-sacculus architecture and AUD-129/AUD-131; preserve structure-owned composition and condition.
+2. Define aggregate essential machinery/realizer state by functional class, not protein-by-protein inventory. A capability is available only when its realizer and dependencies are represented.
+3. Define opaque information payload reference/state separately from physical R10 carrier and the minimum carrier accounting states.
+4. Define biological condition/lifecycle state only to the degree needed to gate operation, damage, impairment and maintenance; do not embed scheduler timing.
+5. Compose these with the existing resource aggregate in a complete organism root and validate single ownership across pools, structures, carrier and any acquired-material owner.
+6. Add focused founder validation tests and then an all-or-none initializer/snapshot integration plan; only publish state when all required domains and spatial occupancy validate.
+
+These state types must remain profile-scoped and coarse-grained. Exact composition, quantities, energy costs, chemistry and route selection remain unresolved unless separately approved and required by the selected M1 profile.
+
+**No checklist completion, passing CI, executable biological process, sustained maintenance or M1 viability is claimed.**
