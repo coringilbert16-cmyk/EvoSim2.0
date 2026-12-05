@@ -4624,3 +4624,7 @@ The current reference PG architecture remains L-Lys with an L-Asp-derived D-Asp 
 ### BCC32 — shared state-owner contract for D1/D2 and maintenance (2026-12-04)
 
 [BCC32](BALANCED-CLOSURE-CYCLE-32-MINIMUM-FOUNDER-STATE-OWNERSHIP-AND-INITIALIZATION.md) maps operation effects to one Environment owner and one Organism owner. D1 debits the exact local patch inventory and credits organism R6 equally, with no conversion and direct ATP delta zero; it must not also credit a duplicate acquired-material ledger. D2 uses organism-owned R6, realizer, co-inputs/cofactors, ATP and explicit product/residual destinations, committing the complete effect set once. Cross-owner evaluation is read-only; BCC21/AUD-089 alone stages, revalidates and atomically commits. D8 coordinates child operations but owns no ledger. No runtime implementation or route closure is claimed.
+
+### BCC33 — source-level state-owner integration map (2026-12-04)
+
+[BCC33](BALANCED-CLOSURE-CYCLE-33-SOURCE-LEVEL-FOUNDER-STATE-IMPLEMENTATION-MAP.md) maps future D1/D2 state ownership onto existing primitives and identifies the missing organism-state participant. D1/D2 are not implemented; no transaction coordinator exists. Environment provides World/patch inventory and SpatialOccupancy; organism must own authoritative location and internal state. Cross-owner changes remain reserved for BCC21/AUD-089. No biological execution or checklist completion.
