@@ -4704,3 +4704,12 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC64 — D1 evaluator binding and exact-version guard
 
 [BCC64](BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md) binds feasibility evaluation to the actual organism-owned functional realizer and enforces capability/profile/host/class/version consistency plus exact accepted substrate identity/version. This is still read-only feasibility classification, not transport execution or transaction publication.
+
+
+### BCC65 — exact-version organism profile catalog
+
+[BCC65](BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md) adds a versioned ProfileDefinition and ProfileCatalog that resolve profile ID/version and capability ID/definition-version exactly. It reuses the existing MaterialCatalog and CapabilityRealizerDefinition rather than duplicating either catalog. The catalog is not yet retained as a run/snapshot pin; no biological profile or capability set is selected by this schema.
+
+### BCC66 — founder validation against the profile catalog
+
+[BCC66](BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md) adds a read-only founder compatibility gate that checks the supplied ProfileCatalog against an expected CatalogVersionId, resolves the exact profile version, verifies genome/profile binding, and resolves each typed capability instance by exact definition version. The validator is not yet wired into run-pinned founder initialization. It does not establish M1 requiredness or viability.
