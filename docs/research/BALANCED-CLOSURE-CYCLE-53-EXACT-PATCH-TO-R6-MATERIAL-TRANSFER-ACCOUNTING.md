@@ -61,3 +61,8 @@ Accordingly this closes an accounting/state-owner primitive only. It does not ma
 ## 5. Next closure target
 
 Connect the transfer receipt to complete transaction state-change references and add a single end-to-end SimulationState commit test proving the source debit, R6 credit, unchanged ATP, request outcome, execution history and unique Transaction publish together or not at all. Separately close the D1 physical realizer/gradient/capacity contract before allowing biological execution.
+
+
+## 6. CI and source read-back
+
+The source push triggered CI run [#47474503714](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47474503714) (run 1627). Both GUI typecheck/build and Rust engine jobs report failure with null step lists and null log URLs; direct Rust job-log retrieval returns HTTP 404 / `BlobNotFound`. It is unknown whether compilation/tests started, so no build/test pass or source defect is established. Direct read-back confirms the replacement APIs, candidate transfer method, before/after receipt fields and five focused runtime tests are present. This is source-presence evidence only.
