@@ -382,6 +382,13 @@ impl OrganismMaterialState {
     pub fn acquired_material(&self) -> &AcquiredMaterialInventory {
         &self.acquired_material
     }
+
+    pub fn with_resources(
+        &self,
+        resources: OrganismResourceState,
+    ) -> Result<Self, ResourcePoolError> {
+        Self::new(resources, self.acquired_material.clone())
+    }
 }
 
 /// Coarse structure classes used by the initial organism architecture.
@@ -1273,6 +1280,23 @@ impl OrganismStateAggregate {
 
     pub fn condition(&self) -> &OrganismConditionState {
         &self.condition
+    }
+
+    /// Rebuild the organism aggregate with replacement material/resource
+    /// state while revalidating structures, machinery and information links.
+    pub fn with_materials(
+        &self,
+        materials: OrganismMaterialState,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        Self::new(
+            self.organism_id.clone(),
+            self.spatial_state.clone(),
+            materials,
+            self.structures.clone(),
+            self.machinery.clone(),
+            self.information.clone(),
+            self.condition.clone(),
+        )
     }
 }
 
