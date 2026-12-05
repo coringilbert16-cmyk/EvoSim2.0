@@ -343,3 +343,8 @@ Added an optional explicit profile-version pin to EnvironmentConfigurationMetada
 ## BCC68 — Profile-required capabilities and founder completeness — 2026-12-05
 
 Added exact-version `CapabilityRequirement` declarations to ProfileDefinition and a validated `with_required_capabilities` builder. The run-bound founder validator rejects missing required typed capability instances. Existing profiles default to an empty requirement set pending approved profile population; no required capability set is invented. Presence does not establish expression, function, physical feasibility or M1 viability. CI/tests remain unverified. See [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md).
+
+
+## BCC69 — Profile machinery-class reconciliation
+
+Canonical record: `research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md`. `ProfileDefinition` now represents required coarse machinery classes separately from exact-version capability requirements; the founder/profile gate checks their presence without inventing capability IDs. CI execution remains unavailable, so source/test additions are not reported as passing.
