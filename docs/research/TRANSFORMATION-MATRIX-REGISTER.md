@@ -4588,3 +4588,8 @@ The [M1 Route Feasibility Ledger §11.6](BALANCED-CLOSURE-CYCLE-01-M1-ROUTE-FEAS
 ### BCC25 — aggregate amino-acid demand and typed PG precursor boundary
 
 The [BCC25 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-25-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) defines R3 proteinogenic L-amino-acid demand from the selected aggregate machinery renewal target and keeps PG-specific precursor demand separately typed. Compatible L forms share one finite owner pool; γ-D-Glu, D-Ala-D-Ala and D-Asp are distinct PG requirements and cannot be credited from L-form presence. Source deficits account for compatible initial stock and complete enabled internal routes before environmental demand. This is a symbolic accounting contract only: no machinery composition vector, PG target/bridge coefficient, environmental amino-acid set, route or energy coefficient is selected. See route-feasibility ledger §11.7.
+
+
+### BCC26 — machinery-renewal target and PG demand cross-reference
+
+The [BCC26 comparison and PG demand-basis contract](BALANCED-CLOSURE-CYCLE-26-M1-RENEWAL-TARGET-AND-PG-DEMAND-BASIS.md) compares FM-02, FM-03, FM-05/06, FM-08, FM-09 and FM-11 as aggregate candidates for the first post-T0 essential-machinery renewal demonstration. FM-03 is a leading candidate for detailed feasibility comparison, not an approved realizer or selected target; FM-02 and FM-11 enabling dependencies remain part of the same comparison. BCC26 also separates PG target amount/unit, per-target precursor coefficients and bridge-occupancy descriptor/denominator, without selecting a numeric basis or chemotype. No D1–D10 operation semantics, biochemical route, coefficient, runtime implementation or M1 viability is changed or closed.
