@@ -422,3 +422,10 @@ BCC30 makes the gate explicit: fully declared finite T0/local source state; func
 ### CI follow-up — BCC30 documentation commit (2026-12-04)
 
 Push workflow run **47452358198** completed with both Rust engine and GUI typecheck/build jobs failed. Both jobs returned empty step records; log retrieval returned BlobNotFound. The failing command and whether either job began executing remain unknown. No test/build pass is claimed and no cause is inferred. BCC30 is documentation-only; the CI observability issue remains an independent blocker.
+
+
+### 11.13 BCC31 — T0 founder manifest field-to-gate audit (2026-12-04)
+
+[BCC31](BALANCED-CLOSURE-CYCLE-31-T0-FOUNDER-MANIFEST-FIELD-AUDIT.md) reconciles the existing BCC3 founder-manifest checklist with the actual Step 0.1 configuration foundation and BCC30's D1/D2 first-operation gates. The existing manifest is a requirements checklist, not a populated or executable founder record. Step 0.1 can represent/version the finite world, patch-local material entries, catalog/composition metadata primitives, environmental conditions/phase-volume metadata and selected placement/configuration provenance; complete profile-specific inventory/composition provenance and end-to-end placement materialization remain partial. It does not provide organism-owned R1–R10/acquired-material pools, ATP ledger, aggregate membrane/PG/machinery state, information payload/carrier or biological runtime.
+
+**Gate consequence:** D1 still needs a seeded functional passive realizer, finite local glucose, supported gradient/capacity basis, organism-owned R6 and atomic patch-to-organism execution. D2 separately needs a functioning homolactic realizer, all co-inputs/cofactors, finite ATP reserve/ledger and explicit lactate disposition. A static manifest cannot substitute for post-T0 D8-coordinated maintenance. The audit separates immutable configuration declarations, founder-owned runtime state and ordinary post-T0 operations; it selects no values/routes and changes no checklist count.
