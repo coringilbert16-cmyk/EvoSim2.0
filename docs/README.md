@@ -251,3 +251,8 @@ See [BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FO
 ### BCC68 — Profile-required capabilities and founder completeness
 
 See [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md). ProfileDefinition can declare exact required capability ID/version pairs; construction rejects zero, duplicate, or undefined requirements. Run-bound founder validation now rejects founders missing any declared typed capability instance. Existing profiles default to no declared requirements until populated. This is structural completeness only, not expression/functionality or M1 viability. CI/tests unverified.
+
+
+### BCC69 — Profile machinery-class reconciliation
+
+`research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md` records the separate profile representation for the M1 baseline's coarse machinery classes.
