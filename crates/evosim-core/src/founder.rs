@@ -11,7 +11,8 @@ use std::collections::{HashMap, HashSet};
 use crate::{
     configuration::RunConfiguration,
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
-    identity::{OrganismId, ProfileId, RunId},
+    identity::{CatalogVersionId, OrganismId, ProfileId, RunId},
+    material::{MaterialCatalog, MaterialDefinition},
     organism::{
         AcquiredMaterialContents, FunctionalMachineryClass, FunctionalMachineryContents,
         FunctionalRealizerCondition,
@@ -199,6 +200,84 @@ mod tests {
         assert_eq!(
             provenance.validate_against(&organism),
             Err(FounderProvenanceError::MaterialOriginMismatch)
+        );
+    }
+
+    #[test]
+    fn founder_provenance_resolves_every_owned_material_in_the_pinned_catalog() {
+        let organism = partial_m1_organism();
+        let provenance = FounderSeedProvenance::new(
+            FounderSeedProvenanceContents::Present(vec![
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:composite-seed").unwrap(),
+                        1,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::AbioticCompositeStock,
+                ),
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:membrane-composition").unwrap(),
+                        1,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::BiologicalFounderSeed,
+                ),
+            ]),
+        )
+        .unwrap();
+        provenance.validate_against(&organism).unwrap();
+
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:m1-test").unwrap(),
+            vec![
+                MaterialDefinition::new(
+                    MaterialDefinitionId::new("material:composite-seed").unwrap(),
+                    1,
+                    "Composite founder stock",
+                )
+                .unwrap(),
+                MaterialDefinition::new(
+                    MaterialDefinitionId::new("material:membrane-composition").unwrap(),
+                    1,
+                    "Membrane composition",
+                )
+                .unwrap(),
+            ],
+            Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(provenance.validate_catalog(&catalog), Ok(()));
+    }
+
+    #[test]
+    fn founder_provenance_rejects_a_missing_pinned_catalog_definition() {
+        let provenance = FounderSeedProvenance::new(
+            FounderSeedProvenanceContents::Present(vec![
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:missing").unwrap(),
+                        2,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::AbioticCompositeStock,
+                ),
+            ]),
+        )
+        .unwrap();
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:m1-test").unwrap(),
+            Vec::new(),
+            Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(
+            provenance.validate_catalog(&catalog),
+            Err(FounderProvenanceError::UnknownCatalogDefinition {
+                material_id: MaterialDefinitionId::new("material:missing").unwrap(),
+                material_version: 2,
+            })
         );
     }
 
@@ -485,6 +564,10 @@ pub enum FounderProvenanceError {
     MissingMaterialProvenance,
     UnknownMaterialProvenance,
     MaterialOriginMismatch,
+    UnknownCatalogDefinition {
+        material_id: crate::identity::MaterialDefinitionId,
+        material_version: u32,
+    },
 }
 
 impl std::fmt::Display for FounderProvenanceError {
@@ -514,6 +597,10 @@ impl std::fmt::Display for FounderProvenanceError {
             Self::MaterialOriginMismatch => {
                 f.write_str("founder material origin does not match its authoritative owner")
             }
+            Self::UnknownCatalogDefinition { material_id, material_version } => write!(
+                f,
+                "founder material {material_id} version {material_version} is absent from the pinned catalog"
+            ),
         }
     }
 }
@@ -552,6 +639,34 @@ impl FounderSeedProvenance {
 
     pub fn is_locally_resolved(&self) -> bool {
         matches!(&self.contents, FounderSeedProvenanceContents::Present(_))
+    }
+
+    /// Resolve every founder-owned material against the exact immutable
+    /// catalog supplied by the active run. This checks identity/version
+    /// existence only; profile compatibility and scientific source evidence
+    /// remain separate requirements.
+    pub fn validate_catalog(
+        &self,
+        catalog: &MaterialCatalog,
+    ) -> Result<(), FounderProvenanceError> {
+        let FounderSeedProvenanceContents::Present(records) = &self.contents else {
+            return Err(FounderProvenanceError::OwnerStateUnresolved);
+        };
+        for record in records {
+            if catalog
+                .resolve_definition(
+                    record.reference().material_id(),
+                    record.reference().material_version(),
+                )
+                .is_none()
+            {
+                return Err(FounderProvenanceError::UnknownCatalogDefinition {
+                    material_id: record.reference().material_id().clone(),
+                    material_version: record.reference().material_version(),
+                });
+            }
+        }
+        Ok(())
     }
 
     pub fn validate_against(
@@ -766,6 +881,11 @@ pub enum FounderAssessmentError {
     RunIdMismatch,
     ProfileIdMismatch,
     RequirementsProfileIdMismatch,
+    CatalogVersionMismatch {
+        expected: CatalogVersionId,
+        actual: CatalogVersionId,
+    },
+    FounderProvenance(FounderProvenanceError),
     InvalidSpatialState(EnvironmentError),
 }
 
@@ -777,6 +897,11 @@ impl std::fmt::Display for FounderAssessmentError {
             Self::RunIdMismatch => f.write_str("founder seed run ID does not match the active run"),
             Self::ProfileIdMismatch => f.write_str("founder seed profile ID does not match the active profile"),
             Self::RequirementsProfileIdMismatch => f.write_str("M1 founder requirements do not match the active profile"),
+            Self::CatalogVersionMismatch { expected, actual } => write!(
+                f,
+                "founder assessment requires catalog {expected}, but received {actual}"
+            ),
+            Self::FounderProvenance(error) => write!(f, "founder provenance validation failed: {error}"),
             Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
         }
     }
@@ -793,6 +918,7 @@ pub fn assess_founder_batch(
     world: &World,
     existing_occupancy: &SpatialOccupancy,
     requirements: &M1BaselineRequirements,
+    catalog: &MaterialCatalog,
     seeds: &[FounderSeedEnvelope],
 ) -> Result<FounderBatchAssessment, FounderAssessmentError> {
     if seeds.is_empty() {
@@ -800,6 +926,12 @@ pub fn assess_founder_batch(
     }
     if requirements.profile_id() != run.profile_id() {
         return Err(FounderAssessmentError::RequirementsProfileIdMismatch);
+    }
+    if run.catalog_version_id() != catalog.version_id() {
+        return Err(FounderAssessmentError::CatalogVersionMismatch {
+            expected: run.catalog_version_id().clone(),
+            actual: catalog.version_id().clone(),
+        });
     }
 
     let mut seen = HashSet::with_capacity(seeds.len());
@@ -816,6 +948,9 @@ pub fn assess_founder_batch(
         if !seen.insert(seed.organism_id().clone()) {
             return Err(FounderAssessmentError::DuplicateOrganismId);
         }
+        seed.provenance()
+            .validate_catalog(catalog)
+            .map_err(FounderAssessmentError::FounderProvenance)?;
 
         staged_occupancy
             .register(world, seed.organism_id().clone(), seed.organism().spatial_state().clone())
