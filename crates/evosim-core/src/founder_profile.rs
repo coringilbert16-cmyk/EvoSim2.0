@@ -13,6 +13,8 @@ use crate::{
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FounderProfileError {
+    ProfileCatalogNotRetained,
+    ProfileVersionNotPinned,
     CatalogVersionMismatch,
     ProfileVersionNotFound,
     EnvelopeProfileMismatch,
@@ -25,6 +27,8 @@ pub enum FounderProfileError {
 impl std::fmt::Display for FounderProfileError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::ProfileCatalogNotRetained => f.write_str("run does not retain a profile catalog"),
+            Self::ProfileVersionNotPinned => f.write_str("run configuration has no explicit profile version pin"),
             Self::CatalogVersionMismatch => f.write_str("profile catalog version does not match the run's pinned catalog version"),
             Self::ProfileVersionNotFound => f.write_str("selected profile ID/version is absent from the pinned profile catalog"),
             Self::EnvelopeProfileMismatch => f.write_str("founder seed envelope profile does not match the resolved catalog profile"),
