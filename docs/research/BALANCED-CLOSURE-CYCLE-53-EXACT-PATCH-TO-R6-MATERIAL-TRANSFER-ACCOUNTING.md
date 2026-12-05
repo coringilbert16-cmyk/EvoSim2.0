@@ -55,6 +55,7 @@ This primitive intentionally does not:
 - Create OperationRequest, OperationExecution, Transaction or commit evidence automatically.
 - Apply the candidate to authoritative SimulationState without a successful AUD-089 commit.
 - Validate broader elemental/constituent balances beyond exact identity-and-quantity conservation for this transfer.
+- Reconcile the patch phase-volume ledger with material removal; material-to-phase mapping and density evidence are not yet connected.
 
 Accordingly this closes an accounting/state-owner primitive only. It does not mark D1 implemented, runnable or biologically feasible, and does not change M1 checklist/viability status.
 
@@ -66,3 +67,8 @@ Connect the transfer receipt to complete transaction state-change references and
 ## 6. CI and source read-back
 
 The source push triggered CI run [#47474503714](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47474503714) (run 1627). Both GUI typecheck/build and Rust engine jobs report failure with null step lists and null log URLs; direct Rust job-log retrieval returns HTTP 404 / `BlobNotFound`. It is unknown whether compilation/tests started, so no build/test pass or source defect is established. Direct read-back confirms the replacement APIs, candidate transfer method, before/after receipt fields and five focused runtime tests are present. This is source-presence evidence only.
+
+
+**End-to-end candidate/commit test follow-up:** Added a sixth runtime regression test that stages the equal patch-to-R6 transfer, constructs the corresponding request/execution/transaction references, and publishes the candidate through `VersionedState::commit`. It asserts the source residual, R6 credit, state revision, transaction registry and Committed request outcome together. The test is authored but unverified.
+
+**Latest CI:** Push run [#47474650802](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47474650802) (run 1634) reports Rust engine and GUI typecheck/build jobs failed with null step lists and log URLs. Direct Rust log retrieval returns HTTP 404 / `BlobNotFound`. It remains unknown whether compilation or tests started; no pass or source defect is established.
