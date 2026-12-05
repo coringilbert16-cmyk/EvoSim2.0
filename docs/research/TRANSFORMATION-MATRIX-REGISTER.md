@@ -4598,3 +4598,8 @@ The [BCC26 comparison and PG demand-basis contract](BALANCED-CLOSURE-CYCLE-26-M1
 ### BCC27 — PG stereochemical route cross-reference
 
 [BCC27](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) separates candidate L→D racemization, D-Ala-D-Ala ligation, D-Glu incorporation, D-Asp ligation to a Lys-bearing precursor, and optional D-Asp amidation. The transformation register must preserve free versus bound precursor states, stereochemical identity, shared L-form debits, PLP dependency for alanine racemase, cofactor-independent candidate MurI/RacD routes, and ATP-dependent Ddl/AslA operations. These are evidence-backed route archetypes only; no species-specific enzyme set, complete D1–D10 route, coefficient, runtime behavior or M1 viability is selected.
+
+
+### BCC28 — D1/D2 renewal and membrane-energy cross-reference
+
+[BCC28](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE-ENERGY-COMPARISON.md) keeps FM-02/D1 and FM-03/D2 unranked pending common-basis target composition, dependency and finite resource evidence. FM-11 is a shared enabling dependency, not a free or duplicated cost. Membrane carbon allocation, ATP and NADPH/redox effects must reconcile with D2's approved net +2 ATP/glucose-equivalent boundary without double counting carbon or conflating NADH/NADPH, PEP, PMF, UTP, acetyl-CoA or ACP. No new operation, route, coefficient or runtime behavior is approved.
