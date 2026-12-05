@@ -500,3 +500,8 @@ See [BCC55 — D1 Passive-Uptake Evidence Contract](BALANCED-CLOSURE-CYCLE-55-D1
 ### 11.17 BCC56 — bacterial passive glucose-facilitator evidence screen (2026-12-05)
 
 [BCC56](BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md) identifies *Zymomonas mobilis* Glf as an evidence-backed bacterial passive glucose-facilitator archetype. Native-organism and recombinant studies support facilitated diffusion and separation from glucokinase; substrate-selectivity findings differ across studies, and reported kinetic values are experimental-system-specific. This supports the physical plausibility of the approved D1 mechanism but does not select Glf, *Z. mobilis*, or any M1 parameter. Remaining gates are M1 profile strategy, selectivity/competition, expression/abundance, membrane area, free-glucose/phase basis, operating range and sourced rate law. D1 remains unenabled; no checklist or viability status changes.
+
+
+### 11.18 BCC57 — M1 reference-profile and D1 realizer abstraction (2026-12-05)
+
+[BCC57](BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) resolves the profile identity against the Master Charter: M1 is a genome-configured heterotrophic-prokaryote reference profile, not a named species. The Glf evidence is a mechanistic/calibration precedent only. The D1 implementation should model generalized, genome-configured aggregate passive-facilitator traits rather than hard-code a species or transporter protein. Substrate selectivity/competition, expression/abundance, membrane area, sourced transport response, operating conditions and the free-glucose/phase basis remain evidence gates. No D1 execution or M1 viability is claimed.
