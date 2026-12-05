@@ -417,6 +417,9 @@ mod tests {
         assert_eq!(state.run_configuration().seed(), 42);
         assert_eq!(state.run_configuration().run_id().as_str(), "test-run");
         assert_eq!(state.world().patches().len(), 1);
+        assert!(state.runtime_state().organisms().is_empty());
+        assert_eq!(state.state_revision().as_str(), "simulation:test-run:snapshot:0");
+        assert!(state.transactions().transactions().is_empty());
     }
 
     #[test]
@@ -426,6 +429,8 @@ mod tests {
         state.step().unwrap();
         let restored = SimulationState::restore(state.snapshot()).unwrap();
         assert_eq!(restored, state);
+        assert_eq!(restored.runtime_state().organisms().len(), state.runtime_state().organisms().len());
+        assert_eq!(restored.state_revision(), state.state_revision());
         assert_eq!(
             restored
                 .run_configuration()
