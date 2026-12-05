@@ -187,3 +187,10 @@ The board's AUD-089 contract card `shape:audit-089-transaction-record-contract` 
 ## 11. BCC30 first-operation manifest cross-reference (2026-12-04)
 
 [BCC30](BALANCED-CLOSURE-CYCLE-30-T0-FIRST-OPERATION-FEASIBILITY.md) turns the founder-manifest categories in §§5–7 into the ordered D1/D2 feasibility gate. D1's designated first-operation status is inherited from BCC3, not newly selected. The profile-specific manifest still lacks actual finite quantities/condition values, a fully declared D1 realizer and gradient/capacity basis, and the executable organism-owned R6/transaction state. D2 separately requires complete co-input/cofactor/product disposition and an authoritative ATP reserve/ledger. This cross-reference does not populate unknown founder values or mark any route/acceptance case complete.
+
+
+## 11. BCC31 founder manifest field-to-gate cross-reference (2026-12-04)
+
+[BCC31](BALANCED-CLOSURE-CYCLE-31-T0-FOUNDER-MANIFEST-FIELD-AUDIT.md) converts the founder checklist in §5 into a field-to-implementation/gate audit. The checklist remains the governing domain inventory; it is not a populated manifest. Step 0.1 configuration owns versioned run/profile/environment pins, finite world and patch-local inventory, catalog/composition representation, environmental conditions and initial-placement configuration. It does not own live founder biology. R1–R10, organism-acquired materials, ATP reserve/ledger, aggregate membrane/PG/machinery, information payload/carrier and functioning realizer state require a future single authoritative organism-state owner. D1/D2 execution and D8 maintenance are post-T0 operations under BCC21/AUD-089, not static manifest fields.
+
+No founder quantities, source recipe, ATP reserve, transporter, enzyme inventory or biochemical route is inferred. D1/D2 remain blocked by the BCC30 prerequisites. No M1 viability or checklist completion is claimed.
