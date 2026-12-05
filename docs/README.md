@@ -241,3 +241,8 @@ See [BCC65 — Exact-Version Organism Profile Catalog](research/BALANCED-CLOSURE
 ### BCC66 — Founder validation against the profile catalog
 
 See [BCC66 — Founder Profile Catalog Validation](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md). Adds a read-only pre-publication gate that resolves the exact profile version, checks the founder genome/profile binding, and verifies each typed capability instance against its exact catalog definition version. The run-pinned catalog/version still needs to be threaded through immutable run configuration and snapshots. Tests/CI remain unverified.
+
+
+### BCC67 — Run-pinned profile catalog and founder validation integration
+
+See [BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md). Environment metadata and RunConfiguration now retain an optional exact profile-version pin; RunConfiguration/environment matching includes it. SimulationConfig can attach only a ProfileCatalog matching the run's catalog pin and exact profile ID/version. SimulationState and snapshots retain the catalog, restore revalidates it, and state-level founder validation uses only these run-owned pins. Legacy configs without a profile version remain explicitly unpinned and cannot attach/use this gate. CI/tests remain unverified.
