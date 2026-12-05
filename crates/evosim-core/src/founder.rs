@@ -146,6 +146,63 @@ mod tests {
     }
 
     #[test]
+    fn founder_provenance_distinguishes_biological_seed_from_abiotic_stock() {
+        let organism = partial_m1_organism();
+        let provenance = FounderSeedProvenance::new(
+            FounderSeedProvenanceContents::Present(vec![
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:composite-seed").unwrap(),
+                        1,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::AbioticCompositeStock,
+                ),
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:membrane-composition").unwrap(),
+                        1,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::BiologicalFounderSeed,
+                ),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(provenance.validate_against(&organism), Ok(()));
+    }
+
+    #[test]
+    fn founder_provenance_rejects_abiotic_stock_mislabeled_as_biological_seed() {
+        let organism = partial_m1_organism();
+        let provenance = FounderSeedProvenance::new(
+            FounderSeedProvenanceContents::Present(vec![
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:composite-seed").unwrap(),
+                        1,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::BiologicalFounderSeed,
+                ),
+                FounderMaterialProvenance::new(
+                    MaterialDefinitionReference::new(
+                        MaterialDefinitionId::new("material:membrane-composition").unwrap(),
+                        1,
+                    )
+                    .unwrap(),
+                    FounderMaterialOrigin::BiologicalFounderSeed,
+                ),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(
+            provenance.validate_against(&organism),
+            Err(FounderProvenanceError::MaterialOriginMismatch)
+        );
+    }
+
+    #[test]
     fn m1_requirements_are_bound_to_a_profile_id() {
         let profile_id = ProfileId::new("profile:m1").unwrap();
         let requirements = M1BaselineRequirements::new(profile_id.clone());
