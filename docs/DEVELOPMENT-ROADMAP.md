@@ -943,3 +943,8 @@ See [BCC50](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UN
 ## BCC51 — In-memory atomic commit coordinator — 2026-12-05
 
 See [BCC51](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINATOR.md). Added generic `VersionedState<S>` in `transaction.rs`. It validates state-basis/result references and request/execution links, stages the registry and outcome histories, then atomically replaces the in-memory value/revision and associated metadata. Stale-basis and unresolved Indeterminate requests leave state untouched. Tests are authored but unverified. This is not durable/concurrent, not integrated into `SimulationState`, and does not validate biological material/ATP deltas.
+
+
+## BCC52 — SimulationState biological runtime root integration — 2026-12-05
+
+See [BCC52](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIME-ROOT-INTEGRATION.md). Added `SimulationRuntimeState` owning the World, complete OrganismStateAggregate collection and validated SpatialOccupancy index; replaced SimulationState's separate World field with `VersionedState<SimulationRuntimeState>`; added SimulationState commit delegation; snapshots retain the versioned root. Snapshot schema advanced to 2. Source implemented; tests authored but unverified. Founder publication, movement/update API, domain conservation validation, durable recovery, D1 and M1 viability remain open.
