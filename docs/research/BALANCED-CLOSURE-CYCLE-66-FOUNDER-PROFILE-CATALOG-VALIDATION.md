@@ -7,18 +7,18 @@
 
 Added `crates/evosim-core/src/founder_profile.rs` and exported it from `lib.rs`.
 
-`validate_founder_profile(envelope, catalog, profile_version)` is a read-only, pre-publication gate. It:
+`validate_founder_profile(envelope, catalog, expected_catalog_version, profile_version)` is a read-only, pre-publication gate. It first requires the supplied catalog's version ID to equal the run's expected catalog-version pin, then:
 
 1. Resolves the founder envelope's profile ID at the exact requested profile version.
 2. Requires an explicit organism genome/profile binding and verifies it matches the resolved profile.
 3. Checks every typed capability instance is scoped to that profile.
 4. Resolves every typed capability instance by exact capability ID and definition version within the selected profile.
 
-It returns explicit errors for missing profile versions, profile mismatch, missing genome/profile binding, instance/profile mismatch and missing capability definitions. It does not mutate or publish founder/runtime state and has no latest-version fallback.
+It returns explicit errors for catalog-version mismatch, missing profile versions, profile mismatch, missing genome/profile binding, instance/profile mismatch and missing capability definitions. It does not mutate or publish founder/runtime state and has no latest-version fallback.
 
 ## Boundary and next integration
 
-This closes the source-level founder-to-profile-definition compatibility check, but does not yet prove that the run's selected profile catalog is the same immutable catalog version pinned by EnvironmentConfiguration. The next integration must pass the exact pinned catalog into founder initialization and retain it (or a stable immutable reference plus content identity) in run/snapshot provenance. Profile version must also become an explicit run pin rather than an untracked argument at the call site.
+The validator now rejects a supplied catalog whose CatalogVersionId differs from the caller's expected run pin. However, it is not yet wired into founder initialization, and EnvironmentConfiguration/RunConfiguration do not yet retain an explicit profile version. The next integration must source the expected catalog version from the immutable run configuration, call this validator as part of founder initialization, and retain the resolved profile/catalog pins in snapshot provenance.
 
 The validator checks only typed capability instances present on the organism. It does not establish that all required M1 capabilities are present, expressed, functional, or sufficient for sustained viability; those remain the responsibility of the profile's requiredness contract and M1 readiness evaluation.
 
