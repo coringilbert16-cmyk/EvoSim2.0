@@ -1283,3 +1283,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ## BCC62 source implementation cross-reference — 2026-12-05
 
 [BCC62](research/BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md) adds exact capability substrate identity/version references, profile-pinned chemical-activity evidence, and a read-only D1 feasibility evaluator pinned to a runtime revision. The evaluator requires Approved/Derived evidence and classifies Eligible/Blocked/Unresolved; Eligible is not a transport rate or transaction. The executable response law, source-derived external/internal glucose observations, membrane-area model, end-to-end tests and BCC53/BCC51/BCC52 integration remain open. CI has not executed steps; no source verification or M1 acceptance is claimed.
+
+
+## BCC63 source implementation cross-reference — 2026-12-05
+
+[BCC63](research/BALANCED-CLOSURE-CYCLE-63-FOUNDER-GENOME-PROFILE-BINDING.md) adds explicit genome ID/version to profile ID binding in OrganismInformationState. OrganismStateAggregate preserves the binding and validates typed capability-instance profile ownership against it; missing binding or mismatched genome identity is rejected. This closes the previously identified profile-owner gap at the source-schema level, but does not provide profile-catalog resolution or prove capability definitions exist in a selected catalog version. D1 evidence derivation, response law, accounting integration and M1 viability remain open. Tests are authored, not verified.
