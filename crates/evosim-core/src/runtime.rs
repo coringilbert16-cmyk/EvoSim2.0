@@ -439,4 +439,48 @@ mod tests {
         assert_eq!(result, Err(RuntimeStateError::UnresolvedR6));
         assert_eq!(runtime, before);
     }
+    #[test]
+    fn destination_basis_mismatch_rejects_transfer_without_partial_debit() {
+        let r6 = ResourcePoolContents::Present(vec![inventory_entry(
+            "material:glucose",
+            MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+        )]);
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(r6)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::Quantity(QuantityError::IncompatibleBasis)));
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn transfer_rejects_nonpositive_quantity_and_wrong_material_version() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let before = runtime.clone();
+        let zero = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        );
+        assert_eq!(zero, Err(RuntimeStateError::NonPositiveTransfer));
+        let wrong_version = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            2,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        assert_eq!(wrong_version, Err(RuntimeStateError::MaterialVersionMismatch));
+        assert_eq!(runtime, before);
+    }
+
 }
