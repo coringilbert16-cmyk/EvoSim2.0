@@ -949,7 +949,7 @@ pub struct RunConfiguration {
     configuration_version_id: ConfigurationVersionId,
     model_version_id: ModelVersionId,
     catalog_version_id: CatalogVersionId,
-    schema_version: SchemaVersion,
+    environment_schema_version: SchemaVersion,
     profile_id: ProfileId,
 }
 
@@ -967,7 +967,7 @@ impl RunConfiguration {
             configuration_version_id: environment.version_id().clone(),
             model_version_id: environment.model_version_id().clone(),
             catalog_version_id: environment.catalog_version_id().clone(),
-            schema_version: environment.schema_version(),
+            environment_schema_version: environment.schema_version(),
             profile_id: environment.profile_id().clone(),
         })
     }
@@ -996,8 +996,8 @@ impl RunConfiguration {
         &self.catalog_version_id
     }
 
-    pub const fn schema_version(&self) -> SchemaVersion {
-        self.schema_version
+    pub const fn environment_schema_version(&self) -> SchemaVersion {
+        self.environment_schema_version
     }
 
     pub fn profile_id(&self) -> &ProfileId {
@@ -1009,7 +1009,7 @@ impl RunConfiguration {
             && self.configuration_version_id == *environment.version_id()
             && self.model_version_id == *environment.model_version_id()
             && self.catalog_version_id == *environment.catalog_version_id()
-            && self.schema_version == environment.schema_version()
+            && self.environment_schema_version == environment.schema_version()
             && self.profile_id == *environment.profile_id()
     }
 }
@@ -2134,7 +2134,7 @@ mod tests {
         );
         assert_eq!(run.model_version_id().as_str(), "model:v1");
         assert_eq!(run.catalog_version_id().as_str(), "catalog:v1");
-        assert_eq!(run.schema_version().value(), 1);
+        assert_eq!(run.environment_schema_version().value(), 1);
     }
 
     #[test]
