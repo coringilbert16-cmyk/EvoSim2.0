@@ -413,3 +413,10 @@ This is a meaningful closure of the accounting method, not the numerical demand 
 The same pass makes FM-11's post-T0 bootstrap and own-renewal obligations explicit: seeded expression machinery is finite, must perform a feasible first operation, renew other essential machinery, and have a supported continuity/repair path of its own. D8 coordinates the sequence; each child operation retains BCC21/AUD-089 atomic ownership and commit behavior.
 
 Next balanced work remains across PG route/chemotype and carrier selection, membrane-interface and energy coupling, FM-11 aggregate target/dependency burden, source acquisition and cysteine persistence, D2 carbon/ATP partition, and executable runtime/acceptance tests. No route, target, quantity, coefficient, implementation or M1 viability is closed by this cycle.
+
+
+### BCC30 — T0-to-first-operation feasibility (2026-12-04)
+
+[BCC30](BALANCED-CLOSURE-CYCLE-30-T0-FIRST-OPERATION-FEASIBILITY.md) reconciles the BCC3 first vertical-slice sequence with the BCC29 machinery/PG continuity requirements. D1 remains the existing first-operation candidate (local patch glucose → organism R6; equal transfer; no conversion; direct ATP delta 0), but is not yet executable. Its realizer, gradient/capacity basis, finite local source and R6 runtime owner must all be present. D2 is a separate gate requiring acquired R6, complete co-input/cofactor/product effects and a finite ATP reserve/ledger. Lactate disposition must be explicit.
+
+The first-operation gate now requires one authoritative starting basis, independently functional T0 prerequisites, read-only evaluation, revalidation, complete atomic commit, no-effect rejection and idempotent retry. Actual founder/environment quantities, D1/D2 runtime feasibility, lactate handling, post-T0 maintenance/FM-11 renewal, transaction runtime and executed tests remain open. This is not a checklist completion or M1 viability result; the existing Development Checklist remains the sole roadmap.
