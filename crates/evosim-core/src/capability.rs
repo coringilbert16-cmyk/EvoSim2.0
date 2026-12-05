@@ -787,7 +787,6 @@ mod tests {
 
     #[test]
     fn d1_evaluator_is_read_only_and_returns_a_revision_pinned_unresolved_result() {
-        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
         let profile = ProfileId::new("profile:m1-reference").unwrap();
         let definition = CapabilityRealizerDefinition::new(
             CapabilityId::new("capability:d1-passive-glucose").unwrap(),
@@ -816,10 +815,9 @@ mod tests {
             provenance(&profile, "mol"), provenance(&profile, "m^3"),
         ).unwrap();
         let internal = CompartmentFreeSubstrateState::new(
-            SubstrateCompartment::InternalCytosol, profile,
+            SubstrateCompartment::InternalCytosol, profile.clone(),
             None, None, None, None,
-            provenance(&ProfileId::new("profile:m1-reference").unwrap(), "mol"),
-            provenance(&ProfileId::new("profile:m1-reference").unwrap(), "m^3"),
+            provenance(&profile, "mol"), provenance(&profile, "m^3"),
         ).unwrap();
         let gradient = FreeSubstrateGradientState::new(external, internal).unwrap();
         let result = evaluate_d1(D1EvaluationContext {
