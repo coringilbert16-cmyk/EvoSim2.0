@@ -973,3 +973,7 @@ See [BCC55](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRA
 ## BCC56 — Bacterial passive glucose-facilitator evidence screen — 2026-12-05
 
 See [BCC56](research/BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md). Literature supports *Zymomonas mobilis* Glf as a bacterial facilitated-diffusion glucose-transport archetype, with transport separable from glucokinase. Cross-study substrate-selectivity findings differ and reported kinetic values are assay/system-specific. Glf is not selected for M1; no species, transporter, expression level, membrane area, rate law or numerical parameter is adopted. The evidence narrows the mechanism search but does not enable D1.
+
+## BCC57 — M1 reference-profile and D1 realizer abstraction — 2026-12-05
+
+See [BCC57](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md). The Master Charter resolves M1 as a genome-configured heterotrophic-prokaryote reference profile, not a named species. Accordingly, Glf is retained as a mechanistic/calibration precedent only; the runtime realizer should be a generalized profile-configured passive facilitated-transport capability with aggregate expression, selectivity, response/turnover and membrane/gradient traits. No species or numeric parameter is selected. BCC55's evidence contract and read-only evaluator boundary remain in force.
