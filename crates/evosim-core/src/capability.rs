@@ -9,6 +9,7 @@ use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     identity::{CapabilityId, MaterialDefinitionId, ProfileId, StructureId},
     organism::FunctionalMachineryClass,
+    quantity::{AmountOfSubstanceMol, VolumeCubicMetre},
 };
 
 /// A profile-scoped evidence value. Unresolved values carry provenance but no
@@ -180,6 +181,136 @@ impl CapabilityRealizerDefinition {
     }
 }
 
+/// Which free-substrate compartment an evidence snapshot describes.
+/// The values are observations/state references, not additional material stock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SubstrateCompartment {
+    ExternalAqueous,
+    InternalCytosol,
+}
+
+/// Explicit free-substrate state in one compartment. Amount and represented
+/// phase volume are retained separately so concentration is derived only from
+/// compatible, resolved quantities. This is not total patch inventory or R6.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CompartmentFreeSubstrateState {
+    compartment: SubstrateCompartment,
+    profile_id: ProfileId,
+    material_id: Option<MaterialDefinitionId>,
+    material_version: Option<u32>,
+    amount: Option<AmountOfSubstanceMol>,
+    phase_volume: Option<VolumeCubicMetre>,
+    amount_provenance: ParameterProvenance,
+    volume_provenance: ParameterProvenance,
+}
+
+impl CompartmentFreeSubstrateState {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        compartment: SubstrateCompartment,
+        profile_id: ProfileId,
+        material_id: Option<MaterialDefinitionId>,
+        material_version: Option<u32>,
+        amount: Option<AmountOfSubstanceMol>,
+        phase_volume: Option<VolumeCubicMetre>,
+        amount_provenance: ParameterProvenance,
+        volume_provenance: ParameterProvenance,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if amount_provenance.profile_scope() != &profile_id
+            || volume_provenance.profile_scope() != &profile_id
+        {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if amount_provenance.unit_symbol() != "mol"
+            || volume_provenance.unit_symbol() != "m^3"
+        {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        }
+        match (material_id.is_some(), material_version, amount, phase_volume) {
+            (false, None, None, None) => {}
+            (true, Some(version), Some(amount), Some(volume)) => {
+                if version == 0 {
+                    return Err(CapabilityDefinitionError::InvalidVersion);
+                }
+                if amount.value() < 0.0 || !amount.value().is_finite() {
+                    return Err(CapabilityDefinitionError::InvalidFreeSubstrateAmount);
+                }
+                if volume.value() <= 0.0 || !volume.value().is_finite() {
+                    return Err(CapabilityDefinitionError::InvalidFreeSubstrateVolume);
+                }
+            }
+            _ => return Err(CapabilityDefinitionError::IncompleteFreeSubstrateState),
+        }
+        Ok(Self {
+            compartment, profile_id, material_id, material_version, amount,
+            phase_volume, amount_provenance, volume_provenance,
+        })
+    }
+
+    pub const fn compartment(&self) -> SubstrateCompartment { self.compartment }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn material_id(&self) -> Option<&MaterialDefinitionId> { self.material_id.as_ref() }
+    pub const fn material_version(&self) -> Option<u32> { self.material_version }
+    pub const fn amount(&self) -> Option<AmountOfSubstanceMol> { self.amount }
+    pub const fn phase_volume(&self) -> Option<VolumeCubicMetre> { self.phase_volume }
+    pub fn amount_provenance(&self) -> &ParameterProvenance { &self.amount_provenance }
+    pub fn volume_provenance(&self) -> &ParameterProvenance { &self.volume_provenance }
+
+    /// Molar concentration is a derived state value, not an assumed parameter.
+    pub fn concentration_mol_per_m3(&self) -> Option<f64> {
+        Some(self.amount?.value() / self.phase_volume?.value())
+    }
+
+    pub const fn is_resolved(&self) -> bool {
+        self.material_id.is_some() && self.material_version.is_some()
+            && self.amount.is_some() && self.phase_volume.is_some()
+    }
+}
+
+/// Paired external/internal free-substrate observations for one material
+/// identity/version and profile. A concentration difference is not by itself
+/// a complete chemical-activity or transporter response law.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FreeSubstrateGradientState {
+    external: CompartmentFreeSubstrateState,
+    internal: CompartmentFreeSubstrateState,
+}
+
+impl FreeSubstrateGradientState {
+    pub fn new(
+        external: CompartmentFreeSubstrateState,
+        internal: CompartmentFreeSubstrateState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if external.compartment() != SubstrateCompartment::ExternalAqueous
+            || internal.compartment() != SubstrateCompartment::InternalCytosol
+        {
+            return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
+        }
+        if external.profile_id() != internal.profile_id() {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if external.is_resolved() && internal.is_resolved()
+            && (external.material_id() != internal.material_id()
+                || external.material_version() != internal.material_version())
+        {
+            return Err(CapabilityDefinitionError::FreeSubstrateIdentityMismatch);
+        }
+        Ok(Self { external, internal })
+    }
+
+    pub fn external(&self) -> &CompartmentFreeSubstrateState { &self.external }
+    pub fn internal(&self) -> &CompartmentFreeSubstrateState { &self.internal }
+
+    pub fn concentration_difference_mol_per_m3(&self) -> Option<f64> {
+        Some(self.external.concentration_mol_per_m3()?
+            - self.internal.concentration_mol_per_m3()?)
+    }
+
+    pub const fn is_resolved(&self) -> bool {
+        self.external.is_resolved() && self.internal.is_resolved()
+    }
+}
+
 /// Mutable organism-owned expression/abundance state for one configured
 /// capability instance. A value is meaningful only with its explicit unit,
 /// source, rationale and profile provenance. No default expression is inferred.
@@ -302,6 +433,12 @@ pub enum CapabilityDefinitionError {
     DuplicateSubstrate,
     InvalidExpressionAbundance,
     ExpressionUnitMustBeDimensionless,
+    FreeSubstrateUnitMismatch,
+    IncompleteFreeSubstrateState,
+    InvalidFreeSubstrateAmount,
+    InvalidFreeSubstrateVolume,
+    FreeSubstrateCompartmentMismatch,
+    FreeSubstrateIdentityMismatch,
 }
 
 impl std::fmt::Display for CapabilityDefinitionError {
@@ -316,6 +453,12 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::DuplicateSubstrate => f.write_str("substrate-acceptance set cannot contain duplicate material identities"),
             Self::InvalidExpressionAbundance => f.write_str("relative expression abundance must be finite and nonnegative"),
             Self::ExpressionUnitMustBeDimensionless => f.write_str("relative expression abundance provenance must use unit symbol 1"),
+            Self::FreeSubstrateUnitMismatch => f.write_str("free-substrate amount and volume provenance must use mol and m^3"),
+            Self::IncompleteFreeSubstrateState => f.write_str("free-substrate state must be wholly unresolved or fully specified"),
+            Self::InvalidFreeSubstrateAmount => f.write_str("free-substrate amount must be finite and nonnegative"),
+            Self::InvalidFreeSubstrateVolume => f.write_str("free-substrate phase volume must be finite and positive"),
+            Self::FreeSubstrateCompartmentMismatch => f.write_str("free-substrate gradient requires external aqueous and internal cytosol states"),
+            Self::FreeSubstrateIdentityMismatch => f.write_str("external and internal free-substrate states must reference the same material version"),
         }
     }
 }
