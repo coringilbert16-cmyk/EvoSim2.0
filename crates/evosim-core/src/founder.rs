@@ -12,7 +12,7 @@ use crate::{
     configuration::RunConfiguration,
     environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
     identity::{CatalogVersionId, OrganismId, ProfileId, RunId},
-    material::{MaterialCatalog, MaterialDefinition},
+    material::MaterialCatalog,
     organism::{
         AcquiredMaterialContents, FunctionalMachineryClass, FunctionalMachineryContents,
         FunctionalRealizerCondition,
@@ -32,7 +32,7 @@ mod tests {
             OrganismHeading, OrganismSpatialState, PatchCoordinate, SpatialFootprint, WorldPosition,
         },
         identity::{CapabilityId, MaterialDefinitionId, OrganismId, StructureId},
-        material::MaterialInventoryEntry,
+        material::{MaterialDefinition, MaterialInventoryEntry},
         organism::{
             AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
             BiologicalConditionState, FunctionalRealizerState, InternalResourceType,
