@@ -1252,6 +1252,9 @@ impl OrganismStateAggregate {
 mod tests {
     use super::*;
     use crate::{
+        environment::{
+            OrganismHeading, OrganismSpatialState, PatchCoordinate, SpatialFootprint, WorldPosition,
+        },
         identity::MaterialDefinitionId,
         material::MaterialInventoryEntry,
         quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity},
@@ -1777,6 +1780,84 @@ mod tests {
                 &materials,
             ),
             Err(InformationStateError::R10CarrierQuantityNotPositive)
+        );
+    }
+
+    #[test]
+    fn organism_state_aggregate_revalidates_cross_domain_material_ownership() {
+        let mut empty_pools = empty_pool_set();
+        let empty_materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pools.clone(),
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![structure(
+                "structure:membrane",
+                StructureKind::CytoplasmicMembrane,
+                StructureComposition::Present(vec![entry(
+                    "material:lipid",
+                    1,
+                    MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+                )]),
+            )]),
+            PeptidoglycanCarrierContents::Unresolved,
+            &empty_materials,
+        )
+        .unwrap();
+        let machinery = OrganismMachineryState::new(
+            FunctionalMachineryContents::Unresolved,
+            &structures,
+        )
+        .unwrap();
+
+        empty_pools[4] = ResourcePoolState::new(
+            InternalResourceType::FunctionalLipids,
+            ResourcePoolContents::Present(vec![entry(
+                "material:lipid",
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+            )]),
+        )
+        .unwrap();
+        let materials_with_duplicate = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pools,
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Unresolved,
+            &materials_with_duplicate,
+        )
+        .unwrap();
+        let spatial = OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            SpatialFootprint::new(vec![PatchCoordinate::new(0, 0)]).unwrap(),
+        );
+        let result = OrganismStateAggregate::new(
+            OrganismId::new("organism:founder").unwrap(),
+            spatial,
+            materials_with_duplicate,
+            structures,
+            machinery,
+            information,
+            OrganismConditionState::new(OrganismConditionContents::Unresolved),
+        );
+        assert_eq!(
+            result,
+            Err(OrganismStateAggregateError::InvalidStructureState(
+                StructureStateError::DuplicateMaterialOwnership
+            ))
         );
     }
 
