@@ -383,3 +383,12 @@ The [BCC27 PG stereochemical precursor contract](BALANCED-CLOSURE-CYCLE-27-PG-ST
 **Evidence-backed candidate distinctions:** characterized alanine racemases are PLP-dependent; MurI glutamate racemase and RacD aspartate racemase are PLP-independent; Ddl uses ATP to form D-Ala-D-Ala with ADP and inorganic phosphate; AslA/Aslfm is a separate ATP-dependent D-Asp ligation operation. These are route archetypes, not a selected organism's enzyme inventory. The AslA ATP/coproduct ledger remains unresolved for this model.
 
 **Still open:** selected chemotype and target/bridge basis; source and maintenance of PLP; actual aggregate realizer membership; AslA ATP/coproduct effects; nucleotide precursor/carrier supply; downstream PG assembly and crosslinking; shared finite amino-acid/energy budget; executable D8 maintenance. No route, implementation, test pass or M1 viability is claimed complete.
+
+
+### 11.10 BCC28 — machinery and membrane/fermentation resource comparison (2026-12-04)
+
+The [BCC28 comparison contract](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE-ENERGY-COMPARISON.md) compares FM-02/D1 and FM-03/D2 on the same qualitative dimensions. Result remains unranked: D1 has a narrower approved operation boundary but unresolved passive realizer, membrane integration, capacity and gradient; D2 has an approved abstract net +2 ATP/glucose-equivalent output but unresolved aggregate composition, cofactor/material support, coproduct disposition and renewal burden. FM-11 is a shared enabling dependency and must be counted once in the finite resource budget, not treated as free.
+
+BCC28 also defines the shared carbon, ATP and redox accounting obligations for membrane synthesis against D2. The existing endogenous FASII plus glucose-derived G3P route remains a candidate proposal, not an adopted route. No carbon branch, flux fraction, NADPH regeneration, acetyl-CoA supply or ATP coefficient is selected. Cysteine remains the approved reduced-sulfur source direction; persistence, D4 acquisition and D6 use remain open.
+
+**Still open:** common-basis target compositions and finite-horizon comparison; membrane route approval and full precursor/redox balance; PG assembly and AslA ledger; cysteine persistence/use; AUD-089 runtime implementation and D8 maintenance execution. No route, test pass or M1 viability is claimed complete.
