@@ -846,3 +846,10 @@ The spatial architecture decision is approved and documented. This is a specific
 - [ ] Add geometry, adjacency, occupancy, movement, transport, conservation, determinism and persistence tests after the contracts are approved.
 
 The initial single-cell MVS uses one patch depth. Additional layers are not required for initial viability. No numerical h/d, dynamic layer-creation mechanism, genome control of layer count or implementation completion is implied.
+
+
+## BCC31 — T0 founder manifest field-to-gate audit (2026-12-04)
+
+[BCC31](research/BALANCED-CLOSURE-CYCLE-31-T0-FOUNDER-MANIFEST-FIELD-AUDIT.md) maps the BCC3 founder checklist onto the Step 0.1 configuration implementation and BCC30's D1/D2 gates. The existing founder manifest is a requirements checklist, not a populated/executable profile. Immutable configuration already represents versioned run/profile provenance, finite world/patch inventories, material catalog/composition primitives, environmental conditions/phase-volume metadata and the initial-placement ownership contract; full profile inventory/composition provenance and end-to-end placement materialization remain partial. Organism-owned R1–R10/acquired-material pools, ATP reserve/ledger, aggregate structure/machinery state, information payload/carrier and biological runtime are not implemented.
+
+**Disposition:** keep configuration, founder-owned runtime state and post-T0 operation effects separate. D1 still requires a seeded passive realizer, finite local glucose, supported gradient/capacity, R6 and atomic execution. D2 separately requires all co-inputs/cofactors, finite ATP reserve/ledger and explicit lactate disposition. At least one ordinary D8-coordinated maintenance action remains necessary for M1 continuity. No quantities, routes or checklist completions are added by BCC31.
