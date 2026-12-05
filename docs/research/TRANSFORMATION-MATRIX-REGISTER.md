@@ -4718,3 +4718,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC67 — run-pinned profile catalog and founder validation integration
 
 [BCC67](BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md) adds the optional explicit profile-version run pin, carries it into RunConfiguration/snapshot matching, retains a matching ProfileCatalog in SimulationState/Snapshot, and binds founder validation to those run-owned pins. This is opt-in for legacy compatibility: no profile version is invented. Required capability completeness and founder publication integration remain open.
+
+
+### BCC68 — profile-required capabilities and founder completeness
+
+[BCC68](BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md) adds exact required capability ID/version pairs to profile definitions and makes run-bound founder validation reject missing instances. The generic profile requirement list is empty unless explicitly populated; the generalized M1 profile's actual list remains to be reconciled against M1 baseline and D1–D8. Presence does not establish function or viability.
