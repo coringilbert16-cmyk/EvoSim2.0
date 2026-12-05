@@ -22,8 +22,7 @@ use crate::{
     },
 };
 
-/// Required founder domains that are not yet represented by closed state
-/// records in the implementation.
+/// Founder-state domains and profile gates used by the M1 readiness assessment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FounderStateDomain {
     Structures,
@@ -157,6 +156,12 @@ impl M1BaselineRequirements {
                             .is_some_and(|structure| {
                                 structure.integrity() == StructuralIntegrity::Intact
                                     && structure.function() == StructuralFunction::Functional
+                                    && match structure.composition() {
+                                        StructureComposition::Present(_) => {
+                                            structure.has_positive_composition()
+                                        }
+                                        StructureComposition::Unresolved => true,
+                                    }
                             }),
                         OrganismStructureContents::Unresolved => false,
                     };
