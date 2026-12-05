@@ -101,3 +101,8 @@ For a coarse-grained model, the eventual profile may represent the facilitator b
 5. Only then add the smallest evidence types and read-only evaluator specified by BCC55.
 
 No new mechanism, organism, transporter identity, numeric parameter, environmental concentration or M1 viability claim is approved by this evidence screen.
+
+
+## BCC57 supersession note — 2026-12-05
+
+The profile-identity question listed in §6 is resolved by the Master Charter reconciliation in [BCC57](BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md): M1 is a genome-configured reference profile, not a named species. Glf remains a mechanistic/calibration precedent only; it is not an M1 species or fixed protein selection. The remaining BCC56 evidence limitations and all BCC55 physical-feasibility gates remain open.
