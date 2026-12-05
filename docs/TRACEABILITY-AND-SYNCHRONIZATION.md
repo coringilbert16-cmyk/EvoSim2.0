@@ -308,3 +308,8 @@ Added `crates/evosim-core/src/capability.rs` and exported the module. The first 
 ## BCC61 — Organism capability binding and free-substrate state — 2026-12-05
 
 OrganismMachineryState now owns typed capability instances and validates their identity/class/host against functional realizers; OrganismStateAggregate revalidation preserves those bindings. Added external-aqueous/internal-cytosol free-substrate state with explicit material version, amount, phase volume and separate provenance; concentration is derived only from complete compatible state. This does not derive free glucose from patch inventory/R6, and concentration difference is not chemical activity or a transport response law. D1 remains disabled. See [BCC61](research/BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md).
+
+
+## BCC62 — Revision-pinned D1 feasibility evaluation foundation — 2026-12-05
+
+Capability substrate acceptance now pins material identity and version. Added profile-pinned chemical-activity evidence and a read-only D1 evaluator returning Eligible/Blocked/Unresolved at a specified runtime revision; only Approved/Derived evidence is execution-ready. Eligibility is only a prerequisite for rate evaluation and does not calculate or commit transport. No executable response law or rate parameter is selected. CI jobs still fail before runner allocation; tests remain unverified. See [BCC62](research/BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md).
