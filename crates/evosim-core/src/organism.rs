@@ -1378,9 +1378,10 @@ impl OrganismStateAggregate {
             &materials,
         )
         .map_err(OrganismStateAggregateError::InvalidStructureState)?;
+        let profile_binding = information.profile_binding().cloned();
         let information = OrganismInformationState::new(information.contents().clone(), &materials)
             .map_err(OrganismStateAggregateError::InvalidInformationState)?;
-        let information = if let Some(binding) = information.profile_binding().cloned() {
+        let information = if let Some(binding) = profile_binding {
             information.with_profile_binding(binding)
                 .map_err(OrganismStateAggregateError::InvalidInformationState)?
         } else {
