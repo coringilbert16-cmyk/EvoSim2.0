@@ -89,3 +89,5 @@ See [BCC33 — Source-level Founder-State Implementation Map](research/BALANCED-
 - BCC34 schema-separation implementation: `research/BALANCED-CLOSURE-CYCLE-34-INDEPENDENT-SCHEMA-DOMAINS-AND-FOUNDER-MANIFEST.md`
 
 - [BCC35 — Founder Resource Quantities and ATP Reserve](research/BALANCED-CLOSURE-CYCLE-35-FOUNDER-RESOURCE-QUANTITIES-AND-ATP-RESERVE.md)
+
+- [BCC36 — Organism Resource Aggregate and Ownership](research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-AND-OWNERSHIP.md)
