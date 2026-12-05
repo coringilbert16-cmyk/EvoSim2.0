@@ -235,7 +235,7 @@ pub struct SimulationSnapshot<P> {
     engine_version: String,
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
-    world: World,
+    runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
 
