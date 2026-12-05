@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 
 use crate::{
+    capability::CapabilityInstanceState,
     identity::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
         StructureId,
@@ -835,6 +836,10 @@ pub enum FunctionalMachineryError {
     MissingHostStructure,
     MissingDependencyCapability,
     MissingDependencyStructure,
+    DuplicateCapabilityInstance,
+    CapabilityInstanceWithoutRealizer,
+    CapabilityInstanceClassMismatch,
+    CapabilityInstanceHostMismatch,
 }
 
 impl std::fmt::Display for FunctionalMachineryError {
@@ -864,6 +869,10 @@ impl std::fmt::Display for FunctionalMachineryError {
             Self::MissingDependencyStructure => {
                 f.write_str("functional realizer references a missing structure dependency")
             }
+            Self::DuplicateCapabilityInstance => f.write_str("machinery contains duplicate capability instances"),
+            Self::CapabilityInstanceWithoutRealizer => f.write_str("capability instance has no matching functional realizer"),
+            Self::CapabilityInstanceClassMismatch => f.write_str("capability instance class differs from its functional realizer"),
+            Self::CapabilityInstanceHostMismatch => f.write_str("capability instance host differs from its functional realizer"),
         }
     }
 }
@@ -883,6 +892,7 @@ pub enum FunctionalMachineryContents {
 #[derive(Debug, Clone, PartialEq)]
 pub struct OrganismMachineryState {
     contents: FunctionalMachineryContents,
+    capability_instances: Vec<CapabilityInstanceState>,
 }
 
 impl OrganismMachineryState {
@@ -933,11 +943,55 @@ impl OrganismMachineryState {
                 }
             }
         }
-        Ok(Self { contents })
+        Ok(Self { contents, capability_instances: Vec::new() })
+    }
+
+    /// Adds typed capability instances while preserving the legacy machinery
+    /// constructor. Each instance must match exactly one realizer by identity,
+    /// class and host structure. Instances do not own structural material.
+    pub fn with_capability_instances(
+        mut self,
+        capability_instances: Vec<CapabilityInstanceState>,
+    ) -> Result<Self, FunctionalMachineryError> {
+        let FunctionalMachineryContents::Present(realizers) = &self.contents else {
+            if capability_instances.is_empty() {
+                self.capability_instances = capability_instances;
+                return Ok(self);
+            }
+            return Err(FunctionalMachineryError::StructuresUnresolved);
+        };
+        let mut seen = HashSet::new();
+        for instance in &capability_instances {
+            if !seen.insert(instance.capability_id().clone()) {
+                return Err(FunctionalMachineryError::DuplicateCapabilityInstance);
+            }
+            let Some(realizer) = realizers.iter().find(|r| r.capability_id() == instance.capability_id()) else {
+                return Err(FunctionalMachineryError::CapabilityInstanceWithoutRealizer);
+            };
+            if realizer.class() != instance.machinery_class() {
+                return Err(FunctionalMachineryError::CapabilityInstanceClassMismatch);
+            }
+            if realizer.host_structure() != instance.host_structure() {
+                return Err(FunctionalMachineryError::CapabilityInstanceHostMismatch);
+            }
+        }
+        self.capability_instances = capability_instances;
+        Ok(self)
+    }
+
+    /// Revalidates both the functional realizer graph and typed capability
+    /// bindings against the current structure state.
+    pub fn revalidate(&self, structures: &OrganismStructureState) -> Result<Self, FunctionalMachineryError> {
+        Self::new(self.contents.clone(), structures)?
+            .with_capability_instances(self.capability_instances.clone())
     }
 
     pub fn contents(&self) -> &FunctionalMachineryContents {
         &self.contents
+    }
+
+    pub fn capability_instances(&self) -> &[CapabilityInstanceState] {
+        &self.capability_instances
     }
 
     pub fn is_locally_resolved(&self) -> bool {
@@ -1252,7 +1306,7 @@ impl OrganismStateAggregate {
             &materials,
         )
         .map_err(OrganismStateAggregateError::InvalidStructureState)?;
-        let machinery = OrganismMachineryState::new(machinery.contents().clone(), &structures)
+        let machinery = machinery.revalidate(&structures)
             .map_err(OrganismStateAggregateError::InvalidMachineryState)?;
         let information = OrganismInformationState::new(information.contents().clone(), &materials)
             .map_err(OrganismStateAggregateError::InvalidInformationState)?;
