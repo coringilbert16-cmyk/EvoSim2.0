@@ -1,10 +1,10 @@
 //! Founder seed envelopes and non-publishing initialization assessment.
 //!
-//! This module deliberately stops before publishing organism roots. The
-//! current project contract still lacks closed state records for structures,
-//! essential machinery, opaque information/carrier state, and biological
-//! condition. Acquired-material provenance and profile compatibility are also
-//! unresolved. A spatially valid material substate is not a complete founder.
+//! This module composes the available aggregate founder-state domains and
+//! validates identity/spatial staging, but deliberately stops before
+//! publication. Acquired-material provenance, profile-requiredness and
+//! bootstrap feasibility remain unresolved; local state completeness is not
+//! proof of a viable or publishable M1 founder.
 
 use std::collections::HashSet;
 
@@ -34,6 +34,7 @@ pub enum FounderStateDomain {
 /// absent, empty, or zero-valued.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FounderDomainStatus {
+    Resolved,
     Unresolved,
 }
 
@@ -88,8 +89,8 @@ impl FounderSeedEnvelope {
     pub fn condition(&self) -> &OrganismConditionState { &self.condition }
 }
 
-/// Readiness result for one candidate. Unresolved state domains and profile gates are
-/// mandatory blockers until their actual state contracts are implemented.
+/// Readiness result for one candidate. Unresolved state domains and profile
+/// gates remain explicit blockers until their contracts are validated.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FounderReadinessReport {
     organism_id: OrganismId,
@@ -100,8 +101,11 @@ impl FounderReadinessReport {
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
 
     pub fn status(&self, domain: FounderStateDomain) -> FounderDomainStatus {
-        debug_assert!(self.unresolved_domains.contains(&domain));
-        FounderDomainStatus::Unresolved
+        if self.unresolved_domains.contains(&domain) {
+            FounderDomainStatus::Unresolved
+        } else {
+            FounderDomainStatus::Resolved
+        }
     }
 
     pub fn unresolved_domains(&self) -> &[FounderStateDomain] {
