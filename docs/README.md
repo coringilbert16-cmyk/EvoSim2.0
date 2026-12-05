@@ -231,3 +231,8 @@ See [BCC63 — Founder Genome/Profile Binding](research/BALANCED-CLOSURE-CYCLE-6
 ### BCC64 — D1 evaluator binding and exact-version guard
 
 See [BCC64 — D1 Evaluator Binding and Exact-Version Guard](research/BALANCED-CLOSURE-CYCLE-64-D1-EVALUATOR-BINDING-AND-EXACT-VERSION-GUARD.md). The read-only evaluator now checks the actual organism-owned functional realizer's identity, version, class and host, derives condition from that realizer, and verifies free-substrate profile plus exact accepted material version. Tests are authored but unverified; no D1 execution or M1 acceptance is claimed.
+
+
+### BCC65 — Exact-version organism profile catalog
+
+See [BCC65 — Exact-Version Organism Profile Catalog](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md). Adds immutable versioned profile definitions and a catalog that resolves exact profile and capability-definition versions, rejecting duplicate or mismatched definitions. It reuses the existing material catalog and capability schema. Founder/run configuration pinning and catalog-backed founder initialization remain the next integration steps. Tests are authored but unverified because GitHub Actions execution is unavailable.
