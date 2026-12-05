@@ -333,3 +333,8 @@ Added `profile.rs` with immutable `ProfileDefinition` and `ProfileCatalog`. Prof
 ## BCC66 — Founder validation against the profile catalog — 2026-12-05
 
 Added `founder_profile.rs` with `validate_founder_profile`, a read-only pre-publication validator. It requires the exact selected profile version, matching envelope and genome/profile binding, and exact catalog resolution for each typed capability instance. This does not yet prove the catalog is the same immutable catalog version pinned by the run; run/snapshot pin integration remains open. CI is unavailable due Actions usage limits, so compilation/tests are unverified. See [BCC66](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md).
+
+
+## BCC67 — Run-pinned profile catalog and founder validation — 2026-12-05
+
+Added an optional explicit profile-version pin to EnvironmentConfigurationMetadata and RunConfiguration; snapshot/environment matching includes it. SimulationConfig accepts a ProfileCatalog only if catalog version and exact profile ID/version match the run pins. SimulationState and SimulationSnapshot retain the catalog; restore revalidates those pins. SimulationState now exposes a founder-validation method bound to its retained catalog and run-owned pins. Legacy configurations without a profile-version pin remain explicitly unpinned. Compilation/tests are unverified due GitHub Actions usage limits. See [BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md).
