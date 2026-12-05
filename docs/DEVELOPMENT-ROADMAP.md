@@ -923,3 +923,8 @@ See [BCC46](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLE
 ## BCC47 — Process execution and ordered attempt history — 2026-12-05
 
 See [BCC47](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATTEMPT-HISTORY.md). Added typed ProcessExecution/ExecutionAttempt identities and in-memory ProcessExecution history pinned to a ProcessDefinition version and owning organism. Attempts receive ordered ordinals; failed attempts remain in history and retries append a new attempt. The approved lifecycle remains metadata-only. Tests are authored but unverified; no checklist completion or M1 viability change.
+
+
+## BCC48 — Operation request identity and outcome layer — 2026-12-05
+
+See [BCC48](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md). Added the OperationRequest identity envelope, process/external origin distinction, five approved authoritative outcomes and conservative handling guards. Full canonical semantic payload, global deduplication, OperationExecution history, transaction reconciliation and atomic commit remain open. Tests are authored but unverified; no checklist completion or M1 viability change.
