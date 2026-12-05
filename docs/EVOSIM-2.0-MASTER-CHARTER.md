@@ -77,3 +77,16 @@ Biological organic matter must originate from organisms within the modeled evolu
 ## Uniform-depth stacked spatial layers — EVO-WORLD-002 (ESTABLISHED 2026-12-04)
 
 Every patch has the same invariant depth h. Three-dimensional space is represented by explicitly present uniform-depth patches stacked vertically; patch identity includes axial coordinates (q,r) and layer index k. A vertical column may contain a different number of patches from another column, so local vertical extent is derived from stack count rather than a per-patch depth value. Each layer retains six lateral axial-hex neighbors; a patch directly above or below is a vertical neighbor only when explicitly present. The initial single-cell MVS uses one patch depth. This is not a permanent one-layer limit. Vertical adjacency does not authorize automatic transfer or pooling. Cross-layer movement, transport, diffusion, barriers, collision, boundaries, water-level behavior, persistence and dynamic layer changes require explicit contracts. Uniform depth is a world-geometry invariant, not a per-patch genome trait. See [EVO-WORLD-002](EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md).
+
+
+## Approved project-direction amendment — BCC59 (2026-12-05)
+
+The user approved the following governing direction, recorded in [BCC59](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md):
+
+- Use generalized quantitative biology: evidence-backed mechanisms and coarse-grained equations, with explicit provenance/uncertainty; no unnecessary molecule-by-molecule simulation or invented values.
+- The initial environment is finite and explicit. No spontaneous material, hidden inputs or implicit replenishment. Necessary feedstocks may be explicitly introduced in scientifically appropriate accessible forms.
+- The T0 founder may receive a finite heterogeneous composite stock sufficient to bootstrap enabled essential processes, including unusable material for discrimination tests. It must not be inexhaustible or replace environmental acquisition. Exact recipe/quantities remain open.
+- Acceptance must establish sustained essential-function maintenance, then successful reproduction and viable descendants under finite resources.
+- Evolution follows, and is not required to prove, successful reproduction.
+
+Preserve the existing milestone boundary: M1 proves a viable self-maintaining founder; M2 proves reproduction and viable offspring establishment; M3 covers evolutionary dynamics. The overall pre-evolution organism proof requires M1 and M2 acceptance. This amendment does not newly select mechanisms, source recipes, numerical values or reproductive strategy.
