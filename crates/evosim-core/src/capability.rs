@@ -8,7 +8,7 @@
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     identity::{CapabilityId, MaterialDefinitionId, ProfileId, StructureId},
-    organism::{FunctionalMachineryClass, FunctionalRealizerCondition},
+    organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, VolumeCubicMetre},
 };
 
@@ -402,7 +402,7 @@ pub struct D1EvaluationContext<'a> {
     pub free_substrate: &'a FreeSubstrateGradientState,
     pub chemical_activity: Option<&'a ChemicalActivityGradientState>,
     pub membrane_area: Option<&'a EvidenceValue<AreaSquareMetre>>,
-    pub realizer_condition: FunctionalRealizerCondition,
+    pub realizer: &'a FunctionalRealizerState,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -460,13 +460,16 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
         || definition.definition_version() != instance.definition_version()
         || definition.profile_id() != instance.profile_id()
         || definition.machinery_class() != instance.machinery_class()
+        || context.realizer.capability_id() != instance.capability_id()
+        || context.realizer.class() != instance.machinery_class()
+        || context.realizer.host_structure() != instance.host_structure()
     {
         return blocked(D1EvaluationReason::DefinitionInstanceMismatch);
     }
     if definition.machinery_class() != FunctionalMachineryClass::Fm02GlucoseAcquisition {
         return blocked(D1EvaluationReason::WrongMachineryClass);
     }
-    if context.realizer_condition != FunctionalRealizerCondition::Functional {
+    if context.realizer.condition() != FunctionalRealizerCondition::Functional {
         return blocked(D1EvaluationReason::RealizerNonfunctional);
     }
     if !instance.expression().is_execution_ready() {
@@ -478,7 +481,10 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     if !definition.accepted_substrates().is_execution_ready() {
         return unresolved(D1EvaluationReason::SubstrateNotAccepted);
     }
-    if !context.free_substrate.is_resolved() {
+    if !context.free_substrate.is_resolved()
+        || context.free_substrate.external().profile_id() != definition.profile_id()
+        || context.free_substrate.internal().profile_id() != definition.profile_id()
+    {
         return unresolved(D1EvaluationReason::FreeSubstrateUnresolved);
     }
     let Some(material_id) = context.free_substrate.external().material_id() else {
@@ -853,6 +859,10 @@ mod tests {
             provenance(&profile, "mol"), provenance(&profile, "m^3"),
         ).unwrap();
         let gradient = FreeSubstrateGradientState::new(external, internal).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional, Vec::new(),
+        );
         let result = evaluate_d1(D1EvaluationContext {
             state_revision: 42,
             definition: &definition,
@@ -860,7 +870,7 @@ mod tests {
             free_substrate: &gradient,
             chemical_activity: None,
             membrane_area: None,
-            realizer_condition: FunctionalRealizerCondition::Functional,
+            realizer: &realizer,
         });
         assert_eq!(result.state_revision(), 42);
         assert_eq!(result.status(), D1EvaluationStatus::Unresolved);
@@ -903,6 +913,10 @@ mod tests {
             provenance(&profile, "mol"), provenance(&profile, "m^3"),
         ).unwrap();
         let gradient = FreeSubstrateGradientState::new(external, internal).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional, Vec::new(),
+        );
         let result = evaluate_d1(D1EvaluationContext {
             state_revision: 7,
             definition: &definition,
@@ -910,7 +924,7 @@ mod tests {
             free_substrate: &gradient,
             chemical_activity: None,
             membrane_area: None,
-            realizer_condition: FunctionalRealizerCondition::Functional,
+            realizer: &realizer,
         });
         assert_eq!(result.status(), D1EvaluationStatus::Blocked);
         assert_eq!(result.reason(), Some(D1EvaluationReason::WrongMachineryClass));
