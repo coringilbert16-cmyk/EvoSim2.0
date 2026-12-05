@@ -61,3 +61,8 @@ CI run [#47468827647](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/r
 ## 8. Non-claims
 
 No structure composition, material identity, quantity, chemotype, membrane lipid route, PG precursor recipe, carrier amount, energy cost, geometry, mechanical law, repair route, M1 viability or checklist completion is claimed.
+
+
+### BCC39 source follow-up — structure definition version and local resolution boundary
+
+Each `StructureState` now carries a nonzero `definition_version` alongside its stable `StructureId` and aggregate kind. The prior `is_fully_resolved` name has been narrowed to `is_locally_resolved`: it checks only that represented structure compositions and PG-carrier knowledge are locally resolved; it does not assert that profile-required membrane/PG kinds, machinery dependencies, material compatibility or M1 readiness are satisfied. CI run #47468992321 again reports both jobs failed with unavailable steps/logs; direct retrieval returns `BlobNotFound`. No verification claim changes.
