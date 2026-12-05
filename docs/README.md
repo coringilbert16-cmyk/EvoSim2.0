@@ -246,3 +246,8 @@ See [BCC66 — Founder Profile Catalog Validation](research/BALANCED-CLOSURE-CYC
 ### BCC67 — Run-pinned profile catalog and founder validation integration
 
 See [BCC67](research/BALANCED-CLOSURE-CYCLE-67-RUN-PINNED-PROFILE-CATALOG-AND-FOUNDER-VALIDATION.md). Environment metadata and RunConfiguration now retain an optional exact profile-version pin; RunConfiguration/environment matching includes it. SimulationConfig can attach only a ProfileCatalog matching the run's catalog pin and exact profile ID/version. SimulationState and snapshots retain the catalog, restore revalidates it, and state-level founder validation uses only these run-owned pins. Legacy configs without a profile version remain explicitly unpinned and cannot attach/use this gate. CI/tests remain unverified.
+
+
+### BCC68 — Profile-required capabilities and founder completeness
+
+See [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND-FOUNDER-COMPLETENESS.md). ProfileDefinition can declare exact required capability ID/version pairs; construction rejects zero, duplicate, or undefined requirements. Run-bound founder validation now rejects founders missing any declared typed capability instance. Existing profiles default to no declared requirements until populated. This is structural completeness only, not expression/functionality or M1 viability. CI/tests unverified.
