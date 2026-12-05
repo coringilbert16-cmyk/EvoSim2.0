@@ -1,0 +1,181 @@
+//! Founder seed envelopes and non-publishing initialization assessment.
+//!
+//! This module deliberately stops before publishing organism roots. The
+//! current project contract still lacks closed state records for structures,
+//! essential machinery, opaque information/carrier state, and biological
+//! condition. A spatially valid resource substate is therefore not a complete
+//! founder and must never be exposed as an initialized organism.
+
+use std::collections::HashSet;
+
+use crate::{
+    configuration::RunConfiguration,
+    environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
+    identity::{OrganismId, ProfileId, RunId},
+    organism::OrganismResourceState,
+};
+
+/// Required founder domains that are not yet represented by closed state
+/// records in the implementation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FounderStateDomain {
+    Structures,
+    EssentialMachinery,
+    HeritableInformationAndCarrier,
+    BiologicalCondition,
+}
+
+/// Readiness is intentionally explicit: unresolved domains are not treated as
+/// absent, empty, or zero-valued.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FounderDomainStatus {
+    Unresolved,
+}
+
+/// A profile/run-pinned founder candidate. This is a seed envelope, not a
+/// materialized organism state root.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FounderSeedEnvelope {
+    run_id: RunId,
+    profile_id: ProfileId,
+    organism_id: OrganismId,
+    spatial_state: OrganismSpatialState,
+    resources: OrganismResourceState,
+}
+
+impl FounderSeedEnvelope {
+    pub fn new(
+        run_id: RunId,
+        profile_id: ProfileId,
+        organism_id: OrganismId,
+        spatial_state: OrganismSpatialState,
+        resources: OrganismResourceState,
+    ) -> Self {
+        Self {
+            run_id,
+            profile_id,
+            organism_id,
+            spatial_state,
+            resources,
+        }
+    }
+
+    pub fn run_id(&self) -> &RunId { &self.run_id }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn spatial_state(&self) -> &OrganismSpatialState { &self.spatial_state }
+    pub fn resources(&self) -> &OrganismResourceState { &self.resources }
+}
+
+/// Readiness result for one candidate. The four unresolved domains are
+/// mandatory blockers until their actual state contracts are implemented.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FounderReadinessReport {
+    organism_id: OrganismId,
+    unresolved_domains: Vec<FounderStateDomain>,
+}
+
+impl FounderReadinessReport {
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+
+    pub fn status(&self, domain: FounderStateDomain) -> FounderDomainStatus {
+        debug_assert!(self.unresolved_domains.contains(&domain));
+        FounderDomainStatus::Unresolved
+    }
+
+    pub fn unresolved_domains(&self) -> &[FounderStateDomain] {
+        &self.unresolved_domains
+    }
+
+    pub fn is_publishable(&self) -> bool {
+        self.unresolved_domains.is_empty()
+    }
+}
+
+/// Result of validating a complete founder batch against a cloned occupancy
+/// projection. No organism or occupancy state is published by this operation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FounderBatchAssessment {
+    reports: Vec<FounderReadinessReport>,
+}
+
+impl FounderBatchAssessment {
+    pub fn reports(&self) -> &[FounderReadinessReport] { &self.reports }
+
+    /// A batch is publishable only when every candidate has every required
+    /// founder domain resolved. Current implementation always reports the
+    /// four unimplemented domains as unresolved.
+    pub fn is_publishable(&self) -> bool {
+        !self.reports.is_empty() && self.reports.iter().all(FounderReadinessReport::is_publishable)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderAssessmentError {
+    EmptyFounderBatch,
+    DuplicateOrganismId,
+    RunIdMismatch,
+    ProfileIdMismatch,
+    InvalidSpatialState(EnvironmentError),
+}
+
+impl std::fmt::Display for FounderAssessmentError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EmptyFounderBatch => f.write_str("founder batch must contain at least one candidate"),
+            Self::DuplicateOrganismId => f.write_str("founder batch contains a duplicate organism ID"),
+            Self::RunIdMismatch => f.write_str("founder seed run ID does not match the active run"),
+            Self::ProfileIdMismatch => f.write_str("founder seed profile ID does not match the active profile"),
+            Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for FounderAssessmentError {}
+
+/// Validate identity pins and stage every candidate's explicit footprint in a
+/// private clone of the existing occupancy projection. Any failure discards
+/// the clone. Successful spatial staging still cannot publish founders while
+/// required biological domains remain unresolved.
+pub fn assess_founder_batch(
+    run: &RunConfiguration,
+    world: &World,
+    existing_occupancy: &SpatialOccupancy,
+    seeds: &[FounderSeedEnvelope],
+) -> Result<FounderBatchAssessment, FounderAssessmentError> {
+    if seeds.is_empty() {
+        return Err(FounderAssessmentError::EmptyFounderBatch);
+    }
+
+    let mut seen = HashSet::with_capacity(seeds.len());
+    let mut staged_occupancy = existing_occupancy.clone();
+    let mut reports = Vec::with_capacity(seeds.len());
+
+    for seed in seeds {
+        if seed.run_id() != run.run_id() {
+            return Err(FounderAssessmentError::RunIdMismatch);
+        }
+        if seed.profile_id() != run.profile_id() {
+            return Err(FounderAssessmentError::ProfileIdMismatch);
+        }
+        if !seen.insert(seed.organism_id().clone()) {
+            return Err(FounderAssessmentError::DuplicateOrganismId);
+        }
+
+        staged_occupancy
+            .register(world, seed.organism_id().clone(), seed.spatial_state().clone())
+            .map_err(FounderAssessmentError::InvalidSpatialState)?;
+
+        reports.push(FounderReadinessReport {
+            organism_id: seed.organism_id().clone(),
+            unresolved_domains: vec![
+                FounderStateDomain::Structures,
+                FounderStateDomain::EssentialMachinery,
+                FounderStateDomain::HeritableInformationAndCarrier,
+                FounderStateDomain::BiologicalCondition,
+            ],
+        });
+    }
+
+    Ok(FounderBatchAssessment { reports })
+}
