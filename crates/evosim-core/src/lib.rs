@@ -15,6 +15,7 @@ pub mod material;
 pub mod organism;
 pub mod operation_execution;
 pub mod quantity;
+pub mod runtime;
 pub mod transaction;
 pub mod request;
 
@@ -22,14 +23,18 @@ use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };
 use environment::World;
-use identity::RunId;
+use identity::{RunId, SnapshotId};
+use operation_execution::OperationExecution;
+use request::OperationRequest;
+use runtime::SimulationRuntimeState;
+use transaction::{AtomicCommitError, Transaction, TransactionRegistry, VersionedState};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Supported schema for immutable environment-configuration records.
 pub const ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION: u32 = 1;
 /// Supported schema for persisted simulation-state snapshots. This version is independent
 /// of the environment-configuration schema retained inside a snapshot.
-pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 1;
+pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SimulationError {
@@ -37,6 +42,7 @@ pub enum SimulationError {
     UnsupportedConfigurationSchema { actual: u32, expected: u32 },
     InvalidConfiguration(ConfigurationError),
     InvalidSnapshot(String),
+    AtomicCommit(String),
 }
 
 impl fmt::Display for SimulationError {
@@ -51,6 +57,7 @@ impl fmt::Display for SimulationError {
                 write!(f, "invalid run configuration: {error}")
             }
             Self::InvalidSnapshot(message) => write!(f, "invalid snapshot: {message}"),
+            Self::AtomicCommit(message) => write!(f, "simulation atomic commit failed: {message}"),
         }
     }
 }
@@ -94,18 +101,20 @@ pub struct SimulationState<P> {
     engine_version: String,
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
-    world: World,
+    runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
 
 impl<P: Clone> SimulationState<P> {
     pub fn initialize(config: SimulationConfig<P>) -> Self {
+        let revision = SnapshotId::new(format!("simulation:{}:snapshot:0", config.run_configuration.run_id()))
+            .expect("validated RunId makes initial snapshot identity nonblank");
         Self {
             schema_version: SIMULATION_SNAPSHOT_SCHEMA_VERSION,
             engine_version: ENGINE_VERSION.to_owned(),
             run_configuration: config.run_configuration,
             environment_configuration: config.environment_configuration,
-            world: config.initial_world,
+            runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
     }
@@ -137,7 +146,40 @@ impl<P: Clone> SimulationState<P> {
     }
 
     pub fn world(&self) -> &World {
-        &self.world
+        self.runtime_state.value().world()
+    }
+
+    /// The single versioned owner of world, organism aggregates and spatial occupancy.
+    pub fn runtime_state(&self) -> &SimulationRuntimeState {
+        self.runtime_state.value()
+    }
+
+    pub fn state_revision(&self) -> &SnapshotId {
+        self.runtime_state.revision()
+    }
+
+    pub fn transactions(&self) -> &TransactionRegistry {
+        self.runtime_state.transactions()
+    }
+
+    /// Publish one fully validated cross-owner candidate through the AUD-089 commit boundary.
+    pub fn commit_runtime_state(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate: SimulationRuntimeState,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), SimulationError> {
+        self.runtime_state.commit(
+            expected_basis,
+            resulting_revision,
+            candidate,
+            request,
+            execution,
+            transaction,
+        ).map_err(|error: AtomicCommitError| SimulationError::AtomicCommit(error.to_string()))
     }
 
     pub const fn tick(&self) -> u64 {
@@ -150,7 +192,7 @@ impl<P: Clone> SimulationState<P> {
             engine_version: self.engine_version.clone(),
             run_configuration: self.run_configuration.clone(),
             environment_configuration: self.environment_configuration.clone(),
-            world: self.world.clone(),
+            runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
     }
@@ -181,7 +223,7 @@ impl<P: Clone> SimulationState<P> {
             engine_version: snapshot.engine_version,
             run_configuration: snapshot.run_configuration,
             environment_configuration: snapshot.environment_configuration,
-            world: snapshot.world,
+            runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
     }
@@ -211,7 +253,15 @@ impl<P> SimulationSnapshot<P> {
     }
 
     pub fn world(&self) -> &World {
-        &self.world
+        self.runtime_state.value().world()
+    }
+
+    pub fn runtime_state(&self) -> &SimulationRuntimeState {
+        self.runtime_state.value()
+    }
+
+    pub fn state_revision(&self) -> &SnapshotId {
+        self.runtime_state.revision()
     }
 
     pub const fn tick(&self) -> u64 {
