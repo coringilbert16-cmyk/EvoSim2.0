@@ -495,3 +495,8 @@ The physical realizer and evidence remain unresolved. Before D1 can be evaluated
 PTS group translocation and proton-coupled GlcU remain non-equivalent alternative architectures, not D1 realizers. They are not substituted for the approved passive strategy. The next runtime step is a read-only Eligible/Blocked/Unresolved evaluator pinned to one SimulationState revision; it must not mutate or commit. BCC53 remains accounting-only until that evaluator and free-glucose/phase-volume reconciliation are integrated with BCC51/BCC52 publication.
 
 See [BCC55 — D1 Passive-Uptake Evidence Contract](BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md). No D1 execution, checklist completion or M1 viability is claimed.
+
+
+### 11.17 BCC56 — bacterial passive glucose-facilitator evidence screen (2026-12-05)
+
+[BCC56](BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md) identifies *Zymomonas mobilis* Glf as an evidence-backed bacterial passive glucose-facilitator archetype. Native-organism and recombinant studies support facilitated diffusion and separation from glucokinase; substrate-selectivity findings differ across studies, and reported kinetic values are experimental-system-specific. This supports the physical plausibility of the approved D1 mechanism but does not select Glf, *Z. mobilis*, or any M1 parameter. Remaining gates are M1 profile strategy, selectivity/competition, expression/abundance, membrane area, free-glucose/phase basis, operating range and sourced rate law. D1 remains unenabled; no checklist or viability status changes.
