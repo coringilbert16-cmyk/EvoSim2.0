@@ -430,3 +430,7 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### BCC56 — Bacterial passive glucose-facilitator evidence screen (2026-12-05)
 
 [BCC56](BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md) identifies *Zymomonas mobilis* Glf as a real bacterial facilitated-diffusion glucose-transport archetype. Evidence supports passive glucose entry independent of glucokinase, but cross-study substrate selectivity differs and kinetic values are not transferable to M1. No organism, transporter or numerical profile parameter is selected. The next closure is to resolve the model's abstract-vs-reference-organism profile strategy and the remaining BCC55 physical evidence inputs.
+
+### BCC57 — M1 reference-profile and D1 realizer abstraction (2026-12-05)
+
+[BCC57](BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) resolves the M1 profile ambiguity from the Master Charter. The MVS is a genome-configured heterotrophic-prokaryote reference profile, not a named species. Therefore Glf is a mechanistic/calibration precedent only; the D1 realizer should be a generalized, profile-configured passive facilitated-transport capability with aggregate traits. No named species, protein or numeric value is selected.
