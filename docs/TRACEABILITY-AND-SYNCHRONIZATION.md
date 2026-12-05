@@ -241,3 +241,8 @@ The runtime scaffolding row in §2A now has an additional implementation home: `
 ## BCC48 source crosswalk correction — 2026-12-05
 
 `request.rs` now supplies an in-memory OperationRequest reference envelope and the five AUD-087 outcomes. It is exported from `lib.rs`. The request keeps process/external origin distinct and stores outcome history separately from any future OperationExecution and Transaction/Commit records. The semantic payload is not yet canonical/complete; no persistent registry, concurrency-safe deduplication, OperationExecution history, transaction reconciliation or atomic state commit exists. See [BCC48](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md). Tests are authored but unverified.
+
+
+## BCC49 source crosswalk correction — 2026-12-05
+
+`operation_execution.rs` now supplies per-request OperationExecution identity/linkage and append-only ordered event references for evaluation, proposal, arbitration, diagnostics and request outcomes. It is exported from `lib.rs`. Local event ordinals are not simulation ticks or timestamps; durable history, detailed result schemas, Transaction/Commit records and atomic state mutation remain unimplemented. See [BCC49](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md). Tests are authored but unverified.
