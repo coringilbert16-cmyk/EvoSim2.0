@@ -399,3 +399,8 @@ This is a meaningful closure of the accounting method, not the numerical demand 
 ### BCC27 — PG stereochemical precursor routes (2026-12-04)
 
 [BCC27](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) decomposes PG D-form supply and incorporation into distinct candidate operations: alanine racemization, D-Ala-D-Ala ligation, glutamate racemization and incorporation, aspartate racemization, D-Asp ligation to a Lys-bearing precursor, and optional species-specific D-Asp amidation. The accounting preserves stereochemical identity, shared L-form pools, PLP dependency for alanine racemase, cofactor independence of characterized MurI/RacD routes, and ATP coupling of Ddl/AslA. No organism, enzyme inventory, PG chemotype, numerical coefficient, or complete route is selected. Downstream PG assembly, cofactor lifecycle, AslA energy ledger, and shared finite resource feasibility remain open.
+
+
+### BCC28 — machinery and membrane/fermentation resource comparison (2026-12-04)
+
+[BCC28](BALANCED-CLOSURE-CYCLE-28-MACHINERY-AND-MEMBRANE-ENERGY-COMPARISON.md) compares FM-02/D1 and FM-03/D2 on a common qualitative basis and leaves them unranked because their target compositions, dependency graphs and renewal resource burdens are not yet comparable. FM-11 is a shared enabling dependency and must be charged once. BCC28 also defines the shared carbon, ATP and redox accounting obligations between D2 and membrane synthesis; the endogenous FASII plus glucose-derived G3P route remains a candidate proposal, not an adopted route. Cysteine source direction remains approved, while persistence/acquisition/use are open. No target, membrane route, flux, coefficient, runtime behavior or M1 viability is selected/closed.
