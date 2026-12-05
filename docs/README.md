@@ -100,3 +100,8 @@ See [BCC37 — Founder Source Reconciliation and State-Domain Closure](research/
 ### BCC38 — Acquired-material inventory and founder ownership
 
 See [BCC38 — Acquired-Material Inventory and Founder Ownership](research/BALANCED-CLOSURE-CYCLE-38-ACQUIRED-MATERIAL-INVENTORY-AND-FOUNDER-OWNERSHIP.md) for the new acquired-material owner, cross-pool ownership validation, founder seed integration and verification boundary.
+
+
+### BCC39 — Aggregate structure and PG carrier state
+
+See [BCC39 — Aggregate Structure State and Peptidoglycan Carrier Accounting](research/BALANCED-CLOSURE-CYCLE-39-AGGREGATE-STRUCTURE-AND-PG-CARRIER-STATE.md) for the coarse-grained structure owner, cross-domain material uniqueness and AUD-129 carrier partitions.
