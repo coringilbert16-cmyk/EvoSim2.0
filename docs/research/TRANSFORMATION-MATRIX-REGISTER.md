@@ -4662,3 +4662,8 @@ BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the Organ
 ### 5.3 D1 evidence-contract cross-reference
 
 BCC55 specifies the minimum source-backed evidence and read-only feasibility evaluator required before the D1 definition can be executed. The D1 row's R6 credit is an accounting destination, not a substitute for a distinct internal free-glucose activity/concentration state. Source availability and destination headroom bound a derived physical uptake proposal; they do not define transporter capacity. D1 remains blocked until the selected M1 profile supplies catalog identity, phase/compartment mapping, comparable external/internal free-glucose state, membrane and FM-02 transport traits, supported passive law/conditions and interval. See [BCC55 — D1 Passive-Uptake Evidence Contract](BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md).
+
+
+### D1 evidence-screen addendum — BCC56
+
+A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The D1 functional mechanism is compatible with passive whole-glucose transfer, and Glf-mediated transport is separable from glucokinase. Substrate selectivity is not conclusively glucose-exclusive across the studies; reported kinetics are assay-specific and cannot be transferred into M1. No M1 transporter/species/parameter is selected. See [BCC56](BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md).
