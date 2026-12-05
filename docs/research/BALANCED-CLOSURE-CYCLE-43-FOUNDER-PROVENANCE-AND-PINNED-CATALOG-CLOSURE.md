@@ -51,7 +51,7 @@ The remaining scientific source and profile gate is now named `FounderMaterialSo
 - Existing tests distinguish biological founder stock from abiotic composite stock and reject origin/owner mismatches.
 - Existing partial-founder tests retain explicit blocked requirements.
 
-Tests are authored, not verified. CI run [#47470997360](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47470997360) for the catalog-validation revision reports both Rust and GUI jobs failed, but both jobs have null step lists/log URLs and log retrieval returns `BlobNotFound`. The workflow includes diagnostic capture and artifact upload, but the jobs expose no executed steps or artifacts, so the failure appears to occur before command execution; its precise cause remains unknown. A later test-only import cleanup and an additional unresolved-state regression test have not yet been verified.
+Tests are authored, not verified. CI run [#47471221224](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47471221224) for the owner/catalog validation and unresolved-state test revision reports both Rust and GUI jobs failed, but both jobs have null step lists/log URLs and log retrieval returns `BlobNotFound`. The workflow includes diagnostic capture and artifact upload, but the jobs expose no executed steps or artifacts, so the failure appears to occur before command execution; its precise cause remains unknown. The final test-only import cleanup and documentation sync commits have not yet been verified.
 
 ## 4. Remaining founder closure
 
