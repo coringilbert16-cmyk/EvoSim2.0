@@ -57,3 +57,8 @@ The next source pass should keep these domains integrated and coarse-grained. Do
 ## 7. Non-claims
 
 No material source identity, T0 quantity, recipe, founder composition, ATP amount, energy cost, reaction route, kinetic law or new biological mechanism is approved here. No complete organism root, initializer, snapshot integration, transaction runtime, passing test, M1 viability or Step 0.1 checklist completion is claimed.
+
+
+## 8. BCC39 follow-up — aggregate structures and PG carrier
+
+BCC39 adds `StructureState`, `OrganismStructureState`, and `PeptidoglycanCarrierPool` to `organism.rs`. The structure aggregate validates unique structure IDs and single ownership of material ID/version entries across R1–R10, acquired material, structure-owned compositions and the separate PG carrier. PG carrier accounting retains the AUD-129 available, engaged and recovery/recycling partitions under one material identity/version and one quantity basis. These records are not yet included in `FounderSeedEnvelope`; the founder structure gate therefore remains unresolved. See BCC39. CI run #47468827647 is opaque/failed with unavailable job logs; no tests are verified.
