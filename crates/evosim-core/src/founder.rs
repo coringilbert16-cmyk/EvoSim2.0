@@ -650,7 +650,7 @@ impl FounderSeedProvenance {
         catalog: &MaterialCatalog,
     ) -> Result<(), FounderProvenanceError> {
         let FounderSeedProvenanceContents::Present(records) = &self.contents else {
-            return Err(FounderProvenanceError::OwnerStateUnresolved);
+            return Ok(());
         };
         for record in records {
             if catalog
