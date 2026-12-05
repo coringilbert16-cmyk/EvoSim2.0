@@ -170,3 +170,8 @@ See [BCC50 — Transaction Record and Request Uniqueness Index](research/BALANCE
 ### BCC51 — In-memory atomic commit coordinator
 
 See [BCC51 — In-Memory Atomic Commit Coordinator](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINATOR.md) for the generic versioned-state commit boundary that stages request, execution and transaction history before replacing the in-memory state, with durability, SimulationState integration and biological accounting still outstanding.
+
+
+### BCC52 — SimulationState biological runtime root integration
+
+See [BCC52 — SimulationState Biological Runtime Root Integration](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIME-ROOT-INTEGRATION.md) for the unified versioned SimulationState owner of World, organism aggregates, spatial occupancy and transaction history.
