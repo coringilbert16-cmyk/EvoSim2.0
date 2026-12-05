@@ -8,6 +8,7 @@ use std::fmt;
 
 pub mod configuration;
 pub mod environment;
+pub mod founder;
 pub mod identity;
 pub mod material;
 pub mod organism;
