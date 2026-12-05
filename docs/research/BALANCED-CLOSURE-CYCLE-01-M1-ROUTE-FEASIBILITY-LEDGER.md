@@ -470,3 +470,7 @@ Direct read-back of the authoritative Materials — Resource Families & Accounti
 
 
 CI LOG RETRIEVAL FOLLOW-UP — BCC34 — 2026-12-04: Direct job-log retrieval for both jobs in runs #47456169145 and #47456246015 returned HTTP 404 BlobNotFound for all four jobs. Step lists and job log URLs remain null. No failing command, test outcome or cause can be established; CI observability remains blocked.
+
+
+## BCC35 — Founder resource quantities and ATP reserve — 2026-12-04
+Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-35-FOUNDER-RESOURCE-QUANTITIES-AND-ATP-RESERVE.md`. Resource category is a functional accounting class; each present pool holds catalog-pinned MaterialInventoryEntry values with the material's own MaterialQuantity basis (mol/kg/count). No category-wide unit is assumed and unlike bases are never added. Present, explicit absence, unresolved and present-zero semantics are distinct. ATP is one AtpReserve in mol ATP, separate from R1–R10 and joule accounting; zero is a valid present reserve, not a default. Added `crates/evosim-core/src/organism.rs` with InternalResourceType, ResourcePoolContents, ResourcePoolState and AtpReserve; exported from lib.rs. Tests authored for vocabulary, per-entry bases, presence states, duplicate/empty entries and ATP checked arithmetic; no tests claimed passed because CI diagnostics remain unavailable. Cross-category ownership/material compatibility validation, founder seed wrapper/root/initializer, profile quantities, transaction execution and M1 viability remain open. No checklist completion changes.
