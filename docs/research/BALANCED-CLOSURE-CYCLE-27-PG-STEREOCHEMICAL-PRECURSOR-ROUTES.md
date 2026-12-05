@@ -90,7 +90,7 @@ In particular:
 
 **Closed by this pass:** evidence-backed candidate transformation boundaries and stereochemical distinctions for D-Ala, D-Ala-D-Ala, D-Glu, D-Asp and the D-Asp-bearing PG precursor. The accounting rules prohibit mass creation through racemization, free-D-Asp-to-bridge shortcuts, and conflation of precursor availability with completed PG.
 
-**Still open:** species/profile selection; actual enzyme/aggregate realizer membership; PLP source and lifecycle; ATP stoichiometry and coproducts for ligations; exact PG chemotype and target/bridge basis; nucleotide precursor and carrier supply; downstream polymerization/crosslinking; all finite-horizon balances; implementation and execution.
+**Still open:** species/profile selection; actual enzyme/aggregate realizer membership; PLP source and lifecycle; AslA ATP/coproduct ledger (while the characterized Ddl reaction has ATP → ADP + Pi); exact PG chemotype and target/bridge basis; nucleotide precursor and carrier supply; downstream polymerization/crosslinking; all finite-horizon balances; implementation and execution.
 
 No new source species, medium recipe, molecular sequence, numeric coefficient, enzyme inventory, energy yield, reaction kinetics or biological mechanism is selected. No PG renewal route, D8 maintenance cycle, test execution or M1 viability is claimed complete.
 
