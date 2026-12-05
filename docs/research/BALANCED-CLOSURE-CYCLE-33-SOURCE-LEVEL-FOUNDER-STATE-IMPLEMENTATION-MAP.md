@@ -133,3 +133,8 @@ The source baseline and disposition above are historical and are superseded wher
 **Verification correction:** BCC35/BCC36 tests are authored but not verified. CI run #47457612392 reports both jobs failed with null step lists/log URLs; direct job-log retrieval returned `BlobNotFound`. This does not identify a source-code defect or prove that build/test commands ran. The current execution environment also lacks `rustc` and `cargo`; no independent Rust verification is available.
 
 **Disposition:** BCC33's architectural mapping remains useful. Its statements that organism/founder source modules are absent, and its next-step sequencing before BCC34–BCC36, are historical only. Use BCC37 and the current source files as the present implementation baseline. No Step 0.1 checklist completion or M1 viability claim is made.
+
+
+### BCC38 source follow-up — acquired-material owner (2026-12-04)
+
+The founder envelope now composes `OrganismMaterialState`, not `OrganismResourceState` directly. `OrganismMaterialState` groups the R1–R10/ATP resource aggregate with one distinct `AcquiredMaterialInventory`; construction rejects duplicate material ID/version ownership between any R-pool and the acquired-material inventory. The acquired inventory distinguishes Present, ExplicitlyAbsent and Unresolved, rejects empty Present and duplicate entries, and retains each entry's catalog version and quantity basis. Founder readiness continues to block publication because acquired-material profile compatibility/provenance and the four structural/information/condition domains remain unresolved. No quantity, material identity or source provenance is selected.
