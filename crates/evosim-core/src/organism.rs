@@ -8,8 +8,9 @@
 use std::collections::HashSet;
 
 use crate::{
+    identity::{MaterialDefinitionId, StructureId},
     material::MaterialInventoryEntry,
-    quantity::{AmountOfSubstanceMol, QuantityError},
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
 };
 
 /// The ten approved internal functional resource categories.
@@ -362,6 +363,314 @@ impl OrganismMaterialState {
     }
 }
 
+/// Coarse structure classes used by the initial organism architecture.
+/// More detailed structure varieties remain profile-defined; no molecular
+/// agents or fixed enzyme inventories are implied.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StructureKind {
+    CytoplasmicMembrane,
+    PeptidoglycanSacculus,
+    InternalAssembly,
+    Accessory,
+}
+
+/// Accounted material incorporated into one structure. An unresolved
+/// composition is explicit and blocks any operation that requires its
+/// constituent vector.
+#[derive(Debug, Clone, PartialEq)]
+pub enum StructureComposition {
+    Present(Vec<MaterialInventoryEntry>),
+    Unresolved,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StructuralIntegrity {
+    Intact,
+    Damaged,
+    Degraded,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StructuralFunction {
+    Functional,
+    Impaired,
+    Nonfunctional,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StructureStateError {
+    EmptyPresentComposition,
+    EmptyPresentStructureSet,
+    DuplicateStructureId,
+    DuplicateStructureMaterial,
+    DuplicateMaterialOwnership,
+    InvalidCarrierMaterialVersion,
+    IncompatibleCarrierBasis,
+    CarrierQuantity(QuantityError),
+}
+
+impl std::fmt::Display for StructureStateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EmptyPresentComposition => {
+                f.write_str("a present structure composition must contain at least one material entry")
+            }
+            Self::EmptyPresentStructureSet => {
+                f.write_str("a present organism structure set must contain at least one structure")
+            }
+            Self::DuplicateStructureId => {
+                f.write_str("organism structure state contains a duplicate structure ID")
+            }
+            Self::DuplicateStructureMaterial => {
+                f.write_str("one structure composition cannot repeat a material ID/version")
+            }
+            Self::DuplicateMaterialOwnership => {
+                f.write_str("a material ID/version cannot be owned by multiple organism domains")
+            }
+            Self::InvalidCarrierMaterialVersion => {
+                f.write_str("peptidoglycan carrier material version must be greater than zero")
+            }
+            Self::IncompatibleCarrierBasis => {
+                f.write_str("peptidoglycan carrier partitions must use the same quantity basis")
+            }
+            Self::CarrierQuantity(error) => write!(f, "invalid peptidoglycan carrier quantity: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for StructureStateError {}
+
+/// One aggregate structure. Geometry, permeability, mechanical calibration and
+/// numeric capacity are intentionally absent until an enabled operation
+/// requires a supported representation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StructureState {
+    id: StructureId,
+    kind: StructureKind,
+    composition: StructureComposition,
+    integrity: StructuralIntegrity,
+    function: StructuralFunction,
+}
+
+impl StructureState {
+    pub fn new(
+        id: StructureId,
+        kind: StructureKind,
+        composition: StructureComposition,
+        integrity: StructuralIntegrity,
+        function: StructuralFunction,
+    ) -> Result<Self, StructureStateError> {
+        if let StructureComposition::Present(entries) = &composition {
+            if entries.is_empty() {
+                return Err(StructureStateError::EmptyPresentComposition);
+            }
+            for (index, entry) in entries.iter().enumerate() {
+                if entries[..index].iter().any(|prior| {
+                    prior.material_id() == entry.material_id()
+                        && prior.material_version() == entry.material_version()
+                }) {
+                    return Err(StructureStateError::DuplicateStructureMaterial);
+                }
+            }
+        }
+        Ok(Self {
+            id,
+            kind,
+            composition,
+            integrity,
+            function,
+        })
+    }
+
+    pub fn id(&self) -> &StructureId {
+        &self.id
+    }
+
+    pub const fn kind(&self) -> StructureKind {
+        self.kind
+    }
+
+    pub fn composition(&self) -> &StructureComposition {
+        &self.composition
+    }
+
+    pub const fn integrity(&self) -> StructuralIntegrity {
+        self.integrity
+    }
+
+    pub const fn function(&self) -> StructuralFunction {
+        self.function
+    }
+}
+
+/// Knowledge state for the organism's structure collection. M1 requires
+/// profile validation of the selected membrane and PG sacculus; this generic
+/// container does not hard-code those requirements for every future profile.
+#[derive(Debug, Clone, PartialEq)]
+pub enum OrganismStructureContents {
+    Present(Vec<StructureState>),
+    Unresolved,
+}
+
+/// The reusable PG carrier is a separate aggregate material owner, not R10 and
+/// not part of the PG sacculus composition. Its three accounting partitions
+/// follow AUD-129; total quantity is derived from the partitions.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PeptidoglycanCarrierPool {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    available: MaterialQuantity,
+    engaged: MaterialQuantity,
+    recovery_recycling: MaterialQuantity,
+}
+
+impl PeptidoglycanCarrierPool {
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        available: MaterialQuantity,
+        engaged: MaterialQuantity,
+        recovery_recycling: MaterialQuantity,
+    ) -> Result<Self, StructureStateError> {
+        if material_version == 0 {
+            return Err(StructureStateError::InvalidCarrierMaterialVersion);
+        }
+        if available.basis() != engaged.basis()
+            || available.basis() != recovery_recycling.basis()
+        {
+            return Err(StructureStateError::IncompatibleCarrierBasis);
+        }
+        available
+            .checked_add(engaged)
+            .and_then(|sum| sum.checked_add(recovery_recycling))
+            .map_err(StructureStateError::CarrierQuantity)?;
+        Ok(Self {
+            material_id,
+            material_version,
+            available,
+            engaged,
+            recovery_recycling,
+        })
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId {
+        &self.material_id
+    }
+
+    pub const fn material_version(&self) -> u32 {
+        self.material_version
+    }
+
+    pub const fn available(&self) -> MaterialQuantity {
+        self.available
+    }
+
+    pub const fn engaged(&self) -> MaterialQuantity {
+        self.engaged
+    }
+
+    pub const fn recovery_recycling(&self) -> MaterialQuantity {
+        self.recovery_recycling
+    }
+
+    pub fn total(&self) -> Result<MaterialQuantity, QuantityError> {
+        self.available
+            .checked_add(self.engaged)?
+            .checked_add(self.recovery_recycling)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PeptidoglycanCarrierContents {
+    Present(PeptidoglycanCarrierPool),
+    ExplicitlyAbsent,
+    Unresolved,
+}
+
+/// One organism-owned structure aggregate plus its distinct reusable PG
+/// carrier owner. Construction checks material uniqueness against R1–R10,
+/// acquired material, all structure compositions and the PG carrier pool.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismStructureState {
+    structures: OrganismStructureContents,
+    pg_carrier: PeptidoglycanCarrierContents,
+}
+
+impl OrganismStructureState {
+    pub fn new(
+        structures: OrganismStructureContents,
+        pg_carrier: PeptidoglycanCarrierContents,
+        materials: &OrganismMaterialState,
+    ) -> Result<Self, StructureStateError> {
+        let mut owners = HashSet::new();
+        for pool in materials.resources().pools() {
+            if let ResourcePoolContents::Present(entries) = pool.contents() {
+                for entry in entries {
+                    owners.insert((entry.material_id().clone(), entry.material_version()));
+                }
+            }
+        }
+        if let AcquiredMaterialContents::Present(entries) =
+            materials.acquired_material().contents()
+        {
+            for entry in entries {
+                owners.insert((entry.material_id().clone(), entry.material_version()));
+            }
+        }
+
+        if let OrganismStructureContents::Present(structures) = &structures {
+            if structures.is_empty() {
+                return Err(StructureStateError::EmptyPresentStructureSet);
+            }
+            let mut structure_ids = HashSet::new();
+            for structure in structures {
+                if !structure_ids.insert(structure.id().clone()) {
+                    return Err(StructureStateError::DuplicateStructureId);
+                }
+                if let StructureComposition::Present(entries) = structure.composition() {
+                    for entry in entries {
+                        let key = (entry.material_id().clone(), entry.material_version());
+                        if !owners.insert(key) {
+                            return Err(StructureStateError::DuplicateMaterialOwnership);
+                        }
+                    }
+                }
+            }
+        }
+
+        if let PeptidoglycanCarrierContents::Present(carrier) = &pg_carrier {
+            let key = (carrier.material_id().clone(), carrier.material_version());
+            if !owners.insert(key) {
+                return Err(StructureStateError::DuplicateMaterialOwnership);
+            }
+        }
+
+        Ok(Self {
+            structures,
+            pg_carrier,
+        })
+    }
+
+    pub fn structures(&self) -> &OrganismStructureContents {
+        &self.structures
+    }
+
+    pub fn pg_carrier(&self) -> &PeptidoglycanCarrierContents {
+        &self.pg_carrier
+    }
+
+    pub fn is_fully_resolved(&self) -> bool {
+        matches!(
+            &self.structures,
+            OrganismStructureContents::Present(structures)
+                if !structures.is_empty()
+                    && structures.iter().all(|structure| {
+                        matches!(structure.composition(), StructureComposition::Present(_))
+                    })
+        ) && !matches!(self.pg_carrier, PeptidoglycanCarrierContents::Unresolved)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -636,4 +945,144 @@ mod tests {
             AcquiredMaterialContents::Present(_)
         ));
     }
+    fn structure(
+        id: &str,
+        kind: StructureKind,
+        composition: StructureComposition,
+    ) -> StructureState {
+        StructureState::new(
+            StructureId::new(id).unwrap(),
+            kind,
+            composition,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn structure_composition_requires_entries_and_rejects_duplicates() {
+        assert_eq!(
+            StructureState::new(
+                StructureId::new("structure:membrane").unwrap(),
+                StructureKind::CytoplasmicMembrane,
+                StructureComposition::Present(Vec::new()),
+                StructuralIntegrity::Intact,
+                StructuralFunction::Functional,
+            ),
+            Err(StructureStateError::EmptyPresentComposition)
+        );
+
+        let item = entry(
+            "material:lipid",
+            1,
+            MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+        );
+        assert_eq!(
+            StructureState::new(
+                StructureId::new("structure:membrane").unwrap(),
+                StructureKind::CytoplasmicMembrane,
+                StructureComposition::Present(vec![item.clone(), item]),
+                StructuralIntegrity::Intact,
+                StructuralFunction::Functional,
+            ),
+            Err(StructureStateError::DuplicateStructureMaterial)
+        );
+    }
+
+    #[test]
+    fn pg_carrier_partitions_are_conserved_and_share_one_basis() {
+        let carrier = PeptidoglycanCarrierPool::new(
+            MaterialDefinitionId::new("material:pg-carrier").unwrap(),
+            1,
+            MaterialQuantity::Count(3),
+            MaterialQuantity::Count(2),
+            MaterialQuantity::Count(4),
+        )
+        .unwrap();
+        assert_eq!(carrier.total().unwrap(), MaterialQuantity::Count(9));
+        assert_eq!(
+            PeptidoglycanCarrierPool::new(
+                MaterialDefinitionId::new("material:pg-carrier").unwrap(),
+                1,
+                MaterialQuantity::Count(1),
+                MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+                MaterialQuantity::Count(1),
+            ),
+            Err(StructureStateError::IncompatibleCarrierBasis)
+        );
+    }
+
+    #[test]
+    fn structure_material_cannot_be_double_owned_by_resource_pool() {
+        let mut pools = empty_pool_set();
+        pools[4] = ResourcePoolState::new(
+            InternalResourceType::FunctionalLipids,
+            ResourcePoolContents::Present(vec![entry(
+                "material:lipid",
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+            )]),
+        )
+        .unwrap();
+        let resources = OrganismResourceState::new(
+            pools,
+            AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+        )
+        .unwrap();
+        let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved)
+            .unwrap();
+        let materials = OrganismMaterialState::new(resources, acquired).unwrap();
+        let structures = OrganismStructureContents::Present(vec![structure(
+            "structure:membrane",
+            StructureKind::CytoplasmicMembrane,
+            StructureComposition::Present(vec![entry(
+                "material:lipid",
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+            )]),
+        )]);
+        assert_eq!(
+            OrganismStructureState::new(
+                structures,
+                PeptidoglycanCarrierContents::Unresolved,
+                &materials,
+            ),
+            Err(StructureStateError::DuplicateMaterialOwnership)
+        );
+    }
+
+    #[test]
+    fn structure_state_rejects_duplicate_structure_ids() {
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(),
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+        let structures = OrganismStructureContents::Present(vec![
+            structure(
+                "structure:membrane",
+                StructureKind::CytoplasmicMembrane,
+                StructureComposition::Unresolved,
+            ),
+            structure(
+                "structure:membrane",
+                StructureKind::PeptidoglycanSacculus,
+                StructureComposition::Unresolved,
+            ),
+        ]);
+        assert_eq!(
+            OrganismStructureState::new(
+                structures,
+                PeptidoglycanCarrierContents::Unresolved,
+                &materials,
+            ),
+            Err(StructureStateError::DuplicateStructureId)
+        );
+    }
+
 }
