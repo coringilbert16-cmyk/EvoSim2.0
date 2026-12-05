@@ -198,3 +198,7 @@ See [BCC56 — Bacterial Passive Glucose-Facilitator Candidate Evidence Screen](
 ### BCC57 — M1 reference-profile and D1 realizer abstraction
 
 See [BCC57 — M1 Reference-Profile Identity and D1 Realizer Abstraction Resolution](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) for the Master Charter reconciliation: M1 is a genome-configured reference profile, not a named species. Glf is a biological precedent/calibration reference only; the model uses generalized aggregate capability traits rather than a species-specific transporter implementation.
+
+### BCC58 — D1 realizer-trait ownership source map
+
+See [BCC58 — D1 Realizer-Trait Ownership and Configuration Source Map](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md) for the source-level ownership boundary: existing FM realizer state is minimal; configuration provenance is profile-scoped to the environment/run; opaque R10 information is not a typed genome-configuration owner. The missing reusable layer is a versioned genome-configured capability/realizer definition, plus separately owned dynamic expression and free-glucose state.
