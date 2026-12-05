@@ -216,3 +216,8 @@ See [BCC60 — Profile-Pinned Capability/Realizer Definition Foundation](researc
 ### BCC61 — Organism capability binding and free-substrate state
 
 See [BCC61 — Organism Capability Binding and Free-Substrate State](research/BALANCED-CLOSURE-CYCLE-61-ORGANISM-CAPABILITY-BINDING-AND-FREE-SUBSTRATE-STATE.md). Typed capability instances are now owned by OrganismMachineryState and validated against functional realizer identity, class and host structure; aggregate revalidation preserves them. Separate external aqueous/internal cytosol free-substrate state now records material identity/version, amount, phase volume and provenance. These are evidence/state references, not additional inventory. Concentration difference alone is not chemical activity or a transporter law; D1 remains disabled and unverified.
+
+
+### BCC62 — Revision-pinned D1 feasibility evaluation foundation
+
+See [BCC62 — Revision-Pinned D1 Feasibility Evaluation Foundation](research/BALANCED-CLOSURE-CYCLE-62-REVISION-PINNED-D1-FEASIBILITY-EVALUATION-FOUNDATION.md). Capability substrate acceptance is now exact material identity/version; separate profile-pinned chemical-activity evidence and a read-only revision-pinned D1 evaluator classify Eligible/Blocked/Unresolved. Only Approved/Derived evidence can authorize eligibility. Eligible means prerequisites for later rate evaluation, not transport execution. No response law, rate or parameter is selected; CI remains unverified.
