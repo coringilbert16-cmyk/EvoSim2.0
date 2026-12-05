@@ -8,7 +8,9 @@
 use std::collections::HashSet;
 
 use crate::{
-    identity::{MaterialDefinitionId, StructureId},
+    identity::{
+        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, StructureId,
+    },
     material::MaterialInventoryEntry,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
 };
@@ -687,6 +689,450 @@ impl OrganismStructureState {
     }
 }
 
+/// Aggregate functional machinery classes from the approved M1 contract.
+/// These are functional realizer classes, not protein or enzyme inventories.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FunctionalMachineryClass {
+    Fm01BoundaryPassiveExchange,
+    Fm02GlucoseAcquisition,
+    Fm03HomolacticCarbonAtp,
+    Fm04LactateDisposition,
+    Fm05DefinedSourceAcquisition,
+    Fm06ConstituentProcessing,
+    Fm07AminoAcidSupply,
+    Fm08PeptidoglycanLifecycle,
+    Fm09MembraneLipidRenewal,
+    Fm10NucleotideCofactorSupply,
+    Fm11InformationExpressionMachineryRenewal,
+    Fm12IonPhOsmoticHomeostasis,
+    Fm13MaintenanceCoordination,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FunctionalRealizerCondition {
+    Functional,
+    Impaired,
+    Nonfunctional,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum RealizerDependency {
+    Capability(CapabilityId),
+    Structure(StructureId),
+}
+
+/// One aggregate physical realizer. Its incorporated material remains owned
+/// by its host structure; this record is a functional reference, not a second
+/// machinery-material inventory.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FunctionalRealizerState {
+    capability_id: CapabilityId,
+    class: FunctionalMachineryClass,
+    host_structure: StructureId,
+    condition: FunctionalRealizerCondition,
+    dependencies: Vec<RealizerDependency>,
+}
+
+impl FunctionalRealizerState {
+    pub fn new(
+        capability_id: CapabilityId,
+        class: FunctionalMachineryClass,
+        host_structure: StructureId,
+        condition: FunctionalRealizerCondition,
+        dependencies: Vec<RealizerDependency>,
+    ) -> Self {
+        Self {
+            capability_id,
+            class,
+            host_structure,
+            condition,
+            dependencies,
+        }
+    }
+
+    pub fn capability_id(&self) -> &CapabilityId {
+        &self.capability_id
+    }
+
+    pub const fn class(&self) -> FunctionalMachineryClass {
+        self.class
+    }
+
+    pub fn host_structure(&self) -> &StructureId {
+        &self.host_structure
+    }
+
+    pub const fn condition(&self) -> FunctionalRealizerCondition {
+        self.condition
+    }
+
+    pub fn dependencies(&self) -> &[RealizerDependency] {
+        &self.dependencies
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FunctionalMachineryError {
+    EmptyPresentMachinery,
+    StructuresUnresolved,
+    DuplicateCapabilityId,
+    DuplicateDependency,
+    SelfDependency,
+    MissingHostStructure,
+    MissingDependencyCapability,
+    MissingDependencyStructure,
+}
+
+impl std::fmt::Display for FunctionalMachineryError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EmptyPresentMachinery => {
+                f.write_str("a present functional machinery set must contain at least one realizer")
+            }
+            Self::StructuresUnresolved => {
+                f.write_str("functional realizers cannot be validated while structures are unresolved")
+            }
+            Self::DuplicateCapabilityId => {
+                f.write_str("functional machinery contains a duplicate capability ID")
+            }
+            Self::DuplicateDependency => {
+                f.write_str("a functional realizer cannot repeat a dependency")
+            }
+            Self::SelfDependency => {
+                f.write_str("a functional realizer cannot depend on itself")
+            }
+            Self::MissingHostStructure => {
+                f.write_str("functional realizer host structure does not exist")
+            }
+            Self::MissingDependencyCapability => {
+                f.write_str("functional realizer references a missing capability dependency")
+            }
+            Self::MissingDependencyStructure => {
+                f.write_str("functional realizer references a missing structure dependency")
+            }
+        }
+    }
+}
+
+impl std::error::Error for FunctionalMachineryError {}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum FunctionalMachineryContents {
+    Present(Vec<FunctionalRealizerState>),
+    Unresolved,
+}
+
+/// Organism-owned aggregate of functional realizers. Dependency references
+/// are checked for existence; cycles are retained for separate bootstrap
+/// analysis because a cycle is not automatically a deadlock when founders
+/// may seed functioning machinery.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismMachineryState {
+    contents: FunctionalMachineryContents,
+}
+
+impl OrganismMachineryState {
+    pub fn new(
+        contents: FunctionalMachineryContents,
+        structures: &OrganismStructureState,
+    ) -> Result<Self, FunctionalMachineryError> {
+        if let FunctionalMachineryContents::Present(realizers) = &contents {
+            if realizers.is_empty() {
+                return Err(FunctionalMachineryError::EmptyPresentMachinery);
+            }
+            let OrganismStructureContents::Present(structure_records) = structures.structures()
+            else {
+                return Err(FunctionalMachineryError::StructuresUnresolved);
+            };
+            let structure_ids: HashSet<_> =
+                structure_records.iter().map(|structure| structure.id().clone()).collect();
+            let mut capability_ids = HashSet::new();
+            for realizer in realizers {
+                if !capability_ids.insert(realizer.capability_id().clone()) {
+                    return Err(FunctionalMachineryError::DuplicateCapabilityId);
+                }
+            }
+            for realizer in realizers {
+                if !structure_ids.contains(realizer.host_structure()) {
+                    return Err(FunctionalMachineryError::MissingHostStructure);
+                }
+                let mut dependencies = HashSet::new();
+                for dependency in realizer.dependencies() {
+                    if !dependencies.insert(dependency.clone()) {
+                        return Err(FunctionalMachineryError::DuplicateDependency);
+                    }
+                    match dependency {
+                        RealizerDependency::Capability(id) => {
+                            if id == realizer.capability_id() {
+                                return Err(FunctionalMachineryError::SelfDependency);
+                            }
+                            if !capability_ids.contains(id) {
+                                return Err(FunctionalMachineryError::MissingDependencyCapability);
+                            }
+                        }
+                        RealizerDependency::Structure(id) => {
+                            if !structure_ids.contains(id) {
+                                return Err(FunctionalMachineryError::MissingDependencyStructure);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(Self { contents })
+    }
+
+    pub fn contents(&self) -> &FunctionalMachineryContents {
+        &self.contents
+    }
+
+    pub fn is_locally_resolved(&self) -> bool {
+        matches!(&self.contents, FunctionalMachineryContents::Present(realizers) if !realizers.is_empty())
+    }
+}
+
+/// A material identity/version reference only. The quantity remains owned by
+/// the R10 pool; this reference does not duplicate or allocate carrier stock.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MaterialDefinitionReference {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+}
+
+impl MaterialDefinitionReference {
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+    ) -> Result<Self, InformationStateError> {
+        if material_version == 0 {
+            return Err(InformationStateError::InvalidCarrierMaterialVersion);
+        }
+        Ok(Self {
+            material_id,
+            material_version,
+        })
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId {
+        &self.material_id
+    }
+
+    pub const fn material_version(&self) -> u32 {
+        self.material_version
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InformationIntegrity {
+    Intact,
+    Compromised,
+}
+
+/// Opaque heritable payload identity and its physical carrier references.
+/// Genome content is not expanded into sequence, nucleotide, codon or gene
+/// records. Carrier quantities remain solely in R10.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HeritableInformationState {
+    genome_id: GenomeId,
+    genome_version: GenomeVersionId,
+    integrity: InformationIntegrity,
+    carrier_materials: Vec<MaterialDefinitionReference>,
+}
+
+impl HeritableInformationState {
+    pub fn new(
+        genome_id: GenomeId,
+        genome_version: GenomeVersionId,
+        integrity: InformationIntegrity,
+        carrier_materials: Vec<MaterialDefinitionReference>,
+    ) -> Result<Self, InformationStateError> {
+        if carrier_materials.is_empty() {
+            return Err(InformationStateError::EmptyCarrierReferenceSet);
+        }
+        let mut seen = HashSet::new();
+        for carrier in &carrier_materials {
+            if !seen.insert(carrier.clone()) {
+                return Err(InformationStateError::DuplicateCarrierReference);
+            }
+        }
+        Ok(Self {
+            genome_id,
+            genome_version,
+            integrity,
+            carrier_materials,
+        })
+    }
+
+    pub fn genome_id(&self) -> &GenomeId {
+        &self.genome_id
+    }
+
+    pub fn genome_version(&self) -> &GenomeVersionId {
+        &self.genome_version
+    }
+
+    pub const fn integrity(&self) -> InformationIntegrity {
+        self.integrity
+    }
+
+    pub fn carrier_materials(&self) -> &[MaterialDefinitionReference] {
+        &self.carrier_materials
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InformationStateError {
+    InvalidCarrierMaterialVersion,
+    EmptyCarrierReferenceSet,
+    DuplicateCarrierReference,
+    R10CarrierNotPresent,
+}
+
+impl std::fmt::Display for InformationStateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidCarrierMaterialVersion => {
+                f.write_str("information carrier material version must be greater than zero")
+            }
+            Self::EmptyCarrierReferenceSet => {
+                f.write_str("heritable information must reference at least one R10 carrier material")
+            }
+            Self::DuplicateCarrierReference => {
+                f.write_str("heritable information cannot repeat an R10 carrier reference")
+            }
+            Self::R10CarrierNotPresent => {
+                f.write_str("every heritable information carrier reference must resolve in the R10 pool")
+            }
+        }
+    }
+}
+
+impl std::error::Error for InformationStateError {}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum OrganismInformationContents {
+    Present(HeritableInformationState),
+    Unresolved,
+}
+
+/// Validates that every opaque information payload reference is carried by
+/// material already owned in R10. This state never stores a second carrier
+/// quantity or a sequence-level genome representation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismInformationState {
+    contents: OrganismInformationContents,
+}
+
+impl OrganismInformationState {
+    pub fn new(
+        contents: OrganismInformationContents,
+        materials: &OrganismMaterialState,
+    ) -> Result<Self, InformationStateError> {
+        if let OrganismInformationContents::Present(information) = &contents {
+            let ResourcePoolContents::Present(r10) = materials
+                .resources()
+                .pool(InternalResourceType::HeritableInformationMaterial)
+                .contents()
+            else {
+                return Err(InformationStateError::R10CarrierNotPresent);
+            };
+            for reference in information.carrier_materials() {
+                if !r10.iter().any(|entry| {
+                    entry.material_id() == reference.material_id()
+                        && entry.material_version() == reference.material_version()
+                }) {
+                    return Err(InformationStateError::R10CarrierNotPresent);
+                }
+            }
+        }
+        Ok(Self { contents })
+    }
+
+    pub fn contents(&self) -> &OrganismInformationContents {
+        &self.contents
+    }
+
+    pub fn is_locally_resolved(&self) -> bool {
+        matches!(&self.contents, OrganismInformationContents::Present(_))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OrganismLifecycleState {
+    Developing,
+    Living,
+    Dead,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BiologicalConditionError {
+    DeathRecordRequired,
+    DeathRecordNotAllowed,
+}
+
+/// Lifecycle state is authoritative; viability is derived from the complete
+/// organism state and enabled essential functions, never stored as a free
+/// health score or boolean.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BiologicalConditionState {
+    lifecycle: OrganismLifecycleState,
+    death_record_id: Option<EventId>,
+}
+
+impl BiologicalConditionState {
+    pub fn new(
+        lifecycle: OrganismLifecycleState,
+        death_record_id: Option<EventId>,
+    ) -> Result<Self, BiologicalConditionError> {
+        match (lifecycle, &death_record_id) {
+            (OrganismLifecycleState::Dead, None) => {
+                return Err(BiologicalConditionError::DeathRecordRequired)
+            }
+            (OrganismLifecycleState::Developing | OrganismLifecycleState::Living, Some(_)) => {
+                return Err(BiologicalConditionError::DeathRecordNotAllowed)
+            }
+            _ => {}
+        }
+        Ok(Self {
+            lifecycle,
+            death_record_id,
+        })
+    }
+
+    pub const fn lifecycle(&self) -> OrganismLifecycleState {
+        self.lifecycle
+    }
+
+    pub fn death_record_id(&self) -> Option<&EventId> {
+        self.death_record_id.as_ref()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OrganismConditionContents {
+    Present(BiologicalConditionState),
+    Unresolved,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrganismConditionState {
+    contents: OrganismConditionContents,
+}
+
+impl OrganismConditionState {
+    pub const fn new(contents: OrganismConditionContents) -> Self {
+        Self { contents }
+    }
+
+    pub fn contents(&self) -> &OrganismConditionContents {
+        &self.contents
+    }
+
+    pub fn is_locally_resolved(&self) -> bool {
+        matches!(&self.contents, OrganismConditionContents::Present(_))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1103,6 +1549,100 @@ mod tests {
             ),
             Err(StructureStateError::DuplicateStructureId)
         );
+    }
+
+    #[test]
+    fn functional_machinery_requires_existing_host_and_dependency_references() {
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(),
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![structure(
+                "structure:membrane",
+                StructureKind::CytoplasmicMembrane,
+                StructureComposition::Unresolved,
+            )]),
+            PeptidoglycanCarrierContents::Unresolved,
+            &materials,
+        )
+        .unwrap();
+        let missing_host = FunctionalMachineryContents::Present(vec![FunctionalRealizerState::new(
+            CapabilityId::new("capability:glucose-uptake").unwrap(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            StructureId::new("structure:missing").unwrap(),
+            FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        )]);
+        assert_eq!(
+            OrganismMachineryState::new(missing_host, &structures),
+            Err(FunctionalMachineryError::MissingHostStructure)
+        );
+    }
+
+    #[test]
+    fn heritable_information_reference_must_resolve_in_r10_without_duplicating_quantity() {
+        let mut pools = empty_pool_set();
+        pools[9] = ResourcePoolState::new(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![entry(
+                "material:r10-carrier",
+                1,
+                MaterialQuantity::Count(1),
+            )]),
+        )
+        .unwrap();
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                pools,
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            )
+            .unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        )
+        .unwrap();
+        let information = HeritableInformationState::new(
+            GenomeId::new("genome:opaque").unwrap(),
+            GenomeVersionId::new("genome-version:1").unwrap(),
+            InformationIntegrity::Intact,
+            vec![MaterialDefinitionReference::new(
+                MaterialDefinitionId::new("material:r10-carrier").unwrap(),
+                1,
+            )
+            .unwrap()],
+        )
+        .unwrap();
+        assert!(OrganismInformationState::new(
+            OrganismInformationContents::Present(information),
+            &materials,
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn lifecycle_state_requires_death_event_only_when_dead() {
+        assert_eq!(
+            BiologicalConditionState::new(OrganismLifecycleState::Dead, None),
+            Err(BiologicalConditionError::DeathRecordRequired)
+        );
+        assert_eq!(
+            BiologicalConditionState::new(
+                OrganismLifecycleState::Living,
+                Some(EventId::new("event:death").unwrap()),
+            ),
+            Err(BiologicalConditionError::DeathRecordNotAllowed)
+        );
+        assert!(BiologicalConditionState::new(OrganismLifecycleState::Living, None).is_ok());
+        assert!(BiologicalConditionState::new(
+            OrganismLifecycleState::Dead,
+            Some(EventId::new("event:death").unwrap()),
+        )
+        .is_ok());
     }
 
 }
