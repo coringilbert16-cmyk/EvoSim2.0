@@ -484,3 +484,14 @@ Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-
 
 
 BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the OrganismResourceState aggregate/ownership implementation, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began remain unknown; no passing test/build or source defect established. CI observability remains blocked. Canonical BCC36 §6. No checklist completion or M1 viability status change.
+
+
+### 11.7 BCC55 — D1 passive-uptake evidence contract supersession note (2026-12-05)
+
+This later decision supersedes the earlier open strategy language in §§8.1, 8.5 and 11.5 only as to the **functional transport strategy**: D1 is the approved selective passive/facilitated whole-glucose transfer down an inward free-glucose activity gradient, with no chemical-state change and exactly zero direct ATP effect. It does **not** select a molecular transporter or supply a numerical rate law/parameter.
+
+The physical realizer and evidence remain unresolved. Before D1 can be evaluated as Eligible, the selected profile must provide catalog-pinned glucose identity, accessible source phase and external free-glucose activity/concentration, a distinct internal free-glucose state (not aggregate R6), compatible compartment/volume basis, membrane area/selectivity, functional FM-02 expression/abundance and source-backed affinity/turnover/response, comparable inward gradient, supported conditions and an explicit interval. A sourced passive law must derive uptake; source stock and destination headroom are accounting bounds, not an independently guessed capacity.
+
+PTS group translocation and proton-coupled GlcU remain non-equivalent alternative architectures, not D1 realizers. They are not substituted for the approved passive strategy. The next runtime step is a read-only Eligible/Blocked/Unresolved evaluator pinned to one SimulationState revision; it must not mutate or commit. BCC53 remains accounting-only until that evaluator and free-glucose/phase-volume reconciliation are integrated with BCC51/BCC52 publication.
+
+See [BCC55 — D1 Passive-Uptake Evidence Contract](BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md). No D1 execution, checklist completion or M1 viability is claimed.
