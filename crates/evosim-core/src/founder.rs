@@ -3,8 +3,8 @@
 //! This module deliberately stops before publishing organism roots. The
 //! current project contract still lacks closed state records for structures,
 //! essential machinery, opaque information/carrier state, and biological
-//! condition. A spatially valid resource substate is therefore not a complete
-//! founder and must never be exposed as an initialized organism.
+//! condition. Acquired-material provenance and profile compatibility are also
+//! unresolved. A spatially valid material substate is not a complete founder.
 
 use std::collections::HashSet;
 
@@ -23,7 +23,7 @@ pub enum FounderStateDomain {
     EssentialMachinery,
     HeritableInformationAndCarrier,
     BiologicalCondition,
-    AcquiredMaterialInventoryAndProvenance,
+    AcquiredMaterialCompatibilityAndProvenance,
 }
 
 /// Readiness is intentionally explicit: unresolved domains are not treated as
@@ -68,7 +68,7 @@ impl FounderSeedEnvelope {
     pub fn materials(&self) -> &OrganismMaterialState { &self.materials }
 }
 
-/// Readiness result for one candidate. The four unresolved domains are
+/// Readiness result for one candidate. The five unresolved domains are
 /// mandatory blockers until their actual state contracts are implemented.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FounderReadinessReport {
@@ -105,7 +105,7 @@ impl FounderBatchAssessment {
 
     /// A batch is publishable only when every candidate has every required
     /// founder domain resolved. Current implementation always reports the
-    /// four unimplemented domains as unresolved.
+    /// five unimplemented domains as unresolved.
     pub fn is_publishable(&self) -> bool {
         !self.reports.is_empty() && self.reports.iter().all(FounderReadinessReport::is_publishable)
     }
@@ -174,7 +174,7 @@ pub fn assess_founder_batch(
                 FounderStateDomain::EssentialMachinery,
                 FounderStateDomain::HeritableInformationAndCarrier,
                 FounderStateDomain::BiologicalCondition,
-                FounderStateDomain::AcquiredMaterialInventoryAndProvenance,
+                FounderStateDomain::AcquiredMaterialCompatibilityAndProvenance,
             ],
         });
     }
