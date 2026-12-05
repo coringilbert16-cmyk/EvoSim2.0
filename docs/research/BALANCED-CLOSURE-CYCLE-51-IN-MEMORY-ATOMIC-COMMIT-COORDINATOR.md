@@ -24,7 +24,7 @@ Expanded `crates/evosim-core/src/transaction.rs` with generic `VersionedState<S>
 - `commit` checks expected basis against the current revision and rejects unchanged result revisions.
 - It verifies transaction basis/result references and request/execution linkage.
 - It clones/stages the transaction registry, request outcome history and OperationExecution history; each fallible operation runs before any authoritative mutation.
-- It then replaces the state value and revision and publishes the staged registry/request/execution records in one exclusive mutable method.
+- It then replaces the state value with `mem::replace`, updates the revision and publishes the staged registry/request/execution records, and only then drops the previous value. This prevents a user-defined destructor on the generic state value from interrupting publication halfway through.
 - Failed and Indeterminate requests remain blocked because no authoritative history-completeness/reconciliation proof is yet available.
 
 The commit candidate is supplied by the caller and must already have passed domain-specific validation. The coordinator does not calculate or validate biological material deltas.
