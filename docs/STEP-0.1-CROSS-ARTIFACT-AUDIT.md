@@ -1079,3 +1079,10 @@ Push CI run [47441377925](https://github.com/coringilbert16-cmyk/EvoSim2.0/actio
 
 
 **AUD-125 CI retry:** The failed jobs in run 47441377925 were rerun; both failed again with empty step records and unavailable logs. The failure cause remains undetermined. No local Rust toolchain was available in the current execution environment, so no independent cargo build/test result is available. Preserve this increment as implemented-but-unverified.
+
+
+## AUD-126 — T0 founder manifest field-to-gate reconciliation (BCC31, 2026-12-04)
+
+[BCC31](research/BALANCED-CLOSURE-CYCLE-31-T0-FOUNDER-MANIFEST-FIELD-AUDIT.md) audits the existing BCC3 founder-manifest checklist against the active Step 0.1 configuration implementation and BCC30's first-operation gate. It distinguishes immutable configuration (version pins, finite environment/patch inventory, catalog/composition primitives, conditions and initial-placement contract), founder-owned biological runtime state (R1–R10, acquired-material inventory, ATP, aggregate structures/machinery, information payload/carrier and seeded realizers), and post-T0 operations (D1/D2 and D8-coordinated maintenance).
+
+The existing founder manifest is not a populated or executable manifest. Environmental/profile inventory and composition provenance and end-to-end placement materialization remain partial. No organism-owned aggregate biological state or operation runtime is implemented. D1/D2 prerequisites remain unresolved as detailed in BCC30/BCC31. No values/routes are selected and no checklist item is marked complete.
