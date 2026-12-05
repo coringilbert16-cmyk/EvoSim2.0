@@ -434,3 +434,7 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### BCC57 — M1 reference-profile and D1 realizer abstraction (2026-12-05)
 
 [BCC57](BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) resolves the M1 profile ambiguity from the Master Charter. The MVS is a genome-configured heterotrophic-prokaryote reference profile, not a named species. Therefore Glf is a mechanistic/calibration precedent only; the D1 realizer should be a generalized, profile-configured passive facilitated-transport capability with aggregate traits. No named species, protein or numeric value is selected.
+
+### BCC58 — D1 realizer-trait ownership source map (2026-12-05)
+
+[BCC58](BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md) maps the source boundary for implementing BCC55/BCC57. The current FM realizer state has no trait payload; generic parameter provenance exists but belongs to environment/run configuration; opaque information is not a genome configuration. The next reusable schema layer is a versioned genome-configured capability/realizer definition, with organism-owned dynamic expression and free-glucose state kept separate.
