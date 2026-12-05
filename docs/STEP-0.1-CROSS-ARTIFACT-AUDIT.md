@@ -1256,7 +1256,7 @@ BCC55 converts the BCC54 source-level physical-feasibility findings into an expl
 The next runtime increment is a read-only evaluator returning Eligible/Blocked/Unresolved against one pinned SimulationState revision. It must not mutate or commit. Eligible output is then revalidated and passed to BCC53 staging plus the BCC51/BCC52 transaction publication path, with free-glucose and phase-volume state reconciled. Current code does not contain these physical evidence fields; no evaluator or D1 execution is claimed. No M1 checklist item or viability status changes. See [BCC55](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md).
 
 
-## BCC56–BCC59 synchronization reconciliation — 2026-12-05
+## BCC56–BCC66 synchronization reconciliation — 2026-12-05
 
 The following closure-cycle records post-date the previous BCC55 cutoff above. They are now cross-referenced here so the audit's current baseline is not mistaken for BCC55:
 
@@ -1266,8 +1266,10 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 | [BCC57 — M1 Reference Profile and D1 Realizer Abstraction](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md) | M1 remains a generalized, genome-configured heterotrophic-prokaryote reference profile; no named species is selected. D1 realizer abstraction remains profile-configured. | Reconciliation of the profile/realizer boundary; not evidence that D1 is executable or that M1 is viable. |
 | [BCC58 — D1 Realizer Trait Ownership Source Map](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md) | Identifies missing reusable capability/realizer definition, dynamic expression state, distinct external/internal free-glucose state, and a D1 evaluation context/result. Trait ownership should be reusable rather than duplicated as D1-only fields across functional-machinery classes. | Source map/design gap; the evaluator, evidence fields and integrated D1 route remain unimplemented. |
 | [BCC59 — Approved Project Direction and Pre-Evolution Acceptance](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md) | Governs milestone order and acceptance: M1 sustained founder viability, then M2 reproduction/inheritance/offspring viability, then M3 evolution. Finite environment and finite founder bootstrap; no implicit replenishment. | Direction is approved and synchronized; no milestone is thereby passed. CI/build/test verification remains separately required. |
+| [BCC65 — Exact-Version Organism Profile Catalog](research/BALANCED-CLOSURE-CYCLE-65-EXACT-VERSION-ORGANISM-PROFILE-CATALOG.md) | Adds immutable profile definitions and exact profile/capability version resolution, reusing the existing MaterialCatalog and capability schema. | Catalog is implemented as a source layer; founder/run/snapshot profile-version pinning remains open. Tests are authored, not verified. |
+| [BCC66 — Founder Profile Catalog Validation](research/BALANCED-CLOSURE-CYCLE-66-FOUNDER-PROFILE-CATALOG-VALIDATION.md) | Adds read-only founder validation against exact profile and capability versions and checks the supplied catalog against the expected catalog-version pin. | Validator is not yet wired into run-pinned founder initialization; tests/CI are unverified. No M1 acceptance. |
 
-**Current synchronization disposition:** BCC56–BCC59 are now represented in this audit. This does not close Step 0.1, certify the D1 implementation, establish a passing CI baseline, or demonstrate M1 viability. The source and verification gaps above remain open.
+**Current synchronization disposition:** BCC56–BCC66 are now represented in this audit. This does not close Step 0.1, certify the D1 implementation, establish a passing CI baseline, or demonstrate M1 viability. The source and verification gaps above remain open.
 
 
 ## BCC60 source implementation cross-reference — 2026-12-05
