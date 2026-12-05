@@ -14,6 +14,7 @@ pub mod founder;
 pub mod identity;
 pub mod material;
 pub mod organism;
+pub mod profile;
 pub mod operation_execution;
 pub mod quantity;
 pub mod runtime;
