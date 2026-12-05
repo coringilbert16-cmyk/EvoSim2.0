@@ -374,3 +374,12 @@ The [BCC26 renewal-target and PG-demand-basis contract](BALANCED-CLOSURE-CYCLE-2
 BCC26 also defines PG demand semantics: a configured target amount (q_{PG}) with a declared versioned basis, precursor coefficients ν_i per target unit, and a separately declared bridge-occupancy descriptor (b) with an explicit denominator. Bridge-dependent D-Asp demand must reference that descriptor; no bridge ratio, repeat-unit basis or sacculus replacement fraction is invented. Repair/partial renewal/full replacement must be distinguished.
 
 **Still open:** FM-02/FM-03 common-basis comparison; selected aggregate composition and renewal unit; FM-11 enabling burden; PG target basis, chemotype, bridge denominator and coefficients; D-form generation/ligation; all material/ATP/cofactor balances; executable D8 maintenance. No route, implementation, test pass or M1 viability is claimed.
+
+
+### 11.9 BCC27 — PG stereochemical precursor route contracts (2026-12-04)
+
+The [BCC27 PG stereochemical precursor contract](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) separates L-Ala→D-Ala racemization, D-Ala-D-Ala ligation, L-Glu→D-Glu racemization, D-Glu incorporation, L-Asp→D-Asp racemization, D-Asp ligation to a Lys-bearing PG nucleotide precursor, and optional D-Asp amidation. It preserves the distinction between free D-Asp and precursor-bound D-Asp, and between D-Ala and D-Ala-D-Ala.
+
+**Evidence-backed candidate distinctions:** characterized alanine racemases are PLP-dependent; MurI glutamate racemase and RacD aspartate racemase are PLP-independent; Ddl uses ATP to form D-Ala-D-Ala with ADP and inorganic phosphate; AslA/Aslfm is a separate ATP-dependent D-Asp ligation operation. These are route archetypes, not a selected organism's enzyme inventory. The AslA ATP/coproduct ledger remains unresolved for this model.
+
+**Still open:** selected chemotype and target/bridge basis; source and maintenance of PLP; actual aggregate realizer membership; AslA ATP/coproduct effects; nucleotide precursor/carrier supply; downstream PG assembly and crosslinking; shared finite amino-acid/energy budget; executable D8 maintenance. No route, implementation, test pass or M1 viability is claimed complete.
