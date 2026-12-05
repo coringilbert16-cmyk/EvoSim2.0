@@ -73,3 +73,8 @@ When documents differ, use the board for scientific authority, the Decision Stat
 ## Spatial architecture amendment
 
 - [EVO-WORLD-002 — Uniform Patch Depth and Stacked Spatial Layers](EVO-WORLD-002-UNIFORM-PATCH-DEPTH-STACKED-LAYERS.md): approved 2026-12-04. Uniform patch depth, 3D stacking, variable vertical stack count per horizontal column, one-depth initial MVS, and unresolved cross-layer mechanics.
+
+
+### BCC32 — Minimum founder-state ownership and initialization
+
+See [BCC32 — Minimum Aggregate Founder-State Ownership and Initialization](research/BALANCED-CLOSURE-CYCLE-32-MINIMUM-FOUNDER-STATE-OWNERSHIP-AND-INITIALIZATION.md) for the organism/environment state-owner boundary, T0 initialization contract, D1/D2 owner mapping, snapshot/restore requirements and acceptance specifications.
