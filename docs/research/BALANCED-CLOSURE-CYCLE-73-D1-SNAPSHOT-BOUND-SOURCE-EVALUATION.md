@@ -43,11 +43,16 @@ The GitHub Rust engine run for commit `2b16e8d` completed with Clippy passing an
 
 ## Remaining D1 implementation
 
-1. Add a phase-aware uptake candidate that debits the exact aqueous allocation and the matching aggregate inventory in one validated patch replacement.
-2. Bind internal free-substrate amount and cytosol volume to organism-owned state; R6 alone is not a cytosolic concentration ledger.
-3. Integrate uptake with the existing versioned state commit, request/execution history, transaction evidence, and conservation checks.
-4. Add integrated D1 tests proving that stale evidence, non-aqueous material, unavailable stock, or invalid organism state cannot partially mutate either owner.
+1. **Completed in BCC75:** the candidate transfer debits the exact aqueous allocation and matching aggregate inventory, checks organism footprint access, and credits R6 in one validated candidate update. It does not yet calculate uptake rate or update cytosolic free-substrate evidence.
+2. Bind the internal free-substrate amount and cytosol volume to the uptake result without double counting R6; R6 alone is not a cytosolic concentration ledger.
+3. Connect the revision-pinned D1 evaluator to candidate staging and integrate the proposal with the existing versioned state commit, request/execution history, transaction evidence, and conservation checks.
+4. Add integrated D1 tests proving that stale evidence, non-aqueous material, unavailable stock, invalid organism state, and transaction failure cannot partially mutate either owner.
 
 ## Abstraction boundary
 
 The gate operates on a patch ID, snapshot revision, material ID/version, explicit phase and volume ledgers, and profile-scoped free-substrate evidence. It does not require atomistic solute representation or invent a transport response law.
+
+
+## BCC75 follow-up
+
+The generic transfer candidate now requires an explicit complete phase partition, exact aqueous allocation, molar quantity, and source-patch occupancy. It debits both aggregate and aqueous ledgers while preserving other phase allocations. See [BCC75](BALANCED-CLOSURE-CYCLE-75-PHASE-AWARE-D1-ACQUISITION-ACCOUNTING.md). This does not yet calculate the uptake amount or update the cytosolic free-substrate observation.
