@@ -7,9 +7,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.py[cod]
+*.egg-info/
 .env
 .DS_Store
 
 /control-center/node_modules/
 /control-center/release/
 /control-center/dist/
+/Cargo.lock
