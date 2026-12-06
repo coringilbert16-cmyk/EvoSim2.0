@@ -74,7 +74,7 @@ export default function HexWorldView({ environment }: HexWorldViewProps) {
   const preview = useMemo(() => previewCoordinates(PREVIEW_RADIUS), []);
   const coordinates = environment ? environment.patches.map((patch) => patch.coordinate) : preview;
   const patchByCoordinate = useMemo(() => new Map(
-    environment?.patches.map((patch) => [`${patch.coordinate.q},${patch.coordinate.r}`, patch]) ?? [],
+    environment?.patches.map((patch) => [`${patch.coordinate.q},${patch.coordinate.r}`, patch] as const) ?? [],
   ), [environment]);
   const [selected, setSelected] = useState<PatchCoordinate>({ q: 0, r: 0 });
   const [zoom, setZoom] = useState(1);
