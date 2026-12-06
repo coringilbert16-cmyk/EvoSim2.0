@@ -1010,3 +1010,28 @@ The user approved generalized quantitative/coarse-grained biology, a finite expl
 - [ ] Optionally build a standalone Windows installer after the simpler workflow works.
 
 **Current status (2026-12-06):** Desktop source, one-click bootstrap, prerequisite diagnostics and repository safety guards are present. Main/preload/renderer syntax parsed in the available V8 environment; package JSON parsed; renderer DOM references matched the HTML. These are source-level checks only, not Node 24 test execution. The bootstrap and Windows acceptance remain untested on a real Windows machine; standalone installer is optional. No runtime/test/build pass is claimed. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
+
+
+## M1 implementation update — integrated founder preflight
+
+**Status: source added; local compilation and tests not yet verified.**
+
+The founder assessment now has an integrated read-only entry point,
+`assess_founder_batch_integrated`, in
+`crates/evosim-core/src/founder.rs`. It composes the existing spatial,
+material-provenance and qualitative M1 baseline assessment with exact
+run-pinned genome/profile/capability validation from the retained
+`ProfileCatalog`.
+
+The integrated result preserves one profile-validation result per seed and
+does not allow profile compatibility to erase unresolved bootstrap or
+source-feasibility domains. Its publication predicate requires both the
+baseline assessment and all profile checks to pass. The added regression test
+asserts that successful profile validation alone cannot make a founder
+publishable while bootstrap feasibility remains unresolved.
+
+**Explicit boundary:** this is a preflight integration, not founder
+publication, a complete T0 initializer, proof of bootstrap material
+sufficiency, or M1 viability. The existing unresolved gates remain open.
+Run local `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+and `cargo test --workspace` before treating this implementation as verified.
