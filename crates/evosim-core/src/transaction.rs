@@ -346,7 +346,7 @@ mod tests {
     use crate::identity::{
         ExecutionAttemptId, InvalidId, OperationExecutionId, ProcessExecutionId, SnapshotId,
     };
-    use crate::operation_execution::OperationExecutionEventKind;
+    use crate::operation_execution::{OperationExecutionEvent, OperationExecutionEventKind};
     use crate::request::{OperationRequestOrigin, OperationRequestOutcome};
 
     fn id<T>(value: &str, constructor: impl FnOnce(String) -> Result<T, InvalidId>) -> T {
