@@ -1528,6 +1528,33 @@ mod tests {
         assert_eq!(proposal.amount().value().unwrap().value(), 0.125);
         assert_eq!(proposal.response_law_id(), "law:passive-facilitated-glucose");
 
+        // Candidate staging must reject a proposal whose immutable runtime
+        // basis has advanced, before inspecting or mutating any owner state.
+        let geometry = crate::environment::WorldGeometry::new(
+            crate::quantity::LengthMetre::new(1.0).unwrap(),
+            crate::quantity::LengthMetre::new(2.0).unwrap(),
+            crate::environment::WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let world = crate::environment::World::new(
+            crate::identity::WorldId::new("world:d1-stale").unwrap(),
+            geometry,
+            crate::environment::BoundaryCondition::Closed,
+            vec![patch.clone()],
+        ).unwrap();
+        let runtime = crate::runtime::SimulationRuntimeState::new(world);
+        let current = crate::transaction::VersionedState::new(
+            SnapshotId::new("snapshot:advanced").unwrap(),
+            runtime,
+        );
+        assert_eq!(
+            current.stage_d1_acquisition_candidate(
+                &proposal,
+                crate::environment::PatchCoordinate::new(0, 0),
+            ),
+            Err(crate::runtime::D1ProposalApplicationError::StaleSnapshot),
+        );
+        assert_eq!(current.revision().as_str(), "snapshot:advanced");
+
         // The patch contains 5 mol in its aqueous phase, but only 1 mol is
         // independently evidenced as free. A proposal cannot debit the
         // larger aqueous total by treating it all as freely transportable.
