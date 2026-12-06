@@ -22,7 +22,8 @@ export interface PhaseAllocation {
 export interface PatchMaterialState {
   materialId: string;
   materialVersion: number;
-  name: string;
+  /** Display name only when the exact material ID/version resolves in the retained catalog. */
+  name?: string;
   quantity: number;
   unit: string;
   quantityBasis: string;
