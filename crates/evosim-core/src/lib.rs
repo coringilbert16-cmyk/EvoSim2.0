@@ -30,7 +30,7 @@ use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };
 use environment::World;
-use identity::{CapabilityId, ProfileId, RunId, SnapshotId};
+use identity::{CapabilityId, ProfileId, RunId, SnapshotId, TransformationDefinitionId};
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
@@ -38,12 +38,9 @@ use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, SimulationRun
 use organism::MaterialDefinitionReference;
 use quantity::MaterialQuantity;
 use transformation::{
-    TransformationAccountingLocation, TransformationAtpSpecification, TransformationDefinition,
-    TransformationEvaluationReason, TransformationEngine, TransformationFunctionalCategory,
-    TransformationInputDisposition, TransformationInputPort, TransformationKineticSpecification,
-    TransformationMaterialTransfer, TransformationOutputKind, TransformationOutputPort,
-    TransformationProposal, TransformationProposalError, TransformationRuleResult,
-    TransformationAtpEffect,
+    TransformationAtpEffect, TransformationEngine, TransformationEvaluationReason,
+    TransformationMaterialTransfer, TransformationProposal, TransformationProposalError,
+    TransformationRuleResult,
 };
 use capability::D1AcquisitionProposal;
 use environment::PatchCoordinate;
