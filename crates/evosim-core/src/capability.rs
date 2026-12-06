@@ -1374,6 +1374,7 @@ mod tests {
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
+            external_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
