@@ -35,6 +35,16 @@ use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
 use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, SimulationRuntimeState};
+use organism::MaterialDefinitionReference;
+use quantity::MaterialQuantity;
+use transformation::{
+    TransformationAccountingLocation, TransformationAtpSpecification, TransformationDefinition,
+    TransformationEvaluationReason, TransformationEngine, TransformationFunctionalCategory,
+    TransformationInputDisposition, TransformationInputPort, TransformationKineticSpecification,
+    TransformationMaterialTransfer, TransformationOutputKind, TransformationOutputPort,
+    TransformationProposal, TransformationProposalError, TransformationRuleResult,
+    TransformationAtpEffect,
+};
 use capability::D1AcquisitionProposal;
 use environment::PatchCoordinate;
 use transaction::{AtomicCommitError, Transaction, TransactionRegistry, VersionedState};
@@ -83,6 +93,11 @@ pub enum D1AcquisitionCommitError {
     ProfileDefinitionNotRetained { profile_version: u32 },
     CapabilityDefinitionNotInRunProfile { capability_id: CapabilityId, definition_version: u32 },
     CapabilityDefinitionEvidenceMismatch,
+    WrongTransformationDefinition,
+    TransformationDefinitionNotInRunProfile { definition_id: TransformationDefinitionId, definition_version: String },
+    InvalidTransformationMaterialReference,
+    TransformationProposal(TransformationProposalError),
+    TransformationEvaluationRejected(TransformationEvaluationReason),
     Staging(D1ProposalApplicationError),
     Commit(AtomicCommitError),
 }
@@ -96,6 +111,11 @@ impl fmt::Display for D1AcquisitionCommitError {
             Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "active run profile version {profile_version} is absent from the retained profile catalog"),
             Self::CapabilityDefinitionNotInRunProfile { capability_id, definition_version } => write!(f, "D1 capability {capability_id} version {definition_version} is absent from the active run profile"),
             Self::CapabilityDefinitionEvidenceMismatch => f.write_str("D1 proposal does not match the accepted substrate and response-law evidence in the run-pinned capability definition"),
+            Self::WrongTransformationDefinition => f.write_str("D1 acquisition request must reference mvs.glucose.selective_passive_uptake v1"),
+            Self::TransformationDefinitionNotInRunProfile { definition_id, definition_version } => write!(f, "transformation definition {definition_id} version {definition_version} is absent from the run-pinned profile"),
+            Self::InvalidTransformationMaterialReference => f.write_str("D1 proposal material identity/version cannot form a valid shared transformation reference"),
+            Self::TransformationProposal(error) => write!(f, "D1 shared transformation proposal is invalid: {error}"),
+            Self::TransformationEvaluationRejected(reason) => write!(f, "D1 shared transformation validation rejected the proposal: {reason:?}"),
             Self::Staging(error) => write!(f, "D1 acquisition staging failed: {error}"),
             Self::Commit(error) => write!(f, "D1 acquisition commit failed: {error}"),
         }
@@ -323,6 +343,70 @@ impl<P: Clone> SimulationState<P> {
         {
             return Err(D1AcquisitionCommitError::CapabilityDefinitionEvidenceMismatch);
         }
+
+        let expected_definition_id = TransformationDefinitionId::new(
+            "mvs.glucose.selective_passive_uptake",
+        ).expect("canonical D1 definition ID is valid");
+        if request.definition_id() != &expected_definition_id
+            || request.definition_version() != "v1"
+        {
+            return Err(D1AcquisitionCommitError::WrongTransformationDefinition);
+        }
+        let transformation_definition = profile.resolve_transformation(
+            request.definition_id(),
+            request.definition_version(),
+        ).ok_or_else(|| D1AcquisitionCommitError::TransformationDefinitionNotInRunProfile {
+            definition_id: request.definition_id().clone(),
+            definition_version: request.definition_version().to_owned(),
+        })?;
+        if !transformation_definition.required_capabilities().iter().any(|(id, version)| {
+            id == proposal.capability_id() && *version == proposal.capability_definition_version()
+        }) {
+            return Err(D1AcquisitionCommitError::CapabilityDefinitionEvidenceMismatch);
+        }
+
+        // The D1-specific evaluator has already produced an eligible,
+        // snapshot-bound proposal. Convert it to the shared typed effect
+        // contract; the shared engine validates ports, material identity,
+        // extent, profile/request/snapshot pins and ATP neutrality.
+        let material_reference = MaterialDefinitionReference::new(
+            proposal.material_id().clone(),
+            proposal.material_version(),
+        ).map_err(|_| D1AcquisitionCommitError::InvalidTransformationMaterialReference)?;
+        let amount = *proposal.amount().value()
+            .expect("D1 proposal constructor guarantees an execution-ready amount");
+        let quantity = MaterialQuantity::Amount(amount);
+        let transfer = TransformationMaterialTransfer::new(
+            "environment-glucose",
+            "r6-glucose",
+            proposal.source_patch_id().as_str(),
+            proposal.organism_id().as_str(),
+            material_reference,
+            quantity,
+        ).map_err(D1AcquisitionCommitError::TransformationProposal)?;
+        let shared_proposal = TransformationProposal::new(
+            request.id().clone(),
+            transformation_definition.id().clone(),
+            transformation_definition.version(),
+            proposal.snapshot_id().clone(),
+            quantity,
+            vec![transfer],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).map_err(D1AcquisitionCommitError::TransformationProposal)?;
+        let evaluation = TransformationEngine::evaluate(
+            transformation_definition,
+            request,
+            self.run_configuration.profile_id(),
+            proposal.snapshot_id(),
+            TransformationRuleResult::proposed(shared_proposal),
+        );
+        if !evaluation.is_proposed() {
+            return Err(D1AcquisitionCommitError::TransformationEvaluationRejected(
+                evaluation.reason().unwrap_or(TransformationEvaluationReason::InvalidRuleResult),
+            ));
+        }
+
         let expected_basis = proposal.snapshot_id().clone();
         let (candidate, receipt) = self.runtime_state
             .stage_d1_acquisition_candidate(proposal, source_coordinate)

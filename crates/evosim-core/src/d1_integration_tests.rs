@@ -55,6 +55,11 @@ use crate::{
         CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
         Transaction,
     },
+    transformation::{
+        TransformationAccountingLocation, TransformationAtpSpecification, TransformationDefinition,
+        TransformationFunctionalCategory, TransformationInputDisposition, TransformationInputPort,
+        TransformationKineticSpecification, TransformationOutputKind, TransformationOutputPort,
+    },
     SimulationConfig, SimulationState,
 };
 
@@ -117,6 +122,40 @@ fn d1_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
             provenance(profile, "law reference", "versioned D1 response-law reference"),
             profile,
         ).unwrap(),
+    ).unwrap()
+}
+
+
+fn d1_transformation_definition(profile: &ProfileId) -> TransformationDefinition {
+    let glucose = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+    ).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.glucose.selective_passive_uptake").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Move compatible environmental glucose into R6 without chemical conversion.",
+        vec![TransformationInputPort::new(
+            "environment-glucose",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            glucose.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "r6-glucose",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+            glucose,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        vec![(CapabilityId::new(CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
     ).unwrap()
 }
 
@@ -405,7 +444,8 @@ fn fixture() -> D1Fixture {
     let definition = d1_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone()]).unwrap()],
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone()]).unwrap()
+            .with_transformations(vec![d1_transformation_definition(&profile)]).unwrap()],
     ).unwrap();
     let environment = environment_configuration(&profile);
     let config = SimulationConfig::new(
@@ -692,7 +732,9 @@ fn public_simulation_state_rejects_proposal_from_another_run_profile_before_stag
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
         vec![ProfileDefinition::new(
             other_profile.clone(), 1, vec![other_definition],
-        ).unwrap()],
+        ).unwrap().with_transformations(vec![
+            d1_transformation_definition(&other_profile),
+        ]).unwrap()],
     ).unwrap();
     let config = SimulationConfig::new(
         RunId::new("run:d1-public-entry").unwrap(),
@@ -752,7 +794,8 @@ fn public_simulation_state_rejects_capability_definition_evidence_not_in_pinned_
     ).unwrap();
     let catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![wrong_substrate]).unwrap()],
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![wrong_substrate]).unwrap()
+            .with_transformations(vec![d1_transformation_definition(&profile)]).unwrap()],
     ).unwrap();
     let config = SimulationConfig::new(
         RunId::new("run:d1-public-entry").unwrap(),
@@ -818,7 +861,9 @@ fn public_simulation_state_rejects_when_the_pinned_profile_lacks_the_d1_definiti
     let profile = ProfileId::new(PROFILE).unwrap();
     let catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, Vec::new()).unwrap()],
+        vec![ProfileDefinition::new(
+            profile.clone(), 1, vec![d1_definition(&profile)],
+        ).unwrap()],
     ).unwrap();
     let config = SimulationConfig::new(
         RunId::new("run:d1-public-entry").unwrap(),
@@ -841,7 +886,7 @@ fn public_simulation_state_rejects_when_the_pinned_profile_lacks_the_d1_definiti
 
     assert!(matches!(
         result,
-        Err(crate::D1AcquisitionCommitError::CapabilityDefinitionNotInRunProfile { .. })
+        Err(crate::D1AcquisitionCommitError::TransformationDefinitionNotInRunProfile { .. })
     ));
     assert_eq!(state_without_definition.snapshot(), before);
     assert_eq!(fixture.request, before_request);
