@@ -897,7 +897,7 @@ fn public_simulation_state_commits_balanced_r6_to_product_conversion_atomically(
     assert_eq!(free[0].amount().value(), Some(&AmountOfSubstanceMol::new(0.25).unwrap()));
     assert_eq!(
         fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap()
-            .material_inventory().iter().find(|entry| entry.material_id() == &MaterialDefinitionId::new(GLUCOSE).unwrap())
+            .material_inventories().iter().find(|entry| entry.material_id() == &MaterialDefinitionId::new(GLUCOSE).unwrap())
             .unwrap().quantity(),
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
     );
