@@ -10,6 +10,7 @@ use crate::{
     capability::CapabilityRealizerDefinition,
     identity::{CatalogVersionId, CapabilityId, ProfileId},
     organism::FunctionalMachineryClass,
+    transformation::TransformationDefinition,
 };
 
 /// One immutable, versioned organism profile and its configured capabilities.
@@ -20,6 +21,7 @@ pub struct ProfileDefinition {
     capabilities: Vec<CapabilityRealizerDefinition>,
     required_capabilities: Vec<CapabilityRequirement>,
     required_machinery_classes: Vec<FunctionalMachineryClass>,
+    transformations: Vec<TransformationDefinition>,
 }
 
 /// Exact capability definition required for a founder to satisfy profile readiness.
@@ -62,7 +64,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -96,6 +98,42 @@ impl ProfileDefinition {
         }
         self.required_machinery_classes = required;
         Ok(self)
+    }
+
+
+    /// Attach immutable, profile-scoped fundamental transformation definitions.
+    /// Exact versions are resolved from the run-pinned ProfileCatalog.
+    pub fn with_transformations(mut self, transformations: Vec<TransformationDefinition>) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(transformations.len());
+        for definition in &transformations {
+            if definition.profile_id() != &self.id {
+                return Err(ProfileCatalogError::TransformationProfileMismatch {
+                    definition_id: definition.id().clone(),
+                });
+            }
+            let key = (definition.id().clone(), definition.version());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateTransformationDefinition {
+                    definition_id: key.0,
+                    definition_version: key.1,
+                });
+            }
+        }
+        self.transformations = transformations;
+        Ok(self)
+    }
+
+    pub fn transformations(&self) -> &[TransformationDefinition] { &self.transformations }
+
+    /// Resolve only the exact canonical transformation definition version.
+    pub fn resolve_transformation(
+        &self,
+        definition_id: &crate::identity::TransformationDefinitionId,
+        version_label: &str,
+    ) -> Option<&TransformationDefinition> {
+        self.transformations.iter().find(|definition| {
+            definition.id() == definition_id && definition.version_label() == version_label
+        })
     }
 
     pub fn id(&self) -> &ProfileId { &self.id }
@@ -134,6 +172,8 @@ pub enum ProfileCatalogError {
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
     DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
+    TransformationProfileMismatch { definition_id: crate::identity::TransformationDefinitionId },
+    DuplicateTransformationDefinition { definition_id: crate::identity::TransformationDefinitionId, definition_version: u32 },
 }
 
 impl std::fmt::Display for ProfileCatalogError {
