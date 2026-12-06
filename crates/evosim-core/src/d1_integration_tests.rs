@@ -906,3 +906,79 @@ fn public_simulation_state_rejects_when_the_pinned_profile_lacks_the_d1_definiti
     assert_eq!(fixture.request, before_request);
     assert_eq!(fixture.execution, before_execution);
 }
+
+
+#[test]
+fn public_simulation_state_rejects_when_the_run_has_no_retained_material_catalog() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let profile_catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(
+            profile.clone(), 1, vec![d1_definition(&profile)],
+        ).unwrap().with_transformations(vec![
+            d1_transformation_definition(&profile),
+        ]).unwrap()],
+    ).unwrap();
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment_configuration(&profile),
+    ).unwrap().with_profile_catalog(profile_catalog).unwrap();
+    let mut state_without_material_catalog = SimulationState::initialize(config);
+    let before = state_without_material_catalog.snapshot();
+
+    let result = state_without_material_catalog.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert_eq!(result, Err(crate::D1AcquisitionCommitError::MaterialCatalogNotRetained));
+    assert_eq!(state_without_material_catalog.snapshot(), before);
+}
+
+#[test]
+fn public_simulation_state_rejects_material_absent_from_the_run_pinned_catalog() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let profile_catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(
+            profile.clone(), 1, vec![d1_definition(&profile)],
+        ).unwrap().with_transformations(vec![
+            d1_transformation_definition(&profile),
+        ]).unwrap()],
+    ).unwrap();
+    let empty_material_catalog = MaterialCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        Vec::new(),
+        Vec::new(),
+    ).unwrap();
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment_configuration(&profile),
+    ).unwrap().with_profile_catalog(profile_catalog).unwrap()
+        .with_material_catalog(empty_material_catalog).unwrap();
+    let mut state_without_glucose_definition = SimulationState::initialize(config);
+    let before = state_without_glucose_definition.snapshot();
+
+    let result = state_without_glucose_definition.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert!(matches!(
+        result,
+        Err(crate::D1AcquisitionCommitError::MaterialDefinitionNotInRunCatalog { .. })
+    ));
+    assert_eq!(state_without_glucose_definition.snapshot(), before);
+}

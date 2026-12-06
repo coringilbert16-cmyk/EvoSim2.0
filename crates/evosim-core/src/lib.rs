@@ -249,10 +249,8 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
 
-    pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
-
     /// Assess a founder batch against this run's authoritative world,
-    /// occupancy projection, retained material catalog and exact pinned
+    /// occupancy projection, the supplied material catalog and exact pinned
     /// profile catalog. This is read-only and does not publish founders.
     pub fn assess_founders(
         &self,
@@ -569,6 +567,8 @@ impl<P> SimulationSnapshot<P> {
     }
 
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
+
+    pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
 
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
