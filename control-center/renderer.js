@@ -1,7 +1,6 @@
 const $ = id => document.getElementById(id);
 const activeTasks = new Set();
 let setupPending = false;
-const actionIds = ["dependencies", "sync", "verify", "sim", "gui", "openRepo"];
 
 function log(text) {
   const out = $("output");
@@ -11,11 +10,11 @@ function log(text) {
 function updateTaskUi() {
   $("taskState").textContent = activeTasks.size ? `Running: ${[...activeTasks].join(", ")}` : "Idle";
   $("stop").disabled = activeTasks.size === 0;
-  $("dependencies").disabled = !window.repoExists || activeTasks.has("setup");
-  $("sync").disabled = !window.repoExists || window.repoDirty || window.repoBranch !== "implementation/step-0-foundation" || activeTasks.has("sync");
-  $("verify").disabled = !window.repoExists || activeTasks.has("verify");
-  $("sim").disabled = !window.repoExists || activeTasks.has("sim");
-  $("gui").disabled = !window.repoExists || activeTasks.has("gui");
+  $("dependencies").disabled = !window.repoReady || activeTasks.has("setup");
+  $("sync").disabled = !window.repoReady || window.repoDirty || activeTasks.has("sync");
+  $("verify").disabled = !window.repoReady || activeTasks.has("verify");
+  $("sim").disabled = !window.repoReady || activeTasks.has("sim");
+  $("gui").disabled = !window.repoReady || activeTasks.has("gui");
   $("openRepo").disabled = !window.repoFolderExists;
   $("setup").disabled = window.repoFolderExists || activeTasks.has("setup");
 }
@@ -26,17 +25,22 @@ function setTask(id) {
 async function refresh() {
   try {
     const s = await window.evosim.status();
-    window.repoExists = s.exists && s.trusted && s.branch === "implementation/step-0-foundation";
-    window.repoFolderExists = s.exists;
+    window.repoReady = s.exists && s.trusted && s.branch === "implementation/step-0-foundation";
+    window.repoFolderExists = s.folderExists;
     window.repoDirty = s.dirty;
-    window.repoBranch = s.branch;
     $("repoPath").textContent = s.path;
-    $("repoDot").classList.toggle("online", s.exists);
-    $("repoState").textContent = !s.exists ? "Repository not set up" : (!s.trusted ? "Unexpected repository remote" : (s.branch !== "implementation/step-0-foundation" ? "Unexpected branch" : (s.dirty ? "Repository ready · local changes" : "Repository ready")));
+    $("repoDot").classList.toggle("online", window.repoReady);
+    const state = !s.folderExists ? "Repository not set up"
+      : !s.exists ? "Existing folder is not a Git clone — will not overwrite"
+      : !s.trusted ? "Unexpected repository remote"
+      : s.branch !== "implementation/step-0-foundation" ? "Unexpected branch"
+      : s.dirty ? "Repository ready · local changes"
+      : "Repository ready";
+    $("repoState").textContent = state;
     $("branch").textContent = `Branch: ${s.branch || "—"}`;
     $("commit").textContent = `Commit: ${s.commit || "—"}`;
     $("dirty").textContent = `Working tree: ${s.exists ? (s.dirty ? "modified" : "clean") : "—"}`;
-    $("setup").textContent = s.exists ? "Project folder already exists" : "Clone project once";
+    $("setup").textContent = s.folderExists ? "Project folder already exists" : "Clone project once";
     updateTaskUi();
   } catch (e) {
     log(`Status error: ${e.message}\n`);
@@ -94,7 +98,10 @@ $("openRepo").addEventListener("click", () => window.evosim.openRepo());
 $("openLogs").addEventListener("click", () => window.evosim.openLogs());
 $("clear").addEventListener("click", () => $("output").textContent = "");
 $("stop").addEventListener("click", async () => {
-  for (const id of [...activeTasks]) await window.evosim.stop(id);
+  for (const id of [...activeTasks]) {
+    try { await window.evosim.stop(id); }
+    catch (e) { log(`Could not stop ${id}: ${e.message}\n`); }
+  }
   log("\nStop requested for active tasks.\n");
 });
 
