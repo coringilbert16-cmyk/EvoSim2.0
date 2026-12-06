@@ -10,7 +10,7 @@ use std::fmt;
 use crate::{
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
-    identity::{MaterialDefinitionId, OrganismId, PatchId},
+    identity::{MaterialDefinitionId, OrganismId, PatchId, SnapshotId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
@@ -374,6 +374,33 @@ fn has_functional_d1_membrane_host(
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Stage one snapshot-pinned R6-to-product conversion. The candidate is
+    /// isolated from authoritative state and must still be published through
+    /// the shared AUD-089 commit coordinator.
+    #[allow(clippy::too_many_arguments)]
+    pub fn stage_r6_to_product_inventory_conversion_candidate(
+        &self,
+        expected_snapshot: &SnapshotId,
+        organism_id: &OrganismId,
+        input_material_id: &MaterialDefinitionId,
+        input_material_version: u32,
+        input_quantity: AmountOfSubstanceMol,
+        output_material_id: &MaterialDefinitionId,
+        output_material_version: u32,
+        output_quantity: AmountOfSubstanceMol,
+        atp_effect: TransformationAtpEffect,
+    ) -> Result<(SimulationRuntimeState, MaterialConversionReceipt), RuntimeStateError> {
+        if self.revision() != expected_snapshot {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let receipt = candidate.stage_r6_to_product_inventory_conversion(
+            organism_id, input_material_id, input_material_version, input_quantity,
+            output_material_id, output_material_version, output_quantity, atp_effect,
+        )?;
+        Ok((candidate, receipt))
+    }
+
     pub fn stage_d1_acquisition_candidate(
         &self,
         proposal: &D1AcquisitionProposal,
@@ -592,6 +619,7 @@ fn material_quantity_is_zero(quantity: MaterialQuantity) -> bool {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuntimeStateError {
+    StaleSnapshot,
     Environment(EnvironmentError),
     OrganismNotFound,
     SourceMaterialNotFound,
@@ -633,6 +661,7 @@ impl From<OrganismStateAggregateError> for RuntimeStateError {
 impl fmt::Display for RuntimeStateError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::StaleSnapshot => f.write_str("transformation candidate snapshot does not match the authoritative runtime revision"),
             Self::Environment(error) => write!(f, "runtime environment validation failed: {error}"),
             Self::OrganismNotFound => f.write_str("transfer destination organism is not present in runtime state"),
             Self::SourceMaterialNotFound => f.write_str("source patch does not contain the requested material"),
