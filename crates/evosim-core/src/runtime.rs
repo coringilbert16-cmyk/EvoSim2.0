@@ -96,12 +96,20 @@ impl SimulationRuntimeState {
         let phase_allocations = patch.phase_material_inventories()
             .ok_or(RuntimeStateError::PhasePartitionUnresolved)?;
         let phase_index = phase_allocations.iter().position(|entry| {
-            entry.material_id() == material_id && entry.material_version() == material_version
-        }).ok_or(RuntimeStateError::AqueousSourceUnavailable)?;
+            entry.material_id() == material_id
+                && entry.material_version() == material_version
+                && entry.phase() == PatchMaterialPhase::Aqueous
+        });
+        let Some(phase_index) = phase_index else {
+            return Err(if phase_allocations.iter().any(|entry| {
+                entry.material_id() == material_id && entry.material_version() == material_version
+            }) {
+                RuntimeStateError::SourceNotAqueous
+            } else {
+                RuntimeStateError::AqueousSourceUnavailable
+            });
+        };
         let phase_entry = &phase_allocations[phase_index];
-        if phase_entry.phase() != PatchMaterialPhase::Aqueous {
-            return Err(RuntimeStateError::SourceNotAqueous);
-        }
         let MaterialQuantity::Amount(phase_amount) = phase_entry.quantity() else {
             return Err(RuntimeStateError::D1RequiresMolarAmount);
         };
@@ -338,7 +346,7 @@ mod tests {
         MaterialInventoryEntry::new(MaterialDefinitionId::new(id).unwrap(), 1, quantity).unwrap()
     }
 
-    fn world() -> World {
+    fn world_with_phase(phase: Option<PatchMaterialPhase>) -> World {
         let geometry = WorldGeometry::new(
             LengthMetre::new(1.0).unwrap(),
             LengthMetre::new(2.0).unwrap(),
@@ -357,18 +365,27 @@ mod tests {
                 PhValue::new(7.0).unwrap(),
                 Some(PressurePascal::new(101_325.0).unwrap()),
             ),
-        ).unwrap().with_phase_material_inventories(vec![
-            PhaseMaterialInventoryEntry::new(
-                glucose, 1, PatchMaterialPhase::Aqueous,
-                MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
-            ).unwrap(),
-        ]).unwrap();
+        ).unwrap();
+        let patch = if let Some(phase) = phase {
+            patch.with_phase_material_inventories(vec![
+                PhaseMaterialInventoryEntry::new(
+                    glucose, 1, phase,
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+                ).unwrap(),
+            ]).unwrap()
+        } else {
+            patch
+        };
         World::new(
             WorldId::new("world:test").unwrap(),
             geometry,
             BoundaryCondition::Closed,
             vec![patch],
         ).unwrap()
+    }
+
+    fn world() -> World {
+        world_with_phase(Some(PatchMaterialPhase::Aqueous))
     }
 
     fn organism(r6_contents: ResourcePoolContents) -> OrganismStateAggregate {
@@ -456,6 +473,10 @@ mod tests {
         let source = runtime.world().patch_at(PatchCoordinate::new(0, 0)).unwrap()
             .material_inventories().iter().find(|entry| entry.material_id().as_str() == "material:glucose").unwrap();
         assert_eq!(source.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()));
+        let aqueous: Vec<_> = runtime.world().patch_at(PatchCoordinate::new(0, 0)).unwrap()
+            .aqueous_material_inventory().unwrap().collect();
+        assert_eq!(aqueous.len(), 1);
+        assert_eq!(aqueous[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()));
 
         let organism = &runtime.organisms()[0];
         let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
@@ -465,6 +486,39 @@ mod tests {
         assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.0).unwrap());
         assert_eq!(organism.materials().acquired_material().contents(),
             &AcquiredMaterialContents::Present(vec![inventory_entry("material:composite-seed", MaterialQuantity::Mass(MassKg::new(1.0).unwrap()))]));
+    }
+
+
+    #[test]
+    fn transfer_requires_a_complete_phase_partition() {
+        let mut runtime = SimulationRuntimeState::new(world_with_phase(None));
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::PhasePartitionUnresolved));
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn transfer_rejects_material_confined_to_non_aqueous_phase() {
+        let mut runtime = SimulationRuntimeState::new(world_with_phase(Some(PatchMaterialPhase::MineralSolid)));
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::SourceNotAqueous));
+        assert_eq!(runtime, before);
     }
 
     #[test]
