@@ -28,4 +28,4 @@ The app checks local prerequisites in its System readiness panel. It requires Gi
 - Logs and task output are local; use **Open logs folder** in the app to inspect them.
 - The current Rust executable is a one-tick foundation demonstration, not sustained M1 life.
 - The current GUI is a preview adapter and is not connected to the Rust engine.
-- This initial shell does not yet include automatic toolchain installation, native engine/GUI integration, or signed installer distribution.
+- The bootstrap can install Git and Node.js LTS through Windows Package Manager when available. It does not yet install Rust, Python or Visual Studio Build Tools. Native engine/GUI integration and signed installer distribution are also future work.
