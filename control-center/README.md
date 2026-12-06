@@ -2,7 +2,7 @@
 
 Windows desktop application for local project setup, GitHub synchronization, verification, simulation launch and GUI launch.
 
-## Build the installer (maintainers)
+## Build the installer (optional maintainer task)
 
 Requirements: Windows 10/11, Git for Windows, Node.js 24 LTS, npm. Open PowerShell in this directory:
 
@@ -13,13 +13,9 @@ npm run dist:win
 
 The installer is written to `release/`. The application installs per-user and stores the working repository in the user's Documents folder as `EvoSim2.0`.
 
-## First launch
+## Easiest first launch
 
-1. Install Git for Windows if it is not already installed.
-2. Launch **EvoSim2.0 Control Center**.
-3. Select **Set up local project**. The application clones the approved branch once.
-4. Once cloning completes, select **Setup dependencies** in the project launcher (`evosim.ps1 setup`) or use the setup command in the repository.
-5. Use the desktop controls for sync, verification, Rust executable and GUI preview.
+For normal use, download and extract the repository ZIP, then double-click `START-CONTROL-CENTER.bat` in the extracted folder. The launcher checks for Git and Node.js LTS and offers to install missing tools through Windows Package Manager. It then runs `npm install` for the desktop app and opens it. On first launch, select **Clone project once**. The app creates the real Git working copy in Documents. After that, use the desktop controls for dependency setup, sync, verification, the Rust executable and GUI preview.
 
 The app checks local prerequisites in its System readiness panel. It requires Git for Windows to clone, PowerShell to run tasks, Rust stable/MSVC for the engine, Node.js 24 LTS for the GUI, and Python 3.11+ for analysis tests. The dependency action creates a repository-local Python environment and installs Python development extras and GUI dependencies. Rust dependencies are fetched by Cargo during verification/build.
 
