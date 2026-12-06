@@ -911,6 +911,7 @@ impl FounderBatchAssessment {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FounderAssessmentError {
     EmptyFounderBatch,
+    ProfileCatalogNotRetained,
     DuplicateOrganismId,
     RunIdMismatch,
     ProfileIdMismatch,
@@ -927,6 +928,7 @@ impl std::fmt::Display for FounderAssessmentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::EmptyFounderBatch => f.write_str("founder batch must contain at least one candidate"),
+            Self::ProfileCatalogNotRetained => f.write_str("active run does not retain its pinned profile catalog"),
             Self::DuplicateOrganismId => f.write_str("founder batch contains a duplicate organism ID"),
             Self::RunIdMismatch => f.write_str("founder seed run ID does not match the active run"),
             Self::ProfileIdMismatch => f.write_str("founder seed profile ID does not match the active profile"),
