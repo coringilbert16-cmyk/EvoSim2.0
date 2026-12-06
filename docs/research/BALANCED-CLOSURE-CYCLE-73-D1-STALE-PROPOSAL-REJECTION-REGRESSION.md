@@ -1,7 +1,7 @@
 # BCC73 — D1 stale-proposal candidate-staging regression
 
 **Date:** 2026-12-06  
-**Status:** Test source added; final corrected test commit awaits CI.
+**Status:** Implemented and CI-verified.
 
 ## Purpose
 
@@ -15,7 +15,7 @@ This exercises the earliest stale-basis guard in the candidate-staging path with
 
 ## Validation
 
-The first test commit failed because the synthetic patch's aqueous phase volume exceeded the test world's geometric capacity; the failure was in test fixture geometry, not the D1 logic. The fixture geometry was enlarged in the follow-up commit `c32c41ae360a67fbda86b3f93813dd355ae9def8`. No CI run is yet associated with that final corrected commit, so the test remains unverified until CI or local verification passes.
+The first test commit failed because the synthetic patch's aqueous phase volume exceeded the test world's geometric capacity; the failure was in test fixture geometry, not the D1 logic. The fixture geometry was enlarged in the follow-up commit `c32c41ae360a67fbda86b3f93813dd355ae9def8`. The corrected branch state passed GitHub Actions run [#47685377338](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47685377338): formatting, Clippy, all 221 workspace tests, and GUI typecheck/build.
 
 ## Boundary
 
