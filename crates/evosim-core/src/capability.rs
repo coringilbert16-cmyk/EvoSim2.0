@@ -9,7 +9,7 @@ use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     environment::Patch,
     identity::{CapabilityId, MaterialDefinitionId, PatchId, ProfileId, StructureId},
-    organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState},
+    organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
 };
 
@@ -472,6 +472,7 @@ pub struct D1EvaluationContext<'a> {
     pub instance: &'a CapabilityInstanceState,
     pub free_substrate: &'a FreeSubstrateGradientState,
     pub external_source: Option<&'a PatchBoundExternalFreeSubstrate>,
+    pub internal_source: Option<&'a OrganismCytosolState>,
     pub chemical_activity: Option<&'a ChemicalActivityGradientState>,
     pub membrane_area: Option<&'a EvidenceValue<AreaSquareMetre>>,
     pub realizer: &'a FunctionalRealizerState,
@@ -495,6 +496,8 @@ pub enum D1EvaluationReason {
     FreeSubstrateUnresolved,
     ExternalSourceUnresolved,
     ExternalSourceMismatch,
+    InternalSourceUnresolved,
+    InternalSourceMismatch,
     SubstrateNotAccepted,
     ActivityEvidenceUnresolved,
     ActivityGradientNotInward,
@@ -574,6 +577,21 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
         || external_source.state() != context.free_substrate.external()
     {
         return blocked(D1EvaluationReason::ExternalSourceMismatch);
+    }
+    let Some(internal_source) = context.internal_source else {
+        return unresolved(D1EvaluationReason::InternalSourceUnresolved);
+    };
+    if internal_source.profile_id() != definition.profile_id() {
+        return blocked(D1EvaluationReason::InternalSourceMismatch);
+    }
+    let Some(internal_state) = internal_source.free_substrate_state(
+        material_id,
+        context.free_substrate.external().material_version().unwrap_or_default(),
+    ) else {
+        return unresolved(D1EvaluationReason::InternalSourceUnresolved);
+    };
+    if &internal_state != context.free_substrate.internal() {
+        return blocked(D1EvaluationReason::InternalSourceMismatch);
     }
     let Some(activity) = context.chemical_activity else {
         return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
@@ -1236,6 +1254,7 @@ mod tests {
             instance: &instance,
             free_substrate: &gradient,
             external_source: None,
+            internal_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
@@ -1267,6 +1286,7 @@ mod tests {
             instance: &instance,
             free_substrate: &gradient,
             external_source: Some(&source),
+            internal_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
@@ -1320,6 +1340,7 @@ mod tests {
             instance: &instance,
             free_substrate: &gradient,
             external_source: None,
+            internal_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
@@ -1375,6 +1396,7 @@ mod tests {
             instance: &instance,
             free_substrate: &gradient,
             external_source: None,
+            internal_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
@@ -1439,6 +1461,7 @@ mod tests {
             instance: &instance,
             free_substrate: &free_substrate,
             external_source: None,
+            internal_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
