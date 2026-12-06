@@ -153,8 +153,8 @@ fn environment_configuration(
     let world = World::new(
         WorldId::new("world:d1-integration").unwrap(),
         WorldGeometry::new(
-            LengthMetre::new(1.0).unwrap(),
             LengthMetre::new(2.0).unwrap(),
+            LengthMetre::new(1.0).unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
         ).unwrap(),
         BoundaryCondition::Closed,
