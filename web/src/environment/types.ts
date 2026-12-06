@@ -31,11 +31,21 @@ export interface PatchMaterialState {
   allocations: PhaseAllocation[] | null;
 }
 
+export interface PatchPhaseVolumes {
+  aqueousM3: number;
+  mineralSolidM3: number;
+  organicParticlesM3: number;
+  otherOccupiedM3: number;
+  unoccupiedNonLiquidM3: number | null;
+}
+
 export interface EnvironmentPatchState {
   patchId: string;
   q: number;
   r: number;
   conditions: PatchConditionState;
+  /** Explicit physical phase-volume ledger; null means not supplied. */
+  phaseVolumes?: PatchPhaseVolumes | null;
   materials: PatchMaterialState[];
 }
 
