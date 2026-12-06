@@ -224,6 +224,9 @@ pub enum RuntimeStateError {
     OrganismState(OrganismStateAggregateError),
 }
 
+impl From<EnvironmentError> for RuntimeStateError {
+    fn from(error: EnvironmentError) -> Self { Self::Environment(error) }
+}
 impl From<QuantityError> for RuntimeStateError {
     fn from(error: QuantityError) -> Self { Self::Quantity(error) }
 }
