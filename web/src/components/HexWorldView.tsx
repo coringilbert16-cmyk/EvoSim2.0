@@ -57,6 +57,14 @@ function PatchInspector({ patch }: { patch: EnvironmentPatchView | undefined }) 
           ? <p>No material entries supplied.</p>
           : <ul>{patch.materials.map((item) => <li key={item.materialId}><span>{item.label}{item.phase ? ` · ${item.phase}` : ""}</span><strong>{item.amount.toLocaleString(undefined, { maximumFractionDigits: 5 })} {item.unit}</strong></li>)}</ul>}
       </div>
+      <div className="patch-inventory">
+        <span className="selection-label">PHASE-RESOLVED MATERIALS</span>
+        {patch.phaseMaterials === null
+          ? <p>Phase-resolved inventory not supplied.</p>
+          : patch.phaseMaterials.length === 0
+            ? <p>No phase-resolved material entries supplied.</p>
+            : <ul>{patch.phaseMaterials.map((item) => <li key={item.materialId}><span>{item.label}{item.phase ? ` · ${item.phase}` : ""}</span><strong>{item.amount.toLocaleString(undefined, { maximumFractionDigits: 5 })} {item.unit}</strong></li>)}</ul>}
+      </div>
       <p className="hex-disclaimer">Missing values are displayed as “Not supplied”; they are not interpreted as zero or inferred from other fields.</p>
     </div>
   );
