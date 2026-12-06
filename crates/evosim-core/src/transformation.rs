@@ -11,7 +11,7 @@ use std::collections::HashSet;
 
 use crate::{
     identity::{
-        CapabilityId, MaterialDefinitionId, OperationRequestId, ProfileId, SnapshotId,
+        CapabilityId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
     organism::{InternalResourceType, MaterialDefinitionReference},
@@ -386,7 +386,7 @@ impl TransformationAtpEffect {
         consumed: AmountOfSubstanceMol,
         produced: AmountOfSubstanceMol,
     ) -> Self { Self { consumed, produced } }
-    pub const fn neutral() -> Self {
+    pub fn neutral() -> Self {
         Self {
             consumed: AmountOfSubstanceMol::new(0.0).expect("zero is a valid amount"),
             produced: AmountOfSubstanceMol::new(0.0).expect("zero is a valid amount"),
@@ -752,7 +752,7 @@ fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
 mod tests {
     use super::*;
     use crate::{
-        identity::{CatalogVersionId, OperationRequestId},
+        identity::OperationRequestId,
         request::OperationRequestOrigin,
     };
 

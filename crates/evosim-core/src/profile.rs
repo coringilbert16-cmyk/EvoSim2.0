@@ -193,6 +193,12 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateCapabilityDefinition { capability_id, capability_version } => write!(
                 f, "profile contains duplicate capability {capability_id} version {capability_version}"
             ),
+            Self::TransformationProfileMismatch { definition_id } => write!(
+                f, "transformation {definition_id} is scoped to a different profile"
+            ),
+            Self::DuplicateTransformationDefinition { definition_id, definition_version } => write!(
+                f, "profile contains duplicate transformation {definition_id} version {definition_version}"
+            ),
         }
     }
 }
