@@ -1806,7 +1806,7 @@ mod tests {
         ).unwrap();
         assert_eq!(
             OrganismCytosolState::new(
-                profile, volume,
+                profile.clone(), volume,
                 CytosolicFreeSubstrateContents::Present(vec![make_entry(), make_entry()]),
             ),
             Err(CytosolStateError::DuplicateSubstrate)

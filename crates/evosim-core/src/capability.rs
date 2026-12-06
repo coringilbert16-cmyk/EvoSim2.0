@@ -1044,7 +1044,7 @@ mod tests {
 
     #[test]
     fn external_free_substrate_binding_rejects_material_allocated_only_to_solids() {
-        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes, PhaseMaterialInventoryEntry};
+        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes, PatchMaterialPhase, PhaseMaterialInventoryEntry};
         use crate::identity::PatchId;
         use crate::material::MaterialInventoryEntry;
         use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue, TemperatureKelvin, VolumeCubicMetre};
