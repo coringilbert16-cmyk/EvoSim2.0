@@ -1027,7 +1027,7 @@ mod tests {
         ]).unwrap();
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, external_free_state(&profile, 1.0, 2.0),
+                &patch, 1, external_free_state(&profile, 1.0, 2.0),
             ),
             Err(CapabilityDefinitionError::ExternalSubstrateNotInAqueousPhase)
         );
@@ -1042,7 +1042,7 @@ mod tests {
         ));
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, external_free_state(&profile, 1.01, 2.0),
+                &patch, 1, external_free_state(&profile, 1.01, 2.0),
             ),
             Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory)
         );
@@ -1055,7 +1055,7 @@ mod tests {
         let patch = patch_with_aqueous_glucose(MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, external_free_state(&profile, 0.25, 2.0),
+                &patch, 1, external_free_state(&profile, 0.25, 2.0),
             ),
             Err(CapabilityDefinitionError::ExternalInventoryAmountBasisMismatch)
         );
@@ -1070,7 +1070,7 @@ mod tests {
         ));
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, external_free_state(&profile, 1.0, 1.0),
+                &patch, 1, external_free_state(&profile, 1.0, 1.0),
             ),
             Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch)
         );
