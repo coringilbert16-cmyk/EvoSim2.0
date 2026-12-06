@@ -1,0 +1,49 @@
+export type EvidenceStatus = "known" | "explicitly-absent" | "unresolved";
+
+export interface EnvironmentValue {
+  value: number | null;
+  unit: string;
+  status: EvidenceStatus;
+}
+
+export interface PatchConditionState {
+  temperature?: EnvironmentValue;
+  pH?: EnvironmentValue;
+  pressure?: EnvironmentValue;
+}
+
+export type EnvironmentPhase = "aqueous" | "mineral-solid" | "organic-particles" | "other";
+
+export interface PhaseAllocation {
+  phase: EnvironmentPhase;
+  quantity: number;
+}
+
+export interface PatchMaterialState {
+  materialId: string;
+  materialVersion: number;
+  name: string;
+  quantity: number;
+  unit: string;
+  quantityBasis: string;
+  allocations: PhaseAllocation[];
+}
+
+export interface EnvironmentPatchState {
+  patchId: string;
+  q: number;
+  r: number;
+  conditions: PatchConditionState;
+  materials: PatchMaterialState[];
+}
+
+export interface EnvironmentViewModel {
+  schemaVersion: number;
+  worldId: string;
+  revision: number;
+  patches: EnvironmentPatchState[];
+  provenance: {
+    source: "simulation" | "renderer-fixture";
+    description: string;
+  };
+}
