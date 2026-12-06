@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("evosim", {
   info: () => ipcRenderer.invoke("app:info"),
+  prerequisites: () => ipcRenderer.invoke("app:prerequisites"),
   status: () => ipcRenderer.invoke("repo:status"),
   clone: () => ipcRenderer.invoke("repo:clone"),
   sync: () => ipcRenderer.invoke("repo:sync"),
