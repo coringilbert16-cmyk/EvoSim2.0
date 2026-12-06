@@ -93,6 +93,13 @@ pub enum ResourcePoolError {
     DuplicateMaterialOwnership,
     EmptyPresentProductInventory,
     DuplicateProductMaterialEntry,
+    InvalidProductCapacityVersion,
+    ProductCapacityProfileMismatch,
+    ProductCapacityUnitMismatch,
+    EmptyProductCapacitySet,
+    DuplicateProductCapacity,
+    MissingProductCapacity,
+    ProductStockExceedsCapacity,
 }
 
 impl std::fmt::Display for ResourcePoolError {
@@ -119,6 +126,13 @@ impl std::fmt::Display for ResourcePoolError {
             Self::DuplicateProductMaterialEntry => {
                 f.write_str("organism product inventory cannot contain duplicate material ID/version entries")
             }
+            Self::InvalidProductCapacityVersion => f.write_str("product inventory capacity material version must be greater than zero"),
+            Self::ProductCapacityProfileMismatch => f.write_str("product inventory capacity evidence must match the organism profile"),
+            Self::ProductCapacityUnitMismatch => f.write_str("product inventory capacity must use molar quantity units"),
+            Self::EmptyProductCapacitySet => f.write_str("a declared product capacity set must contain at least one material limit"),
+            Self::DuplicateProductCapacity => f.write_str("product inventory capacity set cannot repeat a material ID/version"),
+            Self::MissingProductCapacity => f.write_str("every present product material requires an explicit capacity limit when capacity constraints are declared"),
+            Self::ProductStockExceedsCapacity => f.write_str("existing product stock exceeds its declared capacity"),
         }
     }
 }
@@ -263,9 +277,44 @@ pub enum OrganismProductInventoryContents {
     Unresolved,
 }
 
+/// A configured upper bound for one product material in the organism-owned
+/// product/intermediate inventory. The bound is explicit profile evidence;
+/// no default capacity or implicit unlimited sink is inferred.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProductInventoryCapacity {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    maximum_amount: EvidenceValue<AmountOfSubstanceMol>,
+}
+
+impl ProductInventoryCapacity {
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        maximum_amount: EvidenceValue<AmountOfSubstanceMol>,
+        profile_id: &ProfileId,
+    ) -> Result<Self, ResourcePoolError> {
+        if material_version == 0 {
+            return Err(ResourcePoolError::InvalidProductCapacityVersion);
+        }
+        if maximum_amount.provenance().profile_scope() != profile_id {
+            return Err(ResourcePoolError::ProductCapacityProfileMismatch);
+        }
+        if maximum_amount.provenance().unit_symbol() != "mol" {
+            return Err(ResourcePoolError::ProductCapacityUnitMismatch);
+        }
+        Ok(Self { material_id, material_version, maximum_amount })
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub fn maximum_amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.maximum_amount }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct OrganismProductInventory {
     contents: OrganismProductInventoryContents,
+    capacity_limits: Option<Vec<ProductInventoryCapacity>>,
 }
 
 impl OrganismProductInventory {
@@ -283,10 +332,62 @@ impl OrganismProductInventory {
                 }
             }
         }
-        Ok(Self { contents })
+        Ok(Self { contents, capacity_limits: None })
+    }
+
+    /// Attach explicit per-material product limits. No product output can be
+    /// committed against this inventory until its matching limit is resolved.
+    pub fn with_capacity_limits(
+        mut self,
+        capacity_limits: Vec<ProductInventoryCapacity>,
+    ) -> Result<Self, ResourcePoolError> {
+        if capacity_limits.is_empty() {
+            return Err(ResourcePoolError::EmptyProductCapacitySet);
+        }
+        for (index, limit) in capacity_limits.iter().enumerate() {
+            if capacity_limits[..index].iter().any(|prior| {
+                prior.material_id() == limit.material_id()
+                    && prior.material_version() == limit.material_version()
+            }) {
+                return Err(ResourcePoolError::DuplicateProductCapacity);
+            }
+        }
+        if let OrganismProductInventoryContents::Present(entries) = &self.contents {
+            for entry in entries {
+                let limit = capacity_limits.iter().find(|limit| {
+                    limit.material_id() == entry.material_id()
+                        && limit.material_version() == entry.material_version()
+                }).ok_or(ResourcePoolError::MissingProductCapacity)?;
+                if let (Some(stock), Some(maximum)) = (
+                    match entry.quantity() {
+                        MaterialQuantity::Amount(amount) => Some(amount),
+                        _ => None,
+                    },
+                    limit.maximum_amount().value().copied(),
+                ) {
+                    if stock.value() > maximum.value() {
+                        return Err(ResourcePoolError::ProductStockExceedsCapacity);
+                    }
+                }
+            }
+        }
+        self.capacity_limits = Some(capacity_limits);
+        Ok(self)
     }
 
     pub fn contents(&self) -> &OrganismProductInventoryContents { &self.contents }
+    pub fn capacity_limits(&self) -> Option<&[ProductInventoryCapacity]> {
+        self.capacity_limits.as_deref()
+    }
+    pub fn capacity_limit(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Option<&ProductInventoryCapacity> {
+        self.capacity_limits.as_ref()?.iter().find(|limit| {
+            limit.material_id() == material_id && limit.material_version() == material_version
+        })
+    }
 }
 
 /// The single organism-owned ATP reserve.
