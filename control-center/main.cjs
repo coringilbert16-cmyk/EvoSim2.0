@@ -43,7 +43,7 @@ async function repoStatus() {
     run("branch", "--show-current"), run("log", "-1", "--format=%h %s"),
     run("status", "--short"), run("remote", "get-url", "origin")
   ]);
-  return { exists: true, path: REPO_DIR, branch, commit, dirty: status.length > 0, status, remote };
+  return { exists: true, trusted: remote === REMOTE, path: REPO_DIR, branch, commit, dirty: status.length > 0, status, remote };
 }
 function emitLog(id, text) {
   const value = String(text);
@@ -89,6 +89,7 @@ ipcMain.handle("repo:clone", async () => cloneRepository());
 ipcMain.handle("repo:sync", async () => {
   const status = await repoStatus();
   if (!status.exists) throw new Error("Set up the local repository first.");
+  if (!status.trusted) throw new Error("This folder points to an unexpected Git remote: " + status.remote);
   if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'. No branch switch was performed.`);
   if (status.dirty) throw new Error("Your working tree has changes. Commit or stash them deliberately before syncing; nothing was overwritten.");
   return powershell("sync");
