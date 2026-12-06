@@ -933,7 +933,8 @@ fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
 mod tests {
     use super::*;
     use crate::{
-        identity::{MaterialDefinitionId, OperationRequestId},
+        identity::{CatalogVersionId, MaterialDefinitionId, OperationRequestId},
+        material::{ChemicalComposition, ElementalStoichiometricAmount, MaterialCatalog, MaterialComposition, MaterialDefinition},
         request::OperationRequestOrigin,
     };
 
@@ -1084,4 +1085,225 @@ mod tests {
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
         assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::IdentityTransferMismatch));
     }
+    fn d2_definition() -> TransformationDefinition {
+        let profile = ProfileId::new("profile:d2-engine-test").unwrap();
+        let glucose = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        let lactate = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1,
+        ).unwrap();
+        TransformationDefinition::new(
+            TransformationDefinitionId::new("mvs.carbon.homolactic_fermentation").unwrap(),
+            1,
+            profile,
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Convert one glucose-equivalent into two lactate-equivalents and two ATP.",
+            vec![TransformationInputPort::new(
+                "r6-glucose",
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+                glucose,
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "lactate-product",
+                TransformationAccountingLocation::OrganismProductInventory,
+                lactate,
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationOutputKind::Product,
+            ).unwrap()],
+            vec![],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::PerExtent {
+                consumed: RationalCoefficient::new(0, 1).unwrap(),
+                produced: RationalCoefficient::new(2, 1).unwrap(),
+            },
+        ).unwrap()
+    }
+
+    fn d2_material_catalog() -> MaterialCatalog {
+        let glucose = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1, "glucose-equivalent",
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new("C6H12O6", Some(vec![
+                ElementalStoichiometricAmount::new("C", 6.0).unwrap(),
+                ElementalStoichiometricAmount::new("H", 12.0).unwrap(),
+                ElementalStoichiometricAmount::new("O", 6.0).unwrap(),
+            ])).unwrap(),
+        )).unwrap();
+        let lactate = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1, "lactate-equivalent",
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new("C3H6O3", Some(vec![
+                ElementalStoichiometricAmount::new("C", 3.0).unwrap(),
+                ElementalStoichiometricAmount::new("H", 6.0).unwrap(),
+                ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
+            ])).unwrap(),
+        )).unwrap();
+        MaterialCatalog::new(
+            CatalogVersionId::new("catalog:d2-engine-test:v1").unwrap(),
+            vec![glucose, lactate],
+            Vec::new(),
+        ).unwrap()
+    }
+
+    fn d2_request(definition: &TransformationDefinition) -> OperationRequest {
+        OperationRequest::new(
+            OperationRequestId::new("request:d2-engine-test").unwrap(),
+            definition.id().clone(),
+            definition.version_label(),
+            OperationRequestOrigin::External { context: "shared D2 engine test".into() },
+            vec!["organism:1/R6/glucose".into()],
+            vec!["organism:1/product-inventory/lactate".into()],
+        ).unwrap()
+    }
+
+    fn d2_proposal(
+        definition: &TransformationDefinition,
+        snapshot: &SnapshotId,
+        lactate_amount: f64,
+        include_oxygen: bool,
+        atp_produced: f64,
+    ) -> TransformationProposal {
+        let extent = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap());
+        let input_material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        let output_material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1,
+        ).unwrap();
+        let input = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
+        let mut balances = vec![
+            TransformationConstituentBalance::new("C", input(1.5), input(1.5)).unwrap(),
+            TransformationConstituentBalance::new("H", input(3.0), input(3.0)).unwrap(),
+        ];
+        if include_oxygen {
+            balances.push(TransformationConstituentBalance::new(
+                "O", input(1.5), input(1.5),
+            ).unwrap());
+        }
+        TransformationProposal::new(
+            OperationRequestId::new("request:d2-engine-test").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            snapshot.clone(),
+            extent,
+            vec![TransformationMaterialTransfer::new_conversion(
+                "r6-glucose",
+                "lactate-product",
+                "organism:1",
+                "organism:1",
+                input_material,
+                input(0.25),
+                output_material,
+                input(lactate_amount),
+            ).unwrap()],
+            balances,
+            TransformationAtpEffect::new(
+                AmountOfSubstanceMol::new(0.0).unwrap(),
+                AmountOfSubstanceMol::new(atp_produced).unwrap(),
+            ),
+        ).unwrap()
+    }
+
+    #[test]
+    fn shared_engine_balances_glucose_to_lactate_constituents_and_two_atp_per_extent() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let catalog = d2_material_catalog();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, Some(&catalog),
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(d2_proposal(
+                &definition, &snapshot, 0.5, true, 0.5,
+            )),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
+        assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Proposed);
+    }
+
+    #[test]
+    fn shared_engine_rejects_d2_conversion_with_unbalanced_material_composition() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let catalog = d2_material_catalog();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, Some(&catalog),
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(d2_proposal(
+                &definition, &snapshot, 0.49, true, 0.5,
+            )),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::ConstituentImbalance));
+    }
+
+    #[test]
+    fn shared_engine_rejects_d2_conversion_with_an_incomplete_constituent_ledger() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let catalog = d2_material_catalog();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, Some(&catalog),
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(d2_proposal(
+                &definition, &snapshot, 0.5, false, 0.5,
+            )),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::ConstituentLedgerMismatch));
+    }
+
+    #[test]
+    fn shared_engine_rejects_d2_atp_yield_that_does_not_match_extent() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let catalog = d2_material_catalog();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, Some(&catalog),
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(d2_proposal(
+                &definition, &snapshot, 0.5, true, 0.4,
+            )),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::AtpEffectMismatch));
+    }
+
+    #[test]
+    fn shared_engine_defers_conversion_without_material_catalog() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, None,
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(d2_proposal(
+                &definition, &snapshot, 0.5, true, 0.5,
+            )),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
+        assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Deferred);
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::MaterialCatalogNotRetained));
+    }
+
+
 }
