@@ -5,7 +5,7 @@
 //! SI units and material quantities retain their explicit basis.
 
 use crate::{
-    environment::{PatchMaterialPhase, World},
+    environment::{PatchMaterialPhase, PatchPhaseVolumes, World},
     identity::SnapshotId,
     material::MaterialCatalog,
     quantity::MaterialQuantity,
@@ -114,6 +114,28 @@ pub struct ViewMaterialInventory {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ViewPhaseVolumes {
+    pub aqueous_cubic_metres: f64,
+    pub mineral_solid_cubic_metres: f64,
+    pub organic_particles_cubic_metres: f64,
+    pub other_occupied_cubic_metres: f64,
+    /// None means this space category was not separately represented.
+    pub unoccupied_non_liquid_cubic_metres: Option<f64>,
+}
+
+impl From<&PatchPhaseVolumes> for ViewPhaseVolumes {
+    fn from(value: &PatchPhaseVolumes) -> Self {
+        Self {
+            aqueous_cubic_metres: value.aqueous().value(),
+            mineral_solid_cubic_metres: value.mineral_solid().value(),
+            organic_particles_cubic_metres: value.organic_particles().value(),
+            other_occupied_cubic_metres: value.other_occupied().value(),
+            unoccupied_non_liquid_cubic_metres: value.unoccupied_non_liquid().map(|volume| volume.value()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ViewConditions {
     pub temperature_kelvin: ViewValue,
     pub ph: ViewValue,
@@ -126,6 +148,7 @@ pub struct ViewPatch {
     pub q: i32,
     pub r: i32,
     pub conditions: ViewConditions,
+    pub phase_volumes: Option<ViewPhaseVolumes>,
     pub materials: Vec<ViewMaterialInventory>,
 }
 
@@ -185,6 +208,7 @@ impl EnvironmentViewSnapshot {
                         .map(|value| ViewValue::known(value.value(), "Pa"))
                         .unwrap_or_else(|| ViewValue::absent("Pa")),
                 },
+                phase_volumes: patch.phase_volumes().map(ViewPhaseVolumes::from),
                 materials,
             }
         }).collect();
