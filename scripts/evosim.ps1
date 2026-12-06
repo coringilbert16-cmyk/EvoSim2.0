@@ -99,7 +99,7 @@ function Invoke-Logged([string]$Label, [scriptblock]$Action) {
     return $Code
 }
 function Show-Help {
-@"
+    $HelpText = @'
 EvoSim2.0 local controls (Windows)
 
   .\evosim.ps1                 Open the interactive menu
@@ -111,7 +111,8 @@ EvoSim2.0 local controls (Windows)
   .\evosim.ps1 status          Show branch, commit, and working-tree status
 
 Optional: -Branch "implementation/step-0-foundation"
-"@ | Write-Host
+'@
+    Write-Host $HelpText
 }
 function Show-Status {
     Write-Header "Repository status"
