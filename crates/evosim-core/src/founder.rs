@@ -1006,3 +1006,68 @@ pub fn assess_founder_batch(
 
     Ok(FounderBatchAssessment { reports })
 }
+
+
+/// Integrated pre-publication assessment that evaluates the M1 baseline and
+/// exact run-pinned genome/profile/capability compatibility for the same
+/// founder batch. This closes a validation-integration gap without claiming
+/// that unresolved bootstrap feasibility or source evidence is satisfied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct IntegratedFounderBatchAssessment {
+    baseline: FounderBatchAssessment,
+    profile_results: Vec<Result<(), crate::founder_profile::FounderProfileError>>,
+}
+
+impl IntegratedFounderBatchAssessment {
+    pub fn baseline(&self) -> &FounderBatchAssessment { &self.baseline }
+
+    pub fn profile_results(&self) -> &[Result<(), crate::founder_profile::FounderProfileError>] {
+        &self.profile_results
+    }
+
+    /// Publication remains prohibited until both the baseline assessment and
+    /// every profile check pass. Baseline unresolved domains are intentionally
+    /// preserved; profile compatibility cannot silently resolve them.
+    pub fn is_publishable(&self) -> bool {
+        self.baseline.is_publishable()
+            && self.profile_results.iter().all(Result::is_ok)
+    }
+}
+
+/// Run the existing spatial/material/baseline founder assessment together
+/// with exact-version profile validation. The profile catalog is supplied by
+/// the active SimulationState, not selected or defaulted by this function.
+/// Results preserve one-to-one seed ordering. This remains a read-only
+/// preflight: it does not register organisms or mutate runtime state.
+pub fn assess_founder_batch_integrated(
+    run: &RunConfiguration,
+    world: &World,
+    existing_occupancy: &SpatialOccupancy,
+    requirements: &M1BaselineRequirements,
+    material_catalog: &MaterialCatalog,
+    profile_catalog: &crate::profile::ProfileCatalog,
+    seeds: &[FounderSeedEnvelope],
+) -> Result<IntegratedFounderBatchAssessment, FounderAssessmentError> {
+    let baseline = assess_founder_batch(
+        run,
+        world,
+        existing_occupancy,
+        requirements,
+        material_catalog,
+        seeds,
+    )?;
+    let profile_version = run.profile_version();
+    let profile_results = seeds.iter().map(|seed| {
+        match profile_version {
+            Some(version) => crate::founder_profile::validate_founder_profile(
+                seed,
+                profile_catalog,
+                run.catalog_version_id(),
+                version,
+            ),
+            None => Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned),
+        }
+    }).collect();
+
+    Ok(IntegratedFounderBatchAssessment { baseline, profile_results })
+}
