@@ -137,7 +137,7 @@ function Run-Simulation {
     Write-Header "Rust simulation executable"
     Require-Command cargo "Install Rust using https://rustup.rs/."
     Write-Host "NOTICE: current executable is a foundation demonstration. It advances the clock one tick; it is not sustained M1 biological simulation."
-    cargo run -p evosim-core --bin evosim
+    cargo run -p evosim-core --bin evosim 2>&1 | Tee-Object -FilePath $LogPath -Append
     return $LASTEXITCODE
 }
 function Run-Gui {
@@ -147,7 +147,7 @@ function Run-Gui {
     Write-Host "NOTICE: GUI uses the documented preview adapter; it is not connected to the authoritative Rust engine yet."
     Write-Host "Stop the GUI with Ctrl+C."
     Push-Location $WebRoot
-    try { npm run dev -- --host 127.0.0.1 }
+    try { npm run dev -- --host 127.0.0.1 2>&1 | Tee-Object -FilePath $LogPath -Append }
     finally { Pop-Location }
     return $LASTEXITCODE
 }
