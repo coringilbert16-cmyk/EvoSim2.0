@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import HexWorldView from "./components/HexWorldView";
 import { PreviewClient } from "./simulation/previewClient";
 import type { SimulationSnapshot } from "./simulation/types";
 
@@ -44,7 +45,7 @@ export default function App() {
       </header>
       <section className="hero">
         <div><p className="eyebrow">SIMULATION WORKSPACE</p><h2>World overview</h2>
-          <p className="muted">The interface foundation is in place. Biological systems are not implemented yet.</p></div>
+          <p className="muted">Explore the spatial coordinate model. Live environmental state will appear when the engine snapshot contract exposes it.</p></div>
         <div className="actions">
           <button onClick={initialize}>New run</button>
           <button className="secondary" onClick={step}>Step forward</button>
@@ -52,18 +53,17 @@ export default function App() {
         </div>
       </section>
       <section className="metrics">
-        <article><label>SIMULATION TICK</label><strong>{state.tick.toLocaleString()}</strong><small>Discrete time index</small></article>
+        <article><label>SIMULATION TICK</label><strong>{state.tick.toLocaleString()}</strong><small>Preview adapter time index</small></article>
         <article><label>RANDOM SEED</label><strong>{state.seed}</strong><small>Reproducibility key</small></article>
-        <article><label>RUN IDENTIFIER</label><strong className="compact">{state.runId}</strong><small>Current experiment</small></article>
+        <article><label>RUN IDENTIFIER</label><strong className="compact">{state.runId}</strong><small>Current preview experiment</small></article>
       </section>
       <section className="workspace">
         <article className="panel world">
-          <div className="panel-heading"><div><p className="eyebrow">01 / ENVIRONMENT</p><h3>World state</h3></div><span className="tag">EMPTY WORLD</span></div>
-          <div className="world-placeholder"><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="core" /><p>World visualization will connect to spatial state</p></div>
-          <p className="muted note">No environment, materials, or organisms have been initialized.</p>
+          <div className="panel-heading"><div><p className="eyebrow">01 / ENVIRONMENT</p><h3>Spatial geometry</h3></div><span className="tag">GEOMETRY PREVIEW</span></div>
+          <HexWorldView />
         </article>
         <article className="panel inspector">
-          <div className="panel-heading"><div><p className="eyebrow">02 / INSPECTOR</p><h3>Simulation state</h3></div></div>
+          <div className="panel-heading"><div><p className="eyebrow">02 / INSPECTOR</p><h3>Run metadata</h3></div></div>
           <dl>
             <div><dt>Engine adapter</dt><dd>{state.engineVersion}</dd></div>
             <div><dt>Schema version</dt><dd>{state.schemaVersion}</dd></div>
@@ -71,10 +71,10 @@ export default function App() {
             <div><dt>Tick</dt><dd>{state.tick}</dd></div>
           </dl>
           <div className="actions bottom"><button className="secondary" onClick={save}>Save snapshot</button><button className="secondary" onClick={load}>Load snapshot</button></div>
-          <p className="muted note">Preview adapter only. The Rust engine remains authoritative; the WASM bridge is a later integration task.</p>
+          <p className="muted note">Preview adapter only. The Rust engine remains authoritative; this GUI currently receives run metadata, not world, patch, material or organism state.</p>
         </article>
       </section>
-      <footer>EVOSIM2.0 · SOFTWARE FOUNDATION · NOT A BIOLOGICAL SIMULATION YET</footer>
+      <footer>EVOSIM2.0 · SPATIAL GUI FOUNDATION · NOT A BIOLOGICAL SIMULATION YET</footer>
     </main>
   );
 }
