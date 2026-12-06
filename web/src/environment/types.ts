@@ -41,7 +41,8 @@ export interface EnvironmentPatchState {
 export interface EnvironmentViewModel {
   schemaVersion: number;
   worldId: string;
-  revision: number;
+  /** Opaque SnapshotId from the authoritative runtime state. */
+  revision: string;
   patches: EnvironmentPatchState[];
   provenance: {
     source: "simulation" | "renderer-fixture";
