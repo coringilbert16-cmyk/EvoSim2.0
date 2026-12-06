@@ -584,9 +584,12 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     if internal_source.profile_id() != definition.profile_id() {
         return blocked(D1EvaluationReason::InternalSourceMismatch);
     }
+    let Some(material_version) = context.free_substrate.external().material_version() else {
+        return unresolved(D1EvaluationReason::FreeSubstrateUnresolved);
+    };
     let Some(internal_state) = internal_source.free_substrate_state(
         material_id,
-        context.free_substrate.external().material_version().unwrap_or_default(),
+        material_version,
     ) else {
         return unresolved(D1EvaluationReason::InternalSourceUnresolved);
     };
