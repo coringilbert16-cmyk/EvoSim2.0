@@ -752,7 +752,7 @@ fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
 mod tests {
     use super::*;
     use crate::{
-        identity::OperationRequestId,
+        identity::{MaterialDefinitionId, OperationRequestId},
         request::OperationRequestOrigin,
     };
 
