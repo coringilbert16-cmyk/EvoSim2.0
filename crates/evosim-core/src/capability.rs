@@ -1531,8 +1531,8 @@ mod tests {
         // Candidate staging must reject a proposal whose immutable runtime
         // basis has advanced, before inspecting or mutating any owner state.
         let geometry = crate::environment::WorldGeometry::new(
-            crate::quantity::LengthMetre::new(1.0).unwrap(),
-            crate::quantity::LengthMetre::new(2.0).unwrap(),
+            crate::quantity::LengthMetre::new(10.0).unwrap(),
+            crate::quantity::LengthMetre::new(10.0).unwrap(),
             crate::environment::WorldOrigin::new(0.0, 0.0).unwrap(),
         ).unwrap();
         let world = crate::environment::World::new(
