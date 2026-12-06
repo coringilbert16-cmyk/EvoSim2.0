@@ -45,3 +45,6 @@
 
 .environment-warning{margin:10px 0;padding:12px 14px;border:1px solid #9c7040;background:#382d20;border-radius:7px;color:#f0d9b8;font-size:11px}
 .environment-warning ul{margin:7px 0 0;padding-left:18px;line-height:1.6}
+
+.hex-patch.adjacent polygon{stroke:#75b9a8;stroke-width:2;stroke-dasharray:3 2}
+.hex-patch.adjacent:hover polygon{stroke:#d1e6e7;stroke-width:2.4}
