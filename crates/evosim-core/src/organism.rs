@@ -1666,6 +1666,106 @@ mod tests {
         .unwrap()
     }
 
+
+    fn cytosol_provenance(profile: &ProfileId, unit: &str) -> crate::configuration::ParameterProvenance {
+        crate::configuration::ParameterProvenance::new(
+            unit, "M1 cytosol evidence", "explicit organism-owned compartment evidence", profile.clone(),
+        ).unwrap()
+    }
+
+    #[test]
+    fn organism_cytosol_state_builds_internal_substrate_from_shared_volume() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let volume = EvidenceValue::new(
+            crate::configuration::ParameterStatus::Approved,
+            Some(VolumeCubicMetre::new(1.0e-15).unwrap()),
+            cytosol_provenance(&profile, "m^3"),
+            &profile,
+        ).unwrap();
+        let amount = EvidenceValue::new(
+            crate::configuration::ParameterStatus::Derived,
+            Some(AmountOfSubstanceMol::new(2.5e-16).unwrap()),
+            cytosol_provenance(&profile, "mol"),
+            &profile,
+        ).unwrap();
+        let entry = CytosolicFreeSubstrateEntry::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            amount,
+            &profile,
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile.clone(),
+            volume,
+            CytosolicFreeSubstrateContents::Present(vec![entry]),
+        ).unwrap();
+
+        let state = cytosol.free_substrate_state(
+            &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        assert_eq!(state.compartment(), SubstrateCompartment::InternalCytosol);
+        assert_eq!(state.amount().unwrap().value(), 2.5e-16);
+        assert_eq!(state.phase_volume().unwrap().value(), 1.0e-15);
+        assert_eq!(state.concentration_mol_per_m3(), Some(0.25));
+    }
+
+    #[test]
+    fn organism_cytosol_state_does_not_expose_provisional_amount_as_execution_ready() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let volume = EvidenceValue::new(
+            crate::configuration::ParameterStatus::Approved,
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            cytosol_provenance(&profile, "m^3"),
+            &profile,
+        ).unwrap();
+        let amount = EvidenceValue::new(
+            crate::configuration::ParameterStatus::Provisional,
+            Some(AmountOfSubstanceMol::new(0.5).unwrap()),
+            cytosol_provenance(&profile, "mol"),
+            &profile,
+        ).unwrap();
+        let entry = CytosolicFreeSubstrateEntry::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1, amount, &profile,
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile,
+            volume,
+            CytosolicFreeSubstrateContents::Present(vec![entry]),
+        ).unwrap();
+        assert!(cytosol.free_substrate_state(
+            &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).is_none());
+    }
+
+    #[test]
+    fn organism_cytosol_state_rejects_duplicate_material_versions() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let volume = EvidenceValue::new(
+            crate::configuration::ParameterStatus::Approved,
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            cytosol_provenance(&profile, "m^3"),
+            &profile,
+        ).unwrap();
+        let make_entry = || CytosolicFreeSubstrateEntry::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            EvidenceValue::new(
+                crate::configuration::ParameterStatus::Approved,
+                Some(AmountOfSubstanceMol::new(0.5).unwrap()),
+                cytosol_provenance(&profile, "mol"),
+                &profile,
+            ).unwrap(),
+            &profile,
+        ).unwrap();
+        assert_eq!(
+            OrganismCytosolState::new(
+                profile, volume,
+                CytosolicFreeSubstrateContents::Present(vec![make_entry(), make_entry()]),
+            ),
+            Err(CytosolStateError::DuplicateSubstrate)
+        );
+    }
+
     #[test]
     fn resource_vocabulary_contains_exactly_the_ten_approved_categories() {
         assert_eq!(InternalResourceType::ALL.len(), 10);
