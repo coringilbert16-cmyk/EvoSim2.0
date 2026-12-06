@@ -33,7 +33,7 @@ The implementation is organized as a Rust simulation engine, a TypeScript/React 
 
 **Windows local Control Center**
 
-The Windows desktop application source is in [`control-center/`](control-center/README.md). It provides a one-time clone into Documents, safe GitHub sync, local test execution, and launch controls. The installer is not yet built or validated; do not download the repository just to assemble it. Packaging instructions are in the Control Center guide.
+The Windows desktop application source is in [`control-center/`](control-center/README.md). After downloading and extracting this repository, double-click `START-CONTROL-CENTER.bat`. It checks for Git and Node.js LTS, offers to install missing tools through Windows Package Manager, installs its own dependencies, and opens the Control Center. The app then clones the working Git copy into Documents. A standalone installer is optional follow-up work.
 
 For a guided local workflow to set up dependencies, safely sync from GitHub, run Rust/GUI/Python checks, launch the current Rust executable, and start the GUI, see [Windows Local Development](docs/LOCAL-DEVELOPMENT-WINDOWS.md). From the repository root, run `powershell -ExecutionPolicy Bypass -File .\evosim.ps1` or `./evosim.ps1` in PowerShell. The desktop application source is present. After downloading the repository on Windows, double-click `START-CONTROL-CENTER.bat` to bootstrap and open it; the launcher can offer to install Git and Node.js LTS through Windows Package Manager. A polished standalone installer is optional follow-up work, not a prerequisite for trying the app.
 
