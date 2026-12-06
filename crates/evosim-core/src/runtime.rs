@@ -14,11 +14,13 @@ use crate::{
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
-        CytosolStateError, InternalResourceType, OrganismStateAggregate, StructureKind,
+        CytosolStateError, InternalResourceType, OrganismProductInventory,
+        OrganismProductInventoryContents, OrganismStateAggregate, StructureKind,
         StructuralFunction, StructuralIntegrity,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
-    quantity::{MaterialQuantity, QuantityError},
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
+    transformation::TransformationAtpEffect,
     transaction::VersionedState,
 };
 
@@ -217,6 +219,129 @@ impl SimulationRuntimeState {
             atp_reserve_after,
         })
     }
+
+    /// Stage a configured R6-to-product conversion on this candidate runtime.
+    /// The shared Transformation Engine must validate the definition, material
+    /// composition, stoichiometry and ATP rule before this accounting primitive
+    /// is called. This method then applies the corresponding owner changes:
+    /// R6 debit, cytosolic free-substrate decrement, product-inventory credit,
+    /// and ATP reserve delta. Nothing is published until AUD-089 commits the
+    /// returned candidate as one child-operation transaction.
+    pub fn stage_r6_to_product_inventory_conversion(
+        &mut self,
+        organism_id: &OrganismId,
+        input_material_id: &MaterialDefinitionId,
+        input_material_version: u32,
+        input_quantity: AmountOfSubstanceMol,
+        output_material_id: &MaterialDefinitionId,
+        output_material_version: u32,
+        output_quantity: AmountOfSubstanceMol,
+        atp_effect: TransformationAtpEffect,
+    ) -> Result<MaterialConversionReceipt, RuntimeStateError> {
+        if input_material_version == 0 || output_material_version == 0 {
+            return Err(RuntimeStateError::MaterialVersionMismatch);
+        }
+        if !input_quantity.value().is_finite() || input_quantity.value() <= 0.0
+            || !output_quantity.value().is_finite() || output_quantity.value() <= 0.0
+        {
+            return Err(RuntimeStateError::NonPositiveTransfer);
+        }
+        let organism_index = self.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = &self.organisms[organism_index];
+        let r6 = organism.materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let mut r6_entries = match r6.contents() {
+            ResourcePoolContents::Present(entries) => entries.clone(),
+            ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
+            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
+        };
+        let input_index = r6_entries.iter().position(|entry| {
+            entry.material_id() == input_material_id
+                && entry.material_version() == input_material_version
+        }).ok_or(RuntimeStateError::SourceMaterialNotFound)?;
+        let input_before = r6_entries[input_index].quantity();
+        let input_remainder = input_before.checked_sub(MaterialQuantity::Amount(input_quantity))?;
+        let MaterialQuantity::Amount(input_after) = input_remainder else {
+            return Err(RuntimeStateError::ConversionRequiresMolarAmount);
+        };
+        r6_entries[input_index] = MaterialInventoryEntry::new(
+            input_material_id.clone(), input_material_version,
+            MaterialQuantity::Amount(input_after),
+        )?;
+
+        let cytosol = organism.cytosol().ok_or(RuntimeStateError::CytosolUnavailable)?;
+        let updated_cytosol = cytosol.with_free_substrate_decrement(
+            input_material_id, input_material_version, input_quantity,
+        ).map_err(RuntimeStateError::Cytosol)?;
+
+        let resources = organism.materials().resources()
+            .with_pool_contents(InternalResourceType::UsableCarbohydrates, ResourcePoolContents::Present(r6_entries))?;
+        let atp_before = resources.atp_reserve().amount();
+        let atp_after_debit = resources.atp_reserve().checked_sub(atp_effect.consumed())
+            .map_err(|_| RuntimeStateError::InsufficientAtp)?;
+        let atp_after = atp_after_debit.checked_add(atp_effect.produced())?;
+        let resources = resources.with_atp_reserve(atp_after)?;
+
+        let mut product_entries = match organism.materials().product_inventory().contents() {
+            OrganismProductInventoryContents::Present(entries) => entries.clone(),
+            OrganismProductInventoryContents::ExplicitlyAbsent => Vec::new(),
+            OrganismProductInventoryContents::Unresolved => return Err(RuntimeStateError::ProductInventoryUnresolved),
+        };
+        let product_before = product_entries.iter().find(|entry| {
+            entry.material_id() == output_material_id
+        }).map(|entry| {
+            if entry.material_version() != output_material_version {
+                Err(RuntimeStateError::MaterialVersionMismatch)
+            } else {
+                Ok(entry.quantity())
+            }
+        }).transpose()?;
+        if let Some(index) = product_entries.iter().position(|entry| entry.material_id() == output_material_id) {
+            let total = product_entries[index].quantity()
+                .checked_add(MaterialQuantity::Amount(output_quantity))?;
+            product_entries[index] = MaterialInventoryEntry::new(
+                output_material_id.clone(), output_material_version, total,
+            )?;
+        } else {
+            product_entries.push(MaterialInventoryEntry::new(
+                output_material_id.clone(), output_material_version,
+                MaterialQuantity::Amount(output_quantity),
+            )?);
+        }
+        let product_inventory = OrganismProductInventory::new(
+            OrganismProductInventoryContents::Present(product_entries),
+        ).map_err(RuntimeStateError::ResourcePool)?;
+        let materials = organism.materials().with_resources(resources)?
+            .with_product_inventory(product_inventory)?;
+        let replacement = organism.with_materials(materials)?
+            .with_cytosol_state(updated_cytosol)?;
+        let atp_after = replacement.materials().resources().atp_reserve().amount();
+        let output_after = product_before
+            .map(|before| before.checked_add(MaterialQuantity::Amount(output_quantity)))
+            .transpose()?
+            .unwrap_or(MaterialQuantity::Amount(output_quantity));
+
+        // All owner replacements have been built and validated. Publish to the
+        // local candidate only after no fallible operation remains.
+        self.organisms[organism_index] = replacement;
+        Ok(MaterialConversionReceipt {
+            organism_id: organism_id.clone(),
+            input_material_id: input_material_id.clone(),
+            input_material_version,
+            input_quantity,
+            input_quantity_before: input_before,
+            input_quantity_after: input_after,
+            output_material_id: output_material_id.clone(),
+            output_material_version,
+            output_quantity,
+            output_quantity_before: product_before,
+            output_quantity_after: output_after,
+            atp_reserve_before: atp_before,
+            atp_reserve_after: atp_after,
+        })
+    }
 }
 
 
@@ -383,6 +508,39 @@ impl fmt::Display for D1ProposalApplicationError {
 impl std::error::Error for D1ProposalApplicationError {}
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct MaterialConversionReceipt {
+    organism_id: OrganismId,
+    input_material_id: MaterialDefinitionId,
+    input_material_version: u32,
+    input_quantity: AmountOfSubstanceMol,
+    input_quantity_before: MaterialQuantity,
+    input_quantity_after: AmountOfSubstanceMol,
+    output_material_id: MaterialDefinitionId,
+    output_material_version: u32,
+    output_quantity: AmountOfSubstanceMol,
+    output_quantity_before: Option<MaterialQuantity>,
+    output_quantity_after: MaterialQuantity,
+    atp_reserve_before: AmountOfSubstanceMol,
+    atp_reserve_after: AmountOfSubstanceMol,
+}
+
+impl MaterialConversionReceipt {
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn input_material_id(&self) -> &MaterialDefinitionId { &self.input_material_id }
+    pub const fn input_material_version(&self) -> u32 { self.input_material_version }
+    pub const fn input_quantity(&self) -> AmountOfSubstanceMol { self.input_quantity }
+    pub const fn input_quantity_before(&self) -> MaterialQuantity { self.input_quantity_before }
+    pub const fn input_quantity_after(&self) -> AmountOfSubstanceMol { self.input_quantity_after }
+    pub fn output_material_id(&self) -> &MaterialDefinitionId { &self.output_material_id }
+    pub const fn output_material_version(&self) -> u32 { self.output_material_version }
+    pub const fn output_quantity(&self) -> AmountOfSubstanceMol { self.output_quantity }
+    pub const fn output_quantity_before(&self) -> Option<MaterialQuantity> { self.output_quantity_before }
+    pub const fn output_quantity_after(&self) -> MaterialQuantity { self.output_quantity_after }
+    pub const fn atp_reserve_before(&self) -> AmountOfSubstanceMol { self.atp_reserve_before }
+    pub const fn atp_reserve_after(&self) -> AmountOfSubstanceMol { self.atp_reserve_after }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct MaterialTransferReceipt {
     source_patch_id: PatchId,
     organism_id: OrganismId,
@@ -436,6 +594,11 @@ pub enum RuntimeStateError {
     UnresolvedR6,
     NonPositiveTransfer,
     D1RequiresMolarAmount,
+    ConversionRequiresMolarAmount,
+    CytosolUnavailable,
+    Cytosol(CytosolStateError),
+    ProductInventoryUnresolved,
+    InsufficientAtp,
     PhasePartitionUnresolved,
     AqueousSourceUnavailable,
     SourceNotAqueous,
@@ -472,6 +635,11 @@ impl fmt::Display for RuntimeStateError {
             Self::UnresolvedR6 => f.write_str("R6 contents are unresolved; transfer cannot safely credit them"),
             Self::NonPositiveTransfer => f.write_str("material transfer quantity must be positive"),
             Self::D1RequiresMolarAmount => f.write_str("D1 glucose acquisition requires an explicitly molar quantity basis"),
+            Self::ConversionRequiresMolarAmount => f.write_str("R6-to-product conversion requires molar source and destination quantities"),
+            Self::CytosolUnavailable => f.write_str("R6-to-product conversion requires authoritative cytosolic free-substrate state"),
+            Self::Cytosol(error) => write!(f, "cytosolic substrate consumption failed: {error}"),
+            Self::ProductInventoryUnresolved => f.write_str("organism product inventory is unresolved"),
+            Self::InsufficientAtp => f.write_str("organism ATP reserve cannot fund the configured transformation debit"),
             Self::PhasePartitionUnresolved => f.write_str("D1 acquisition requires a complete, reconciled patch phase partition"),
             Self::AqueousSourceUnavailable => f.write_str("the exact material version has no phase allocation in the source patch"),
             Self::SourceNotAqueous => f.write_str("D1 acquisition can debit only an explicitly aqueous material allocation"),
