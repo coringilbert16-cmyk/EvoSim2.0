@@ -172,6 +172,29 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
+    /// Assess a founder batch against this run's authoritative world,
+    /// occupancy projection, retained material catalog and exact pinned
+    /// profile catalog. This is read-only and does not publish founders.
+    pub fn assess_founders(
+        &self,
+        requirements: &founder::M1BaselineRequirements,
+        material_catalog: &material::MaterialCatalog,
+        seeds: &[founder::FounderSeedEnvelope],
+    ) -> Result<founder::IntegratedFounderBatchAssessment, founder::FounderAssessmentError> {
+        let profile_catalog = self.profile_catalog.as_ref().ok_or(
+            founder::FounderAssessmentError::ProfileCatalogNotRetained,
+        )?;
+        founder::assess_founder_batch_integrated(
+            &self.run_configuration,
+            self.world(),
+            self.runtime_state.value().spatial_occupancy(),
+            requirements,
+            material_catalog,
+            profile_catalog,
+            seeds,
+        )
+    }
+
     /// Validate a founder against this run's retained, version-pinned profile catalog.
     pub fn validate_founder_profile(
         &self,
