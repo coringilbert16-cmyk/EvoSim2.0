@@ -49,6 +49,10 @@ When documents differ, use the board for scientific authority, the Decision Stat
 - [Step 0.1 Coarse-Grained Modeling Research](research/STEP-0.1-COARSE-GRAINED-MODELING-RESEARCH.md) — scientific rationale for the model's abstraction level.
 - [Step 0.1 Research Source Inventory](research/STEP-0.1-RESEARCH-SOURCE-INVENTORY.md) — source inventory and intended use.
 
+## Local development and tooling
+
+- [Windows Local Development and Control Center](LOCAL-DEVELOPMENT-WINDOWS.md) — first-use setup, safe GitHub sync, local verification, simulation and GUI launch. This is a PowerShell orchestration layer, not yet a packaged desktop application.
+
 ## Software and implementation contracts
 
 - [Step 0.1 Executable Foundation Contract Design](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) — ownership, state, transaction, persistence, GUI and test contracts.
