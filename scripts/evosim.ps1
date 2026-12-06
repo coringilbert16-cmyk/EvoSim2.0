@@ -180,7 +180,7 @@ function Verify-All {
     }
     if (-not (Test-Path (Join-Path $WebRoot "node_modules"))) {
         Write-Host "GUI dependencies missing. Run .\evosim.ps1 setup first." -ForegroundColor Yellow
-        $script:Failures += "GUI dependencies not installed"
+        $script:Failures += [pscustomobject]@{ Label = "GUI typecheck and production build"; Code = "not run"; Details = @("GUI dependencies are missing. Run Install / update dependencies first.") }
     } else {
         Push-Location $WebRoot
         try { Invoke-Logged "GUI typecheck and production build" { npm run build } | Out-Null }
@@ -189,7 +189,7 @@ function Verify-All {
     $Python = Join-Path $RepoRoot ".venv/Scripts/python.exe"
     if (-not (Test-Path $Python)) {
         Write-Host "Python environment missing. Run .\evosim.ps1 setup first." -ForegroundColor Yellow
-        $script:Failures += "Python environment not installed"
+        $script:Failures += [pscustomobject]@{ Label = "Python analysis tests"; Code = "not run"; Details = @("Python virtual environment is missing. Run Install / update dependencies first.") }
     } else {
         Invoke-Logged "Python analysis tests" { & $Python -m pytest } | Out-Null
     }
