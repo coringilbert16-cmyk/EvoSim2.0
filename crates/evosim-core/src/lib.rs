@@ -30,7 +30,11 @@ use identity::{RunId, SnapshotId};
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::SimulationRuntimeState;
+use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, SimulationRuntimeState};
+use capability::D1AcquisitionProposal;
+use environment::PatchCoordinate;
+use operation_execution::OperationExecutionEventKind;
+use request::OperationRequestOutcome;
 use transaction::{AtomicCommitError, Transaction, TransactionRegistry, VersionedState};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -67,6 +71,24 @@ impl fmt::Display for SimulationError {
 }
 
 impl std::error::Error for SimulationError {}
+
+/// Failure while staging or atomically committing a D1 acquisition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum D1AcquisitionCommitError {
+    Staging(D1ProposalApplicationError),
+    Commit(SimulationError),
+}
+
+impl fmt::Display for D1AcquisitionCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Staging(error) => write!(f, "D1 acquisition staging failed: {error}"),
+            Self::Commit(error) => write!(f, "D1 acquisition commit failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for D1AcquisitionCommitError {}
 
 /// Validated run setup. Its environment and version pins are copied from one
 /// immutable environment configuration.
@@ -229,6 +251,36 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn transactions(&self) -> &TransactionRegistry {
         self.runtime_state.transactions()
+    }
+
+    /// Stage and atomically commit one D1 uptake against this simulation's
+    /// authoritative versioned runtime state. Evidence is revalidated during
+    /// staging; request, execution and transaction records are published only
+    /// if the complete candidate passes the shared AUD-089 commit coordinator.
+    pub fn commit_d1_acquisition(
+        &mut self,
+        proposal: &D1AcquisitionProposal,
+        source_coordinate: PatchCoordinate,
+        resulting_revision: SnapshotId,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<MaterialTransferReceipt, D1AcquisitionCommitError> {
+        let expected_basis = proposal.snapshot_id().clone();
+        let (candidate, receipt) = self.runtime_state
+            .stage_d1_acquisition_candidate(proposal, source_coordinate)
+            .map_err(D1AcquisitionCommitError::Staging)?;
+        self.runtime_state.commit(
+            &expected_basis,
+            resulting_revision,
+            candidate,
+            request,
+            execution,
+            transaction,
+        ).map_err(|error| D1AcquisitionCommitError::Commit(
+            SimulationError::AtomicCommit(error.to_string())
+        ))?;
+        Ok(receipt)
     }
 
     /// Publish one fully validated cross-owner candidate through the AUD-089 commit boundary.
