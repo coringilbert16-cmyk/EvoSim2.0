@@ -15,7 +15,7 @@ use crate::{
     configuration::{
         ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
         MaterialInventoryState, ParameterProvenance, ParameterStatus,
-        PatchConditionField, PatchConditionMetadata, PatchMaterialInventoryMetadata,
+        PatchConditionField, PatchConditionMetadata,
         PatchMaterialInventoryMetadataInput, PatchPhaseVolumeField, PatchPhaseVolumeMetadata,
     },
     environment::{
@@ -30,7 +30,7 @@ use crate::{
         OperationRequestId, OrganismId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
         SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId,
     },
-    material::{MaterialInventoryEntry, MaterialQuantityBasis},
+    material::MaterialInventoryEntry,
     operation_execution::OperationExecution,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
@@ -48,10 +48,9 @@ use crate::{
     profile::{ProfileCatalog, ProfileDefinition},
     quantity::{
         AmountOfSubstanceMol, AreaSquareMetre, LengthMetre, MassKg, MaterialQuantity,
-        PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
+        MaterialQuantityBasis, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
     request::{OperationRequest, OperationRequestOrigin},
-    runtime::SimulationRuntimeState,
     transaction::{
         CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
         Transaction,
@@ -514,13 +513,13 @@ fn fixture() -> D1Fixture {
     );
     let proposal = D1AcquisitionProposal::from_evaluation(&context, &evaluation, amount).unwrap();
 
-    let mut operation_request = request(
+    let operation_request = request(
         "request:d1-glucose-uptake",
         "mvs.glucose.selective_passive_uptake",
         "environment:patch:d1-source/material:glucose",
         "organism:d1-founder/R6",
     );
-    let mut operation_execution = execution(
+    let operation_execution = execution(
         "execution:d1-glucose-uptake", &operation_request, &snapshot,
     );
     let resulting_revision = SnapshotId::new("simulation:run:d1-public-entry:snapshot:2").unwrap();
