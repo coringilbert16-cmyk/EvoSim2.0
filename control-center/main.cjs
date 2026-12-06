@@ -27,6 +27,8 @@ function createWindow() {
     backgroundColor: "#101820",
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  mainWindow.webContents.on("will-navigate", event => event.preventDefault());
   mainWindow.loadFile(path.join(__dirname, "index.html"));
 }
 async function commandExists(command) {
@@ -37,13 +39,16 @@ async function ensureGit() {
   if (!(await commandExists("git"))) throw new Error("Git for Windows is required. Install it, reopen this application, and retry.");
 }
 async function repoStatus() {
-  if (!fs.existsSync(path.join(REPO_DIR, ".git"))) return { exists: false, path: REPO_DIR };
+  const folderExists = fs.existsSync(REPO_DIR);
+  if (!fs.existsSync(path.join(REPO_DIR, ".git"))) {
+    return { exists: false, folderExists, path: REPO_DIR, trusted: false, dirty: false };
+  }
   const run = async (...args) => (await execFileAsync("git", args, { cwd: REPO_DIR, windowsHide: true })).stdout.trim();
   const [branch, commit, status, remote] = await Promise.all([
     run("branch", "--show-current"), run("log", "-1", "--format=%h %s"),
     run("status", "--short"), run("remote", "get-url", "origin")
   ]);
-  return { exists: true, trusted: remote === REMOTE, path: REPO_DIR, branch, commit, dirty: status.length > 0, status, remote };
+  return { exists: true, folderExists: true, trusted: remote === REMOTE, path: REPO_DIR, branch, commit, dirty: status.length > 0, status, remote };
 }
 function emitLog(id, text) {
   const value = String(text);
@@ -68,7 +73,9 @@ async function cloneRepository() {
     if (!status.trusted) throw new Error("The Documents\\EvoSim2.0 folder is a Git repository, but its origin is not the official EvoSim2.0 remote.");
     return { alreadyPresent: true, status };
   }
-  if (fs.existsSync(REPO_DIR) && fs.readdirSync(REPO_DIR).length) throw new Error(`Target folder already exists and is not an EvoSim2.0 clone: ${REPO_DIR}`);
+  if (fs.existsSync(REPO_DIR) && fs.readdirSync(REPO_DIR).length) {
+    throw new Error(`Target folder already exists and is not an EvoSim2.0 clone: ${REPO_DIR}. Move or rename that folder deliberately; the Control Center will not overwrite it.`);
+  }
   fs.mkdirSync(path.dirname(REPO_DIR), { recursive: true });
   emitLog("setup", `Cloning ${REMOTE} (branch ${BRANCH}) into ${REPO_DIR}\n`);
   runProcess("setup", "git", ["clone", "--branch", BRANCH, "--single-branch", REMOTE, REPO_DIR], { cwd: os.homedir() });
@@ -112,8 +119,11 @@ ipcMain.handle("task:run", async (_event, command) => {
   const result = powershell(command);
   if (command === "gui") {
     const timer = setInterval(async () => {
-      try { await execFileAsync("powershell.exe", ["-NoProfile", "-Command", "(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5173 -TimeoutSec 2).StatusCode"], { windowsHide: true }); clearInterval(timer); shell.openExternal("http://127.0.0.1:5173"); }
-      catch { if (!processes.has("gui")) clearInterval(timer); }
+      try {
+        await execFileAsync("powershell.exe", ["-NoProfile", "-Command", "(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5173 -TimeoutSec 2).StatusCode"], { windowsHide: true });
+        clearInterval(timer);
+        shell.openExternal("http://127.0.0.1:5173");
+      } catch { if (!processes.has("gui")) clearInterval(timer); }
     }, 1500);
   }
   return result;
@@ -121,7 +131,7 @@ ipcMain.handle("task:run", async (_event, command) => {
 ipcMain.handle("task:stop", async (_event, id) => {
   const child = processes.get(id);
   if (!child || !child.pid) return false;
-  await execFileAsync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true }).catch(() => {});
+  await execFileAsync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
   return true;
 });
 ipcMain.handle("repo:open", async () => shell.openPath(REPO_DIR));
