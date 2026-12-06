@@ -1583,6 +1583,8 @@ mod tests {
 
         let mut duplicate_output = proposal.clone();
         duplicate_output.output_effects[1].port_id = "product".to_owned();
+        duplicate_output.output_effects[1].material =
+            duplicate_output.output_effects[0].material.clone();
         let rejected = TransformationEngine::evaluate(
             &definition, &request, &context,
             TransformationRuleResult::proposed(duplicate_output),
