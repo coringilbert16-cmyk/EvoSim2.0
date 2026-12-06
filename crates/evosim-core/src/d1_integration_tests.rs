@@ -53,7 +53,7 @@ use crate::{
     request::{OperationRequest, OperationRequestOrigin},
     transaction::{
         CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
-        Transaction,
+        Transaction, VersionedState,
     },
     transformation::{
         TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpSpecification, TransformationDefinition,
@@ -988,12 +988,16 @@ fn public_simulation_state_rejects_material_absent_from_the_run_pinned_catalog()
 #[test]
 fn staged_r6_product_conversion_updates_all_organism_material_and_energy_owners() {
     let fixture = fixture();
-    let mut candidate = fixture.state.runtime_state().clone();
+    let versioned = VersionedState::new(
+        fixture.state.state_revision().clone(),
+        fixture.state.runtime_state().clone(),
+    );
     let glucose = MaterialDefinitionId::new(GLUCOSE).unwrap();
     let lactate = MaterialDefinitionId::new("material:lactate-equivalent").unwrap();
     let extent = AmountOfSubstanceMol::new(0.25).unwrap();
     let product = AmountOfSubstanceMol::new(0.5).unwrap();
-    let receipt = candidate.stage_r6_to_product_inventory_conversion(
+    let (candidate, receipt) = versioned.stage_r6_to_product_inventory_conversion_candidate(
+        fixture.state.state_revision(),
         &OrganismId::new(ORGANISM).unwrap(),
         &glucose,
         1,
@@ -1006,6 +1010,7 @@ fn staged_r6_product_conversion_updates_all_organism_material_and_energy_owners(
             AmountOfSubstanceMol::new(0.5).unwrap(),
         ),
     ).unwrap();
+    assert_eq!(versioned.value(), fixture.state.runtime_state());
 
     assert_eq!(receipt.input_quantity_before(), MaterialQuantity::Amount(
         AmountOfSubstanceMol::new(0.5).unwrap(),
@@ -1034,9 +1039,13 @@ fn staged_r6_product_conversion_updates_all_organism_material_and_energy_owners(
 #[test]
 fn staged_r6_product_conversion_rejects_insufficient_atp_without_candidate_mutation() {
     let fixture = fixture();
-    let mut candidate = fixture.state.runtime_state().clone();
-    let before = candidate.clone();
-    let result = candidate.stage_r6_to_product_inventory_conversion(
+    let versioned = VersionedState::new(
+        fixture.state.state_revision().clone(),
+        fixture.state.runtime_state().clone(),
+    );
+    let before = versioned.value().clone();
+    let result = versioned.stage_r6_to_product_inventory_conversion_candidate(
+        fixture.state.state_revision(),
         &OrganismId::new(ORGANISM).unwrap(),
         &MaterialDefinitionId::new(GLUCOSE).unwrap(),
         1,
@@ -1050,5 +1059,32 @@ fn staged_r6_product_conversion_rejects_insufficient_atp_without_candidate_mutat
         ),
     );
     assert_eq!(result, Err(crate::runtime::RuntimeStateError::InsufficientAtp));
-    assert_eq!(candidate, before);
+    assert_eq!(versioned.value(), &before);
+}
+
+
+#[test]
+fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
+    let fixture = fixture();
+    let versioned = VersionedState::new(
+        fixture.state.state_revision().clone(),
+        fixture.state.runtime_state().clone(),
+    );
+    let before = versioned.value().clone();
+    let result = versioned.stage_r6_to_product_inventory_conversion_candidate(
+        &SnapshotId::new("simulation:stale-snapshot").unwrap(),
+        &OrganismId::new(ORGANISM).unwrap(),
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+        AmountOfSubstanceMol::new(0.25).unwrap(),
+        &MaterialDefinitionId::new("material:lactate-equivalent").unwrap(),
+        1,
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    );
+    assert_eq!(result, Err(crate::runtime::RuntimeStateError::StaleSnapshot));
+    assert_eq!(versioned.value(), &before);
 }
