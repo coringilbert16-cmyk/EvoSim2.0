@@ -17,7 +17,7 @@ function updateTaskUi() {
   $("sim").disabled = !window.repoExists || activeTasks.has("sim");
   $("gui").disabled = !window.repoExists || activeTasks.has("gui");
   $("openRepo").disabled = !window.repoExists;
-  $("setup").disabled = window.repoExists || activeTasks.has("setup");
+  $("setup").disabled = window.repoFolderExists || activeTasks.has("setup");
 }
 function setTask(id) {
   if (id) activeTasks.add(id);
@@ -36,7 +36,7 @@ async function refresh() {
     $("branch").textContent = `Branch: ${s.branch || "—"}`;
     $("commit").textContent = `Commit: ${s.commit || "—"}`;
     $("dirty").textContent = `Working tree: ${s.exists ? (s.dirty ? "modified" : "clean") : "—"}`;
-    $("setup").textContent = s.exists ? "Project cloned" : "Clone project once";
+    $("setup").textContent = s.exists ? "Project folder already exists" : "Clone project once";
     updateTaskUi();
   } catch (e) {
     log(`Status error: ${e.message}\n`);
