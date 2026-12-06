@@ -316,8 +316,12 @@ impl SimulationRuntimeState {
         ).map_err(RuntimeStateError::ResourcePool)?;
         let materials = organism.materials().with_resources(resources)?
             .with_product_inventory(product_inventory)?;
-        let replacement = organism.with_materials(materials)?
+        // Validate the decremented cytosol against the old R6 owner first,
+        // then rebuild both together. Rebuilding materials first would
+        // transiently compare the old free-substrate amount with the debited R6.
+        let organism_with_updated_cytosol = organism.clone()
             .with_cytosol_state(updated_cytosol)?;
+        let replacement = organism_with_updated_cytosol.with_materials(materials)?;
         let atp_after = replacement.materials().resources().atp_reserve().amount();
         let output_after = product_before
             .map(|before| before.checked_add(MaterialQuantity::Amount(output_quantity)))
