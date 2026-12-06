@@ -348,3 +348,8 @@ Added exact-version `CapabilityRequirement` declarations to ProfileDefinition an
 ## BCC69 — Profile machinery-class reconciliation
 
 Canonical record: `research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md`. `ProfileDefinition` now represents required coarse machinery classes separately from exact-version capability requirements; the founder/profile gate checks their presence without inventing capability IDs. CI execution remains unavailable, so source/test additions are not reported as passing.
+
+
+## BCC70 — Phase-partitioned patch material inventories
+
+Canonical record: `research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md`. Patch phase allocations are explicit, complete, unique, exact-version and quantity-reconciled to aggregate inventory. The aqueous accessor exposes only allocated aqueous stock; it does not establish free/unbound status, activity or transportability. Tests were added but not executed because CI capacity remains unavailable.
