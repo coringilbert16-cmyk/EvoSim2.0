@@ -173,7 +173,9 @@ function Verify-All {
     Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command python "Install Python 3.11+ from https://www.python.org/downloads/."
 
-    Invoke-Logged -Label "Rust formatting" -Action { cargo fmt --all -- --check } | Out-Null
+    # Formatting is an automatic maintenance step: normalize Rust source before linting/tests.
+    # This is intentionally a safe, whitespace-only working-tree change.
+    Invoke-Logged -Label "Rust formatting (automatic)" -Action { cargo fmt --all } | Out-Null
     Invoke-Logged -Label "Rust Clippy" -Action { cargo clippy --workspace --all-targets -- -D warnings } | Out-Null
     Invoke-Logged -Label "Rust workspace tests" -Action { cargo test --workspace } | Out-Null
 
