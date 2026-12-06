@@ -11,7 +11,7 @@ function updateTaskUi() {
   $("taskState").textContent = activeTasks.size ? `Running: ${[...activeTasks].join(", ")}` : "Idle";
   $("stop").disabled = activeTasks.size === 0;
   $("dependencies").disabled = !window.repoReady || activeTasks.has("setup");
-  $("sync").disabled = !window.repoReady || activeTasks.has("sync");
+  $("sync").disabled = !window.repoFolderExists || activeTasks.has("sync");
   $("verify").disabled = !window.repoReady || activeTasks.has("verify");
   $("sim").disabled = !window.repoReady || activeTasks.has("sim");
   $("gui").disabled = !window.repoReady || activeTasks.has("gui");
