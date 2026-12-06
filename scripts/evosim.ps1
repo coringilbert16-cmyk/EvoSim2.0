@@ -25,27 +25,77 @@ function Require-Command([string]$Name, [string]$InstallHint) {
         throw "Required command '$Name' was not found. $InstallHint"
     }
 }
+function Get-FailureHighlights([string]$Label, [string[]]$Lines) {
+    $Patterns = @(
+        '^\s*error(\[[A-Z0-9]+\])?:',
+        '^\s*warning:',
+        '^\s*--> ',
+        '^\s*FAILED\b',
+        '^\s*FAIL\b',
+        '^\s*test .+ \.\.\. FAILED',
+        '^\s*E\s+',
+        '^\s*short test summary info',
+        '^\s*=+\s*(FAILURES|ERRORS|short test summary info)',
+        '^\s*Diff in ',
+        '^\s*at .+\.(rs|py|ts|tsx|js|jsx|css|html):\d+',
+        '^\s*.+\.(rs|py|ts|tsx|js|jsx):\d+:\d+'
+    )
+    $Matches = @($Lines | Where-Object {
+        $Line = "$_"
+        ($Patterns | Where-Object { $Line -match $_ } | Select-Object -First 1)
+    } | ForEach-Object { "$_" } | Select-Object -Unique)
+
+    if ($Label -eq "Rust formatting" -and $Matches.Count -eq 0) {
+        $Matches = @($Lines | Where-Object { "$_" -match '^\s*(Diff in|at |\s*--> )' } | ForEach-Object { "$_" })
+        if ($Matches.Count -eq 0) { $Matches = @($Lines | Where-Object { "$_".Trim() } | ForEach-Object { "$_" }) }
+    }
+    if ($Label -eq "Python analysis tests" -and ($Lines -join [Environment]::NewLine) -match 'no tests ran') {
+        $Matches += "No Python tests were collected. Check analysis/tests and pytest configuration."
+    }
+    if ($Matches.Count -eq 0) {
+        $Matches = @($Lines | Where-Object { "$_".Trim() } | Select-Object -Last 8 | ForEach-Object { "$_" })
+    }
+    return @($Matches | Select-Object -First 16)
+}
 function Invoke-Logged([string]$Label, [scriptblock]$Action) {
-    Write-Host "`n[$Label]" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "[$Label]" -ForegroundColor Yellow
     "[$(Get-Date -Format o)] START $Label" | Add-Content $LogPath
 
-    # Windows PowerShell can surface native stderr as PowerShell error records.
-    # With the script-wide Stop preference, that aborts verification on the
-    # first compiler diagnostic instead of preserving the tool's full output.
-    # Temporarily continue while capturing native output, then use the native
-    # process exit code as the authoritative pass/fail result.
+    # Capture native stdout/stderr so the app can show a concise failure report.
+    # The complete output remains in the run log for deeper diagnosis.
     $PreviousErrorActionPreference = $ErrorActionPreference
+    $CapturedOutput = @()
     try {
         $ErrorActionPreference = "Continue"
-        & $Action 2>&1 | Tee-Object -FilePath $LogPath -Append
+        $CapturedOutput = @(& $Action 2>&1 | ForEach-Object { "$_" })
         $Code = $LASTEXITCODE
         if ($null -eq $Code) { $Code = 0 }
     } finally {
         $ErrorActionPreference = $PreviousErrorActionPreference
     }
 
+    if ($CapturedOutput.Count -gt 0) {
+        $CapturedOutput | Add-Content $LogPath
+    }
     "[$(Get-Date -Format o)] EXIT $Label = $Code" | Add-Content $LogPath
-    if ($Code -ne 0) { $script:Failures += "$Label (exit $Code)" }
+
+    if ($Code -eq 0) {
+        Write-Host "  PASS  $Label" -ForegroundColor Green
+    } else {
+        Write-Host "  FAIL  $Label (exit $Code)" -ForegroundColor Red
+        $script:Failures += [pscustomobject]@{
+            Label = $Label
+            Code = $Code
+            Details = @(Get-FailureHighlights $Label $CapturedOutput)
+        }
+        foreach ($Detail in $script:Failures[-1].Details) {
+            Write-Host "        $Detail" -ForegroundColor Red
+        }
+        if ($script:Failures[-1].Details.Count -eq 16) {
+            Write-Host "        …additional diagnostics are in the detailed run log." -ForegroundColor DarkGray
+        }
+    }
     return $Code
 }
 function Show-Help {
@@ -143,13 +193,25 @@ function Verify-All {
     } else {
         Invoke-Logged "Python analysis tests" { & $Python -m pytest } | Out-Null
     }
-    Write-Host "`nVerification summary" -ForegroundColor Cyan
+    Write-Host ""
+    Write-Host "Verification summary" -ForegroundColor Cyan
+    $TotalCount = 6
+    $PassedCount = $TotalCount - $script:Failures.Count
     if ($script:Failures.Count -eq 0) {
-        Write-Host "All configured local checks passed." -ForegroundColor Green
+        Write-Host "PASS  All $TotalCount configured checks passed." -ForegroundColor Green
+        Write-Host "Detailed log: $LogPath"
         return 0
     }
-    $script:Failures | ForEach-Object { Write-Host "FAILED: $_" -ForegroundColor Red }
-    Write-Host "See $LogPath for captured command output."
+    Write-Host "RESULT: $($script:Failures.Count) failed | $PassedCount passed | $TotalCount total" -ForegroundColor Red
+    foreach ($Failure in $script:Failures) {
+        Write-Host ""
+        Write-Host "FAILED: $($Failure.Label) (exit $($Failure.Code))" -ForegroundColor Red
+        foreach ($Detail in $Failure.Details) {
+            Write-Host "  $Detail" -ForegroundColor Red
+        }
+    }
+    Write-Host ""
+    Write-Host "Detailed log (full command output): $LogPath" -ForegroundColor Cyan
     return 1
 }
 function Run-Simulation {
