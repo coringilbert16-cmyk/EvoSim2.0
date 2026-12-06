@@ -14,7 +14,7 @@ use crate::{
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
-        InternalResourceType, OrganismStateAggregate,
+        CytosolStateError, InternalResourceType, OrganismStateAggregate,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{MaterialQuantity, QuantityError},
@@ -293,6 +293,15 @@ impl VersionedState<SimulationRuntimeState> {
             return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
         }
 
+        let organism_index = candidate.organisms().iter()
+            .position(|organism| organism.organism_id() == proposal.organism_id())
+            .ok_or(D1ProposalApplicationError::Runtime(RuntimeStateError::OrganismNotFound))?;
+        let current_cytosol = candidate.organisms()[organism_index].cytosol()
+            .ok_or(D1ProposalApplicationError::InternalSourceMismatch)?;
+        let updated_cytosol = current_cytosol.with_free_substrate_increment(
+            proposal.material_id(), proposal.material_version(), proposal.amount(),
+        ).map_err(D1ProposalApplicationError::CytosolUpdate)?;
+
         let receipt = candidate.stage_material_transfer_to_r6(
             source_coordinate,
             proposal.organism_id(),
@@ -300,6 +309,10 @@ impl VersionedState<SimulationRuntimeState> {
             proposal.material_version(),
             MaterialQuantity::Amount(*uptake_amount),
         )?;
+        let updated_organism = candidate.organisms()[organism_index].clone()
+            .with_cytosol_state(updated_cytosol)
+            .map_err(D1ProposalApplicationError::OrganismRevalidation)?;
+        candidate.organisms[organism_index] = updated_organism;
         Ok((candidate, receipt))
     }
 }
@@ -312,6 +325,8 @@ pub enum D1ProposalApplicationError {
     UptakeExceedsObservedFreeSubstrate,
     InternalSourceMismatch,
     CapabilityRealizerMismatch,
+    CytosolUpdate(CytosolStateError),
+    OrganismRevalidation(OrganismStateAggregateError),
     ExternalSource(CapabilityDefinitionError),
     Runtime(RuntimeStateError),
 }
@@ -329,6 +344,8 @@ impl fmt::Display for D1ProposalApplicationError {
             Self::UptakeExceedsObservedFreeSubstrate => f.write_str("D1 uptake amount exceeds the observed external free-substrate amount"),
             Self::InternalSourceMismatch => f.write_str("D1 internal source no longer matches the organism-owned cytosol state"),
             Self::CapabilityRealizerMismatch => f.write_str("D1 proposal capability is not realized by the organism's current functional machinery"),
+            Self::CytosolUpdate(error) => write!(f, "D1 cytosolic free-substrate update failed: {error}"),
+            Self::OrganismRevalidation(error) => write!(f, "D1 organism aggregate revalidation failed: {error}"),
             Self::ExternalSource(error) => write!(f, "D1 external source evidence failed revalidation: {error}"),
             Self::Runtime(error) => write!(f, "D1 candidate staging failed: {error}"),
         }
