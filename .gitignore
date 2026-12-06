@@ -1,4 +1,5 @@
 /target/
+/artifacts/local-runs/
 /web/node_modules/
 /web/dist/
 /.venv/
