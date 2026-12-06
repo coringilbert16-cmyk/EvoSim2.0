@@ -129,7 +129,9 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
             <div className="material-main"><strong>{entry.name}</strong><span>{entry.materialId} · v{entry.materialVersion}</span></div>
             <strong className="material-quantity">{entry.quantity} {entry.unit}</strong>
             <small>Basis: {entry.quantityBasis}</small>
-            <div className="phase-list">{entry.allocations.map((allocation) => <span key={allocation.phase}>{PHASE_LABELS[allocation.phase]}: {allocation.quantity} {entry.unit}</span>)}</div>
+            {entry.allocations === null
+              ? <p className="muted">Phase partition not provided by the environment model.</p>
+              : <div className="phase-list">{entry.allocations.map((allocation) => <span key={allocation.phase}>{PHASE_LABELS[allocation.phase]}: {allocation.quantity} {entry.unit}</span>)}</div>}
           </article>)}
         </div> : <p className="muted">No material allocations recorded for this patch.</p>}
       </section>}
