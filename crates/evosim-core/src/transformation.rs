@@ -10,12 +10,18 @@
 use std::collections::HashSet;
 
 use crate::{
+    configuration::ParameterStatus,
     identity::{
         CapabilityId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
     material::{MaterialCatalog, MaterialComposition},
-    organism::{InternalResourceType, MaterialDefinitionReference},
+    organism::{
+        FunctionalMachineryContents, FunctionalRealizerCondition, InternalResourceType,
+        MaterialDefinitionReference, OrganismStateAggregate, OrganismStructureContents,
+        StructuralFunction, StructuralIntegrity,
+    },
+    profile::ProfileDefinition,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityBasis},
     request::OperationRequest,
 };
@@ -567,6 +573,20 @@ pub enum TransformationEvaluationReason {
     AtpEffectMismatch,
     MaterialCatalogNotRetained,
     MaterialDefinitionNotInCatalog,
+    CapabilityProfileNotRetained,
+    RequiredCapabilityDefinitionNotInProfile,
+    RequiredCapabilityDefinitionUnresolved,
+    OrganismStateNotRetained,
+    MachineryStateUnresolved,
+    RequiredCapabilityNotInstantiated,
+    RequiredCapabilityNotRealized,
+    CapabilityMachineryClassMismatch,
+    CapabilityExpressionUnresolved,
+    CapabilityNotExpressed,
+    CapabilityNotFunctional,
+    StructureStateUnresolved,
+    CapabilityHostStructureMismatch,
+    CapabilityHostNotFunctional,
     MaterialCompositionUnresolved,
     ConstituentLedgerMismatch,
     InvalidRuleResult,
@@ -576,6 +596,8 @@ pub struct TransformationEvaluationContext<'a> {
     active_profile: &'a ProfileId,
     snapshot: &'a SnapshotId,
     material_catalog: Option<&'a MaterialCatalog>,
+    profile_definition: Option<&'a ProfileDefinition>,
+    organism: Option<&'a OrganismStateAggregate>,
 }
 
 impl<'a> TransformationEvaluationContext<'a> {
@@ -584,11 +606,21 @@ impl<'a> TransformationEvaluationContext<'a> {
         snapshot: &'a SnapshotId,
         material_catalog: Option<&'a MaterialCatalog>,
     ) -> Self {
-        Self { active_profile, snapshot, material_catalog }
+        Self { active_profile, snapshot, material_catalog, profile_definition: None, organism: None }
+    }
+    pub fn with_profile_definition(mut self, profile_definition: &'a ProfileDefinition) -> Self {
+        self.profile_definition = Some(profile_definition);
+        self
+    }
+    pub fn with_organism(mut self, organism: &'a OrganismStateAggregate) -> Self {
+        self.organism = Some(organism);
+        self
     }
     pub fn active_profile(&self) -> &ProfileId { self.active_profile }
     pub fn snapshot(&self) -> &SnapshotId { self.snapshot }
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog }
+    pub fn profile_definition(&self) -> Option<&ProfileDefinition> { self.profile_definition }
+    pub fn organism(&self) -> Option<&OrganismStateAggregate> { self.organism }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -738,6 +770,18 @@ impl TransformationEngine {
                 TransformationEvaluationReason::SnapshotMismatch,
             );
         }
+        if let Err(failure) = validate_required_capabilities(definition, context) {
+            return match failure {
+                CapabilityValidationFailure::Invalid(reason) =>
+                    TransformationEvaluation::invalid(request, definition, snapshot, reason),
+                CapabilityValidationFailure::Infeasible(reason) =>
+                    TransformationEvaluation::valid(request, definition, snapshot,
+                        TransformationEvaluationOutcome::Infeasible, Some(reason), None),
+                CapabilityValidationFailure::Deferred(reason) =>
+                    TransformationEvaluation::valid(request, definition, snapshot,
+                        TransformationEvaluationOutcome::Deferred, Some(reason), None),
+            };
+        }
         if definition.kinetics() == TransformationKineticSpecification::Unresolved {
             return TransformationEvaluation::valid(
                 request, definition, snapshot,
@@ -772,6 +816,120 @@ impl TransformationEngine {
             TransformationEvaluationOutcome::Proposed, None, Some(proposal),
         )
     }
+}
+
+enum CapabilityValidationFailure {
+    Invalid(TransformationEvaluationReason),
+    Infeasible(TransformationEvaluationReason),
+    Deferred(TransformationEvaluationReason),
+}
+
+fn validate_required_capabilities(
+    definition: &TransformationDefinition,
+    context: &TransformationEvaluationContext<'_>,
+) -> Result<(), CapabilityValidationFailure> {
+    if definition.required_capabilities().is_empty() {
+        return Ok(());
+    }
+    let profile = context.profile_definition().ok_or(
+        CapabilityValidationFailure::Invalid(TransformationEvaluationReason::CapabilityProfileNotRetained),
+    )?;
+    if profile.id() != context.active_profile() {
+        return Err(CapabilityValidationFailure::Invalid(
+            TransformationEvaluationReason::ProfileMismatch,
+        ));
+    }
+    let organism = context.organism().ok_or(
+        CapabilityValidationFailure::Deferred(TransformationEvaluationReason::OrganismStateNotRetained),
+    )?;
+    let profile_binding = organism.information().profile_binding().ok_or(
+        CapabilityValidationFailure::Invalid(TransformationEvaluationReason::ProfileMismatch),
+    )?;
+    if profile_binding.profile_id() != context.active_profile() {
+        return Err(CapabilityValidationFailure::Invalid(
+            TransformationEvaluationReason::ProfileMismatch,
+        ));
+    }
+    let realizers = match organism.machinery().contents() {
+        FunctionalMachineryContents::Present(realizers) => realizers,
+        FunctionalMachineryContents::Unresolved => {
+            return Err(CapabilityValidationFailure::Deferred(
+                TransformationEvaluationReason::MachineryStateUnresolved,
+            ));
+        }
+    };
+    for (capability_id, version) in definition.required_capabilities() {
+        let capability_definition = profile.resolve_capability(capability_id, *version).ok_or(
+            CapabilityValidationFailure::Invalid(
+                TransformationEvaluationReason::RequiredCapabilityDefinitionNotInProfile,
+            ),
+        )?;
+        if !capability_definition.accepted_substrates().is_execution_ready()
+            || !capability_definition.response_law().is_execution_ready()
+        {
+            return Err(CapabilityValidationFailure::Deferred(
+                TransformationEvaluationReason::RequiredCapabilityDefinitionUnresolved,
+            ));
+        }
+        let instance = organism.machinery().capability_instances().iter().find(|instance| {
+            instance.capability_id() == capability_id && instance.definition_version() == *version
+        }).ok_or(CapabilityValidationFailure::Infeasible(
+            TransformationEvaluationReason::RequiredCapabilityNotInstantiated,
+        ))?;
+        let realizer = realizers.iter().find(|realizer| realizer.capability_id() == capability_id)
+            .ok_or(CapabilityValidationFailure::Infeasible(
+                TransformationEvaluationReason::RequiredCapabilityNotRealized,
+            ))?;
+        if instance.profile_id() != context.active_profile()
+            || instance.machinery_class() != capability_definition.machinery_class()
+            || realizer.class() != capability_definition.machinery_class()
+            || instance.host_structure() != realizer.host_structure()
+        {
+            return Err(CapabilityValidationFailure::Invalid(
+                TransformationEvaluationReason::CapabilityMachineryClassMismatch,
+            ));
+        }
+        if !matches!(instance.expression().status(), ParameterStatus::Approved | ParameterStatus::Derived) {
+            return Err(CapabilityValidationFailure::Deferred(
+                TransformationEvaluationReason::CapabilityExpressionUnresolved,
+            ));
+        }
+        let abundance = instance.expression().relative_abundance().ok_or(
+            CapabilityValidationFailure::Deferred(
+                TransformationEvaluationReason::CapabilityExpressionUnresolved,
+            ),
+        )?;
+        if abundance <= 0.0 {
+            return Err(CapabilityValidationFailure::Infeasible(
+                TransformationEvaluationReason::CapabilityNotExpressed,
+            ));
+        }
+        if realizer.condition() != FunctionalRealizerCondition::Functional {
+            return Err(CapabilityValidationFailure::Infeasible(
+                TransformationEvaluationReason::CapabilityNotFunctional,
+            ));
+        }
+        let structures = match organism.structures().structures() {
+            OrganismStructureContents::Present(structures) => structures,
+            OrganismStructureContents::Unresolved => {
+                return Err(CapabilityValidationFailure::Deferred(
+                    TransformationEvaluationReason::StructureStateUnresolved,
+                ));
+            }
+        };
+        let host = structures.iter().find(|structure| structure.id() == instance.host_structure())
+            .ok_or(CapabilityValidationFailure::Invalid(
+                TransformationEvaluationReason::CapabilityHostStructureMismatch,
+            ))?;
+        if host.integrity() != StructuralIntegrity::Intact
+            || host.function() != StructuralFunction::Functional
+        {
+            return Err(CapabilityValidationFailure::Infeasible(
+                TransformationEvaluationReason::CapabilityHostNotFunctional,
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn validate_proposal(
