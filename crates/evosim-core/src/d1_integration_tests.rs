@@ -648,3 +648,136 @@ fn public_simulation_state_rejects_stale_d1_proposal_without_any_partial_effects
     assert_eq!(fixture.request, before_request);
     assert_eq!(fixture.execution, before_execution);
 }
+
+
+#[test]
+fn public_simulation_state_commit_failure_after_staging_is_atomic() {
+    let mut fixture = fixture();
+    let basis = fixture.state.state_revision().clone();
+    let before_state = fixture.state.runtime_state().clone();
+    let before_transactions = fixture.state.transactions().transactions().to_vec();
+    let before_request = fixture.request.clone();
+    let before_execution = fixture.execution.clone();
+
+    // Candidate staging succeeds, but the commit coordinator must reject a
+    // resulting revision equal to the current basis without publishing it.
+    let result = fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        basis.clone(),
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert!(matches!(
+        result,
+        Err(crate::D1AcquisitionCommitError::Commit(
+            crate::transaction::AtomicCommitError::UnchangedStateRevision
+        ))
+    ));
+    assert_eq!(fixture.state.runtime_state(), &before_state);
+    assert_eq!(fixture.state.state_revision(), &basis);
+    assert_eq!(fixture.state.transactions().transactions(), before_transactions);
+    assert_eq!(fixture.request, before_request);
+    assert_eq!(fixture.execution, before_execution);
+}
+
+#[test]
+fn public_simulation_state_rejects_proposal_from_another_run_profile_before_staging() {
+    let mut fixture = fixture();
+    let other_profile = ProfileId::new("profile:d1-other-run").unwrap();
+    let other_definition = d1_definition(&other_profile);
+    let catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(
+            other_profile.clone(), 1, vec![other_definition],
+        ).unwrap()],
+    ).unwrap();
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment_configuration(&other_profile),
+    ).unwrap().with_profile_catalog(catalog).unwrap();
+    let mut other_state = SimulationState::initialize(config);
+    let before = other_state.snapshot();
+    let before_request = fixture.request.clone();
+    let before_execution = fixture.execution.clone();
+
+    let result = other_state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert!(matches!(
+        result,
+        Err(crate::D1AcquisitionCommitError::RunProfileMismatch { .. })
+    ));
+    assert_eq!(other_state.snapshot(), before);
+    assert_eq!(fixture.request, before_request);
+    assert_eq!(fixture.execution, before_execution);
+}
+
+#[test]
+fn public_simulation_state_rejects_capability_definition_evidence_not_in_pinned_profile() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let wrong_substrate = CapabilityRealizerDefinition::new(
+        CapabilityId::new(CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(vec![CapabilitySubstrateReference::new(
+                MaterialDefinitionId::new("material:other-substrate").unwrap(),
+                1,
+            ).unwrap()]),
+            provenance(&profile, "material identity/version", "deliberately mismatched substrate"),
+            &profile,
+        ).unwrap(),
+        EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(TransportResponseLawReference::new(
+                "law:passive-facilitated-glucose", 1,
+                "profile-configured passive glucose transport",
+            ).unwrap()),
+            provenance(&profile, "law reference", "matching response-law reference"),
+            &profile,
+        ).unwrap(),
+    ).unwrap();
+    let catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![wrong_substrate]).unwrap()],
+    ).unwrap();
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment_configuration(&profile),
+    ).unwrap().with_profile_catalog(catalog).unwrap();
+    let mut mismatched_state = SimulationState::initialize(config);
+    let before = mismatched_state.snapshot();
+    let before_request = fixture.request.clone();
+    let before_execution = fixture.execution.clone();
+
+    let result = mismatched_state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert_eq!(
+        result,
+        Err(crate::D1AcquisitionCommitError::CapabilityDefinitionEvidenceMismatch)
+    );
+    assert_eq!(mismatched_state.snapshot(), before);
+    assert_eq!(fixture.request, before_request);
+    assert_eq!(fixture.execution, before_execution);
+}
