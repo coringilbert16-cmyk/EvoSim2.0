@@ -30,22 +30,23 @@ use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };
 use environment::World;
-use identity::{CapabilityId, MaterialDefinitionId, ProfileId, RunId, SnapshotId, TransformationDefinitionId};
+use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId, SnapshotId, TransformationDefinitionId};
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, RuntimeStateError, SimulationRuntimeState};
+use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, RuntimeStateError, SimulationRuntimeState};
 use material::MaterialCatalog;
 use organism::MaterialDefinitionReference;
 use quantity::MaterialQuantity;
 use transformation::{
-    TransformationAtpEffect, TransformationEngine, TransformationEvaluationContext, TransformationEvaluationReason,
-    TransformationMaterialTransfer, TransformationProposal, TransformationProposalError,
-    TransformationRuleResult,
+    TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
+    TransformationEngine, TransformationEvaluationContext, TransformationEvaluationReason,
+    TransformationFunctionalCategory, TransformationInputDisposition, TransformationMaterialTransfer,
+    TransformationOutputKind, TransformationProposal, TransformationProposalError, TransformationRuleResult,
 };
 use capability::D1AcquisitionProposal;
 use environment::PatchCoordinate;
-use transaction::{AtomicCommitError, Transaction, TransactionRegistry, VersionedState};
+use transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, TransactionRegistry, VersionedState};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Supported schema for immutable environment-configuration records.
@@ -125,6 +126,45 @@ impl fmt::Display for D1AcquisitionCommitError {
 }
 
 impl std::error::Error for D1AcquisitionCommitError {}
+
+/// Failure while evaluating, staging or committing one R6-to-product conversion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MaterialConversionCommitError {
+    ProfileCatalogNotRetained,
+    ProfileVersionNotPinned,
+    ProfileDefinitionNotRetained { profile_version: u32 },
+    TransformationDefinitionNotInRunProfile { definition_id: TransformationDefinitionId, definition_version: String },
+    MaterialCatalogNotRetained,
+    OrganismNotFound,
+    UnsupportedConversionRoute,
+    OwnerReferenceMismatch,
+    RequestReferenceMismatch,
+    CommitRecordMismatch,
+    TransformationEvaluationRejected(TransformationEvaluationReason),
+    Staging(RuntimeStateError),
+    Commit(AtomicCommitError),
+}
+
+impl fmt::Display for MaterialConversionCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ProfileCatalogNotRetained => f.write_str("material conversion requires the active run's retained profile catalog"),
+            Self::ProfileVersionNotPinned => f.write_str("material conversion requires an exact run profile version"),
+            Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "run profile version {profile_version} is absent from the retained catalog"),
+            Self::TransformationDefinitionNotInRunProfile { definition_id, definition_version } => write!(f, "transformation {definition_id} version {definition_version} is absent from the run-pinned profile"),
+            Self::MaterialCatalogNotRetained => f.write_str("material conversion requires the run-pinned material catalog"),
+            Self::OrganismNotFound => f.write_str("material conversion owner is not present in the authoritative runtime state"),
+            Self::UnsupportedConversionRoute => f.write_str("this commit path supports one consumed R6 input and one product-inventory output with molar quantities"),
+            Self::OwnerReferenceMismatch => f.write_str("material conversion source and destination must resolve to the same organism owner"),
+            Self::RequestReferenceMismatch => f.write_str("operation request input and target references must identify the conversion owner"),
+            Self::CommitRecordMismatch => f.write_str("execution and transaction records do not fully identify this conversion's owner, basis, result, and material/constituent/energy effects"),
+            Self::TransformationEvaluationRejected(reason) => write!(f, "shared transformation evaluation did not propose a valid conversion: {reason:?}"),
+            Self::Staging(error) => write!(f, "material conversion candidate staging failed: {error}"),
+            Self::Commit(error) => write!(f, "material conversion AUD-089 commit failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for MaterialConversionCommitError {}
 
 /// Validated run setup. Its environment and version pins are copied from one
 /// immutable environment configuration.
@@ -460,6 +500,142 @@ impl<P: Clone> SimulationState<P> {
             execution,
             transaction,
         ).map_err(D1AcquisitionCommitError::Commit)?;
+        Ok(receipt)
+    }
+
+    /// Evaluate and atomically commit one R6-to-product material conversion.
+    ///
+    /// The shared engine validates the exact run-pinned definition, capability
+    /// prerequisites, material composition, per-port stoichiometry and ATP
+    /// effect. The runtime owner then stages R6 debit, cytosolic consumption,
+    /// product credit and ATP delta together; the existing AUD-089 coordinator
+    /// publishes the candidate and its request/execution/transaction records.
+    pub fn commit_r6_product_conversion(
+        &mut self,
+        proposal: &TransformationProposal,
+        resulting_revision: SnapshotId,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<MaterialConversionReceipt, MaterialConversionCommitError> {
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(MaterialConversionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(MaterialConversionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(), profile_version,
+        ).ok_or(MaterialConversionCommitError::ProfileDefinitionNotRetained { profile_version })?;
+        let definition = profile.resolve_transformation(
+            request.definition_id(), request.definition_version(),
+        ).ok_or_else(|| MaterialConversionCommitError::TransformationDefinitionNotInRunProfile {
+            definition_id: request.definition_id().clone(),
+            definition_version: request.definition_version().to_owned(),
+        })?;
+        let material_catalog = self.material_catalog.as_ref()
+            .ok_or(MaterialConversionCommitError::MaterialCatalogNotRetained)?;
+
+        if definition.category() != TransformationFunctionalCategory::BreakdownAndConversion
+            || definition.accounting() != TransformationAccountingRule::ConstituentBalancedConversion
+            || definition.inputs().len() != 1
+            || definition.outputs().len() != 1
+            || proposal.material_transfers().len() != 1
+        {
+            return Err(MaterialConversionCommitError::UnsupportedConversionRoute);
+        }
+        let input = &definition.inputs()[0];
+        let output = &definition.outputs()[0];
+        let transfer = &proposal.material_transfers()[0];
+        if input.location() != TransformationAccountingLocation::OrganismResourcePool(
+            organism::InternalResourceType::UsableCarbohydrates,
+        ) || input.disposition() != TransformationInputDisposition::Consumed
+            || output.location() != TransformationAccountingLocation::OrganismProductInventory
+            || output.kind() != TransformationOutputKind::Product
+            || input.quantity_basis() != quantity::MaterialQuantityBasis::AmountOfSubstance
+            || output.quantity_basis() != quantity::MaterialQuantityBasis::AmountOfSubstance
+        {
+            return Err(MaterialConversionCommitError::UnsupportedConversionRoute);
+        }
+        if transfer.source_owner_ref() != transfer.destination_owner_ref() {
+            return Err(MaterialConversionCommitError::OwnerReferenceMismatch);
+        }
+        let organism_id = OrganismId::new(transfer.source_owner_ref().to_owned())
+            .map_err(|_| MaterialConversionCommitError::OwnerReferenceMismatch)?;
+        let owner_ref = organism_id.as_str();
+        let references_owner = |references: &[String]| references.iter().any(|reference| {
+            reference == owner_ref
+                || reference.strip_prefix(owner_ref).is_some_and(|suffix| suffix.starts_with('/'))
+        });
+        if !references_owner(request.input_references())
+            || !references_owner(request.target_references())
+        {
+            return Err(MaterialConversionCommitError::RequestReferenceMismatch);
+        }
+        if execution.request_id() != request.id()
+            || execution.evaluation_context_reference() != proposal.snapshot_id().as_str()
+            || transaction.request_id() != request.id()
+            || transaction.operation_execution_id() != execution.id()
+            || transaction.definition_id() != definition.id()
+            || transaction.definition_version() != definition.version_label()
+            || transaction.state_basis_reference() != proposal.snapshot_id().as_str()
+            || transaction.resulting_state_reference() != resulting_revision.as_str()
+            || !transaction.commit_scope().iter().any(|scope| {
+                scope.domain() == CommitScopeDomain::Organism && scope.reference() == owner_ref
+            })
+            || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::MaterialInventory)
+            || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::Constituent)
+            || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::Energy)
+            || transaction.conservation_accounting_references().is_empty()
+        {
+            return Err(MaterialConversionCommitError::CommitRecordMismatch);
+        }
+        let organism = self.runtime_state.value().organisms().iter()
+            .find(|organism| organism.organism_id() == &organism_id)
+            .ok_or(MaterialConversionCommitError::OrganismNotFound)?;
+        let context = TransformationEvaluationContext::new(
+            self.run_configuration.profile_id(),
+            proposal.snapshot_id(),
+            Some(material_catalog),
+        ).with_profile_definition(profile)
+            .with_profile_version(profile_version)
+            .with_organism(organism);
+        let evaluation = TransformationEngine::evaluate(
+            definition,
+            request,
+            &context,
+            TransformationRuleResult::proposed(proposal.clone()),
+        );
+        if !evaluation.is_proposed() {
+            return Err(MaterialConversionCommitError::TransformationEvaluationRejected(
+                evaluation.reason().unwrap_or(TransformationEvaluationReason::InvalidRuleResult),
+            ));
+        }
+        let MaterialQuantity::Amount(input_quantity) = transfer.input_quantity() else {
+            return Err(MaterialConversionCommitError::UnsupportedConversionRoute);
+        };
+        let MaterialQuantity::Amount(output_quantity) = transfer.output_quantity() else {
+            return Err(MaterialConversionCommitError::UnsupportedConversionRoute);
+        };
+        let (candidate, receipt) = self.runtime_state
+            .stage_r6_to_product_inventory_conversion_candidate(
+                proposal.snapshot_id(),
+                &organism_id,
+                transfer.input_material().material_id(),
+                transfer.input_material().material_version(),
+                input_quantity,
+                transfer.output_material().material_id(),
+                transfer.output_material().material_version(),
+                output_quantity,
+                proposal.atp_effect(),
+            )
+            .map_err(MaterialConversionCommitError::Staging)?;
+        self.runtime_state.commit(
+            proposal.snapshot_id(),
+            resulting_revision,
+            candidate,
+            request,
+            execution,
+            transaction,
+        ).map_err(MaterialConversionCommitError::Commit)?;
         Ok(receipt)
     }
 
