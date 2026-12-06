@@ -1134,7 +1134,7 @@ mod tests {
                 ElementalStoichiometricAmount::new("H", 12.0).unwrap(),
                 ElementalStoichiometricAmount::new("O", 6.0).unwrap(),
             ])).unwrap(),
-        )).unwrap();
+        ));
         let lactate = MaterialDefinition::new(
             MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1, "lactate-equivalent",
         ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
@@ -1143,7 +1143,7 @@ mod tests {
                 ElementalStoichiometricAmount::new("H", 6.0).unwrap(),
                 ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
             ])).unwrap(),
-        )).unwrap();
+        ));
         MaterialCatalog::new(
             CatalogVersionId::new("catalog:d2-engine-test:v1").unwrap(),
             vec![glucose, lactate],
