@@ -63,7 +63,7 @@ function Setup-Dependencies {
     Require-Command cargo "Install Rust using https://rustup.rs/."
     Require-Command rustc "Install Rust using https://rustup.rs/."
     Require-Command node "Install Node.js 24 LTS from https://nodejs.org/."
-    Require-Command npm "Install Node.js 22 LTS from https://nodejs.org/."
+    Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command python "Install Python 3.11+ from https://www.python.org/downloads/."
     if (-not (Test-Path (Join-Path $RepoRoot ".venv"))) {
         python -m venv .venv
@@ -103,8 +103,8 @@ function Verify-All {
     Write-Header "Local verification"
     $script:Failures = @()
     Require-Command cargo "Install Rust using https://rustup.rs/."
-    Require-Command node "Install Node.js 22 LTS from https://nodejs.org/."
-    Require-Command npm "Install Node.js 22 LTS from https://nodejs.org/."
+    Require-Command node "Install Node.js 24 LTS from https://nodejs.org/."
+    Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command python "Install Python 3.11+ from https://www.python.org/downloads/."
     Invoke-Logged "Rust formatting" { cargo fmt --all -- --check } | Out-Null
     Invoke-Logged "Rust Clippy" { cargo clippy --workspace --all-targets -- -D warnings } | Out-Null
@@ -148,7 +148,7 @@ function Run-Simulation {
 }
 function Run-Gui {
     Write-Header "React GUI"
-    Require-Command npm "Install Node.js 22 LTS from https://nodejs.org/."
+    Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
     if (-not (Test-Path (Join-Path $WebRoot "node_modules"))) { throw "GUI dependencies missing. Run .\evosim.ps1 setup first." }
     Write-Host "NOTICE: GUI uses the documented preview adapter; it is not connected to the authoritative Rust engine yet."
     Write-Host "Stop the GUI with Ctrl+C."
