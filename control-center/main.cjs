@@ -118,7 +118,8 @@ ipcMain.handle("repo:sync", async () => {
   if (!status.exists) throw new Error("Set up the local repository first.");
   if (!status.trusted) throw new Error("This folder points to an unexpected Git remote: " + status.remote);
   if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'. No branch switch was performed.`);
-  if (status.dirty) throw new Error("Your working tree has changes. Commit or stash them deliberately before syncing; nothing was overwritten.");
+  // The PowerShell sync command safely stashes and restores local edits.
+  // Keep the branch/remote checks here, but do not block the button on dirty state.
   return powershell("sync");
 });
 ipcMain.handle("task:run", async (_event, command) => {
