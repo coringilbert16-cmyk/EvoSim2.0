@@ -125,3 +125,4 @@ ipcMain.handle("task:stop", async (_event, id) => {
   return true;
 });
 ipcMain.handle("repo:open", async () => shell.openPath(REPO_DIR));
+ipcMain.handle("logs:open", async () => shell.openPath(LOG_DIR));
