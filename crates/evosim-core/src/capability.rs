@@ -333,7 +333,7 @@ impl PatchBoundExternalFreeSubstrate {
             return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
         }
 
-        let allocations = patch.aqueous_material_inventory()
+        let mut allocations = patch.aqueous_material_inventory()
             .ok_or(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)?;
         let allocation = allocations
             .find(|entry| entry.material_id() == material_id
@@ -924,7 +924,7 @@ mod tests {
         use crate::environment::{EnvironmentalConditions, PatchCoordinate};
         use crate::identity::PatchId;
         use crate::material::MaterialInventoryEntry;
-        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue, TemperatureKelvin, VolumeCubicMetre};
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue, TemperatureKelvin};
         let profile = ProfileId::new("profile:m1-reference").unwrap();
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
         let patch = Patch::new(
@@ -944,7 +944,6 @@ mod tests {
             PatchBoundExternalFreeSubstrate::new(&patch, state),
             Err(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)
         );
-        let _ = VolumeCubicMetre::new(1.0).unwrap();
     }
 
     #[test]
