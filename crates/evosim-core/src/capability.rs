@@ -364,6 +364,33 @@ impl PatchBoundExternalFreeSubstrate {
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
+/// Internal free-substrate evidence pinned to one runtime snapshot and
+/// derived from the organism-owned cytosol state supplied by that snapshot.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SnapshotBoundInternalFreeSubstrate {
+    snapshot_revision: u64,
+    state: CompartmentFreeSubstrateState,
+}
+
+impl SnapshotBoundInternalFreeSubstrate {
+    pub fn new(
+        cytosol: &OrganismCytosolState,
+        snapshot_revision: u64,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if snapshot_revision == 0 {
+            return Err(CapabilityDefinitionError::InvalidStateRevision);
+        }
+        let state = cytosol.free_substrate_state(material_id, material_version)
+            .ok_or(CapabilityDefinitionError::InternalSubstrateUnresolved)?;
+        Ok(Self { snapshot_revision, state })
+    }
+
+    pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
+    pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
+}
+
 /// Paired external/internal free-substrate observations for one material
 /// identity/version and profile. A concentration difference is not by itself
 /// a complete chemical-activity or transporter response law.
@@ -472,7 +499,7 @@ pub struct D1EvaluationContext<'a> {
     pub instance: &'a CapabilityInstanceState,
     pub free_substrate: &'a FreeSubstrateGradientState,
     pub external_source: Option<&'a PatchBoundExternalFreeSubstrate>,
-    pub internal_source: Option<&'a OrganismCytosolState>,
+    pub internal_source: Option<&'a SnapshotBoundInternalFreeSubstrate>,
     pub chemical_activity: Option<&'a ChemicalActivityGradientState>,
     pub membrane_area: Option<&'a EvidenceValue<AreaSquareMetre>>,
     pub realizer: &'a FunctionalRealizerState,
@@ -581,19 +608,13 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     let Some(internal_source) = context.internal_source else {
         return unresolved(D1EvaluationReason::InternalSourceUnresolved);
     };
-    if internal_source.profile_id() != definition.profile_id() {
-        return blocked(D1EvaluationReason::InternalSourceMismatch);
-    }
-    let Some(material_version) = context.free_substrate.external().material_version() else {
-        return unresolved(D1EvaluationReason::FreeSubstrateUnresolved);
-    };
-    let Some(internal_state) = internal_source.free_substrate_state(
-        material_id,
-        material_version,
-    ) else {
-        return unresolved(D1EvaluationReason::InternalSourceUnresolved);
-    };
-    if &internal_state != context.free_substrate.internal() {
+    if external_source.snapshot_revision() != internal_source.snapshot_revision()
+        || internal_source.snapshot_revision() != context.state_revision
+        || internal_source.state() != context.free_substrate.internal()
+        || internal_source.state().profile_id() != definition.profile_id()
+        || internal_source.state().material_id() != Some(material_id)
+        || internal_source.state().material_version() != context.free_substrate.external().material_version()
+    {
         return blocked(D1EvaluationReason::InternalSourceMismatch);
     }
     let Some(activity) = context.chemical_activity else {
@@ -774,6 +795,7 @@ pub enum CapabilityDefinitionError {
     ExternalSubstrateNotInAqueousPhase,
     FreeSubstrateExceedsAqueousInventory,
     ExternalInventoryAmountBasisMismatch,
+    InternalSubstrateUnresolved,
     ActivityUnitMismatch,
     InvalidChemicalActivity,
 }
@@ -803,6 +825,7 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::ExternalSubstrateNotInAqueousPhase => f.write_str("external substrate material/version has no aqueous-phase allocation in the bound patch"),
             Self::FreeSubstrateExceedsAqueousInventory => f.write_str("free external substrate amount cannot exceed the patch's aqueous-phase amount"),
             Self::ExternalInventoryAmountBasisMismatch => f.write_str("external substrate cannot be compared with aqueous stock unless both use amount-of-substance units"),
+            Self::InternalSubstrateUnresolved => f.write_str("internal substrate requires execution-ready organism-owned cytosol amount and volume evidence"),
             Self::ActivityUnitMismatch => f.write_str("chemical activity evidence must be dimensionless"),
             Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and positive"),
         }
@@ -1302,7 +1325,7 @@ mod tests {
     fn d1_test_cytosol_source(
         profile: &ProfileId,
         amount_mol: f64,
-    ) -> OrganismCytosolState {
+    ) -> SnapshotBoundInternalFreeSubstrate {
         use crate::organism::{CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry};
         use crate::quantity::VolumeCubicMetre;
         let volume = EvidenceValue::new(
@@ -1323,10 +1346,13 @@ mod tests {
             amount,
             profile,
         ).unwrap();
-        OrganismCytosolState::new(
+        let cytosol = OrganismCytosolState::new(
             profile.clone(),
             volume,
             CytosolicFreeSubstrateContents::Present(vec![entry]),
+        ).unwrap();
+        SnapshotBoundInternalFreeSubstrate::new(
+            &cytosol, 42, &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
         ).unwrap()
     }
 
