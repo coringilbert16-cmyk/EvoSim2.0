@@ -303,6 +303,26 @@ mod tests {
         assert_eq!(M1BaselineRequirements::required_structure_kinds().len(), 2);
         assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 13);
     }
+
+    #[test]
+    fn integrated_profile_success_does_not_clear_unresolved_bootstrap_gate() {
+        let assessment = IntegratedFounderBatchAssessment {
+            baseline: FounderBatchAssessment {
+                reports: vec![FounderReadinessReport {
+                    organism_id: OrganismId::new("organism:founder").unwrap(),
+                    unresolved_domains: vec![
+                        FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
+                    ],
+                    blocked_requirements: Vec::new(),
+                }],
+            },
+            profile_results: vec![Ok(())],
+        };
+
+        assert_eq!(assessment.profile_results(), &[Ok(())]);
+        assert!(!assessment.is_publishable());
+    }
+
 }
 
 /// Founder-state domains and profile gates used by the M1 readiness assessment.
