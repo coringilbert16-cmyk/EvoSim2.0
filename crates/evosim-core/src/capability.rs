@@ -8,7 +8,7 @@
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     environment::Patch,
-    identity::{CapabilityId, MaterialDefinitionId, PatchId, ProfileId, StructureId},
+    identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
 };
@@ -360,6 +360,7 @@ impl PatchBoundExternalFreeSubstrate {
     }
 
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
     pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
@@ -368,12 +369,14 @@ impl PatchBoundExternalFreeSubstrate {
 /// derived from the organism-owned cytosol state supplied by that snapshot.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SnapshotBoundInternalFreeSubstrate {
+    organism_id: OrganismId,
     snapshot_revision: u64,
     state: CompartmentFreeSubstrateState,
 }
 
 impl SnapshotBoundInternalFreeSubstrate {
     pub fn new(
+        organism_id: OrganismId,
         cytosol: &OrganismCytosolState,
         snapshot_revision: u64,
         material_id: &MaterialDefinitionId,
@@ -384,7 +387,7 @@ impl SnapshotBoundInternalFreeSubstrate {
         }
         let state = cytosol.free_substrate_state(material_id, material_version)
             .ok_or(CapabilityDefinitionError::InternalSubstrateUnresolved)?;
-        Ok(Self { snapshot_revision, state })
+        Ok(Self { organism_id, snapshot_revision, state })
     }
 
     pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
@@ -495,6 +498,7 @@ impl ChemicalActivityGradientState {
 /// transport rate. Eligible means prerequisites for rate evaluation are met.
 pub struct D1EvaluationContext<'a> {
     pub state_revision: u64,
+    pub organism_id: &'a OrganismId,
     pub definition: &'a CapabilityRealizerDefinition,
     pub instance: &'a CapabilityInstanceState,
     pub free_substrate: &'a FreeSubstrateGradientState,
@@ -608,7 +612,8 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     let Some(internal_source) = context.internal_source else {
         return unresolved(D1EvaluationReason::InternalSourceUnresolved);
     };
-    if external_source.snapshot_revision() != internal_source.snapshot_revision()
+    if internal_source.organism_id() != context.organism_id
+        || external_source.snapshot_revision() != internal_source.snapshot_revision()
         || internal_source.snapshot_revision() != context.state_revision
         || internal_source.state() != context.free_substrate.internal()
         || internal_source.state().profile_id() != definition.profile_id()
@@ -1275,6 +1280,7 @@ mod tests {
             Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 42,
             definition: &definition,
             instance: &instance,
@@ -1307,6 +1313,7 @@ mod tests {
             Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 42,
             definition: &definition,
             instance: &instance,
@@ -1352,6 +1359,7 @@ mod tests {
             CytosolicFreeSubstrateContents::Present(vec![entry]),
         ).unwrap();
         SnapshotBoundInternalFreeSubstrate::new(
+            OrganismId::new("organism:1").unwrap(),
             &cytosol, 42, &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
         ).unwrap()
     }
@@ -1375,6 +1383,7 @@ mod tests {
             Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 42,
             definition: &definition,
             instance: &instance,
@@ -1408,6 +1417,7 @@ mod tests {
             Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 42,
             definition: &definition,
             instance: &instance,
@@ -1462,6 +1472,7 @@ mod tests {
             instance.host_structure().clone(), FunctionalRealizerCondition::Functional, Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 42,
             definition: &definition,
             instance: &instance,
@@ -1518,6 +1529,7 @@ mod tests {
             instance.host_structure().clone(), FunctionalRealizerCondition::Functional, Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 7,
             definition: &definition,
             instance: &instance,
@@ -1583,6 +1595,7 @@ mod tests {
             Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
+            organism_id: &OrganismId::new("organism:1").unwrap(),
             state_revision: 9,
             definition: &definition,
             instance: &instance,
