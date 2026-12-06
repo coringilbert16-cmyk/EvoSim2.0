@@ -104,7 +104,7 @@ EvoSim2.0 local controls (Windows)
 
   .\evosim.ps1                 Open the interactive menu
   .\evosim.ps1 setup           Install project dependencies
-  .\evosim.ps1 sync            Safely fast-forward the current branch from GitHub
+  .\evosim.ps1 sync            Safely fast-forward the current branch from GitHub while preserving local edits
   .\evosim.ps1 verify          Auto-format Rust, then run Rust, GUI, and Python checks locally
   .\evosim.ps1 sim             Run the current Rust engine executable
   .\evosim.ps1 gui             Start the existing React GUI
@@ -152,15 +152,43 @@ function Sync-Repository {
     if ($CurrentBranch -ne $Branch) {
         throw "You are on '$CurrentBranch', not '$Branch'. Switch branches yourself, then rerun sync. No checkout was performed."
     }
+    # Preserve local edits (including untracked files) around the fast-forward.
+    # No reset/clean/force operation is used. If restoration conflicts, Git keeps
+    # the stash so the user's work remains recoverable.
     $Changes = @(git status --porcelain)
+    $StashCreated = $false
     if ($Changes.Count -gt 0) {
-        $Changes | Write-Host
-        throw "Working tree is not clean. Commit or safely stash your changes before syncing. Nothing was overwritten."
+        Write-Host "Preserving local changes before sync..."
+        $StashBefore = (git rev-parse -q --verify refs/stash 2>$null)
+        $StashOutput = @(git stash push --include-untracked --message "EvoSim2.0 automatic pre-sync preservation" 2>&1)
+        $StashCode = $LASTEXITCODE
+        $StashOutput | ForEach-Object { Write-Host "$_" }
+        if ($StashCode -ne 0) { throw "Could not preserve local changes. Sync stopped without changing the branch." }
+        $StashAfter = (git rev-parse -q --verify refs/stash 2>$null)
+        $StashCreated = [bool]$StashAfter -and ($StashAfter -ne $StashBefore)
+        if (-not $StashCreated) { throw "Git reported local changes but did not create a preservation stash. Sync stopped." }
     }
-    git fetch origin $Branch
-    if ($LASTEXITCODE -ne 0) { throw "Git fetch failed. Check network access and GitHub authentication." }
-    git pull --ff-only origin $Branch
-    if ($LASTEXITCODE -ne 0) { throw "Fast-forward sync failed. Local and remote history may have diverged; no reset or force operation was attempted." }
+
+    $SyncFailure = $null
+    try {
+        git fetch origin $Branch
+        if ($LASTEXITCODE -ne 0) { throw "Git fetch failed. Check network access and GitHub authentication." }
+        git pull --ff-only origin $Branch
+        if ($LASTEXITCODE -ne 0) { throw "Fast-forward sync failed. Local and remote history may have diverged; no reset or force operation was attempted." }
+    } catch {
+        $SyncFailure = $_
+    }
+
+    if ($StashCreated) {
+        Write-Host "Restoring preserved local changes..."
+        git stash pop --index
+        $RestoreCode = $LASTEXITCODE
+        if ($RestoreCode -ne 0) {
+            throw "Sync preservation restore needs attention. Git kept the stash; your changes remain recoverable. Resolve the reported conflict before continuing."
+        }
+        Write-Host "Local changes restored."
+    }
+    if ($SyncFailure) { throw $SyncFailure }
     git log -1 --format="Updated to %h %s"
 }
 function Verify-All {
@@ -262,7 +290,7 @@ function Show-Menu {
     while ($true) {
         Write-Host "`nEVOSIM2.0 LOCAL CONTROL CENTER" -ForegroundColor Cyan
         Write-Host "1. Setup dependencies"
-        Write-Host "2. Sync from GitHub (clean working tree; fast-forward only)"
+        Write-Host "2. Sync from GitHub (preserves local edits; fast-forward only)"
         Write-Host "3. Run full local verification (auto-formats Rust)"
         Write-Host "4. Run Rust simulation executable"
         Write-Host "5. Launch GUI"
