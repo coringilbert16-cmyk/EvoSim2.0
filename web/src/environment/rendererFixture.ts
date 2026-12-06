@@ -12,7 +12,7 @@ for (let q = -2; q <= 2; q++) {
 export const rendererFixture: EnvironmentViewModel = {
   schemaVersion: 1,
   worldId: "renderer-fixture",
-  revision: 0,
+  revision: "renderer-fixture:revision:0",
   provenance: {
     source: "renderer-fixture",
     description: "Illustrative renderer fixture — not simulation data",
