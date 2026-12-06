@@ -531,6 +531,21 @@ mod tests {
         let state = SimulationState::initialize(simulation_config(9, "configuration-retention"));
         let snapshot = state.snapshot();
         let environment = snapshot.environment_configuration();
+        let view = snapshot.environment_view();
+        assert_eq!(view.schema_version, environment_view::ENVIRONMENT_VIEW_SCHEMA_VERSION);
+        assert_eq!(view.run_id, "configuration-retention");
+        assert_eq!(view.state_revision, "simulation:configuration-retention:snapshot:0");
+        assert_eq!(view.tick, 0);
+        assert_eq!(view.world_id, "world-1");
+        assert_eq!(view.patches.len(), 1);
+        assert_eq!(view.patches[0].patch_id, "patch-0-0");
+        assert_eq!(view.patches[0].coordinate.q, 0);
+        assert_eq!(view.patches[0].coordinate.r, 0);
+        assert_eq!(view.patches[0].conditions.temperature_k, 293.15);
+        assert_eq!(view.patches[0].conditions.ph, 7.2);
+        assert_eq!(view.patches[0].conditions.pressure_pa, Some(101_325.0));
+        assert!(view.patches[0].phase_volumes.is_none());
+        assert!(view.patches[0].phase_materials.is_none());
         assert_eq!(environment.id().as_str(), "environment:test");
         assert_eq!(environment.profile_id().as_str(), "profile:test");
         assert_eq!(
