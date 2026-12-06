@@ -30,7 +30,7 @@ use crate::{
         OperationRequestId, OrganismId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
         SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId,
     },
-    material::{MaterialCatalog, MaterialDefinition, MaterialInventoryEntry},
+    material::{ChemicalComposition, ElementalStoichiometricAmount, MaterialCatalog, MaterialComposition, MaterialDefinition, MaterialInventoryEntry},
     operation_execution::OperationExecution,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
@@ -62,8 +62,8 @@ use crate::{
         TransformationEvaluationContext, TransformationEvaluationOutcome, TransformationEvaluationReason,
         TransformationFunctionalCategory, TransformationInputDisposition, TransformationInputPort,
         TransformationKineticSpecification, TransformationMaterialTransfer, TransformationOutputKind,
-        TransformationOutputPort, TransformationProposal, TransformationRuleResult,
-        TransformationValidationStatus,
+        RationalCoefficient, TransformationConstituentBalance, TransformationOutputPort,
+        TransformationProposal, TransformationRuleResult, TransformationValidationStatus,
     },
     SimulationConfig, SimulationState,
 };
@@ -71,6 +71,8 @@ use crate::{
 const PROFILE: &str = "profile:d1-integration";
 const CAPABILITY: &str = "capability:d1-passive-glucose";
 const GLUCOSE: &str = "material:glucose";
+const LACTATE: &str = "material:lactate-equivalent";
+const R6_PRODUCT_CONVERSION: &str = "mvs.test.r6-to-product-conversion";
 const PATCH: &str = "patch:d1-source";
 const ORGANISM: &str = "organism:d1-founder";
 const HOST: &str = "structure:d1-membrane";
@@ -164,12 +166,66 @@ fn d1_transformation_definition(profile: &ProfileId) -> TransformationDefinition
     ).unwrap()
 }
 
+fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefinition {
+    let glucose = MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap();
+    let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(R6_PRODUCT_CONVERSION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::BreakdownAndConversion,
+        "Test-only stoichiometric conversion from R6 glucose-equivalent to product inventory.",
+        vec![TransformationInputPort::new(
+            "r6-glucose",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+            glucose,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "lactate-product",
+            TransformationAccountingLocation::OrganismProductInventory,
+            lactate,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::Product,
+        ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(2, 1).unwrap()).unwrap()],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion,
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(0, 1).unwrap(),
+            produced: RationalCoefficient::new(2, 1).unwrap(),
+        },
+    ).unwrap()
+}
+
 fn material_catalog() -> MaterialCatalog {
+    // These formulae are a synthetic conservation-test fixture for the
+    // abstract glucose/lactate-equivalent ledger, not a production species
+    // or acid/base speciation decision.
+    let glucose = MaterialDefinition::new(
+        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1, "glucose-equivalent",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C6H12O6", Some(vec![
+            ElementalStoichiometricAmount::new("C", 6.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 12.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 6.0).unwrap(),
+        ])).unwrap(),
+    ));
+    let lactate = MaterialDefinition::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1, "lactate-equivalent",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C3H6O3", Some(vec![
+            ElementalStoichiometricAmount::new("C", 3.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 6.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
+        ])).unwrap(),
+    ));
     MaterialCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![MaterialDefinition::new(
-            MaterialDefinitionId::new(GLUCOSE).unwrap(), 1, "glucose",
-        ).unwrap()],
+        vec![glucose, lactate],
         Vec::new(),
     ).unwrap()
 }
@@ -470,7 +526,10 @@ fn fixture() -> D1Fixture {
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
         vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone()]).unwrap()
-            .with_transformations(vec![d1_transformation_definition(&profile)]).unwrap()],
+            .with_transformations(vec![
+                d1_transformation_definition(&profile),
+                r6_product_conversion_definition(&profile),
+            ]).unwrap()],
     ).unwrap();
     let environment = environment_configuration(&profile);
     let config = SimulationConfig::new(
@@ -731,6 +790,117 @@ fn shared_engine_rejects_a_profile_definition_from_a_different_pinned_version() 
     );
     assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
     assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::ProfileMismatch));
+}
+
+#[test]
+fn public_simulation_state_commits_balanced_r6_to_product_conversion_atomically() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = r6_product_conversion_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:2").unwrap();
+    let mut request = request(
+        "request:r6-product-conversion",
+        R6_PRODUCT_CONVERSION,
+        &format!("{ORGANISM}/R6/{GLUCOSE}"),
+        &format!("{ORGANISM}/product-inventory/{LACTATE}"),
+    );
+    let mut execution = execution("execution:r6-product-conversion", &request, &basis);
+    let transfer = TransformationMaterialTransfer::new_conversion(
+        "r6-glucose",
+        "lactate-product",
+        ORGANISM,
+        ORGANISM,
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap()),
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+    ).unwrap();
+    let proposal = TransformationProposal::new(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        basis.clone(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap()),
+        vec![transfer],
+        vec![
+            TransformationConstituentBalance::new(
+                "C",
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+            ).unwrap(),
+            TransformationConstituentBalance::new(
+                "H",
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            ).unwrap(),
+            TransformationConstituentBalance::new(
+                "O",
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+            ).unwrap(),
+        ],
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    ).unwrap();
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:r6-product-conversion").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:R6-glucose-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:C-H-O-balance").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-production").unwrap(),
+        ],
+        vec![
+            "conservation:carbon".into(),
+            "conservation:hydrogen".into(),
+            "conservation:oxygen".into(),
+            "accounting:ATP-yield-per-extent".into(),
+        ],
+        resulting.as_str(),
+        "evidence:test-r6-product-conversion",
+        "order:test-r6-product-conversion",
+    ).unwrap();
+
+    let receipt = fixture.state.commit_r6_product_conversion(
+        &proposal,
+        resulting.clone(),
+        &mut request,
+        &mut execution,
+        transaction,
+    ).unwrap();
+
+    assert_eq!(receipt.input_quantity_after(), AmountOfSubstanceMol::new(0.25).unwrap());
+    assert_eq!(receipt.output_quantity_after(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()));
+    assert_eq!(receipt.atp_reserve_after(), AmountOfSubstanceMol::new(0.5).unwrap());
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(crate::request::OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Present(glucose_entries) = r6.contents() else { panic!("R6 remains present") };
+    assert_eq!(glucose_entries[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap()));
+    let crate::organism::OrganismProductInventoryContents::Present(products) =
+        organism.materials().product_inventory().contents() else { panic!("product inventory is present") };
+    assert_eq!(products[0].material_id(), &MaterialDefinitionId::new(LACTATE).unwrap());
+    assert_eq!(products[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()));
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.5).unwrap());
+    let crate::organism::CytosolicFreeSubstrateContents::Present(free) =
+        organism.cytosol().unwrap().free_substrates() else { panic!("cytosolic evidence remains present") };
+    assert_eq!(free[0].amount().value(), Some(&AmountOfSubstanceMol::new(0.25).unwrap()));
+    assert_eq!(
+        fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap()
+            .material_inventory().iter().find(|entry| entry.material_id() == &MaterialDefinitionId::new(GLUCOSE).unwrap())
+            .unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+    );
 }
 
 #[test]
