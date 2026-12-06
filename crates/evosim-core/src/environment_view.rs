@@ -52,13 +52,6 @@ impl ViewQuantity {
         }
     }
 
-    pub const fn value(self) -> f64 {
-        match self {
-            Self::AmountMol(value) | Self::MassKg(value) => value,
-            Self::Count(value) => value as f64,
-        }
-    }
-
     pub const fn unit(self) -> &'static str {
         match self {
             Self::AmountMol(_) => "mol",
