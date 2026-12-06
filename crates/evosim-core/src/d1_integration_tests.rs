@@ -30,7 +30,7 @@ use crate::{
         OperationRequestId, OrganismId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
         SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId,
     },
-    material::MaterialInventoryEntry,
+    material::{MaterialCatalog, MaterialDefinition, MaterialInventoryEntry},
     operation_execution::OperationExecution,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
@@ -156,6 +156,16 @@ fn d1_transformation_definition(profile: &ProfileId) -> TransformationDefinition
         TransformationKineticSpecification::EvidenceBoundExtent,
         TransformationAccountingRule::IdentityPreservingTransfer,
         TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
+fn material_catalog() -> MaterialCatalog {
+    MaterialCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![MaterialDefinition::new(
+            MaterialDefinitionId::new(GLUCOSE).unwrap(), 1, "glucose",
+        ).unwrap()],
+        Vec::new(),
     ).unwrap()
 }
 
@@ -452,7 +462,8 @@ fn fixture() -> D1Fixture {
         RunId::new("run:d1-public-entry").unwrap(),
         7,
         &environment,
-    ).unwrap().with_profile_catalog(profile_catalog).unwrap();
+    ).unwrap().with_profile_catalog(profile_catalog).unwrap()
+        .with_material_catalog(material_catalog()).unwrap();
     let mut state = SimulationState::initialize(config);
 
     // Founder registration is itself published through the same versioned
@@ -740,7 +751,8 @@ fn public_simulation_state_rejects_proposal_from_another_run_profile_before_stag
         RunId::new("run:d1-public-entry").unwrap(),
         7,
         &environment_configuration(&other_profile),
-    ).unwrap().with_profile_catalog(catalog).unwrap();
+    ).unwrap().with_profile_catalog(catalog).unwrap()
+        .with_material_catalog(material_catalog()).unwrap();
     let mut other_state = SimulationState::initialize(config);
     let before = other_state.snapshot();
     let before_request = fixture.request.clone();
@@ -801,7 +813,8 @@ fn public_simulation_state_rejects_capability_definition_evidence_not_in_pinned_
         RunId::new("run:d1-public-entry").unwrap(),
         7,
         &environment_configuration(&profile),
-    ).unwrap().with_profile_catalog(catalog).unwrap();
+    ).unwrap().with_profile_catalog(catalog).unwrap()
+        .with_material_catalog(material_catalog()).unwrap();
     let mut mismatched_state = SimulationState::initialize(config);
     let before = mismatched_state.snapshot();
     let before_request = fixture.request.clone();
@@ -869,7 +882,8 @@ fn public_simulation_state_rejects_when_the_pinned_profile_lacks_the_d1_definiti
         RunId::new("run:d1-public-entry").unwrap(),
         7,
         &environment_configuration(&profile),
-    ).unwrap().with_profile_catalog(catalog).unwrap();
+    ).unwrap().with_profile_catalog(catalog).unwrap()
+        .with_material_catalog(material_catalog()).unwrap();
     let mut state_without_definition = SimulationState::initialize(config);
     let before = state_without_definition.snapshot();
     let before_request = fixture.request.clone();

@@ -35,6 +35,7 @@ use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
 use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, SimulationRuntimeState};
+use material::MaterialCatalog;
 use organism::MaterialDefinitionReference;
 use quantity::MaterialQuantity;
 use transformation::{
@@ -90,6 +91,8 @@ pub enum D1AcquisitionCommitError {
     ProfileDefinitionNotRetained { profile_version: u32 },
     CapabilityDefinitionNotInRunProfile { capability_id: CapabilityId, definition_version: u32 },
     CapabilityDefinitionEvidenceMismatch,
+    MaterialCatalogNotRetained,
+    MaterialDefinitionNotInRunCatalog { material_id: MaterialDefinitionId, material_version: u32 },
     WrongTransformationDefinition,
     TransformationDefinitionNotInRunProfile { definition_id: TransformationDefinitionId, definition_version: String },
     InvalidTransformationMaterialReference,
@@ -108,6 +111,8 @@ impl fmt::Display for D1AcquisitionCommitError {
             Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "active run profile version {profile_version} is absent from the retained profile catalog"),
             Self::CapabilityDefinitionNotInRunProfile { capability_id, definition_version } => write!(f, "D1 capability {capability_id} version {definition_version} is absent from the active run profile"),
             Self::CapabilityDefinitionEvidenceMismatch => f.write_str("D1 proposal does not match the accepted substrate and response-law evidence in the run-pinned capability definition"),
+            Self::MaterialCatalogNotRetained => f.write_str("D1 commit requires the run-pinned material catalog"),
+            Self::MaterialDefinitionNotInRunCatalog { material_id, material_version } => write!(f, "D1 material {material_id} version {material_version} is absent from the run-pinned material catalog"),
             Self::WrongTransformationDefinition => f.write_str("D1 acquisition request must reference mvs.glucose.selective_passive_uptake v1"),
             Self::TransformationDefinitionNotInRunProfile { definition_id, definition_version } => write!(f, "transformation definition {definition_id} version {definition_version} is absent from the run-pinned profile"),
             Self::InvalidTransformationMaterialReference => f.write_str("D1 proposal material identity/version cannot form a valid shared transformation reference"),
@@ -129,6 +134,7 @@ pub struct SimulationConfig<P> {
     environment_configuration: EnvironmentConfiguration<P>,
     initial_world: World,
     profile_catalog: Option<ProfileCatalog>,
+    material_catalog: Option<MaterialCatalog>,
 }
 
 impl<P: RunParameterSet + Clone> SimulationConfig<P> {
@@ -150,6 +156,7 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
             environment_configuration: environment.clone(),
             initial_world: environment.initial_world().clone(),
             profile_catalog: None,
+            material_catalog: None,
         })
     }
 
@@ -169,6 +176,19 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
         self.profile_catalog = Some(catalog);
         Ok(self)
     }
+
+    /// Attach the immutable material catalog selected by this run's existing
+    /// catalog-version pin. Material identities/compositions are never
+    /// resolved by a latest-version fallback.
+    pub fn with_material_catalog(mut self, catalog: MaterialCatalog) -> Result<Self, SimulationError> {
+        if catalog.version_id() != self.run_configuration.catalog_version_id() {
+            return Err(SimulationError::InvalidSnapshot(
+                "material catalog version does not match run catalog pin".into(),
+            ));
+        }
+        self.material_catalog = Some(catalog);
+        Ok(self)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -178,6 +198,7 @@ pub struct SimulationState<P> {
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
     profile_catalog: Option<ProfileCatalog>,
+    material_catalog: Option<MaterialCatalog>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -192,6 +213,7 @@ impl<P: Clone> SimulationState<P> {
             run_configuration: config.run_configuration,
             environment_configuration: config.environment_configuration,
             profile_catalog: config.profile_catalog,
+            material_catalog: config.material_catalog,
             runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
@@ -224,6 +246,10 @@ impl<P: Clone> SimulationState<P> {
     }
 
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
+
+    pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
+
+    pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
 
     /// Assess a founder batch against this run's authoritative world,
     /// occupancy projection, retained material catalog and exact pinned
@@ -320,6 +346,17 @@ impl<P: Clone> SimulationState<P> {
             capability_id: proposal.capability_id().clone(),
             definition_version: proposal.capability_definition_version(),
         })?;
+        let material_catalog = self.material_catalog.as_ref()
+            .ok_or(D1AcquisitionCommitError::MaterialCatalogNotRetained)?;
+        if material_catalog.resolve_definition(
+            proposal.material_id(),
+            proposal.material_version(),
+        ).is_none() {
+            return Err(D1AcquisitionCommitError::MaterialDefinitionNotInRunCatalog {
+                material_id: proposal.material_id().clone(),
+                material_version: proposal.material_version(),
+            });
+        }
         let accepts_proposed_substrate = capability_definition.accepted_substrates()
             .value()
             .is_some_and(|substrates| substrates.iter().any(|substrate| {
@@ -450,6 +487,7 @@ impl<P: Clone> SimulationState<P> {
             run_configuration: self.run_configuration.clone(),
             environment_configuration: self.environment_configuration.clone(),
             profile_catalog: self.profile_catalog.clone(),
+            material_catalog: self.material_catalog.clone(),
             runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
@@ -481,6 +519,11 @@ impl<P: Clone> SimulationState<P> {
                 return Err(SimulationError::InvalidSnapshot("retained profile catalog does not resolve the pinned profile ID/version".into()));
             }
         }
+        if let Some(catalog) = &snapshot.material_catalog {
+            if catalog.version_id() != snapshot.run_configuration.catalog_version_id() {
+                return Err(SimulationError::InvalidSnapshot("retained material catalog does not match run catalog pin".into()));
+            }
+        }
         if snapshot.engine_version != ENGINE_VERSION {
             return Err(SimulationError::InvalidSnapshot(format!(
                 "engine version {} is not supported (expected {})",
@@ -493,6 +536,7 @@ impl<P: Clone> SimulationState<P> {
             run_configuration: snapshot.run_configuration,
             environment_configuration: snapshot.environment_configuration,
             profile_catalog: snapshot.profile_catalog,
+            material_catalog: snapshot.material_catalog,
             runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
@@ -506,6 +550,7 @@ pub struct SimulationSnapshot<P> {
     run_configuration: RunConfiguration,
     environment_configuration: EnvironmentConfiguration<P>,
     profile_catalog: Option<ProfileCatalog>,
+    material_catalog: Option<MaterialCatalog>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
