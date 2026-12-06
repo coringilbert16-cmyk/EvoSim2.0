@@ -220,6 +220,26 @@ impl SimulationRuntimeState {
 }
 
 
+/// Whether an organism currently has the exact D1 host as an intact,
+/// functional cytoplasmic membrane. This is a runtime prerequisite, not a
+/// substitute for the profile-pinned transport evidence evaluator.
+fn has_functional_d1_membrane_host(
+    organism: &OrganismStateAggregate,
+    host_structure_id: &crate::identity::StructureId,
+) -> bool {
+    match organism.structures().structures() {
+        crate::organism::OrganismStructureContents::Present(structures) => structures
+            .iter()
+            .find(|structure| structure.id() == host_structure_id)
+            .is_some_and(|structure| {
+                structure.kind() == StructureKind::CytoplasmicMembrane
+                    && structure.integrity() == StructuralIntegrity::Intact
+                    && structure.function() == StructuralFunction::Functional
+            }),
+        crate::organism::OrganismStructureContents::Unresolved => false,
+    }
+}
+
 /// Stage a D1 proposal against the exact VersionedState snapshot it evaluated.
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
@@ -283,17 +303,8 @@ impl VersionedState<SimulationRuntimeState> {
         // D1 is a membrane-mediated acquisition capability. A matching FM-02
         // label and host ID are insufficient if the referenced host is not an
         // intact, functional cytoplasmic membrane in the current organism state.
-        let host_structure_is_functional_membrane = match organism.structures().structures() {
-            crate::organism::OrganismStructureContents::Present(structures) => structures
-                .iter()
-                .find(|structure| structure.id() == proposal.host_structure_id())
-                .is_some_and(|structure| {
-                    structure.kind() == StructureKind::CytoplasmicMembrane
-                        && structure.integrity() == StructuralIntegrity::Intact
-                        && structure.function() == StructuralFunction::Functional
-                }),
-            crate::organism::OrganismStructureContents::Unresolved => false,
-        };
+        let host_structure_is_functional_membrane =
+            has_functional_d1_membrane_host(organism, proposal.host_structure_id());
         if !host_structure_is_functional_membrane {
             return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
         }
@@ -550,6 +561,20 @@ mod tests {
     }
 
     fn organism(r6_contents: ResourcePoolContents) -> OrganismStateAggregate {
+        organism_with_membrane_state(
+            r6_contents,
+            StructureKind::CytoplasmicMembrane,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        )
+    }
+
+    fn organism_with_membrane_state(
+        r6_contents: ResourcePoolContents,
+        membrane_kind: StructureKind,
+        membrane_integrity: StructuralIntegrity,
+        membrane_function: StructuralFunction,
+    ) -> OrganismStateAggregate {
         let pools = InternalResourceType::ALL.into_iter().map(|kind| {
             let contents = if kind == InternalResourceType::UsableCarbohydrates {
                 r6_contents.clone()
@@ -569,14 +594,14 @@ mod tests {
         ).unwrap();
         let membrane = StructureState::new(
             StructureId::new("structure:membrane").unwrap(),
-            StructureKind::CytoplasmicMembrane,
+            membrane_kind,
             1,
             StructureComposition::Present(vec![inventory_entry(
                 "material:membrane-composition",
                 MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
             )]),
-            StructuralIntegrity::Intact,
-            StructuralFunction::Functional,
+            membrane_integrity,
+            membrane_function,
         ).unwrap();
         let structures = OrganismStructureState::new(
             OrganismStructureContents::Present(vec![membrane]),
@@ -610,6 +635,37 @@ mod tests {
             information,
             condition,
         ).unwrap()
+    }
+
+    #[test]
+    fn d1_requires_exact_intact_functional_cytoplasmic_membrane_host() {
+        let host = StructureId::new("structure:membrane").unwrap();
+        let functional = organism(ResourcePoolContents::ExplicitlyAbsent);
+        assert!(has_functional_d1_membrane_host(&functional, &host));
+
+        let damaged = organism_with_membrane_state(
+            ResourcePoolContents::ExplicitlyAbsent,
+            StructureKind::CytoplasmicMembrane,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Functional,
+        );
+        assert!(!has_functional_d1_membrane_host(&damaged, &host));
+
+        let impaired = organism_with_membrane_state(
+            ResourcePoolContents::ExplicitlyAbsent,
+            StructureKind::CytoplasmicMembrane,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Impaired,
+        );
+        assert!(!has_functional_d1_membrane_host(&impaired, &host));
+
+        let wrong_structure = organism_with_membrane_state(
+            ResourcePoolContents::ExplicitlyAbsent,
+            StructureKind::Accessory,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        );
+        assert!(!has_functional_d1_membrane_host(&wrong_structure, &host));
     }
 
     #[test]
