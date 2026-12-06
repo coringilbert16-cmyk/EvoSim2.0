@@ -74,7 +74,7 @@ impl std::error::Error for SimulationError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum D1AcquisitionCommitError {
     Staging(D1ProposalApplicationError),
-    Commit(SimulationError),
+    Commit(AtomicCommitError),
 }
 
 impl fmt::Display for D1AcquisitionCommitError {
@@ -276,7 +276,7 @@ impl<P: Clone> SimulationState<P> {
             execution,
             transaction,
         ).map_err(|error| D1AcquisitionCommitError::Commit(
-            SimulationError::AtomicCommit(error.to_string())
+            error
         ))?;
         Ok(receipt)
     }
