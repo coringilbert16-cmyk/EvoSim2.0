@@ -1,6 +1,6 @@
 # BCC75 — D1 membrane-host functionality guard
 
-**Status:** Source and focused regression authored; verification pending.
+**Status:** Source and focused regression verified by GitHub Actions.
 
 ## Gap
 
@@ -28,4 +28,4 @@ The source commits are:
 - `7f14d575ade609bba2d2aeab45bd5c56ee9b3f3b` — runtime host guard.
 - `99ebce2515fcb1051b53466f4fd428bb5d6701aa` — focused regression.
 
-Verification status must be updated only after the corresponding checks complete.
+**Verification:** GitHub Actions run [#47688836506](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47688836506) completed successfully for source commit `99ebce2515fcb1051b53466f4fd428bb5d6701aa`. The Rust engine job and GUI typecheck/build job both passed.
