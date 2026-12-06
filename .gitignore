@@ -9,3 +9,7 @@ __pycache__/
 *.py[cod]
 .env
 .DS_Store
+
+/control-center/node_modules/
+/control-center/release/
+/control-center/dist/
