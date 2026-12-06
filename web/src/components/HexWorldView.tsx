@@ -6,6 +6,8 @@ interface HexWorldViewProps {
   environment?: EnvironmentViewModel;
 }
 
+type EnvironmentOverlay = "none" | "temperature" | "ph" | "pressure";
+
 const PREVIEW_RADIUS = 4;
 const CENTER_DISTANCE = 48;
 const HEX_RADIUS = CENTER_DISTANCE / Math.sqrt(3);
@@ -77,11 +79,31 @@ export default function HexWorldView({ environment }: HexWorldViewProps) {
     environment?.patches.map((patch) => [`${patch.coordinate.q},${patch.coordinate.r}`, patch] as const) ?? [],
   ), [environment]);
   const [selected, setSelected] = useState<PatchCoordinate>({ q: 0, r: 0 });
+  const [overlay, setOverlay] = useState<EnvironmentOverlay>("none");
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; offsetX: number; offsetY: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const selectedPatch = patchByCoordinate.get(`${selected.q},${selected.r}`);
+  const overlayDefinition = {
+    temperature: { label: "Temperature", unit: "K", value: (patch: EnvironmentPatchView) => patch.conditions.temperatureK },
+    ph: { label: "pH", unit: "", value: (patch: EnvironmentPatchView) => patch.conditions.ph },
+    pressure: { label: "Pressure", unit: "Pa", value: (patch: EnvironmentPatchView) => patch.conditions.pressurePa },
+  } as const;
+  const overlayValues = overlay === "none" ? [] : environment?.patches
+    .map(overlayDefinition[overlay].value)
+    .filter((value): value is number => value !== null) ?? [];
+  const overlayMin = overlayValues.length ? Math.min(...overlayValues) : null;
+  const overlayMax = overlayValues.length ? Math.max(...overlayValues) : null;
+
+  function overlayColor(patch: EnvironmentPatchView | undefined): string | undefined {
+    if (overlay === "none") return undefined;
+    if (!patch) return "#24313a";
+    const value = overlayDefinition[overlay].value(patch);
+    if (value === null || overlayMin === null || overlayMax === null) return "#34404a";
+    const t = overlayMax === overlayMin ? 0.5 : (value - overlayMin) / (overlayMax - overlayMin);
+    return `hsl(${215 - 195 * t} 52% 43%)`;
+  }
 
   const fit = useMemo(() => {
     if (coordinates.length === 0) return { scale: 1, x: 0, y: 0 };
@@ -137,6 +159,15 @@ export default function HexWorldView({ environment }: HexWorldViewProps) {
           {hasWorld ? "Authoritative patch geometry" : "Coordinate lattice"}
           <span className="legend-note">{coordinates.length} {hasWorld ? "patches supplied" : "preview cells"}</span>
         </div>
+        <div className="hex-overlay-control">
+          <label htmlFor="environment-overlay">COLOR BY</label>
+          <select id="environment-overlay" value={overlay} onChange={(event) => setOverlay(event.target.value as EnvironmentOverlay)} disabled={!hasWorld}>
+            <option value="none">No overlay</option>
+            <option value="temperature">Temperature (K)</option>
+            <option value="ph">pH</option>
+            <option value="pressure">Pressure (Pa)</option>
+          </select>
+        </div>
         <div className="hex-controls">
           <button className="secondary icon-button" onClick={() => setZoom((value) => Math.max(0.35, value / 1.15))} aria-label="Zoom out">−</button>
           <span className="zoom-value">{Math.round(zoom * 100)}%</span>
@@ -180,7 +211,7 @@ export default function HexWorldView({ environment }: HexWorldViewProps) {
                       }
                     }}
                   >
-                    <polygon points={polygon} />
+                    <polygon points={polygon} style={overlay === "none" ? undefined : { fill: overlayColor(patchByCoordinate.get(key)) }} />
                     <text x="0" y="-3">{coordinate.q},{coordinate.r}</text>
                   </g>
                 );
@@ -190,6 +221,15 @@ export default function HexWorldView({ environment }: HexWorldViewProps) {
         )}
         <div className="canvas-hint">Drag to pan · Scroll to zoom · Select a patch</div>
       </div>
+      {overlay !== "none" && hasWorld && (
+        <div className="hex-overlay-legend">
+          <span>{overlayDefinition[overlay].label}</span>
+          <strong>{overlayMin === null ? "No values supplied" : `${overlayMin.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${overlayDefinition[overlay].unit}`}</strong>
+          <div className="overlay-gradient" />
+          <strong>{overlayMax === null ? "—" : `${overlayMax.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${overlayDefinition[overlay].unit}`}</strong>
+          <small>Grey cells have no value for this field.</small>
+        </div>
+      )}
       <div className="hex-selection">
         <div><span className="selection-label">SELECTED COORDINATE</span><strong>({selected.q}, {selected.r})</strong></div>
         <div><span className="selection-label">TOPOLOGY</span><strong>Axial · pointy-top</strong></div>
