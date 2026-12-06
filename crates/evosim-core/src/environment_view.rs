@@ -210,3 +210,44 @@ impl<P> SimulationSnapshot<P> {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::quantity::{AmountOfSubstanceMol, MassKg};
+
+    #[test]
+    fn material_quantity_projection_preserves_basis_and_exact_value() {
+        assert_eq!(
+            MaterialQuantityView::from(MaterialQuantity::Amount(
+                AmountOfSubstanceMol::new(2.5).unwrap(),
+            )),
+            MaterialQuantityView::AmountMol(2.5),
+        );
+        assert_eq!(
+            MaterialQuantityView::from(MaterialQuantity::Mass(
+                MassKg::new(0.75).unwrap(),
+            )),
+            MaterialQuantityView::MassKg(0.75),
+        );
+        assert_eq!(
+            MaterialQuantityView::from(MaterialQuantity::Count(12)),
+            MaterialQuantityView::Count(12),
+        );
+    }
+
+    #[test]
+    fn optional_phase_volume_components_remain_optional() {
+        let volumes = PatchPhaseVolumes::new(
+            crate::quantity::VolumeCubicMetre::new(0.0).unwrap(),
+            crate::quantity::VolumeCubicMetre::new(0.0).unwrap(),
+            crate::quantity::VolumeCubicMetre::new(0.0).unwrap(),
+            crate::quantity::VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        ).unwrap();
+        let view = PhaseVolumesView::from(&volumes);
+        assert_eq!(view.aqueous_m3, 0.0);
+        assert_eq!(view.unoccupied_non_liquid_m3, None);
+    }
+}
