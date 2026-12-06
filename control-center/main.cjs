@@ -47,7 +47,8 @@ async function repoStatus() {
 }
 function emitLog(id, text) {
   const value = String(text);
-  fs.appendFileSync(LOG_FILE, `[${new Date().toISOString()}] [${id}] ${value}`);\n  send("task:output", { id, text: value });
+  fs.appendFileSync(LOG_FILE, `[${new Date().toISOString()}] [${id}] ${value}`);
+  send("task:output", { id, text: value });
 }
 function runProcess(id, executable, args, options = {}) {
   if (processes.has(id)) throw new Error(`Task '${id}' is already running.`);
@@ -94,7 +95,6 @@ ipcMain.handle("repo:sync", async () => {
   const status = await repoStatus();
   if (!status.exists) throw new Error("Set up the local repository first.");
   if (!status.trusted) throw new Error("This folder points to an unexpected Git remote: " + status.remote);
-  if (!status.trusted) throw new Error("This folder points to an unexpected Git remote: " + status.remote);
   if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'. No branch switch was performed.`);
   if (status.dirty) throw new Error("Your working tree has changes. Commit or stash them deliberately before syncing; nothing was overwritten.");
   return powershell("sync");
@@ -107,6 +107,7 @@ ipcMain.handle("task:run", async (_event, command) => {
   }
   const status = await repoStatus();
   if (!status.exists) throw new Error("Set up the local repository first.");
+  if (!status.trusted) throw new Error("This folder points to an unexpected Git remote: " + status.remote);
   if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'.`);
   const result = powershell(command);
   if (command === "gui") {
