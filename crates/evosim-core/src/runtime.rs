@@ -285,7 +285,22 @@ impl SimulationRuntimeState {
         let atp_after = atp_after_debit.checked_add(atp_effect.produced())?;
         let resources = resources.with_atp_reserve(atp_after)?;
 
-        let mut product_entries = match organism.materials().product_inventory().contents() {
+        let product_owner = organism.materials().product_inventory();
+        let capacity_limits = product_owner.capacity_limits()
+            .ok_or(RuntimeStateError::ProductInventoryCapacityUnresolved)?
+            .to_vec();
+        let capacity = capacity_limits.iter().find(|limit| {
+            limit.material_id() == output_material_id
+        }).ok_or(RuntimeStateError::ProductInventoryCapacityUnresolved)?;
+        if capacity.material_version() != output_material_version {
+            return Err(RuntimeStateError::ProductInventoryCapacityMaterialMismatch);
+        }
+        if !capacity.maximum_amount().is_execution_ready() {
+            return Err(RuntimeStateError::ProductInventoryCapacityUnresolved);
+        }
+        let maximum_product_amount = *capacity.maximum_amount().value()
+            .ok_or(RuntimeStateError::ProductInventoryCapacityUnresolved)?;
+        let mut product_entries = match product_owner.contents() {
             OrganismProductInventoryContents::Present(entries) => entries.clone(),
             OrganismProductInventoryContents::ExplicitlyAbsent => Vec::new(),
             OrganismProductInventoryContents::Unresolved => return Err(RuntimeStateError::ProductInventoryUnresolved),
@@ -299,21 +314,31 @@ impl SimulationRuntimeState {
                 Ok(entry.quantity())
             }
         }).transpose()?;
+        let current_product_amount = match product_before {
+            Some(MaterialQuantity::Amount(amount)) => amount,
+            Some(_) => return Err(RuntimeStateError::ConversionRequiresMolarAmount),
+            None => AmountOfSubstanceMol::new(0.0)?,
+        };
+        let output_after_amount = current_product_amount.checked_add(output_quantity)?;
+        if output_after_amount.value() > maximum_product_amount.value() {
+            return Err(RuntimeStateError::ProductInventoryCapacityExceeded);
+        }
         if let Some(index) = product_entries.iter().position(|entry| entry.material_id() == output_material_id) {
-            let total = product_entries[index].quantity()
-                .checked_add(MaterialQuantity::Amount(output_quantity))?;
             product_entries[index] = MaterialInventoryEntry::new(
-                output_material_id.clone(), output_material_version, total,
+                output_material_id.clone(), output_material_version,
+                MaterialQuantity::Amount(output_after_amount),
             )?;
         } else {
             product_entries.push(MaterialInventoryEntry::new(
                 output_material_id.clone(), output_material_version,
-                MaterialQuantity::Amount(output_quantity),
+                MaterialQuantity::Amount(output_after_amount),
             )?);
         }
         let product_inventory = OrganismProductInventory::new(
             OrganismProductInventoryContents::Present(product_entries),
-        ).map_err(RuntimeStateError::ResourcePool)?;
+        ).map_err(RuntimeStateError::ResourcePool)?
+            .with_capacity_limits(capacity_limits)
+            .map_err(RuntimeStateError::ResourcePool)?;
         let materials = organism.materials().with_resources(resources)?
             .with_product_inventory(product_inventory)?;
         // Validate the decremented cytosol against the old R6 owner first,
@@ -323,10 +348,7 @@ impl SimulationRuntimeState {
             .with_cytosol_state(updated_cytosol)?;
         let replacement = organism_with_updated_cytosol.with_materials(materials)?;
         let atp_after = replacement.materials().resources().atp_reserve().amount();
-        let output_after = product_before
-            .map(|before| before.checked_add(MaterialQuantity::Amount(output_quantity)))
-            .transpose()?
-            .unwrap_or(MaterialQuantity::Amount(output_quantity));
+        let output_after = MaterialQuantity::Amount(output_after_amount);
 
         // All owner replacements have been built and validated. Publish to the
         // local candidate only after no fallible operation remains.
@@ -631,6 +653,9 @@ pub enum RuntimeStateError {
     CytosolUnavailable,
     Cytosol(CytosolStateError),
     ProductInventoryUnresolved,
+    ProductInventoryCapacityUnresolved,
+    ProductInventoryCapacityMaterialMismatch,
+    ProductInventoryCapacityExceeded,
     InsufficientAtp,
     PhasePartitionUnresolved,
     AqueousSourceUnavailable,
@@ -673,6 +698,9 @@ impl fmt::Display for RuntimeStateError {
             Self::CytosolUnavailable => f.write_str("R6-to-product conversion requires authoritative cytosolic free-substrate state"),
             Self::Cytosol(error) => write!(f, "cytosolic substrate consumption failed: {error}"),
             Self::ProductInventoryUnresolved => f.write_str("organism product inventory is unresolved"),
+            Self::ProductInventoryCapacityUnresolved => f.write_str("the exact product material has no execution-ready capacity limit"),
+            Self::ProductInventoryCapacityMaterialMismatch => f.write_str("product capacity limit is pinned to a different material version"),
+            Self::ProductInventoryCapacityExceeded => f.write_str("proposed product accumulation exceeds the explicit organism product capacity"),
             Self::InsufficientAtp => f.write_str("organism ATP reserve cannot fund the configured transformation debit"),
             Self::PhasePartitionUnresolved => f.write_str("D1 acquisition requires a complete, reconciled patch phase partition"),
             Self::AqueousSourceUnavailable => f.write_str("the exact material version has no phase allocation in the source patch"),
