@@ -1,9 +1,9 @@
 const $ = id => document.getElementById(id);
-let activeTask = null;
+const activeTasks = new Set();
 let setupPending = false;
 const buttons = ["dependencies","sync","verify","sim","gui","openRepo"];
 function log(text) { const out=$("output"); out.textContent += text; out.scrollTop=out.scrollHeight; }
-function setTask(id) { activeTask=id; $("taskState").textContent=id ? `Running: ${id}` : "Idle"; $("stop").disabled=!id; }
+function setTask(id) { if(id) activeTasks.add(id); $("taskState").textContent=activeTasks.size ? `Running: ${[...activeTasks].join(", ")}` : "Idle"; $("stop").disabled=activeTasks.size===0; }
 function setReady(ready) { buttons.forEach(id=>$(id).disabled=!ready); }
 async function refresh() {
   try {
@@ -14,10 +14,10 @@ async function refresh() {
     $("branch").textContent=`Branch: ${s.branch || "—"}`;
     $("commit").textContent=`Commit: ${s.commit || "—"}`;
     $("dirty").textContent=`Working tree: ${s.exists ? (s.dirty ? "modified" : "clean") : "—"}`;
-    setReady(s.exists);
+    setReady(s.exists);\n    const busy=activeTasks.size>0;\n    buttons.forEach(id=>$(id).disabled=!s.exists || busy);
     $("setup").textContent=s.exists ? "Project already set up" : "Set up local project";
-    $("setup").disabled=s.exists;
-    $("sync").disabled=!s.exists || s.dirty || s.branch!=="implementation/step-0-foundation";
+    $("setup").disabled=s.exists || busy;
+    $("sync").disabled=!s.exists || s.dirty || s.branch!=="implementation/step-0-foundation" || busy;
   } catch(e) { log(`Status error: ${e.message}\n`); }
 }
 async function run(command) {
@@ -54,8 +54,8 @@ $("stop").addEventListener("click",async()=>{ if(activeTask) { await window.evos
 window.evosim.onOutput(({id,text})=>log(text));
 window.evosim.onExit(async({id,code})=>{
   log(`\n[${id}] completed with exit code ${code}\n`);
-  setTask(null);
-  if(id==="setup" && setupPending && code===0) { setupPending=false; log("Repository clone complete. Run Setup dependencies from the project menu.\n"); }
+  activeTasks.delete(id);\n  setTask();
+  if(id==="setup" && setupPending && code===0) { setupPending=false; log("Repository clone complete. Use Install / update dependencies to install the toolchain packages.\n"); }
   await refresh();
 });
 (async()=>{ const info=await window.evosim.info(); $("version").textContent=`VERSION ${info.version}`; $("repoPath").textContent=info.repoPath; await refresh(); })();
