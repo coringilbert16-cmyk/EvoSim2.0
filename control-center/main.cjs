@@ -10,7 +10,10 @@ const OWNER = "coringilbert16-cmyk";
 const REPO = "EvoSim2.0";
 const BRANCH = "implementation/step-0-foundation";
 const REMOTE = `https://github.com/${OWNER}/${REPO}.git`;
-const REPO_DIR = path.join(app.getPath("documents"), REPO);\nconst LOG_DIR = path.join(app.getPath("userData"), "logs");\nfs.mkdirSync(LOG_DIR, { recursive: true });\nconst LOG_FILE = path.join(LOG_DIR, `control-center-${new Date().toISOString().replace(/[:.]/g, "-")}.log`);
+const REPO_DIR = path.join(app.getPath("documents"), REPO);
+const LOG_DIR = path.join(app.getPath("userData"), "logs");
+fs.mkdirSync(LOG_DIR, { recursive: true });
+const LOG_FILE = path.join(LOG_DIR, `control-center-${new Date().toISOString().replace(/[:.]/g, "-")}.log`);
 const processes = new Map();
 let mainWindow;
 
@@ -42,7 +45,10 @@ async function repoStatus() {
   ]);
   return { exists: true, path: REPO_DIR, branch, commit, dirty: status.length > 0, status, remote };
 }
-function emitLog(id, text) {\n  const value = String(text);\n  fs.appendFileSync(LOG_FILE, `[${new Date().toISOString()}] [${id}] ${value}`);\n  send("task:output", { id, text: value });\n}
+function emitLog(id, text) {
+  const value = String(text);
+  fs.appendFileSync(LOG_FILE, `[${new Date().toISOString()}] [${id}] ${value}`);\n  send("task:output", { id, text: value });
+}
 function runProcess(id, executable, args, options = {}) {
   if (processes.has(id)) throw new Error(`Task '${id}' is already running.`);
   const child = spawn(executable, args, { cwd: options.cwd || REPO_DIR, windowsHide: true, shell: false });
