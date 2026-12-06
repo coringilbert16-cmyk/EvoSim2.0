@@ -560,6 +560,7 @@ pub enum TransformationEvaluationReason {
     PortMaterialMismatch,
     PortQuantityBasisMismatch,
     MissingRequiredPortTransfer,
+    DuplicatePortEffect,
     IdentityTransferMismatch,
     ConstituentAccountingMissing,
     ConstituentImbalance,
@@ -797,8 +798,9 @@ fn validate_proposal(
         {
             return Err(TransformationEvaluationReason::PortQuantityBasisMismatch);
         }
-        used_inputs.insert(input.id());
-        used_outputs.insert(output.id());
+        if !used_inputs.insert(input.id()) || !used_outputs.insert(output.id()) {
+            return Err(TransformationEvaluationReason::DuplicatePortEffect);
+        }
     }
     if definition.inputs().iter().any(|port| port.required() && !used_inputs.contains(port.id()))
         || definition.outputs().iter().any(|port| port.required() && !used_outputs.contains(port.id()))
@@ -1068,6 +1070,26 @@ mod tests {
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
         assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::AtpEffectMismatch));
+    }
+
+    #[test]
+    fn shared_engine_rejects_reusing_one_port_for_multiple_material_effects() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let mut proposal = d2_proposal(&definition, &snapshot, 0.5, true, 0.5);
+        let effect = proposal.material_transfers()[0].clone();
+        proposal.material_transfers = vec![effect.clone(), effect];
+        let catalog = d2_material_catalog();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, Some(&catalog),
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(proposal),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::DuplicatePortEffect));
     }
 
     #[test]
