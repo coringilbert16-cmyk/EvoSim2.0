@@ -112,7 +112,7 @@ function Verify-All {
     $ControlCenter = Join-Path $RepoRoot "control-center"
     if (Test-Path (Join-Path $ControlCenter "package.json")) {
         Push-Location $ControlCenter
-        try { Invoke-Logged "Desktop application JavaScript syntax" { npm run test --if-present } | Out-Null }
+        try { Invoke-Logged "Desktop application JavaScript syntax" { npm run test } | Out-Null }
         finally { Pop-Location }
     }
     if (-not (Test-Path (Join-Path $WebRoot "node_modules"))) {
