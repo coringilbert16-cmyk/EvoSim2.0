@@ -19,6 +19,7 @@ Each patch may expose:
 - Material entries identified by material ID and version.
 - Typed quantities with their declared unit and quantity basis.
 - Phase allocations across aqueous, mineral-solid, organic-particle and other occupied phases.
+- Optional explicit patch phase-volume accounting, including a separately represented unoccupied/non-liquid component when supplied.
 
 The phase allocations are a partition of the patch-local material total. The renderer validates that the allocations reconcile to the aggregate quantity within a small floating-point tolerance. It does not infer a phase allocation from an aggregate total.
 
@@ -37,6 +38,8 @@ The phase allocations are a partition of the patch-local material total. The ren
 `validation.ts` checks patch identity, coordinate uniqueness, condition evidence and phase-partition consistency.
 `EnvironmentHexMap.tsx` draws and inspects the patch collection.
 `rendererFixture.ts` supplies explicitly synthetic values for exercising the renderer only. The fixture is not a selected environment recipe, initialized simulation world or scientific result.
+
+The renderer can inspect an explicitly supplied patch phase-volume ledger without deriving it from material quantities. Material-layer selection is keyed by the exact material ID/version pair, so distinct catalog versions are not collapsed into one display option.
 
 The Rust kernel now exposes a read-only projection in `crates/evosim-core/src/environment_view.rs`. `EnvironmentViewSnapshot::from_world` projects a world and its exact `SnapshotId`; `SimulationState::environment_view_snapshot` obtains both from the same authoritative runtime state. The projection preserves geometry, patch IDs and axial coordinates, canonical condition units, pressure absence, typed amount/mass/count quantities, optional phase ledgers, and exact material ID/version resolution. An unresolved material name remains absent rather than falling back to a different catalog version.
 
