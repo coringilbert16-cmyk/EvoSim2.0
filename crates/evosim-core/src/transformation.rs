@@ -1482,7 +1482,7 @@ mod tests {
     }
 
     #[test]
-    fn shared_engine_rejects_d2_conversion_with_unbalanced_material_composition() {
+    fn shared_engine_rejects_d2_conversion_with_wrong_product_extent() {
         let definition = d2_definition();
         let request = d2_request(&definition);
         let snapshot = SnapshotId::new("snapshot:d2").unwrap();
@@ -1494,6 +1494,47 @@ mod tests {
             &definition, &request, &context,
             TransformationRuleResult::proposed(d2_proposal(
                 &definition, &snapshot, 0.49, true, 0.5,
+            )),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::StoichiometricExtentMismatch));
+    }
+
+    #[test]
+    fn shared_engine_rejects_d2_conversion_with_unbalanced_material_composition() {
+        let definition = d2_definition();
+        let request = d2_request(&definition);
+        let snapshot = SnapshotId::new("snapshot:d2").unwrap();
+        let glucose = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1, "glucose-equivalent",
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new("C6H12O6", Some(vec![
+                ElementalStoichiometricAmount::new("C", 6.0).unwrap(),
+                ElementalStoichiometricAmount::new("H", 12.0).unwrap(),
+                ElementalStoichiometricAmount::new("O", 6.0).unwrap(),
+            ])).unwrap(),
+        ));
+        let lactate = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1, "lactate-equivalent",
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new("C3H6O2", Some(vec![
+                ElementalStoichiometricAmount::new("C", 3.0).unwrap(),
+                ElementalStoichiometricAmount::new("H", 6.0).unwrap(),
+                ElementalStoichiometricAmount::new("O", 2.0).unwrap(),
+            ])).unwrap(),
+        ));
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:d2-unbalanced:v1").unwrap(),
+            vec![glucose, lactate],
+            Vec::new(),
+        ).unwrap();
+        let context = TransformationEvaluationContext::new(
+            definition.profile_id(), &snapshot, Some(&catalog),
+        );
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(d2_proposal(
+                &definition, &snapshot, 0.5, true, 0.5,
             )),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
