@@ -1,7 +1,7 @@
 # BCC74 — D1 SimulationState end-to-end regression fixture contract
 
 **Date:** 2026-12-06  
-**Status:** Test design resolved; implementation remains open.
+**Status:** Public-entry-point regression implemented and verified; D1 scientific feasibility remains open.
 
 ## Purpose
 
@@ -108,3 +108,22 @@ The fixture must return a complete initialized `SimulationState`, source coordin
 
 Do not mark BCC74 complete until these checks pass. The current public commit and candidate-staging code remains unchanged by this audit. This audit does not change the scientific contract, D1 ATP cost, kinetic law, or any M1 viability status.
 
+
+
+## Implementation result — BCC78 — 2026-12-06
+
+**Implementation commit:** `ca4e121f8867a55c7be33c4a3bd74ad6dcdb47a9`  
+**Verification:** [GitHub Actions run #47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543) — Rust engine and GUI typecheck/build passed. `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` all passed. Workspace result: **229 passed, 0 failed**.
+
+A crate-local `#[cfg(test)]` integration module now composes production constructors, creates a run-pinned profile/catalog and phase-partitioned finite glucose source, registers a complete founder organism with FM-02 host/realizer/capability instance, R6 and matching cytosol evidence, and constructs its proposal through `evaluate_d1` and `D1AcquisitionProposal::from_evaluation`.
+
+Seven public-entry-point regressions now cover:
+1. Successful equal source debit and R6 credit, including phase allocation, cytosol, unchanged ATP, receipt, state revision, request outcome, execution event and transaction registry.
+2. Stale proposal rejection with no world, organism, revision or history mutation.
+3. Commit-coordinator rejection after successful candidate staging, with no partial publication.
+4. Proposal profile differing from the active run profile.
+5. Missing retained profile catalog.
+6. Missing D1 definition in the pinned profile.
+7. Retained definition evidence that does not accept the proposal's substrate.
+
+**Scope boundary:** BCC74 is complete as a public D1 orchestration/atomicity test. It does not implement the shared Transformation Engine, establish a D1 transport rate or physical feasibility, close D1–D3 energy/constituent accounting, implement D2–D8, or demonstrate M1 viability. Existing evaluator-level tests continue to cover ineligible D1 machinery and evidence cases.

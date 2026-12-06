@@ -1058,7 +1058,7 @@ See [BCC73](research/BALANCED-CLOSURE-CYCLE-73-D1-STALE-PROPOSAL-REJECTION-REGRE
 
 ## BCC74 — D1 SimulationState end-to-end regression fixture contract
 
-See [BCC74](research/BALANCED-CLOSURE-CYCLE-74-D1-SIMULATIONSTATE-END-TO-END-TEST-CONTRACT.md). The remaining BCC72 integration-test gap has been decomposed into the exact coherent fixture required: retained run-pinned profile/capability definitions; phase-consistent world source and free-substrate evidence; registered organism with genome/profile binding, host structure, FM-02 realizer and capability instance; R6-backed cytosolic substrate; snapshot-bound D1 evidence/proposal; and atomic request/execution/transaction records. The contract defines successful publication, stale-basis atomicity, and profile/definition mismatch regressions. This is a test-design closure only. The tests and their CI verification remain open; no D1 physical-feasibility or M1 gate is closed.
+See [BCC74](research/BALANCED-CLOSURE-CYCLE-74-D1-SIMULATIONSTATE-END-TO-END-TEST-CONTRACT.md). The remaining BCC72 integration-test gap has been decomposed into the exact coherent fixture required: retained run-pinned profile/capability definitions; phase-consistent world source and free-substrate evidence; registered organism with genome/profile binding, host structure, FM-02 realizer and capability instance; R6-backed cytosolic substrate; snapshot-bound D1 evidence/proposal; and atomic request/execution/transaction records. The contract defines successful publication, stale-basis atomicity, and profile/definition mismatch regressions. The public-path fixture and seven integration regressions are implemented in `crates/evosim-core/src/d1_integration_tests.rs`; CI run [#47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543) passed formatting, Clippy, all 229 workspace tests and GUI typecheck/build. BCC74 is complete as a test-integration item only; no D1 physical-feasibility or M1 gate is closed.
 
 ## BCC75 — D1 membrane-host functionality guard
 
@@ -1086,3 +1086,13 @@ The existing [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REG
 **Important distinction:** generic commit publication is not a biological transformation executor and does not itself validate constituent, material or ATP conservation. State representation is not a resource pathway. The public D1 SimulationState end-to-end test remains open under BCC74. No D2–D8 implementation or M1 viability status is inferred.
 
 **Next implementation sequence:** complete BCC74's public D1 regression; implement the already-specified shared Transformation Engine and Universal Transformation Specification; then connect D2/D3 and the finite-source D4/D5 → D6 → D7 pathways using existing source/target contracts; then implement D8 coordination over independently committed child operations. Preserve unresolved scientific inputs as explicit blockers rather than inventing route chemistry, coefficients or zero-cost effects. No Development Roadmap completion count or milestone status changes.
+
+## BCC78 — BCC74 public D1 SimulationState integration tests — 2026-12-06
+
+**Status: TEST-INTEGRATION ITEM COMPLETE.** The existing BCC74 contract is now exercised through the public `SimulationState::commit_d1_acquisition` entry point using a coherent, run-pinned founder fixture. Seven regressions cover the successful environment-to-R6/cytosol transfer, stale-snapshot rejection, atomic rejection after candidate staging, active-profile mismatch, absent retained catalog, absent D1 definition in the pinned profile, and substrate-evidence mismatch.
+
+**Implementation:** `crates/evosim-core/src/d1_integration_tests.rs` (crate-local test-only support); `crates/evosim-core/src/lib.rs` registers the module under `#[cfg(test)]`.
+
+**Evidence:** commit `ca4e121f8867a55c7be33c4a3bd74ad6dcdb47a9`; [CI run #47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543): `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (229 passed, 0 failed), and GUI typecheck/build all passed.
+
+This closes only the public D1 integration-test gap. It does not implement a shared Transformation Engine, D2–D8 execution, D1 kinetic/physical feasibility, complete D1–D3 energy/constituent closure, D8 maintenance, or finite-horizon M1 viability. No scientific decision or milestone acceptance criterion changed.

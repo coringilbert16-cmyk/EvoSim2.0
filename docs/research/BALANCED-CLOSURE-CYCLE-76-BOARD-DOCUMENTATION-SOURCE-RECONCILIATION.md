@@ -69,3 +69,10 @@ No D1 physical feasibility or sustained flux; no full D1–D3 kinetic or constit
 ## Synchronization performed
 
 This BCC76 record is cross-referenced from the existing Development Roadmap, Step 0.1 Cross-Artifact Audit, Transformation Matrix Register, Decision Status Register and Traceability Protocol. The Development Roadmap remains the sole checklist; no completion counts or milestone states are changed.
+
+
+## BCC78 — Public D1 integration tests implemented and verified — 2026-12-06
+
+The BCC74 public-entry-point test gap is closed. Commit `ca4e121f8867a55c7be33c4a3bd74ad6dcdb47a9` adds crate-local `d1_integration_tests.rs` with seven public `SimulationState::commit_d1_acquisition` regressions: successful balanced source/R6/cytosol transfer with unchanged ATP; stale proposal; atomic commit failure after candidate staging; active profile mismatch; absent retained profile catalog; missing D1 definition in the pinned profile; and substrate-evidence mismatch. [CI #47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543) passed formatting, Clippy, all 229 workspace tests and GUI typecheck/build.
+
+This closes only BCC74's integration-test scope. It does not establish D1 physical feasibility or sustained flux, implement the shared Transformation Engine or D2–D8 pathways, or demonstrate M1 viability. The next implementation work remains the established universal Transformation Engine and connected operation pathways; no new matrix, checklist, architecture or scientific decision is introduced.
