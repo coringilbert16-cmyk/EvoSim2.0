@@ -9,6 +9,7 @@ use std::fmt;
 pub mod capability;
 pub mod configuration;
 pub mod environment;
+pub mod environment_view;
 pub mod execution;
 pub mod founder;
 pub mod founder_profile;
