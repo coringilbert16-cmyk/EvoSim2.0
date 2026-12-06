@@ -970,6 +970,11 @@ impl fmt::Display for EnvironmentError {
             Self::DuplicateMaterialInventoryEntry => {
                 f.write_str("patch contains a duplicate material inventory entry")
             }
+            Self::PhaseInventoryZeroMaterialVersion => f.write_str("phase material allocation requires a nonzero material version"),
+            Self::DuplicatePhaseMaterialAllocation => f.write_str("phase material allocation contains a duplicate material/version/phase entry"),
+            Self::PhaseAllocationWithoutAggregateInventory => f.write_str("phase allocation references material/version absent from aggregate patch inventory"),
+            Self::PhasePartitionIncomplete => f.write_str("phase material partition does not allocate every aggregate material inventory"),
+            Self::PhaseInventoryQuantityMismatch => f.write_str("phase allocations do not exactly reconcile to aggregate material quantity and basis"),
             Self::PhaseVolumeArithmeticOverflow => {
                 f.write_str("patch phase-volume accounting overflowed")
             }
@@ -1014,6 +1019,95 @@ mod tests {
             conditions(),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn phase_material_partition_reconciles_exact_material_version_and_quantity() {
+        let material = MaterialDefinitionId::new("glucose").unwrap();
+        let aggregate = MaterialInventoryEntry::new(
+            material.clone(), 2,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+        ).unwrap();
+        let patch = Patch::new(
+            PatchId::new("phase-partition").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![aggregate],
+            conditions(),
+        ).unwrap().with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                material.clone(), 2, PatchMaterialPhase::Aqueous,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                material.clone(), 2, PatchMaterialPhase::OrganicParticles,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(7.0).unwrap()),
+            ).unwrap(),
+        ]).unwrap();
+
+        let aqueous: Vec<_> = patch.aqueous_material_inventory().unwrap().collect();
+        assert_eq!(aqueous.len(), 1);
+        assert_eq!(aqueous[0].material_id(), &material);
+        assert_eq!(aqueous[0].material_version(), 2);
+        assert_eq!(aqueous[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
+    }
+
+    #[test]
+    fn phase_material_partition_rejects_incomplete_duplicate_and_mismatched_allocations() {
+        let material = MaterialDefinitionId::new("glucose").unwrap();
+        let aggregate = MaterialInventoryEntry::new(
+            material.clone(), 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        ).unwrap();
+        let base = Patch::new(
+            PatchId::new("bad-phase-partition").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![aggregate],
+            conditions(),
+        ).unwrap();
+
+        let allocation = || PhaseMaterialInventoryEntry::new(
+            material.clone(), 1, PatchMaterialPhase::Aqueous,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            base.clone().with_phase_material_inventories(vec![]).unwrap_err(),
+            EnvironmentError::PhasePartitionIncomplete
+        );
+        assert_eq!(
+            base.clone().with_phase_material_inventories(vec![allocation(), allocation()]).unwrap_err(),
+            EnvironmentError::DuplicatePhaseMaterialAllocation
+        );
+        let wrong_total = PhaseMaterialInventoryEntry::new(
+            material, 1, PatchMaterialPhase::Aqueous,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            base.with_phase_material_inventories(vec![wrong_total]).unwrap_err(),
+            EnvironmentError::PhaseInventoryQuantityMismatch
+        );
+    }
+
+    #[test]
+    fn phase_material_partition_never_converts_between_quantity_bases() {
+        let material = MaterialDefinitionId::new("glucose").unwrap();
+        let aggregate = MaterialInventoryEntry::new(
+            material.clone(), 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        ).unwrap();
+        let patch = Patch::new(
+            PatchId::new("basis-mismatch").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![aggregate],
+            conditions(),
+        ).unwrap();
+        let mass_allocation = PhaseMaterialInventoryEntry::new(
+            material, 1, PatchMaterialPhase::Aqueous,
+            MaterialQuantity::Mass(crate::quantity::MassKg::new(1.0).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            patch.with_phase_material_inventories(vec![mass_allocation]).unwrap_err(),
+            EnvironmentError::PhaseInventoryQuantityMismatch
+        );
     }
 
     #[test]
