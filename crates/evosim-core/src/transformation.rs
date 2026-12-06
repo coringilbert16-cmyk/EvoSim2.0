@@ -1569,6 +1569,39 @@ mod tests {
             &definition, &request, &context, TransformationRuleResult::proposed(proposal),
         );
         assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
+
+        let mut wrong_extent = proposal.clone();
+        wrong_extent.output_effects[1].quantity = two;
+        let rejected = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(wrong_extent),
+        );
+        assert_eq!(
+            rejected.reason(),
+            Some(TransformationEvaluationReason::StoichiometricExtentMismatch),
+        );
+
+        let mut duplicate_output = proposal.clone();
+        duplicate_output.output_effects[1].port_id = "product".to_owned();
+        let rejected = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(duplicate_output),
+        );
+        assert_eq!(
+            rejected.reason(),
+            Some(TransformationEvaluationReason::DuplicatePortEffect),
+        );
+
+        let mut missing_coproduct = proposal;
+        missing_coproduct.output_effects.pop();
+        let rejected = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(missing_coproduct),
+        );
+        assert_eq!(
+            rejected.reason(),
+            Some(TransformationEvaluationReason::MissingRequiredPortTransfer),
+        );
     }
 
     #[test]
