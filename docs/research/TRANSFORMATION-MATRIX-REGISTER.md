@@ -4733,3 +4733,19 @@ The profile catalog now represents required coarse machinery classes separately 
 ### BCC70 — Explicit environmental phase material allocation
 
 Patch material stock can now be partitioned by explicit physical phase and reconciled exactly against aggregate ID/version/quantity. This provides an aqueous allocation source for later D1 free-substrate evidence but does not itself establish free/unbound availability or transport. See `BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md`.
+
+
+### BCC76 — Board / implementation reconciliation — 2026-12-06
+
+This addendum reconciles the current board and source head without changing the established hierarchy or definitions. D1–D7 remain fundamental transformation definitions; D8–D10 remain coordinating ProcessDefinitions; categories 1–7 remain orthogonal classifications. All use the same Transformation Engine and universal transformation contract. AUD-089 governs each concrete state-changing operation. A process coordinator does not own material/ATP ledgers, and sequential child operations are not implicitly one atomic process-wide transaction.
+
+**D1–D3 abstract ledger (existing approved board contract):**
+- D1: Δ environmental glucose = −g; ΔR6 = +g; ΔATP = 0.
+- D2: ΔR6 = −ξ; Δ lactate-equivalent product = +2ξ; ΔATP = +2ξ.
+- D3: Δ organism lactate = −λ; Δ local environmental lactate = +λ; ATP effect ε3(λ) remains unresolved.
+
+D1, D2 and D3 are separate commits. D3 release is conditional, not a prerequisite for D2. These aggregate equations do not establish kinetic laws, physical transport feasibility, complete constituent/energy closure or sustained viability.
+
+**Implementation evidence at `implementation/step-0-foundation` head `4646b5f37b1d2750800571d1354e6965be6c6427`:** BCC70 phase-partitioned patch inventory; BCC71 finite free-substrate guards; BCC72 public D1 atomic SimulationState entry point; BCC73 stale-proposal regression; BCC74 exact public-path test fixture contract (tests still open); BCC75 intact/functional cytoplasmic-membrane host guard (focused regression and CI #47688836506 passed). Therefore the next implementation gap is the BCC74 public-path success and failure atomicity test, not a new engine or ledger design.
+
+Canonical cross-artifact reconciliation: [BCC76](BALANCED-CLOSURE-CYCLE-76-BOARD-DOCUMENTATION-SOURCE-RECONCILIATION.md).

@@ -1330,3 +1330,16 @@ A patch may now retain an optional, complete phase-material partition reconciled
 ## BCC71 source implementation cross-reference — 2026-12-06
 
 [BCC71](research/BALANCED-CLOSURE-CYCLE-71-FINITE-FREE-SUBSTRATE-CONCENTRATION-GUARDS.md) prevents finite amount/volume inputs from yielding a non-finite derived molar concentration in the D1 evidence layer. The concentration and gradient accessors now return no value for non-finite derived results, with regression tests authored. This is a numerical-safety increment only: BCC70 aqueous allocation is not treated as free substrate, and organism R6/acquired-material ownership is not treated as a free-cytosol amount. Dedicated authoritative external-free and internal-cytosol source mappings, volume semantics, evaluator/runtime integration and execution evidence remain open. Tests are authored but not locally verified.
+
+
+## BCC76 — Current board / documentation / source reconciliation — 2026-12-06
+
+The board was read back on pages **00 — Governance & Traceability**, **14.4–14.5 — Transformations & Processes**, and **14.9–14.10 — Events, Observability & Acceptance**. The current implementation head is `4646b5f37b1d2750800571d1354e6965be6c6427` on `implementation/step-0-foundation`. This supersedes stale historical statements in earlier audit sections that describe the runtime/transaction coordinator as absent; retain those statements as history, not current status.
+
+**Architecture reconciliation:** Five integrated foundations; seven functional categories use one shared Transformation Engine and universal transformation contract. D1–D7 are the initial-profile fundamental transformation definitions; D8–D10 are coordinating ProcessDefinitions. Categories 1–7 are orthogonal classifications. AUD-089 applies to every concrete state-changing operation. ProcessDefinitions coordinate child operations; they do not own direct material/ATP ledgers and do not make a multi-step process one atomic transaction. This is an existing board decision, not a new architecture proposal.
+
+**Source status:** BCC70 phase-partitioned patch inventory; BCC71 finite free-substrate guards; BCC72 public D1 SimulationState atomic commit; BCC73 stale-proposal regression; BCC74 end-to-end test fixture contract only; BCC75 membrane-host functionality guard with focused regression. BCC75 CI run #47688836506 passed Rust engine and GUI typecheck/build. The BCC74 public-entry-point end-to-end success and failure tests remain open. No D1 transport kinetics/physical feasibility or M1 viability is established.
+
+**D1–D3 approved abstract accounting:** D1 environment glucose −g / R6 +g / ATP 0; D2 R6 −ξ / lactate-equivalent +2ξ / ATP +2ξ; D3 organism lactate −λ / local environment lactate +λ / ATP effect unresolved. These are separate commits. D3 export is conditional, not a prerequisite for D2. Do not promote abstract closure to kinetic, constituent, energy or viability closure.
+
+**Next:** implement and verify the BCC74 public D1 end-to-end test contract; then resume AUD-131 balanced closure. The checklist remains the single roadmap; no parallel map or checklist is created. See [BCC76](research/BALANCED-CLOSURE-CYCLE-76-BOARD-DOCUMENTATION-SOURCE-RECONCILIATION.md).

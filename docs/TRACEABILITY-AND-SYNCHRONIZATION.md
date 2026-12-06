@@ -353,3 +353,10 @@ Canonical record: `research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RE
 ## BCC70 — Phase-partitioned patch material inventories
 
 Canonical record: `research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md`. Patch phase allocations are explicit, complete, unique, exact-version and quantity-reconciled to aggregate inventory. The aqueous accessor exposes only allocated aqueous stock; it does not establish free/unbound status, activity or transportability. Tests were added but not executed because CI capacity remains unavailable.
+
+
+## BCC76 — Board / checklist / source reconciliation — 2026-12-06
+
+Reconciled the live board pages 00, 14.4–14.5 and 14.9–14.10 with the current implementation branch head `4646b5f37b1d2750800571d1354e6965be6c6427`. The governing architecture is unchanged: D1–D7 fundamental transformations; D8–D10 coordinating ProcessDefinitions; seven orthogonal functional categories; one shared Transformation Engine and universal transformation contract; AUD-089 atomicity for each concrete state-changing operation. Process coordination does not own material/ATP ledgers and does not make a multi-step process one atomic transaction.
+
+BCC70–BCC75 status is synchronized in the Development Roadmap, Cross-Artifact Audit and Transformation Matrix Register. BCC74 remains a test contract, not an implemented end-to-end test. BCC75 is source and focused-regression verified by CI #47688836506. Immediate work remains the BCC74 public D1 commit success/failure integration tests. No checklist count or milestone status changes. Canonical record: [BCC76](research/BALANCED-CLOSURE-CYCLE-76-BOARD-DOCUMENTATION-SOURCE-RECONCILIATION.md).
