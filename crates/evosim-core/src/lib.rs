@@ -251,6 +251,20 @@ impl<P: Clone> SimulationState<P> {
         self.runtime_state.value().world()
     }
 
+    /// Build a read-only presentation projection from this exact runtime
+    /// revision. A caller-supplied material catalog is resolved by exact
+    /// material ID/version only; it never changes simulation state.
+    pub fn environment_view_snapshot(
+        &self,
+        material_catalog: Option<&material::MaterialCatalog>,
+    ) -> environment_view::EnvironmentViewSnapshot {
+        environment_view::EnvironmentViewSnapshot::from_world(
+            self.world(),
+            self.state_revision(),
+            material_catalog,
+        )
+    }
+
     /// The single versioned owner of world, organism aggregates and spatial occupancy.
     pub fn runtime_state(&self) -> &SimulationRuntimeState {
         self.runtime_state.value()
