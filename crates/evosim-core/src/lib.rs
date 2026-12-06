@@ -33,8 +33,6 @@ use request::OperationRequest;
 use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, SimulationRuntimeState};
 use capability::D1AcquisitionProposal;
 use environment::PatchCoordinate;
-use operation_execution::OperationExecutionEventKind;
-use request::OperationRequestOutcome;
 use transaction::{AtomicCommitError, Transaction, TransactionRegistry, VersionedState};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
