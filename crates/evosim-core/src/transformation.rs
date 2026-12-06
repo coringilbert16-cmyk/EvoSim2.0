@@ -22,7 +22,7 @@ use crate::{
         StructuralFunction, StructuralIntegrity,
     },
     profile::ProfileDefinition,
-    quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityBasis},
+    quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity, MaterialQuantityBasis},
     request::OperationRequest,
 };
 
@@ -74,6 +74,7 @@ pub struct TransformationInputPort {
     quantity_basis: MaterialQuantityBasis,
     required: bool,
     disposition: TransformationInputDisposition,
+    stoichiometric_coefficient: RationalCoefficient,
 }
 
 impl TransformationInputPort {
@@ -96,7 +97,19 @@ impl TransformationInputPort {
             quantity_basis,
             required,
             disposition,
+            stoichiometric_coefficient: RationalCoefficient { numerator: 1, denominator: 1 },
         })
+    }
+
+    pub fn with_stoichiometric_coefficient(
+        mut self,
+        coefficient: RationalCoefficient,
+    ) -> Result<Self, TransformationDefinitionError> {
+        if coefficient.numerator() == 0 {
+            return Err(TransformationDefinitionError::InvalidStoichiometricCoefficient);
+        }
+        self.stoichiometric_coefficient = coefficient;
+        Ok(self)
     }
 
     pub fn id(&self) -> &str { &self.id }
@@ -105,6 +118,7 @@ impl TransformationInputPort {
     pub const fn quantity_basis(&self) -> MaterialQuantityBasis { self.quantity_basis }
     pub const fn required(&self) -> bool { self.required }
     pub const fn disposition(&self) -> TransformationInputDisposition { self.disposition }
+    pub const fn stoichiometric_coefficient(&self) -> RationalCoefficient { self.stoichiometric_coefficient }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,6 +129,7 @@ pub struct TransformationOutputPort {
     quantity_basis: MaterialQuantityBasis,
     required: bool,
     kind: TransformationOutputKind,
+    stoichiometric_coefficient: RationalCoefficient,
 }
 
 impl TransformationOutputPort {
@@ -137,7 +152,19 @@ impl TransformationOutputPort {
             quantity_basis,
             required,
             kind,
+            stoichiometric_coefficient: RationalCoefficient { numerator: 1, denominator: 1 },
         })
+    }
+
+    pub fn with_stoichiometric_coefficient(
+        mut self,
+        coefficient: RationalCoefficient,
+    ) -> Result<Self, TransformationDefinitionError> {
+        if coefficient.numerator() == 0 {
+            return Err(TransformationDefinitionError::InvalidStoichiometricCoefficient);
+        }
+        self.stoichiometric_coefficient = coefficient;
+        Ok(self)
     }
 
     pub fn id(&self) -> &str { &self.id }
@@ -146,6 +173,7 @@ impl TransformationOutputPort {
     pub const fn quantity_basis(&self) -> MaterialQuantityBasis { self.quantity_basis }
     pub const fn required(&self) -> bool { self.required }
     pub const fn kind(&self) -> TransformationOutputKind { self.kind }
+    pub const fn stoichiometric_coefficient(&self) -> RationalCoefficient { self.stoichiometric_coefficient }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -192,6 +220,27 @@ impl RationalCoefficient {
         AmountOfSubstanceMol::new(
             extent.value() * f64::from(self.numerator) / f64::from(self.denominator),
         ).map_err(|_| TransformationProposalError::InvalidStoichiometricResult)
+    }
+
+    pub fn apply_quantity(self, extent: MaterialQuantity) -> Result<MaterialQuantity, TransformationProposalError> {
+        let numerator = u64::from(self.numerator);
+        let denominator = u64::from(self.denominator);
+        match extent {
+            MaterialQuantity::Amount(amount) => AmountOfSubstanceMol::new(
+                amount.value() * numerator as f64 / denominator as f64,
+            ).map(MaterialQuantity::Amount).map_err(|_| TransformationProposalError::InvalidStoichiometricResult),
+            MaterialQuantity::Mass(mass) => MassKg::new(
+                mass.value() * numerator as f64 / denominator as f64,
+            ).map(MaterialQuantity::Mass).map_err(|_| TransformationProposalError::InvalidStoichiometricResult),
+            MaterialQuantity::Count(count) => {
+                let scaled = count.checked_mul(numerator)
+                    .ok_or(TransformationProposalError::InvalidStoichiometricResult)?;
+                if scaled % denominator != 0 {
+                    return Err(TransformationProposalError::InvalidStoichiometricResult);
+                }
+                Ok(MaterialQuantity::Count(scaled / denominator))
+            }
+        }
     }
 }
 
@@ -565,6 +614,7 @@ pub enum TransformationEvaluationReason {
     UnknownOutputPort,
     PortMaterialMismatch,
     PortQuantityBasisMismatch,
+    StoichiometricExtentMismatch,
     MissingRequiredPortTransfer,
     DuplicatePortEffect,
     IdentityTransferMismatch,
@@ -969,6 +1019,13 @@ fn validate_proposal(
         {
             return Err(TransformationEvaluationReason::PortQuantityBasisMismatch);
         }
+        let expected_input = input.stoichiometric_coefficient().apply_quantity(proposal.extent())
+            .map_err(|_| TransformationEvaluationReason::StoichiometricExtentMismatch)?;
+        let expected_output = output.stoichiometric_coefficient().apply_quantity(proposal.extent())
+            .map_err(|_| TransformationEvaluationReason::StoichiometricExtentMismatch)?;
+        if expected_input != transfer.input_quantity() || expected_output != transfer.output_quantity() {
+            return Err(TransformationEvaluationReason::StoichiometricExtentMismatch);
+        }
         if !used_inputs.insert(input.id()) || !used_outputs.insert(output.id()) {
             return Err(TransformationEvaluationReason::DuplicatePortEffect);
         }
@@ -1307,6 +1364,8 @@ mod tests {
                 MaterialQuantityBasis::AmountOfSubstance,
                 true,
                 TransformationOutputKind::Product,
+            ).unwrap().with_stoichiometric_coefficient(
+                RationalCoefficient::new(2, 1).unwrap(),
             ).unwrap()],
             vec![],
             TransformationKineticSpecification::EvidenceBoundExtent,
