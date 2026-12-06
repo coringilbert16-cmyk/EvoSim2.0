@@ -43,7 +43,8 @@ $("sync").addEventListener("click",async()=>{
   try { const r=await window.evosim.sync(); setTask("sync"); log(`Started safe sync (PID ${r.pid}).\n`); }
   catch(e) { log(`SYNC REFUSED: ${e.message}\n`); }
 });
-$("dependencies").addEventListener("click",()=>run("setup"));\n$("verify").addEventListener("click",()=>run("verify"));
+$("dependencies").addEventListener("click",()=>run("setup"));
+$("verify").addEventListener("click",()=>run("verify"));
 $("sim").addEventListener("click",()=>run("sim"));
 $("gui").addEventListener("click",()=>run("gui"));
 $("refresh").addEventListener("click",refresh);
