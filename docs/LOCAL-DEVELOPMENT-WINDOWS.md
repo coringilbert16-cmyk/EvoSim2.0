@@ -34,7 +34,7 @@
 
 ## Daily use
 
-Run `.`evosim.ps1` from the repository root.
+Run ` .\\evosim.ps1 ` from the repository root.
 
 | Menu action | What it does |
 |---|---|
