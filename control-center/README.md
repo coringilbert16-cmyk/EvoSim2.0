@@ -4,7 +4,7 @@ Windows desktop application for local project setup, GitHub synchronization, ver
 
 ## Build the installer (maintainers)
 
-Requirements: Windows 10/11, Git for Windows, Node.js 22 LTS, npm. Open PowerShell in this directory:
+Requirements: Windows 10/11, Git for Windows, Node.js 24 LTS, npm. Open PowerShell in this directory:
 
 ```powershell
 npm install
