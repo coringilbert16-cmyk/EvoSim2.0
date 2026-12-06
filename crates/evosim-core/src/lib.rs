@@ -275,9 +275,7 @@ impl<P: Clone> SimulationState<P> {
             request,
             execution,
             transaction,
-        ).map_err(|error| D1AcquisitionCommitError::Commit(
-            error
-        ))?;
+        ).map_err(D1AcquisitionCommitError::Commit)?;
         Ok(receipt)
     }
 
