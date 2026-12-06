@@ -8,13 +8,13 @@
 use std::collections::HashSet;
 
 use crate::{
-    capability::CapabilityInstanceState,
+    capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
         StructureId, ProfileId,
     },
     material::MaterialInventoryEntry,
-    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
 };
 
 fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
@@ -1245,6 +1245,166 @@ impl OrganismInformationState {
     }
 }
 
+/// Explicit knowledge state for organism-owned free substrates in the
+/// cytosolic compartment. This is separate from R6: R6 is a functional
+/// resource pool and does not, by itself, define free concentration.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CytosolicFreeSubstrateContents {
+    Present(Vec<CytosolicFreeSubstrateEntry>),
+    ExplicitlyAbsent,
+    Unresolved,
+}
+
+/// One exact-version cytosolic free-substrate amount. The amount is evidence,
+/// not a second copy of the R6 or acquired-material inventory.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CytosolicFreeSubstrateEntry {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    amount: EvidenceValue<AmountOfSubstanceMol>,
+}
+
+impl CytosolicFreeSubstrateEntry {
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        amount: EvidenceValue<AmountOfSubstanceMol>,
+        profile_id: &ProfileId,
+    ) -> Result<Self, CytosolStateError> {
+        if material_version == 0 {
+            return Err(CytosolStateError::InvalidMaterialVersion);
+        }
+        if amount.provenance().profile_scope() != profile_id {
+            return Err(CytosolStateError::ProfileScopeMismatch);
+        }
+        if amount.provenance().unit_symbol() != "mol" {
+            return Err(CytosolStateError::AmountUnitMismatch);
+        }
+        if amount.value().is_some_and(|value| !value.value().is_finite() || value.value() < 0.0) {
+            return Err(CytosolStateError::InvalidAmount);
+        }
+        Ok(Self { material_id, material_version, amount })
+    }
+
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub fn amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.amount }
+}
+
+/// Authoritative organism-owned cytosol evidence. One shared volume is used
+/// for every substrate concentration; no volume is inferred from cell shape,
+/// membrane area, or R6 quantity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismCytosolState {
+    profile_id: ProfileId,
+    volume: EvidenceValue<VolumeCubicMetre>,
+    free_substrates: CytosolicFreeSubstrateContents,
+}
+
+impl OrganismCytosolState {
+    pub fn new(
+        profile_id: ProfileId,
+        volume: EvidenceValue<VolumeCubicMetre>,
+        free_substrates: CytosolicFreeSubstrateContents,
+    ) -> Result<Self, CytosolStateError> {
+        if volume.provenance().profile_scope() != &profile_id {
+            return Err(CytosolStateError::ProfileScopeMismatch);
+        }
+        if volume.provenance().unit_symbol() != "m^3" {
+            return Err(CytosolStateError::VolumeUnitMismatch);
+        }
+        if volume.value().is_some_and(|value| !value.value().is_finite() || value.value() <= 0.0) {
+            return Err(CytosolStateError::InvalidVolume);
+        }
+        if let CytosolicFreeSubstrateContents::Present(entries) = &free_substrates {
+            if entries.is_empty() {
+                return Err(CytosolStateError::EmptyPresentSubstrateSet);
+            }
+            if volume.value().is_none() {
+                return Err(CytosolStateError::PresentSubstratesRequireResolvedVolume);
+            }
+            for (index, entry) in entries.iter().enumerate() {
+                if entry.amount().provenance().profile_scope() != &profile_id {
+                    return Err(CytosolStateError::ProfileScopeMismatch);
+                }
+                if entries[..index].iter().any(|prior| {
+                    prior.material_id() == entry.material_id()
+                        && prior.material_version() == entry.material_version()
+                }) {
+                    return Err(CytosolStateError::DuplicateSubstrate);
+                }
+            }
+        }
+        Ok(Self { profile_id, volume, free_substrates })
+    }
+
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn volume(&self) -> &EvidenceValue<VolumeCubicMetre> { &self.volume }
+    pub fn free_substrates(&self) -> &CytosolicFreeSubstrateContents { &self.free_substrates }
+
+    /// Build the common compartment evidence value only when both the shared
+    /// cytosol volume and exact substrate amount are execution-ready.
+    pub fn free_substrate_state(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Option<CompartmentFreeSubstrateState> {
+        if !self.volume.is_execution_ready() {
+            return None;
+        }
+        let volume = *self.volume.value()?;
+        let CytosolicFreeSubstrateContents::Present(entries) = &self.free_substrates else {
+            return None;
+        };
+        let entry = entries.iter().find(|entry| {
+            entry.material_id() == material_id && entry.material_version() == material_version
+        })?;
+        if !entry.amount().is_execution_ready() {
+            return None;
+        }
+        CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::InternalCytosol,
+            self.profile_id.clone(),
+            Some(material_id.clone()),
+            Some(material_version),
+            Some(*entry.amount().value()?),
+            Some(volume),
+            entry.amount().provenance().clone(),
+            self.volume.provenance().clone(),
+        ).ok()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CytosolStateError {
+    InvalidMaterialVersion,
+    ProfileScopeMismatch,
+    AmountUnitMismatch,
+    VolumeUnitMismatch,
+    InvalidAmount,
+    InvalidVolume,
+    EmptyPresentSubstrateSet,
+    PresentSubstratesRequireResolvedVolume,
+    DuplicateSubstrate,
+}
+
+impl std::fmt::Display for CytosolStateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidMaterialVersion => f.write_str("cytosolic substrate material version must be nonzero"),
+            Self::ProfileScopeMismatch => f.write_str("cytosol evidence must match its organism profile"),
+            Self::AmountUnitMismatch => f.write_str("cytosolic free-substrate amount evidence must use mol"),
+            Self::VolumeUnitMismatch => f.write_str("cytosol volume evidence must use m^3"),
+            Self::InvalidAmount => f.write_str("cytosolic free-substrate amount must be finite and nonnegative"),
+            Self::InvalidVolume => f.write_str("cytosol volume must be finite and positive"),
+            Self::EmptyPresentSubstrateSet => f.write_str("present cytosolic substrate state must contain at least one entry"),
+            Self::PresentSubstratesRequireResolvedVolume => f.write_str("present cytosolic substrates require an explicit volume"),
+            Self::DuplicateSubstrate => f.write_str("cytosolic free-substrate state cannot duplicate a material version"),
+        }
+    }
+}
+impl std::error::Error for CytosolStateError {}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OrganismLifecycleState {
     Developing,
@@ -1334,6 +1494,7 @@ pub struct OrganismStateAggregate {
     machinery: OrganismMachineryState,
     information: OrganismInformationState,
     condition: OrganismConditionState,
+    cytosol: Option<OrganismCytosolState>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1341,6 +1502,8 @@ pub enum OrganismStateAggregateError {
     InvalidStructureState(StructureStateError),
     InvalidMachineryState(FunctionalMachineryError),
     InvalidInformationState(InformationStateError),
+    InvalidCytosolState(CytosolStateError),
+    CytosolRequiresProfileBinding,
 }
 
 impl std::fmt::Display for OrganismStateAggregateError {
@@ -1354,6 +1517,12 @@ impl std::fmt::Display for OrganismStateAggregateError {
             }
             Self::InvalidInformationState(error) => {
                 write!(f, "organism information validation failed: {error}")
+            }
+            Self::InvalidCytosolState(error) => {
+                write!(f, "organism cytosol validation failed: {error}")
+            }
+            Self::CytosolRequiresProfileBinding => {
+                f.write_str("organism cytosol evidence requires an explicit genome/profile binding")
             }
         }
     }
@@ -1399,6 +1568,7 @@ impl OrganismStateAggregate {
             machinery,
             information,
             condition,
+            cytosol: None,
         })
     }
 
@@ -1430,13 +1600,35 @@ impl OrganismStateAggregate {
         &self.condition
     }
 
+    pub fn cytosol(&self) -> Option<&OrganismCytosolState> {
+        self.cytosol.as_ref()
+    }
+
+    /// Attach explicitly owned cytosol evidence to this organism. The selected
+    /// profile must match the organism's retained genome/profile binding.
+    pub fn with_cytosol_state(
+        mut self,
+        cytosol: OrganismCytosolState,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let binding = self.information.profile_binding().ok_or(
+            OrganismStateAggregateError::CytosolRequiresProfileBinding,
+        )?;
+        if binding.profile_id() != cytosol.profile_id() {
+            return Err(OrganismStateAggregateError::InvalidCytosolState(
+                CytosolStateError::ProfileScopeMismatch,
+            ));
+        }
+        self.cytosol = Some(cytosol);
+        Ok(self)
+    }
+
     /// Rebuild the organism aggregate with replacement material/resource
     /// state while revalidating structures, machinery and information links.
     pub fn with_materials(
         &self,
         materials: OrganismMaterialState,
     ) -> Result<Self, OrganismStateAggregateError> {
-        Self::new(
+        let rebuilt = Self::new(
             self.organism_id.clone(),
             self.spatial_state.clone(),
             materials,
@@ -1444,7 +1636,12 @@ impl OrganismStateAggregate {
             self.machinery.clone(),
             self.information.clone(),
             self.condition.clone(),
-        )
+        )?;
+        if let Some(cytosol) = &self.cytosol {
+            rebuilt.with_cytosol_state(cytosol.clone())
+        } else {
+            Ok(rebuilt)
+        }
     }
 }
 
