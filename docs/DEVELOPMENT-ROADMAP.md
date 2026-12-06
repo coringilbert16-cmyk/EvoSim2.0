@@ -987,3 +987,23 @@ See [BCC58](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURC
 The user approved generalized quantitative/coarse-grained biology, a finite explicit initial environment with no spontaneous material or implicit replenishment, a finite heterogeneous T0 bootstrap stock that cannot replace ongoing environmental acquisition, sustained essential-function maintenance, successful reproduction with viable descendants, and evolution only after reproduction is proven. See [BCC59](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md).
 
 **Milestone interpretation:** preserve M1 = viable self-maintaining founder; M2 = successful reproduction and viable descendant establishment; M3 = evolution. The combined pre-evolution acceptance gate requires M1 and M2. Do not begin M3 before M2 evidence passes. Implementation details within these boundaries are delegated; scientific, biological or scope-changing decisions remain escalated. No existing checklist completion is inferred from this approval.
+
+
+---
+
+## Local developer tooling — Windows Control Center
+
+**Scope:** Development infrastructure only. This does not change scientific requirements or count as M1 simulation progress. The intended handoff is one Windows installer; the user should not need to clone the repository or install developer dependencies manually.
+
+- [x] Define and record Windows-first Control Center architecture on tldraw page **15 — Local Control Center**.
+- [x] Add a PowerShell command runner for dependency setup, safe GitHub fast-forward sync, local verification, Rust executable launch and GUI launch. **Evidence:** `evosim.ps1`, `scripts/evosim.ps1`.
+- [x] Add Windows first-use/developer workflow and document simulation/GUI limitations. **Evidence:** [LOCAL-DEVELOPMENT-WINDOWS.md](LOCAL-DEVELOPMENT-WINDOWS.md).
+- [x] Add Electron desktop application source with one-time clone into Documents, repository status, canonical remote/branch checks, dirty-tree sync protection, local task controls and local logs. **Evidence:** [control-center](../control-center/).
+- [x] Add local JavaScript syntax-check command for desktop source. **Evidence:** `control-center/package.json`; included in `evosim.ps1 verify`.
+- [ ] Run desktop JavaScript syntax checks in a supported Node environment and correct all findings.
+- [ ] Install desktop dependencies and generate a reproducible lockfile.
+- [ ] Build the Windows NSIS installer on Windows.
+- [ ] Install on a clean Windows account and validate first clone, dependency setup, update protections, full local verification, simulation launch, GUI launch, concurrent tasks, stop behavior and logs.
+- [ ] Resolve all acceptance findings and publish the installer; only then ask the user to download it.
+
+**Current status:** Desktop source is present; installer and Windows acceptance are not complete. No test/build pass is claimed from source inspection alone. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
