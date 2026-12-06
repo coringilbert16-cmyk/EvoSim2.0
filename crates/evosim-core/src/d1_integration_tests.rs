@@ -40,6 +40,7 @@ use crate::{
         InformationIntegrity, InternalResourceType, MaterialDefinitionReference,
         OrganismConditionContents, OrganismConditionState, OrganismInformationContents,
         OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
+        OrganismProductInventory, OrganismProductInventoryContents, ProductInventoryCapacity,
         OrganismResourceState, OrganismStateAggregate, OrganismStructureContents,
         OrganismStructureState, PeptidoglycanCarrierContents, ResourcePoolContents,
         ResourcePoolState, StructureComposition, StructureKind, StructureState,
@@ -302,6 +303,16 @@ fn founder_organism(
             AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
         ).unwrap(),
         AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
+    ).unwrap().with_product_inventory(
+        // Test-only capacity evidence exercises the product headroom guard;
+        // this value is not an M1 biological parameter or founder default.
+        OrganismProductInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent).unwrap()
+            .with_capacity_limits(vec![ProductInventoryCapacity::new(
+                MaterialDefinitionId::new("material:lactate-equivalent").unwrap(),
+                1,
+                evidence(profile, "mol", ParameterStatus::Approved, AmountOfSubstanceMol::new(1.0).unwrap()),
+                profile,
+            ).unwrap()]).unwrap(),
     ).unwrap();
 
     let host_id = StructureId::new(HOST).unwrap();
@@ -1188,6 +1199,32 @@ fn staged_r6_product_conversion_rejects_insufficient_atp_without_candidate_mutat
     assert_eq!(versioned.value(), &before);
 }
 
+
+#[test]
+fn staged_r6_product_conversion_rejects_output_beyond_explicit_product_capacity() {
+    let fixture = fixture();
+    let versioned = VersionedState::new(
+        fixture.state.state_revision().clone(),
+        fixture.state.runtime_state().clone(),
+    );
+    let before = versioned.value().clone();
+    let result = versioned.stage_r6_to_product_inventory_conversion_candidate(
+        fixture.state.state_revision(),
+        &OrganismId::new(ORGANISM).unwrap(),
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+        AmountOfSubstanceMol::new(0.25).unwrap(),
+        &MaterialDefinitionId::new("material:lactate-equivalent").unwrap(),
+        1,
+        AmountOfSubstanceMol::new(1.25).unwrap(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    );
+    assert_eq!(result, Err(crate::runtime::RuntimeStateError::ProductInventoryCapacityExceeded));
+    assert_eq!(versioned.value(), &before);
+}
 
 #[test]
 fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
