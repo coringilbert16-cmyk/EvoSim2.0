@@ -487,9 +487,10 @@ impl ChemicalActivityGradientState {
     }
 }
 
-/// Read-only D1 evaluation input pinned to one authoritative runtime revision.
+/// Read-only D1 evaluation input pinned to one authoritative runtime snapshot.
 /// The evaluator never mutates state, invents missing evidence, or computes a
 /// transport rate. Eligible means prerequisites for rate evaluation are met.
+#[derive(Debug, Clone, Copy)]
 pub struct D1EvaluationContext<'a> {
     pub state_revision: &'a SnapshotId,
     pub organism_id: &'a OrganismId,
@@ -542,6 +543,119 @@ impl D1EvaluationResult {
     pub const fn status(&self) -> D1EvaluationStatus { self.status }
     pub const fn reason(&self) -> Option<D1EvaluationReason> { self.reason }
 }
+
+
+/// A revision-pinned D1 proposal created only from an Eligible evaluation and
+/// an independently evidenced molar uptake amount. The amount is not inferred
+/// from a response-law label or a free-substrate gradient.
+#[derive(Debug, Clone, PartialEq)]
+pub struct D1AcquisitionProposal {
+    snapshot_id: SnapshotId,
+    organism_id: OrganismId,
+    source_patch_id: PatchId,
+    capability_id: CapabilityId,
+    capability_definition_version: u32,
+    response_law_id: String,
+    response_law_version: u32,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    amount: EvidenceValue<AmountOfSubstanceMol>,
+}
+
+impl D1AcquisitionProposal {
+    pub fn from_evaluation(
+        context: &D1EvaluationContext<'_>,
+        evaluation: &D1EvaluationResult,
+        amount: EvidenceValue<AmountOfSubstanceMol>,
+    ) -> Result<Self, D1ProposalError> {
+        if evaluation.state_revision() != context.state_revision {
+            return Err(D1ProposalError::EvaluationSnapshotMismatch);
+        }
+        if evaluation.status() != D1EvaluationStatus::Eligible {
+            return Err(D1ProposalError::EvaluationNotEligible);
+        }
+        let external = context.external_source.ok_or(D1ProposalError::MissingExternalSource)?;
+        let internal = context.internal_source.ok_or(D1ProposalError::MissingInternalSource)?;
+        let response_law = context.definition.response_law().value()
+            .ok_or(D1ProposalError::MissingResponseLaw)?;
+        if external.snapshot_revision() != context.state_revision
+            || internal.snapshot_revision() != context.state_revision
+            || internal.organism_id() != context.organism_id
+        {
+            return Err(D1ProposalError::EvaluationSnapshotMismatch);
+        }
+        if amount.provenance().profile_scope() != context.definition.profile_id() {
+            return Err(D1ProposalError::QuantityProfileMismatch);
+        }
+        if amount.provenance().unit_symbol() != "mol" {
+            return Err(D1ProposalError::QuantityUnitMismatch);
+        }
+        if !amount.is_execution_ready() {
+            return Err(D1ProposalError::QuantityNotExecutionReady);
+        }
+        let amount_value = amount.value().ok_or(D1ProposalError::QuantityNotExecutionReady)?;
+        if !amount_value.value().is_finite() || amount_value.value() <= 0.0 {
+            return Err(D1ProposalError::QuantityNotPositive);
+        }
+        let material_id = context.free_substrate.external().material_id()
+            .ok_or(D1ProposalError::EvaluationNotEligible)?.clone();
+        let material_version = context.free_substrate.external().material_version()
+            .ok_or(D1ProposalError::EvaluationNotEligible)?;
+        Ok(Self {
+            snapshot_id: context.state_revision.clone(),
+            organism_id: context.organism_id.clone(),
+            source_patch_id: external.patch_id().clone(),
+            capability_id: context.definition.capability_id().clone(),
+            capability_definition_version: context.definition.definition_version(),
+            response_law_id: response_law.law_id().to_owned(),
+            response_law_version: response_law.law_version(),
+            material_id,
+            material_version,
+            amount,
+        })
+    }
+
+    pub fn snapshot_id(&self) -> &SnapshotId { &self.snapshot_id }
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn source_patch_id(&self) -> &PatchId { &self.source_patch_id }
+    pub fn capability_id(&self) -> &CapabilityId { &self.capability_id }
+    pub const fn capability_definition_version(&self) -> u32 { self.capability_definition_version }
+    pub fn response_law_id(&self) -> &str { &self.response_law_id }
+    pub const fn response_law_version(&self) -> u32 { self.response_law_version }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub fn amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.amount }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum D1ProposalError {
+    EvaluationNotEligible,
+    EvaluationSnapshotMismatch,
+    MissingExternalSource,
+    MissingInternalSource,
+    MissingResponseLaw,
+    QuantityNotExecutionReady,
+    QuantityProfileMismatch,
+    QuantityUnitMismatch,
+    QuantityNotPositive,
+}
+
+impl std::fmt::Display for D1ProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EvaluationNotEligible => f.write_str("D1 acquisition proposal requires an Eligible evaluation"),
+            Self::EvaluationSnapshotMismatch => f.write_str("D1 proposal evidence must share one authoritative snapshot and organism"),
+            Self::MissingExternalSource => f.write_str("D1 proposal requires a patch-bound external substrate source"),
+            Self::MissingInternalSource => f.write_str("D1 proposal requires organism-owned internal substrate evidence"),
+            Self::MissingResponseLaw => f.write_str("D1 proposal requires an explicit response-law reference"),
+            Self::QuantityNotExecutionReady => f.write_str("D1 uptake amount must be approved or derived evidence"),
+            Self::QuantityProfileMismatch => f.write_str("D1 uptake amount provenance must match the configured profile"),
+            Self::QuantityUnitMismatch => f.write_str("D1 uptake amount must use mol units"),
+            Self::QuantityNotPositive => f.write_str("D1 uptake amount must be finite and positive"),
+        }
+    }
+}
+impl std::error::Error for D1ProposalError {}
 
 pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     let result = |status, reason| D1EvaluationResult {
@@ -1223,7 +1337,10 @@ mod tests {
             FunctionalMachineryClass::Fm02GlucoseAcquisition,
             accepted,
             EvidenceValue::new(
-                ParameterStatus::Unresolved, None,
+                ParameterStatus::Approved,
+                Some(TransportResponseLawReference::new(
+                    "law:passive-facilitated-glucose", 1, "profile-configured passive glucose transport",
+                ).unwrap()),
                 provenance(profile, "law reference"), profile,
             ).unwrap(),
         ).unwrap();
@@ -1255,6 +1372,90 @@ mod tests {
             provenance(profile, "mol"), provenance(profile, "m^3"),
         ).unwrap();
         FreeSubstrateGradientState::new(external, internal).unwrap()
+    }
+
+
+    #[test]
+    fn d1_eligible_evaluation_produces_snapshot_pinned_proposal_only_with_supported_molar_amount() {
+        use crate::organism::{CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry};
+        use crate::quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let (definition, instance) = d1_ready_definition_and_instance(&profile);
+        let gradient = d1_test_gradient(&profile);
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(5.0).unwrap(),
+        ));
+        let snapshot = SnapshotId::new("snapshot:d1-eligible").unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let external_source = PatchBoundExternalFreeSubstrate::new(
+            &patch, snapshot.clone(), gradient.external().clone(),
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile.clone(),
+            EvidenceValue::new(
+                ParameterStatus::Approved,
+                Some(VolumeCubicMetre::new(1.0).unwrap()),
+                provenance(&profile, "m^3"), &profile,
+            ).unwrap(),
+            CytosolicFreeSubstrateContents::Present(vec![
+                CytosolicFreeSubstrateEntry::new(
+                    MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+                    EvidenceValue::new(
+                        ParameterStatus::Derived,
+                        Some(AmountOfSubstanceMol::new(0.5).unwrap()),
+                        provenance(&profile, "mol"), &profile,
+                    ).unwrap(),
+                    &profile,
+                ).unwrap(),
+            ]),
+        ).unwrap();
+        let internal_source = SnapshotBoundInternalFreeSubstrate::new(
+            organism_id.clone(), &cytosol, snapshot.clone(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        let activity = ChemicalActivityGradientState::new(
+            profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            EvidenceValue::new(ParameterStatus::Approved, Some(0.9), provenance(&profile, "1"), &profile).unwrap(),
+            EvidenceValue::new(ParameterStatus::Approved, Some(0.3), provenance(&profile, "1"), &profile).unwrap(),
+        ).unwrap();
+        let membrane_area = EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(AreaSquareMetre::new(1.0e-12).unwrap()),
+            provenance(&profile, "m^2"), &profile,
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional, Vec::new(),
+        );
+        let context = D1EvaluationContext {
+            state_revision: &snapshot,
+            organism_id: &organism_id,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &gradient,
+            external_source: Some(&external_source),
+            internal_source: Some(&internal_source),
+            chemical_activity: Some(&activity),
+            membrane_area: Some(&membrane_area),
+            realizer: &realizer,
+        };
+        let evaluation = evaluate_d1(context);
+        assert_eq!(evaluation.status(), D1EvaluationStatus::Eligible);
+        let amount = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(AmountOfSubstanceMol::new(0.125).unwrap()),
+            provenance(&profile, "mol"), &profile,
+        ).unwrap();
+        let proposal = D1AcquisitionProposal::from_evaluation(&context, &evaluation, amount).unwrap();
+        assert_eq!(proposal.snapshot_id(), &snapshot);
+        assert_eq!(proposal.organism_id(), &organism_id);
+        assert_eq!(proposal.source_patch_id(), patch.id());
+        assert_eq!(proposal.material_id().as_str(), "material:glucose");
+        assert_eq!(proposal.material_version(), 1);
+        assert_eq!(proposal.amount().value().unwrap().value(), 0.125);
+        assert_eq!(proposal.response_law_id(), "law:passive-facilitated-glucose");
     }
 
     #[test]
