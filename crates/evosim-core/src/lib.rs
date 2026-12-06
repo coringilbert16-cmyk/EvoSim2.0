@@ -34,7 +34,7 @@ use identity::{CapabilityId, MaterialDefinitionId, ProfileId, RunId, SnapshotId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, SimulationRuntimeState};
+use runtime::{D1ProposalApplicationError, MaterialTransferReceipt, RuntimeStateError, SimulationRuntimeState};
 use material::MaterialCatalog;
 use organism::MaterialDefinitionReference;
 use quantity::MaterialQuantity;
@@ -426,11 +426,16 @@ impl<P: Clone> SimulationState<P> {
             Vec::new(),
             TransformationAtpEffect::neutral(),
         ).map_err(D1AcquisitionCommitError::TransformationProposal)?;
+        let organism = self.runtime_state.value().organisms().iter()
+            .find(|organism| organism.organism_id() == proposal.organism_id())
+            .ok_or(D1AcquisitionCommitError::Staging(
+                D1ProposalApplicationError::Runtime(RuntimeStateError::OrganismNotFound),
+            ))?;
         let evaluation_context = TransformationEvaluationContext::new(
             self.run_configuration.profile_id(),
             proposal.snapshot_id(),
             Some(material_catalog),
-        );
+        ).with_profile_definition(profile).with_organism(organism);
         let evaluation = TransformationEngine::evaluate(
             transformation_definition,
             request,
