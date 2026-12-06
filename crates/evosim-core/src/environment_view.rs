@@ -8,7 +8,6 @@
 
 use crate::{
     environment::{BoundaryCondition, PatchMaterialPhase, PatchPhaseVolumes},
-    identity::SnapshotId,
     quantity::MaterialQuantity,
     SimulationSnapshot,
 };
@@ -211,7 +210,3 @@ impl<P> SimulationSnapshot<P> {
         }
     }
 }
-
-// Keep the identity type in the public module's dependency surface explicit:
-// the projection reports the exact revision, rather than deriving one from tick.
-const _: fn(&SnapshotId) -> &str = SnapshotId::as_str;
