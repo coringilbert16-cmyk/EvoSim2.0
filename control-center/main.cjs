@@ -62,7 +62,11 @@ function runProcess(id, executable, args, options = {}) {
 }
 async function cloneRepository() {
   await ensureGit();
-  if (fs.existsSync(path.join(REPO_DIR, ".git"))) {\n    const status = await repoStatus();\n    if (!status.trusted) throw new Error("The Documents\\\\EvoSim2.0 folder is a Git repository, but its origin is not the official EvoSim2.0 remote.");\n    return { alreadyPresent: true, status };\n  }
+  if (fs.existsSync(path.join(REPO_DIR, ".git"))) {
+    const status = await repoStatus();
+    if (!status.trusted) throw new Error("The Documents\\EvoSim2.0 folder is a Git repository, but its origin is not the official EvoSim2.0 remote.");
+    return { alreadyPresent: true, status };
+  }
   if (fs.existsSync(REPO_DIR) && fs.readdirSync(REPO_DIR).length) throw new Error(`Target folder already exists and is not an EvoSim2.0 clone: ${REPO_DIR}`);
   fs.mkdirSync(path.dirname(REPO_DIR), { recursive: true });
   emitLog("setup", `Cloning ${REMOTE} (branch ${BRANCH}) into ${REPO_DIR}\n`);
