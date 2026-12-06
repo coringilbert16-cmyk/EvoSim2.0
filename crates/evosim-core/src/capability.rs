@@ -7,7 +7,7 @@
 
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
-    environment::{Patch, PatchMaterialPhase},
+    environment::Patch,
     identity::{CapabilityId, MaterialDefinitionId, PatchId, ProfileId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
@@ -869,7 +869,7 @@ mod tests {
     }
 
     fn patch_with_aqueous_glucose(quantity: MaterialQuantity) -> Patch {
-        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes};
+        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes, PatchMaterialPhase};
         use crate::identity::PatchId;
         use crate::material::MaterialInventoryEntry;
         use crate::quantity::{PhValue, TemperatureKelvin, VolumeCubicMetre};
