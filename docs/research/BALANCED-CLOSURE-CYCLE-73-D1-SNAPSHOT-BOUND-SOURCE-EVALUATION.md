@@ -24,7 +24,7 @@ The organism aggregate now optionally owns an explicit cytosol state with one sh
 
 When cytosol state is attached to an organism, its profile must match the organism's retained genome/profile binding. Every present free-substrate entry must also reconcile to the same exact material version in R6; the R6 quantity must use molar amount basis, and the free amount cannot exceed the R6 amount. This makes cytosolic free substrate a constrained availability subset of the organism-owned usable-carbohydrate inventory rather than a second independently counted material stock. An unresolved R6 inventory cannot support a resolved cytosol entry.
 
-SnapshotBoundInternalFreeSubstrate carries the exact internal compartment state and snapshot revision. D1 requires the internal and external source bindings to share the evaluation revision and match both sides of the supplied gradient exactly.
+SnapshotBoundInternalFreeSubstrate carries the organism identity, exact internal compartment state, and snapshot revision. D1 requires the internal and external source bindings to share the evaluation revision, match the organism identity, and match both sides of the supplied gradient exactly.
 
 ## Tests added
 

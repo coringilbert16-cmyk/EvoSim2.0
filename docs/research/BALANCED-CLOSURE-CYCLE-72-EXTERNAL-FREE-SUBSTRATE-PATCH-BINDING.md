@@ -29,7 +29,7 @@ The binding retains the patch ID and original free-substrate state. It does not 
 
 ## Verification status
 
-Implementation and test source are committed. These tests have not yet been executed in the user's local Control Center in this work session; no compile or test pass is claimed. BCC73 adds evaluator-level enforcement and tests. Run the local verify command after updating the branch.
+The GitHub Rust engine run for commit 2b16e8d passed Clippy and all 212 tests, including these phase-binding tests. The GUI typecheck/build also passed. Subsequent BCC73/BCC74 changes are tracked separately and require a fresh verification run.
 
 ## Remaining D1 dependencies
 
