@@ -6,9 +6,9 @@
 
 ## Preferred user workflow
 
-The intended end-user experience is the packaged **EvoSim2.0 Control Center** installer. It will clone the approved branch into `Documents/EvoSim2.0`, install project dependencies, and provide buttons for safe sync, verification, simulation launch and GUI launch. The installer is not yet available; do not download the repository to set up the unfinished application.
+**Simple first use:** download the repository ZIP from GitHub and extract it. Double-click `START-CONTROL-CENTER.bat`. The launcher checks for Git and Node.js LTS, offers to install either through Windows Package Manager if available, installs the Control Center dependencies, and opens the desktop app. On first launch, select **Clone project once**; this creates the working Git copy in `Documents/EvoSim2.0`. From then on, use the desktop app. Rust and Python are required for the engine and analysis checks; the app shows whether they are present. A standalone installer is a convenience improvement, not a blocker for initial use.
 
-For maintainers building the installer from source, see [the Control Center build guide](../control-center/README.md).
+For maintainers building a standalone installer, see [the Control Center build guide](../control-center/README.md).
 
 ## First-time setup (manual fallback / developer workflow)
 
