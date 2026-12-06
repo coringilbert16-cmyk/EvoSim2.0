@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     configuration::RunConfiguration,
-    environment::{EnvironmentError, OrganismSpatialState, SpatialOccupancy, World},
+    environment::{EnvironmentError, SpatialOccupancy, World},
     identity::{CatalogVersionId, OrganismId, ProfileId, RunId},
     material::MaterialCatalog,
     organism::{
