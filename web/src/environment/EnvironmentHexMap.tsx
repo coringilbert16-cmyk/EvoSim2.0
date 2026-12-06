@@ -84,7 +84,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
             <option value="materials">Material quantity</option>
           </select>
           {layer === "materials" && <select aria-label="Material" value={material} onChange={(event) => setMaterial(event.target.value)}>
-            {materials.map((item) => <option key={item.materialId} value={item.materialId}>{item.name}</option>)}
+            {materials.map((item) => <option key={item.materialId} value={item.materialId}>{item.name ?? item.materialId}</option>)}
           </select>}
         </div>
         <div className="map-controls">
@@ -126,7 +126,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
         <div className="inventory-heading"><h4>Material inventory</h4><span>{selected.materials.length} entries</span></div>
         {selected.materials.length ? <div className="material-table">
           {selected.materials.map((entry) => <article key={entry.materialId}>
-            <div className="material-main"><strong>{entry.name}</strong><span>{entry.materialId} · v{entry.materialVersion}</span></div>
+            <div className="material-main"><strong>{entry.name ?? entry.materialId}</strong><span>{entry.materialId} · v{entry.materialVersion}</span></div>
             <strong className="material-quantity">{entry.quantity} {entry.unit}</strong>
             <small>Basis: {entry.quantityBasis}</small>
             {entry.allocations === null
