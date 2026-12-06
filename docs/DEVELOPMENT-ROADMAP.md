@@ -1096,3 +1096,16 @@ The existing [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REG
 **Evidence:** commit `ca4e121f8867a55c7be33c4a3bd74ad6dcdb47a9`; [CI run #47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543): `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (229 passed, 0 failed), and GUI typecheck/build all passed.
 
 This closes only the public D1 integration-test gap. It does not implement a shared Transformation Engine, D2–D8 execution, D1 kinetic/physical feasibility, complete D1–D3 energy/constituent closure, D8 maintenance, or finite-horizon M1 viability. No scientific decision or milestone acceptance criterion changed.
+
+
+## BCC79 — Independent transformation port effects — 2026-12-06
+
+The existing shared Transformation Engine now accepts independently represented input and output port effects, each with an exact material reference, quantity, port ID and owner reference. Validation covers declared port membership, material identity, quantity basis, coefficient × extent, duplicate effects, required ports, elemental constituent closure and the configured ATP rule. Existing paired-transfer proposals remain supported.
+
+**Source:** `crates/evosim-core/src/transformation.rs`; commit `2b0ae8f36c576d887b8e4d2205eec4ca1b5cf928`.
+
+**Verification:** CI [#47705810336](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47705810336) passed `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (258 passed, 0 failed), and GUI typecheck/build.
+
+**Scope correction to BCC77:** its statement that no shared Transformation Engine existed is superseded by this implementation. The existing runtime root, material/ATP owners and AUD-089 coordinator were also already present. These are partial foundations, not a complete biological execution network. The independent port effects are currently a proposal/validation capability; a generalized runtime adapter that applies their complete multi-owner effect vector is still open. A synthetic integration fixture exercises the narrow R6-to-product commit path, but does not establish a production D2 biochemical route or select glucose/lactate chemistry. D3 and D4–D8 operation execution, D8 process coordination, complete resource-route closure and finite-horizon M1 viability remain open.
+
+**Next:** connect independently declared effects to one validated candidate across all affected environmental, acquired-material, R-pool, product, ATP and structure owners, then publish each child operation through the existing AUD-089 boundary. Do not add a parallel ledger or transaction mechanism, and do not infer unresolved chemistry or energy effects. No checklist count, milestone state or scientific decision changes.
