@@ -26,7 +26,7 @@ use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };
 use environment::World;
-use identity::{ProfileId, RunId, SnapshotId};
+use identity::{CapabilityId, ProfileId, RunId, SnapshotId};
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
@@ -74,6 +74,10 @@ impl std::error::Error for SimulationError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum D1AcquisitionCommitError {
     RunProfileMismatch { expected: ProfileId, actual: ProfileId },
+    ProfileCatalogNotRetained,
+    ProfileVersionNotPinned,
+    ProfileDefinitionNotRetained { profile_version: u32 },
+    CapabilityDefinitionNotInRunProfile { capability_id: CapabilityId, definition_version: u32 },
     Staging(D1ProposalApplicationError),
     Commit(AtomicCommitError),
 }
@@ -82,6 +86,10 @@ impl fmt::Display for D1AcquisitionCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::RunProfileMismatch { expected, actual } => write!(f, "D1 proposal profile {actual} does not match active run profile {expected}"),
+            Self::ProfileCatalogNotRetained => f.write_str("D1 commit requires the active run's retained profile catalog"),
+            Self::ProfileVersionNotPinned => f.write_str("D1 commit requires an exact profile version pin in the active run"),
+            Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "active run profile version {profile_version} is absent from the retained profile catalog"),
+            Self::CapabilityDefinitionNotInRunProfile { capability_id, definition_version } => write!(f, "D1 capability {capability_id} version {definition_version} is absent from the active run profile"),
             Self::Staging(error) => write!(f, "D1 acquisition staging failed: {error}"),
             Self::Commit(error) => write!(f, "D1 acquisition commit failed: {error}"),
         }
@@ -270,6 +278,25 @@ impl<P: Clone> SimulationState<P> {
             return Err(D1AcquisitionCommitError::RunProfileMismatch {
                 expected: self.run_configuration.profile_id().clone(),
                 actual: proposal.profile_id().clone(),
+            });
+        }
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(D1AcquisitionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(D1AcquisitionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(),
+            profile_version,
+        ).ok_or(D1AcquisitionCommitError::ProfileDefinitionNotRetained {
+            profile_version,
+        })?;
+        if profile.resolve_capability(
+            proposal.capability_id(),
+            proposal.capability_definition_version(),
+        ).is_none() {
+            return Err(D1AcquisitionCommitError::CapabilityDefinitionNotInRunProfile {
+                capability_id: proposal.capability_id().clone(),
+                definition_version: proposal.capability_definition_version(),
             });
         }
         let expected_basis = proposal.snapshot_id().clone();
