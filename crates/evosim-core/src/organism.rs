@@ -1543,6 +1543,71 @@ impl OrganismCytosolState {
             CytosolicFreeSubstrateContents::Present(entries),
         )
     }
+
+    /// Consume a snapshot-bound amount of cytosolic free substrate. The
+    /// authoritative R6 debit is staged separately in the same candidate;
+    /// aggregate reconstruction then verifies cytosol remains backed by R6.
+    pub fn with_free_substrate_decrement(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        decrement: AmountOfSubstanceMol,
+    ) -> Result<Self, CytosolStateError> {
+        if material_version == 0 {
+            return Err(CytosolStateError::InvalidMaterialVersion);
+        }
+        if !self.volume.is_execution_ready() {
+            return Err(CytosolStateError::CytosolVolumeUnresolved);
+        }
+        if !decrement.value().is_finite() || decrement.value() <= 0.0 {
+            return Err(CytosolStateError::InvalidAmount);
+        }
+        let mut entries = match &self.free_substrates {
+            CytosolicFreeSubstrateContents::Present(entries) => entries.clone(),
+            CytosolicFreeSubstrateContents::ExplicitlyAbsent => {
+                return Err(CytosolStateError::SubstrateNotBackedByR6);
+            }
+            CytosolicFreeSubstrateContents::Unresolved => {
+                return Err(CytosolStateError::CytosolSubstratesUnresolved);
+            }
+        };
+        let index = entries.iter().position(|entry| {
+            entry.material_id() == material_id && entry.material_version() == material_version
+        }).ok_or(CytosolStateError::SubstrateNotBackedByR6)?;
+        let prior = &entries[index];
+        if !prior.amount().is_execution_ready() {
+            return Err(CytosolStateError::SubstrateAmountUnresolved);
+        }
+        let prior_amount = *prior.amount().value()
+            .ok_or(CytosolStateError::SubstrateAmountUnresolved)?;
+        if decrement.value() > prior_amount.value() {
+            return Err(CytosolStateError::InsufficientFreeSubstrate);
+        }
+        let remaining = AmountOfSubstanceMol::new(prior_amount.value() - decrement.value())
+            .map_err(|_| CytosolStateError::DecrementAmountUnderflow)?;
+        let provenance = ParameterProvenance::new(
+            "mol",
+            format!("{} - D2 substrate consumption", prior.amount().provenance().source()),
+            format!("{}; decremented by {} mol in a committed homolactic conversion",
+                prior.amount().provenance().rationale(), decrement.value()),
+            self.profile_id.clone(),
+        ).map_err(|_| CytosolStateError::InvalidDecrementEvidence)?;
+        let remaining_evidence = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(remaining),
+            provenance,
+            &self.profile_id,
+        ).map_err(|_| CytosolStateError::InvalidDecrementEvidence)?;
+        entries[index] = CytosolicFreeSubstrateEntry::new(
+            material_id.clone(), material_version, remaining_evidence, &self.profile_id,
+        )?;
+        Self::new(
+            self.profile_id.clone(),
+            self.volume.clone(),
+            CytosolicFreeSubstrateContents::Present(entries),
+        )
+    }
+
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1566,6 +1631,9 @@ pub enum CytosolStateError {
     IncrementNotExecutionReady,
     InvalidIncrementEvidence,
     IncrementAmountOverflow,
+    InsufficientFreeSubstrate,
+    DecrementAmountUnderflow,
+    InvalidDecrementEvidence,
 }
 
 impl std::fmt::Display for CytosolStateError {
@@ -1590,6 +1658,9 @@ impl std::fmt::Display for CytosolStateError {
             Self::IncrementNotExecutionReady => f.write_str("D1 cytosolic increment must be approved or derived evidence"),
             Self::InvalidIncrementEvidence => f.write_str("D1 cytosolic increment provenance could not be reconciled"),
             Self::IncrementAmountOverflow => f.write_str("D1 cytosolic free-substrate amount overflowed its supported quantity range"),
+            Self::InsufficientFreeSubstrate => f.write_str("cytosolic free-substrate amount is insufficient for the requested transformation extent"),
+            Self::DecrementAmountUnderflow => f.write_str("cytosolic free-substrate decrement exceeds the valid quantity domain"),
+            Self::InvalidDecrementEvidence => f.write_str("cytosolic free-substrate decrement could not produce valid derived evidence"),
         }
     }
 }
@@ -1902,6 +1973,37 @@ mod tests {
         ).unwrap()
     }
 
+
+
+    #[test]
+    fn cytosol_decrement_updates_exact_material_version_without_underflow() {
+        let profile = ProfileId::new("profile:cytosol-decrement").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile.clone(),
+            evidence(&profile, "m^3", ParameterStatus::Approved, VolumeCubicMetre::new(1.0).unwrap()),
+            CytosolicFreeSubstrateContents::Present(vec![
+                CytosolicFreeSubstrateEntry::new(
+                    glucose.clone(), 1,
+                    evidence(&profile, "mol", ParameterStatus::Derived, AmountOfSubstanceMol::new(0.5).unwrap()),
+                    &profile,
+                ).unwrap(),
+            ]),
+        ).unwrap();
+        let updated = cytosol.with_free_substrate_decrement(
+            &glucose, 1, AmountOfSubstanceMol::new(0.125).unwrap(),
+        ).unwrap();
+        let CytosolicFreeSubstrateContents::Present(entries) = updated.free_substrates() else {
+            panic!("decremented cytosol remains present");
+        };
+        assert_eq!(entries[0].amount().value().unwrap().value(), 0.375);
+        assert_eq!(
+            cytosol.with_free_substrate_decrement(
+                &glucose, 1, AmountOfSubstanceMol::new(0.75).unwrap(),
+            ),
+            Err(CytosolStateError::InsufficientFreeSubstrate),
+        );
+    }
 
     #[test]
     fn cytosol_free_substrate_increment_adds_to_existing_exact_version_as_derived_evidence() {
