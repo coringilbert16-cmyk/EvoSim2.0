@@ -1325,3 +1325,8 @@ The M1 founder baseline's 13 required machinery classes are distinct from typed 
 ### BCC70 — D1 environmental material phase accounting
 
 A patch may now retain an optional, complete phase-material partition reconciled exactly to aggregate material ID/version and typed quantity basis. D1 can read explicitly aqueous-allocated stock without inferring from total patch inventory. This does not yet establish free glucose, activity, or transportability. Canonical record: `research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md`.
+
+
+## BCC71 source implementation cross-reference — 2026-12-06
+
+[BCC71](research/BALANCED-CLOSURE-CYCLE-71-FINITE-FREE-SUBSTRATE-CONCENTRATION-GUARDS.md) prevents finite amount/volume inputs from yielding a non-finite derived molar concentration in the D1 evidence layer. The concentration and gradient accessors now return no value for non-finite derived results, with regression tests authored. This is a numerical-safety increment only: BCC70 aqueous allocation is not treated as free substrate, and organism R6/acquired-material ownership is not treated as a free-cytosol amount. Dedicated authoritative external-free and internal-cytosol source mappings, volume semantics, evaluator/runtime integration and execution evidence remain open. Tests are authored but not locally verified.
