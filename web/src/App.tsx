@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { PreviewClient } from "./simulation/previewClient";
 import type { SimulationSnapshot } from "./simulation/types";
+import { EnvironmentHexMap } from "./environment/EnvironmentHexMap";
+import { rendererFixture } from "./environment/rendererFixture";
 
 const STORAGE_KEY = "evosim2-preview-snapshot";
 
@@ -43,8 +45,8 @@ export default function App() {
         <div className="status"><i /> ENGINE SKELETON</div>
       </header>
       <section className="hero">
-        <div><p className="eyebrow">SIMULATION WORKSPACE</p><h2>World overview</h2>
-          <p className="muted">The interface foundation is in place. Biological systems are not implemented yet.</p></div>
+        <div><p className="eyebrow">SIMULATION WORKSPACE</p><h2>Environment</h2>
+          <p className="muted">Finite patch world · axial hex coordinates · patch-local material inventories</p></div>
         <div className="actions">
           <button onClick={initialize}>New run</button>
           <button className="secondary" onClick={step}>Step forward</button>
@@ -56,14 +58,13 @@ export default function App() {
         <article><label>RANDOM SEED</label><strong>{state.seed}</strong><small>Reproducibility key</small></article>
         <article><label>RUN IDENTIFIER</label><strong className="compact">{state.runId}</strong><small>Current experiment</small></article>
       </section>
-      <section className="workspace">
+      <section className="environment-workspace">
         <article className="panel world">
-          <div className="panel-heading"><div><p className="eyebrow">01 / ENVIRONMENT</p><h3>World state</h3></div><span className="tag">EMPTY WORLD</span></div>
-          <div className="world-placeholder"><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="core" /><p>World visualization will connect to spatial state</p></div>
-          <p className="muted note">No environment, materials, or organisms have been initialized.</p>
+          <div className="panel-heading"><div><p className="eyebrow">01 / ENVIRONMENT</p><h3>Patch map</h3></div><span className="tag">HEX WORLD · FIXTURE</span></div>
+          <EnvironmentHexMap environment={rendererFixture} />
         </article>
-        <article className="panel inspector">
-          <div className="panel-heading"><div><p className="eyebrow">02 / INSPECTOR</p><h3>Simulation state</h3></div></div>
+        <article className="panel inspector runtime-inspector">
+          <div className="panel-heading"><div><p className="eyebrow">02 / RUN CONTROL</p><h3>Simulation state</h3></div></div>
           <dl>
             <div><dt>Engine adapter</dt><dd>{state.engineVersion}</dd></div>
             <div><dt>Schema version</dt><dd>{state.schemaVersion}</dd></div>
@@ -71,10 +72,10 @@ export default function App() {
             <div><dt>Tick</dt><dd>{state.tick}</dd></div>
           </dl>
           <div className="actions bottom"><button className="secondary" onClick={save}>Save snapshot</button><button className="secondary" onClick={load}>Load snapshot</button></div>
-          <p className="muted note">Preview adapter only. The Rust engine remains authoritative; the WASM bridge is a later integration task.</p>
+          <p className="muted note">The displayed patch values are a synthetic renderer fixture, not engine state. The Rust engine remains authoritative; live snapshot transport is a separate integration task.</p>
         </article>
       </section>
-      <footer>EVOSIM2.0 · SOFTWARE FOUNDATION · NOT A BIOLOGICAL SIMULATION YET</footer>
+      <footer>EVOSIM2.0 · ENVIRONMENT RENDERER · FIXTURE DATA IS NOT SIMULATION OUTPUT</footer>
     </main>
   );
 }
