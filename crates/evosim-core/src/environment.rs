@@ -9,7 +9,7 @@ use crate::{
     identity::{BoundaryDefinitionId, OrganismId, PatchId, WorldId},
     material::MaterialInventoryEntry,
     quantity::{
-        AreaSquareMetre, LengthMetre, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
+        AreaSquareMetre, LengthMetre, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
 };
 use std::collections::{HashMap, HashSet};
@@ -241,6 +241,44 @@ impl EnvironmentalConditions {
     }
 }
 
+/// Physical phase receiving an explicit share of a patch material inventory.
+/// This classifies allocation only; it does not imply biological availability.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PatchMaterialPhase {
+    Aqueous,
+    MineralSolid,
+    OrganicParticles,
+    OtherOccupied,
+}
+
+/// One exact-version material inventory allocation to one patch phase.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PhaseMaterialInventoryEntry {
+    material_id: crate::identity::MaterialDefinitionId,
+    material_version: u32,
+    phase: PatchMaterialPhase,
+    quantity: MaterialQuantity,
+}
+
+impl PhaseMaterialInventoryEntry {
+    pub fn new(
+        material_id: crate::identity::MaterialDefinitionId,
+        material_version: u32,
+        phase: PatchMaterialPhase,
+        quantity: MaterialQuantity,
+    ) -> Result<Self, EnvironmentError> {
+        if material_version == 0 {
+            return Err(EnvironmentError::PhaseInventoryZeroMaterialVersion);
+        }
+        Ok(Self { material_id, material_version, phase, quantity })
+    }
+
+    pub fn material_id(&self) -> &crate::identity::MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn phase(&self) -> PatchMaterialPhase { self.phase }
+    pub const fn quantity(&self) -> MaterialQuantity { self.quantity }
+}
+
 /// Resolved per-patch phase-volume accounting.
 ///
 /// These are explicit volumes, not values inferred from material mass. The
@@ -318,6 +356,44 @@ impl PatchPhaseVolumes {
     }
 }
 
+fn validate_phase_material_partition(
+    aggregate: &[MaterialInventoryEntry],
+    allocations: &[PhaseMaterialInventoryEntry],
+) -> Result<(), EnvironmentError> {
+    let mut seen = HashSet::new();
+    for allocation in allocations {
+        let key = (allocation.material_id().clone(), allocation.material_version(), allocation.phase());
+        if !seen.insert(key) {
+            return Err(EnvironmentError::DuplicatePhaseMaterialAllocation);
+        }
+        if !aggregate.iter().any(|entry| {
+            entry.material_id() == allocation.material_id()
+                && entry.material_version() == allocation.material_version()
+        }) {
+            return Err(EnvironmentError::PhaseAllocationWithoutAggregateInventory);
+        }
+    }
+
+    for inventory in aggregate {
+        let matching: Vec<_> = allocations.iter().filter(|entry| {
+            entry.material_id() == inventory.material_id()
+                && entry.material_version() == inventory.material_version()
+        }).collect();
+        if matching.is_empty() {
+            return Err(EnvironmentError::PhasePartitionIncomplete);
+        }
+        let mut total = matching[0].quantity();
+        for allocation in matching.iter().skip(1) {
+            total = total.checked_add(allocation.quantity())
+                .map_err(|_| EnvironmentError::PhaseInventoryQuantityMismatch)?;
+        }
+        if total != inventory.quantity() {
+            return Err(EnvironmentError::PhaseInventoryQuantityMismatch);
+        }
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Patch {
     id: PatchId,
@@ -325,6 +401,7 @@ pub struct Patch {
     material_inventories: Vec<MaterialInventoryEntry>,
     conditions: EnvironmentalConditions,
     phase_volumes: Option<PatchPhaseVolumes>,
+    phase_material_inventories: Option<Vec<PhaseMaterialInventoryEntry>>,
 }
 
 impl Patch {
@@ -346,6 +423,7 @@ impl Patch {
             material_inventories,
             conditions,
             phase_volumes: None,
+            phase_material_inventories: None,
         })
     }
     pub fn id(&self) -> &PatchId {
@@ -370,6 +448,29 @@ impl Patch {
         self.phase_volumes.as_ref()
     }
 
+    /// Attach a complete, explicit partition of every aggregate material
+    /// inventory across physical phases. No phase allocation is inferred.
+    pub fn with_phase_material_inventories(
+        mut self,
+        allocations: Vec<PhaseMaterialInventoryEntry>,
+    ) -> Result<Self, EnvironmentError> {
+        validate_phase_material_partition(&self.material_inventories, &allocations)?;
+        self.phase_material_inventories = Some(allocations);
+        Ok(self)
+    }
+
+    pub fn phase_material_inventories(&self) -> Option<&[PhaseMaterialInventoryEntry]> {
+        self.phase_material_inventories.as_deref()
+    }
+
+    /// Exact-version aqueous allocation, available only when a complete phase
+    /// partition has been supplied and reconciled to aggregate patch stock.
+    pub fn aqueous_material_inventory(&self) -> Option<impl Iterator<Item = &PhaseMaterialInventoryEntry>> {
+        self.phase_material_inventories.as_ref().map(|entries| {
+            entries.iter().filter(|entry| entry.phase() == PatchMaterialPhase::Aqueous)
+        })
+    }
+
     /// Return this patch with a replacement authoritative inventory. Identity,
     /// coordinate, conditions and resolved phase-volume state are preserved.
     pub fn with_material_inventories(
@@ -383,6 +484,9 @@ impl Patch {
             self.conditions,
         )?;
         replacement.phase_volumes = self.phase_volumes;
+        if let Some(allocations) = self.phase_material_inventories {
+            replacement = replacement.with_phase_material_inventories(allocations)?;
+        }
         Ok(replacement)
     }
 }
@@ -803,6 +907,11 @@ pub enum EnvironmentError {
     DuplicatePatchId,
     DuplicatePatchCoordinate,
     DuplicateMaterialInventoryEntry,
+    PhaseInventoryZeroMaterialVersion,
+    DuplicatePhaseMaterialAllocation,
+    PhaseAllocationWithoutAggregateInventory,
+    PhasePartitionIncomplete,
+    PhaseInventoryQuantityMismatch,
     PhaseVolumeArithmeticOverflow,
     PhaseVolumeExceedsCapacity,
     InvalidPosition,
