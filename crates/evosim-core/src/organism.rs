@@ -440,27 +440,19 @@ impl OrganismMaterialState {
                 }
             }
         }
-        for contents in [acquired_material.contents(), match product_inventory.contents() {
-            OrganismProductInventoryContents::Present(entries) => {
-                // Validate generated products against all existing material owners.
-                for entry in entries {
-                    let key = (entry.material_id().clone(), entry.material_version());
-                    if !owners.insert(key) {
-                        return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                    }
+        if let AcquiredMaterialContents::Present(entries) = acquired_material.contents() {
+            for entry in entries {
+                let key = (entry.material_id().clone(), entry.material_version());
+                if !owners.insert(key) {
+                    return Err(ResourcePoolError::DuplicateMaterialOwnership);
                 }
-                // Product inventory has been validated above; skip a second scan.
-                continue;
             }
-            OrganismProductInventoryContents::ExplicitlyAbsent
-            | OrganismProductInventoryContents::Unresolved => continue,
-        }] {
-            if let AcquiredMaterialContents::Present(entries) = contents {
-                for entry in entries {
-                    let key = (entry.material_id().clone(), entry.material_version());
-                    if !owners.insert(key) {
-                        return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                    }
+        }
+        if let OrganismProductInventoryContents::Present(entries) = product_inventory.contents() {
+            for entry in entries {
+                let key = (entry.material_id().clone(), entry.material_version());
+                if !owners.insert(key) {
+                    return Err(ResourcePoolError::DuplicateMaterialOwnership);
                 }
             }
         }
