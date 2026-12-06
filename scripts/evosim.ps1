@@ -40,22 +40,22 @@ function Get-FailureHighlights([string]$Label, [string[]]$Lines) {
         '^\s*at .+\.(rs|py|ts|tsx|js|jsx|css|html):\d+',
         '^\s*.+\.(rs|py|ts|tsx|js|jsx):\d+:\d+'
     )
-    $Matches = @($Lines | Where-Object {
+    $Highlights = @($Lines | Where-Object {
         $Line = "$_"
         ($Patterns | Where-Object { $Line -match $_ } | Select-Object -First 1)
     } | ForEach-Object { "$_" } | Select-Object -Unique)
 
-    if ($Label -eq "Rust formatting" -and $Matches.Count -eq 0) {
-        $Matches = @($Lines | Where-Object { "$_" -match '^\s*(Diff in|at |\s*--> )' } | ForEach-Object { "$_" })
-        if ($Matches.Count -eq 0) { $Matches = @($Lines | Where-Object { "$_".Trim() } | ForEach-Object { "$_" }) }
+    if ($Label -eq "Rust formatting" -and $Highlights.Count -eq 0) {
+        $Highlights = @($Lines | Where-Object { "$_" -match '^\s*(Diff in|at |\s*--> )' } | ForEach-Object { "$_" })
+        if ($Highlights.Count -eq 0) { $Highlights = @($Lines | Where-Object { "$_".Trim() } | ForEach-Object { "$_" }) }
     }
     if ($Label -eq "Python analysis tests" -and ($Lines -join [Environment]::NewLine) -match 'no tests ran') {
-        $Matches += "No Python tests were collected. Check analysis/tests and pytest configuration."
+        $Highlights += "No Python tests were collected. Check analysis/tests and pytest configuration."
     }
-    if ($Matches.Count -eq 0) {
-        $Matches = @($Lines | Where-Object { "$_".Trim() } | Select-Object -Last 8 | ForEach-Object { "$_" })
+    if ($Highlights.Count -eq 0) {
+        $Highlights = @($Lines | Where-Object { "$_".Trim() } | Select-Object -Last 8 | ForEach-Object { "$_" })
     }
-    return @($Matches | Select-Object -First 16)
+    return @($Highlights | Select-Object -First 16)
 }
 function Invoke-Logged([string]$Label, [scriptblock]$Action) {
     Write-Host ""
