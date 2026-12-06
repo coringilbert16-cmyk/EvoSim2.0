@@ -8,14 +8,17 @@
 use std::fmt;
 
 use crate::{
+    capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
     identity::{MaterialDefinitionId, OrganismId, PatchId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
+        FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
         InternalResourceType, OrganismStateAggregate,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{MaterialQuantity, QuantityError},
+    transaction::VersionedState,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -214,6 +217,124 @@ impl SimulationRuntimeState {
         })
     }
 }
+
+
+/// Stage a D1 proposal against the exact VersionedState snapshot it evaluated.
+/// The proposal's environmental and internal evidence is revalidated against
+/// the current authoritative owners before a candidate is returned.
+impl VersionedState<SimulationRuntimeState> {
+    pub fn stage_d1_acquisition_candidate(
+        &self,
+        proposal: &D1AcquisitionProposal,
+        source_coordinate: PatchCoordinate,
+    ) -> Result<(SimulationRuntimeState, MaterialTransferReceipt), D1ProposalApplicationError> {
+        if self.revision() != proposal.snapshot_id() {
+            return Err(D1ProposalApplicationError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let patch = candidate.world().patch_at(source_coordinate)
+            .ok_or(D1ProposalApplicationError::Runtime(
+                RuntimeStateError::Environment(EnvironmentError::CoordinateNotPresent),
+            ))?;
+        if patch.id() != proposal.source_patch_id() {
+            return Err(D1ProposalApplicationError::SourcePatchMismatch);
+        }
+        PatchBoundExternalFreeSubstrate::new(
+            patch,
+            self.revision().clone(),
+            proposal.external_state().clone(),
+        ).map_err(D1ProposalApplicationError::ExternalSource)?;
+
+        let external_amount = proposal.external_state().amount()
+            .ok_or(D1ProposalApplicationError::MissingProposalAmount)?;
+        let uptake_amount = proposal.amount().value()
+            .ok_or(D1ProposalApplicationError::MissingProposalAmount)?;
+        if uptake_amount.value() > external_amount.value() {
+            return Err(D1ProposalApplicationError::UptakeExceedsObservedFreeSubstrate);
+        }
+
+        let organism = candidate.organisms().iter()
+            .find(|organism| organism.organism_id() == proposal.organism_id())
+            .ok_or(D1ProposalApplicationError::Runtime(RuntimeStateError::OrganismNotFound))?;
+        let internal_state = organism.cytosol()
+            .and_then(|cytosol| cytosol.free_substrate_state(
+                proposal.material_id(), proposal.material_version(),
+            ))
+            .ok_or(D1ProposalApplicationError::InternalSourceMismatch)?;
+        if &internal_state != proposal.internal_state() {
+            return Err(D1ProposalApplicationError::InternalSourceMismatch);
+        }
+
+        let FunctionalMachineryContents::Present(realizers) = organism.machinery().contents() else {
+            return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
+        };
+        let Some(realizer) = realizers.iter().find(|realizer| {
+            realizer.capability_id() == proposal.capability_id()
+        }) else {
+            return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
+        };
+        if realizer.class() != FunctionalMachineryClass::Fm02GlucoseAcquisition
+            || realizer.condition() != FunctionalRealizerCondition::Functional
+            || realizer.host_structure() != proposal.host_structure_id()
+        {
+            return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
+        }
+        let Some(instance) = organism.machinery().capability_instances().iter().find(|instance| {
+            instance.capability_id() == proposal.capability_id()
+        }) else {
+            return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
+        };
+        if instance.definition_version() != proposal.capability_definition_version()
+            || instance.profile_id() != proposal.profile_id()
+            || instance.host_structure() != proposal.host_structure_id()
+            || !instance.expression().is_execution_ready()
+            || instance.expression().relative_abundance().is_none_or(|value| value <= 0.0)
+        {
+            return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
+        }
+
+        let receipt = candidate.stage_material_transfer_to_r6(
+            source_coordinate,
+            proposal.organism_id(),
+            proposal.material_id(),
+            proposal.material_version(),
+            MaterialQuantity::Amount(*uptake_amount),
+        )?;
+        Ok((candidate, receipt))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum D1ProposalApplicationError {
+    StaleSnapshot,
+    SourcePatchMismatch,
+    MissingProposalAmount,
+    UptakeExceedsObservedFreeSubstrate,
+    InternalSourceMismatch,
+    CapabilityRealizerMismatch,
+    ExternalSource(CapabilityDefinitionError),
+    Runtime(RuntimeStateError),
+}
+
+impl From<RuntimeStateError> for D1ProposalApplicationError {
+    fn from(error: RuntimeStateError) -> Self { Self::Runtime(error) }
+}
+
+impl fmt::Display for D1ProposalApplicationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::StaleSnapshot => f.write_str("D1 proposal snapshot does not match the current authoritative state"),
+            Self::SourcePatchMismatch => f.write_str("D1 proposal source patch does not match the requested patch coordinate"),
+            Self::MissingProposalAmount => f.write_str("D1 proposal does not carry a resolved uptake amount"),
+            Self::UptakeExceedsObservedFreeSubstrate => f.write_str("D1 uptake amount exceeds the observed external free-substrate amount"),
+            Self::InternalSourceMismatch => f.write_str("D1 internal source no longer matches the organism-owned cytosol state"),
+            Self::CapabilityRealizerMismatch => f.write_str("D1 proposal capability is not realized by the organism's current functional machinery"),
+            Self::ExternalSource(error) => write!(f, "D1 external source evidence failed revalidation: {error}"),
+            Self::Runtime(error) => write!(f, "D1 candidate staging failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for D1ProposalApplicationError {}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct MaterialTransferReceipt {
