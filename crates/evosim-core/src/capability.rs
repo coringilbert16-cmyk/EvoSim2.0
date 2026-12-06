@@ -1432,6 +1432,41 @@ mod tests {
         assert_eq!(result.reason(), Some(D1EvaluationReason::InternalSourceMismatch));
     }
 
+
+    #[test]
+    fn d1_evaluator_rejects_internal_substrate_owned_by_another_organism() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let (definition, instance) = d1_ready_definition_and_instance(&profile);
+        let gradient = d1_test_gradient(&profile);
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(5.0).unwrap(),
+        ));
+        let external_source = PatchBoundExternalFreeSubstrate::new(
+            &patch, 42, gradient.external().clone(),
+        ).unwrap();
+        let internal_source = d1_test_cytosol_source(&profile, 0.5);
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let result = evaluate_d1(D1EvaluationContext {
+            state_revision: 42,
+            organism_id: &OrganismId::new("organism:2").unwrap(),
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &gradient,
+            external_source: Some(&external_source),
+            internal_source: Some(&internal_source),
+            chemical_activity: None,
+            membrane_area: None,
+            realizer: &realizer,
+        });
+        assert_eq!(result.status(), D1EvaluationStatus::Blocked);
+        assert_eq!(result.reason(), Some(D1EvaluationReason::InternalSourceMismatch));
+    }
+
     #[test]
     fn d1_evaluator_is_read_only_and_returns_a_revision_pinned_unresolved_result() {
         let profile = ProfileId::new("profile:m1-reference").unwrap();
