@@ -31,6 +31,10 @@ The implementation is organized as a Rust simulation engine, a TypeScript/React 
 
 ### Getting started
 
+**Windows local Control Center**
+
+For a guided local workflow to set up dependencies, safely sync from GitHub, run Rust/GUI/Python checks, launch the current Rust executable, and start the GUI, see [Windows Local Development](docs/LOCAL-DEVELOPMENT-WINDOWS.md). From the repository root, run `powershell -ExecutionPolicy Bypass -File .\\evosim.ps1` or `./evosim.ps1` in PowerShell. This is currently a PowerShell menu/command runner, not yet a packaged desktop application.
+
 **Rust engine**
 
 ```sh
