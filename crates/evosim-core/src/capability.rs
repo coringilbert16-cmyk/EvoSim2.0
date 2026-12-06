@@ -1168,6 +1168,113 @@ mod tests {
     }
 
 
+
+    fn d1_ready_definition_and_instance(
+        profile: &ProfileId,
+    ) -> (CapabilityRealizerDefinition, CapabilityInstanceState) {
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(vec![CapabilitySubstrateReference::new(glucose, 1).unwrap()]),
+            provenance(profile, "material identity/version"),
+            profile,
+        ).unwrap();
+        let definition = CapabilityRealizerDefinition::new(
+            CapabilityId::new("capability:d1-passive-glucose").unwrap(),
+            1,
+            profile.clone(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            accepted,
+            EvidenceValue::new(
+                ParameterStatus::Unresolved, None,
+                provenance(profile, "law reference"), profile,
+            ).unwrap(),
+        ).unwrap();
+        let instance = CapabilityInstanceState::new(
+            &definition,
+            StructureId::new("structure:membrane").unwrap(),
+            CapabilityExpressionState::new(
+                ParameterStatus::Approved, Some(1.0), provenance(profile, "1"), profile,
+            ).unwrap(),
+        ).unwrap();
+        (definition, instance)
+    }
+
+    fn d1_test_gradient(profile: &ProfileId) -> FreeSubstrateGradientState {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let external = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            Some(glucose.clone()), Some(1),
+            Some(AmountOfSubstanceMol::new(1.0).unwrap()),
+            Some(VolumeCubicMetre::new(2.0).unwrap()),
+            provenance(profile, "mol"), provenance(profile, "m^3"),
+        ).unwrap();
+        let internal = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::InternalCytosol, profile.clone(),
+            Some(glucose), Some(1),
+            Some(AmountOfSubstanceMol::new(0.5).unwrap()),
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            provenance(profile, "mol"), provenance(profile, "m^3"),
+        ).unwrap();
+        FreeSubstrateGradientState::new(external, internal).unwrap()
+    }
+
+    #[test]
+    fn d1_evaluator_requires_patch_bound_external_source_evidence() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let (definition, instance) = d1_ready_definition_and_instance(&profile);
+        let gradient = d1_test_gradient(&profile);
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let result = evaluate_d1(D1EvaluationContext {
+            state_revision: 42,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &gradient,
+            external_source: None,
+            chemical_activity: None,
+            membrane_area: None,
+            realizer: &realizer,
+        });
+        assert_eq!(result.status(), D1EvaluationStatus::Unresolved);
+        assert_eq!(result.reason(), Some(D1EvaluationReason::ExternalSourceUnresolved));
+    }
+
+    #[test]
+    fn d1_evaluator_rejects_external_source_from_another_snapshot_revision() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let (definition, instance) = d1_ready_definition_and_instance(&profile);
+        let gradient = d1_test_gradient(&profile);
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(5.0).unwrap(),
+        ));
+        let source = PatchBoundExternalFreeSubstrate::new(
+            &patch, 41, gradient.external().clone(),
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(), definition.machinery_class(),
+            instance.host_structure().clone(), FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let result = evaluate_d1(D1EvaluationContext {
+            state_revision: 42,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &gradient,
+            external_source: Some(&source),
+            chemical_activity: None,
+            membrane_area: None,
+            realizer: &realizer,
+        });
+        assert_eq!(result.status(), D1EvaluationStatus::Blocked);
+        assert_eq!(result.reason(), Some(D1EvaluationReason::ExternalSourceMismatch));
+    }
+
     #[test]
     fn d1_evaluator_is_read_only_and_returns_a_revision_pinned_unresolved_result() {
         let profile = ProfileId::new("profile:m1-reference").unwrap();
