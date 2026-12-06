@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 
 use crate::{
+    configuration::{ParameterProvenance, ParameterStatus},
     capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
@@ -1373,6 +1374,80 @@ impl OrganismCytosolState {
             self.volume.provenance().clone(),
         ).ok()
     }
+
+    /// Return an updated cytosol observation after a separately accounted
+    /// uptake credit. The increment must carry execution-ready molar evidence;
+    /// existing free amount and incoming amount are combined as a derived
+    /// observation, not counted as a second inventory.
+    pub fn with_free_substrate_increment(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        increment: &EvidenceValue<AmountOfSubstanceMol>,
+    ) -> Result<Self, CytosolStateError> {
+        if material_version == 0 {
+            return Err(CytosolStateError::InvalidMaterialVersion);
+        }
+        if !self.volume.is_execution_ready() {
+            return Err(CytosolStateError::CytosolVolumeUnresolved);
+        }
+        if increment.provenance().profile_scope() != &self.profile_id {
+            return Err(CytosolStateError::ProfileScopeMismatch);
+        }
+        if increment.provenance().unit_symbol() != "mol" {
+            return Err(CytosolStateError::AmountUnitMismatch);
+        }
+        if !increment.is_execution_ready() {
+            return Err(CytosolStateError::IncrementNotExecutionReady);
+        }
+        let increment_amount = *increment.value().ok_or(CytosolStateError::IncrementNotExecutionReady)?;
+        if !increment_amount.value().is_finite() || increment_amount.value() <= 0.0 {
+            return Err(CytosolStateError::InvalidAmount);
+        }
+
+        let mut entries = match &self.free_substrates {
+            CytosolicFreeSubstrateContents::Present(entries) => entries.clone(),
+            CytosolicFreeSubstrateContents::ExplicitlyAbsent => Vec::new(),
+            CytosolicFreeSubstrateContents::Unresolved => {
+                return Err(CytosolStateError::CytosolSubstratesUnresolved);
+            }
+        };
+        if let Some(index) = entries.iter().position(|entry| {
+            entry.material_id() == material_id && entry.material_version() == material_version
+        }) {
+            let prior = &entries[index];
+            if !prior.amount().is_execution_ready() {
+                return Err(CytosolStateError::SubstrateAmountUnresolved);
+            }
+            let prior_amount = *prior.amount().value().ok_or(CytosolStateError::SubstrateAmountUnresolved)?;
+            let total = AmountOfSubstanceMol::new(prior_amount.value() + increment_amount.value())
+                .map_err(|_| CytosolStateError::IncrementAmountOverflow)?;
+            let provenance = ParameterProvenance::new(
+                "mol",
+                format!("{} + {}", prior.amount().provenance().source(), increment.provenance().source()),
+                format!("{}; incremented by {}", prior.amount().provenance().rationale(), increment.provenance().rationale()),
+                self.profile_id.clone(),
+            ).map_err(|_| CytosolStateError::InvalidIncrementEvidence)?;
+            let total_evidence = EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(total),
+                provenance,
+                &self.profile_id,
+            ).map_err(|_| CytosolStateError::InvalidIncrementEvidence)?;
+            entries[index] = CytosolicFreeSubstrateEntry::new(
+                material_id.clone(), material_version, total_evidence, &self.profile_id,
+            )?;
+        } else {
+            entries.push(CytosolicFreeSubstrateEntry::new(
+                material_id.clone(), material_version, increment.clone(), &self.profile_id,
+            )?);
+        }
+        Self::new(
+            self.profile_id.clone(),
+            self.volume.clone(),
+            CytosolicFreeSubstrateContents::Present(entries),
+        )
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1390,6 +1465,12 @@ pub enum CytosolStateError {
     SubstrateNotBackedByR6,
     R6QuantityBasisMismatch,
     FreeSubstrateExceedsR6,
+    CytosolVolumeUnresolved,
+    CytosolSubstratesUnresolved,
+    SubstrateAmountUnresolved,
+    IncrementNotExecutionReady,
+    InvalidIncrementEvidence,
+    IncrementAmountOverflow,
 }
 
 impl std::fmt::Display for CytosolStateError {
@@ -1408,6 +1489,12 @@ impl std::fmt::Display for CytosolStateError {
             Self::SubstrateNotBackedByR6 => f.write_str("cytosolic free-substrate entries must be backed by the same material version in R6"),
             Self::R6QuantityBasisMismatch => f.write_str("cytosolic free-substrate mol amounts require a compatible R6 amount inventory"),
             Self::FreeSubstrateExceedsR6 => f.write_str("cytosolic free-substrate amount cannot exceed its R6 material inventory"),
+            Self::CytosolVolumeUnresolved => f.write_str("D1 cytosol update requires execution-ready compartment volume evidence"),
+            Self::CytosolSubstratesUnresolved => f.write_str("D1 cannot increment an unresolved cytosolic substrate collection"),
+            Self::SubstrateAmountUnresolved => f.write_str("D1 cannot increment an unresolved existing cytosolic substrate amount"),
+            Self::IncrementNotExecutionReady => f.write_str("D1 cytosolic increment must be approved or derived evidence"),
+            Self::InvalidIncrementEvidence => f.write_str("D1 cytosolic increment provenance could not be reconciled"),
+            Self::IncrementAmountOverflow => f.write_str("D1 cytosolic free-substrate amount overflowed its supported quantity range"),
         }
     }
 }
@@ -1718,6 +1805,48 @@ mod tests {
         crate::configuration::ParameterProvenance::new(
             unit, "M1 cytosol evidence", "explicit organism-owned compartment evidence", profile.clone(),
         ).unwrap()
+    }
+
+
+    #[test]
+    fn cytosol_free_substrate_increment_adds_to_existing_exact_version_as_derived_evidence() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let volume = EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(VolumeCubicMetre::new(1.0e-15).unwrap()),
+            cytosol_provenance(&profile, "m^3"), &profile,
+        ).unwrap();
+        let prior = EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(AmountOfSubstanceMol::new(2.0e-16).unwrap()),
+            cytosol_provenance(&profile, "mol"), &profile,
+        ).unwrap();
+        let entry = CytosolicFreeSubstrateEntry::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1, prior, &profile,
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile.clone(), volume, CytosolicFreeSubstrateContents::Present(vec![entry]),
+        ).unwrap();
+        let increment = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(AmountOfSubstanceMol::new(0.5e-16).unwrap()),
+            ParameterProvenance::new("mol", "D1 proposal", "supported uptake amount", profile.clone()).unwrap(),
+            &profile,
+        ).unwrap();
+
+        let updated = cytosol.with_free_substrate_increment(
+            &MaterialDefinitionId::new("material:glucose").unwrap(), 1, &increment,
+        ).unwrap();
+        let state = updated.free_substrate_state(
+            &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        assert_eq!(state.amount().unwrap().value(), 2.5e-16);
+        assert_eq!(state.concentration_mol_per_m3(), Some(0.25));
+        let CytosolicFreeSubstrateContents::Present(entries) = updated.free_substrates() else {
+            panic!("updated cytosol should contain the substrate");
+        };
+        assert_eq!(entries[0].amount().status(), ParameterStatus::Derived);
+        assert!(entries[0].amount().provenance().source().contains("D1 proposal"));
     }
 
     #[test]
