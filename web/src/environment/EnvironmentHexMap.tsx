@@ -19,9 +19,12 @@ function polygonPoints(x: number, y: number) {
     return `${x + SIZE * Math.cos(angle)},${y + SIZE * Math.sin(angle)}`;
   }).join(" ");
 }
-function valueFor(patch: EnvironmentPatchState, layer: Layer, material: string) {
+function materialKey(material: { materialId: string; materialVersion: number }) {
+  return JSON.stringify([material.materialId, material.materialVersion]);
+}
+function valueFor(patch: EnvironmentPatchState, layer: Layer, selectedMaterialKey: string) {
   if (layer === "materials") {
-    const entry = patch.materials.find((item) => item.materialId === material);
+    const entry = patch.materials.find((item) => materialKey(item) === selectedMaterialKey);
     return entry ? { value: entry.quantity, unit: entry.unit, status: "known" as const } : null;
   }
   return patch.conditions[layer] ?? null;
@@ -35,7 +38,10 @@ function formatValue(value: EnvironmentValue | null | undefined) {
 export function EnvironmentHexMap({ environment }: { environment: EnvironmentViewModel }) {
   const [selectedId, setSelectedId] = useState(environment.patches[0]?.patchId ?? "");
   const [layer, setLayer] = useState<Layer>("temperature");
-  const [material, setMaterial] = useState(environment.patches.flatMap((p) => p.materials)[0]?.materialId ?? "");
+  const [material, setMaterial] = useState(() => {
+    const first = environment.patches.flatMap((p) => p.materials)[0];
+    return first ? materialKey(first) : "";
+  });
   const [scale, setScale] = useState(1);
   const validationErrors = useMemo(() => validateEnvironmentViewModel(environment), [environment]);
 
@@ -62,7 +68,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
     ].map(([dq, dr]) => `${selected.q + dq},${selected.r + dr}`));
   }, [selected?.q, selected?.r]);
   const materials = [...new Map(environment.patches.flatMap((p) => p.materials)
-    .map((m) => [m.materialId, m])).values()];
+    .map((m) => [materialKey(m), m])).values()];
 
   function fillFor(patch: EnvironmentPatchState) {
     const value = valueFor(patch, layer, material);
@@ -84,7 +90,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
             <option value="materials">Material quantity</option>
           </select>
           {layer === "materials" && <select aria-label="Material" value={material} onChange={(event) => setMaterial(event.target.value)}>
-            {materials.map((item) => <option key={item.materialId} value={item.materialId}>{item.name ?? item.materialId}</option>)}
+            {materials.map((item) => <option key={materialKey(item)} value={materialKey(item)}>{item.name ?? item.materialId} · {item.materialId} v{item.materialVersion}</option>)}
           </select>}
         </div>
         <div className="map-controls">
