@@ -285,7 +285,8 @@ impl CompartmentFreeSubstrateState {
 
     /// Molar concentration is a derived state value, not an assumed parameter.
     pub fn concentration_mol_per_m3(&self) -> Option<f64> {
-        Some(self.amount?.value() / self.phase_volume?.value())
+        let concentration = self.amount?.value() / self.phase_volume?.value();
+        concentration.is_finite().then_some(concentration)
     }
 
     pub const fn is_resolved(&self) -> bool {
@@ -329,8 +330,9 @@ impl FreeSubstrateGradientState {
     pub fn internal(&self) -> &CompartmentFreeSubstrateState { &self.internal }
 
     pub fn concentration_difference_mol_per_m3(&self) -> Option<f64> {
-        Some(self.external.concentration_mol_per_m3()?
-            - self.internal.concentration_mol_per_m3()?)
+        let difference = self.external.concentration_mol_per_m3()?
+            - self.internal.concentration_mol_per_m3()?;
+        difference.is_finite().then_some(difference)
     }
 
     pub const fn is_resolved(&self) -> bool {
@@ -800,6 +802,46 @@ mod tests {
         let gradient = FreeSubstrateGradientState::new(external, internal).unwrap();
         assert!(gradient.is_resolved());
         assert_eq!(gradient.concentration_difference_mol_per_m3(), Some(0.5));
+    }
+
+    #[test]
+    fn derived_free_substrate_concentration_rejects_non_finite_overflow() {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let state = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::ExternalAqueous,
+            profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(1.0e308).unwrap()),
+            Some(VolumeCubicMetre::new(1.0e-308).unwrap()),
+            provenance(&profile, "mol"),
+            provenance(&profile, "m^3"),
+        ).unwrap();
+
+        assert_eq!(state.concentration_mol_per_m3(), None);
+    }
+
+    #[test]
+    fn concentration_gradient_rejects_non_finite_subtraction() {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let make = |compartment, amount| CompartmentFreeSubstrateState::new(
+            compartment,
+            profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(amount).unwrap()),
+            Some(VolumeCubicMetre::new(1.0).unwrap()),
+            provenance(&profile, "mol"),
+            provenance(&profile, "m^3"),
+        ).unwrap();
+        let gradient = FreeSubstrateGradientState::new(
+            make(SubstrateCompartment::ExternalAqueous, 1.0e308),
+            make(SubstrateCompartment::InternalCytosol, -0.0),
+        ).unwrap();
+
+        assert_eq!(gradient.concentration_difference_mol_per_m3(), Some(1.0e308));
     }
 
     #[test]
