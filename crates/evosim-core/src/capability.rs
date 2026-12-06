@@ -531,9 +531,54 @@ pub enum D1EvaluationReason {
     ResponseLawUnresolved,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Exact evidence context against which a D1 result was evaluated. Keeping
+/// this immutable binding prevents an Eligible result from being reused with
+/// different evidence that happens to carry the same snapshot revision.
+#[derive(Debug, Clone, PartialEq)]
+struct D1EvaluationBinding {
+    organism_id: OrganismId,
+    definition: CapabilityRealizerDefinition,
+    instance: CapabilityInstanceState,
+    free_substrate: FreeSubstrateGradientState,
+    external_source: Option<PatchBoundExternalFreeSubstrate>,
+    internal_source: Option<SnapshotBoundInternalFreeSubstrate>,
+    chemical_activity: Option<ChemicalActivityGradientState>,
+    membrane_area: Option<EvidenceValue<AreaSquareMetre>>,
+    realizer: FunctionalRealizerState,
+}
+
+impl D1EvaluationBinding {
+    fn from_context(context: &D1EvaluationContext<'_>) -> Self {
+        Self {
+            organism_id: context.organism_id.clone(),
+            definition: context.definition.clone(),
+            instance: context.instance.clone(),
+            free_substrate: context.free_substrate.clone(),
+            external_source: context.external_source.cloned(),
+            internal_source: context.internal_source.cloned(),
+            chemical_activity: context.chemical_activity.cloned(),
+            membrane_area: context.membrane_area.cloned(),
+            realizer: context.realizer.clone(),
+        }
+    }
+
+    fn matches(&self, context: &D1EvaluationContext<'_>) -> bool {
+        self.organism_id == *context.organism_id
+            && self.definition == *context.definition
+            && self.instance == *context.instance
+            && self.free_substrate == *context.free_substrate
+            && self.external_source.as_ref() == context.external_source
+            && self.internal_source.as_ref() == context.internal_source
+            && self.chemical_activity.as_ref() == context.chemical_activity
+            && self.membrane_area.as_ref() == context.membrane_area
+            && self.realizer == *context.realizer
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct D1EvaluationResult {
     state_revision: SnapshotId,
+    binding: D1EvaluationBinding,
     status: D1EvaluationStatus,
     reason: Option<D1EvaluationReason>,
 }
@@ -577,6 +622,9 @@ impl D1AcquisitionProposal {
         }
         if evaluation.status() != D1EvaluationStatus::Eligible {
             return Err(D1ProposalError::EvaluationNotEligible);
+        }
+        if !evaluation.binding.matches(context) {
+            return Err(D1ProposalError::EvaluationContextMismatch);
         }
         let external = context.external_source.ok_or(D1ProposalError::MissingExternalSource)?;
         let internal = context.internal_source.ok_or(D1ProposalError::MissingInternalSource)?;
@@ -648,6 +696,7 @@ impl D1AcquisitionProposal {
 pub enum D1ProposalError {
     EvaluationNotEligible,
     EvaluationSnapshotMismatch,
+    EvaluationContextMismatch,
     MissingExternalSource,
     MissingInternalSource,
     MissingResponseLaw,
@@ -663,6 +712,7 @@ impl std::fmt::Display for D1ProposalError {
         match self {
             Self::EvaluationNotEligible => f.write_str("D1 acquisition proposal requires an Eligible evaluation"),
             Self::EvaluationSnapshotMismatch => f.write_str("D1 proposal evidence must share one authoritative snapshot and organism"),
+            Self::EvaluationContextMismatch => f.write_str("D1 evaluation cannot be reused with different capability or physical evidence"),
             Self::MissingExternalSource => f.write_str("D1 proposal requires a patch-bound external substrate source"),
             Self::MissingInternalSource => f.write_str("D1 proposal requires organism-owned internal substrate evidence"),
             Self::MissingResponseLaw => f.write_str("D1 proposal requires an explicit response-law reference"),
@@ -677,8 +727,10 @@ impl std::fmt::Display for D1ProposalError {
 impl std::error::Error for D1ProposalError {}
 
 pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
+    let binding = D1EvaluationBinding::from_context(&context);
     let result = |status, reason| D1EvaluationResult {
         state_revision: context.state_revision.clone(),
+        binding: binding.clone(),
         status,
         reason,
     };
@@ -1487,6 +1539,43 @@ mod tests {
         assert_eq!(
             D1AcquisitionProposal::from_evaluation(&context, &evaluation, oversized_amount),
             Err(D1ProposalError::QuantityExceedsFreeExternalSubstrate)
+        );
+
+        // Same snapshot and organism are not enough: an Eligible result is
+        // bound to the exact free-substrate and source evidence it evaluated.
+        let alternate_external = CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::ExternalAqueous,
+            profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(0.75).unwrap()),
+            Some(VolumeCubicMetre::new(2.0).unwrap()),
+            provenance(&profile, "mol"),
+            provenance(&profile, "m^3"),
+        ).unwrap();
+        let alternate_gradient = FreeSubstrateGradientState::new(
+            alternate_external.clone(),
+            gradient.internal().clone(),
+        ).unwrap();
+        let alternate_external_source = PatchBoundExternalFreeSubstrate::new(
+            &patch, snapshot.clone(), alternate_external,
+        ).unwrap();
+        let alternate_context = D1EvaluationContext {
+            state_revision: &snapshot,
+            organism_id: &organism_id,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &alternate_gradient,
+            external_source: Some(&alternate_external_source),
+            internal_source: Some(&internal_source),
+            chemical_activity: Some(&activity),
+            membrane_area: Some(&membrane_area),
+            realizer: &realizer,
+        };
+        assert_eq!(evaluate_d1(alternate_context).status(), D1EvaluationStatus::Eligible);
+        assert_eq!(
+            D1AcquisitionProposal::from_evaluation(&alternate_context, &evaluation, amount),
+            Err(D1ProposalError::EvaluationContextMismatch)
         );
     }
 
