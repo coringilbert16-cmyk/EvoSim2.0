@@ -39,7 +39,7 @@ use material::MaterialCatalog;
 use organism::MaterialDefinitionReference;
 use quantity::MaterialQuantity;
 use transformation::{
-    TransformationAtpEffect, TransformationEngine, TransformationEvaluationReason,
+    TransformationAtpEffect, TransformationEngine, TransformationEvaluationContext, TransformationEvaluationReason,
     TransformationMaterialTransfer, TransformationProposal, TransformationProposalError,
     TransformationRuleResult,
 };
@@ -426,11 +426,15 @@ impl<P: Clone> SimulationState<P> {
             Vec::new(),
             TransformationAtpEffect::neutral(),
         ).map_err(D1AcquisitionCommitError::TransformationProposal)?;
+        let evaluation_context = TransformationEvaluationContext::new(
+            self.run_configuration.profile_id(),
+            proposal.snapshot_id(),
+            Some(material_catalog),
+        );
         let evaluation = TransformationEngine::evaluate(
             transformation_definition,
             request,
-            self.run_configuration.profile_id(),
-            proposal.snapshot_id(),
+            &evaluation_context,
             TransformationRuleResult::proposed(shared_proposal),
         );
         if !evaluation.is_proposed() {

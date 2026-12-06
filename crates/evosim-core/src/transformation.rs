@@ -14,6 +14,7 @@ use crate::{
         CapabilityId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
+    material::{MaterialCatalog, MaterialComposition},
     organism::{InternalResourceType, MaterialDefinitionReference},
     quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityBasis},
     request::OperationRequest,
@@ -162,7 +163,30 @@ pub enum TransformationAccountingRule {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransformationAtpSpecification {
     Neutral,
+    PerExtent { consumed: RationalCoefficient, produced: RationalCoefficient },
     Unresolved,
+}
+
+/// Exact non-negative stoichiometric coefficient. Rational form avoids
+/// inventing a floating tolerance for material/ATP balance checks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RationalCoefficient {
+    numerator: u32,
+    denominator: u32,
+}
+
+impl RationalCoefficient {
+    pub fn new(numerator: u32, denominator: u32) -> Result<Self, TransformationDefinitionError> {
+        if denominator == 0 { return Err(TransformationDefinitionError::InvalidStoichiometricCoefficient); }
+        Ok(Self { numerator, denominator })
+    }
+    pub const fn numerator(self) -> u32 { self.numerator }
+    pub const fn denominator(self) -> u32 { self.denominator }
+    pub fn apply(self, extent: AmountOfSubstanceMol) -> Result<AmountOfSubstanceMol, TransformationProposalError> {
+        AmountOfSubstanceMol::new(
+            extent.value() * f64::from(self.numerator) / f64::from(self.denominator),
+        ).map_err(|_| TransformationProposalError::InvalidStoichiometricResult)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -279,6 +303,7 @@ pub enum TransformationDefinitionError {
     ZeroCapabilityVersion,
     DuplicateCapabilityRequirement,
     InvalidIdentityTransferPorts,
+    InvalidStoichiometricCoefficient,
 }
 
 impl std::fmt::Display for TransformationDefinitionError {
@@ -292,6 +317,7 @@ impl std::fmt::Display for TransformationDefinitionError {
             Self::ZeroCapabilityVersion => f.write_str("required capability definition version must be greater than zero"),
             Self::DuplicateCapabilityRequirement => f.write_str("transformation definition repeats a capability requirement"),
             Self::InvalidIdentityTransferPorts => f.write_str("identity-preserving transfer requires one matching material input/output pair at different accounting locations"),
+            Self::InvalidStoichiometricCoefficient => f.write_str("stoichiometric coefficient denominator must be greater than zero"),
         }
     }
 }
@@ -303,8 +329,10 @@ pub struct TransformationMaterialTransfer {
     output_port_id: String,
     source_owner_ref: String,
     destination_owner_ref: String,
-    material: MaterialDefinitionReference,
-    quantity: MaterialQuantity,
+    input_material: MaterialDefinitionReference,
+    output_material: MaterialDefinitionReference,
+    input_quantity: MaterialQuantity,
+    output_quantity: MaterialQuantity,
 }
 
 impl TransformationMaterialTransfer {
@@ -327,16 +355,42 @@ impl TransformationMaterialTransfer {
         {
             return Err(TransformationProposalError::EmptyReference);
         }
-        if !material_quantity_is_positive(quantity) {
+        Self::new_conversion(
+            input_port_id, output_port_id, source_owner_ref, destination_owner_ref,
+            material.clone(), quantity, material, quantity,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_conversion(
+        input_port_id: impl Into<String>,
+        output_port_id: impl Into<String>,
+        source_owner_ref: impl Into<String>,
+        destination_owner_ref: impl Into<String>,
+        input_material: MaterialDefinitionReference,
+        input_quantity: MaterialQuantity,
+        output_material: MaterialDefinitionReference,
+        output_quantity: MaterialQuantity,
+    ) -> Result<Self, TransformationProposalError> {
+        let input_port_id = input_port_id.into();
+        let output_port_id = output_port_id.into();
+        let source_owner_ref = source_owner_ref.into();
+        let destination_owner_ref = destination_owner_ref.into();
+        if input_port_id.trim().is_empty()
+            || output_port_id.trim().is_empty()
+            || source_owner_ref.trim().is_empty()
+            || destination_owner_ref.trim().is_empty()
+        {
+            return Err(TransformationProposalError::EmptyReference);
+        }
+        if !material_quantity_is_positive(input_quantity)
+            || !material_quantity_is_positive(output_quantity)
+        {
             return Err(TransformationProposalError::NonPositiveQuantity);
         }
         Ok(Self {
-            input_port_id,
-            output_port_id,
-            source_owner_ref,
-            destination_owner_ref,
-            material,
-            quantity,
+            input_port_id, output_port_id, source_owner_ref, destination_owner_ref,
+            input_material, output_material, input_quantity, output_quantity,
         })
     }
 
@@ -344,8 +398,12 @@ impl TransformationMaterialTransfer {
     pub fn output_port_id(&self) -> &str { &self.output_port_id }
     pub fn source_owner_ref(&self) -> &str { &self.source_owner_ref }
     pub fn destination_owner_ref(&self) -> &str { &self.destination_owner_ref }
-    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
-    pub const fn quantity(&self) -> MaterialQuantity { self.quantity }
+    pub fn input_material(&self) -> &MaterialDefinitionReference { &self.input_material }
+    pub fn output_material(&self) -> &MaterialDefinitionReference { &self.output_material }
+    pub const fn input_quantity(&self) -> MaterialQuantity { self.input_quantity }
+    pub const fn output_quantity(&self) -> MaterialQuantity { self.output_quantity }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.input_material }
+    pub const fn quantity(&self) -> MaterialQuantity { self.input_quantity }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -458,6 +516,7 @@ pub enum TransformationProposalError {
     NonPositiveQuantity,
     QuantityBasisMismatch,
     MissingMaterialTransfers,
+    InvalidStoichiometricResult,
 }
 impl std::fmt::Display for TransformationProposalError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -467,6 +526,7 @@ impl std::fmt::Display for TransformationProposalError {
             Self::NonPositiveQuantity => f.write_str("transformation proposal quantities must be positive"),
             Self::QuantityBasisMismatch => f.write_str("transformation proposal quantities must use the same basis"),
             Self::MissingMaterialTransfers => f.write_str("transformation proposal requires at least one material transfer"),
+            Self::InvalidStoichiometricResult => f.write_str("stoichiometric result is outside the valid amount domain"),
         }
     }
 }
@@ -504,7 +564,30 @@ pub enum TransformationEvaluationReason {
     ConstituentAccountingMissing,
     ConstituentImbalance,
     AtpEffectMismatch,
+    MaterialCatalogNotRetained,
+    MaterialDefinitionNotInCatalog,
+    MaterialCompositionUnresolved,
+    ConstituentLedgerMismatch,
     InvalidRuleResult,
+}
+
+pub struct TransformationEvaluationContext<'a> {
+    active_profile: &'a ProfileId,
+    snapshot: &'a SnapshotId,
+    material_catalog: Option<&'a MaterialCatalog>,
+}
+
+impl<'a> TransformationEvaluationContext<'a> {
+    pub const fn new(
+        active_profile: &'a ProfileId,
+        snapshot: &'a SnapshotId,
+        material_catalog: Option<&'a MaterialCatalog>,
+    ) -> Self {
+        Self { active_profile, snapshot, material_catalog }
+    }
+    pub fn active_profile(&self) -> &ProfileId { self.active_profile }
+    pub fn snapshot(&self) -> &SnapshotId { self.snapshot }
+    pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -603,10 +686,10 @@ impl TransformationEngine {
     pub fn evaluate(
         definition: &TransformationDefinition,
         request: &OperationRequest,
-        active_profile: &ProfileId,
-        snapshot: &SnapshotId,
+        context: &TransformationEvaluationContext<'_>,
         rule_result: TransformationRuleResult,
     ) -> TransformationEvaluation {
+        let snapshot = context.snapshot();
         if request.definition_id() != definition.id()
             || request.definition_version() != definition.version_label()
         {
@@ -615,7 +698,7 @@ impl TransformationEngine {
                 TransformationEvaluationReason::RequestDefinitionMismatch,
             );
         }
-        if definition.profile_id() != active_profile {
+        if definition.profile_id() != context.active_profile() {
             return TransformationEvaluation::invalid(
                 request, definition, snapshot,
                 TransformationEvaluationReason::ProfileMismatch,
@@ -670,7 +753,17 @@ impl TransformationEngine {
                 None,
             );
         }
-        if let Err(reason) = validate_proposal(definition, &proposal) {
+        if definition.accounting() == TransformationAccountingRule::ConstituentBalancedConversion
+            && context.material_catalog().is_none()
+        {
+            return TransformationEvaluation::valid(
+                request, definition, snapshot,
+                TransformationEvaluationOutcome::Deferred,
+                Some(TransformationEvaluationReason::MaterialCatalogNotRetained),
+                None,
+            );
+        }
+        if let Err(reason) = validate_proposal(definition, &proposal, context.material_catalog()) {
             return TransformationEvaluation::invalid(request, definition, snapshot, reason);
         }
         TransformationEvaluation::valid(
@@ -683,6 +776,7 @@ impl TransformationEngine {
 fn validate_proposal(
     definition: &TransformationDefinition,
     proposal: &TransformationProposal,
+    material_catalog: Option<&MaterialCatalog>,
 ) -> Result<(), TransformationEvaluationReason> {
     let mut used_inputs = HashSet::new();
     let mut used_outputs = HashSet::new();
@@ -693,11 +787,13 @@ fn validate_proposal(
         let output = definition.outputs().iter()
             .find(|port| port.id() == transfer.output_port_id())
             .ok_or(TransformationEvaluationReason::UnknownOutputPort)?;
-        if input.material() != transfer.material() || output.material() != transfer.material() {
+        if input.material() != transfer.input_material()
+            || output.material() != transfer.output_material()
+        {
             return Err(TransformationEvaluationReason::PortMaterialMismatch);
         }
-        if input.quantity_basis() != transfer.quantity().basis()
-            || output.quantity_basis() != transfer.quantity().basis()
+        if input.quantity_basis() != transfer.input_quantity().basis()
+            || output.quantity_basis() != transfer.output_quantity().basis()
         {
             return Err(TransformationEvaluationReason::PortQuantityBasisMismatch);
         }
@@ -713,7 +809,9 @@ fn validate_proposal(
         TransformationAccountingRule::IdentityPreservingTransfer => {
             if proposal.material_transfers().len() != 1
                 || !proposal.constituent_balances().is_empty()
-                || proposal.extent() != proposal.material_transfers()[0].quantity()
+                || proposal.material_transfers()[0].input_material() != proposal.material_transfers()[0].output_material()
+                || proposal.material_transfers()[0].input_quantity() != proposal.material_transfers()[0].output_quantity()
+                || proposal.extent() != proposal.material_transfers()[0].input_quantity()
             {
                 return Err(TransformationEvaluationReason::IdentityTransferMismatch);
             }
@@ -725,19 +823,102 @@ fn validate_proposal(
             if proposal.constituent_balances().is_empty() {
                 return Err(TransformationEvaluationReason::ConstituentAccountingMissing);
             }
-            if proposal.constituent_balances().iter().any(|balance| {
-                balance.input_quantity() != balance.output_quantity()
-            }) {
-                return Err(TransformationEvaluationReason::ConstituentImbalance);
-            }
+            let catalog = material_catalog.ok_or(TransformationEvaluationReason::MaterialCatalogNotRetained)?;
+            validate_elemental_constituent_ledger(catalog, proposal)?;
         }
     }
     match definition.atp() {
         TransformationAtpSpecification::Neutral if !proposal.atp_effect().is_neutral() => {
             Err(TransformationEvaluationReason::AtpEffectMismatch)
         }
-        TransformationAtpSpecification::Neutral | TransformationAtpSpecification::Unresolved => Ok(()),
+        TransformationAtpSpecification::Neutral => Ok(()),
+        TransformationAtpSpecification::PerExtent { consumed, produced } => {
+            let MaterialQuantity::Amount(extent) = proposal.extent() else {
+                return Err(TransformationEvaluationReason::AtpEffectMismatch);
+            };
+            let expected_consumed = consumed.apply(extent)
+                .map_err(|_| TransformationEvaluationReason::AtpEffectMismatch)?;
+            let expected_produced = produced.apply(extent)
+                .map_err(|_| TransformationEvaluationReason::AtpEffectMismatch)?;
+            if proposal.atp_effect().consumed() == expected_consumed
+                && proposal.atp_effect().produced() == expected_produced
+            {
+                Ok(())
+            } else {
+                Err(TransformationEvaluationReason::AtpEffectMismatch)
+            }
+        }
+        TransformationAtpSpecification::Unresolved => Ok(()),
     }
+}
+
+fn validate_elemental_constituent_ledger(
+    catalog: &MaterialCatalog,
+    proposal: &TransformationProposal,
+) -> Result<(), TransformationEvaluationReason> {
+    let mut input_elements = std::collections::BTreeMap::<String, f64>::new();
+    let mut output_elements = std::collections::BTreeMap::<String, f64>::new();
+    for transfer in proposal.material_transfers() {
+        let MaterialQuantity::Amount(input_amount) = transfer.input_quantity() else {
+            return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+        };
+        let MaterialQuantity::Amount(output_amount) = transfer.output_quantity() else {
+            return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+        };
+        let input_definition = catalog.resolve_definition(
+            transfer.input_material().material_id(),
+            transfer.input_material().material_version(),
+        ).ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
+        let output_definition = catalog.resolve_definition(
+            transfer.output_material().material_id(),
+            transfer.output_material().material_version(),
+        ).ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
+        let input_stoichiometry = match input_definition.composition() {
+            Some(MaterialComposition::ChemicallyDefined(composition)) =>
+                composition.elemental_stoichiometry().ok_or(
+                    TransformationEvaluationReason::MaterialCompositionUnresolved,
+                )?,
+            _ => return Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
+        };
+        let output_stoichiometry = match output_definition.composition() {
+            Some(MaterialComposition::ChemicallyDefined(composition)) =>
+                composition.elemental_stoichiometry().ok_or(
+                    TransformationEvaluationReason::MaterialCompositionUnresolved,
+                )?,
+            _ => return Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
+        };
+        for element in input_stoichiometry {
+            *input_elements.entry(element.element_symbol().to_owned()).or_default()
+                += input_amount.value() * element.amount();
+        }
+        for element in output_stoichiometry {
+            *output_elements.entry(element.element_symbol().to_owned()).or_default()
+                += output_amount.value() * element.amount();
+        }
+    }
+    if input_elements != output_elements {
+        return Err(TransformationEvaluationReason::ConstituentImbalance);
+    }
+    let declared = proposal.constituent_balances();
+    if declared.len() != input_elements.len() {
+        return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
+    }
+    for (element, input_total) in &input_elements {
+        let balance = declared.iter().find(|balance| balance.constituent_id() == element)
+            .ok_or(TransformationEvaluationReason::ConstituentLedgerMismatch)?;
+        let (MaterialQuantity::Amount(input), MaterialQuantity::Amount(output)) =
+            (balance.input_quantity(), balance.output_quantity())
+        else {
+            return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
+        };
+        if input.value() != *input_total
+            || output.value() != output_elements[element]
+            || input != output
+        {
+            return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
+        }
+    }
+    Ok(())
 }
 
 fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
@@ -828,11 +1009,9 @@ mod tests {
         let definition = definition();
         let request = request(&definition);
         let snapshot = SnapshotId::new("snapshot:1").unwrap();
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &snapshot, None);
         let evaluation = TransformationEngine::evaluate(
-            &definition,
-            &request,
-            definition.profile_id(),
-            &snapshot,
+            &definition, &request, &context,
             TransformationRuleResult::proposed(proposal(&definition, &snapshot)),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
@@ -846,11 +1025,9 @@ mod tests {
         let request = request(&definition);
         let evaluated = SnapshotId::new("snapshot:1").unwrap();
         let current = SnapshotId::new("snapshot:2").unwrap();
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &current, None);
         let evaluation = TransformationEngine::evaluate(
-            &definition,
-            &request,
-            definition.profile_id(),
-            &current,
+            &definition, &request, &context,
             TransformationRuleResult::proposed(proposal(&definition, &evaluated)),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
@@ -863,11 +1040,9 @@ mod tests {
         definition.kinetics = TransformationKineticSpecification::Unresolved;
         let request = request(&definition);
         let snapshot = SnapshotId::new("snapshot:1").unwrap();
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &snapshot, None);
         let evaluation = TransformationEngine::evaluate(
-            &definition,
-            &request,
-            definition.profile_id(),
-            &snapshot,
+            &definition, &request, &context,
             TransformationRuleResult::proposed(proposal(&definition, &snapshot)),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
@@ -885,11 +1060,9 @@ mod tests {
             AmountOfSubstanceMol::new(0.0).unwrap(),
             AmountOfSubstanceMol::new(0.5).unwrap(),
         );
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &snapshot, None);
         let evaluation = TransformationEngine::evaluate(
-            &definition,
-            &request,
-            definition.profile_id(),
-            &snapshot,
+            &definition, &request, &context,
             TransformationRuleResult::proposed(proposal),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
@@ -903,11 +1076,9 @@ mod tests {
         let snapshot = SnapshotId::new("snapshot:1").unwrap();
         let mut proposal = proposal(&definition, &snapshot);
         proposal.extent = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &snapshot, None);
         let evaluation = TransformationEngine::evaluate(
-            &definition,
-            &request,
-            definition.profile_id(),
-            &snapshot,
+            &definition, &request, &context,
             TransformationRuleResult::proposed(proposal),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
