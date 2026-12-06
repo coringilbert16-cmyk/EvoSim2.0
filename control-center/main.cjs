@@ -1,0 +1,114 @@
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const { spawn, execFile } = require("node:child_process");
+const { promisify } = require("node:util");
+const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
+const execFileAsync = promisify(execFile);
+
+const OWNER = "coringilbert16-cmyk";
+const REPO = "EvoSim2.0";
+const BRANCH = "implementation/step-0-foundation";
+const REMOTE = `https://github.com/${OWNER}/${REPO}.git`;
+const REPO_DIR = path.join(app.getPath("documents"), REPO);
+const processes = new Map();
+let mainWindow;
+
+function send(channel, payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
+}
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1180, height: 820, minWidth: 900, minHeight: 640,
+    title: "EvoSim2.0 Control Center",
+    backgroundColor: "#101820",
+    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  mainWindow.loadFile(path.join(__dirname, "index.html"));
+}
+async function commandExists(command) {
+  try { await execFileAsync("where.exe", [command], { windowsHide: true }); return true; }
+  catch { return false; }
+}
+async function ensureGit() {
+  if (!(await commandExists("git"))) throw new Error("Git for Windows is required. Install it, reopen this application, and retry.");
+}
+async function repoStatus() {
+  if (!fs.existsSync(path.join(REPO_DIR, ".git"))) return { exists: false, path: REPO_DIR };
+  const run = async (...args) => (await execFileAsync("git", args, { cwd: REPO_DIR, windowsHide: true })).stdout.trim();
+  const [branch, commit, status, remote] = await Promise.all([
+    run("branch", "--show-current"), run("log", "-1", "--format=%h %s"),
+    run("status", "--short"), run("remote", "get-url", "origin")
+  ]);
+  return { exists: true, path: REPO_DIR, branch, commit, dirty: status.length > 0, status, remote };
+}
+function emitLog(id, text) { send("task:output", { id, text: String(text) }); }
+function runProcess(id, executable, args, options = {}) {
+  if (processes.has(id)) throw new Error(`Task '${id}' is already running.`);
+  const child = spawn(executable, args, { cwd: options.cwd || REPO_DIR, windowsHide: true, shell: false });
+  processes.set(id, child);
+  emitLog(id, `> ${executable} ${args.join(" ")}`);
+  child.stdout.on("data", data => emitLog(id, data.toString()));
+  child.stderr.on("data", data => emitLog(id, data.toString()));
+  child.on("error", error => { emitLog(id, `ERROR: ${error.message}`); processes.delete(id); send("task:exit", { id, code: -1 }); });
+  child.on("close", code => { processes.delete(id); emitLog(id, `\nProcess exited with code ${code}.`); send("task:exit", { id, code }); });
+  return { id, pid: child.pid };
+}
+async function cloneRepository() {
+  await ensureGit();
+  if (fs.existsSync(path.join(REPO_DIR, ".git"))) return { alreadyPresent: true, status: await repoStatus() };
+  if (fs.existsSync(REPO_DIR) && fs.readdirSync(REPO_DIR).length) throw new Error(`Target folder already exists and is not an EvoSim2.0 clone: ${REPO_DIR}`);
+  fs.mkdirSync(path.dirname(REPO_DIR), { recursive: true });
+  emitLog("setup", `Cloning ${REMOTE} (branch ${BRANCH}) into ${REPO_DIR}\n`);
+  runProcess("setup", "git", ["clone", "--branch", BRANCH, "--single-branch", REMOTE, REPO_DIR], { cwd: os.homedir() });
+  return { started: true, path: REPO_DIR };
+}
+function powershell(command) {
+  const script = path.join(REPO_DIR, "evosim.ps1");
+  if (!fs.existsSync(script)) throw new Error("Repository launcher was not found. Clone the approved project branch first.");
+  return runProcess(command, "powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, "-Command", command, "-Branch", BRANCH]);
+}
+
+app.whenReady().then(createWindow);
+app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
+app.on("before-quit", () => {
+  for (const child of processes.values()) {
+    if (child.pid) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
+  }
+});
+
+ipcMain.handle("app:info", () => ({ version: app.getVersion(), repoPath: REPO_DIR, branch: BRANCH }));
+ipcMain.handle("repo:status", async () => repoStatus());
+ipcMain.handle("repo:clone", async () => cloneRepository());
+ipcMain.handle("repo:sync", async () => {
+  const status = await repoStatus();
+  if (!status.exists) throw new Error("Set up the local repository first.");
+  if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'. No branch switch was performed.`);
+  if (status.dirty) throw new Error("Your working tree has changes. Commit or stash them deliberately before syncing; nothing was overwritten.");
+  return powershell("sync");
+});
+ipcMain.handle("task:run", async (_event, command) => {
+  if (!["setup", "verify", "sim", "gui"].includes(command)) throw new Error("Unsupported task.");
+  if (command === "setup" && !fs.existsSync(path.join(REPO_DIR, ".git"))) {
+    const result = await cloneRepository();
+    if (result.started) return result;
+  }
+  const status = await repoStatus();
+  if (!status.exists) throw new Error("Set up the local repository first.");
+  if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'.`);
+  const result = powershell(command);
+  if (command === "gui") {
+    const timer = setInterval(async () => {
+      try { await execFileAsync("powershell.exe", ["-NoProfile", "-Command", "(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5173 -TimeoutSec 2).StatusCode"], { windowsHide: true }); clearInterval(timer); shell.openExternal("http://127.0.0.1:5173"); }
+      catch { if (!processes.has("gui")) clearInterval(timer); }
+    }, 1500);
+  }
+  return result;
+});
+ipcMain.handle("task:stop", async (_event, id) => {
+  const child = processes.get(id);
+  if (!child || !child.pid) return false;
+  await execFileAsync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true }).catch(() => {});
+  return true;
+});
+ipcMain.handle("repo:open", async () => shell.openPath(REPO_DIR));
