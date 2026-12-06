@@ -360,7 +360,6 @@ impl PatchBoundExternalFreeSubstrate {
     }
 
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
-    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
     pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
@@ -390,6 +389,7 @@ impl SnapshotBoundInternalFreeSubstrate {
         Ok(Self { organism_id, snapshot_revision, state })
     }
 
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
     pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
