@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import type { PointerEvent, WheelEvent } from "react";
 
 type Coordinate = { q: number; r: number };
 
@@ -43,7 +44,7 @@ export default function HexWorldView() {
     setOffset({ x: 0, y: 0 });
   }
 
-  function onPointerDown(event: React.PointerEvent<SVGSVGElement>) {
+  function onPointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.button !== 0) return;
     drag.current = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y };
     setDragging(true);
@@ -63,7 +64,7 @@ export default function HexWorldView() {
     setDragging(false);
   }
 
-  function onWheel(event: React.WheelEvent<SVGSVGElement>) {
+  function onWheel(event: WheelEvent<SVGSVGElement>) {
     event.preventDefault();
     setZoom((current) => Math.max(0.55, Math.min(2.2, current * (event.deltaY < 0 ? 1.1 : 0.9))));
   }
