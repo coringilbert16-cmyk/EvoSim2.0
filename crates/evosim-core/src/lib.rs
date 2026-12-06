@@ -22,6 +22,9 @@ pub mod runtime;
 pub mod transaction;
 pub mod request;
 
+#[cfg(test)]
+mod d1_integration_tests;
+
 use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };

@@ -1,0 +1,651 @@
+//! Public SimulationState D1 integration regressions.
+//!
+//! This fixture composes production constructors and the real evaluator. It
+//! deliberately enters the runtime through the public atomic commit boundary.
+
+use crate::{
+    capability::{
+        evaluate_d1, CapabilityExpressionState, CapabilityRealizerDefinition,
+        CapabilitySubstrateReference, ChemicalActivityGradientState,
+        CompartmentFreeSubstrateState, D1AcquisitionProposal, D1EvaluationContext,
+        D1EvaluationStatus, EvidenceValue, PatchBoundExternalFreeSubstrate,
+        SnapshotBoundInternalFreeSubstrate, SubstrateCompartment,
+        TransportResponseLawReference,
+    },
+    configuration::{
+        ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
+        MaterialInventoryState, ParameterProvenance, ParameterStatus,
+        PatchConditionField, PatchConditionMetadata, PatchMaterialInventoryMetadata,
+        PatchMaterialInventoryMetadataInput, PatchPhaseVolumeField, PatchPhaseVolumeMetadata,
+    },
+    environment::{
+        BoundaryCondition, EnvironmentalConditions, OrganismHeading, OrganismSpatialState,
+        Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes,
+        PhaseMaterialInventoryEntry, SpatialFootprint, World, WorldGeometry, WorldOrigin,
+        WorldPosition,
+    },
+    identity::{
+        CatalogVersionId, CapabilityId, ConfigurationId, ConfigurationVersionId,
+        GenomeId, GenomeVersionId, MaterialDefinitionId, ModelVersionId, OperationExecutionId,
+        OperationRequestId, OrganismId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
+        SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId,
+    },
+    material::{MaterialInventoryEntry, MaterialQuantityBasis},
+    operation_execution::OperationExecution,
+    organism::{
+        AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+        BiologicalConditionState, CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry,
+        FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
+        FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
+        InformationIntegrity, InternalResourceType, MaterialDefinitionReference,
+        OrganismConditionContents, OrganismConditionState, OrganismInformationContents,
+        OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
+        OrganismResourceState, OrganismStateAggregate, OrganismStructureContents,
+        OrganismStructureState, PeptidoglycanCarrierContents, ResourcePoolContents,
+        ResourcePoolState, StructureComposition, StructureKind, StructureState,
+        StructuralFunction, StructuralIntegrity, OrganismCytosolState, OrganismLifecycleState,
+    },
+    profile::{ProfileCatalog, ProfileDefinition},
+    quantity::{
+        AmountOfSubstanceMol, AreaSquareMetre, LengthMetre, MassKg, MaterialQuantity,
+        PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
+    },
+    request::{OperationRequest, OperationRequestOrigin},
+    runtime::SimulationRuntimeState,
+    transaction::{
+        CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
+        Transaction,
+    },
+    SimulationConfig, SimulationState,
+};
+
+const PROFILE: &str = "profile:d1-integration";
+const CAPABILITY: &str = "capability:d1-passive-glucose";
+const GLUCOSE: &str = "material:glucose";
+const PATCH: &str = "patch:d1-source";
+const ORGANISM: &str = "organism:d1-founder";
+const HOST: &str = "structure:d1-membrane";
+
+type Parameters = Vec<ConfigurationParameter<()>>;
+type TestState = SimulationState<Parameters>;
+
+fn provenance(profile: &ProfileId, unit: &str, rationale: &str) -> ParameterProvenance {
+    ParameterProvenance::new(unit, "BCC74 integration fixture", rationale, profile.clone())
+        .expect("valid test provenance")
+}
+
+fn evidence<T>(
+    profile: &ProfileId,
+    unit: &str,
+    status: ParameterStatus,
+    value: T,
+) -> EvidenceValue<T> {
+    EvidenceValue::new(
+        status,
+        Some(value),
+        provenance(profile, unit, "explicit test-only evidence"),
+        profile,
+    )
+    .expect("valid evidence")
+}
+
+fn inventory(id: &str, quantity: MaterialQuantity) -> MaterialInventoryEntry {
+    MaterialInventoryEntry::new(MaterialDefinitionId::new(id).unwrap(), 1, quantity).unwrap()
+}
+
+fn d1_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(vec![CapabilitySubstrateReference::new(
+                MaterialDefinitionId::new(GLUCOSE).unwrap(),
+                1,
+            ).unwrap()]),
+            provenance(profile, "material identity/version", "accepted glucose substrate"),
+            profile,
+        ).unwrap(),
+        EvidenceValue::new(
+            ParameterStatus::Approved,
+            Some(TransportResponseLawReference::new(
+                "law:passive-facilitated-glucose",
+                1,
+                "profile-configured passive glucose transport",
+            ).unwrap()),
+            provenance(profile, "law reference", "versioned D1 response-law reference"),
+            profile,
+        ).unwrap(),
+    ).unwrap()
+}
+
+fn environment_configuration(
+    profile: &ProfileId,
+) -> EnvironmentConfiguration<Parameters> {
+    let coordinate = PatchCoordinate::new(0, 0);
+    let patch_id = PatchId::new(PATCH).unwrap();
+    let glucose_id = MaterialDefinitionId::new(GLUCOSE).unwrap();
+    let source_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap());
+    let phase_volumes = PatchPhaseVolumes::new(
+        VolumeCubicMetre::new(2.0).unwrap(),
+        VolumeCubicMetre::new(0.0).unwrap(),
+        VolumeCubicMetre::new(0.0).unwrap(),
+        VolumeCubicMetre::new(0.0).unwrap(),
+        None,
+    ).unwrap();
+    let patch = Patch::new(
+        patch_id.clone(),
+        coordinate,
+        vec![inventory(GLUCOSE, source_quantity)],
+        EnvironmentalConditions::new(
+            TemperatureKelvin::new(298.15).unwrap(),
+            PhValue::new(7.0).unwrap(),
+            Some(PressurePascal::new(101_325.0).unwrap()),
+        ),
+    ).unwrap()
+        .with_phase_volumes(phase_volumes)
+        .with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                glucose_id.clone(), 1, PatchMaterialPhase::Aqueous, source_quantity,
+            ).unwrap(),
+        ]).unwrap();
+    let world = World::new(
+        WorldId::new("world:d1-integration").unwrap(),
+        WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap(),
+        BoundaryCondition::Closed,
+        vec![patch],
+    ).unwrap();
+
+    let parameter = ConfigurationParameter::new(
+        ParameterId::new("parameter:d1-fixture-marker").unwrap(),
+        ParameterStatus::Approved,
+        Some(()),
+        provenance(profile, "1", "nonempty run parameter set"),
+        true,
+    ).unwrap();
+    let metadata = EnvironmentConfigurationMetadata::new(
+        ConfigurationId::new("configuration:d1-integration").unwrap(),
+        ConfigurationVersionId::new("configuration:d1-integration:v1").unwrap(),
+        ModelVersionId::new("model:d1-integration:v1").unwrap(),
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        SchemaVersion::new(crate::ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION),
+        profile.clone(),
+    ).unwrap().with_profile_version(1).unwrap();
+
+    let conditions = [
+        (PatchConditionField::Temperature, "K"),
+        (PatchConditionField::Ph, "1"),
+        (PatchConditionField::Pressure, "Pa"),
+    ].into_iter().map(|(field, unit)| {
+        PatchConditionMetadata::new(
+            patch_id.clone(), field, ParameterStatus::Approved,
+            provenance(profile, unit, "explicit patch condition"), true,
+        ).unwrap()
+    }).collect();
+
+    let phase_metadata = [
+        (PatchPhaseVolumeField::Aqueous, ParameterStatus::Approved),
+        (PatchPhaseVolumeField::MineralSolid, ParameterStatus::Approved),
+        (PatchPhaseVolumeField::OrganicParticles, ParameterStatus::Approved),
+        (PatchPhaseVolumeField::OtherOccupied, ParameterStatus::Approved),
+        (PatchPhaseVolumeField::UnoccupiedNonLiquid, ParameterStatus::Unresolved),
+    ].into_iter().map(|(field, status)| {
+        PatchPhaseVolumeMetadata::new(
+            patch_id.clone(), field, status,
+            provenance(profile, "m^3", "explicit phase-volume status"), false,
+        ).unwrap()
+    }).collect();
+
+    let material_metadata = PatchMaterialInventoryMetadata::new(
+        PatchMaterialInventoryMetadataInput {
+            patch_id,
+            material_id: glucose_id,
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(profile, "mol", "finite aqueous glucose source"),
+            required: true,
+        },
+    ).unwrap();
+
+    EnvironmentConfiguration::new(metadata, vec![parameter], world)
+        .with_patch_condition_metadata(conditions)
+        .with_patch_phase_volume_metadata(phase_metadata)
+        .with_patch_material_inventory_metadata(vec![material_metadata])
+}
+
+fn founder_organism(
+    profile: &ProfileId,
+    definition: &CapabilityRealizerDefinition,
+) -> OrganismStateAggregate {
+    let glucose = MaterialDefinitionId::new(GLUCOSE).unwrap();
+    let genome_carrier = MaterialDefinitionId::new("material:opaque-genome-carrier").unwrap();
+    let pools = InternalResourceType::ALL.into_iter().map(|kind| {
+        let contents = match kind {
+            InternalResourceType::UsableCarbohydrates => ResourcePoolContents::Present(vec![
+                MaterialInventoryEntry::new(
+                    glucose.clone(), 1,
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+                ).unwrap(),
+            ]),
+            InternalResourceType::HeritableInformationMaterial => ResourcePoolContents::Present(vec![
+                MaterialInventoryEntry::new(
+                    genome_carrier.clone(), 1, MaterialQuantity::Count(1),
+                ).unwrap(),
+            ]),
+            _ => ResourcePoolContents::ExplicitlyAbsent,
+        };
+        ResourcePoolState::new(kind, contents).unwrap()
+    }).collect();
+    let materials = OrganismMaterialState::new(
+        OrganismResourceState::new(
+            pools,
+            AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+        ).unwrap(),
+        AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
+    ).unwrap();
+
+    let host_id = StructureId::new(HOST).unwrap();
+    let membrane = StructureState::new(
+        host_id.clone(),
+        StructureKind::CytoplasmicMembrane,
+        1,
+        StructureComposition::Present(vec![inventory(
+            "material:d1-fixture-membrane", MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+        )]),
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    ).unwrap();
+    let structures = OrganismStructureState::new(
+        OrganismStructureContents::Present(vec![membrane]),
+        PeptidoglycanCarrierContents::ExplicitlyAbsent,
+        &materials,
+    ).unwrap();
+
+    let genome_id = GenomeId::new("genome:d1-founder").unwrap();
+    let genome_version = GenomeVersionId::new("genome:d1-founder:v1").unwrap();
+    let information = OrganismInformationState::new(
+        OrganismInformationContents::Present(HeritableInformationState::new(
+            genome_id.clone(),
+            genome_version.clone(),
+            InformationIntegrity::Intact,
+            vec![MaterialDefinitionReference::new(genome_carrier, 1).unwrap()],
+        ).unwrap()),
+        &materials,
+    ).unwrap().with_profile_binding(GenomeProfileBinding::new(
+        genome_id, genome_version, profile.clone(),
+    )).unwrap();
+
+    let instance = crate::capability::CapabilityInstanceState::new(
+        definition,
+        host_id.clone(),
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved,
+            Some(1.0),
+            provenance(profile, "1", "expressed D1 capability"),
+            profile,
+        ).unwrap(),
+    ).unwrap();
+    let realizer = FunctionalRealizerState::new(
+        definition.capability_id().clone(),
+        definition.machinery_class(),
+        host_id,
+        FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    );
+    let machinery = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(vec![realizer]),
+        &structures,
+    ).unwrap().with_capability_instances(vec![instance]).unwrap();
+
+    let cytosol = OrganismCytosolState::new(
+        profile.clone(),
+        evidence(
+            profile, "m^3", ParameterStatus::Approved,
+            VolumeCubicMetre::new(1.0).unwrap(),
+        ),
+        CytosolicFreeSubstrateContents::Present(vec![
+            CytosolicFreeSubstrateEntry::new(
+                glucose,
+                1,
+                evidence(
+                    profile, "mol", ParameterStatus::Derived,
+                    AmountOfSubstanceMol::new(0.5).unwrap(),
+                ),
+                profile,
+            ).unwrap(),
+        ]),
+    ).unwrap();
+
+    OrganismStateAggregate::new(
+        OrganismId::new(ORGANISM).unwrap(),
+        OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            SpatialFootprint::new(vec![PatchCoordinate::new(0, 0)]).unwrap(),
+        ),
+        materials,
+        structures,
+        machinery,
+        information,
+        OrganismConditionState::new(OrganismConditionContents::Present(
+            BiologicalConditionState::new(OrganismLifecycleState::Living, None).unwrap(),
+        )),
+    ).unwrap().with_cytosol_state(cytosol).unwrap()
+}
+
+fn request(id: &str, definition: &str, input: &str, target: &str) -> OperationRequest {
+    OperationRequest::new(
+        OperationRequestId::new(id).unwrap(),
+        TransformationDefinitionId::new(definition).unwrap(),
+        "v1",
+        OperationRequestOrigin::External { context: "BCC74 public-entry-point regression".into() },
+        vec![input.into()],
+        vec![target.into()],
+    ).unwrap()
+}
+
+fn execution(id: &str, request: &OperationRequest, basis: &SnapshotId) -> OperationExecution {
+    OperationExecution::new(
+        OperationExecutionId::new(id).unwrap(),
+        request.id().clone(),
+        None,
+        basis.as_str(),
+    ).unwrap()
+}
+
+fn transaction(
+    id: &str,
+    request: &OperationRequest,
+    execution: &OperationExecution,
+    basis: &SnapshotId,
+    resulting: &SnapshotId,
+    source: &str,
+    target: &str,
+) -> Transaction {
+    Transaction::new(
+        TransactionId::new(id).unwrap(),
+        request,
+        execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, source).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, target).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:source-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:R6-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-unchanged").unwrap(),
+        ],
+        vec!["conservation:equal-glucose-source-debit-and-R6-credit".into()],
+        resulting.as_str(),
+        "evidence:BCC74-integrated-D1",
+        "order:BCC74-integrated-D1",
+    ).unwrap()
+}
+
+struct D1Fixture {
+    state: TestState,
+    proposal: D1AcquisitionProposal,
+    source_coordinate: PatchCoordinate,
+    request: OperationRequest,
+    execution: OperationExecution,
+    transaction: Transaction,
+    resulting_revision: SnapshotId,
+}
+
+fn fixture() -> D1Fixture {
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = d1_definition(&profile);
+    let profile_catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone()]).unwrap()],
+    ).unwrap();
+    let environment = environment_configuration(&profile);
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment,
+    ).unwrap().with_profile_catalog(profile_catalog).unwrap();
+    let mut state = SimulationState::initialize(config);
+
+    // Founder registration is itself published through the same versioned
+    // state boundary; the D1 proposal is evaluated against the resulting root.
+    let mut candidate = state.runtime_state().clone();
+    candidate.register_organism(founder_organism(&profile, &definition)).unwrap();
+    let basis = state.state_revision().clone();
+    let registered = SnapshotId::new("simulation:run:d1-public-entry:snapshot:1").unwrap();
+    let mut bootstrap_request = request(
+        "request:d1-founder-registration",
+        "mvs.founder.initial_registration",
+        "founder:seed-envelope",
+        ORGANISM,
+    );
+    let mut bootstrap_execution = execution(
+        "execution:d1-founder-registration", &bootstrap_request, &basis,
+    );
+    let bootstrap_transaction = transaction(
+        "transaction:d1-founder-registration",
+        &bootstrap_request,
+        &bootstrap_execution,
+        &basis,
+        &registered,
+        "environment:founder-seed",
+        ORGANISM,
+    );
+    state.commit_runtime_state(
+        &basis,
+        registered.clone(),
+        candidate,
+        &mut bootstrap_request,
+        &mut bootstrap_execution,
+        bootstrap_transaction,
+    ).unwrap();
+
+    let organism = &state.runtime_state().organisms()[0];
+    let instance = organism.machinery().capability_instances().first().unwrap();
+    let realizer = match organism.machinery().contents() {
+        FunctionalMachineryContents::Present(realizers) => realizers.first().unwrap(),
+        FunctionalMachineryContents::Unresolved => panic!("fixture machinery must be resolved"),
+    };
+    let snapshot = state.state_revision().clone();
+    let source_coordinate = PatchCoordinate::new(0, 0);
+    let patch = state.world().patch_at(source_coordinate).unwrap();
+    let external_state = CompartmentFreeSubstrateState::new(
+        SubstrateCompartment::ExternalAqueous,
+        profile.clone(),
+        Some(MaterialDefinitionId::new(GLUCOSE).unwrap()),
+        Some(1),
+        Some(AmountOfSubstanceMol::new(1.0).unwrap()),
+        Some(VolumeCubicMetre::new(2.0).unwrap()),
+        provenance(&profile, "mol", "independent external free-substrate observation"),
+        provenance(&profile, "m^3", "patch aqueous phase volume"),
+    ).unwrap();
+    let external_source = PatchBoundExternalFreeSubstrate::new(
+        patch, snapshot.clone(), external_state.clone(),
+    ).unwrap();
+    let cytosol = organism.cytosol().unwrap();
+    let internal_source = SnapshotBoundInternalFreeSubstrate::new(
+        organism.organism_id().clone(),
+        cytosol,
+        snapshot.clone(),
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+    ).unwrap();
+    let gradient = crate::capability::FreeSubstrateGradientState::new(
+        external_state,
+        internal_source.state().clone(),
+    ).unwrap();
+    let activity = ChemicalActivityGradientState::new(
+        profile.clone(),
+        MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+        evidence(&profile, "1", ParameterStatus::Approved, 0.9),
+        evidence(&profile, "1", ParameterStatus::Approved, 0.3),
+    ).unwrap();
+    let membrane_area = evidence(
+        &profile, "m^2", ParameterStatus::Approved,
+        AreaSquareMetre::new(1.0e-12).unwrap(),
+    );
+    let context = D1EvaluationContext {
+        state_revision: &snapshot,
+        organism_id: organism.organism_id(),
+        definition: &definition,
+        instance,
+        free_substrate: &gradient,
+        external_source: Some(&external_source),
+        internal_source: Some(&internal_source),
+        chemical_activity: Some(&activity),
+        membrane_area: Some(&membrane_area),
+        realizer,
+    };
+    let evaluation = evaluate_d1(context);
+    assert_eq!(evaluation.status(), D1EvaluationStatus::Eligible);
+    let amount = evidence(
+        &profile, "mol", ParameterStatus::Derived,
+        AmountOfSubstanceMol::new(0.125).unwrap(),
+    );
+    let proposal = D1AcquisitionProposal::from_evaluation(&context, &evaluation, amount).unwrap();
+
+    let mut operation_request = request(
+        "request:d1-glucose-uptake",
+        "mvs.glucose.selective_passive_uptake",
+        "environment:patch:d1-source/material:glucose",
+        "organism:d1-founder/R6",
+    );
+    let mut operation_execution = execution(
+        "execution:d1-glucose-uptake", &operation_request, &snapshot,
+    );
+    let resulting_revision = SnapshotId::new("simulation:run:d1-public-entry:snapshot:2").unwrap();
+    let operation_transaction = transaction(
+        "transaction:d1-glucose-uptake",
+        &operation_request,
+        &operation_execution,
+        &snapshot,
+        &resulting_revision,
+        PATCH,
+        ORGANISM,
+    );
+
+    D1Fixture {
+        state,
+        proposal,
+        source_coordinate,
+        request: operation_request,
+        execution: operation_execution,
+        transaction: operation_transaction,
+        resulting_revision,
+    }
+}
+
+#[test]
+fn public_simulation_state_d1_commit_publishes_equal_source_and_r6_deltas() {
+    let mut fixture = fixture();
+    let receipt = fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision.clone(),
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    ).unwrap();
+
+    assert_eq!(receipt.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.125).unwrap()));
+    let source = fixture.state.world().patch_at(fixture.source_coordinate).unwrap();
+    let source_total = source.material_inventories().iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap();
+    assert_eq!(source_total.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()));
+    let aqueous = source.aqueous_material_inventory().unwrap().collect::<Vec<_>>();
+    assert_eq!(aqueous.len(), 1);
+    assert_eq!(aqueous[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()));
+
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Present(entries) = r6.contents() else { panic!("R6 must be present") };
+    assert_eq!(entries[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.625).unwrap()));
+    let cytosol = organism.cytosol().unwrap().free_substrate_state(
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+    ).unwrap();
+    assert_eq!(cytosol.amount().unwrap().value(), 0.625);
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.0).unwrap());
+
+    assert_eq!(fixture.state.state_revision(), &fixture.resulting_revision);
+    assert_eq!(fixture.request.latest_outcome(), Some(crate::request::OperationRequestOutcome::Committed));
+    assert_eq!(fixture.execution.events().len(), 1);
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    assert!(fixture.state.transactions().for_request(fixture.request.id()).is_some());
+}
+
+#[test]
+fn public_simulation_state_rejects_stale_d1_proposal_without_any_partial_effects() {
+    let mut fixture = fixture();
+    let mut candidate = fixture.state.runtime_state().clone();
+    candidate.stage_material_transfer_to_r6(
+        fixture.source_coordinate,
+        &OrganismId::new(ORGANISM).unwrap(),
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.01).unwrap()),
+    ).unwrap();
+    let basis = fixture.state.state_revision().clone();
+    let advanced = SnapshotId::new("simulation:run:d1-public-entry:snapshot:stale-test").unwrap();
+    let mut advance_request = request(
+        "request:d1-test-snapshot-advance",
+        "mvs.test.fixture_snapshot_advance",
+        "environment:patch:d1-source/material:glucose",
+        "organism:d1-founder/R6",
+    );
+    let mut advance_execution = execution(
+        "execution:d1-test-snapshot-advance", &advance_request, &basis,
+    );
+    let advance_transaction = transaction(
+        "transaction:d1-test-snapshot-advance",
+        &advance_request,
+        &advance_execution,
+        &basis,
+        &advanced,
+        PATCH,
+        ORGANISM,
+    );
+    fixture.state.commit_runtime_state(
+        &basis,
+        advanced.clone(),
+        candidate,
+        &mut advance_request,
+        &mut advance_execution,
+        advance_transaction,
+    ).unwrap();
+
+    let before_state = fixture.state.runtime_state().clone();
+    let before_revision = fixture.state.state_revision().clone();
+    let before_transactions = fixture.state.transactions().transactions().to_vec();
+    let before_request = fixture.request.clone();
+    let before_execution = fixture.execution.clone();
+    let result = fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert!(matches!(
+        result,
+        Err(crate::D1AcquisitionCommitError::Staging(
+            crate::runtime::D1ProposalApplicationError::StaleSnapshot
+        ))
+    ));
+    assert_eq!(fixture.state.runtime_state(), &before_state);
+    assert_eq!(fixture.state.state_revision(), &before_revision);
+    assert_eq!(fixture.state.transactions().transactions(), before_transactions);
+    assert_eq!(fixture.request, before_request);
+    assert_eq!(fixture.execution, before_execution);
+}
