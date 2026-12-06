@@ -50,3 +50,6 @@ Use the independent port-effect representation to build the shared runtime candi
 5. return a complete operation receipt and commit through AUD-089 with request, execution and transaction records linked.
 
 Do not create a parallel ledger or transaction engine. Continue using the existing Transformation Matrix Register and Development Roadmap; preserve unresolved scientific inputs as blockers.
+
+
+**BCC79 rejection coverage follow-up:** the multi-port regression now also verifies rejection of an output quantity that disagrees with coefficient × extent, duplicate use of one output port, and omission of a required coproduct port. Commit `a8091b8d5271db217917c573355712301597097c`; CI [#47706407327](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47706407327) passed formatting, Clippy, all 258 workspace tests and GUI typecheck/build.
