@@ -360,3 +360,12 @@ Canonical record: `research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MA
 Reconciled the live board pages 00, 14.4–14.5 and 14.9–14.10 with the current implementation branch head `4646b5f37b1d2750800571d1354e6965be6c6427`. The governing architecture is unchanged: D1–D7 fundamental transformations; D8–D10 coordinating ProcessDefinitions; seven orthogonal functional categories; one shared Transformation Engine and universal transformation contract; AUD-089 atomicity for each concrete state-changing operation. Process coordination does not own material/ATP ledgers and does not make a multi-step process one atomic transaction.
 
 BCC70–BCC75 status is synchronized in the Development Roadmap, Cross-Artifact Audit and Transformation Matrix Register. BCC74 remains a test contract, not an implemented end-to-end test. BCC75 is source and focused-regression verified by CI #47688836506. Immediate work remains the BCC74 public D1 commit success/failure integration tests. No checklist count or milestone status changes. Canonical record: [BCC76](research/BALANCED-CLOSURE-CYCLE-76-BOARD-DOCUMENTATION-SOURCE-RECONCILIATION.md).
+
+
+## BCC79 — Independent transformation port effects — 2026-12-06
+
+`TransformationProposal` now supports independently declared input and output port effects with explicit owner references. The shared Transformation Engine validates each port's material, quantity basis and stoichiometric extent; required/duplicate port effects; elemental constituent closure; and the declared ATP rule. The legacy paired-transfer API remains intact.
+
+The regression covers two inputs and separate product/coproduct outputs with elemental closure. Commit `2b0ae8f36c576d887b8e4d2205eec4ca1b5cf928`; [CI #47705810336](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47705810336) passed `cargo fmt --all`, Clippy with warnings denied, all 258 workspace tests and GUI typecheck/build.
+
+This supersedes BCC77's earlier statement that the shared engine was absent. Runtime application of independent multi-owner effects remains open; D3 and D4–D8 transaction execution, D8 process coordination and finite-horizon M1 viability remain open. The BCC79 canonical record is [here](research/BALANCED-CLOSURE-CYCLE-79-INDEPENDENT-TRANSFORMATION-PORT-EFFECTS.md).
