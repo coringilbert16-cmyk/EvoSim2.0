@@ -62,7 +62,7 @@ function Setup-Dependencies {
     Require-Command git "Install Git for Windows."
     Require-Command cargo "Install Rust using https://rustup.rs/."
     Require-Command rustc "Install Rust using https://rustup.rs/."
-    Require-Command node "Install Node.js 22 LTS from https://nodejs.org/."
+    Require-Command node "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command npm "Install Node.js 22 LTS from https://nodejs.org/."
     Require-Command python "Install Python 3.11+ from https://www.python.org/downloads/."
     if (-not (Test-Path (Join-Path $RepoRoot ".venv"))) {
