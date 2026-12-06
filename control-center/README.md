@@ -29,7 +29,7 @@ The app requires Git for Windows, PowerShell and the project toolchain (Rust sta
 - Sync refuses a dirty working tree or unexpected branch and uses the repository's fast-forward-only sync command.
 - Git credentials remain in Git Credential Manager/SSH; no token is embedded or stored by this application.
 - Tests and simulation execute locally. GitHub Actions is not needed.
-- Logs and task output are local.
+- Logs and task output are local; use **Open logs folder** in the app to inspect them.
 - The current Rust executable is a one-tick foundation demonstration, not sustained M1 life.
 - The current GUI is a preview adapter and is not connected to the Rust engine.
 - This initial shell does not yet include automatic toolchain installation, native engine/GUI integration, or signed installer distribution.
