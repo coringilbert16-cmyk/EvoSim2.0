@@ -167,73 +167,76 @@ function Verify-All {
     Write-Header "Local verification"
     $script:Failures = @()
     $script:Skipped = @()
+
     Require-Command cargo "Install Rust using https://rustup.rs/."
     Require-Command node "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command python "Install Python 3.11+ from https://www.python.org/downloads/."
 
-    Invoke-Logged "Rust formatting" { cargo fmt --all -- --check } | Out-Null
-    Invoke-Logged "Rust Clippy" { cargo clippy --workspace --all-targets -- -D warnings } | Out-Null
-    Invoke-Logged "Rust workspace tests" { cargo test --workspace } | Out-Null
+    Invoke-Logged -Label "Rust formatting" -Action { cargo fmt --all -- --check } | Out-Null
+    Invoke-Logged -Label "Rust Clippy" -Action { cargo clippy --workspace --all-targets -- -D warnings } | Out-Null
+    Invoke-Logged -Label "Rust workspace tests" -Action { cargo test --workspace } | Out-Null
 
     $ControlCenter = Join-Path $RepoRoot "control-center"
     if (Test-Path (Join-Path $ControlCenter "package.json")) {
         Push-Location $ControlCenter
-        try { Invoke-Logged "Desktop application JavaScript syntax" { npm run test } | Out-Null }
-        finally { Pop-Location }
+        try {
+            Invoke-Logged -Label "Desktop application JavaScript syntax" -Action { npm run test } | Out-Null
+        }
+        finally {
+            Pop-Location
+        }
     }
 
-    if (-not (Test-Path (Join-Path $WebRoot "node_modules"))) {
-        Write-Host "GUI dependencies missing. Run .\evosim.ps1 setup first." -ForegroundColor Yellow
-        $script:Failures += [pscustomobject]@{
-            Label = "GUI typecheck and production build"
-            Code = "not run"
-            Details = @("GUI dependencies are missing. Run Install / update dependencies first.")
-        }
-    } else {
+    if (Test-Path (Join-Path $WebRoot "node_modules")) {
         Push-Location $WebRoot
-        try { Invoke-Logged "GUI typecheck and production build" { npm run build } | Out-Null }
-        finally { Pop-Location }
+        try {
+            Invoke-Logged -Label "GUI typecheck and production build" -Action { npm run build } | Out-Null
+        }
+        finally {
+            Pop-Location
+        }
+    }
+    else {
+        $script:Failures += [pscustomobject]@{ Label = "GUI typecheck and production build"; Code = "not run"; Details = @("GUI dependencies are missing. Run Install / update dependencies first.") }
+        Write-Host "GUI dependencies missing. Run .\evosim.ps1 setup first." -ForegroundColor Yellow
     }
 
     $Python = Join-Path $RepoRoot ".venv/Scripts/python.exe"
     if (-not (Test-Path $Python)) {
         $script:Skipped += "Python analysis tests (Python environment not installed)"
-        Write-Host "SKIP  Python analysis tests — run Install / update dependencies to create the environment." -ForegroundColor DarkYellow
-    } else {
-        $PythonTests = @(Get-ChildItem -Path (Join-Path $RepoRoot "analysis") -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^(test_.*|.*_test)\.py$' })
+        Write-Host "SKIP Python analysis tests - Python environment not installed." -ForegroundColor DarkYellow
+    }
+    else {
+        $PythonTests = @(Get-ChildItem -Path (Join-Path $RepoRoot "analysis") -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(test_.*|.*_test)\.py$' })
         if ($PythonTests.Count -eq 0) {
-            $script:Skipped += "Python analysis tests (no Python tests have been authored yet)"
-            Write-Host "SKIP  Python analysis tests — the analysis package is intentionally empty; no test files exist yet." -ForegroundColor DarkYellow
-        } else {
-            Invoke-Logged "Python analysis tests" { & $Python -m pytest } | Out-Null
+            $script:Skipped += "Python analysis tests (no test files authored)"
+            Write-Host "SKIP Python analysis tests - no test files have been authored." -ForegroundColor DarkYellow
+        }
+        else {
+            Invoke-Logged -Label "Python analysis tests" -Action { & $Python -m pytest } | Out-Null
         }
     }
 
+    $PassedCount = 6 - $script:Failures.Count - $script:Skipped.Count
     Write-Host ""
     Write-Host "Verification summary" -ForegroundColor Cyan
-    $TotalCount = 6
-    $PassedCount = $TotalCount - $script:Failures.Count - $script:Skipped.Count
-    if ($script:Failures.Count -eq 0) {
-        Write-Host "RESULT: $PassedCount passed | $($script:Skipped.Count) skipped | $TotalCount total" -ForegroundColor Green
-        foreach ($Skip in $script:Skipped) { Write-Host "SKIP: $Skip" -ForegroundColor DarkYellow }
-        Write-Host "Detailed log: $LogPath"
-        return 0
+    Write-Host ("RESULT: {0} failed | {1} passed | {2} skipped | 6 total" -f $script:Failures.Count, $PassedCount, $script:Skipped.Count)
+    foreach ($Skip in $script:Skipped) {
+        Write-Host ("SKIP: " + $Skip) -ForegroundColor DarkYellow
     }
-
-    Write-Host "RESULT: $($script:Failures.Count) failed | $PassedCount passed | $($script:Skipped.Count) skipped | $TotalCount total" -ForegroundColor Red
-    foreach ($Skip in $script:Skipped) { Write-Host "SKIP: $Skip" -ForegroundColor DarkYellow }
     foreach ($Failure in $script:Failures) {
         Write-Host ""
-        Write-Host "FAILED: $($Failure.Label) (exit $($Failure.Code))" -ForegroundColor Red
+        Write-Host ("FAILED: {0} (exit {1})" -f $Failure.Label, $Failure.Code) -ForegroundColor Red
         foreach ($Detail in $Failure.Details) {
-            Write-Host "  $Detail" -ForegroundColor Red
+            Write-Host ("  " + $Detail) -ForegroundColor Red
         }
     }
-    Write-Host ""
-    Write-Host "Detailed log (full command output): $LogPath" -ForegroundColor Cyan
-    return 1
+    Write-Host ("Detailed log: " + $LogPath)
+    if ($script:Failures.Count -gt 0) {
+        return 1
+    }
+    return 0
 }
 function Run-Simulation {
     Write-Header "Rust simulation executable"
