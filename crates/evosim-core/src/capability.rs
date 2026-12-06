@@ -823,7 +823,7 @@ mod tests {
     }
 
     #[test]
-    fn concentration_gradient_rejects_non_finite_subtraction() {
+    fn concentration_gradient_remains_finite_for_extreme_valid_inputs() {
         use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
         let profile = ProfileId::new("profile:m1-reference").unwrap();
         let make = |compartment, amount| CompartmentFreeSubstrateState::new(
