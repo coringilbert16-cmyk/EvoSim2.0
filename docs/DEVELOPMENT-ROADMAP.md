@@ -1000,10 +1000,12 @@ The user approved generalized quantitative/coarse-grained biology, a finite expl
 - [x] Add Windows first-use/developer workflow and document simulation/GUI limitations. **Evidence:** [LOCAL-DEVELOPMENT-WINDOWS.md](LOCAL-DEVELOPMENT-WINDOWS.md).
 - [x] Add Electron desktop application source with one-time clone into Documents, repository status, canonical remote/branch checks, dirty-tree sync protection, local task controls and local logs. **Evidence:** [control-center](../control-center/).
 - [x] Add local JavaScript syntax-check command for desktop source. **Evidence:** `control-center/package.json`; included in `evosim.ps1 verify`.
+- [x] Harden desktop shell with context isolation, sandbox, restrictive Content Security Policy and blocked in-app navigation.
+- [x] Add in-app prerequisite diagnostics for Git, PowerShell, Rust, Node/npm and Python; prevent overwriting an existing non-repository target folder.
 - [ ] Run desktop JavaScript syntax checks in a supported Node environment and correct all findings.
 - [ ] Install desktop dependencies and generate a reproducible lockfile.
 - [ ] Build the Windows NSIS installer on Windows.
 - [ ] Install on a clean Windows account and validate first clone, dependency setup, update protections, full local verification, simulation launch, GUI launch, concurrent tasks, stop behavior and logs.
 - [ ] Resolve all acceptance findings and publish the installer; only then ask the user to download it.
 
-**Current status:** Desktop source is present; installer and Windows acceptance are not complete. No test/build pass is claimed from source inspection alone. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
+**Current status (2026-12-06):** Desktop source, prerequisite diagnostics and repository safety guards are present. Main/preload/renderer syntax parsed in the available V8 environment; package JSON parsed; renderer DOM references matched the HTML. These are source-level checks only, not Node 24 test execution. Installer and Windows acceptance remain incomplete. No runtime/test/build pass is claimed. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
