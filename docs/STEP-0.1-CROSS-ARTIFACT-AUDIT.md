@@ -1320,3 +1320,8 @@ The following closure-cycle records post-date the previous BCC55 cutoff above. T
 ### BCC69 — Profile requirement representation
 
 The M1 founder baseline's 13 required machinery classes are distinct from typed capability IDs. Profile definitions now have a separate optional required-machinery-class list, and the run-pinned founder validator checks presence in organism-owned machinery. This is not yet a populated M1 profile, nor a proof of M1 process completeness or viability. Canonical record: `research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md`.
+
+
+### BCC70 — D1 environmental material phase accounting
+
+A patch may now retain an optional, complete phase-material partition reconciled exactly to aggregate material ID/version and typed quantity basis. D1 can read explicitly aqueous-allocated stock without inferring from total patch inventory. This does not yet establish free glucose, activity, or transportability. Canonical record: `research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md`.
