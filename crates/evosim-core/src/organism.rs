@@ -1386,6 +1386,10 @@ pub enum CytosolStateError {
     EmptyPresentSubstrateSet,
     PresentSubstratesRequireResolvedVolume,
     DuplicateSubstrate,
+    R6Unresolved,
+    SubstrateNotBackedByR6,
+    R6QuantityBasisMismatch,
+    FreeSubstrateExceedsR6,
 }
 
 impl std::fmt::Display for CytosolStateError {
@@ -1400,6 +1404,10 @@ impl std::fmt::Display for CytosolStateError {
             Self::EmptyPresentSubstrateSet => f.write_str("present cytosolic substrate state must contain at least one entry"),
             Self::PresentSubstratesRequireResolvedVolume => f.write_str("present cytosolic substrates require an explicit volume"),
             Self::DuplicateSubstrate => f.write_str("cytosolic free-substrate state cannot duplicate a material version"),
+            Self::R6Unresolved => f.write_str("cytosolic free-substrate entries cannot be reconciled while the R6 inventory is unresolved"),
+            Self::SubstrateNotBackedByR6 => f.write_str("cytosolic free-substrate entries must be backed by the same material version in R6"),
+            Self::R6QuantityBasisMismatch => f.write_str("cytosolic free-substrate mol amounts require a compatible R6 amount inventory"),
+            Self::FreeSubstrateExceedsR6 => f.write_str("cytosolic free-substrate amount cannot exceed its R6 material inventory"),
         }
     }
 }
@@ -1617,6 +1625,45 @@ impl OrganismStateAggregate {
             return Err(OrganismStateAggregateError::InvalidCytosolState(
                 CytosolStateError::ProfileScopeMismatch,
             ));
+        }
+        if let CytosolicFreeSubstrateContents::Present(entries) = cytosol.free_substrates() {
+            let r6 = self.materials.resources().pool(InternalResourceType::UsableCarbohydrates);
+            let r6_entries = match r6.contents() {
+                ResourcePoolContents::Present(entries) => entries,
+                ResourcePoolContents::ExplicitlyAbsent => {
+                    return Err(OrganismStateAggregateError::InvalidCytosolState(
+                        CytosolStateError::SubstrateNotBackedByR6,
+                    ));
+                }
+                ResourcePoolContents::Unresolved => {
+                    return Err(OrganismStateAggregateError::InvalidCytosolState(
+                        CytosolStateError::R6Unresolved,
+                    ));
+                }
+            };
+            for entry in entries {
+                let Some(resource) = r6_entries.iter().find(|resource| {
+                    resource.material_id() == entry.material_id()
+                        && resource.material_version() == entry.material_version()
+                }) else {
+                    return Err(OrganismStateAggregateError::InvalidCytosolState(
+                        CytosolStateError::SubstrateNotBackedByR6,
+                    ));
+                };
+                let MaterialQuantity::Amount(resource_amount) = resource.quantity() else {
+                    return Err(OrganismStateAggregateError::InvalidCytosolState(
+                        CytosolStateError::R6QuantityBasisMismatch,
+                    ));
+                };
+                let Some(free_amount) = entry.amount().value() else {
+                    continue;
+                };
+                if free_amount.value() > resource_amount.value() {
+                    return Err(OrganismStateAggregateError::InvalidCytosolState(
+                        CytosolStateError::FreeSubstrateExceedsR6,
+                    ));
+                }
+            }
         }
         self.cytosol = Some(cytosol);
         Ok(self)
