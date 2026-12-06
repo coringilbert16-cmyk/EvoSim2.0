@@ -75,7 +75,7 @@ function Setup-Dependencies {
     if ($LASTEXITCODE -ne 0) { throw "Could not install Python project dependencies." }
     Push-Location $WebRoot
     try {
-        npm install
+        npm install --no-package-lock
         if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
     } finally { Pop-Location }
     Write-Host "Dependencies installed. Rust uses Cargo's normal workspace resolution."
@@ -181,7 +181,7 @@ try {
         "menu" { Show-Menu; exit 0 }
         "setup" { Setup-Dependencies; exit 0 }
         "sync" { Sync-Repository; exit 0 }
-        "verify" { Verify-All; exit $LASTEXITCODE }
+        "verify" { $Result = Verify-All; exit $Result }
         "sim" { Run-Simulation; exit $LASTEXITCODE }
         "gui" { Run-Gui; exit $LASTEXITCODE }
         "status" { Show-Status; exit 0 }
