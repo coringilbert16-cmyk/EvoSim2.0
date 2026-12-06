@@ -435,7 +435,7 @@ impl<P: Clone> SimulationState<P> {
             self.run_configuration.profile_id(),
             proposal.snapshot_id(),
             Some(material_catalog),
-        ).with_profile_definition(profile).with_organism(organism);
+        ).with_profile_definition(profile).with_profile_version(profile_version).with_organism(organism);
         let evaluation = TransformationEngine::evaluate(
             transformation_definition,
             request,
