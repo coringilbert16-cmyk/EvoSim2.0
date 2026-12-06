@@ -1207,41 +1207,14 @@ fn validate_proposal(
     definition: &TransformationDefinition,
     proposal: &TransformationProposal,
     material_catalog: Option<&MaterialCatalog>,
-) -> Result<(), TransformationEvaluationReason> {
-    let mut used_inputs = HashSet::new();
-    let mut used_outputs = HashSet::new();
-    for transfer in proposal.material_transfers() {
-        let input = definition.inputs().iter()
-            .find(|port| port.id() == transfer.input_port_id())
-            .ok_or(TransformationEvaluationReason::UnknownInputPort)?;
-        let output = definition.outputs().iter()
-            .find(|port| port.id() == transfer.output_port_id())
-            .ok_or(TransformationEvaluationReason::UnknownOutputPort)?;
-        if input.material() != transfer.input_material()
-            || output.material() != transfer.output_material()
-        {
-            return Err(TransformationEvaluationReason::PortMaterialMismatch);
+) -> Result<(), TransformationEvaluationReason> { 
+    if !proposal.input_effects().is_empty() || !proposal.output_effects().is_empty() {
+        if !proposal.material_transfers().is_empty() {
+            return Err(TransformationEvaluationReason::InvalidRuleResult);
         }
-        if input.quantity_basis() != transfer.input_quantity().basis()
-            || output.quantity_basis() != transfer.output_quantity().basis()
-        {
-            return Err(TransformationEvaluationReason::PortQuantityBasisMismatch);
-        }
-        let expected_input = input.stoichiometric_coefficient().apply_quantity(proposal.extent())
-            .map_err(|_| TransformationEvaluationReason::StoichiometricExtentMismatch)?;
-        let expected_output = output.stoichiometric_coefficient().apply_quantity(proposal.extent())
-            .map_err(|_| TransformationEvaluationReason::StoichiometricExtentMismatch)?;
-        if expected_input != transfer.input_quantity() || expected_output != transfer.output_quantity() {
-            return Err(TransformationEvaluationReason::StoichiometricExtentMismatch);
-        }
-        if !used_inputs.insert(input.id()) || !used_outputs.insert(output.id()) {
-            return Err(TransformationEvaluationReason::DuplicatePortEffect);
-        }
-    }
-    if definition.inputs().iter().any(|port| port.required() && !used_inputs.contains(port.id()))
-        || definition.outputs().iter().any(|port| port.required() && !used_outputs.contains(port.id()))
-    {
-        return Err(TransformationEvaluationReason::MissingRequiredPortTransfer);
+        validate_independent_port_effects(definition, proposal)?;
+    } else {
+        validate_paired_port_effects(definition, proposal)?;
     }
     match definition.accounting() {
         TransformationAccountingRule::IdentityPreservingTransfer => {
@@ -1521,10 +1494,34 @@ mod tests {
     #[test]
     fn shared_engine_validates_independent_multi_input_and_multi_output_ports() {
         let profile = ProfileId::new("profile:multi-port-test").unwrap();
-        let input_a = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:input-a").unwrap(), 1).unwrap();
-        let input_b = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:input-b").unwrap(), 1).unwrap();
-        let product = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:product").unwrap(), 1).unwrap();
-        let coproduct = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:coproduct").unwrap(), 1).unwrap();
+        let input_a_id = MaterialDefinitionId::new("material:input-a").unwrap();
+        let input_b_id = MaterialDefinitionId::new("material:input-b").unwrap();
+        let product_id = MaterialDefinitionId::new("material:product").unwrap();
+        let coproduct_id = MaterialDefinitionId::new("material:coproduct").unwrap();
+        let input_a = MaterialDefinitionReference::new(input_a_id.clone(), 1).unwrap();
+        let input_b = MaterialDefinitionReference::new(input_b_id.clone(), 1).unwrap();
+        let product = MaterialDefinitionReference::new(product_id.clone(), 1).unwrap();
+        let coproduct = MaterialDefinitionReference::new(coproduct_id.clone(), 1).unwrap();
+        let chemically_defined = |id: &str, symbol: &str| {
+            MaterialDefinition::new(MaterialDefinitionId::new(id).unwrap(), 1, id)
+                .unwrap()
+                .with_composition(MaterialComposition::ChemicallyDefined(
+                    ChemicalComposition::new(
+                        id,
+                        Some(vec![ElementalStoichiometricAmount::new(symbol, 2.0).unwrap()]),
+                    ).unwrap(),
+                ))
+        };
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:multi-port-test").unwrap(),
+            vec![
+                chemically_defined("material:input-a", "C"),
+                chemically_defined("material:input-b", "H"),
+                chemically_defined("material:product", "C"),
+                chemically_defined("material:coproduct", "H"),
+            ],
+            vec![],
+        ).unwrap();
         let definition = TransformationDefinition::new(
             TransformationDefinitionId::new("test.multi-port-conversion").unwrap(),
             1, profile.clone(), TransformationFunctionalCategory::BreakdownAndConversion,
@@ -1550,6 +1547,7 @@ mod tests {
         ).unwrap();
         let snapshot = SnapshotId::new("snapshot:multi-port-test").unwrap();
         let extent = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+        let two = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap());
         let proposal = TransformationProposal::new_with_port_effects(
             request.id().clone(), definition.id().clone(), 1, snapshot.clone(), extent,
             vec![
@@ -1560,10 +1558,13 @@ mod tests {
                 TransformationOutputEffect::new("product", "organism:1/products", product, extent).unwrap(),
                 TransformationOutputEffect::new("coproduct", "organism:1/products", coproduct, extent).unwrap(),
             ],
-            vec![],
+            vec![
+                TransformationConstituentBalance::new("C", two, two).unwrap(),
+                TransformationConstituentBalance::new("H", two, two).unwrap(),
+            ],
             TransformationAtpEffect::neutral(),
         ).unwrap();
-        let context = TransformationEvaluationContext::new(&profile, &snapshot, None);
+        let context = TransformationEvaluationContext::new(&profile, &snapshot, Some(&catalog));
         let evaluation = TransformationEngine::evaluate(
             &definition, &request, &context, TransformationRuleResult::proposed(proposal),
         );
