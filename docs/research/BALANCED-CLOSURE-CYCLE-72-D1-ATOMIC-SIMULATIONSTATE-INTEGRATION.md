@@ -29,4 +29,6 @@ The method does not close D1 feasibility or any M1 gate. It does not demonstrate
 
 ## Validation
 
-The first implementation commit triggered CI run [#47684375053](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47684375053). GUI typecheck/build passed and all 221 workspace tests passed; Rust Clippy failed solely because two unused imports were present in that commit. Those imports were removed in the immediately following source commit. A fresh CI run is required to verify the resulting branch state; no passing result is claimed yet.
+The initial implementation CI run exposed two unused imports, which were removed. The next run exposed one Clippy-only redundant-closure warning in the typed error mapping; this was corrected by passing the enum constructor directly. Final source commit `0cb45565b1cba8fae6a617c477a17c8fb3ea035f` passed GitHub Actions run [#47684987275](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47684987275): Rust formatting, Clippy, all 221 workspace tests, and GUI typecheck/build passed.
+
+The run verifies compilation and existing test coverage, but it does not yet include a direct end-to-end test that constructs a fully eligible founder, issues a D1 proposal, and calls this new `SimulationState` entry point. Such a test remains a follow-up, as does runtime evidence of sustained D1 operation.
