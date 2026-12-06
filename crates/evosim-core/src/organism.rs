@@ -1973,6 +1973,15 @@ mod tests {
         ).unwrap()
     }
 
+    fn evidence<T>(
+        profile: &ProfileId,
+        unit: &str,
+        status: ParameterStatus,
+        value: T,
+    ) -> EvidenceValue<T> {
+        EvidenceValue::new(status, Some(value), cytosol_provenance(profile, unit), profile).unwrap()
+    }
+
 
 
     #[test]
