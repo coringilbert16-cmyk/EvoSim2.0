@@ -21,7 +21,7 @@ The installer is written to `release/`. The application installs per-user and st
 4. Once cloning completes, select **Setup dependencies** in the project launcher (`evosim.ps1 setup`) or use the setup command in the repository.
 5. Use the desktop controls for sync, verification, Rust executable and GUI preview.
 
-The app requires Git for Windows, PowerShell and the project toolchain (Rust stable/MSVC, Node.js 22, Python 3.11+). The dependency action creates a repository-local Python environment and installs Python development extras and GUI dependencies. Rust dependencies are fetched by Cargo during verification/build.
+The app checks local prerequisites in its System readiness panel. It requires Git for Windows to clone, PowerShell to run tasks, Rust stable/MSVC for the engine, Node.js 24 LTS for the GUI, and Python 3.11+ for analysis tests. The dependency action creates a repository-local Python environment and installs Python development extras and GUI dependencies. Rust dependencies are fetched by Cargo during verification/build.
 
 ## Safety and boundaries
 
