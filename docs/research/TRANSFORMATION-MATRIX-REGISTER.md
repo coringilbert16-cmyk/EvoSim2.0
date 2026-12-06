@@ -4728,3 +4728,8 @@ A literature-backed candidate archetype now exists: *Zymomonas mobilis* Glf. The
 ### BCC69 — Profile machinery-class requirement link
 
 The profile catalog now represents required coarse machinery classes separately from exact-version capability requirements. This preserves the existing M1 machinery-class baseline without inventing capability IDs. Founder validation checks class presence; functional host validation remains in the M1 baseline gate. No D1–D10 mapping or executable process route is implied. See `BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md`.
+
+
+### BCC70 — Explicit environmental phase material allocation
+
+Patch material stock can now be partitioned by explicit physical phase and reconciled exactly against aggregate ID/version/quantity. This provides an aqueous allocation source for later D1 free-substrate evidence but does not itself establish free/unbound availability or transport. See `BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md`.
