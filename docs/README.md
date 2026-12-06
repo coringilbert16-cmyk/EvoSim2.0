@@ -256,3 +256,8 @@ See [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND
 ### BCC69 — Profile machinery-class reconciliation
 
 `research/BALANCED-CLOSURE-CYCLE-69-PROFILE-MACHINERY-CLASS-RECONCILIATION.md` records the separate profile representation for the M1 baseline's coarse machinery classes.
+
+
+### BCC70 — Phase-partitioned patch material inventories
+
+`research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md` records exact-version, quantity-basis-preserving phase allocation for patch material stock.
