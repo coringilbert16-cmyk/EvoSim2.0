@@ -1,10 +1,16 @@
 # Windows local development and Control Center
 
-**Status:** First usable local orchestration layer; not yet a packaged desktop application.  
+**Status:** PowerShell orchestration layer plus Windows desktop Control Center source; installer packaging and Windows acceptance remain pending.  
 **Scope:** Local repository sync, dependency setup, verification, Rust executable launch and GUI launch.  
 **Simulation authority:** `crates/evosim-core`; this tooling does not change scientific behavior.
 
-## First-time setup
+## Preferred user workflow
+
+The intended end-user experience is the packaged **EvoSim2.0 Control Center** installer. It will clone the approved branch into `Documents/EvoSim2.0`, install project dependencies, and provide buttons for safe sync, verification, simulation launch and GUI launch. The installer is not yet available; do not download the repository to set up the unfinished application.
+
+For maintainers building the installer from source, see [the Control Center build guide](../control-center/README.md).
+
+## First-time setup (manual fallback / developer workflow)
 
 1. Install Git for Windows.
 2. Install Rust stable with [rustup](https://rustup.rs/). The installer should include the MSVC toolchain; install the Visual Studio Build Tools C++ workload if Rust reports a missing linker.
