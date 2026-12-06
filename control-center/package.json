@@ -1,6 +1,6 @@
 {
   "name": "evosim2-control-center",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Windows desktop control center for EvoSim2.0",
   "main": "main.cjs",
@@ -17,9 +17,28 @@
   "build": {
     "appId": "org.evosim2.controlcenter",
     "productName": "EvoSim2.0 Control Center",
-    "directories": { "output": "release" },
-    "files": ["main.cjs", "preload.cjs", "index.html", "renderer.js", "styles.css", "package.json"],
-    "win": { "target": ["nsis"], "artifactName": "EvoSim2-Control-Center-${version}-Setup.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "EvoSim2-Control-Center-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
