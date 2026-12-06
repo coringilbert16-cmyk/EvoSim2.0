@@ -78,8 +78,8 @@ If sync refuses because the working tree is dirty, inspect `git status` and comm
 - The Rust executable is a foundation demonstration: it constructs a small demonstration world and advances the simulation clock by one tick. It does not yet run sustained M1 biological life.
 - The React GUI currently uses a preview adapter and is not connected to the Rust engine. Launching the GUI does not launch a biological simulation.
 - Python tests are run locally by this control script but are not currently included in the checked-in GitHub Actions workflow.
-- This is a PowerShell command/menu interface, not yet a packaged Windows desktop GUI/installer. Tauri or another desktop shell should be added only after this orchestration contract is exercised locally.
-- No Windows test execution is claimed until the user runs the commands on a Windows machine and returns the logs.
+- The Electron Windows Control Center source is now present in `control-center/`, including prerequisite diagnostics and repository/task controls. Its installer is not yet built or validated; do not download the repository to assemble it.
+- The Control Center's JavaScript source has passed syntax parsing in the available V8 environment, but this is not a supported Node 24 test, Electron runtime test, Windows build, or clean-install acceptance result.
 
 ## Acceptance checklist
 
