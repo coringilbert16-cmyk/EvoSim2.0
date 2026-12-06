@@ -4787,3 +4787,14 @@ The existing BCC74 contract is implemented in `crates/evosim-core/src/d1_integra
 **Verification:** commit `ca4e121f8867a55c7be33c4a3bd74ad6dcdb47a9`; [CI #47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543). Formatting, Clippy, all 229 workspace tests and GUI typecheck/build passed.
 
 **Interpretation:** this proves the narrow public D1 proposal-to-atomic-commit integration and its tested rejection boundaries. It does not supply D1 kinetics, physical feasibility, sustained flux or the universal shared Transformation Engine. D2–D8 remain unimplemented. No M1 viability claim follows.
+
+
+### BCC79 — Independent port-effect proposal and shared validation implementation — 2026-12-06
+
+**Source correction:** the earlier BCC77 source-audit paragraph stating that no executable shared Transformation Engine was present is superseded. The current Rust source contains the shared profile/snapshot/port/stoichiometry/constituent/ATP validator. `TransformationProposal` now supports independently represented input and output effects with explicit owner references, so a conversion can declare multiple inputs and multiple distinct outputs (including product, coproduct, residual or waste ports) without artificial one-to-one pairing. Legacy paired `TransformationMaterialTransfer` proposals remain supported for existing callers.
+
+The independent-port validator checks each effect against its exact definition port, material reference, quantity basis and stoichiometric coefficient × extent; rejects duplicate/unknown effects and missing required ports; and validates the elemental constituent ledger against the run-retained material catalog. The existing ATP specification check applies unchanged.
+
+**Regression and evidence:** a two-input / product-plus-coproduct proposal is evaluated with explicit elemental closure. Commit `2b0ae8f36c576d887b8e4d2205eec4ca1b5cf928`; [CI #47705810336](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47705810336) passed formatting, Clippy, 258 workspace tests and GUI typecheck/build.
+
+**Boundary:** this is a proposal and validation capability, not a generalized runtime effect applier. Independent port effects are not yet staged across their environmental/acquired/R-pool/product/ATP/structure owners or committed through a complete generic operation path. The narrow R6-to-product public commit path and its synthetic test fixture do not establish the production D2 route. D3 release and D4–D8 execution remain open. No route chemistry, material species, energy coupling, coefficient or kinetic law is newly approved. The existing Development Roadmap remains the sole checklist; no milestone or viability status changes.
