@@ -23,4 +23,4 @@ Source changes and test source were committed. GitHub Actions execution is unava
 
 ## Next implementation
 
-Continue the D1 environment evidence chain without inferring dissolved availability from aggregate patch stock. Add explicit phase-partitioned material accounting with exact material ID/version and quantity basis, then bind free aqueous substrate evidence to that authoritative phase ledger. Keep mass-to-mole conversion blocked unless a compatible sourced molecular-mass property is introduced. Internal free substrate must likewise be derived from authoritative organism-owned compartment state, not copied from R6 totals.
+Continue the D1 environment evidence chain without inferring dissolved availability from aggregate patch stock. The external aqueous evidence binding is implemented in BCC72. Remaining work is to connect that binding to the D1 evaluator and phase-aware uptake transaction, then establish internal free substrate from authoritative organism-owned compartment state rather than copying R6 totals. Mass-to-mole conversion remains blocked unless a compatible sourced molecular-mass property is introduced.

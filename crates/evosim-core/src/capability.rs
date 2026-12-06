@@ -946,6 +946,74 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn external_free_substrate_binding_rejects_missing_phase_partition() {
+        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes};
+        use crate::identity::PatchId;
+        use crate::material::MaterialInventoryEntry;
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue, TemperatureKelvin, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:unpartitioned").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                glucose, 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(), PhValue::new(7.0).unwrap(), None,
+            ),
+        ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(2.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        ).unwrap());
+        assert_eq!(
+            PatchBoundExternalFreeSubstrate::new(
+                &patch, external_free_state(&profile, 1.0, 2.0),
+            ),
+            Err(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)
+        );
+    }
+
+    #[test]
+    fn external_free_substrate_binding_rejects_material_allocated_only_to_solids() {
+        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes, PhaseMaterialInventoryEntry};
+        use crate::identity::PatchId;
+        use crate::material::MaterialInventoryEntry;
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue, TemperatureKelvin, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap());
+        let patch = Patch::new(
+            PatchId::new("patch:solid-glucose").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(glucose.clone(), 1, quantity).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(), PhValue::new(7.0).unwrap(), None,
+            ),
+        ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(2.0).unwrap(),
+            VolumeCubicMetre::new(0.5).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        ).unwrap()).with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                glucose, 1, PatchMaterialPhase::MineralSolid, quantity,
+            ).unwrap(),
+        ]).unwrap();
+        assert_eq!(
+            PatchBoundExternalFreeSubstrate::new(
+                &patch, external_free_state(&profile, 1.0, 2.0),
+            ),
+            Err(CapabilityDefinitionError::ExternalSubstrateNotInAqueousPhase)
+        );
+    }
+
     #[test]
     fn external_free_substrate_binding_rejects_amount_above_aqueous_stock() {
         use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
