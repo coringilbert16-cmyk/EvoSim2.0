@@ -8,7 +8,7 @@
 use std::fmt;
 
 use crate::{
-    environment::{EnvironmentError, PatchCoordinate, SpatialOccupancy, World},
+    environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
     identity::{MaterialDefinitionId, OrganismId, PatchId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
@@ -82,9 +82,31 @@ impl SimulationRuntimeState {
         let source_index = patch.material_inventories().iter()
             .position(|entry| entry.material_id() == material_id)
             .ok_or(RuntimeStateError::SourceMaterialNotFound)?;
+        let organism = &self.organisms[organism_index];
+        if !organism.spatial_state().footprint().contains(patch_coordinate) {
+            return Err(RuntimeStateError::OrganismDoesNotOccupySourcePatch);
+        }
         let source_entry = &patch.material_inventories()[source_index];
         if source_entry.material_version() != material_version {
             return Err(RuntimeStateError::MaterialVersionMismatch);
+        }
+        let MaterialQuantity::Amount(requested_amount) = quantity else {
+            return Err(RuntimeStateError::D1RequiresMolarAmount);
+        };
+        let phase_allocations = patch.phase_material_inventories()
+            .ok_or(RuntimeStateError::PhasePartitionUnresolved)?;
+        let phase_index = phase_allocations.iter().position(|entry| {
+            entry.material_id() == material_id && entry.material_version() == material_version
+        }).ok_or(RuntimeStateError::AqueousSourceUnavailable)?;
+        let phase_entry = &phase_allocations[phase_index];
+        if phase_entry.phase() != PatchMaterialPhase::Aqueous {
+            return Err(RuntimeStateError::SourceNotAqueous);
+        }
+        let MaterialQuantity::Amount(phase_amount) = phase_entry.quantity() else {
+            return Err(RuntimeStateError::D1RequiresMolarAmount);
+        };
+        if phase_amount.value() < requested_amount.value() {
+            return Err(RuntimeStateError::Quantity(QuantityError::Negative));
         }
 
         let source_quantity_before = source_entry.quantity();
@@ -99,10 +121,25 @@ impl SimulationRuntimeState {
                 source_remainder,
             )?;
         }
-        let replacement_patch = patch.clone().with_material_inventories(source_entries)?;
+        let phase_remainder = phase_entry.quantity().checked_sub(quantity)?;
+        let mut next_phase_allocations = phase_allocations.to_vec();
+        if material_quantity_is_zero(phase_remainder) {
+            next_phase_allocations.remove(phase_index);
+        } else {
+            next_phase_allocations[phase_index] = PhaseMaterialInventoryEntry::new(
+                material_id.clone(), material_version, PatchMaterialPhase::Aqueous, phase_remainder,
+            )?;
+        }
+        let mut replacement_patch = Patch::new(
+            patch.id().clone(), patch.coordinate(), source_entries, patch.conditions(),
+        )?;
+        if let Some(volumes) = patch.phase_volumes() {
+            replacement_patch = replacement_patch.with_phase_volumes(*volumes);
+        }
+        let replacement_patch = replacement_patch.with_phase_material_inventories(next_phase_allocations)?;
         let replacement_world = self.world.replace_patch(replacement_patch)?;
 
-        let organism = &self.organisms[organism_index];
+
         let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
         let mut destination_entries = match r6.contents() {
             ResourcePoolContents::Present(entries) => entries.clone(),
@@ -218,6 +255,11 @@ pub enum RuntimeStateError {
     MaterialVersionMismatch,
     UnresolvedR6,
     NonPositiveTransfer,
+    D1RequiresMolarAmount,
+    PhasePartitionUnresolved,
+    AqueousSourceUnavailable,
+    SourceNotAqueous,
+    OrganismDoesNotOccupySourcePatch,
     Quantity(QuantityError),
     MaterialDefinition(MaterialDefinitionError),
     ResourcePool(ResourcePoolError),
@@ -249,6 +291,11 @@ impl fmt::Display for RuntimeStateError {
             Self::MaterialVersionMismatch => f.write_str("source and destination material definition versions must match exactly"),
             Self::UnresolvedR6 => f.write_str("R6 contents are unresolved; transfer cannot safely credit them"),
             Self::NonPositiveTransfer => f.write_str("material transfer quantity must be positive"),
+            Self::D1RequiresMolarAmount => f.write_str("D1 glucose acquisition requires an explicitly molar quantity basis"),
+            Self::PhasePartitionUnresolved => f.write_str("D1 acquisition requires a complete, reconciled patch phase partition"),
+            Self::AqueousSourceUnavailable => f.write_str("the exact material version has no phase allocation in the source patch"),
+            Self::SourceNotAqueous => f.write_str("D1 acquisition can debit only an explicitly aqueous material allocation"),
+            Self::OrganismDoesNotOccupySourcePatch => f.write_str("organism footprint does not include the source patch"),
             Self::Quantity(error) => write!(f, "material transfer quantity validation failed: {error}"),
             Self::MaterialDefinition(error) => write!(f, "material inventory entry validation failed: {error}"),
             Self::ResourcePool(error) => write!(f, "organism resource pool validation failed: {error}"),
@@ -297,6 +344,7 @@ mod tests {
             LengthMetre::new(2.0).unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
         ).unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
         let patch = Patch::new(
             PatchId::new("patch:0").unwrap(),
             PatchCoordinate::new(0, 0),
@@ -309,7 +357,12 @@ mod tests {
                 PhValue::new(7.0).unwrap(),
                 Some(PressurePascal::new(101_325.0).unwrap()),
             ),
-        ).unwrap();
+        ).unwrap().with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                glucose, 1, PatchMaterialPhase::Aqueous,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            ).unwrap(),
+        ]).unwrap();
         World::new(
             WorldId::new("world:test").unwrap(),
             geometry,
