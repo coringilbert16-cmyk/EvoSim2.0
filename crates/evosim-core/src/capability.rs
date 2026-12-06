@@ -1519,7 +1519,7 @@ mod tests {
             Some(AmountOfSubstanceMol::new(0.125).unwrap()),
             provenance(&profile, "mol"), &profile,
         ).unwrap();
-        let proposal = D1AcquisitionProposal::from_evaluation(&context, &evaluation, amount).unwrap();
+        let proposal = D1AcquisitionProposal::from_evaluation(&context, &evaluation, amount.clone()).unwrap();
         assert_eq!(proposal.snapshot_id(), &snapshot);
         assert_eq!(proposal.organism_id(), &organism_id);
         assert_eq!(proposal.source_patch_id(), patch.id());
