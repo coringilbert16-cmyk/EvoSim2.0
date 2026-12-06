@@ -1,6 +1,6 @@
 # Windows local development and Control Center
 
-**Status:** PowerShell orchestration layer plus Windows desktop Control Center source; installer packaging and Windows acceptance remain pending.  
+**Status:** PowerShell orchestration layer and one-click Windows bootstrap are committed; first real Windows acceptance run remains pending. Standalone installer packaging is optional.  
 **Scope:** Local repository sync, dependency setup, verification, Rust executable launch and GUI launch.  
 **Simulation authority:** `crates/evosim-core`; this tooling does not change scientific behavior.
 
@@ -78,12 +78,13 @@ If sync refuses because the working tree is dirty, inspect `git status` and comm
 - The Rust executable is a foundation demonstration: it constructs a small demonstration world and advances the simulation clock by one tick. It does not yet run sustained M1 biological life.
 - The React GUI currently uses a preview adapter and is not connected to the Rust engine. Launching the GUI does not launch a biological simulation.
 - Python tests are run locally by this control script but are not currently included in the checked-in GitHub Actions workflow.
-- The Electron Windows Control Center source is now present in `control-center/`, including prerequisite diagnostics and repository/task controls. Its installer is not yet built or validated; do not download the repository to assemble it.
+- The Electron Windows Control Center source and `START-CONTROL-CENTER.bat` bootstrap are present. The bootstrap itself has not yet been exercised on a real Windows machine.
 - The Control Center's JavaScript source has passed syntax parsing in the available V8 environment, but this is not a supported Node 24 test, Electron runtime test, Windows build, or clean-install acceptance result.
 
 ## Acceptance checklist
 
-- [ ] Clone the repository on Windows.
+- [ ] Download/extract the repository ZIP on Windows and launch `START-CONTROL-CENTER.bat`.
+- [ ] Complete the first clone into Documents from the app.
 - [ ] Complete dependency setup.
 - [ ] Run repository status.
 - [ ] Sync a clean branch successfully.
