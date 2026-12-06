@@ -1,7 +1,7 @@
 # BCC72 — D1 acquisition through the SimulationState atomic commit boundary
 
 **Date:** 2026-12-06  
-**Status:** Source added; CI follow-up required after lint-only failure on the first implementation commit.
+**Status:** Implemented and CI-verified. Direct end-to-end coverage of the `SimulationState` commit entry point remains open.
 
 ## Finding
 
