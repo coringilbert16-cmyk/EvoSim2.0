@@ -307,14 +307,19 @@ impl CompartmentFreeSubstrateState {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PatchBoundExternalFreeSubstrate {
     patch_id: PatchId,
+    snapshot_revision: u64,
     state: CompartmentFreeSubstrateState,
 }
 
 impl PatchBoundExternalFreeSubstrate {
     pub fn new(
         patch: &Patch,
+        snapshot_revision: u64,
         state: CompartmentFreeSubstrateState,
     ) -> Result<Self, CapabilityDefinitionError> {
+        if snapshot_revision == 0 {
+            return Err(CapabilityDefinitionError::InvalidStateRevision);
+        }
         if state.compartment() != SubstrateCompartment::ExternalAqueous {
             return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
         }
@@ -351,10 +356,11 @@ impl PatchBoundExternalFreeSubstrate {
             }
         }
 
-        Ok(Self { patch_id: patch.id().clone(), state })
+        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state })
     }
 
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
+    pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
@@ -465,6 +471,7 @@ pub struct D1EvaluationContext<'a> {
     pub definition: &'a CapabilityRealizerDefinition,
     pub instance: &'a CapabilityInstanceState,
     pub free_substrate: &'a FreeSubstrateGradientState,
+    pub external_source: Option<&'a PatchBoundExternalFreeSubstrate>,
     pub chemical_activity: Option<&'a ChemicalActivityGradientState>,
     pub membrane_area: Option<&'a EvidenceValue<AreaSquareMetre>>,
     pub realizer: &'a FunctionalRealizerState,
@@ -486,6 +493,8 @@ pub enum D1EvaluationReason {
     ExpressionUnresolved,
     ExpressionAbsent,
     FreeSubstrateUnresolved,
+    ExternalSourceUnresolved,
+    ExternalSourceMismatch,
     SubstrateNotAccepted,
     ActivityEvidenceUnresolved,
     ActivityGradientNotInward,
@@ -557,6 +566,14 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     };
     if !definition.accepted_substrates().value().is_some_and(|ids| ids.iter().any(|item| item.material_id() == material_id && Some(item.material_version()) == context.free_substrate.external().material_version())) {
         return blocked(D1EvaluationReason::SubstrateNotAccepted);
+    }
+    let Some(external_source) = context.external_source else {
+        return unresolved(D1EvaluationReason::ExternalSourceUnresolved);
+    };
+    if external_source.snapshot_revision() != context.state_revision
+        || external_source.state() != context.free_substrate.external()
+    {
+        return blocked(D1EvaluationReason::ExternalSourceMismatch);
     }
     let Some(activity) = context.chemical_activity else {
         return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
@@ -715,6 +732,7 @@ impl CapabilityInstanceState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CapabilityDefinitionError {
     InvalidVersion,
+    InvalidStateRevision,
     ProfileScopeMismatch,
     UnresolvedValueHasPayload,
     ResolvedValueMissing,
@@ -743,6 +761,7 @@ impl std::fmt::Display for CapabilityDefinitionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidVersion => f.write_str("capability and response-law versions must be nonzero"),
+            Self::InvalidStateRevision => f.write_str("external substrate binding requires a nonzero state revision"),
             Self::ProfileScopeMismatch => f.write_str("capability evidence provenance must match its profile scope"),
             Self::UnresolvedValueHasPayload => f.write_str("unresolved capability evidence cannot carry a value"),
             Self::ResolvedValueMissing => f.write_str("resolved capability evidence must carry a value"),
@@ -910,7 +929,7 @@ mod tests {
             AmountOfSubstanceMol::new(5.0).unwrap(),
         ));
         let binding = PatchBoundExternalFreeSubstrate::new(
-            &patch, external_free_state(&profile, 2.0, 2.0),
+            &patch, 1, external_free_state(&profile, 2.0, 2.0),
         ).unwrap();
 
         assert_eq!(binding.patch_id(), patch.id());
@@ -941,7 +960,7 @@ mod tests {
         // is treated as an aqueous concentration denominator.
         let state = external_free_state(&profile, 1.0, 2.0);
         assert_eq!(
-            PatchBoundExternalFreeSubstrate::new(&patch, state),
+            PatchBoundExternalFreeSubstrate::new(&patch, 1, state),
             Err(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)
         );
     }
@@ -973,7 +992,7 @@ mod tests {
         ).unwrap());
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, external_free_state(&profile, 1.0, 2.0),
+                &patch, 1, external_free_state(&profile, 1.0, 2.0),
             ),
             Err(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)
         );
@@ -1193,6 +1212,7 @@ mod tests {
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
+            external_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
@@ -1310,6 +1330,7 @@ mod tests {
             definition: &definition,
             instance: &instance,
             free_substrate: &free_substrate,
+            external_source: None,
             chemical_activity: None,
             membrane_area: None,
             realizer: &realizer,
