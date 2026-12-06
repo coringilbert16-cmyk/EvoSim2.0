@@ -1,7 +1,7 @@
 # BCC71 — D1 proposal bound to independently evidenced free substrate
 
 **Date:** 2026-12-06  
-**Status:** Source implementation added; CI/local verification pending.
+**Status:** Source implementation verified by GitHub CI on 2026-12-06.
 
 ## Finding
 
@@ -23,4 +23,4 @@ No transporter species, kinetic coefficient, membrane area, biological quantity,
 
 ## Validation
 
-A focused regression test was added. The source change was committed on `implementation/step-0-foundation`; verification must be established from a passing Rust CI/local run before treating the change as validated. No M1 gate or checklist item is closed by this change.
+A focused regression test was added. Commit `dae2efe0e5adc4a2b0062141b93b580df353808e` passed GitHub Actions run [#47683720759](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47683720759): Rust engine (including formatting, Clippy and workspace tests) and GUI typecheck/build jobs both completed successfully. The documentation-only follow-up does not change the tested source. No M1 gate or checklist item is closed by this change.
