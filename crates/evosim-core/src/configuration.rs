@@ -452,17 +452,31 @@ pub struct PatchMaterialInventoryMetadata {
     required: bool,
 }
 
+/// Constructor input for one patch/material inventory metadata record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchMaterialInventoryMetadataInput {
+    pub patch_id: PatchId,
+    pub material_id: MaterialDefinitionId,
+    pub material_version: u32,
+    pub quantity_basis: MaterialQuantityBasis,
+    pub state: MaterialInventoryState,
+    pub status: ParameterStatus,
+    pub provenance: ParameterProvenance,
+    pub required: bool,
+}
+
 impl PatchMaterialInventoryMetadata {
-    pub fn new(
-        patch_id: PatchId,
-        material_id: MaterialDefinitionId,
-        material_version: u32,
-        quantity_basis: MaterialQuantityBasis,
-        state: MaterialInventoryState,
-        status: ParameterStatus,
-        provenance: ParameterProvenance,
-        required: bool,
-    ) -> Result<Self, ConfigurationError> {
+    pub fn new(input: PatchMaterialInventoryMetadataInput) -> Result<Self, ConfigurationError> {
+        let PatchMaterialInventoryMetadataInput {
+            patch_id,
+            material_id,
+            material_version,
+            quantity_basis,
+            state,
+            status,
+            provenance,
+            required,
+        } = input;
         if material_version == 0 {
             return Err(ConfigurationError::ZeroMaterialVersion);
         }
@@ -1407,22 +1421,22 @@ mod tests {
         )
         .unwrap();
         let profile_id = base.profile_id().clone();
-        let inventory_metadata = PatchMaterialInventoryMetadata::new(
-            PatchId::new("patch-0-0").unwrap(),
-            MaterialDefinitionId::new(material_id).unwrap(),
+        let inventory_metadata = PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
+            patch_id: PatchId::new("patch-0-0").unwrap(),
+            material_id: MaterialDefinitionId::new(material_id).unwrap(),
             material_version,
-            MaterialQuantityBasis::AmountOfSubstance,
-            MaterialInventoryState::Present,
-            ParameterStatus::Approved,
-            ParameterProvenance::new(
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: ParameterProvenance::new(
                 "mol",
                 "test fixture",
                 "explicit patch-local inventory amount",
                 profile_id,
             )
             .unwrap(),
-            true,
-        )
+            required: true,
+        })
         .unwrap();
         EnvironmentConfiguration::new(base.metadata().clone(), base.parameters().clone(), world)
             .with_patch_condition_metadata(base.patch_condition_metadata().to_vec())
@@ -2052,53 +2066,53 @@ mod tests {
             )
             .unwrap()
         };
-        let present = PatchMaterialInventoryMetadata::new(
-            PatchId::new("patch-0-0").unwrap(),
-            material.clone(),
-            1,
-            MaterialQuantityBasis::AmountOfSubstance,
-            MaterialInventoryState::Present,
-            ParameterStatus::Approved,
-            provenance(),
-            true,
-        )
+        let present = PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
+            patch_id: PatchId::new("patch-0-0").unwrap(),
+            material_id: material.clone(),
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(),
+            required: true,
+        })
         .unwrap();
-        let absent = PatchMaterialInventoryMetadata::new(
-            PatchId::new("patch-0-0").unwrap(),
-            material.clone(),
-            1,
-            MaterialQuantityBasis::AmountOfSubstance,
-            MaterialInventoryState::ExplicitlyAbsent,
-            ParameterStatus::Approved,
-            provenance(),
-            false,
-        )
+        let absent = PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
+            patch_id: PatchId::new("patch-0-0").unwrap(),
+            material_id: material.clone(),
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::ExplicitlyAbsent,
+            status: ParameterStatus::Approved,
+            provenance: provenance(),
+            required: false,
+        })
         .unwrap();
-        let unresolved = PatchMaterialInventoryMetadata::new(
-            PatchId::new("patch-0-0").unwrap(),
-            material,
-            1,
-            MaterialQuantityBasis::AmountOfSubstance,
-            MaterialInventoryState::Unresolved,
-            ParameterStatus::Unresolved,
-            provenance(),
-            false,
-        )
+        let unresolved = PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
+            patch_id: PatchId::new("patch-0-0").unwrap(),
+            material_id: material,
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Unresolved,
+            status: ParameterStatus::Unresolved,
+            provenance: provenance(),
+            required: false,
+        })
         .unwrap();
         assert_eq!(present.state(), MaterialInventoryState::Present);
         assert_eq!(absent.state(), MaterialInventoryState::ExplicitlyAbsent);
         assert_eq!(unresolved.state(), MaterialInventoryState::Unresolved);
         assert_eq!(
-            PatchMaterialInventoryMetadata::new(
-                PatchId::new("patch-0-0").unwrap(),
-                MaterialDefinitionId::new("material:test").unwrap(),
-                1,
-                MaterialQuantityBasis::AmountOfSubstance,
-                MaterialInventoryState::Unresolved,
-                ParameterStatus::Approved,
-                provenance(),
-                false,
-            ),
+            PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
+                patch_id: PatchId::new("patch-0-0").unwrap(),
+                material_id: MaterialDefinitionId::new("material:test").unwrap(),
+                material_version: 1,
+                quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+                state: MaterialInventoryState::Unresolved,
+                status: ParameterStatus::Approved,
+                provenance: provenance(),
+                required: false,
+            }),
             Err(ConfigurationError::PatchMaterialInventoryStateStatusMismatch)
         );
     }
