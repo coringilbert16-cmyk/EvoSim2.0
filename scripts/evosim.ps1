@@ -108,7 +108,7 @@ function Verify-All {
     Require-Command python "Install Python 3.11+ from https://www.python.org/downloads/."
     Invoke-Logged "Rust formatting" { cargo fmt --all -- --check } | Out-Null
     Invoke-Logged "Rust Clippy" { cargo clippy --workspace --all-targets -- -D warnings } | Out-Null
-    Invoke-Logged "Rust workspace tests" { cargo test --workspace } | Out-Null
+    Invoke-Logged "Rust workspace tests" { cargo test --workspace } | Out-Null\n    $ControlCenter = Join-Path $RepoRoot "control-center"\n    if (Test-Path (Join-Path $ControlCenter "package.json")) {\n        Push-Location $ControlCenter\n        try { Invoke-Logged "Desktop application JavaScript syntax" { npm run test --if-present } | Out-Null }\n        finally { Pop-Location }\n    }
     if (-not (Test-Path (Join-Path $WebRoot "node_modules"))) {
         Write-Host "GUI dependencies missing. Run .\evosim.ps1 setup first." -ForegroundColor Yellow
         $script:Failures += "GUI dependencies not installed"
