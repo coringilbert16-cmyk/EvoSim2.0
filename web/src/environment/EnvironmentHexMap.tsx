@@ -55,6 +55,12 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
   const min = values.length ? Math.min(...values) : 0;
   const max = values.length ? Math.max(...values) : 0;
   const selected = environment.patches.find((p) => p.patchId === selectedId) ?? environment.patches[0];
+  const neighborCoordinates = useMemo(() => {
+    if (!selected) return new Set<string>();
+    return new Set([
+      [1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1],
+    ].map(([dq, dr]) => `${selected.q + dq},${selected.r + dr}`));
+  }, [selected?.q, selected?.r]);
   const materials = [...new Map(environment.patches.flatMap((p) => p.materials)
     .map((m) => [m.materialId, m])).values()];
 
@@ -89,11 +95,12 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
         </div>
       </div>
       <div className="hex-map-wrap">
-        {positioned.length ? <svg className="hex-map" viewBox={`${bounds.minX} ${bounds.minY} ${bounds.width / scale} ${bounds.height / scale}`} role="group" aria-label="Hexagonal environment map">
+        {positioned.length ? <svg className="hex-map" viewBox={`${bounds.minX + (bounds.width - bounds.width / scale) / 2} ${bounds.minY + (bounds.height - bounds.height / scale) / 2} ${bounds.width / scale} ${bounds.height / scale}`} role="group" aria-label="Hexagonal environment map">
           {positioned.map(({ patch, x, y }) => {
             const value = valueFor(patch, layer, material);
             const active = selected?.patchId === patch.patchId;
-            return <g key={patch.patchId} className={`hex-patch ${active ? "selected" : ""}`}
+            const adjacent = neighborCoordinates.has(`${patch.q},${patch.r}`);
+            return <g key={patch.patchId} className={`hex-patch ${active ? "selected" : ""} ${adjacent ? "adjacent" : ""}`}
               onClick={() => setSelectedId(patch.patchId)} role="button" tabIndex={0}
               aria-label={`Patch ${patch.q}, ${patch.r}; ${formatValue(value)}`}
               onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedId(patch.patchId); }}>
@@ -112,7 +119,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
         <span>{environment.patches.length} patches</span>
       </div>
       {selected && <section className="patch-inspector">
-        <div className="panel-heading"><div><p className="eyebrow">SELECTED PATCH</p><h4>{selected.patchId} <small>({selected.q}, {selected.r})</small></h4></div></div>
+        <div className="panel-heading"><div><p className="eyebrow">SELECTED PATCH</p><h4>{selected.patchId} <small>({selected.q}, {selected.r})</small></h4><p className="muted">{environment.patches.filter((patch) => neighborCoordinates.has(`${patch.q},${patch.r}`)).length} extant neighboring patches of 6 possible</p></div></div>
         <div className="condition-grid">
           {(["temperature", "pH", "pressure"] as const).map((key) => <div key={key}><label>{key === "pH" ? "PH" : key.toUpperCase()}</label><strong>{formatValue(selected.conditions[key])}</strong></div>)}
         </div>
