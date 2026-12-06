@@ -11,7 +11,7 @@ function updateTaskUi() {
   $("taskState").textContent = activeTasks.size ? `Running: ${[...activeTasks].join(", ")}` : "Idle";
   $("stop").disabled = activeTasks.size === 0;
   $("dependencies").disabled = !window.repoReady || activeTasks.has("setup");
-  $("sync").disabled = !window.repoReady || window.repoDirty || activeTasks.has("sync");
+  $("sync").disabled = !window.repoReady || activeTasks.has("sync");
   $("verify").disabled = !window.repoReady || activeTasks.has("verify");
   $("sim").disabled = !window.repoReady || activeTasks.has("sim");
   $("gui").disabled = !window.repoReady || activeTasks.has("gui");
@@ -57,12 +57,12 @@ async function refresh() {
       : !s.exists ? "Existing folder is not a Git clone — will not overwrite"
       : !s.trusted ? "Unexpected repository remote"
       : s.branch !== "implementation/step-0-foundation" ? "Unexpected branch"
-      : s.dirty ? "Repository ready · local changes"
+      : s.dirty ? "Repository ready · local changes will be preserved during sync"
       : "Repository ready";
     $("repoState").textContent = state;
     $("branch").textContent = `Branch: ${s.branch || "—"}`;
     $("commit").textContent = `Commit: ${s.commit || "—"}`;
-    $("dirty").textContent = `Working tree: ${s.exists ? (s.dirty ? "modified" : "clean") : "—"}`;
+    $("dirty").textContent = `Working tree: ${s.exists ? (s.dirty ? "modified · auto-preserved on sync" : "clean") : "—"}`;
     $("setup").textContent = s.folderExists ? "Project folder already exists" : "Clone project once";
     updateTaskUi();
   } catch (e) {
