@@ -1333,7 +1333,7 @@ mod tests {
             TransformationRuleResult::proposed(proposal),
         );
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
-        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::IdentityTransferMismatch));
+        assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::StoichiometricExtentMismatch));
     }
     fn d2_definition() -> TransformationDefinition {
         let profile = ProfileId::new("profile:d2-engine-test").unwrap();
