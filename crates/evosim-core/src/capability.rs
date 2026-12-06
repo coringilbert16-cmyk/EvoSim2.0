@@ -555,6 +555,10 @@ pub struct D1AcquisitionProposal {
     source_patch_id: PatchId,
     capability_id: CapabilityId,
     capability_definition_version: u32,
+    profile_id: ProfileId,
+    host_structure_id: StructureId,
+    external_state: CompartmentFreeSubstrateState,
+    internal_state: CompartmentFreeSubstrateState,
     response_law_id: String,
     response_law_version: u32,
     material_id: MaterialDefinitionId,
@@ -607,6 +611,10 @@ impl D1AcquisitionProposal {
             source_patch_id: external.patch_id().clone(),
             capability_id: context.definition.capability_id().clone(),
             capability_definition_version: context.definition.definition_version(),
+            profile_id: context.definition.profile_id().clone(),
+            host_structure_id: context.instance.host_structure().clone(),
+            external_state: external.state().clone(),
+            internal_state: internal.state().clone(),
             response_law_id: response_law.law_id().to_owned(),
             response_law_version: response_law.law_version(),
             material_id,
@@ -620,6 +628,10 @@ impl D1AcquisitionProposal {
     pub fn source_patch_id(&self) -> &PatchId { &self.source_patch_id }
     pub fn capability_id(&self) -> &CapabilityId { &self.capability_id }
     pub const fn capability_definition_version(&self) -> u32 { self.capability_definition_version }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn host_structure_id(&self) -> &StructureId { &self.host_structure_id }
+    pub fn external_state(&self) -> &CompartmentFreeSubstrateState { &self.external_state }
+    pub fn internal_state(&self) -> &CompartmentFreeSubstrateState { &self.internal_state }
     pub fn response_law_id(&self) -> &str { &self.response_law_id }
     pub const fn response_law_version(&self) -> u32 { self.response_law_version }
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
