@@ -30,7 +30,7 @@ use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };
 use environment::World;
-use identity::{CapabilityId, ProfileId, RunId, SnapshotId, TransformationDefinitionId};
+use identity::{CapabilityId, MaterialDefinitionId, ProfileId, RunId, SnapshotId, TransformationDefinitionId};
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
