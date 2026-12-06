@@ -113,14 +113,94 @@ ipcMain.handle("app:prerequisites", async () => {
 
 ipcMain.handle("repo:status", async () => repoStatus());
 ipcMain.handle("repo:clone", async () => cloneRepository());
+let syncInProgress = false;
+async function gitSync() {
+  if (syncInProgress) throw new Error("An update is already running.");
+  syncInProgress = true;
+  let stashCreated = false;
+  let stashAfter = null;
+  const runGit = async (...args) => {
+    emitLog("sync", `> git ${args.join(" ")}\n`);
+    try {
+      const result = await execFileAsync("git", args, {
+        cwd: REPO_DIR, windowsHide: true, maxBuffer: 10 * 1024 * 1024
+      });
+      if (result.stdout) emitLog("sync", result.stdout);
+      if (result.stderr) emitLog("sync", result.stderr);
+      return result.stdout.trim();
+    } catch (error) {
+      if (error.stdout) emitLog("sync", error.stdout);
+      if (error.stderr) emitLog("sync", error.stderr);
+      throw new Error(`git ${args[0]} failed: ${String(error.stderr || error.message).trim()}`);
+    }
+  };
+  const readStashRef = async () => {
+    try { return await runGit("rev-parse", "-q", "--verify", "refs/stash"); }
+    catch { return null; }
+  };
+  const restoreStash = async () => {
+    if (!stashCreated) return;
+    emitLog("sync", "Restoring your local changes...\n");
+    await runGit("stash", "pop", "--index");
+    stashCreated = false;
+    emitLog("sync", "Local changes restored successfully.\n");
+  };
+  try {
+    await ensureGit();
+    const status = await repoStatus();
+    if (!status.exists) throw new Error("Set up the local repository first.");
+    if (!status.trusted) throw new Error("Unexpected Git remote: " + status.remote);
+    if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'. No branch switch was performed.`);
+
+    const stashBefore = await readStashRef();
+    if (status.dirty) {
+      emitLog("sync", "Preserving tracked and untracked local changes before updating.\n");
+      await runGit("stash", "push", "--include-untracked", "--message", "EvoSim2.0 Control Center auto-preserve before GitHub sync");
+      stashAfter = await readStashRef();
+      stashCreated = Boolean(stashAfter && stashAfter !== stashBefore);
+      const remaining = await runGit("status", "--porcelain");
+      if (remaining) throw new Error("Git could not safely preserve every local change. Update cancelled; no local changes were discarded.");
+      if (!stashCreated) throw new Error("Git did not create a safety stash for the reported local changes. Update cancelled.");
+    }
+
+    try {
+      emitLog("sync", `Fetching approved branch '${BRANCH}'...\n`);
+      await runGit("fetch", "origin", BRANCH);
+      emitLog("sync", "Applying GitHub updates using fast-forward only...\n");
+      await runGit("pull", "--ff-only", "origin", BRANCH);
+    } catch (updateError) {
+      try { await restoreStash(); }
+      catch (restoreError) {
+        throw new Error(`${updateError.message} Local changes remain protected in Git stash ${stashAfter || "(reference unavailable)"}, but automatic restoration needs attention: ${restoreError.message}`);
+      }
+      throw updateError;
+    }
+
+    try { await restoreStash(); }
+    catch (restoreError) {
+      throw new Error(`GitHub update completed, but local changes could not be reapplied cleanly. Git has kept the safety stash (${stashAfter}). Resolve the conflict before trying another update. Details: ${restoreError.message}`);
+    }
+
+    const finalStatus = await repoStatus();
+    emitLog("sync", `\nUpdate complete. Local branch is now at ${finalStatus.commit}.\n`);
+    return { completed: true, commit: finalStatus.commit };
+  } catch (error) {
+    emitLog("sync", `\nSYNC ERROR: ${error.message}\n`);
+    throw error;
+  } finally {
+    syncInProgress = false;
+  }
+}
+
 ipcMain.handle("repo:sync", async () => {
-  const status = await repoStatus();
-  if (!status.exists) throw new Error("Set up the local repository first.");
-  if (!status.trusted) throw new Error("This folder points to an unexpected Git remote: " + status.remote);
-  if (status.branch !== BRANCH) throw new Error(`Expected branch '${BRANCH}', found '${status.branch}'. No branch switch was performed.`);
-  // The PowerShell sync command safely stashes and restores local edits.
-  // Keep the branch/remote checks here, but do not block the button on dirty state.
-  return powershell("sync");
+  try {
+    const result = await gitSync();
+    send("task:exit", { id: "sync", code: 0 });
+    return result;
+  } catch (error) {
+    send("task:exit", { id: "sync", code: -1 });
+    throw error;
+  }
 });
 ipcMain.handle("task:run", async (_event, command) => {
   if (!["setup", "verify", "sim", "gui"].includes(command)) throw new Error("Unsupported task.");
