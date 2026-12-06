@@ -16,7 +16,7 @@ function updateTaskUi() {
   $("verify").disabled = !window.repoExists || activeTasks.has("verify");
   $("sim").disabled = !window.repoExists || activeTasks.has("sim");
   $("gui").disabled = !window.repoExists || activeTasks.has("gui");
-  $("openRepo").disabled = !window.repoExists;
+  $("openRepo").disabled = !window.repoFolderExists;
   $("setup").disabled = window.repoFolderExists || activeTasks.has("setup");
 }
 function setTask(id) {
