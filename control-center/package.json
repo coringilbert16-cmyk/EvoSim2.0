@@ -5,7 +5,8 @@
   "description": "Windows desktop control center for EvoSim2.0",
   "main": "main.cjs",
   "scripts": {
-    "start": "electron .",\n    "test": "node --check main.cjs && node --check preload.cjs && node --check renderer.js",
+    "start": "electron .",
+    "test": "node --check main.cjs && node --check preload.cjs && node --check renderer.js",
     "dist:win": "electron-builder --win nsis",
     "dist:dir": "electron-builder --win dir"
   },
