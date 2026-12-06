@@ -91,6 +91,7 @@ $("sim").addEventListener("click", () => run("sim"));
 $("gui").addEventListener("click", () => run("gui"));
 $("refresh").addEventListener("click", refresh);
 $("openRepo").addEventListener("click", () => window.evosim.openRepo());
+$("openLogs").addEventListener("click", () => window.evosim.openLogs());
 $("clear").addEventListener("click", () => $("output").textContent = "");
 $("stop").addEventListener("click", async () => {
   for (const id of [...activeTasks]) await window.evosim.stop(id);
