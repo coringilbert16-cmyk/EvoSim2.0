@@ -14,7 +14,7 @@ For maintainers building the installer from source, see [the Control Center buil
 
 1. Install Git for Windows.
 2. Install Rust stable with [rustup](https://rustup.rs/). The installer should include the MSVC toolchain; install the Visual Studio Build Tools C++ workload if Rust reports a missing linker.
-3. Install Node.js 22 LTS from [nodejs.org](https://nodejs.org/).
+3. Install Node.js 24 LTS from [nodejs.org](https://nodejs.org/).
 4. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/).
 5. Clone the repository once and enter its directory:
 
