@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { EnvironmentPatchState, EnvironmentViewModel, EnvironmentValue } from "./types";
+import { validateEnvironmentViewModel } from "./validation";
 
 type Layer = "temperature" | "pH" | "pressure" | "materials";
 const SIZE = 34;
@@ -28,7 +29,7 @@ function valueFor(patch: EnvironmentPatchState, layer: Layer, material: string) 
 function formatValue(value: EnvironmentValue | null | undefined) {
   if (!value || value.status === "unresolved") return "Unresolved";
   if (value.status === "explicitly-absent") return "Absent";
-  return `${value.value ?? "—"} ${value.unit}`;
+  return value.unit ? `${value.value ?? "—"} ${value.unit}` : `${value.value ?? "—"}`;
 }
 
 export function EnvironmentHexMap({ environment }: { environment: EnvironmentViewModel }) {
@@ -36,6 +37,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
   const [layer, setLayer] = useState<Layer>("temperature");
   const [material, setMaterial] = useState(environment.patches.flatMap((p) => p.materials)[0]?.materialId ?? "");
   const [scale, setScale] = useState(1);
+  const validationErrors = useMemo(() => validateEnvironmentViewModel(environment), [environment]);
 
   const positioned = useMemo(() => environment.patches.map((patch) => ({
     patch, ...center(patch.q, patch.r),
@@ -65,6 +67,7 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
 
   return (
     <div className="environment-view">
+      {validationErrors.length > 0 && <div className="environment-warning" role="alert"><strong>Environment data validation issues</strong><ul>{validationErrors.map((error) => <li key={error}>{error}</li>)}</ul></div>}
       <div className="environment-toolbar">
         <div className="layer-control">
           <label htmlFor="environment-layer">COLOUR BY</label>
