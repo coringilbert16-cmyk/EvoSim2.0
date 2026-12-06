@@ -993,7 +993,7 @@ The user approved generalized quantitative/coarse-grained biology, a finite expl
 
 ## Local developer tooling — Windows Control Center
 
-**Scope:** Development infrastructure only. This does not change scientific requirements or count as M1 simulation progress. The intended handoff is one Windows installer; the user should not need to clone the repository or install developer dependencies manually.
+**Scope:** Development infrastructure only. This does not change scientific requirements or count as M1 simulation progress. The intended handoff is a simple download-and-double-click workflow. A standalone installer is optional; do not let installer polish block first use.
 
 - [x] Define and record Windows-first Control Center architecture on tldraw page **15 — Local Control Center**.
 - [x] Add a PowerShell command runner for dependency setup, safe GitHub fast-forward sync, local verification, Rust executable launch and GUI launch. **Evidence:** `evosim.ps1`, `scripts/evosim.ps1`.
@@ -1002,10 +1002,11 @@ The user approved generalized quantitative/coarse-grained biology, a finite expl
 - [x] Add local JavaScript syntax-check command for desktop source. **Evidence:** `control-center/package.json`; included in `evosim.ps1 verify`.
 - [x] Harden desktop shell with context isolation, sandbox, restrictive Content Security Policy and blocked in-app navigation.
 - [x] Add in-app prerequisite diagnostics for Git, PowerShell, Rust, Node/npm and Python; prevent overwriting an existing non-repository target folder.
-- [ ] Run desktop JavaScript syntax checks in a supported Node environment and correct all findings.
-- [ ] Install desktop dependencies and generate a reproducible lockfile.
-- [ ] Build the Windows NSIS installer on Windows.
-- [ ] Install on a clean Windows account and validate first clone, dependency setup, update protections, full local verification, simulation launch, GUI launch, concurrent tasks, stop behavior and logs.
-- [ ] Resolve all acceptance findings and publish the installer; only then ask the user to download it.
+- [x] Add `START-CONTROL-CENTER.bat` and a guided PowerShell bootstrap that checks/optionally installs Git and Node.js LTS, installs the desktop app dependencies, and launches the app.
+- [x] Document the repository ZIP → double-click → clone working copy workflow as the preferred user path.
+- [ ] Run the bootstrap on Windows from a freshly downloaded ZIP and fix any launch/setup issues.
+- [ ] Generate a reproducible lockfile in a supported npm environment.
+- [ ] Validate first clone, project dependency setup, update protections, full local verification, simulation launch, GUI launch, concurrent tasks, stop behavior and logs.
+- [ ] Optionally build a standalone Windows installer after the simpler workflow works.
 
-**Current status (2026-12-06):** Desktop source, prerequisite diagnostics and repository safety guards are present. Main/preload/renderer syntax parsed in the available V8 environment; package JSON parsed; renderer DOM references matched the HTML. These are source-level checks only, not Node 24 test execution. Installer and Windows acceptance remain incomplete. No runtime/test/build pass is claimed. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
+**Current status (2026-12-06):** Desktop source, one-click bootstrap, prerequisite diagnostics and repository safety guards are present. Main/preload/renderer syntax parsed in the available V8 environment; package JSON parsed; renderer DOM references matched the HTML. These are source-level checks only, not Node 24 test execution. The bootstrap and Windows acceptance remain untested on a real Windows machine; standalone installer is optional. No runtime/test/build pass is claimed. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
