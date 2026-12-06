@@ -1023,7 +1023,7 @@ material-provenance and qualitative M1 baseline assessment with exact
 run-pinned genome/profile/capability validation from the retained
 `ProfileCatalog`.
 
-The integrated result preserves one profile-validation result per seed and
+`SimulationState::assess_founders` exposes this preflight using the active run's retained profile catalog, world and occupancy projection, reducing the chance that callers accidentally validate against a different profile catalog or spatial state. The integrated result preserves one profile-validation result per seed and
 does not allow profile compatibility to erase unresolved bootstrap or
 source-feasibility domains. Its publication predicate requires both the
 baseline assessment and all profile checks to pass. The added regression test
