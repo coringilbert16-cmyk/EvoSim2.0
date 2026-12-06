@@ -49,6 +49,12 @@ D1, D2 and D3 are distinct operations and commits. The equations above are not e
 
 BCC75 source and focused regression passed GitHub Actions run [#47688836506](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47688836506), including Rust engine and GUI typecheck/build. Do not generalize that pass to BCC74 or M1 acceptance.
 
+## BCC77 — Source-to-contract implementation audit
+
+The branch head at the time of this audit is `ba90d253bd5bed10fff70578a24316a31a5ad757`. The Rust core contains authoritative representations for R1–R10, ATP, acquired materials, structures, PG carrier, machinery, information, cytosol, environmental phase inventories and spatial occupancy. It contains a generic AUD-089 commit coordinator and a partial D1 evaluation/proposal/staging/public-commit path. It does **not** contain the executable shared Transformation Engine or executable D2–D8 pathways/process coordination. D9/D10 remain outside the M1 baseline gate. The simulation step currently advances the clock only. The exact source-to-contract crosswalk and ordered implementation boundary are recorded in the existing Transformation Matrix Register under BCC77.
+
+This corrects the earlier BCC76 source snapshot: BCC76's cited `4646b5f` head preceded the BCC74 audit-only commit `c53a518`; the source status conclusions are unchanged by that documentation commit.
+
 ## Current next work
 
 1. Implement BCC74's public `SimulationState::commit_d1_acquisition` success-path regression using the fully coherent run-pinned fixture.
