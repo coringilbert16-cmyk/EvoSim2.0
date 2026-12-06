@@ -105,7 +105,7 @@ EvoSim2.0 local controls (Windows)
   .\evosim.ps1                 Open the interactive menu
   .\evosim.ps1 setup           Install project dependencies
   .\evosim.ps1 sync            Safely fast-forward the current branch from GitHub
-  .\evosim.ps1 verify          Run Rust, GUI, and Python checks locally
+  .\evosim.ps1 verify          Auto-format Rust, then run Rust, GUI, and Python checks locally
   .\evosim.ps1 sim             Run the current Rust engine executable
   .\evosim.ps1 gui             Start the existing React GUI
   .\evosim.ps1 status          Show branch, commit, and working-tree status
@@ -263,7 +263,7 @@ function Show-Menu {
         Write-Host "`nEVOSIM2.0 LOCAL CONTROL CENTER" -ForegroundColor Cyan
         Write-Host "1. Setup dependencies"
         Write-Host "2. Sync from GitHub (clean working tree; fast-forward only)"
-        Write-Host "3. Run full local verification"
+        Write-Host "3. Run full local verification (auto-formats Rust)"
         Write-Host "4. Run Rust simulation executable"
         Write-Host "5. Launch GUI"
         Write-Host "6. Repository status"
