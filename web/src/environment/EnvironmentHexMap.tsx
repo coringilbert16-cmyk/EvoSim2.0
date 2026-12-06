@@ -123,6 +123,16 @@ export function EnvironmentHexMap({ environment }: { environment: EnvironmentVie
         <div className="condition-grid">
           {(["temperature", "pH", "pressure"] as const).map((key) => <div key={key}><label>{key === "pH" ? "PH" : key.toUpperCase()}</label><strong>{formatValue(selected.conditions[key])}</strong></div>)}
         </div>
+        {selected.phaseVolumes && <section className="phase-volume-inspector">
+          <div className="inventory-heading"><h4>Patch phase volumes</h4><span>Explicit geometry accounting</span></div>
+          <div className="phase-volume-grid">
+            <div><span>Aqueous</span><strong>{selected.phaseVolumes.aqueousM3} m³</strong></div>
+            <div><span>Mineral solid</span><strong>{selected.phaseVolumes.mineralSolidM3} m³</strong></div>
+            <div><span>Organic particles</span><strong>{selected.phaseVolumes.organicParticlesM3} m³</strong></div>
+            <div><span>Other occupied</span><strong>{selected.phaseVolumes.otherOccupiedM3} m³</strong></div>
+            {selected.phaseVolumes.unoccupiedNonLiquidM3 !== null && <div><span>Unoccupied non-liquid</span><strong>{selected.phaseVolumes.unoccupiedNonLiquidM3} m³</strong></div>}
+          </div>
+        </section>}
         <div className="inventory-heading"><h4>Material inventory</h4><span>{selected.materials.length} entries</span></div>
         {selected.materials.length ? <div className="material-table">
           {selected.materials.map((entry) => <article key={entry.materialId}>
