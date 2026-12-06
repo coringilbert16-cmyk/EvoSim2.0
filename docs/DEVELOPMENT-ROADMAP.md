@@ -1059,3 +1059,7 @@ See [BCC73](research/BALANCED-CLOSURE-CYCLE-73-D1-STALE-PROPOSAL-REJECTION-REGRE
 ## BCC74 — D1 SimulationState end-to-end regression fixture contract
 
 See [BCC74](research/BALANCED-CLOSURE-CYCLE-74-D1-SIMULATIONSTATE-END-TO-END-TEST-CONTRACT.md). The remaining BCC72 integration-test gap has been decomposed into the exact coherent fixture required: retained run-pinned profile/capability definitions; phase-consistent world source and free-substrate evidence; registered organism with genome/profile binding, host structure, FM-02 realizer and capability instance; R6-backed cytosolic substrate; snapshot-bound D1 evidence/proposal; and atomic request/execution/transaction records. The contract defines successful publication, stale-basis atomicity, and profile/definition mismatch regressions. This is a test-design closure only. The tests and their CI verification remain open; no D1 physical-feasibility or M1 gate is closed.
+
+## BCC75 — D1 membrane-host functionality guard
+
+See [BCC75](research/BALANCED-CLOSURE-CYCLE-75-D1-MEMBRANE-HOST-FUNCTIONALITY-GUARD.md). D1 runtime staging now requires the exact proposal host to be an intact, functional cytoplasmic membrane, rather than relying only on a functional FM-02 realizer label and host ID. Focused regression coverage rejects damaged, impaired and wrong-kind hosts. Source and test are committed; verification is pending. This is a runtime prerequisite guard only. The public SimulationState D1 end-to-end test, passive-transport feasibility and M1 viability remain open.
