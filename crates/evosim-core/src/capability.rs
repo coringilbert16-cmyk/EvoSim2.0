@@ -7,9 +7,10 @@
 
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
-    identity::{CapabilityId, MaterialDefinitionId, ProfileId, StructureId},
+    environment::{Patch, PatchMaterialPhase},
+    identity::{CapabilityId, MaterialDefinitionId, PatchId, ProfileId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState},
-    quantity::{AmountOfSubstanceMol, AreaSquareMetre, VolumeCubicMetre},
+    quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
 };
 
 /// A profile-scoped evidence value. Unresolved values carry provenance but no
@@ -293,6 +294,68 @@ impl CompartmentFreeSubstrateState {
         self.material_id.is_some() && self.material_version.is_some()
             && self.amount.is_some() && self.phase_volume.is_some()
     }
+}
+
+/// External free-substrate evidence bound to one authoritative patch.
+///
+/// The free amount remains an independently sourced observation: an aqueous
+/// phase allocation establishes where the material is represented, not what
+/// fraction is free or biologically available. The binding therefore checks
+/// identity/version, aqueous phase membership, compatible amount basis, an
+/// upper bound against aqueous stock, and the exact represented aqueous volume.
+/// It never converts mass or count into moles.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PatchBoundExternalFreeSubstrate {
+    patch_id: PatchId,
+    state: CompartmentFreeSubstrateState,
+}
+
+impl PatchBoundExternalFreeSubstrate {
+    pub fn new(
+        patch: &Patch,
+        state: CompartmentFreeSubstrateState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if state.compartment() != SubstrateCompartment::ExternalAqueous {
+            return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
+        }
+        let material_id = state.material_id()
+            .ok_or(CapabilityDefinitionError::IncompleteFreeSubstrateState)?;
+        let material_version = state.material_version()
+            .ok_or(CapabilityDefinitionError::IncompleteFreeSubstrateState)?;
+        let free_amount = state.amount()
+            .ok_or(CapabilityDefinitionError::IncompleteFreeSubstrateState)?;
+        let represented_volume = state.phase_volume()
+            .ok_or(CapabilityDefinitionError::IncompleteFreeSubstrateState)?;
+
+        let phase_volumes = patch.phase_volumes()
+            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)?;
+        if represented_volume != phase_volumes.aqueous() {
+            return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+        }
+
+        let allocations = patch.aqueous_material_inventory()
+            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)?;
+        let allocation = allocations
+            .find(|entry| entry.material_id() == material_id
+                && entry.material_version() == material_version)
+            .ok_or(CapabilityDefinitionError::ExternalSubstrateNotInAqueousPhase)?;
+
+        match allocation.quantity() {
+            MaterialQuantity::Amount(total_aqueous_amount) => {
+                if free_amount.value() > total_aqueous_amount.value() {
+                    return Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory);
+                }
+            }
+            MaterialQuantity::Mass(_) | MaterialQuantity::Count(_) => {
+                return Err(CapabilityDefinitionError::ExternalInventoryAmountBasisMismatch);
+            }
+        }
+
+        Ok(Self { patch_id: patch.id().clone(), state })
+    }
+
+    pub fn patch_id(&self) -> &PatchId { &self.patch_id }
+    pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
 /// Paired external/internal free-substrate observations for one material
@@ -666,6 +729,12 @@ pub enum CapabilityDefinitionError {
     InvalidFreeSubstrateVolume,
     FreeSubstrateCompartmentMismatch,
     FreeSubstrateIdentityMismatch,
+    ExternalPatchPhaseVolumesUnresolved,
+    ExternalAqueousVolumeMismatch,
+    ExternalPatchPhaseInventoryUnresolved,
+    ExternalSubstrateNotInAqueousPhase,
+    FreeSubstrateExceedsAqueousInventory,
+    ExternalInventoryAmountBasisMismatch,
     ActivityUnitMismatch,
     InvalidChemicalActivity,
 }
@@ -688,6 +757,12 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::InvalidFreeSubstrateVolume => f.write_str("free-substrate phase volume must be finite and positive"),
             Self::FreeSubstrateCompartmentMismatch => f.write_str("free-substrate gradient requires external aqueous and internal cytosol states"),
             Self::FreeSubstrateIdentityMismatch => f.write_str("external and internal free-substrate states must reference the same material version"),
+            Self::ExternalPatchPhaseVolumesUnresolved => f.write_str("external substrate binding requires an authoritative patch phase-volume ledger"),
+            Self::ExternalAqueousVolumeMismatch => f.write_str("external substrate volume must equal the bound patch's aqueous phase volume"),
+            Self::ExternalPatchPhaseInventoryUnresolved => f.write_str("external substrate binding requires a complete authoritative patch phase-material partition"),
+            Self::ExternalSubstrateNotInAqueousPhase => f.write_str("external substrate material/version has no aqueous-phase allocation in the bound patch"),
+            Self::FreeSubstrateExceedsAqueousInventory => f.write_str("free external substrate amount cannot exceed the patch's aqueous-phase amount"),
+            Self::ExternalInventoryAmountBasisMismatch => f.write_str("external substrate cannot be compared with aqueous stock unless both use amount-of-substance units"),
             Self::ActivityUnitMismatch => f.write_str("chemical activity evidence must be dimensionless"),
             Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and positive"),
         }
@@ -771,6 +846,147 @@ mod tests {
                 ParameterStatus::Provisional, Some(0.0), provenance(&profile, "mol"), &profile,
             ),
             Err(CapabilityDefinitionError::ExpressionUnitMustBeDimensionless)
+        );
+    }
+
+    fn patch_with_aqueous_glucose(quantity: MaterialQuantity) -> Patch {
+        use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes};
+        use crate::identity::PatchId;
+        use crate::material::MaterialInventoryEntry;
+        use crate::quantity::{PhValue, TemperatureKelvin, VolumeCubicMetre};
+
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let inventory = MaterialInventoryEntry::new(glucose.clone(), 1, quantity).unwrap();
+        let aqueous_volume = VolumeCubicMetre::new(2.0).unwrap();
+        let phase_volumes = PatchPhaseVolumes::new(
+            aqueous_volume,
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        ).unwrap();
+        let conditions = EnvironmentalConditions::new(
+            TemperatureKelvin::new(298.15).unwrap(),
+            PhValue::new(7.0).unwrap(),
+            None,
+        );
+        Patch::new(
+            PatchId::new("patch:external-source").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![inventory],
+            conditions,
+        ).unwrap()
+            .with_phase_volumes(phase_volumes)
+            .with_phase_material_inventories(vec![
+                crate::environment::PhaseMaterialInventoryEntry::new(
+                    glucose, 1, PatchMaterialPhase::Aqueous, quantity,
+                ).unwrap(),
+            ]).unwrap()
+    }
+
+    fn external_free_state(
+        profile: &ProfileId,
+        amount_mol: f64,
+        volume_m3: f64,
+    ) -> CompartmentFreeSubstrateState {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::ExternalAqueous,
+            profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(amount_mol).unwrap()),
+            Some(VolumeCubicMetre::new(volume_m3).unwrap()),
+            provenance(profile, "mol"),
+            provenance(profile, "m^3"),
+        ).unwrap()
+    }
+
+    #[test]
+    fn external_free_substrate_binds_to_exact_aqueous_patch_inventory_and_volume() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(5.0).unwrap(),
+        ));
+        let binding = PatchBoundExternalFreeSubstrate::new(
+            &patch, external_free_state(&profile, 2.0, 2.0),
+        ).unwrap();
+
+        assert_eq!(binding.patch_id(), patch.id());
+        assert_eq!(binding.state().amount().unwrap().value(), 2.0);
+        // The free amount is an explicit observation; it is not replaced by
+        // the full aqueous inventory amount (5 mol).
+    }
+
+    #[test]
+    fn external_free_substrate_binding_rejects_unresolved_phase_ledgers() {
+        use crate::environment::{EnvironmentalConditions, PatchCoordinate};
+        use crate::identity::PatchId;
+        use crate::material::MaterialInventoryEntry;
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue, TemperatureKelvin, VolumeCubicMetre};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:no-phase-ledger").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                glucose, 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(), PhValue::new(7.0).unwrap(), None,
+            ),
+        ).unwrap();
+        // Missing phase volumes are rejected before any environmental amount
+        // is treated as an aqueous concentration denominator.
+        let state = external_free_state(&profile, 1.0, 2.0);
+        assert_eq!(
+            PatchBoundExternalFreeSubstrate::new(&patch, state),
+            Err(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)
+        );
+        let _ = VolumeCubicMetre::new(1.0).unwrap();
+    }
+
+    #[test]
+    fn external_free_substrate_binding_rejects_amount_above_aqueous_stock() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+        ));
+        assert_eq!(
+            PatchBoundExternalFreeSubstrate::new(
+                &patch, external_free_state(&profile, 1.01, 2.0),
+            ),
+            Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory)
+        );
+    }
+
+    #[test]
+    fn external_free_substrate_binding_rejects_incompatible_quantity_basis() {
+        use crate::quantity::{MassKg, MaterialQuantity};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
+        assert_eq!(
+            PatchBoundExternalFreeSubstrate::new(
+                &patch, external_free_state(&profile, 0.25, 2.0),
+            ),
+            Err(CapabilityDefinitionError::ExternalInventoryAmountBasisMismatch)
+        );
+    }
+
+    #[test]
+    fn external_free_substrate_binding_rejects_mismatched_aqueous_volume() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(5.0).unwrap(),
+        ));
+        assert_eq!(
+            PatchBoundExternalFreeSubstrate::new(
+                &patch, external_free_state(&profile, 1.0, 1.0),
+            ),
+            Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch)
         );
     }
 
