@@ -54,13 +54,18 @@ impl SimulationRuntimeState {
         Ok(())
     }
 
-    /// Stage an equal-quantity transfer from one local patch inventory directly
-    /// into the organism's R6 pool. This changes only the candidate runtime
-    /// value; authoritative publication still requires AUD-089 commit.
+    /// Stage an equal-quantity transfer from an explicitly aqueous local patch
+    /// allocation into the organism's R6 pool. The organism must occupy the
+    /// source patch, the complete phase partition must be present, and the
+    /// transfer must use an amount-of-substance basis. Both aggregate and phase
+    /// ledgers are debited together.
     ///
-    /// This is an accounting primitive, not proof of D1 physical feasibility:
-    /// realizer function, gradient, uptake capacity and operation eligibility
-    /// must be evaluated by the biological operation layer.
+    /// This changes only the candidate runtime value; authoritative publication
+    /// still requires AUD-089 commit. This remains an accounting primitive, not
+    /// proof of D1 physical feasibility: realizer function, gradient, uptake
+    /// capacity and operation eligibility must be evaluated by the biological
+    /// operation layer. The caller supplies the transfer amount; no rate or
+    /// ATP cost is inferred here.
     pub fn stage_material_transfer_to_r6(
         &mut self,
         patch_coordinate: PatchCoordinate,
@@ -488,6 +493,132 @@ mod tests {
             &AcquiredMaterialContents::Present(vec![inventory_entry("material:composite-seed", MaterialQuantity::Mass(MassKg::new(1.0).unwrap()))]));
     }
 
+
+
+    #[test]
+    fn transfer_debits_only_the_aqueous_share_of_a_multi_phase_inventory() {
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![inventory_entry(
+                "material:glucose",
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            )],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap().with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                glucose.clone(), 1, PatchMaterialPhase::Aqueous,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                glucose, 1, PatchMaterialPhase::MineralSolid,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            ).unwrap(),
+        ]).unwrap();
+        let world = World::new(
+            WorldId::new("world:two-phase").unwrap(),
+            geometry,
+            BoundaryCondition::Closed,
+            vec![patch],
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+
+        runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        ).unwrap();
+
+        let patch = runtime.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+        assert_eq!(patch.material_inventories()[0].quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()));
+        let allocations = patch.phase_material_inventories().unwrap();
+        let aqueous = allocations.iter().find(|entry| entry.phase() == PatchMaterialPhase::Aqueous).unwrap();
+        let solid = allocations.iter().find(|entry| entry.phase() == PatchMaterialPhase::MineralSolid).unwrap();
+        assert_eq!(aqueous.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()));
+        assert_eq!(solid.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()));
+    }
+
+    #[test]
+    fn transfer_rejects_a_non_molar_quantity_basis() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(0, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Mass(MassKg::new(0.001).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::D1RequiresMolarAmount));
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn transfer_rejects_a_patch_outside_the_organism_footprint() {
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let conditions = EnvironmentalConditions::new(
+            TemperatureKelvin::new(293.15).unwrap(),
+            PhValue::new(7.0).unwrap(),
+            Some(PressurePascal::new(101_325.0).unwrap()),
+        );
+        let make_patch = |id: &str, coordinate: PatchCoordinate| {
+            Patch::new(
+                PatchId::new(id).unwrap(),
+                coordinate,
+                vec![inventory_entry(
+                    "material:glucose",
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+                )],
+                conditions,
+            ).unwrap().with_phase_material_inventories(vec![
+                PhaseMaterialInventoryEntry::new(
+                    MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+                    PatchMaterialPhase::Aqueous,
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+                ).unwrap(),
+            ]).unwrap()
+        };
+        let world = World::new(
+            WorldId::new("world:two-patches").unwrap(),
+            geometry,
+            BoundaryCondition::Closed,
+            vec![
+                make_patch("patch:0", PatchCoordinate::new(0, 0)),
+                make_patch("patch:1", PatchCoordinate::new(1, 0)),
+            ],
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let before = runtime.clone();
+        let result = runtime.stage_material_transfer_to_r6(
+            PatchCoordinate::new(1, 0),
+            &OrganismId::new("organism:1").unwrap(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        assert_eq!(result, Err(RuntimeStateError::OrganismDoesNotOccupySourcePatch));
+        assert_eq!(runtime, before);
+    }
 
     #[test]
     fn transfer_requires_a_complete_phase_partition() {
