@@ -32,6 +32,7 @@ export function validateEnvironmentViewModel(model: EnvironmentViewModel): strin
       materialIds.add(material.materialId);
       if (!Number.isInteger(material.materialVersion) || material.materialVersion < 1) errors.push(`Material ${material.materialId} has an invalid version.`);
       if (!Number.isFinite(material.quantity) || material.quantity < 0) errors.push(`Material ${material.materialId} has an invalid quantity.`);
+      if (material.allocations === null) continue;
       const phases = new Set<string>();
       let allocated = 0;
       for (const allocation of material.allocations) {
