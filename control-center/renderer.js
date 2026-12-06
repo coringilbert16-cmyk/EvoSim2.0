@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 let activeTask = null;
 let setupPending = false;
-const buttons = ["sync","verify","sim","gui","openRepo"];
+const buttons = ["dependencies","sync","verify","sim","gui","openRepo"];
 function log(text) { const out=$("output"); out.textContent += text; out.scrollTop=out.scrollHeight; }
 function setTask(id) { activeTask=id; $("taskState").textContent=id ? `Running: ${id}` : "Idle"; $("stop").disabled=!id; }
 function setReady(ready) { buttons.forEach(id=>$(id).disabled=!ready); }
@@ -43,7 +43,7 @@ $("sync").addEventListener("click",async()=>{
   try { const r=await window.evosim.sync(); setTask("sync"); log(`Started safe sync (PID ${r.pid}).\n`); }
   catch(e) { log(`SYNC REFUSED: ${e.message}\n`); }
 });
-$("verify").addEventListener("click",()=>run("verify"));
+$("dependencies").addEventListener("click",()=>run("setup"));\n$("verify").addEventListener("click",()=>run("verify"));
 $("sim").addEventListener("click",()=>run("sim"));
 $("gui").addEventListener("click",()=>run("gui"));
 $("refresh").addEventListener("click",refresh);
