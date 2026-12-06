@@ -1035,3 +1035,8 @@ publication, a complete T0 initializer, proof of bootstrap material
 sufficiency, or M1 viability. The existing unresolved gates remain open.
 Run local `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 and `cargo test --workspace` before treating this implementation as verified.
+
+
+## BCC71 — D1 uptake bounded by evidenced free substrate
+
+See [BCC71](research/BALANCED-CLOSURE-CYCLE-71-D1-UPTAKE-FREE-SUBSTRATE-BOUND.md). D1 proposal construction now rejects a proposed uptake amount greater than the independently evidenced free external substrate amount, even when the larger aqueous-phase inventory could cover it. This closes a proposal-level overdraw gap without equating aqueous stock with free substrate or inventing a flux law. A focused regression was added; verification is pending. D1 execution, rate/response-law evaluation, transaction integration and M1 viability remain open.
