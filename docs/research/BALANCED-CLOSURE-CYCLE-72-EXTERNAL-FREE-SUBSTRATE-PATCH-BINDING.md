@@ -29,14 +29,13 @@ The binding retains the patch ID and original free-substrate state. It does not 
 
 ## Verification status
 
-Implementation and test source are committed. These tests have not yet been executed in the user's local Control Center in this work session; no compile or test pass is claimed. Run the local verify command after updating the branch.
+Implementation and test source are committed. These tests have not yet been executed in the user's local Control Center in this work session; no compile or test pass is claimed. BCC73 adds evaluator-level enforcement and tests. Run the local verify command after updating the branch.
 
 ## Remaining D1 dependencies
 
-1. Require this binding at the D1 eligibility boundary, with the binding and free-substrate gradient drawn from the same runtime snapshot.
-2. Debit the aqueous phase allocation—not merely aggregate patch stock—when staging uptake.
-3. Bind internal free-substrate amount and cytosol volume to organism-owned state with explicit ownership and provenance.
-4. Integrate the resulting D1 candidate into the existing versioned atomic commit and conservation record.
+1. Debit the aqueous phase allocation—not merely aggregate patch stock—when staging uptake.
+2. Bind internal free-substrate amount and cytosol volume to organism-owned state with explicit ownership and provenance.
+3. Integrate the resulting D1 candidate into the existing versioned atomic commit and conservation record.
 
 ## Abstraction boundary
 
