@@ -227,6 +227,7 @@ impl SimulationRuntimeState {
     /// R6 debit, cytosolic free-substrate decrement, product-inventory credit,
     /// and ATP reserve delta. Nothing is published until AUD-089 commits the
     /// returned candidate as one child-operation transaction.
+    #[allow(clippy::too_many_arguments)]
     pub fn stage_r6_to_product_inventory_conversion(
         &mut self,
         organism_id: &OrganismId,
