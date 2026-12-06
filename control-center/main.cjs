@@ -96,6 +96,21 @@ app.on("before-quit", () => {
 });
 
 ipcMain.handle("app:info", () => ({ version: app.getVersion(), repoPath: REPO_DIR, branch: BRANCH }));
+ipcMain.handle("app:prerequisites", async () => {
+  const requirements = [
+    { name: "Git for Windows", command: "git", neededFor: "Clone and update the project" },
+    { name: "Windows PowerShell", command: "powershell.exe", neededFor: "Run project tasks" },
+    { name: "Rust Cargo", command: "cargo", neededFor: "Build and test the simulation engine" },
+    { name: "Rust compiler", command: "rustc", neededFor: "Build and test the simulation engine" },
+    { name: "Node.js", command: "node", neededFor: "Build and run the research GUI" },
+    { name: "npm", command: "npm", neededFor: "Install GUI dependencies" },
+    { name: "Python", command: "python", neededFor: "Run analysis and Python tests" }
+  ];
+  return Promise.all(requirements.map(async item => ({
+    ...item, available: await commandExists(item.command)
+  })));
+});
+
 ipcMain.handle("repo:status", async () => repoStatus());
 ipcMain.handle("repo:clone", async () => cloneRepository());
 ipcMain.handle("repo:sync", async () => {
