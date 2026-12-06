@@ -561,13 +561,19 @@ impl<P: Clone> SimulationState<P> {
         let organism_id = OrganismId::new(transfer.source_owner_ref().to_owned())
             .map_err(|_| MaterialConversionCommitError::OwnerReferenceMismatch)?;
         let owner_ref = organism_id.as_str();
-        let references_owner = |references: &[String]| references.iter().any(|reference| {
-            reference == owner_ref
-                || reference.strip_prefix(owner_ref).is_some_and(|suffix| suffix.starts_with('/'))
+        let input_path = format!("{owner_ref}/R6/");
+        let output_path = format!("{owner_ref}/product-inventory/");
+        let input_material_id = transfer.input_material().material_id().as_str();
+        let output_material_id = transfer.output_material().material_id().as_str();
+        let input_reference_matches = request.input_references().iter().any(|reference| {
+            reference.strip_prefix(&input_path)
+                .is_some_and(|suffix| suffix.starts_with(input_material_id))
         });
-        if !references_owner(request.input_references())
-            || !references_owner(request.target_references())
-        {
+        let output_reference_matches = request.target_references().iter().any(|reference| {
+            reference.strip_prefix(&output_path)
+                .is_some_and(|suffix| suffix.starts_with(output_material_id))
+        });
+        if !input_reference_matches || !output_reference_matches {
             return Err(MaterialConversionCommitError::RequestReferenceMismatch);
         }
         if execution.request_id() != request.id()
@@ -578,10 +584,10 @@ impl<P: Clone> SimulationState<P> {
             || transaction.definition_version() != definition.version_label()
             || transaction.state_basis_reference() != proposal.snapshot_id().as_str()
             || transaction.resulting_state_reference() != resulting_revision.as_str()
-            || !transaction.commit_scope().iter().any(|scope| {
-                scope.domain() == CommitScopeDomain::Organism && scope.reference() == owner_ref
-            })
-            || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::MaterialInventory)
+            || transaction.commit_scope().len() != 1
+            || transaction.commit_scope()[0].domain() != CommitScopeDomain::Organism
+            || transaction.commit_scope()[0].reference() != owner_ref
+            || transaction.state_changes().iter().filter(|change| change.domain() == StateChangeDomain::MaterialInventory).count() < 2
             || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::Constituent)
             || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::Energy)
             || transaction.conservation_accounting_references().is_empty()
