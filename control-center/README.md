@@ -22,7 +22,7 @@ The app checks local prerequisites in its System readiness panel. It requires Gi
 ## Safety and boundaries
 
 - The application clones only `implementation/step-0-foundation`.
-- Sync checks the expected repository remote and branch, automatically preserves tracked and untracked local edits in a Git stash, fast-forwards only, then restores the edits. It never resets or force-updates the branch. If restoration conflicts, Git retains the stash for recovery.
+- The Control Center's **Update from GitHub** action checks the expected repository remote and branch, automatically preserves tracked and untracked local edits in a Git stash, fetches and fast-forwards only, then restores the edits. It does not depend on the version of `evosim.ps1` already present in Documents. It never resets or force-updates the branch. If restoration conflicts, Git retains the stash for recovery.
 - Git credentials remain in Git Credential Manager/SSH; no token is embedded or stored by this application.
 - Tests and simulation execute locally. GitHub Actions is not needed.
 - Logs and task output are local; use **Open logs folder** in the app to inspect them.
