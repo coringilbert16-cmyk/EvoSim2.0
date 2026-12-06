@@ -601,6 +601,11 @@ impl D1AcquisitionProposal {
         if !amount_value.value().is_finite() || amount_value.value() <= 0.0 {
             return Err(D1ProposalError::QuantityNotPositive);
         }
+        let externally_free_amount = context.free_substrate.external().amount()
+            .ok_or(D1ProposalError::EvaluationNotEligible)?;
+        if amount_value.value() > externally_free_amount.value() {
+            return Err(D1ProposalError::QuantityExceedsFreeExternalSubstrate);
+        }
         let material_id = context.free_substrate.external().material_id()
             .ok_or(D1ProposalError::EvaluationNotEligible)?.clone();
         let material_version = context.free_substrate.external().material_version()
@@ -650,6 +655,7 @@ pub enum D1ProposalError {
     QuantityProfileMismatch,
     QuantityUnitMismatch,
     QuantityNotPositive,
+    QuantityExceedsFreeExternalSubstrate,
 }
 
 impl std::fmt::Display for D1ProposalError {
@@ -664,6 +670,7 @@ impl std::fmt::Display for D1ProposalError {
             Self::QuantityProfileMismatch => f.write_str("D1 uptake amount provenance must match the configured profile"),
             Self::QuantityUnitMismatch => f.write_str("D1 uptake amount must use mol units"),
             Self::QuantityNotPositive => f.write_str("D1 uptake amount must be finite and positive"),
+            Self::QuantityExceedsFreeExternalSubstrate => f.write_str("D1 uptake amount cannot exceed the independently evidenced free external substrate amount"),
         }
     }
 }
@@ -1468,6 +1475,19 @@ mod tests {
         assert_eq!(proposal.material_version(), 1);
         assert_eq!(proposal.amount().value().unwrap().value(), 0.125);
         assert_eq!(proposal.response_law_id(), "law:passive-facilitated-glucose");
+
+        // The patch contains 5 mol in its aqueous phase, but only 1 mol is
+        // independently evidenced as free. A proposal cannot debit the
+        // larger aqueous total by treating it all as freely transportable.
+        let oversized_amount = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(AmountOfSubstanceMol::new(1.01).unwrap()),
+            provenance(&profile, "mol"), &profile,
+        ).unwrap();
+        assert_eq!(
+            D1AcquisitionProposal::from_evaluation(&context, &evaluation, oversized_amount),
+            Err(D1ProposalError::QuantityExceedsFreeExternalSubstrate)
+        );
     }
 
     #[test]
