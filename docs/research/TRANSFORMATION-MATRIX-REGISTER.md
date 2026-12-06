@@ -4749,3 +4749,33 @@ D1, D2 and D3 are separate commits. D3 release is conditional, not a prerequisit
 **Implementation evidence at `implementation/step-0-foundation` head `4646b5f37b1d2750800571d1354e6965be6c6427`:** BCC70 phase-partitioned patch inventory; BCC71 finite free-substrate guards; BCC72 public D1 atomic SimulationState entry point; BCC73 stale-proposal regression; BCC74 exact public-path test fixture contract (tests still open); BCC75 intact/functional cytoplasmic-membrane host guard (focused regression and CI #47688836506 passed). Therefore the next implementation gap is the BCC74 public-path success and failure atomicity test, not a new engine or ledger design.
 
 Canonical cross-artifact reconciliation: [BCC76](BALANCED-CLOSURE-CYCLE-76-BOARD-DOCUMENTATION-SOURCE-RECONCILIATION.md).
+
+
+### BCC77 — Existing transformation matrix reconciled against executable source — 2026-12-06
+
+**Purpose:** Trace the already-established D1–D10 contracts and state owners to the current Rust implementation. This is an implementation-status audit of this register, not a replacement matrix, new architecture, or new biological decision.
+
+**Audited source:** branch `implementation/step-0-foundation`, base `c53a51838a324eb1b0d711636d20fd72c9da1551`; `crates/evosim-core/src/{lib,capability,runtime,organism,environment,material,request,operation_execution,transaction}.rs`.
+
+| Existing contract / pathway | Current source implementation | Actual closure status |
+|---|---|---|
+| Shared resource/state ownership | `OrganismMaterialState` owns R1–R10, ATP reserve and acquired-material inventory; organism aggregate owns structures, PG carrier, machinery, information, condition and cytosol. Environment patches own material inventories and phase allocations. | State representation substantially present; this does not implement transfers or transformations among these owners. |
+| AUD-089 transaction boundary | `VersionedState<S>::commit` stages transaction registry, request outcome and execution history before replacing the candidate state and revision. `SimulationState::commit_runtime_state` exposes the generic boundary. | Generic metadata/state publication present. The coordinator does not derive biological effects or validate material/constituent/ATP conservation. |
+| Shared Transformation Engine and Universal Transformation Specification | No corresponding executable Transformation Engine, universal executable definition schema, definition registry/evaluator/arbitrator/executor pipeline is present in the audited core source modules. | Architectural contract exists; executable engine is not implemented. Do not mistake the generic commit coordinator for the Transformation Engine. |
+| D1 — passive glucose uptake | D1 evaluation/proposal evidence in `capability.rs`; phase-aware patch-to-R6 candidate accounting and D1 candidate staging in `runtime.rs`; run-pinned public commit in `lib.rs`. | One narrow D1 path exists. Uptake quantity is supplied as evidence, not computed from a kinetic law. Public SimulationState end-to-end success/failure tests remain open under BCC74; physical feasibility and sustained flux remain open. |
+| D2 — homolactic fermentation | No D2 evaluator, proposal, candidate staging, operation executor or public commit path found. | Abstract R6/lactate/+2 ATP equation only; not executable. |
+| D3 — lactate release/export | No D3 evaluator, proposal, candidate staging or public commit path found. | Abstract transfer boundary only; mechanism and energetic coupling unresolved. |
+| D4 — whole-source acquisition | Generic patch and acquired-material owner types exist; no D4 source-admission/whole-source transfer operation was found. | Not executable. Source-specific transport and energy effects remain open. |
+| D5 — constituent processing | Heterogeneous material composition and acquired-material representation exist; no constituent-disposition/conversion operation was found. | Not executable. No route-specific precursor, coproduct and residual disposition. |
+| D6 — functional-material synthesis | Typed inventories and ATP reserve can represent state; no synthesis operation/effect evaluator was found. | Not executable. No target-specific precursor/cofactor/energy route. |
+| D7 — structural assembly | Aggregate membrane/PG structure and carrier state are represented; no operation transfers compatible material into structure-owned composition. | Not executable. No PG- or membrane-specific assembly transaction. |
+| D8 — maintenance/repair/turnover | Request/execution records can carry process references, and machinery/structure states are represented; no D8 ProcessDefinition scheduler or target-specific child-operation graph was found. | Not executable. No post-T0 maintenance trace. |
+| D9 — information copying/inheritance | Opaque information and R10 carrier ownership are represented; no D9 process or child-operation implementation was found. | Not executable; outside baseline M1 gate. |
+| D10 — conditional growth | Structure and spatial state are represented; no D10 process or child-operation implementation was found. | Not executable; outside baseline M1 gate. |
+| Simulation progression | `SimulationState::step` advances the tick only. | No biological/environmental operation scheduling or process execution loop. |
+
+**Interpretation:** the project has much of the state vocabulary and owner model, plus generic transaction publication and a partial D1 acquisition implementation. It does not yet have the shared executable Transformation Engine or the connected D1–D8 M1 operation network. D9/D10 remain later-scope process definitions. No D2–D8 pathway may be marked implemented merely because its resource/structure destination can be represented in state.
+
+**Implementation order preserved from the existing matrix and BCC45:** finish the specified BCC74 D1 public-entry-point regression; implement the shared Transformation Engine against the existing Universal Transformation Specification and AUD-089 boundary; connect D2/D3 carbon/product/energy operations; then close and implement finite source-specific D4/D5 routes and their D6/D7 destination paths, with PG and membrane work proceeding as coupled target-specific slices; then implement D8 child-operation coordination and prove post-T0 renewal/FM-11 continuity. This order does not authorize invented chemistry, coefficients or zero-cost effects. Where existing BCC25–BCC29 and source-route records explicitly leave chemistry or energetics unresolved, the route must remain blocked until that evidence is closed.
+
+**No checklist or milestone status changes:** this audit does not mark BCC74 complete, any D2–D8 pathway implemented, or M1 viable. The Development Roadmap remains the sole implementation checklist.
