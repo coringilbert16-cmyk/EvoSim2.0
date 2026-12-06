@@ -38,4 +38,6 @@ The phase allocations are a partition of the patch-local material total. The ren
 `EnvironmentHexMap.tsx` draws and inspects the patch collection.
 `rendererFixture.ts` supplies explicitly synthetic values for exercising the renderer only. The fixture is not a selected environment recipe, initialized simulation world or scientific result.
 
-The current preview adapter does not provide live Rust environment state. A later integration must map an authoritative Rust snapshot into this view model without changing the meaning, identity, units, quantity basis, provenance or evidence status of its fields.
+The Rust kernel now exposes a read-only projection in `crates/evosim-core/src/environment_view.rs`. `EnvironmentViewSnapshot::from_world` projects a world and its exact `SnapshotId`; `SimulationState::environment_view_snapshot` obtains both from the same authoritative runtime state. The projection preserves geometry, patch IDs and axial coordinates, canonical condition units, pressure absence, typed amount/mass/count quantities, optional phase ledgers, and exact material ID/version resolution. An unresolved material name remains absent rather than falling back to a different catalog version.
+
+This is a kernel-side projection boundary, not yet a browser transport. The repository currently has no serialization/WASM bridge for this DTO, so the web preview remains on its clearly labelled renderer fixture. A subsequent integration must define and test the transport encoding and a TypeScript adapter before the UI can claim to show live simulation state.
