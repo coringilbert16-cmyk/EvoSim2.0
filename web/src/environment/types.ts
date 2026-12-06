@@ -26,7 +26,8 @@ export interface PatchMaterialState {
   quantity: number;
   unit: string;
   quantityBasis: string;
-  allocations: PhaseAllocation[];
+  /** null means the Rust patch has no phase-partition ledger; [] means an explicit empty partition. */
+  allocations: PhaseAllocation[] | null;
 }
 
 export interface EnvironmentPatchState {
