@@ -59,6 +59,7 @@ use crate::{
         TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpSpecification, TransformationDefinition,
         TransformationFunctionalCategory, TransformationInputDisposition, TransformationInputPort,
         TransformationKineticSpecification, TransformationOutputKind, TransformationOutputPort,
+        TransformationAtpEffect,
     },
     SimulationConfig, SimulationState,
 };
@@ -981,4 +982,73 @@ fn public_simulation_state_rejects_material_absent_from_the_run_pinned_catalog()
         Err(crate::D1AcquisitionCommitError::MaterialDefinitionNotInRunCatalog { .. })
     ));
     assert_eq!(state_without_glucose_definition.snapshot(), before);
+}
+
+
+#[test]
+fn staged_r6_product_conversion_updates_all_organism_material_and_energy_owners() {
+    let fixture = fixture();
+    let mut candidate = fixture.state.runtime_state().clone();
+    let glucose = MaterialDefinitionId::new(GLUCOSE).unwrap();
+    let lactate = MaterialDefinitionId::new("material:lactate-equivalent").unwrap();
+    let extent = AmountOfSubstanceMol::new(0.25).unwrap();
+    let product = AmountOfSubstanceMol::new(0.5).unwrap();
+    let receipt = candidate.stage_r6_to_product_inventory_conversion(
+        &OrganismId::new(ORGANISM).unwrap(),
+        &glucose,
+        1,
+        extent,
+        &lactate,
+        1,
+        product,
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    ).unwrap();
+
+    assert_eq!(receipt.input_quantity_before(), MaterialQuantity::Amount(
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+    ));
+    assert_eq!(receipt.input_quantity_after(), AmountOfSubstanceMol::new(0.25).unwrap());
+    assert_eq!(receipt.output_quantity_after(), MaterialQuantity::Amount(product));
+    assert_eq!(receipt.atp_reserve_before(), AmountOfSubstanceMol::new(0.0).unwrap());
+    assert_eq!(receipt.atp_reserve_after(), AmountOfSubstanceMol::new(0.5).unwrap());
+
+    let organism = &candidate.organisms()[0];
+    let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Present(glucose_entries) = r6.contents() else { panic!("R6 remains present") };
+    assert_eq!(glucose_entries[0].quantity(), MaterialQuantity::Amount(
+        AmountOfSubstanceMol::new(0.25).unwrap(),
+    ));
+    let crate::organism::OrganismProductInventoryContents::Present(products) =
+        organism.materials().product_inventory().contents() else { panic!("product inventory is present") };
+    assert_eq!(products[0].material_id(), &lactate);
+    assert_eq!(products[0].quantity(), MaterialQuantity::Amount(product));
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.5).unwrap());
+    let crate::organism::CytosolicFreeSubstrateContents::Present(free) =
+        organism.cytosol().unwrap().free_substrates() else { panic!("cytosolic evidence remains present") };
+    assert_eq!(free[0].amount().value(), Some(&AmountOfSubstanceMol::new(0.25).unwrap()));
+}
+
+#[test]
+fn staged_r6_product_conversion_rejects_insufficient_atp_without_candidate_mutation() {
+    let fixture = fixture();
+    let mut candidate = fixture.state.runtime_state().clone();
+    let before = candidate.clone();
+    let result = candidate.stage_r6_to_product_inventory_conversion(
+        &OrganismId::new(ORGANISM).unwrap(),
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+        AmountOfSubstanceMol::new(0.25).unwrap(),
+        &MaterialDefinitionId::new("material:lactate-equivalent").unwrap(),
+        1,
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    );
+    assert_eq!(result, Err(crate::runtime::RuntimeStateError::InsufficientAtp));
+    assert_eq!(candidate, before);
 }
