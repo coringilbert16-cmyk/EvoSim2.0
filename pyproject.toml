@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "evosim2-analysis"
 version = "0.1.0"
@@ -7,6 +11,12 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.8"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["analysis*"]
+exclude = ["analysis.tests*"]
+namespaces = true
 
 [tool.pytest.ini_options]
 testpaths = ["analysis/tests"]
