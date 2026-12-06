@@ -22,6 +22,29 @@ function setTask(id) {
   if (id) activeTasks.add(id);
   updateTaskUi();
 }
+
+async function refreshRequirements() {
+  const target = $("requirements");
+  try {
+    const items = await window.evosim.prerequisites();
+    target.replaceChildren(...items.map(item => {
+      const row = document.createElement("div");
+      row.className = "requirement";
+      const status = document.createElement("span");
+      status.className = item.available ? "available" : "missing";
+      status.textContent = item.available ? "READY" : "MISSING";
+      const label = document.createElement("strong");
+      label.textContent = item.name;
+      const detail = document.createElement("span");
+      detail.textContent = item.neededFor;
+      row.append(status, label, detail);
+      return row;
+    }));
+  } catch (e) {
+    target.textContent = `Could not inspect local tools: ${e.message}`;
+  }
+}
+
 async function refresh() {
   try {
     const s = await window.evosim.status();
@@ -94,6 +117,7 @@ $("verify").addEventListener("click", () => run("verify"));
 $("sim").addEventListener("click", () => run("sim"));
 $("gui").addEventListener("click", () => run("gui"));
 $("refresh").addEventListener("click", refresh);
+$("checkTools").addEventListener("click", refreshRequirements);
 $("openRepo").addEventListener("click", () => window.evosim.openRepo());
 $("openLogs").addEventListener("click", () => window.evosim.openLogs());
 $("clear").addEventListener("click", () => $("output").textContent = "");
@@ -121,4 +145,5 @@ window.evosim.onExit(async ({ id, code }) => {
   $("version").textContent = `VERSION ${info.version}`;
   $("repoPath").textContent = info.repoPath;
   await refresh();
+  await refreshRequirements();
 })();
