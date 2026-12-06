@@ -574,6 +574,7 @@ pub enum TransformationEvaluationReason {
     MaterialCatalogNotRetained,
     MaterialDefinitionNotInCatalog,
     CapabilityProfileNotRetained,
+    CapabilityProfileVersionNotPinned,
     RequiredCapabilityDefinitionNotInProfile,
     RequiredCapabilityDefinitionUnresolved,
     OrganismStateNotRetained,
@@ -597,6 +598,7 @@ pub struct TransformationEvaluationContext<'a> {
     snapshot: &'a SnapshotId,
     material_catalog: Option<&'a MaterialCatalog>,
     profile_definition: Option<&'a ProfileDefinition>,
+    profile_version: Option<u32>,
     organism: Option<&'a OrganismStateAggregate>,
 }
 
@@ -606,10 +608,14 @@ impl<'a> TransformationEvaluationContext<'a> {
         snapshot: &'a SnapshotId,
         material_catalog: Option<&'a MaterialCatalog>,
     ) -> Self {
-        Self { active_profile, snapshot, material_catalog, profile_definition: None, organism: None }
+        Self { active_profile, snapshot, material_catalog, profile_definition: None, profile_version: None, organism: None }
     }
     pub fn with_profile_definition(mut self, profile_definition: &'a ProfileDefinition) -> Self {
         self.profile_definition = Some(profile_definition);
+        self
+    }
+    pub fn with_profile_version(mut self, profile_version: u32) -> Self {
+        self.profile_version = Some(profile_version);
         self
     }
     pub fn with_organism(mut self, organism: &'a OrganismStateAggregate) -> Self {
@@ -620,6 +626,7 @@ impl<'a> TransformationEvaluationContext<'a> {
     pub fn snapshot(&self) -> &SnapshotId { self.snapshot }
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog }
     pub fn profile_definition(&self) -> Option<&ProfileDefinition> { self.profile_definition }
+    pub const fn profile_version(&self) -> Option<u32> { self.profile_version }
     pub fn organism(&self) -> Option<&OrganismStateAggregate> { self.organism }
 }
 
@@ -838,6 +845,12 @@ fn validate_required_capabilities(
         return Err(CapabilityValidationFailure::Invalid(
             TransformationEvaluationReason::ProfileMismatch,
         ));
+    }
+    let expected_profile_version = context.profile_version().ok_or(
+        CapabilityValidationFailure::Invalid(TransformationEvaluationReason::CapabilityProfileVersionNotPinned),
+    )?;
+    if profile.version() != expected_profile_version {
+        return Err(CapabilityValidationFailure::Invalid(TransformationEvaluationReason::ProfileMismatch));
     }
     let organism = context.organism().ok_or(
         CapabilityValidationFailure::Deferred(TransformationEvaluationReason::OrganismStateNotRetained),
