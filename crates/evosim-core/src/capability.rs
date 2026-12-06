@@ -8,7 +8,7 @@
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     environment::Patch,
-    identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, StructureId},
+    identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
 };
@@ -307,19 +307,16 @@ impl CompartmentFreeSubstrateState {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PatchBoundExternalFreeSubstrate {
     patch_id: PatchId,
-    snapshot_revision: u64,
+    snapshot_revision: SnapshotId,
     state: CompartmentFreeSubstrateState,
 }
 
 impl PatchBoundExternalFreeSubstrate {
     pub fn new(
         patch: &Patch,
-        snapshot_revision: u64,
+        snapshot_revision: SnapshotId,
         state: CompartmentFreeSubstrateState,
     ) -> Result<Self, CapabilityDefinitionError> {
-        if snapshot_revision == 0 {
-            return Err(CapabilityDefinitionError::InvalidStateRevision);
-        }
         if state.compartment() != SubstrateCompartment::ExternalAqueous {
             return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
         }
@@ -360,7 +357,7 @@ impl PatchBoundExternalFreeSubstrate {
     }
 
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
-    pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
+    pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
@@ -369,7 +366,7 @@ impl PatchBoundExternalFreeSubstrate {
 #[derive(Debug, Clone, PartialEq)]
 pub struct SnapshotBoundInternalFreeSubstrate {
     organism_id: OrganismId,
-    snapshot_revision: u64,
+    snapshot_revision: SnapshotId,
     state: CompartmentFreeSubstrateState,
 }
 
@@ -377,20 +374,17 @@ impl SnapshotBoundInternalFreeSubstrate {
     pub fn new(
         organism_id: OrganismId,
         cytosol: &OrganismCytosolState,
-        snapshot_revision: u64,
+        snapshot_revision: SnapshotId,
         material_id: &MaterialDefinitionId,
         material_version: u32,
     ) -> Result<Self, CapabilityDefinitionError> {
-        if snapshot_revision == 0 {
-            return Err(CapabilityDefinitionError::InvalidStateRevision);
-        }
         let state = cytosol.free_substrate_state(material_id, material_version)
             .ok_or(CapabilityDefinitionError::InternalSubstrateUnresolved)?;
         Ok(Self { organism_id, snapshot_revision, state })
     }
 
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
-    pub const fn snapshot_revision(&self) -> u64 { self.snapshot_revision }
+    pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
@@ -497,7 +491,7 @@ impl ChemicalActivityGradientState {
 /// The evaluator never mutates state, invents missing evidence, or computes a
 /// transport rate. Eligible means prerequisites for rate evaluation are met.
 pub struct D1EvaluationContext<'a> {
-    pub state_revision: u64,
+    pub state_revision: &'a SnapshotId,
     pub organism_id: &'a OrganismId,
     pub definition: &'a CapabilityRealizerDefinition,
     pub instance: &'a CapabilityInstanceState,
@@ -518,7 +512,6 @@ pub enum D1EvaluationStatus {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum D1EvaluationReason {
-    InvalidStateRevision,
     DefinitionInstanceMismatch,
     WrongMachineryClass,
     RealizerNonfunctional,
@@ -539,29 +532,26 @@ pub enum D1EvaluationReason {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct D1EvaluationResult {
-    state_revision: u64,
+    state_revision: SnapshotId,
     status: D1EvaluationStatus,
     reason: Option<D1EvaluationReason>,
 }
 
 impl D1EvaluationResult {
-    pub const fn state_revision(&self) -> u64 { self.state_revision }
+    pub fn state_revision(&self) -> &SnapshotId { &self.state_revision }
     pub const fn status(&self) -> D1EvaluationStatus { self.status }
     pub const fn reason(&self) -> Option<D1EvaluationReason> { self.reason }
 }
 
 pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     let result = |status, reason| D1EvaluationResult {
-        state_revision: context.state_revision,
+        state_revision: context.state_revision.clone(),
         status,
         reason,
     };
     let blocked = |reason| result(D1EvaluationStatus::Blocked, Some(reason));
     let unresolved = |reason| result(D1EvaluationStatus::Unresolved, Some(reason));
 
-    if context.state_revision == 0 {
-        return unresolved(D1EvaluationReason::InvalidStateRevision);
-    }
     let definition = context.definition;
     let instance = context.instance;
     if definition.capability_id() != instance.capability_id()
@@ -779,7 +769,6 @@ impl CapabilityInstanceState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CapabilityDefinitionError {
     InvalidVersion,
-    InvalidStateRevision,
     ProfileScopeMismatch,
     UnresolvedValueHasPayload,
     ResolvedValueMissing,
@@ -809,7 +798,6 @@ impl std::fmt::Display for CapabilityDefinitionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidVersion => f.write_str("capability and response-law versions must be nonzero"),
-            Self::InvalidStateRevision => f.write_str("external substrate binding requires a nonzero state revision"),
             Self::ProfileScopeMismatch => f.write_str("capability evidence provenance must match its profile scope"),
             Self::UnresolvedValueHasPayload => f.write_str("unresolved capability evidence cannot carry a value"),
             Self::ResolvedValueMissing => f.write_str("resolved capability evidence must carry a value"),
@@ -978,7 +966,7 @@ mod tests {
             AmountOfSubstanceMol::new(5.0).unwrap(),
         ));
         let binding = PatchBoundExternalFreeSubstrate::new(
-            &patch, 1, external_free_state(&profile, 2.0, 2.0),
+            &patch, SnapshotId::new("state:external-test").unwrap(), external_free_state(&profile, 2.0, 2.0),
         ).unwrap();
 
         assert_eq!(binding.patch_id(), patch.id());
@@ -1009,7 +997,7 @@ mod tests {
         // is treated as an aqueous concentration denominator.
         let state = external_free_state(&profile, 1.0, 2.0);
         assert_eq!(
-            PatchBoundExternalFreeSubstrate::new(&patch, 1, state),
+            PatchBoundExternalFreeSubstrate::new(&patch, SnapshotId::new("state:external-test").unwrap(), state),
             Err(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)
         );
     }
@@ -1041,7 +1029,7 @@ mod tests {
         ).unwrap());
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, 1, external_free_state(&profile, 1.0, 2.0),
+                &patch, SnapshotId::new("state:external-test").unwrap(), external_free_state(&profile, 1.0, 2.0),
             ),
             Err(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)
         );
@@ -1076,7 +1064,7 @@ mod tests {
         ]).unwrap();
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, 1, external_free_state(&profile, 1.0, 2.0),
+                &patch, SnapshotId::new("state:external-test").unwrap(), external_free_state(&profile, 1.0, 2.0),
             ),
             Err(CapabilityDefinitionError::ExternalSubstrateNotInAqueousPhase)
         );
@@ -1091,7 +1079,7 @@ mod tests {
         ));
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, 1, external_free_state(&profile, 1.01, 2.0),
+                &patch, SnapshotId::new("state:external-test").unwrap(), external_free_state(&profile, 1.01, 2.0),
             ),
             Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory)
         );
@@ -1104,7 +1092,7 @@ mod tests {
         let patch = patch_with_aqueous_glucose(MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, 1, external_free_state(&profile, 0.25, 2.0),
+                &patch, SnapshotId::new("state:external-test").unwrap(), external_free_state(&profile, 0.25, 2.0),
             ),
             Err(CapabilityDefinitionError::ExternalInventoryAmountBasisMismatch)
         );
@@ -1119,7 +1107,7 @@ mod tests {
         ));
         assert_eq!(
             PatchBoundExternalFreeSubstrate::new(
-                &patch, 1, external_free_state(&profile, 1.0, 1.0),
+                &patch, SnapshotId::new("state:external-test").unwrap(), external_free_state(&profile, 1.0, 1.0),
             ),
             Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch)
         );
@@ -1281,7 +1269,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 42,
+            state_revision: &SnapshotId::new("state:d1-test").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
@@ -1305,7 +1293,7 @@ mod tests {
             AmountOfSubstanceMol::new(5.0).unwrap(),
         ));
         let source = PatchBoundExternalFreeSubstrate::new(
-            &patch, 41, gradient.external().clone(),
+            &patch, SnapshotId::new("state:older").unwrap(), gradient.external().clone(),
         ).unwrap();
         let realizer = FunctionalRealizerState::new(
             definition.capability_id().clone(), definition.machinery_class(),
@@ -1314,7 +1302,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 42,
+            state_revision: &SnapshotId::new("state:d1-test").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
@@ -1360,7 +1348,7 @@ mod tests {
         ).unwrap();
         SnapshotBoundInternalFreeSubstrate::new(
             OrganismId::new("organism:1").unwrap(),
-            &cytosol, 42, &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            &cytosol, SnapshotId::new("state:d1-test").unwrap(), &MaterialDefinitionId::new("material:glucose").unwrap(), 1,
         ).unwrap()
     }
 
@@ -1374,7 +1362,7 @@ mod tests {
             AmountOfSubstanceMol::new(5.0).unwrap(),
         ));
         let external_source = PatchBoundExternalFreeSubstrate::new(
-            &patch, 42, gradient.external().clone(),
+            &patch, SnapshotId::new("state:d1-test").unwrap(), gradient.external().clone(),
         ).unwrap();
         let internal_source = d1_test_cytosol_source(&profile, 0.5);
         let realizer = FunctionalRealizerState::new(
@@ -1384,7 +1372,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 42,
+            state_revision: &SnapshotId::new("state:d1-test").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
@@ -1408,7 +1396,7 @@ mod tests {
             AmountOfSubstanceMol::new(5.0).unwrap(),
         ));
         let external_source = PatchBoundExternalFreeSubstrate::new(
-            &patch, 42, gradient.external().clone(),
+            &patch, SnapshotId::new("state:d1-test").unwrap(), gradient.external().clone(),
         ).unwrap();
         let internal_source = d1_test_cytosol_source(&profile, 0.4);
         let realizer = FunctionalRealizerState::new(
@@ -1418,7 +1406,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 42,
+            state_revision: &SnapshotId::new("state:d1-test").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
@@ -1443,7 +1431,7 @@ mod tests {
             AmountOfSubstanceMol::new(5.0).unwrap(),
         ));
         let external_source = PatchBoundExternalFreeSubstrate::new(
-            &patch, 42, gradient.external().clone(),
+            &patch, SnapshotId::new("state:d1-test").unwrap(), gradient.external().clone(),
         ).unwrap();
         let internal_source = d1_test_cytosol_source(&profile, 0.5);
         let realizer = FunctionalRealizerState::new(
@@ -1452,7 +1440,7 @@ mod tests {
             Vec::new(),
         );
         let result = evaluate_d1(D1EvaluationContext {
-            state_revision: 42,
+            state_revision: &SnapshotId::new("state:d1-test").unwrap(),
             organism_id: &OrganismId::new("organism:2").unwrap(),
             definition: &definition,
             instance: &instance,
@@ -1508,7 +1496,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 42,
+            state_revision: &SnapshotId::new("state:d1-test").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
@@ -1518,7 +1506,7 @@ mod tests {
             membrane_area: None,
             realizer: &realizer,
         });
-        assert_eq!(result.state_revision(), 42);
+        assert_eq!(result.state_revision(), &SnapshotId::new("state:d1-test").unwrap());
         assert_eq!(result.status(), D1EvaluationStatus::Unresolved);
         assert_eq!(result.reason(), Some(D1EvaluationReason::ExpressionUnresolved));
         assert!(!gradient.is_resolved());
@@ -1565,7 +1553,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 7,
+            state_revision: &SnapshotId::new("state:d1-test-7").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &gradient,
@@ -1631,7 +1619,7 @@ mod tests {
         );
         let result = evaluate_d1(D1EvaluationContext {
             organism_id: &OrganismId::new("organism:1").unwrap(),
-            state_revision: 9,
+            state_revision: &SnapshotId::new("state:d1-test-9").unwrap(),
             definition: &definition,
             instance: &instance,
             free_substrate: &free_substrate,
