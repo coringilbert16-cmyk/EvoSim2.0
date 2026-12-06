@@ -78,6 +78,7 @@ pub enum D1AcquisitionCommitError {
     ProfileVersionNotPinned,
     ProfileDefinitionNotRetained { profile_version: u32 },
     CapabilityDefinitionNotInRunProfile { capability_id: CapabilityId, definition_version: u32 },
+    CapabilityDefinitionEvidenceMismatch,
     Staging(D1ProposalApplicationError),
     Commit(AtomicCommitError),
 }
@@ -90,6 +91,7 @@ impl fmt::Display for D1AcquisitionCommitError {
             Self::ProfileVersionNotPinned => f.write_str("D1 commit requires an exact profile version pin in the active run"),
             Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "active run profile version {profile_version} is absent from the retained profile catalog"),
             Self::CapabilityDefinitionNotInRunProfile { capability_id, definition_version } => write!(f, "D1 capability {capability_id} version {definition_version} is absent from the active run profile"),
+            Self::CapabilityDefinitionEvidenceMismatch => f.write_str("D1 proposal does not match the accepted substrate and response-law evidence in the run-pinned capability definition"),
             Self::Staging(error) => write!(f, "D1 acquisition staging failed: {error}"),
             Self::Commit(error) => write!(f, "D1 acquisition commit failed: {error}"),
         }
@@ -290,14 +292,32 @@ impl<P: Clone> SimulationState<P> {
         ).ok_or(D1AcquisitionCommitError::ProfileDefinitionNotRetained {
             profile_version,
         })?;
-        if profile.resolve_capability(
+        let capability_definition = profile.resolve_capability(
             proposal.capability_id(),
             proposal.capability_definition_version(),
-        ).is_none() {
-            return Err(D1AcquisitionCommitError::CapabilityDefinitionNotInRunProfile {
-                capability_id: proposal.capability_id().clone(),
-                definition_version: proposal.capability_definition_version(),
+        ).ok_or(D1AcquisitionCommitError::CapabilityDefinitionNotInRunProfile {
+            capability_id: proposal.capability_id().clone(),
+            definition_version: proposal.capability_definition_version(),
+        })?;
+        let accepts_proposed_substrate = capability_definition.accepted_substrates()
+            .value()
+            .is_some_and(|substrates| substrates.iter().any(|substrate| {
+                substrate.material_id() == proposal.material_id()
+                    && substrate.material_version() == proposal.material_version()
+            }));
+        let response_law_matches = capability_definition.response_law()
+            .value()
+            .is_some_and(|law| {
+                law.law_id() == proposal.response_law_id()
+                    && law.law_version() == proposal.response_law_version()
             });
+        if !capability_definition.is_evidence_complete()
+            || capability_definition.machinery_class()
+                != crate::organism::FunctionalMachineryClass::Fm02GlucoseAcquisition
+            || !accepts_proposed_substrate
+            || !response_law_matches
+        {
+            return Err(D1AcquisitionCommitError::CapabilityDefinitionEvidenceMismatch);
         }
         let expected_basis = proposal.snapshot_id().clone();
         let (candidate, receipt) = self.runtime_state
