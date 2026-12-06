@@ -1566,7 +1566,7 @@ mod tests {
         ).unwrap();
         let context = TransformationEvaluationContext::new(&profile, &snapshot, Some(&catalog));
         let evaluation = TransformationEngine::evaluate(
-            &definition, &request, &context, TransformationRuleResult::proposed(proposal),
+            &definition, &request, &context, TransformationRuleResult::proposed(proposal.clone()),
         );
         assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
 
