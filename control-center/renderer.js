@@ -26,12 +26,13 @@ function setTask(id) {
 async function refresh() {
   try {
     const s = await window.evosim.status();
-    window.repoExists = s.exists;
+    window.repoExists = s.exists && s.trusted && s.branch === "implementation/step-0-foundation";
+    window.repoFolderExists = s.exists;
     window.repoDirty = s.dirty;
     window.repoBranch = s.branch;
     $("repoPath").textContent = s.path;
     $("repoDot").classList.toggle("online", s.exists);
-    $("repoState").textContent = s.exists ? (s.dirty ? "Repository ready · local changes" : "Repository ready") : "Repository not set up";
+    $("repoState").textContent = !s.exists ? "Repository not set up" : (!s.trusted ? "Unexpected repository remote" : (s.branch !== "implementation/step-0-foundation" ? "Unexpected branch" : (s.dirty ? "Repository ready · local changes" : "Repository ready")));
     $("branch").textContent = `Branch: ${s.branch || "—"}`;
     $("commit").textContent = `Commit: ${s.commit || "—"}`;
     $("dirty").textContent = `Working tree: ${s.exists ? (s.dirty ? "modified" : "clean") : "—"}`;
