@@ -28,9 +28,22 @@ function Require-Command([string]$Name, [string]$InstallHint) {
 function Invoke-Logged([string]$Label, [scriptblock]$Action) {
     Write-Host "`n[$Label]" -ForegroundColor Yellow
     "[$(Get-Date -Format o)] START $Label" | Add-Content $LogPath
-    & $Action 2>&1 | Tee-Object -FilePath $LogPath -Append
-    $Code = $LASTEXITCODE
-    if ($null -eq $Code) { $Code = 0 }
+
+    # Windows PowerShell can surface native stderr as PowerShell error records.
+    # With the script-wide Stop preference, that aborts verification on the
+    # first compiler diagnostic instead of preserving the tool's full output.
+    # Temporarily continue while capturing native output, then use the native
+    # process exit code as the authoritative pass/fail result.
+    $PreviousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        & $Action 2>&1 | Tee-Object -FilePath $LogPath -Append
+        $Code = $LASTEXITCODE
+        if ($null -eq $Code) { $Code = 0 }
+    } finally {
+        $ErrorActionPreference = $PreviousErrorActionPreference
+    }
+
     "[$(Get-Date -Format o)] EXIT $Label = $Code" | Add-Content $LogPath
     if ($Code -ne 0) { $script:Failures += "$Label (exit $Code)" }
     return $Code
