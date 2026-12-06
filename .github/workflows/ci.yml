@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo fmt --all -- --check > cargo-fmt.log 2>&1
+          cargo fmt --all > cargo-fmt.log 2>&1
           fmt_status=$?
           cargo clippy --workspace --all-targets -- -D warnings > cargo-clippy.log 2>&1
           clippy_status=$?

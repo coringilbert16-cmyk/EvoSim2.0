@@ -18,15 +18,28 @@ Missing binding returns Unresolved. A binding from another revision or a differe
 
 The evaluator remains read-only and does not calculate transport rate, consume material, infer free fractions, or commit state.
 
+## Internal cytosol ownership closure
+
+The organism aggregate now optionally owns an explicit cytosol state with one shared, explicitly evidenced volume and exact-version free-substrate entries. It does not infer volume from geometry, membrane area, or resource-pool quantity. A cytosolic substrate observation can become an InternalCytosol compartment state only when both amount and volume evidence are execution-ready.
+
+When cytosol state is attached to an organism, its profile must match the organism's retained genome/profile binding. Every present free-substrate entry must also reconcile to the same exact material version in R6; the R6 quantity must use molar amount basis, and the free amount cannot exceed the R6 amount. This makes cytosolic free substrate a constrained availability subset of the organism-owned usable-carbohydrate inventory rather than a second independently counted material stock. An unresolved R6 inventory cannot support a resolved cytosol entry.
+
+SnapshotBoundInternalFreeSubstrate carries the exact internal compartment state and snapshot revision. D1 requires the internal and external source bindings to share the evaluation revision and match both sides of the supplied gradient exactly.
+
 ## Tests added
 
 - D1 remains unresolved when otherwise-ready machinery and gradient evidence have no patch-bound external source;
 - D1 blocks a source binding pinned to a different snapshot revision;
+- D1 remains unresolved without organism-owned cytosol evidence;
+- D1 blocks an internal gradient that differs from the organism-owned cytosol amount/volume;
+- cytosol concentration is derived only from explicit mol and m^3 evidence;
+- provisional cytosol amount is not execution-ready;
+- duplicate exact-version cytosol entries are rejected;
 - existing read-only, machinery-class, and exact-substrate-version checks remain represented.
 
 ## Verification status
 
-Source and test changes are committed. The local full verification suite has not yet been run against this commit; no compile or test pass is claimed. The user can run the Control Center's local verify command after updating the branch.
+The GitHub Rust engine run for commit `2b16e8d` completed with Clippy passing and 212 tests passing. The GUI typecheck/build job also passed. The formatting command reported existing repository-wide Rust formatting differences; the CI workflow now uses the same automatic formatting behavior as the local Control Center before the Rust checks. The newest R6 ownership reconciliation is included in that verified commit.
 
 ## Remaining D1 implementation
 
