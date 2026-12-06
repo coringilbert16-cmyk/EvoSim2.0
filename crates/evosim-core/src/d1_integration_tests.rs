@@ -56,10 +56,13 @@ use crate::{
         Transaction, VersionedState,
     },
     transformation::{
-        TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpSpecification, TransformationDefinition,
+        TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
+        TransformationAtpSpecification, TransformationDefinition, TransformationEngine,
+        TransformationEvaluationContext, TransformationEvaluationOutcome, TransformationEvaluationReason,
         TransformationFunctionalCategory, TransformationInputDisposition, TransformationInputPort,
-        TransformationKineticSpecification, TransformationOutputKind, TransformationOutputPort,
-        TransformationAtpEffect,
+        TransformationKineticSpecification, TransformationMaterialTransfer, TransformationOutputKind,
+        TransformationOutputPort, TransformationProposal, TransformationRuleResult,
+        TransformationValidationStatus,
     },
     SimulationConfig, SimulationState,
 };
@@ -594,6 +597,129 @@ fn fixture() -> D1Fixture {
         transaction: operation_transaction,
         resulting_revision,
     }
+}
+
+fn shared_d1_proposal(fixture: &D1Fixture) -> TransformationProposal {
+    let definition = d1_transformation_definition(&ProfileId::new(PROFILE).unwrap());
+    let amount = *fixture.proposal.amount().value().unwrap();
+    let quantity = MaterialQuantity::Amount(amount);
+    let transfer = TransformationMaterialTransfer::new(
+        "environment-glucose",
+        "r6-glucose",
+        fixture.proposal.source_patch_id().as_str(),
+        fixture.proposal.organism_id().as_str(),
+        MaterialDefinitionReference::new(
+            fixture.proposal.material_id().clone(),
+            fixture.proposal.material_version(),
+        ).unwrap(),
+        quantity,
+    ).unwrap();
+    TransformationProposal::new(
+        fixture.request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        fixture.proposal.snapshot_id().clone(),
+        quantity,
+        vec![transfer],
+        Vec::new(),
+        TransformationAtpEffect::neutral(),
+    ).unwrap()
+}
+
+#[test]
+fn shared_engine_accepts_only_a_profile_pinned_functional_capability_instance() {
+    let fixture = fixture();
+    let profile_id = ProfileId::new(PROFILE).unwrap();
+    let capability = d1_definition(&profile_id);
+    let definition = d1_transformation_definition(&profile_id);
+    let profile = ProfileDefinition::new(profile_id.clone(), 1, vec![capability]).unwrap()
+        .with_transformations(vec![definition.clone()]).unwrap();
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let snapshot = fixture.proposal.snapshot_id().clone();
+    let catalog = material_catalog();
+    let context = TransformationEvaluationContext::new(&profile_id, &snapshot, Some(&catalog))
+        .with_profile_definition(&profile)
+        .with_profile_version(1)
+        .with_organism(organism);
+    let evaluation = TransformationEngine::evaluate(
+        &definition,
+        &fixture.request,
+        &context,
+        TransformationRuleResult::proposed(shared_d1_proposal(&fixture)),
+    );
+    assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
+    assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Proposed);
+}
+
+#[test]
+fn shared_engine_defers_required_capability_without_organism_state() {
+    let fixture = fixture();
+    let profile_id = ProfileId::new(PROFILE).unwrap();
+    let definition = d1_transformation_definition(&profile_id);
+    let profile = ProfileDefinition::new(profile_id.clone(), 1, vec![d1_definition(&profile_id)]).unwrap()
+        .with_transformations(vec![definition.clone()]).unwrap();
+    let snapshot = fixture.proposal.snapshot_id().clone();
+    let catalog = material_catalog();
+    let context = TransformationEvaluationContext::new(&profile_id, &snapshot, Some(&catalog))
+        .with_profile_definition(&profile)
+        .with_profile_version(1);
+    let evaluation = TransformationEngine::evaluate(
+        &definition,
+        &fixture.request,
+        &context,
+        TransformationRuleResult::proposed(shared_d1_proposal(&fixture)),
+    );
+    assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
+    assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Deferred);
+    assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::OrganismStateNotRetained));
+}
+
+#[test]
+fn shared_engine_rejects_required_capability_missing_from_pinned_profile() {
+    let fixture = fixture();
+    let profile_id = ProfileId::new(PROFILE).unwrap();
+    let definition = d1_transformation_definition(&profile_id);
+    let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+        .with_transformations(vec![definition.clone()]).unwrap();
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let snapshot = fixture.proposal.snapshot_id().clone();
+    let catalog = material_catalog();
+    let context = TransformationEvaluationContext::new(&profile_id, &snapshot, Some(&catalog))
+        .with_profile_definition(&profile)
+        .with_profile_version(1)
+        .with_organism(organism);
+    let evaluation = TransformationEngine::evaluate(
+        &definition,
+        &fixture.request,
+        &context,
+        TransformationRuleResult::proposed(shared_d1_proposal(&fixture)),
+    );
+    assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+    assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::RequiredCapabilityDefinitionNotInProfile));
+}
+
+#[test]
+fn shared_engine_rejects_a_profile_definition_from_a_different_pinned_version() {
+    let fixture = fixture();
+    let profile_id = ProfileId::new(PROFILE).unwrap();
+    let definition = d1_transformation_definition(&profile_id);
+    let profile = ProfileDefinition::new(profile_id.clone(), 2, vec![d1_definition(&profile_id)]).unwrap()
+        .with_transformations(vec![definition.clone()]).unwrap();
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let snapshot = fixture.proposal.snapshot_id().clone();
+    let catalog = material_catalog();
+    let context = TransformationEvaluationContext::new(&profile_id, &snapshot, Some(&catalog))
+        .with_profile_definition(&profile)
+        .with_profile_version(1)
+        .with_organism(organism);
+    let evaluation = TransformationEngine::evaluate(
+        &definition,
+        &fixture.request,
+        &context,
+        TransformationRuleResult::proposed(shared_d1_proposal(&fixture)),
+    );
+    assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Invalid);
+    assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::ProfileMismatch));
 }
 
 #[test]
