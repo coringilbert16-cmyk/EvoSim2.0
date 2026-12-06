@@ -34,7 +34,7 @@
 
 ## Daily use
 
-Run ` .\\evosim.ps1 ` from the repository root.
+Run `.\evosim.ps1` from the repository root.
 
 | Menu action | What it does |
 |---|---|
@@ -45,7 +45,7 @@ Run ` .\\evosim.ps1 ` from the repository root.
 | Launch GUI | Starts the Vite development server on loopback |
 | Repository status | Shows branch, working-tree changes, latest commit and remotes |
 
-The commands can also be run directly, for example `.\ev osim.ps1 verify` (without the space: `.\ev os im.ps1` is not a valid command; use `.\ev os im.ps1` only if renamed). The canonical form is:
+The commands can also be run directly from the repository root:
 
 ```powershell
 .\evosim.ps1 setup
