@@ -369,3 +369,6 @@ BCC70–BCC75 status is synchronized in the Development Roadmap, Cross-Artifact 
 The regression covers two inputs and separate product/coproduct outputs with elemental closure. Commit `2b0ae8f36c576d887b8e4d2205eec4ca1b5cf928`; [CI #47705810336](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47705810336) passed `cargo fmt --all`, Clippy with warnings denied, all 258 workspace tests and GUI typecheck/build.
 
 This supersedes BCC77's earlier statement that the shared engine was absent. Runtime application of independent multi-owner effects remains open; D3 and D4–D8 transaction execution, D8 process coordination and finite-horizon M1 viability remain open. The BCC79 canonical record is [here](research/BALANCED-CLOSURE-CYCLE-79-INDEPENDENT-TRANSFORMATION-PORT-EFFECTS.md).
+
+
+**BCC79 rejection coverage follow-up:** the multi-port regression now also verifies rejection of an output quantity that disagrees with coefficient × extent, duplicate use of one output port, and omission of a required coproduct port. Commit `a8091b8d5271db217917c573355712301597097c`; CI [#47706407327](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47706407327) passed formatting, Clippy, all 258 workspace tests and GUI typecheck/build.
