@@ -14,7 +14,8 @@ use crate::{
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
-        CytosolStateError, InternalResourceType, OrganismStateAggregate,
+        CytosolStateError, InternalResourceType, OrganismStateAggregate, StructureKind,
+        StructuralFunction, StructuralIntegrity,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{MaterialQuantity, QuantityError},
@@ -277,6 +278,23 @@ impl VersionedState<SimulationRuntimeState> {
             || realizer.condition() != FunctionalRealizerCondition::Functional
             || realizer.host_structure() != proposal.host_structure_id()
         {
+            return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
+        }
+        // D1 is a membrane-mediated acquisition capability. A matching FM-02
+        // label and host ID are insufficient if the referenced host is not an
+        // intact, functional cytoplasmic membrane in the current organism state.
+        let host_structure_is_functional_membrane = match organism.structures().structures() {
+            crate::organism::OrganismStructureContents::Present(structures) => structures
+                .iter()
+                .find(|structure| structure.id() == proposal.host_structure_id())
+                .is_some_and(|structure| {
+                    structure.kind() == StructureKind::CytoplasmicMembrane
+                        && structure.integrity() == StructuralIntegrity::Intact
+                        && structure.function() == StructuralFunction::Functional
+                }),
+            crate::organism::OrganismStructureContents::Unresolved => false,
+        };
+        if !host_structure_is_functional_membrane {
             return Err(D1ProposalApplicationError::CapabilityRealizerMismatch);
         }
         let Some(instance) = organism.machinery().capability_instances().iter().find(|instance| {
