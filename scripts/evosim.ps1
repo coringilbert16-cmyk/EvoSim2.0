@@ -165,6 +165,7 @@ function Sync-Repository {
 function Verify-All {
     Write-Header "Local verification"
     $script:Failures = @()
+    $script:Skipped = @()
     Require-Command cargo "Install Rust using https://rustup.rs/."
     Require-Command node "Install Node.js 24 LTS from https://nodejs.org/."
     Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
@@ -188,21 +189,101 @@ function Verify-All {
     }
     $Python = Join-Path $RepoRoot ".venv/Scripts/python.exe"
     if (-not (Test-Path $Python)) {
-        Write-Host "Python environment missing. Run .\evosim.ps1 setup first." -ForegroundColor Yellow
-        $script:Failures += [pscustomobject]@{ Label = "Python analysis tests"; Code = "not run"; Details = @("Python virtual environment is missing. Run Install / update dependencies first.") }
+        $script:Skipped += "Python analysis tests (Python environment not installed)"
+        Write-Host "SKIP  Python analysis tests — run Install / update dependencies to create the environment." -ForegroundColor DarkYellow
     } else {
-        Invoke-Logged "Python analysis tests" { & $Python -m pytest } | Out-Null
+        $PythonTests = @(Get-ChildItem -Path (Join-Path $RepoRoot "analysis") -Recurse -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^(test_.*|.*_test)\.py
+    foreach ($Failure in $script:Failures) {
+        Write-Host ""
+        Write-Host "FAILED: $($Failure.Label) (exit $($Failure.Code))" -ForegroundColor Red
+        foreach ($Detail in $Failure.Details) {
+            Write-Host "  $Detail" -ForegroundColor Red
+        }
+    }
+    Write-Host ""
+    Write-Host "Detailed log (full command output): $LogPath" -ForegroundColor Cyan
+    return 1
+}
+function Run-Simulation {
+    Write-Header "Rust simulation executable"
+    Require-Command cargo "Install Rust using https://rustup.rs/."
+    Write-Host "NOTICE: current executable is a foundation demonstration. It advances the clock one tick; it is not sustained M1 biological simulation."
+    cargo run -p evosim-core --bin evosim 2>&1 | Tee-Object -FilePath $LogPath -Append
+    return $LASTEXITCODE
+}
+function Run-Gui {
+    Write-Header "React GUI"
+    Require-Command npm "Install Node.js 24 LTS from https://nodejs.org/."
+    if (-not (Test-Path (Join-Path $WebRoot "node_modules"))) { throw "GUI dependencies missing. Run .\evosim.ps1 setup first." }
+    Write-Host "NOTICE: GUI uses the documented preview adapter; it is not connected to the authoritative Rust engine yet."
+    Write-Host "Stop the GUI with Ctrl+C."
+    Push-Location $WebRoot
+    try { npm run dev -- --host 127.0.0.1 2>&1 | Tee-Object -FilePath $LogPath -Append }
+    finally { Pop-Location }
+    return $LASTEXITCODE
+}
+function Show-Menu {
+    while ($true) {
+        Write-Host "`nEVOSIM2.0 LOCAL CONTROL CENTER" -ForegroundColor Cyan
+        Write-Host "1. Setup dependencies"
+        Write-Host "2. Sync from GitHub (clean working tree; fast-forward only)"
+        Write-Host "3. Run full local verification"
+        Write-Host "4. Run Rust simulation executable"
+        Write-Host "5. Launch GUI"
+        Write-Host "6. Repository status"
+        Write-Host "0. Exit"
+        $Choice = Read-Host "Select an action"
+        switch ($Choice) {
+            "1" { Setup-Dependencies }
+            "2" { Sync-Repository }
+            "3" { Verify-All | Out-Null }
+            "4" { Run-Simulation | Out-Null }
+            "5" { Run-Gui | Out-Null }
+            "6" { Show-Status }
+            "0" { return }
+            default { Write-Host "Choose one of the listed numbers." }
+        }
+        [void](Read-Host "Press Enter to return to the menu")
+    }
+}
+
+try {
+    switch ($Command) {
+        "menu" { Show-Menu; exit 0 }
+        "setup" { Setup-Dependencies; exit 0 }
+        "sync" { Sync-Repository; exit 0 }
+        "verify" { $Result = Verify-All; exit $Result }
+        "sim" { Run-Simulation; exit $LASTEXITCODE }
+        "gui" { Run-Gui; exit $LASTEXITCODE }
+        "status" { Show-Status; exit 0 }
+        "help" { Show-Help; exit 0 }
+    }
+} catch {
+    Write-Host "`nERROR: $_" -ForegroundColor Red
+    Write-Host "See the project Windows setup guide for requirements and recovery steps."
+    exit 1
+}
+ })
+        if ($PythonTests.Count -eq 0) {
+            $script:Skipped += "Python analysis tests (no Python tests have been authored yet)"
+            Write-Host "SKIP  Python analysis tests — the analysis package is intentionally empty; no test files exist yet." -ForegroundColor DarkYellow
+        } else {
+            Invoke-Logged "Python analysis tests" { & $Python -m pytest } | Out-Null
+        }
     }
     Write-Host ""
     Write-Host "Verification summary" -ForegroundColor Cyan
     $TotalCount = 6
-    $PassedCount = $TotalCount - $script:Failures.Count
+    $PassedCount = $TotalCount - $script:Failures.Count - $script:Skipped.Count
     if ($script:Failures.Count -eq 0) {
-        Write-Host "PASS  All $TotalCount configured checks passed." -ForegroundColor Green
+        Write-Host "RESULT: $PassedCount passed | $($script:Skipped.Count) skipped | $TotalCount total" -ForegroundColor Green
+        foreach ($Skip in $script:Skipped) { Write-Host "SKIP: $Skip" -ForegroundColor DarkYellow }
         Write-Host "Detailed log: $LogPath"
         return 0
     }
-    Write-Host "RESULT: $($script:Failures.Count) failed | $PassedCount passed | $TotalCount total" -ForegroundColor Red
+    Write-Host "RESULT: $($script:Failures.Count) failed | $PassedCount passed | $($script:Skipped.Count) skipped | $TotalCount total" -ForegroundColor Red
+    foreach ($Skip in $script:Skipped) { Write-Host "SKIP: $Skip" -ForegroundColor DarkYellow }
     foreach ($Failure in $script:Failures) {
         Write-Host ""
         Write-Host "FAILED: $($Failure.Label) (exit $($Failure.Code))" -ForegroundColor Red
