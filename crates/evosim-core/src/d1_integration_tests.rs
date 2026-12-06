@@ -15,7 +15,7 @@ use crate::{
     configuration::{
         ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
         MaterialInventoryState, ParameterProvenance, ParameterStatus,
-        PatchConditionField, PatchConditionMetadata,
+        PatchConditionField, PatchConditionMetadata, PatchMaterialInventoryMetadata,
         PatchMaterialInventoryMetadataInput, PatchPhaseVolumeField, PatchPhaseVolumeMetadata,
     },
     environment::{
