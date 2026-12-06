@@ -48,3 +48,5 @@
 
 .hex-patch.adjacent polygon{stroke:#75b9a8;stroke-width:2;stroke-dasharray:3 2}
 .hex-patch.adjacent:hover polygon{stroke:#d1e6e7;stroke-width:2.4}
+
+.phase-volume-inspector{margin:18px 0}.phase-volume-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.phase-volume-grid>div{display:flex;flex-direction:column;gap:6px;padding:9px 10px;background:#1b3039;border:1px solid #304751;border-radius:6px;min-width:0}.phase-volume-grid span{font-size:10px;color:#91a6af}.phase-volume-grid strong{font-size:11px;overflow-wrap:anywhere}
