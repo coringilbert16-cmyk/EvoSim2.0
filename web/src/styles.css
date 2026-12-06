@@ -42,3 +42,6 @@
 .runtime-inspector dl{margin:22px 0}
 @media(max-width:900px){.environment-workspace{grid-template-columns:1fr}.hex-map-wrap{height:420px}}
 @media(max-width:520px){.hex-map-wrap{height:340px}.condition-grid{grid-template-columns:1fr}.environment-toolbar{align-items:flex-start;flex-direction:column}}
+
+.environment-warning{margin:10px 0;padding:12px 14px;border:1px solid #9c7040;background:#382d20;border-radius:7px;color:#f0d9b8;font-size:11px}
+.environment-warning ul{margin:7px 0 0;padding-left:18px;line-height:1.6}
