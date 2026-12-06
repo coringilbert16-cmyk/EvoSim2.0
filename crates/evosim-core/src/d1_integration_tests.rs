@@ -781,3 +781,69 @@ fn public_simulation_state_rejects_capability_definition_evidence_not_in_pinned_
     assert_eq!(fixture.request, before_request);
     assert_eq!(fixture.execution, before_execution);
 }
+
+
+#[test]
+fn public_simulation_state_rejects_when_the_run_has_no_retained_profile_catalog() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment_configuration(&profile),
+    ).unwrap();
+    let mut state_without_catalog = SimulationState::initialize(config);
+    let before = state_without_catalog.snapshot();
+    let before_request = fixture.request.clone();
+    let before_execution = fixture.execution.clone();
+
+    let result = state_without_catalog.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert_eq!(result, Err(crate::D1AcquisitionCommitError::ProfileCatalogNotRetained));
+    assert_eq!(state_without_catalog.snapshot(), before);
+    assert_eq!(fixture.request, before_request);
+    assert_eq!(fixture.execution, before_execution);
+}
+
+#[test]
+fn public_simulation_state_rejects_when_the_pinned_profile_lacks_the_d1_definition() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(profile.clone(), 1, Vec::new()).unwrap()],
+    ).unwrap();
+    let config = SimulationConfig::new(
+        RunId::new("run:d1-public-entry").unwrap(),
+        7,
+        &environment_configuration(&profile),
+    ).unwrap().with_profile_catalog(catalog).unwrap();
+    let mut state_without_definition = SimulationState::initialize(config);
+    let before = state_without_definition.snapshot();
+    let before_request = fixture.request.clone();
+    let before_execution = fixture.execution.clone();
+
+    let result = state_without_definition.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision,
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    );
+
+    assert!(matches!(
+        result,
+        Err(crate::D1AcquisitionCommitError::CapabilityDefinitionNotInRunProfile { .. })
+    ));
+    assert_eq!(state_without_definition.snapshot(), before);
+    assert_eq!(fixture.request, before_request);
+    assert_eq!(fixture.execution, before_execution);
+}
