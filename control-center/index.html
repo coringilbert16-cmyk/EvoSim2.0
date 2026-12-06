@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvoSim2.0 Control Center</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="app">
+<header><div><div class="eyebrow">LOCAL RESEARCH ENVIRONMENT</div><h1>EvoSim<span>2.0</span></h1></div><div class="version" id="version">CONTROL CENTER</div></header>
+<section class="intro"><div><div class="eyebrow">WINDOWS CONTROL CENTER</div><h2>Your project, one place.</h2><p>Update the repository, run the complete local checks, launch the simulation process and open the research interface.</p></div><div class="repo-state"><span class="dot" id="repoDot"></span><span id="repoState">Repository not set up</span></div></section>
+<section class="repo-card"><div class="repo-top"><div><div class="eyebrow">PROJECT REPOSITORY</div><strong id="repoPath">Documents\EvoSim2.0</strong></div><button class="quiet" id="refresh">Refresh status</button></div><div class="repo-meta"><span id="branch">Branch: —</span><span id="commit">Commit: —</span><span id="dirty">Working tree: —</span></div><div class="repo-actions"><button class="primary" id="setup">Set up / repair local project</button><button id="sync" disabled>Update from GitHub</button><button class="quiet" id="openRepo" disabled>Open project folder</button></div><p class="hint">The first setup clones the approved project branch into your Documents folder. Updates never overwrite local changes.</p></section>
+<section class="grid">
+<article class="action-card"><div class="number">01</div><h3>Verify everything</h3><p>Run Rust formatting, Clippy, Rust tests, GUI build/typecheck and Python tests on this computer.</p><button id="verify" disabled>Run full test suite</button></article>
+<article class="action-card"><div class="number">02</div><h3>Run simulation</h3><p>Launch the current Rust executable. Its present state is a foundation demonstration, not sustained M1 life.</p><button id="sim" disabled>Launch Rust engine</button></article>
+<article class="action-card"><div class="number">03</div><h3>Open research GUI</h3><p>Launch the existing interface in your browser. It currently uses a preview adapter and is not connected to Rust.</p><button id="gui" disabled>Launch GUI preview</button></article>
+</section>
+<section class="console"><div class="console-head"><div><div class="eyebrow">ACTIVITY</div><h3>Task output</h3></div><div class="console-actions"><span id="taskState">Idle</span><button class="quiet" id="clear">Clear output</button><button class="stop" id="stop" disabled>Stop task</button></div></div><pre id="output">Welcome to EvoSim2.0 Control Center.
+Set up the local project to begin. All verification runs locally; GitHub Actions is not required.</pre></section>
+<footer><span>LOCAL EXECUTION · LOCAL LOGS · NO GITHUB ACTIONS REQUIRED</span><span id="footerBranch">TARGET: implementation/step-0-foundation</span></footer>
+</main><script src="renderer.js"></script></body></html>
