@@ -51,6 +51,8 @@ When documents differ, use the board for scientific authority, the Decision Stat
 
 ## Local development and tooling
 
+- [Windows desktop Control Center](../control-center/README.md) — desktop application architecture, packaging instructions, first launch and operational boundaries.
+
 - [Windows Local Development and Control Center](LOCAL-DEVELOPMENT-WINDOWS.md) — first-use setup, safe GitHub sync, local verification, simulation and GUI launch. This is a PowerShell orchestration layer, not yet a packaged desktop application.
 
 ## Software and implementation contracts
