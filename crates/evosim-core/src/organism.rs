@@ -100,6 +100,7 @@ pub enum ResourcePoolError {
     DuplicateProductCapacity,
     MissingProductCapacity,
     ProductStockExceedsCapacity,
+    ProductCapacityQuantityBasisMismatch,
 }
 
 impl std::fmt::Display for ResourcePoolError {
@@ -133,6 +134,7 @@ impl std::fmt::Display for ResourcePoolError {
             Self::DuplicateProductCapacity => f.write_str("product inventory capacity set cannot repeat a material ID/version"),
             Self::MissingProductCapacity => f.write_str("every present product material requires an explicit capacity limit when capacity constraints are declared"),
             Self::ProductStockExceedsCapacity => f.write_str("existing product stock exceeds its declared capacity"),
+            Self::ProductCapacityQuantityBasisMismatch => f.write_str("product capacity limits require a molar product inventory quantity"),
         }
     }
 }
@@ -358,13 +360,10 @@ impl OrganismProductInventory {
                     limit.material_id() == entry.material_id()
                         && limit.material_version() == entry.material_version()
                 }).ok_or(ResourcePoolError::MissingProductCapacity)?;
-                if let (Some(stock), Some(maximum)) = (
-                    match entry.quantity() {
-                        MaterialQuantity::Amount(amount) => Some(amount),
-                        _ => None,
-                    },
-                    limit.maximum_amount().value().copied(),
-                ) {
+                let MaterialQuantity::Amount(stock) = entry.quantity() else {
+                    return Err(ResourcePoolError::ProductCapacityQuantityBasisMismatch);
+                };
+                if let Some(maximum) = limit.maximum_amount().value() {
                     if stock.value() > maximum.value() {
                         return Err(ResourcePoolError::ProductStockExceedsCapacity);
                     }
