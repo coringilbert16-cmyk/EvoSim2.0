@@ -26,7 +26,7 @@ use configuration::{
     ConfigurationError, EnvironmentConfiguration, RunConfiguration, RunParameterSet,
 };
 use environment::World;
-use identity::{RunId, SnapshotId};
+use identity::{ProfileId, RunId, SnapshotId};
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
@@ -73,6 +73,7 @@ impl std::error::Error for SimulationError {}
 /// Failure while staging or atomically committing a D1 acquisition.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum D1AcquisitionCommitError {
+    RunProfileMismatch { expected: ProfileId, actual: ProfileId },
     Staging(D1ProposalApplicationError),
     Commit(AtomicCommitError),
 }
@@ -80,6 +81,7 @@ pub enum D1AcquisitionCommitError {
 impl fmt::Display for D1AcquisitionCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::RunProfileMismatch { expected, actual } => write!(f, "D1 proposal profile {actual} does not match active run profile {expected}"),
             Self::Staging(error) => write!(f, "D1 acquisition staging failed: {error}"),
             Self::Commit(error) => write!(f, "D1 acquisition commit failed: {error}"),
         }
@@ -264,6 +266,12 @@ impl<P: Clone> SimulationState<P> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<MaterialTransferReceipt, D1AcquisitionCommitError> {
+        if proposal.profile_id() != self.run_configuration.profile_id() {
+            return Err(D1AcquisitionCommitError::RunProfileMismatch {
+                expected: self.run_configuration.profile_id().clone(),
+                actual: proposal.profile_id().clone(),
+            });
+        }
         let expected_basis = proposal.snapshot_id().clone();
         let (candidate, receipt) = self.runtime_state
             .stage_d1_acquisition_candidate(proposal, source_coordinate)
