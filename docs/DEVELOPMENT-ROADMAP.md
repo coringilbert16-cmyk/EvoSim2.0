@@ -1288,3 +1288,6 @@ Regression added for a constituent target supplied by a finite abiotic stock all
 
 
 **BCC109 verification complete:** CI run #2424 / run ID 47874451117 passed on the branch after the corrected founder test call sites and over-allocation regression were present. Rust engine checks and GUI typecheck/build both succeeded. This verifies implementation and regression suite execution, not biological target sufficiency or D4–D7 closure.
+
+
+**BCC110 evidence-backed constituent target quantities (2026-12-07):** Added an independently required typed quantity for each required constituent-material target, keyed by the exact domain and subject and carrying profile-scoped provenance/unit. Founder preflight now rejects T0 allocations below that amount or on an incompatible quantity basis, while retaining the authoritative acquired-stock/provenance check. Synthetic regressions cover sufficient, underfunded, wrong-basis and inventory-overallocated cases. Transformation-output routes still lack a guaranteed output quantity and runtime target-quantity enforcement; no biological amounts or routes are inferred. See [BCC110](research/BALANCED-CLOSURE-CYCLE-110-EVIDENCE-BACKED-CONSTITUENT-TARGET-QUANTITIES.md).
