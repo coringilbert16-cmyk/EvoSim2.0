@@ -179,11 +179,6 @@ impl SimulationRuntimeState {
                     } else { TransformationOwnerResolutionError::OwnerNotFound })?;
                 Ok(ResolvedTransformationOwner::EnvironmentalPatch(patch))
             }
-            TransformationAccountingLocation::EnvironmentalMaterialInPhase(phase) => {
-                self.apply_environmental_material_in_phase(
-                    owner_ref, material_id, material_version, quantity, credit, phase,
-                )
-            }
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
             | TransformationAccountingLocation::OrganismProductInventory => {
@@ -468,6 +463,11 @@ impl SimulationRuntimeState {
                 }
                 self.world = self.world.replace_patch(replacement)?;
                 Ok(())
+            }
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(phase) => {
+                self.apply_environmental_material_in_phase(
+                    owner_ref, material_id, material_version, quantity, credit, phase,
+                )
             }
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
