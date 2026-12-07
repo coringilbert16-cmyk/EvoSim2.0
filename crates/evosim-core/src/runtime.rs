@@ -140,12 +140,14 @@ impl SimulationRuntimeState {
     /// is intentionally read-only: effect staging must first resolve every
     /// effect, then build all replacements before mutating the candidate.
     fn owner_reference_exists(&self, owner_ref: &str) -> bool {
-        self.world.patches().iter().any(|patch| patch.id().as_str() == owner_ref)
+        let (owner_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
+        self.world.patches().iter().any(|patch| patch.id().as_str() == owner_id)
             || self.organisms.iter().any(|organism| {
-                organism.organism_id().as_str() == owner_ref
+                organism.organism_id().as_str() == owner_id
                     || matches!(organism.structures().structures(),
                         OrganismStructureContents::Present(structures)
-                            if structures.iter().any(|structure| structure.id().as_str() == owner_ref))
+                            if structures.iter().any(|structure| structure.id().as_str() == owner_ref
+                                || structure.id().as_str() == owner_id))
             })
     }
 
@@ -158,11 +160,15 @@ impl SimulationRuntimeState {
             return Err(TransformationOwnerResolutionError::EmptyOwnerReference);
         }
 
+        let (owner_id, sublocation) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         match location {
             TransformationAccountingLocation::EnvironmentalMaterial
             | TransformationAccountingLocation::EnvironmentalOutput => {
+                if !sublocation.is_empty() {
+                    return Err(TransformationOwnerResolutionError::OwnerLocationMismatch);
+                }
                 let patch = self.world.patches().iter()
-                    .find(|patch| patch.id().as_str() == owner_ref)
+                    .find(|patch| patch.id().as_str() == owner_id)
                     .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
                         TransformationOwnerResolutionError::OwnerLocationMismatch
                     } else { TransformationOwnerResolutionError::OwnerNotFound })?;
@@ -171,8 +177,17 @@ impl SimulationRuntimeState {
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
             | TransformationAccountingLocation::OrganismProductInventory => {
+                let expected_sublocation = match location {
+                    TransformationAccountingLocation::OrganismAcquiredMaterial => "acquired".to_owned(),
+                    TransformationAccountingLocation::OrganismResourcePool(resource_type) => format!("R{}", resource_type.ordinal()),
+                    TransformationAccountingLocation::OrganismProductInventory => "products".to_owned(),
+                    _ => unreachable!("matched organism-owned accounting location"),
+                };
+                if sublocation != expected_sublocation {
+                    return Err(TransformationOwnerResolutionError::OwnerLocationMismatch);
+                }
                 let organism = self.organisms.iter()
-                    .find(|organism| organism.organism_id().as_str() == owner_ref)
+                    .find(|organism| organism.organism_id().as_str() == owner_id)
                     .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
                         TransformationOwnerResolutionError::OwnerLocationMismatch
                     } else { TransformationOwnerResolutionError::OwnerNotFound })?;
@@ -182,7 +197,8 @@ impl SimulationRuntimeState {
                 let mut matches = self.organisms.iter().filter_map(|organism| {
                     let OrganismStructureContents::Present(structures) =
                         organism.structures().structures() else { return None; };
-                    structures.iter().find(|structure| structure.id().as_str() == owner_ref)
+                    structures.iter().find(|structure| structure.id().as_str() == owner_ref
+                        || (sublocation.is_empty() && structure.id().as_str() == owner_id))
                         .map(|structure| (organism, structure))
                 });
                 let (organism, structure) = matches.next()
@@ -1064,7 +1080,7 @@ mod tests {
         assert!(matches!(
             runtime.resolve_transformation_owner(
                 TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
-                "organism:1",
+                "organism:1/R6",
             ),
             Ok(ResolvedTransformationOwner::Organism(_)),
         ));
@@ -1078,7 +1094,7 @@ mod tests {
         assert_eq!(
             runtime.resolve_transformation_owner(
                 TransformationAccountingLocation::OrganismProductInventory,
-                "patch:0",
+                "organism:1/products",
             ).unwrap_err(),
             TransformationOwnerResolutionError::OwnerLocationMismatch,
         );
