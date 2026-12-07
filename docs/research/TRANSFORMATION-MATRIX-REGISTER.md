@@ -4857,3 +4857,8 @@ The current source-level coverage is now explicitly reconciled in [BCC86](BALANC
 ### BCC85 multi-patch phase-volume candidate atomicity — 2026-12-07
 
 A two-patch runtime regression now confirms a valid first patch effect is not published when a later patch effect exceeds fixed capacity. Phase-volume effect sets stage all-or-none. CI #2185 passed **278 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`. Public multi-patch material-plus-volume transfer, phase transition, retry/idempotency, durable causal effect records and structure/environment occupancy non-overlap remain open.
+
+
+### BCC85 phase-transition and replay coverage — 2026-12-07
+
+A synthetic explicitly volume-preserving aqueous-to-organic-particle category transition now updates both categories in one candidate and preserves occupied volume for that declared fixture. The public paired material/volume commit is also retried with the same proposal/transaction; the stale/replayed attempt is rejected and does not apply the effect twice. CI #2193 passed **279 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Remaining: public multi-patch material-plus-volume transfer, durable causal effect records and structure/environment occupancy non-overlap. This does not establish a universal equal-volume rule or biological D1–D8 volume delta.
