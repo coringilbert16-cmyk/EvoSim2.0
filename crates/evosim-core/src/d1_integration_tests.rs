@@ -343,7 +343,7 @@ fn generic_environment_to_acquired_definition(profile: &ProfileId) -> Transforma
         "Test-only identity-preserving transfer from a patch into acquired material.",
         vec![TransformationInputPort::new(
             "environment-source",
-            TransformationAccountingLocation::EnvironmentalMaterial,
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
             lactate.clone(),
             MaterialQuantityBasis::AmountOfSubstance,
             true,
