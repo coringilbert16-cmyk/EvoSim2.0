@@ -372,3 +372,11 @@ This supersedes BCC77's earlier statement that the shared engine was absent. Run
 
 
 **BCC79 rejection coverage follow-up:** the multi-port regression now also verifies rejection of an output quantity that disagrees with coefficient × extent, duplicate use of one output port, and omission of a required coproduct port. Commit `a8091b8d5271db217917c573355712301597097c`; CI [#47706407327](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47706407327) passed formatting, Clippy, all 258 workspace tests and GUI typecheck/build.
+
+## BCC80 — Typed transformation effect-owner resolution — 2026-12-07
+
+Implemented in `crates/evosim-core/src/runtime.rs`: each independent input/output effect is joined to its exact definition port and resolved to an authoritative patch, organism inventory/resource pool or uniquely owned structure. Definition identity/version, material identity/version and quantity basis are checked before staging. Canonical organism sublocations are `/acquired`, `/R1`–`/R10` and `/products`; blank, missing, wrong-location, unsupported-sublocation and ambiguous references fail closed.
+
+Focused tests cover owner resolution and a two-input/two-output proposal. Identical source content passed CI [#2084](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47814159773) (Rust engine and GUI checks). The change is recorded on the existing `implementation/step-0-foundation` branch at commit `8710194ad2a36ad13d78c06a06a673d1c92c6fb0`; that branch commit's own CI is pending.
+
+This is an owner-resolution prerequisite only. It does not stage/apply effects, bind ATP to an owner, update multiple authoritative inventories, validate complete cross-owner conservation or publish through AUD-089. D1 and R6-to-product specialized staging remain unchanged; D2–D8 are not thereby implemented. Canonical record: [BCC80](research/BALANCED-CLOSURE-CYCLE-80-TYPED-TRANSFORMATION-OWNER-RESOLUTION.md).
