@@ -1358,3 +1358,8 @@ A public success regression now verifies organism product debit, environmental m
 ### BCC86 — D1–D8 execution coverage reconciliation — 2026-12-07
 
 Source-level coverage is reconciled in docs/research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md. D1 has a specialized evaluator/commit; D2 a narrow abstract R6-to-product path; D3 a synthetic generic public release regression; D4 generic acquired-material transfer; D5/D6 no complete executable routes; D7 lower-level structure incorporation but no complete assembly; D8 process/attempt foundations but no complete child-operation coordination or post-T0 maintenance. The shared generic engine is infrastructure, not proof of route completion. D9 remains M2 and D10 optional/phase-dependent. No scientific decision or milestone state changed.
+
+
+### BCC85 multi-patch phase-volume staging — 2026-12-07
+
+A two-patch regression now verifies phase-volume effect sets stage all-or-none: a valid first patch increase is discarded when a later patch's increase exceeds capacity. CI #2185 passed 278 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`. Public multi-patch material-plus-volume transfer, phase transition, retry/idempotency, durable causal records and structure/environment occupancy non-overlap remain open.
