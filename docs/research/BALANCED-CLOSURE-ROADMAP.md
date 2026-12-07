@@ -460,3 +460,8 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### BCC102 — Elemental mass-basis conservation (2026-12-07)
 
 [BCC102](BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md) adds an optional complete elemental mass-composition representation for chemically defined materials and balances elemental masses across mass-basis conversion ports, including recursively expanded complete heterogeneous mixtures. Without explicit elemental mass fractions, exact identity-and-mass conservation remains the only supported mass-basis behavior. No molecular weights or mass↔mole conversions are inferred. CI #2350 passed 301 Rust tests, formatting, Clippy and GUI build. This is shared accounting capability, not a completed D5 route.
+
+
+### AUD-113 reconciliation — BCC57/BCC98 scope clarification (2026-12-07)
+
+AUD-113 is the governing M1/M2 design direction: a scientifically constrained synthetic unicellular phenotype, with no single extant species as the fixed blueprint. BCC57 remains applicable to D1's aggregate passive-transport abstraction and use of Glf as a mechanistic precedent only; its earlier prokaryotic reference-profile wording does not override AUD-113. BCC98's evidence gaps remain, but its first evidence action is now mechanism-specific evidence mapping and explicit cross-taxon compatibility review, not organism selection. See the addenda in BCC57 and BCC98.
