@@ -1540,15 +1540,16 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         let patch = fixture.state.world().patches().iter()
             .find(|patch| patch.id().as_str() == id).unwrap();
         assert!((patch.phase_volumes().unwrap().aqueous().value() - expected_volume).abs() < 1.0e-12);
+        let expected_inventory = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap());
         assert_eq!(
             patch.material_inventories().iter()
                 .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
-            half,
+            expected_inventory,
         );
         let phase_entry = patch.phase_material_inventories().unwrap().iter()
             .find(|entry| entry.material_id().as_str() == LACTATE).unwrap();
         assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
-        assert_eq!(phase_entry.quantity(), half);
+        assert_eq!(phase_entry.quantity(), expected_inventory);
     }
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     let committed = fixture.state.transactions().transactions().last().unwrap();
