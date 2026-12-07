@@ -74,3 +74,10 @@ The paired public commit and single-patch capacity rollback are now verified. St
 Supported phase-volume effects now carry an exact AUD-089 PhaseVolume state-change reference. The public commit boundary requires that exact reference to be present in the transaction, not merely any PhaseVolume-domain record. A regression deliberately supplies a mismatched reference and confirms rejection before any owner, volume, request outcome or revision is published. CI #2178 passed formatting, Clippy with warnings denied, all **277 workspace tests**, and GUI typecheck/build on commit `eb51dccf1460be9250f9751a52c09b1d5ab36ca8`.
 
 The public paired success path, over-capacity rollback, and exact state-change-reference mismatch are now covered. Remaining: multi-patch/phase-transition/retry acceptance, durable causal records retaining physical basis/provenance and exact effect values, and structure/environment occupancy non-overlap. No biological D1–D8 phase-volume effect is selected.
+
+
+## BCC85 multi-patch candidate atomicity verification — 2026-12-07
+
+Phase-volume effects are now staged as a set against an isolated runtime candidate. A two-patch regression applies a valid first-patch increase followed by an over-capacity second-patch increase and verifies that neither patch changes. This confirms the volume-effect set is all-or-none within the candidate staging layer. CI #2185 passed formatting, Clippy with warnings denied, all **278 workspace tests**, and GUI typecheck/build on commit `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`.
+
+Still open: multi-patch material-plus-volume transfer in the public AUD-089 path; phase-transition acceptance; retry/idempotency-specific regression; durable causal records retaining physical basis/provenance and exact effect values; and structure/environment occupancy non-overlap. No biological D1–D8 volume delta is selected.
