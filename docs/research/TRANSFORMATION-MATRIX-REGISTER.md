@@ -5159,3 +5159,8 @@ The shared organism material state now has a distinct cytosolic solute inventory
 ### BCC126 — Multi-material identity-preserving transfer
 
 Added a generic transformation accounting rule for co-transport of multiple distinct material identities in one atomic transaction. The definition requires matched source/destination ports for each exact material version; proposal validation checks stoichiometric extent, per-species identity/quantity preservation, complete required-port coverage, and no chemical-conversion constituent ledger. Regression coverage accepts balanced two-material transfer and rejects mismatched species quantities. This is shared transaction infrastructure, not a completed D3 pathway. D3 still requires a quantity-bearing electrochemical-gradient energy state and supported depletion rule before proton-coupled export can execute; the current snapshot-bound J/mol evidence is insufficient to determine total gradient-energy change. See [BCC126](BALANCED-CLOSURE-CYCLE-126-MULTI-MATERIAL-IDENTITY-TRANSFER.md).
+
+
+### BCC127 — D3 electrochemical work derivation
+
+The D3 gradient evidence now derives an operation's released electrochemical work as `W = Δμ(H⁺) × n(H⁺)` with canonical joule output. Calculation requires current snapshot-bound execution-ready outward-favourable evidence and positive proton amount. This does not yet debit an authoritative gradient-energy reserve or publish a transaction. D3 must remain blocked until the quantity-bearing energy owner and atomic debit are integrated with lactate/proton movement. CI run 47918247695 passed formatting, Clippy, 337 workspace tests and GUI typecheck/build. See [BCC127](BALANCED-CLOSURE-CYCLE-127-D3-ELECTROCHEMICAL-WORK-DERIVATION.md).
