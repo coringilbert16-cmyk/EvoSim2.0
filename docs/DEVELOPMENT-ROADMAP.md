@@ -1371,3 +1371,8 @@ BCC124 follow-up: D3 now includes a snapshot-bound electrochemical-gradient evid
 ### BCC125 — Cytosolic solute accounting
 
 Added a distinct organism-owned cytosolic solute inventory and connected it to the shared transformation accounting-location resolver and staging path. It is not an R11 resource category. This supplies a correct physical owner for intracellular dissolved species such as the proton input in the approved D3 candidate. CI run 47916511968 passed formatting, Clippy, 334 workspace tests and GUI typecheck/build. D3's complete two-material atomic transfer, chemistry response and end-to-end regressions remain open. See [BCC125](research/BALANCED-CLOSURE-CYCLE-125-CYTOSOLIC-SOLUTE-ACCOUNTING.md).
+
+
+### BCC126 — Multi-material identity-preserving transfer
+
+The shared transformation contract now supports two or more distinct material identities moving together as one atomic operation, with exact input/output identity pairing, independent port effects, stoichiometric extent checks and per-species quantity equality. This avoids misclassifying coupled co-transport as chemical conversion or splitting it across transactions. Synthetic tests cover balanced and unbalanced co-transport. D3 execution remains blocked on quantity-bearing electrochemical-gradient energy accounting: the current snapshot-bound J/mol value is intensive and does not specify the total gradient energy depleted by a proton flux. No ATP cost, ratio, pH response or kinetics is inferred. See [BCC126](research/BALANCED-CLOSURE-CYCLE-126-MULTI-MATERIAL-IDENTITY-TRANSFER.md).
