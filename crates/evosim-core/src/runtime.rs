@@ -1663,6 +1663,9 @@ impl std::error::Error for RuntimeStateError {}
 mod tests {
     use super::*;
     use crate::{
+        d3::{D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState, D3ProtonGradientDirection, D3ProtonLactateRatio},
+        capability::{CapabilitySubstrateReference, EvidenceValue, TransportResponseLawReference},
+        configuration::{ParameterProvenance, ParameterStatus},
         operation_execution::OperationExecution,
         request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
         transaction::{CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference, Transaction, VersionedState},
@@ -1670,7 +1673,7 @@ mod tests {
             BoundaryCondition, EnvironmentalConditions, OrganismHeading, OrganismSpatialState,
             Patch, SpatialFootprint, WorldGeometry, WorldOrigin, WorldPosition,
         },
-        identity::{CapabilityId, MaterialDefinitionId, OperationExecutionId, OperationRequestId, OrganismId, PatchId, SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId},
+        identity::{CapabilityId, GenomeId, GenomeVersionId, MaterialDefinitionId, OperationExecutionId, OperationRequestId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId, TransactionId, TransformationDefinitionId, WorldId},
         organism::{
             AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
             BiologicalConditionState, FunctionalMachineryClass, FunctionalMachineryContents,
@@ -1678,6 +1681,7 @@ mod tests {
             OrganismConditionState, OrganismInformationContents, OrganismInformationState,
             OrganismMachineryState, OrganismMaterialState, OrganismResourceState,
             OrganismStructureContents, OrganismStructureState, OrganismLifecycleState,
+            GenomeProfileBinding, HeritableInformationState, InformationIntegrity,
             MaterialDefinitionReference, PeptidoglycanCarrierContents, ResourcePoolState,
             StructureComposition, StructureKind, StructureState, StructuralFunction,
             StructuralIntegrity,
@@ -1802,6 +1806,87 @@ mod tests {
         world_with_phase(Some(PatchMaterialPhase::Aqueous))
     }
 
+    fn organism_with_d3_gradient_reserve(amount_j: f64, snapshot: &SnapshotId) -> OrganismStateAggregate {
+        let base = organism(ResourcePoolContents::ExplicitlyAbsent);
+        let organism_id = base.organism_id().clone();
+        let profile_id = ProfileId::new("profile:d3-runtime-test").unwrap();
+        let mut pools = base.materials().resources().pools().to_vec();
+        pools[9] = ResourcePoolState::new(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![inventory_entry("material:r10-carrier", MaterialQuantity::Count(1))]),
+        ).unwrap();
+        let resources = OrganismResourceState::new(
+            pools, base.materials().resources().atp_reserve(),
+        ).unwrap();
+        let materials = base.materials().with_resources(resources).unwrap();
+        let proton = CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let reserve = D3GradientEnergyReserve::new(
+            organism_id.clone(), profile_id.clone(), proton,
+            snapshot.clone(), EnergyJoule::new(amount_j).unwrap(),
+        ).unwrap();
+        let materials = materials.with_d3_gradient_energy_reserve(reserve).unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Present(HeritableInformationState::new(
+                GenomeId::new("genome:d3-test").unwrap(),
+                GenomeVersionId::new("genome-version:d3-test-1").unwrap(),
+                InformationIntegrity::Intact,
+                vec![MaterialDefinitionReference::new(
+                    MaterialDefinitionId::new("material:r10-carrier").unwrap(), 1,
+                ).unwrap()],
+            ).unwrap()),
+            &materials,
+        ).unwrap().with_profile_binding(GenomeProfileBinding::new(
+            GenomeId::new("genome:d3-test").unwrap(),
+            GenomeVersionId::new("genome-version:d3-test-1").unwrap(),
+            profile_id,
+        )).unwrap();
+        OrganismStateAggregate::new(
+            organism_id, base.spatial_state().clone(), materials,
+            base.structures().clone(), base.machinery().clone(),
+            information, base.condition().clone(),
+        ).unwrap()
+    }
+
+    fn d3_test_contract() -> D3ProtonCoupledExportContract {
+        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
+        let provenance = |unit: &str, label: &str| ParameterProvenance::new(
+            unit, format!("evidence:{label}"), format!("D3 runtime test evidence: {label}"), profile.clone(),
+        ).unwrap();
+        let evidence = |status, value, unit: &str, label: &str| {
+            EvidenceValue::new(status, Some(value), provenance(unit, label), &profile).unwrap()
+        };
+        D3ProtonCoupledExportContract::new(
+            profile.clone(),
+            CapabilityId::new("capability:d3-export").unwrap(),
+            1,
+            CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1).unwrap(),
+            CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+            evidence(ParameterStatus::Approved, "profile-d3-transporter".to_owned(), "1", "transporter"),
+            evidence(ParameterStatus::Approved, D3ProtonLactateRatio::new(1, 1).unwrap(), "mol/mol", "ratio"),
+            evidence(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable, "direction", "direction"),
+            evidence(ParameterStatus::Approved, TransportResponseLawReference::new(
+                "law:d3-runtime-test", 1, "profile-supported D3 runtime test response law",
+            ).unwrap(), "1", "response-law"),
+        ).unwrap()
+    }
+
+    fn d3_test_gradient(snapshot: &SnapshotId) -> D3ProtonElectrochemicalGradientState {
+        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
+        let evidence = EvidenceValue::new(
+            ParameterStatus::Approved, Some(20.0),
+            ParameterProvenance::new("J/mol", "evidence:d3-gradient", "D3 runtime test gradient", profile.clone()).unwrap(),
+            &profile,
+        ).unwrap();
+        D3ProtonElectrochemicalGradientState::new(
+            profile,
+            snapshot.clone(),
+            CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+            evidence,
+        ).unwrap()
+    }
+
     fn organism(r6_contents: ResourcePoolContents) -> OrganismStateAggregate {
         organism_with_membrane_state(
             r6_contents,
@@ -1877,6 +1962,37 @@ mod tests {
             information,
             condition,
         ).unwrap()
+    }
+
+    #[test]
+    fn d3_gradient_debit_stages_with_material_candidate_and_rejects_insufficient_reserve() {
+        let current = SnapshotId::new("snapshot:d3-runtime-current").unwrap();
+        let next = SnapshotId::new("snapshot:d3-runtime-next").unwrap();
+        let contract = d3_test_contract();
+        let gradient = d3_test_gradient(&current);
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism_with_d3_gradient_reserve(100.0, &current)).unwrap();
+
+        let work = runtime.stage_d3_gradient_energy_debit(
+            &organism_id, &contract, &gradient, &current, next.clone(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ).unwrap();
+        assert_eq!(work, EnergyJoule::new(10.0).unwrap());
+        let reserve = runtime.organisms()[0].materials().d3_gradient_energy_reserve().unwrap();
+        assert_eq!(reserve.amount(), EnergyJoule::new(90.0).unwrap());
+        assert_eq!(reserve.snapshot_id(), &next);
+
+        let before = runtime.clone();
+        let error = runtime.stage_d3_gradient_energy_debit(
+            &organism_id, &contract, &gradient, &next, SnapshotId::new("snapshot:d3-runtime-after-failure").unwrap(),
+            AmountOfSubstanceMol::new(5.0).unwrap(),
+        );
+        assert_eq!(
+            error,
+            Err(RuntimeStateError::D3GradientReserve(D3ContractError::DrivingForceNotExecutionReady)),
+        );
+        assert_eq!(runtime, before);
     }
 
     #[test]
