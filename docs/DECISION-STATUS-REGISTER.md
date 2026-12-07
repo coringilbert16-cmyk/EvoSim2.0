@@ -1652,3 +1652,6 @@ No scientific decision changed. The shared accounting layer can now balance elem
 
 
 **BCC102 provenance/verification update — 2026-12-07:** Elemental mass compositions require source and evidence-context strings, stored with the composition. This is traceability metadata only; it does not certify source quality or uncertainty. CI #2362 passed 301 Rust tests, formatting, Clippy and GUI build on `a87d2b6057f8695a8843222c2f3e358fde90f17b`. No biological source recipe or D5 pathway is approved by this implementation.
+
+
+**BCC102 public-engine verification — 2026-12-07:** The shared Transformation Engine public path now has a regression proving mass-basis elemental conservation for a chemically distinct product and rejection of an imbalanced elemental distribution. CI #2371 passed 301 Rust tests, formatting, Clippy and GUI build. No biological source recipe or D5 route is selected.
