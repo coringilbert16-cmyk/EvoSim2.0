@@ -1329,3 +1329,6 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC117 implementation increment (2026-12-07):** Added typed compartment identity and a generic nested-compartment topology primitive with explicit boundary-structure references and validation for duplicate IDs, missing parents/boundaries, self-parenting and cycles. The M1 envelope requirements remain in the M1-specific founder acceptance contract. This topology layer does not yet model compartment-owned inventories or cross-boundary transport/energy. CI verification pending; see [BCC117](research/BALANCED-CLOSURE-CYCLE-117-GENERAL-BIOLOGICAL-SIMULATION-FOUNDATION.md).
+
+
+**BCC117 integration increment (2026-12-07):** Compartment topology is now retained by `OrganismStateAggregate` through an explicit validated attachment method, and is revalidated against the organism's owned structure collection. A founder-level regression proves a monoderm M1 organism can retain a membrane-bounded cytosol using the same generic representation. This remains topology-only; per-compartment resource ownership and cross-boundary transport are still open. CI pending.
