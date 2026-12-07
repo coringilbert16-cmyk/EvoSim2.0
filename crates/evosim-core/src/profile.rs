@@ -892,7 +892,7 @@ mod tests {
     fn target_constituent_must_be_covered_by_exact_required_transformation_output() {
         use crate::{
             configuration::{ParameterProvenance, ParameterStatus},
-            identity::{MaterialDefinitionId, ParameterId, TransformationDefinitionId},
+            identity::{MaterialDefinitionId, ParameterId},
             organism::MaterialDefinitionReference,
             target_demand::{
                 ProfileTargetDemandDeclaration, TargetDemandDomain, TargetDemandParameter,
@@ -933,7 +933,7 @@ mod tests {
             .with_target_demand_declaration(declaration).unwrap()
             .with_required_target_demand_slots(vec![slot.clone()]).unwrap()
             .with_target_demand_route_bindings(vec![binding.clone()]).unwrap();
-        assert_eq!(profile.target_demand_route_bindings(), &[binding]);
+        assert_eq!(profile.target_demand_route_bindings(), &[binding.clone()]);
 
         let missing_manifest = ProfileDefinition::new(
             ProfileId::new("profile:target-route-missing-manifest").unwrap(), 1, Vec::new(),
