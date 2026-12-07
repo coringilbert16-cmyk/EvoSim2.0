@@ -1,7 +1,7 @@
 # BCC96 — Profile-scoped M1 target-demand declaration contract
 
 **Date:** 2026-12-07  
-**Status:** Symbolic declaration types implemented and attached to exact profile versions; automated verification pending. No numeric demand, composition, route or source choice is made.  
+**Status:** Symbolic declaration types implemented, attached to exact profile versions and CI-verified. No numeric demand, composition, route or source choice is made.  
 **Authority:** BCC44 §6; BCC45 §§2, 5 and 7; EVO-CONFIG-001; EVO-MAT-001; current profile/catalog contracts.
 
 ## 1. Purpose
@@ -58,28 +58,17 @@ Focused tests cover:
 - exact profile ID/version attachment and mismatch rejection;
 - zero profile version and empty declaration rejection.
 
-## 5. Verification status
+## 5. Verification
 
-The changes were committed directly to implementation/step-0-foundation:
+CI run [#47852793615](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47852793615) passed on code commit `386eb377bc561cf2c4a1ce60c86f213ee2b11f50`:
 
-- 0a3e4bb — target-demand module;
-- a4a5f9a — exact profile-version attachment;
-- f222bb7 — module export;
-- bc0beca — domain/role and coefficient guards;
-- 4126436 — profile attachment tests;
-- d451d6f — domain and PG coefficient tests;
-- 1e0ecc6 — unresolved component-scope validation.
+- `cargo fmt --all`: exit 0;
+- `cargo clippy --workspace --all-targets -- -D warnings`: exit 0;
+- `cargo test --workspace`: exit 0, **292 passed, 0 failed**;
+- GUI dependency installation and build: passed.
 
-GitHub commit read-back succeeded. The GitHub Actions workflow-run lookup returned no runs for the latest push commit (1e0ecc6), and the combined commit status has no reported checks. The current execution environment has neither cargo nor rustfmt; therefore formatting, Clippy, compilation and tests are not verified. Do not mark this increment complete until a CI run executes successfully and its diagnostics are inspected.
+The immediately preceding run #47852496569 exposed one test-fixture error: the R3 target-amount fixture omitted its required machinery-class subject and therefore failed at the earlier subject-scope guard instead of the intended unit mismatch. The fixture was corrected; the full subsequent run passed. Diagnostics are retained in the CI artifacts.
 
-## 6. Next work
+Verified code commit: `386eb377bc561cf2c4a1ce60c86f213ee2b11f50`. Documentation reconciliation follows separately and does not change the tested code.
 
-1. Verify BCC96 with the repository's full Rust and GUI CI workflow.
-2. Continue BCC45's next work order: reconcile the FM-01–FM-13 realizer set against the minimum D1 first-operation and D8 first-maintenance dependency graph, explicitly distinguishing T0-seeded realizers from post-T0 renewal obligations.
-3. Populate only source-backed target parameter values and exact run-pinned material references; retain all unresolved slots.
-4. Derive the minimum compatible D4/D5/D6/D7 route instances and shared material/constituent/ATP/cofactor balances.
-5. Close D1/D2 effects and the D8 child-operation/FM-11 continuity boundary before making any M1 operation or viability claim.
 
-## 7. Non-claims
-
-No profile is yet populated with a complete M1 target declaration. No target quantity, composition vector, source, route, energy coefficient, first-renewal ranking, executable biological pathway, founder publication, M1 viability or Step 0.1 completion is claimed.
