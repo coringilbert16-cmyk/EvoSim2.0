@@ -1358,3 +1358,8 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 ## 2026-12-07 — BCC123: first integrated resource pathway
 
 The first sequential biological resource pathway is now verified through public SimulationState entry points: D1 transfers environmental glucose into R6/cytosolic free substrate; D2 consumes that same state and credits lactate plus the approved ATP yield. Both operations commit separately through the shared transaction boundary. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This is a test-fixture integration only; it does not close D3 export, D4–D7 material/structure renewal, D8 maintenance, quantitative bootstrap or M1 viability. See [BCC123](research/BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
+
+
+## 2026-12-07 — BCC124: D3 proton-coupled export contract
+
+Implemented a profile-scoped, evidence-gated D3 candidate in `crates/evosim-core/src/d3.rs`. The exact lactate/proton material versions, transporter identity, positive proton:lactate molar ratio, outward-favourable proton-gradient direction and versioned response law are represented as profile evidence. Execution readiness fails closed unless all evidence is Approved/Derived and the proton gradient is outward-favourable. This is not yet a runtime gradient evaluator or inventory-changing D3 transaction. Exact state-bound electrochemical driving force, material-catalog resolution, local aqueous proton/lactate credits, pH/energetic accounting and atomic commit remain open. See [BCC124](research/BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
