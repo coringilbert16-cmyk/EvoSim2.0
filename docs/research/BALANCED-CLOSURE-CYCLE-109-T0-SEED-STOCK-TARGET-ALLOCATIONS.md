@@ -34,3 +34,6 @@ BCC108's final CI run #2408 passed. BCC109 CI run #2411 was queued at the time t
 - Profile seed-stock binding: `4f8c00e7a189ef1d6960443e3ec2c032d25ee775`
 - Founder preflight integration: `c98156bc1f22c9dce6dccc2e505a8ec373ace5a0`
 - Founder regression: `65a047ae4fd8179f8a6adfd9c00fc20b4287ebc2`
+
+
+**BCC109 CI correction:** Initial CI #2411 failed because the new founder-preflight helper gained a seed-envelope argument and five older unit-test call sites had not yet been updated. Those call sites now explicitly pass an empty seed slice; the new seed-stock regression supplies its candidate envelope. This was a test-call integration error, not a biological route or inventory validation failure. A fresh CI run for the corrected code is pending.
