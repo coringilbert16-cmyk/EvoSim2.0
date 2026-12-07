@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 
 use crate::{
+    d3::D3GradientEnergyReserve,
     compartment::{CompartmentTopology, CompartmentTopologyError},
     configuration::{ParameterProvenance, ParameterStatus},
     capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
@@ -535,6 +536,7 @@ pub struct OrganismMaterialState {
     acquired_material: AcquiredMaterialInventory,
     product_inventory: OrganismProductInventory,
     cytosolic_solutes: OrganismCytosolicSoluteInventory,
+    d3_gradient_energy_reserve: Option<D3GradientEnergyReserve>,
 }
 
 impl OrganismMaterialState {
@@ -547,6 +549,7 @@ impl OrganismMaterialState {
             acquired_material,
             OrganismProductInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent)?,
             OrganismCytosolicSoluteInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent)?,
+            None,
         )
     }
 
@@ -555,6 +558,7 @@ impl OrganismMaterialState {
         acquired_material: AcquiredMaterialInventory,
         product_inventory: OrganismProductInventory,
         cytosolic_solutes: OrganismCytosolicSoluteInventory,
+        d3_gradient_energy_reserve: Option<D3GradientEnergyReserve>,
     ) -> Result<Self, ResourcePoolError> {
         let mut owners = HashSet::new();
         for pool in resources.pools() {
@@ -589,7 +593,7 @@ impl OrganismMaterialState {
                 if !owners.insert(key) { return Err(ResourcePoolError::DuplicateMaterialOwnership); }
             }
         }
-        Ok(Self { resources, acquired_material, product_inventory, cytosolic_solutes })
+        Ok(Self { resources, acquired_material, product_inventory, cytosolic_solutes, d3_gradient_energy_reserve })
     }
 
     pub fn resources(&self) -> &OrganismResourceState {
@@ -613,13 +617,20 @@ impl OrganismMaterialState {
             self.acquired_material.clone(),
             product_inventory,
             self.cytosolic_solutes.clone(),
+            self.d3_gradient_energy_reserve.clone(),
         )
     }
 
     pub fn cytosolic_solutes(&self) -> &OrganismCytosolicSoluteInventory { &self.cytosolic_solutes }
 
+    pub fn d3_gradient_energy_reserve(&self) -> Option<&D3GradientEnergyReserve> { self.d3_gradient_energy_reserve.as_ref() }
+
+    pub fn with_d3_gradient_energy_reserve(&self, reserve: D3GradientEnergyReserve) -> Result<Self, ResourcePoolError> {
+        Self::with_all_inventories(self.resources.clone(), self.acquired_material.clone(), self.product_inventory.clone(), self.cytosolic_solutes.clone(), Some(reserve))
+    }
+
     pub fn with_cytosolic_solutes(&self, cytosolic_solutes: OrganismCytosolicSoluteInventory) -> Result<Self, ResourcePoolError> {
-        Self::with_all_inventories(self.resources.clone(), self.acquired_material.clone(), self.product_inventory.clone(), cytosolic_solutes)
+        Self::with_all_inventories(self.resources.clone(), self.acquired_material.clone(), self.product_inventory.clone(), cytosolic_solutes, self.d3_gradient_energy_reserve.clone())
     }
 
     /// Rebuild the complete material-ownership aggregate with replacement
@@ -634,6 +645,7 @@ impl OrganismMaterialState {
             acquired_material,
             self.product_inventory.clone(),
             self.cytosolic_solutes.clone(),
+            self.d3_gradient_energy_reserve.clone(),
         )
     }
 
