@@ -1041,7 +1041,7 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
     );
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap());
     let material = MaterialDefinitionReference::new(
-        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
     ).unwrap();
     let proposal = TransformationProposal::new_with_port_effects(
         request.id().clone(), definition.id().clone(), definition.version(),
