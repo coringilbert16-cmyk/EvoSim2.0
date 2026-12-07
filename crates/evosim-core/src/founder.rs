@@ -296,6 +296,23 @@ mod tests {
     }
 
     #[test]
+    fn organism_can_retain_a_profile_neutral_compartment_topology() {
+        use crate::compartment::{CompartmentState, CompartmentTopology};
+        let organism = partial_m1_organism();
+        let cytosol = CompartmentState::new(
+            crate::identity::CompartmentId::new("compartment:cytosol").unwrap(),
+            "cytosol",
+            None,
+            Some(crate::identity::StructureId::new("structure:membrane").unwrap()),
+        ).unwrap();
+        let topology = CompartmentTopology::new(
+            vec![cytosol], organism.structures().structures(),
+        ).unwrap();
+        let organism = organism.with_compartment_topology(topology).unwrap();
+        assert_eq!(organism.compartment_topology().unwrap().compartments().len(), 1);
+    }
+
+    #[test]
     fn m1_requirements_are_bound_to_a_profile_id() {
         let profile_id = ProfileId::new("profile:m1").unwrap();
         let requirements = M1BaselineRequirements::new(profile_id.clone());
