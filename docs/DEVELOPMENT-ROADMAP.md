@@ -1296,3 +1296,5 @@ Regression added for a constituent target supplied by a finite abiotic stock all
 
 
 **BCC111 constituent route quantity-basis compatibility (2026-12-07):** Profile route bindings now require the exact constituent target's independently required, execution-ready quantity parameter and match its basis to the exact producer output port. The generic engine continues to validate each proposal's actual port effect against the declared basis and stoichiometric extent. Synthetic regression rejects a molar target on a mass-basis output. Total output sufficiency, producer capacity and cumulative fulfillment remain open. See [BCC111](research/BALANCED-CLOSURE-CYCLE-111-CONSTITUENT-ROUTE-QUANTITY-BASIS.md).
+
+**BCC111 verification update (2026-12-07):** CI #2441 / run ID 47882475407 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. Producer capacity and runtime/cumulative target fulfillment remain open.
