@@ -1883,6 +1883,65 @@ mod tests {
     }
 
     #[test]
+    fn mass_fraction_accounting_rejects_chemical_mass_and_mixed_quantity_bases() {
+        let chemical_id = MaterialDefinitionId::new("material:candidate-cysteine").unwrap();
+        let chemical = MaterialDefinition::new(
+            chemical_id.clone(), 1, "candidate cysteine",
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new("cysteine", None).unwrap(),
+        ));
+        let chemical_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:chemical-mass-rejection").unwrap(),
+            vec![chemical],
+            vec![],
+        ).unwrap();
+        let chemical_ref = MaterialDefinitionReference::new(chemical_id, 1).unwrap();
+        let mass = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        assert_eq!(
+            validate_mass_fraction_constituent_ledger(
+                &chemical_catalog,
+                vec![(&chemical_ref, mass)],
+                vec![(&chemical_ref, mass)],
+                &[],
+            ),
+            Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
+            "chemically defined candidate sources must not be treated as heterogeneous mass-fraction mixtures",
+        );
+
+        let constituent_id = MaterialDefinitionId::new("material:mass-basis-constituent").unwrap();
+        let mixture_id = MaterialDefinitionId::new("material:mass-basis-mixture").unwrap();
+        let constituent = MaterialDefinition::new(
+            constituent_id.clone(), 1, "mass-basis constituent",
+        ).unwrap();
+        let mixture = MaterialDefinition::new(
+            mixture_id.clone(), 1, "mass-basis mixture",
+        ).unwrap().with_composition(MaterialComposition::Heterogeneous(
+            HeterogeneousComposition::new(
+                CompositionCharacterization::Complete,
+                vec![MaterialConstituentFraction::new(
+                    constituent_id, 1, MaterialMassFraction::new(1.0).unwrap(),
+                ).unwrap()],
+            ).unwrap(),
+        ));
+        let mixture_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:mixed-basis-rejection").unwrap(),
+            vec![mixture, constituent],
+            vec![],
+        ).unwrap();
+        let mixture_ref = MaterialDefinitionReference::new(mixture_id, 1).unwrap();
+        assert_eq!(
+            validate_mass_fraction_constituent_ledger(
+                &mixture_catalog,
+                vec![(&mixture_ref, mass)],
+                vec![(&mixture_ref, MaterialQuantity::Amount(Mole::new(1.0).unwrap()))],
+                &[],
+            ),
+            Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
+            "one constituent ledger cannot silently combine mass and molar quantities",
+        );
+    }
+
+    #[test]
     fn shared_engine_validates_identity_preserving_transfer_and_neutral_atp() {
         let definition = definition();
         let request = request(&definition);
