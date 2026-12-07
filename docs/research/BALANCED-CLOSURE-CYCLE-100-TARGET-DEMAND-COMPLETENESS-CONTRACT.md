@@ -1,7 +1,7 @@
 # Balanced Closure Cycle 100 — Target-demand completeness contract
 
 **Date:** 2026-12-07  
-**Status:** Source implementation added; CI/test verification pending.  
+**Status:** IMPLEMENTED · CI VERIFIED.  
 **Scope:** Strengthen BCC96 target-demand readiness semantics without selecting biological values or changing the approved M1 phenotype scope.
 
 ## Finding
@@ -17,7 +17,7 @@ BCC96 correctly distinguishes "all declared parameters are execution-ready" from
 
 The requirement set is intentionally external to the declaration. The method does not infer completeness from present entries, invent a canonical list of required components, or turn a partial declaration into a complete target. A profile/acceptance contract must supply the required slots. A declaration is complete and execution-ready against that contract only when both result lists are empty.
 
-## Regression coverage added
+## Regression coverage
 
 1. A declaration with one approved membrane target parameter still reports all-declared readiness, but fails completeness when the external contract also requires a lipid-class slot.
 2. A present unresolved PG chemotype slot is reported as unresolved, not missing.
@@ -32,9 +32,15 @@ The requirement set is intentionally external to the declaration. The method doe
 
 ## Verification
 
-Code commit: `2dbd543e6ed15325f8b17e1dbafba8e6846df346`.
+Code commit: `454b5fac5e620aa46e2f52d72c0b37bf60a63ca1`.
 
-The repository workflow-run and commit-status queries returned no checks for this commit. The two new Rust tests are authored but **not verified** by CI or a local build. Do not mark this increment CI-passed until a real Rust/GUI workflow run succeeds.
+CI #2332 / run #47858054214 passed:
+- `cargo fmt --all`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo test --workspace`: **296 passed, 0 failed**
+- GUI typecheck and build
+
+Two initial test-only issues (missing test import and a Clippy slice warning) were corrected before the passing run. The passing run is on the corrected code commit above.
 
 ## Next
 
