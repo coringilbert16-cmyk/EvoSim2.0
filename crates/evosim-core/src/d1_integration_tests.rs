@@ -1283,7 +1283,6 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
         "evidence:generic-product-release",
         "order:generic-product-release",
     ).unwrap();
-    let duplicate_transaction = transaction.clone();
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -1314,6 +1313,7 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
         ).unwrap(),
     ]);
     let transaction = transaction.with_phase_volume_effects(proposal.phase_volume_effects());
+    let duplicate_transaction = transaction.clone();
 
     fixture.state.commit_transformation(
         &proposal, resulting.clone(), None, None,
