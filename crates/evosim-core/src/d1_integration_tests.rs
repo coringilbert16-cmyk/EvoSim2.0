@@ -278,6 +278,49 @@ fn generic_product_to_environment_phase_definition(profile: &ProfileId) -> Trans
     ).unwrap()
 }
 
+fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> TransformationDefinition {
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.product_to_two_environment_phases").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only transfer split across two explicitly named environmental patch owners.",
+        vec![TransformationInputPort::new(
+            "product-source",
+            TransformationAccountingLocation::OrganismProductInventory,
+            lactate.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![
+            TransformationOutputPort::new(
+                "environmental-output-a",
+                TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                lactate.clone(),
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+            TransformationOutputPort::new(
+                "environmental-output-b",
+                TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                lactate,
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+        ],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -775,6 +818,7 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
                 generic_environment_to_acquired_definition(&profile),
                 generic_multi_port_acquisition_definition(&profile),
                 generic_product_to_environment_phase_definition(&profile),
+                generic_product_to_two_environment_phases_definition(&profile),
                 generic_environment_to_acquired_definition_with_atp(
                     &profile,
                     "mvs.test.environment_to_acquired_atp",
@@ -1399,6 +1443,119 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
     assert!((fixture.state.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 2.01).abs() < 1.0e-12);
 }
 
+
+#[test]
+fn public_generic_transformation_commits_material_and_volume_effects_across_two_patches_atomically() {
+    let mut fixture = fixture_with_product_stock(true);
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_product_to_two_environment_phases_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:two-patch-release").unwrap();
+    let mut request = request(
+        "request:two-patch-release",
+        "mvs.test.product_to_two_environment_phases",
+        format!("{ORGANISM}/products"),
+        PATCH,
+    );
+    let mut execution = execution("execution:two-patch-release", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:two-patch-release").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH_2).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-a").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-b").unwrap(),
+            StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-a").unwrap(),
+            StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-b").unwrap(),
+        ],
+        vec!["conservation:two-patch-product-release".into()],
+        resulting.as_str(),
+        "evidence:two-patch-product-release",
+        "order:two-patch-product-release",
+    ).unwrap();
+    let total = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let half = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        basis,
+        total,
+        vec![TransformationInputEffect::new(
+            "product-source", format!("{ORGANISM}/products"), lactate.clone(), total,
+        ).unwrap()],
+        vec![
+            TransformationOutputEffect::new(
+                "environmental-output-a", PATCH, lactate.clone(), half,
+            ).unwrap(),
+            TransformationOutputEffect::new(
+                "environmental-output-b", PATCH_2, lactate, half,
+            ).unwrap(),
+        ],
+        Vec::new(),
+        TransformationAtpEffect::neutral(),
+    ).unwrap().with_phase_volume_effects(vec![
+        TransformationPhaseVolumeEffect::supported(
+            PATCH,
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(0.01).unwrap(),
+            "change:phase-volume-a",
+            "test:explicit-volume-basis-a",
+            "test:synthetic-two-patch-transfer",
+        ).unwrap(),
+        TransformationPhaseVolumeEffect::supported(
+            PATCH_2,
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(0.01).unwrap(),
+            "change:phase-volume-b",
+            "test:explicit-volume-basis-b",
+            "test:synthetic-two-patch-transfer",
+        ).unwrap(),
+    ]);
+    let transaction = transaction.with_phase_volume_effects(proposal.phase_volume_effects());
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert!(matches!(
+        fixture.state.runtime_state().organisms()[0].materials().product_inventory().contents(),
+        OrganismProductInventoryContents::ExplicitlyAbsent,
+    ));
+    for (id, expected_volume) in [(PATCH, 2.01), (PATCH_2, 2.01)] {
+        let patch = fixture.state.world().patches().iter()
+            .find(|patch| patch.id().as_str() == id).unwrap();
+        assert!((patch.phase_volumes().unwrap().aqueous().value() - expected_volume).abs() < 1.0e-12);
+        assert_eq!(
+            patch.material_inventories().iter()
+                .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+            half,
+        );
+        let phase_entry = patch.phase_material_inventories().unwrap().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap();
+        assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
+        assert_eq!(phase_entry.quantity(), half);
+    }
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let committed = fixture.state.transactions().transactions().last().unwrap();
+    assert_eq!(committed.phase_volume_effects().len(), 2);
+    assert_eq!(committed.phase_volume_effects()[0].patch_owner_ref(), PATCH);
+    assert_eq!(committed.phase_volume_effects()[1].patch_owner_ref(), PATCH_2);
+}
 
 #[test]
 fn public_generic_transformation_dispatcher_rolls_back_product_release_when_phase_volume_exceeds_capacity() {
