@@ -5121,3 +5121,6 @@ The user approved the complete M1 scientific decision package without exceptions
 
 
 **BCC119 — Founder bootstrap energy presence:** M1 founder readiness now requires a positive explicit T0 ATP reserve. This closes only the zero-reserve loophole; amount sufficiency, pathway startup, ATP demand/cost and finite-horizon bootstrap proof remain unresolved and evidence-gated. CI pending; see [BCC119](BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
+
+
+**BCC120 — Required capability-to-machinery closure:** Each profile-required capability now requires its exact realizer's declared machinery class to also be present in that profile's required machinery-class manifest. The profile catalog rejects incomplete declarations with a typed error; regression tests cover both missing and present machinery declarations. This is a static manifest consistency check only. It does not prove T0 presence, activation, assembly, substrate/ATP supply, temporal availability or renewal. Remaining closure work must connect required transformations to exact capability/machinery prerequisites, then trace initial and post-T0 machinery construction/renewal pathways without inferring unapproved costs or chemistry. CI pending; see [BCC120](BALANCED-CLOSURE-CYCLE-120-REQUIRED-CAPABILITY-MACHINERY-CLOSURE.md).
