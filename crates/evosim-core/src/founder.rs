@@ -400,7 +400,7 @@ mod tests {
         ).unwrap();
         let overallocated_profile = profile.with_target_demand_seed_stock_bindings(vec![overallocated]).unwrap();
         let overallocated_catalog = ProfileCatalog::new(
-            catalog_version, vec![overallocated_profile],
+            CatalogVersionId::new("catalog:seed-stock-test").unwrap(), vec![overallocated_profile],
         ).unwrap();
         assert_eq!(
             validate_profile_target_demand_material_references(
