@@ -950,6 +950,55 @@ mod tests {
     }
 
     #[test]
+    fn transformation_owner_resolution_enforces_declared_location_and_identity() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::EnvironmentalMaterial,
+                "patch:0",
+            ),
+            Ok(ResolvedTransformationOwner::EnvironmentalPatch(_)),
+        ));
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+                "organism:1",
+            ),
+            Ok(ResolvedTransformationOwner::Organism(_)),
+        ));
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::AssembledStructure,
+                "structure:membrane",
+            ),
+            Ok(ResolvedTransformationOwner::Structure { .. }),
+        ));
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismProductInventory,
+                "patch:0",
+            ).unwrap_err(),
+            TransformationOwnerResolutionError::OwnerNotFound,
+        );
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::EnvironmentalOutput,
+                "organism:1",
+            ).unwrap_err(),
+            TransformationOwnerResolutionError::OwnerNotFound,
+        );
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::EnvironmentalMaterial,
+                "  ",
+            ).unwrap_err(),
+            TransformationOwnerResolutionError::EmptyOwnerReference,
+        );
+    }
+
+    #[test]
     fn d1_requires_exact_intact_functional_cytoplasmic_membrane_host() {
         let host = StructureId::new("structure:membrane").unwrap();
         let functional = organism(ResourcePoolContents::ExplicitlyAbsent);
