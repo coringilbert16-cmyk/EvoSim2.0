@@ -7,6 +7,7 @@
 
 use crate::capability::{CapabilitySubstrateReference, EvidenceValue, TransportResponseLawReference};
 use crate::identity::{CapabilityId, ProfileId, SnapshotId};
+use crate::quantity::{AmountOfSubstanceMol, EnergyJoule, QuantityError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum D3ProtonGradientDirection {
@@ -148,6 +149,27 @@ impl D3ProtonElectrochemicalGradientState {
             && self.inside_minus_external_j_per_mol.value().is_some_and(|value| *value > 0.0)
     }
 
+    /// Calculate the electrochemical work released by moving the declared
+    /// proton amount outward at this snapshot's evidenced potential difference.
+    /// This is a derived energy quantity, not a stored reserve or a commit.
+    pub fn available_work_for_export(
+        &self,
+        contract: &D3ProtonCoupledExportContract,
+        expected_snapshot: &SnapshotId,
+        proton_amount: AmountOfSubstanceMol,
+    ) -> Result<EnergyJoule, D3ContractError> {
+        if !self.supports_export(contract, expected_snapshot) {
+            return Err(D3ContractError::DrivingForceNotExecutionReady);
+        }
+        if proton_amount.value() <= 0.0 {
+            return Err(D3ContractError::NonPositiveProtonAmount);
+        }
+        EnergyJoule::new(
+            self.inside_minus_external_j_per_mol.value().copied().unwrap_or(0.0)
+                * proton_amount.value(),
+        ).map_err(D3ContractError::Quantity)
+    }
+
     pub fn snapshot_id(&self) -> &SnapshotId { &self.snapshot_id }
     pub fn proton(&self) -> &CapabilitySubstrateReference { &self.proton }
     pub fn inside_minus_external_j_per_mol(&self) -> &EvidenceValue<f64> {
@@ -164,6 +186,9 @@ pub enum D3ContractError {
     EmptyTransporterIdentity,
     TransportedMaterialsMustDiffer,
     InvalidElectrochemicalPotentialDifference,
+    DrivingForceNotExecutionReady,
+    NonPositiveProtonAmount,
+    Quantity(QuantityError),
 }
 impl std::fmt::Display for D3ContractError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -175,6 +200,9 @@ impl std::fmt::Display for D3ContractError {
             Self::EmptyTransporterIdentity => f.write_str("resolved D3 transporter identity must not be blank"),
             Self::TransportedMaterialsMustDiffer => f.write_str("D3 lactate and proton material references must differ"),
             Self::InvalidElectrochemicalPotentialDifference => f.write_str("D3 electrochemical potential difference must be finite"),
+            Self::DrivingForceNotExecutionReady => f.write_str("D3 electrochemical work requires current approved outward-favourable driving-force evidence"),
+            Self::NonPositiveProtonAmount => f.write_str("D3 proton export amount must be positive"),
+            Self::Quantity(error) => write!(f, "D3 electrochemical work quantity is invalid: {error}"),
         }
     }
 }
@@ -260,3 +288,23 @@ mod tests {
         assert_eq!(D3ProtonLactateRatio::new(1, 0), Err(D3ContractError::InvalidStoichiometricRatio));
     }
 }
+    #[test]
+    fn d3_derives_work_from_snapshot_bound_potential_and_proton_amount() {
+        let definition = contract(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable);
+        let snapshot = SnapshotId::new("snapshot:d3-current").unwrap();
+        let state = gradient_state(ParameterStatus::Approved, Some(1200.0), "snapshot:d3-current");
+        let work = state.available_work_for_export(
+            &definition, &snapshot, AmountOfSubstanceMol::new(0.5).unwrap(),
+        ).unwrap();
+        assert_eq!(work, EnergyJoule::new(600.0).unwrap());
+        assert_eq!(
+            state.available_work_for_export(&definition, &snapshot, AmountOfSubstanceMol::new(0.0).unwrap()),
+            Err(D3ContractError::NonPositiveProtonAmount),
+        );
+        let stale = SnapshotId::new("snapshot:d3-stale").unwrap();
+        assert_eq!(
+            state.available_work_for_export(&definition, &stale, AmountOfSubstanceMol::new(0.5).unwrap()),
+            Err(D3ContractError::DrivingForceNotExecutionReady),
+        );
+    }
+
