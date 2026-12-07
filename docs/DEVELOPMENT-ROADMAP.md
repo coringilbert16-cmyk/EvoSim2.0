@@ -1197,3 +1197,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC90 D2 boundary (2026-12-07):** Specialized intracellular R6-to-product conversion now rejects proposal or transaction phase-volume effects it does not own/stage. A regression proves rejection has no state/request/execution side effects and preserves the valid conversion path. CI #2248 passed 282 tests, formatting, Clippy and GUI typecheck/build on `376cbce8861e50971f45209870a1add0fd5809ca`. Intracellular volume accounting remains a separate unresolved physical model; do not infer zero or reuse environmental patch volume. See BCC90.
+
+
+**BCC91 D4-shaped acquisition primitive (2026-12-07):** The generic public environment-to-acquired transfer now names its source phase explicitly (aqueous), and its regression verifies aggregate and phase-allocation debits plus the single acquired-inventory credit. CI #2255 passed Rust and GUI checks on `052e5a6ff545999f69787001d3328c391fd3e9d2`. This is synthetic generic accounting coverage, not a complete biological D4 route. Profile-specific source forms, N/P/S repertoire, capability/evaluator, bioavailability, kinetics and coupling remain open. See BCC91.
