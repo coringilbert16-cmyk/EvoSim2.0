@@ -1363,3 +1363,6 @@ The first sequential biological resource pathway is now verified through public 
 ## 2026-12-07 — BCC124: D3 proton-coupled export contract
 
 Implemented a profile-scoped, evidence-gated D3 candidate in `crates/evosim-core/src/d3.rs`. The exact lactate/proton material versions, transporter identity, positive proton:lactate molar ratio, outward-favourable proton-gradient direction and versioned response law are represented as profile evidence. Execution readiness fails closed unless all evidence is Approved/Derived and the proton gradient is outward-favourable. This is not yet a runtime gradient evaluator or inventory-changing D3 transaction. Exact state-bound electrochemical driving force, material-catalog resolution, local aqueous proton/lactate credits, pH/energetic accounting and atomic commit remain open. See [BCC124](research/BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
+
+
+BCC124 follow-up: D3 now includes a snapshot-bound electrochemical-gradient evidence state. Export readiness checks exact profile, snapshot and proton material version, approved/derived evidence and a positive inside-minus-external Δμ_H+ in J/mol. It still does not derive Δμ from pH/concentration/voltage or commit material transfers. Runtime state integration and local chemistry/energy accounting remain open.
