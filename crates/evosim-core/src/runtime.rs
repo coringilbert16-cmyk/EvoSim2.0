@@ -1365,7 +1365,7 @@ mod tests {
             TransformationFunctionalCategory, TransformationInputDisposition,
             TransformationInputEffect, TransformationInputPort, TransformationKineticSpecification,
             TransformationOutputEffect, TransformationOutputKind, TransformationOutputPort,
-            TransformationAtpSpecification, TransformationProposal,
+            TransformationAtpSpecification, TransformationProposal, RationalCoefficient,
         },
     };
 
@@ -1859,6 +1859,127 @@ mod tests {
             ResourcePoolContents::Present(entries) if entries.len() == 1
                 && entries[0].material_id() == &material_id
         ));
+    }
+
+    #[test]
+    fn environmental_phase_debit_and_atp_credit_stage_through_the_shared_effect_path() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let material_id = MaterialDefinitionId::new("material:glucose").unwrap();
+        let material = MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.environment-to-r6-atp").unwrap(),
+            1,
+            crate::identity::ProfileId::new("profile:environment-stage-test").unwrap(),
+            TransformationFunctionalCategory::AcquisitionAndRelease,
+            "Debit one explicit environmental phase allocation and credit R6 and ATP.",
+            vec![TransformationInputPort::new(
+                "environment-input", TransformationAccountingLocation::EnvironmentalMaterial,
+                material.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "r6-output", TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+                material.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::PerExtent {
+                consumed: RationalCoefficient::new(0, 1).unwrap(),
+                produced: RationalCoefficient::new(1, 4).unwrap(),
+            },
+        ).unwrap();
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:environment-stage").unwrap(),
+            definition.id().clone(), definition.version(),
+            SnapshotId::new("snapshot:environment-stage").unwrap(), quantity,
+            vec![TransformationInputEffect::new(
+                "environment-input", "patch:0", material.clone(), quantity,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "r6-output", "organism:1/R6", material, quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::new(
+                AmountOfSubstanceMol::new(0.0).unwrap(),
+                AmountOfSubstanceMol::new(0.25).unwrap(),
+            ),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(&definition, &proposal, Some("organism:1/atp")).unwrap();
+        let patch = &runtime.world().patches()[0];
+        assert_eq!(patch.material_inventories()[0].quantity(), MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+        ));
+        assert_eq!(patch.phase_material_inventories().unwrap()[0].quantity(), MaterialQuantity::Amount(
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+        ));
+        let organism = &runtime.organisms()[0];
+        let ResourcePoolContents::Present(r6) = organism.materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents() else {
+            panic!("R6 is credited by the staged effect");
+        };
+        assert_eq!(r6[0].quantity(), quantity);
+        assert_eq!(organism.materials().resources().atp_reserve().amount().value(), 0.25);
+    }
+
+    #[test]
+    fn acquired_material_can_be_incorporated_into_an_existing_structure() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let material_id = MaterialDefinitionId::new("material:composite-seed").unwrap();
+        let material = MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.acquired-to-structure").unwrap(),
+            1,
+            crate::identity::ProfileId::new("profile:structure-stage-test").unwrap(),
+            TransformationFunctionalCategory::AssemblyAndConstruction,
+            "Transfer acquired material into an explicitly identified structure composition.",
+            vec![TransformationInputPort::new(
+                "acquired-input", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "structure-output", TransformationAccountingLocation::AssembledStructure,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationOutputKind::StructuralIncorporation,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:structure-stage").unwrap(),
+            definition.id().clone(), definition.version(),
+            SnapshotId::new("snapshot:structure-stage").unwrap(), quantity,
+            vec![TransformationInputEffect::new(
+                "acquired-input", "organism:1/acquired", material.clone(), quantity,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "structure-output", "structure:membrane", material, quantity,
+            ).unwrap()],
+            Vec::new(), TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(&definition, &proposal, None).unwrap();
+        let organism = &runtime.organisms()[0];
+        assert!(matches!(
+            organism.materials().acquired_material().contents(),
+            AcquiredMaterialContents::ExplicitlyAbsent,
+        ));
+        let OrganismStructureContents::Present(structures) = organism.structures().structures() else {
+            panic!("structure collection remains resolved");
+        };
+        let StructureComposition::Present(composition) = structures[0].composition() else {
+            panic!("structure composition remains resolved");
+        };
+        assert!(composition.iter().any(|entry| entry.material_id() == &material_id));
     }
 
     #[test]
