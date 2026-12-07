@@ -1328,7 +1328,6 @@ fn validate_proposal(
                     return Err(TransformationEvaluationReason::IdentityTransferMismatch);
                 }
             }
-            Ok(())
         }
         TransformationAccountingRule::ConstituentBalancedConversion => {
             if proposal.constituent_balances().is_empty() {
