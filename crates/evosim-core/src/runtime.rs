@@ -899,6 +899,7 @@ fn has_functional_d1_membrane_host(
 impl VersionedState<SimulationRuntimeState> {
     /// Execute the shared transformation staging path and publish its complete
     /// candidate through the one AUD-089 transaction boundary.
+    #[allow(clippy::too_many_arguments)]
     pub fn commit_transformation_candidate(
         &mut self,
         expected_snapshot: &SnapshotId,
