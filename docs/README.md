@@ -331,3 +331,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC95 hierarchical mass-fraction accounting:** The shared validator now recursively expands nested complete heterogeneous compositions to chemically defined leaf identities, allowing physical partition into the exact declared constituent materials. Chemical leaves are conserved by ID/version and mass only; identity-changing reactions and mass↔mole conversion remain unsupported. CI #47849346808 passed 284 Rust tests, formatting, Clippy and GUI checks. See research/BALANCED-CLOSURE-CYCLE-95-HIERARCHICAL-MASS-FRACTION-ACCOUNTING.md.
+
+
+**BCC96 profile-scoped M1 target-demand declaration:** Adds symbolic, profile-version-pinned declaration slots for R3, peptidoglycan and membrane target parameters. Unresolved values and provenance remain explicit; no numerical composition or demand is selected. Verification is pending. See [BCC96](research/BALANCED-CLOSURE-CYCLE-96-PROFILE-SCOPED-M1-TARGET-DEMAND-DECLARATION.md).
