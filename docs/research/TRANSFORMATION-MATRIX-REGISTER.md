@@ -4918,3 +4918,8 @@ BCC94 verification — CI #47848276075 passed on code commit c7b59624cd5763ead56
 ### BCC95 hierarchical mass-fraction constituent accounting — 2026-12-07
 
 Shared mass-fraction accounting now recursively traverses nested complete heterogeneous compositions and aggregates chemically defined leaf material identities by exact ID/version and mass. This supports physical partition of a fully characterized composite into its declared chemical constituents. It does not balance chemical reactions, infer elemental totals from mass, or permit leaf identity changes. Partial composition, uncharacterized leaves and mixed bases fail closed. CI #47849346808 passed 284 Rust tests, fmt, Clippy and GUI typecheck/build. See BCC95.
+
+
+### BCC100 — target-demand completeness assessment (2026-12-07)
+
+The target-demand declaration now supports comparison against an independently supplied required-slot contract. Missing slots and present-but-unresolved slots are returned separately. This closes the software API gap between all-declared-slot readiness and externally defined target completeness; it does not define the required M1 target slots or populate target values. The manifest must be derived from approved profile/acceptance requirements and evidence. No D4–D7 route, recipe, coefficient or M1 viability claim follows. Code commit `2dbd543e6ed15325f8b17e1dbafba8e6846df346`; tests authored, CI verification pending. See [BCC100](BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
