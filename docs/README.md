@@ -295,3 +295,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC85 multi-patch follow-through:** Phase-volume effect sets now stage all-or-none across patches; a two-patch failure regression passes. CI #2185 passed 278 workspace tests, formatting, Clippy and GUI typecheck/build. Public multi-patch material-plus-volume transfer and remaining causal/occupancy acceptance cases are still open.
+
+
+**BCC85 phase-transition/replay follow-through:** Synthetic declared phase-transition and public duplicate/replay regressions now pass; replay cannot apply the phase-volume effect twice. CI #2193 passed 279 workspace tests, formatting, Clippy and GUI typecheck/build. Public multi-patch material-plus-volume transfer, durable causal records and structure/environment occupancy non-overlap remain open.
