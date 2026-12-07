@@ -214,12 +214,12 @@ fn generic_multi_port_acquisition_definition(profile: &ProfileId) -> Transformat
         "Test-only two-input/two-output transfer using independently identified ports.",
         vec![
             TransformationInputPort::new(
-                "lactate-source-a", TransformationAccountingLocation::EnvironmentalMaterial,
+                "lactate-source-a", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
                 lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
                 TransformationInputDisposition::Consumed,
             ).unwrap(),
             TransformationInputPort::new(
-                "lactate-source-b", TransformationAccountingLocation::EnvironmentalMaterial,
+                "lactate-source-b", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
                 lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
                 TransformationInputDisposition::Consumed,
             ).unwrap(),
