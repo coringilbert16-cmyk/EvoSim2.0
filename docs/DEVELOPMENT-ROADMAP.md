@@ -1332,3 +1332,6 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC117 integration increment (2026-12-07):** Compartment topology is now retained by `OrganismStateAggregate` through an explicit validated attachment method, and is revalidated against the organism's owned structure collection. A founder-level regression proves a monoderm M1 organism can retain a membrane-bounded cytosol using the same generic representation. This remains topology-only; per-compartment resource ownership and cross-boundary transport are still open. CI pending.
+
+
+**BCC118 conditional homeostasis correction (2026-12-07):** Removed Fm12 ion/pH homeostasis from the unconditional M1 baseline machinery manifest. Profile-specific requirements may still include it when justified by the selected phenotype and complete mechanism/accounting evidence. This preserves passive water exchange as baseline and avoids requiring unsupported active regulation. Regression updated; CI pending. See [BCC118](research/BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
