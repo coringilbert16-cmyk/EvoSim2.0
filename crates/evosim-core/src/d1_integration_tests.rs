@@ -1491,7 +1491,6 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         "evidence:two-patch-product-release",
         "order:two-patch-product-release",
     ).unwrap();
-    let total = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let half = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
