@@ -1122,7 +1122,7 @@ crates/evosim-core/src/runtime.rs now resolves each independent proposal input/o
 
 Regression tests cover owner classes, invalid references and a two-input/two-output proposal. The source passed [CI #2084](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47814159773) on identical source content: Rust engine checks and GUI typecheck/build passed. It was copied to the existing implementation/step-0-foundation branch in commit 8710194ad2a36ad13d78c06a06a673d1c92c6fb0; this branch commit requires its own CI confirmation.
 
-**Boundary:** resolution is not application. The next work remains isolated multi-owner staging; material debits/credits across environmental, acquired, R-pool, product and structure owners; ATP-owner binding; phase/capacity and cross-owner validation; and publication of the complete candidate plus request/execution/transaction through AUD-089. D1 and R6-to-product specialized staging remain unchanged. D2–D8 are not thereby implemented. No chemistry, quantities, coefficients, ATP effects, kinetic laws or destinations are newly approved. No milestone or checklist completion count changes.
+**Historical boundary at BCC80:** owner resolution was implemented first; generic staging/application was still open at that point. BCC81 subsequently added isolated multi-owner staging, explicit ATP-owner binding and a shared AUD-089 stage-and-commit entry point. See the current implementation boundary and remaining work in [BCC81](research/BALANCED-CLOSURE-CYCLE-81-SHARED-TRANSFORMATION-EFFECT-STAGING.md). D2–D8 are not thereby implemented. No chemistry, quantities, coefficients, ATP effects, kinetic laws or destinations are newly approved.
 
 
 ## BCC81 — Shared transformation effect staging and atomic commit path — 2026-12-07
