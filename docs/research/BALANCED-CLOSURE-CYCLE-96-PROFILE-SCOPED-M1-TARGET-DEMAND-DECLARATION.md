@@ -22,7 +22,8 @@ The contract includes:
 
 - target domains for R3, peptidoglycan and membrane;
 - typed parameter roles for target amount, composition fraction, PG target coefficient, composition basis, renewal mode, selected machinery class, PG chemotype, bridge descriptor and lipid class;
-- typed values for material quantities, fractions, coefficients, descriptors and explicit inclusion flags;
+- typed values for material quantities, exact material-definition references, fractions, coefficients, descriptors and explicit inclusion flags;
+- a catalog-validation method that resolves every declared constituent material by exact ID/version against the supplied material catalog; the caller must supply the run-pinned catalog version;
 - parameter status and provenance scoped to the exact profile ID;
 - a declaration pinned to both profile ID and profile version;
 - unresolved parameter slots represented with no value, never with a zero placeholder;
@@ -56,6 +57,7 @@ Focused tests cover:
 - invalid parameter-role/domain combinations;
 - PG coefficients remaining distinct from bounded composition fractions;
 - exact profile ID/version attachment and mismatch rejection;
+- constituent material resolution against an exact catalog version, with a mismatched material-definition version rejected;
 - zero profile version and empty declaration rejection.
 
 ## 5. Verification
@@ -75,3 +77,6 @@ Verified code commit: `386eb377bc561cf2c4a1ce60c86f213ee2b11f50`. Documentation 
 
 
 **BCC96 API precision follow-through:** Renamed the declaration-level readiness query to `all_declared_parameters_execution_ready`. This prevents a partially populated declaration from being mistaken for a complete target merely because all currently present slots are resolved. The per-parameter readiness check remains available. Code commit: `8fa032ba9e4a43790ecc50ae4cd0bbd9cf2a9ff3`. CI #47853573482 passed on documentation sync commit `a9a591eceb1bc08444ef03a272d7dc047c2c5806`: 292 Rust tests, formatting, Clippy with warnings denied and GUI typecheck/build.
+
+
+**Exact material-reference follow-through:** Constituent-material slots now carry a versioned MaterialDefinitionReference and can be validated against the exact MaterialCatalog supplied by the run. This connects target components to pinned definitions without selecting any material identities in the M1 profile. CI #47854849658 passed on code commit `cc54f6f85ea7777f54956835d13b7096445f8c37`: formatting, Clippy with warnings denied, **293 workspace Rust tests**, and GUI typecheck/build.
