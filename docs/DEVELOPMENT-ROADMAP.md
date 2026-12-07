@@ -1194,3 +1194,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC89 D1 quantitative transport gap (2026-12-07):** D1 eligibility currently verifies evidence/prerequisites, but its response-law reference is metadata only and proposal amount is separately supplied derived evidence bounded by the external free pool. It does not calculate flux/extent from activity, membrane area, time or transporter capacity. The existing atomic commit accounts for the proposed amount but does not establish biological correctness of that amount. Next D1 work requires an approved response-law mathematical contract and evaluated extent record; no kinetic values should be invented. See BCC89.
+
+
+**BCC90 D2 boundary (2026-12-07):** Specialized intracellular R6-to-product conversion now rejects proposal or transaction phase-volume effects it does not own/stage. A regression proves rejection has no state/request/execution side effects and preserves the valid conversion path. CI #2248 passed 282 tests, formatting, Clippy and GUI typecheck/build on `376cbce8861e50971f45209870a1add0fd5809ca`. Intracellular volume accounting remains a separate unresolved physical model; do not infer zero or reuse environmental patch volume. See BCC90.
