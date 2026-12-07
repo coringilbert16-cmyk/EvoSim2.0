@@ -127,6 +127,46 @@ This is a first-pass extraction from the individual transformation cards and the
 
 **Interpretation constraints:** D1–D10 are initial-profile transformation definitions. A row's unspecified mapping must remain open, not be filled by category-level examples alone. A transformation can affect structures, intermediates or ATP without changing an R-pool. ATP is E, not an R-type. The exact molecular/constituent composition needed for conservation must be drawn from the relevant material definition and transformation card.
 
+### 5.3 D4–D7 route-instantiation gate — BCC106 (2026-12-07)
+
+The D4→D5→D6→D7 workload dependency is established, but it is not yet a populated executable route graph. The following distinction is binding: an approved source *direction* is not an exact material definition; a material definition is not a transport realizer; a target category is not a target-demand vector; and a graph edge is not proof of stoichiometric or energetic sufficiency.
+
+| Route area | Existing approved direction / contract | Exact route-instance blockers before profile wiring |
+|---|---|---|
+| D4 nitrogen acquisition | Staged hybrid policy. Defined abiotic glutamine and/or glutamate are candidate direct N inputs. Ammonium + GS/GOGAT remains optional only if the complete heritable capability/dependency set is configured. | Exact selected species/forms and pinned material IDs/versions; source provenance and local accessibility; receiving inventory and constituent retention; transport realizer/capability and boundary compatibility; rate/capacity; ATP/coupling where applicable. |
+| D4 phosphorus acquisition | Inorganic orthophosphate is the primary environmental P candidate. | Exact species/form and pinned material definition; uptake realizer, source accessibility, receiving pool, transport capability, coupling/ATP and operating limits. Presence in the environment alone is not uptake or usable-P credit. |
+| D4 reduced sulfur acquisition | Cysteine is the primary environmental reduced-S candidate and a distinct amino-acid candidate. | Exact species/form and pinned material definition; transporter/uptake realizer, source provenance/accessibility, receiving inventory, coupling/ATP and downstream allocation. Do not infer sulfate reduction, cystine reduction or cysteine-to-methionine conversion. |
+| D4 amino-acid acquisition | Selective hybrid policy; external membership is the subset not supplied by complete explicitly enabled internal routes. L-proteinogenic identities are a reference envelope, not a 20-source prescription. | Selected founder R3 and PG target compositions; internal synthesis capability set; derived external subset; exact accepted source material identities/forms and compatibility. Avoid double-counting N or other co-constituents already carried by acquired amino acids. |
+| D4 finite T0 stock | A finite heterogeneous founder-seeded acquired-material stock is an approved test direction. | Exact component identities/versions, fractions, quantity basis, total amount, usable constituent declarations, provenance, residual disposition and route compatibility. |
+| D5 source processing | Processing is a distinct conversion operation, not D4 acquisition. All intermediates, coproducts and residuals remain accounted. | For each selected source: chemically exact reactant/product forms, elemental stoichiometry, all coproducts/unreacted source/residuals, route-specific ATP/redox/cofactor effects, quantity basis and evidence-backed kinetics. BCC93/BCC95 physical-mixture mass accounting and BCC102 elemental mass-basis accounting do not infer chemical reactions or mass↔mole conversions. |
+| D6 functional-material synthesis | Target families include R2→R3, R4→R5, R9→R10, optional R6→R7 and R6→R8. Each target synthesis is independently configured. | Approved aggregate R3 composition; PG support chemotype/precursor vector including stereochemistry and bridge obligations; membrane lipid configuration; exact precursor/co-input mappings, coefficients, coproducts and ATP costs/yields. |
+| D7 structure assembly | Assembly transfers compatible free material into membrane, support-layer or machinery structures; it does not create matter or count incorporated material as free pool. | Selected structure composition/target extent; compatible material identities and quantities; interfaces/orientation/spatial constraints; incomplete-assembly representation; matching free-pool debits and structure occupancy updates. |
+
+#### Cross-route constraints
+
+- L-Ala/L-Lys may overlap between R3 and peptidoglycan demands; allocate physical amounts once. L-forms do not satisfy γ-D-Glu, D-Ala, D-Ala-D-Ala or D-Asp bridge obligations.
+- D-Ala-D-Ala formation and D-Asp bridge ligation require explicit realizers; generic N/P/S processing does not provide racemization or peptide ligation.
+- Orthophosphate demand is shared across the selected phospholipid, R9 and ATP-related requirements; do not duplicate the source debit or treat phosphorus as a universal ordinary-protein constituent.
+- Cysteine's role in the selected R3 amino-acid composition and reduced-sulfur demand must be allocated once across those consumers.
+- T0 stock and environmental source material must feed one authoritative acquired-material inventory; acquired sources retain their co-constituents and provenance.
+- Every instantiated edge must use exact transformation definition versions and exact required material ports. Explicit split/merge operations are needed where material allocation is genuinely one-to-many or many-to-one; BCC105 prevents implicit endpoint reuse.
+- A complete D4→D7 route must close material/constituent and energy accounting at the shared transaction boundary. A valid typed edge alone is not route sufficiency.
+
+#### Execution order for closing the gate
+
+1. Select the minimum founder target-demand values already required by the profile contract: R3, peptidoglycan support and membrane.
+2. Pin the exact material-definition versions and evidence/provenance for each selected target and source.
+3. Derive the internal synthesis capability set and resulting external source subset; resolve the approved staged N strategy without assuming ammonium assimilation is enabled.
+4. Instantiate only the necessary D4 acquisition operations and exact receiving inventories.
+5. Instantiate D5 only for sources that require conversion, with complete chemical/elemental, coproduct, residual and ATP/redox accounting.
+6. Instantiate D6 per target product and D7 per structure operation, with exact port-to-port handoffs and explicit allocation/assembly effects.
+7. Validate first-action/bootstrap sufficiency and one D8 maintenance cycle using the same resource accounting and atomic commit boundary.
+
+**Current conclusion:** The matrix contains the correct high-level dependency chain and approved source policies. The immediate blocker is target/source instance selection and evidence-backed route data—not another generic transaction category. No D4–D7 executable route, recipe, founder viability or M1 completion is claimed.
+
+**Supporting authority:** [BCC44 founder material-demand and route-interface reconciliation](BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md); [BCC94 D5 source chemistry/accounting boundary](BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md); BCC95, BCC102 and BCC103–BCC105.
+
+
 ### 5.2 Dependency/workload crosswalk already established on the board
 
 The board's Step 7.11B.3O workload matrix establishes these functional dependency relationships. They describe the initial-profile workload, not an inflexible universal execution order:
