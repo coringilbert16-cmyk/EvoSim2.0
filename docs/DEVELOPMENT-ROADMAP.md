@@ -1366,3 +1366,8 @@ Implemented a profile-scoped, evidence-gated D3 candidate in `crates/evosim-core
 
 
 BCC124 follow-up: D3 now includes a snapshot-bound electrochemical-gradient evidence state. Export readiness checks exact profile, snapshot and proton material version, approved/derived evidence and a positive inside-minus-external Δμ_H+ in J/mol. It still does not derive Δμ from pH/concentration/voltage or commit material transfers. Runtime state integration and local chemistry/energy accounting remain open.
+
+
+### BCC125 — Cytosolic solute accounting
+
+Added a distinct organism-owned cytosolic solute inventory and connected it to the shared transformation accounting-location resolver and staging path. It is not an R11 resource category. This supplies a correct physical owner for intracellular dissolved species such as the proton input in the approved D3 candidate. CI run 47916511968 passed formatting, Clippy, 334 workspace tests and GUI typecheck/build. D3's complete two-material atomic transfer, chemistry response and end-to-end regressions remain open. See [BCC125](research/BALANCED-CLOSURE-CYCLE-125-CYTOSOLIC-SOLUTE-ACCOUNTING.md).
