@@ -543,7 +543,7 @@ fn environment_configuration(
     let glucose_metadata = PatchMaterialInventoryMetadata::new(
         PatchMaterialInventoryMetadataInput {
             patch_id: patch_id.clone(),
-            material_id: glucose_id,
+            material_id: glucose_id.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
             state: MaterialInventoryState::Present,
