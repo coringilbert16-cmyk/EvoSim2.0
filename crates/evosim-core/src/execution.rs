@@ -79,6 +79,47 @@ impl fmt::Display for ExecutionAttemptTransitionError {
 }
 impl std::error::Error for ExecutionAttemptTransitionError {}
 
+/// Immutable context pinned by one ProcessExecution invocation.
+/// References point to the selected genome-derived configuration, mode,
+/// objective contract and evaluation baseline; this record owns no state.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProcessExecutionContext {
+    configuration_reference: String,
+    mode_reference: String,
+    objective_reference: String,
+    baseline_reference: String,
+}
+
+impl ProcessExecutionContext {
+    pub fn new(
+        configuration_reference: impl Into<String>,
+        mode_reference: impl Into<String>,
+        objective_reference: impl Into<String>,
+        baseline_reference: impl Into<String>,
+    ) -> Result<Self, ProcessExecutionError> {
+        let context = Self {
+            configuration_reference: configuration_reference.into(),
+            mode_reference: mode_reference.into(),
+            objective_reference: objective_reference.into(),
+            baseline_reference: baseline_reference.into(),
+        };
+        if [
+            context.configuration_reference.as_str(),
+            context.mode_reference.as_str(),
+            context.objective_reference.as_str(),
+            context.baseline_reference.as_str(),
+        ].iter().any(|value| value.trim().is_empty()) {
+            return Err(ProcessExecutionError::EmptyProcessContextReference);
+        }
+        Ok(context)
+    }
+
+    pub fn configuration_reference(&self) -> &str { &self.configuration_reference }
+    pub fn mode_reference(&self) -> &str { &self.mode_reference }
+    pub fn objective_reference(&self) -> &str { &self.objective_reference }
+    pub fn baseline_reference(&self) -> &str { &self.baseline_reference }
+}
+
 /// One immutable identity and version pin for a single process invocation.
 /// The attempt vector is ordered history, not a second process lifecycle.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,6 +128,7 @@ pub struct ProcessExecution {
     definition_id: ProcessDefinitionId,
     definition_version: String,
     organism_id: OrganismId,
+    context: Option<ProcessExecutionContext>,
     attempts: Vec<ExecutionAttempt>,
 }
 
@@ -101,11 +143,25 @@ impl ProcessExecution {
         if definition_version.trim().is_empty() {
             return Err(ProcessExecutionError::EmptyDefinitionVersion);
         }
-        Ok(Self { id, definition_id, definition_version, organism_id, attempts: Vec::new() })
+        Ok(Self { id, definition_id, definition_version, organism_id, context: None, attempts: Vec::new() })
     }
 
     /// Append a fresh attempt. Existing attempts are never reset or replaced.
     /// Ordinals are assigned by the parent history, starting at one.
+    /// Construct an invocation with its exact configuration/mode and
+    /// objective/baseline references pinned at start.
+    pub fn new_with_context(
+        id: ProcessExecutionId,
+        definition_id: ProcessDefinitionId,
+        definition_version: impl Into<String>,
+        organism_id: OrganismId,
+        context: ProcessExecutionContext,
+    ) -> Result<Self, ProcessExecutionError> {
+        let mut execution = Self::new(id, definition_id, definition_version, organism_id)?;
+        execution.context = Some(context);
+        Ok(execution)
+    }
+
     pub fn start_attempt(
         &mut self,
         id: ExecutionAttemptId,
@@ -130,6 +186,7 @@ impl ProcessExecution {
     pub fn definition_id(&self) -> &ProcessDefinitionId { &self.definition_id }
     pub fn definition_version(&self) -> &str { &self.definition_version }
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn context(&self) -> Option<&ProcessExecutionContext> { self.context.as_ref() }
     pub fn attempts(&self) -> &[ExecutionAttempt] { &self.attempts }
 
     pub fn attempt_mut(&mut self, id: &ExecutionAttemptId) -> Option<&mut ExecutionAttempt> {
@@ -241,6 +298,7 @@ pub enum ProcessExecutionError {
     MissingOperationOutcome,
     OperationOutcomeMismatch,
     DuplicateOperationExecutionId,
+    EmptyProcessContextReference,
 }
 
 impl fmt::Display for ProcessExecutionError {
@@ -255,6 +313,7 @@ impl fmt::Display for ProcessExecutionError {
             Self::MissingOperationOutcome => f.write_str("operation execution has no terminal outcome event"),
             Self::OperationOutcomeMismatch => f.write_str("operation request and execution outcomes do not match"),
             Self::DuplicateOperationExecutionId => f.write_str("operation execution is already recorded by this attempt"),
+            Self::EmptyProcessContextReference => f.write_str("process execution context references must not be blank"),
         }
     }
 }
@@ -310,6 +369,37 @@ mod tests {
         assert_eq!(process.attempts().len(), 2);
         assert_eq!(process.attempts()[0].state(), ExecutionAttemptState::Failed);
         assert_eq!(process.definition_version(), "v1");
+    }
+
+    #[test]
+    fn process_execution_pins_configuration_mode_objective_and_baseline_context() {
+        let context = ProcessExecutionContext::new(
+            "genome-config:d8:v3",
+            "baseline-maintenance",
+            "objective:one-maintenance-episode",
+            "baseline:organism-state:rev-42",
+        ).expect("valid process context");
+        let process = ProcessExecution::new_with_context(
+            id("pe-context", ProcessExecutionId::new),
+            id("d8", ProcessDefinitionId::new),
+            "v2",
+            id("organism-context", OrganismId::new),
+            context,
+        ).expect("process invocation");
+        let pinned = process.context().expect("context retained");
+        assert_eq!(pinned.configuration_reference(), "genome-config:d8:v3");
+        assert_eq!(pinned.mode_reference(), "baseline-maintenance");
+        assert_eq!(pinned.objective_reference(), "objective:one-maintenance-episode");
+        assert_eq!(pinned.baseline_reference(), "baseline:organism-state:rev-42");
+        assert_eq!(process.definition_version(), "v2");
+    }
+
+    #[test]
+    fn process_execution_context_rejects_blank_references() {
+        assert_eq!(
+            ProcessExecutionContext::new("config", "mode", "objective", "  "),
+            Err(ProcessExecutionError::EmptyProcessContextReference),
+        );
     }
 
     #[test]
