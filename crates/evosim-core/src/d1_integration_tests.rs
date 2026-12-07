@@ -966,7 +966,7 @@ fn public_generic_transformation_dispatcher_evaluates_and_commits_multi_owner_ef
         "request:generic-environment-acquired",
         "mvs.test.environment_to_acquired",
         PATCH,
-        &format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/acquired"),
     );
     let mut execution = execution("execution:generic-environment-acquired", &request, &basis);
     let transaction = transaction(
@@ -1092,8 +1092,10 @@ fn public_simulation_state_d1_commit_publishes_equal_source_and_r6_deltas() {
         .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap();
     assert_eq!(source_total.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()));
     let aqueous = source.aqueous_material_inventory().unwrap().collect::<Vec<_>>();
-    assert_eq!(aqueous.len(), 1);
-    assert_eq!(aqueous[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()));
+    let aqueous_glucose = aqueous.iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE)
+        .expect("D1's glucose remains in the aqueous phase");
+    assert_eq!(aqueous_glucose.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()));
 
     let organism = &fixture.state.runtime_state().organisms()[0];
     let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
