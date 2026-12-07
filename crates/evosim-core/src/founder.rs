@@ -134,9 +134,10 @@ mod tests {
 
     fn profile_bound_founder_with_expression(
         relative_abundance: f64,
+        definition_evidence_ready: bool,
     ) -> (FounderSeedEnvelope, crate::profile::ProfileCatalog, CatalogVersionId, u32) {
         use crate::{
-            capability::{CapabilityExpressionState, CapabilityRealizerDefinition, EvidenceValue},
+            capability::{CapabilityExpressionState, CapabilityRealizerDefinition, CapabilitySubstrateReference, TransportResponseLawReference, EvidenceValue},
             configuration::{ParameterProvenance, ParameterStatus},
             identity::{GenomeId, GenomeVersionId},
             organism::{GenomeProfileBinding, OrganismInformationContents},
@@ -150,8 +151,22 @@ mod tests {
         let definition = CapabilityRealizerDefinition::new(
             capability_id.clone(), 1, profile_id.clone(),
             FunctionalMachineryClass::Fm02GlucoseAcquisition,
-            EvidenceValue::new(ParameterStatus::Unresolved, None, provenance("material identity"), &profile_id).unwrap(),
-            EvidenceValue::new(ParameterStatus::Unresolved, None, provenance("law reference"), &profile_id).unwrap(),
+            EvidenceValue::new(
+                if definition_evidence_ready { ParameterStatus::Approved } else { ParameterStatus::Unresolved },
+                if definition_evidence_ready {
+                    Some(vec![CapabilitySubstrateReference::new(
+                        MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+                    ).unwrap()])
+                } else { None },
+                provenance("material identity"), &profile_id,
+            ).unwrap(),
+            EvidenceValue::new(
+                if definition_evidence_ready { ParameterStatus::Approved } else { ParameterStatus::Unresolved },
+                if definition_evidence_ready {
+                    Some(TransportResponseLawReference::new("law:glucose-uptake", 1, "passive membrane transport").unwrap())
+                } else { None },
+                provenance("law reference"), &profile_id,
+            ).unwrap(),
         ).unwrap();
 
         let original = partial_m1_organism();
@@ -199,15 +214,27 @@ mod tests {
     }
 
     #[test]
+    fn founder_profile_rejects_required_capabilities_without_execution_ready_definition_evidence() {
+        let (envelope, catalog, catalog_version, version) =
+            profile_bound_founder_with_expression(0.5, false);
+        assert_eq!(
+            crate::founder_profile::validate_founder_profile(
+                &envelope, &catalog, &catalog_version, version,
+            ),
+            Err(crate::founder_profile::FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady),
+        );
+    }
+
+    #[test]
     fn founder_profile_requires_positive_execution_ready_capability_expression() {
-        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.0);
+        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.0, true);
         assert_eq!(
             crate::founder_profile::validate_founder_profile(
                 &envelope, &catalog, &catalog_version, version,
             ),
             Err(crate::founder_profile::FounderProfileError::RequiredCapabilityNotExpressed),
         );
-        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.5);
+        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.5, true);
         assert_eq!(
             crate::founder_profile::validate_founder_profile(
                 &envelope, &catalog, &catalog_version, version,
