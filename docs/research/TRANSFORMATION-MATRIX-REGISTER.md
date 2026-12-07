@@ -4933,3 +4933,8 @@ CI #2332 / run #47858054214 passed formatting, Clippy with warnings denied, 296 
 ### BCC101 — profile-owned target requirements and founder gate (2026-12-07)
 
 The independent target-demand requirement manifest is now stored on the exact versioned ProfileDefinition. Founder preflight enforces completeness when a manifest is configured, distinguishing missing declarations, missing slots and unresolved required slots. The manifest is optional and no concrete M1 required-slot list or biological target values are selected. CI #2342 passed 299 Rust tests, formatting, Clippy and GUI build. See [BCC101](BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
+
+
+### BCC102 — elemental mass-basis conservation — 2026-12-07
+
+The shared material model now optionally records complete, directly characterized elemental mass fractions for chemically defined materials. The shared transformation validator balances elemental masses across mass-basis input/output ports, including recursively expanded complete heterogeneous mixtures. Where elemental mass fractions are absent, exact identity-and-mass conservation remains the only supported mass-basis behavior. No molecular-weight or mass↔mole conversion is inferred. This closes an accounting-basis capability gap, not D5 N/P/S chemistry or D4–D7 route closure. CI #2350 passed 301 Rust tests, fmt, Clippy and GUI build. See [BCC102](BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
