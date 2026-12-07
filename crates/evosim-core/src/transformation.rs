@@ -1684,7 +1684,7 @@ mod tests {
     use super::*;
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId, OperationRequestId},
-        material::{ChemicalComposition, CompositionCharacterization, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialMassFraction},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialMassFraction},
         request::OperationRequestOrigin,
     };
 
@@ -2001,6 +2001,56 @@ mod tests {
         assert_eq!(
             partial_rejected.reason(),
             Some(TransformationEvaluationReason::MaterialCompositionUnresolved),
+        );
+    }
+
+    #[test]
+    fn mass_basis_elemental_composition_balances_chemical_conversion_without_molecular_weights() {
+        let fractions = |carbon: f64, hydrogen: f64, oxygen: f64| {
+            ElementalMassComposition::new(vec![
+                ElementalMassFraction::new("C", MaterialMassFraction::new(carbon).unwrap()).unwrap(),
+                ElementalMassFraction::new("H", MaterialMassFraction::new(hydrogen).unwrap()).unwrap(),
+                ElementalMassFraction::new("O", MaterialMassFraction::new(oxygen).unwrap()).unwrap(),
+            ]).unwrap()
+        };
+        let chemical = |id: &str, name: &str, composition: ElementalMassComposition| {
+            MaterialDefinition::new(MaterialDefinitionId::new(id).unwrap(), 1, name).unwrap()
+                .with_composition(MaterialComposition::ChemicallyDefined(
+                    ChemicalComposition::new(name, None).unwrap().with_elemental_mass_composition(composition),
+                ))
+        };
+        let source_id = MaterialDefinitionId::new("material:mass-element-source").unwrap();
+        let product_id = MaterialDefinitionId::new("material:mass-element-product").unwrap();
+        let unbalanced_id = MaterialDefinitionId::new("material:mass-element-unbalanced").unwrap();
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:elemental-mass-balance").unwrap(),
+            vec![
+                chemical("material:mass-element-source", "source", fractions(0.4, 0.1, 0.5)),
+                chemical("material:mass-element-product", "balanced product", fractions(0.4, 0.1, 0.5)),
+                chemical("material:mass-element-unbalanced", "unbalanced product", fractions(0.4, 0.09, 0.51)),
+            ],
+            vec![],
+        ).unwrap();
+        let source_ref = MaterialDefinitionReference::new(source_id, 1).unwrap();
+        let product_ref = MaterialDefinitionReference::new(product_id, 1).unwrap();
+        let unbalanced_ref = MaterialDefinitionReference::new(unbalanced_id, 1).unwrap();
+        let mass = |value| MaterialQuantity::Mass(MassKg::new(value).unwrap());
+        let declared = vec![
+            TransformationConstituentBalance::new("C", mass(0.4), mass(0.4)).unwrap(),
+            TransformationConstituentBalance::new("H", mass(0.1), mass(0.1)).unwrap(),
+            TransformationConstituentBalance::new("O", mass(0.5), mass(0.5)).unwrap(),
+        ];
+        assert_eq!(
+            validate_mass_fraction_constituent_ledger(
+                &catalog, vec![(&source_ref, mass(1.0))], vec![(&product_ref, mass(1.0))], &declared,
+            ),
+            Ok(()),
+        );
+        assert_eq!(
+            validate_mass_fraction_constituent_ledger(
+                &catalog, vec![(&source_ref, mass(1.0))], vec![(&unbalanced_ref, mass(1.0))], &declared,
+            ),
+            Err(TransformationEvaluationReason::ConstituentImbalance),
         );
     }
 
