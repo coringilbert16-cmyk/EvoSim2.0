@@ -100,6 +100,16 @@ impl SimulationRuntimeState {
     /// candidate state and enforce the owner class declared by the port. This
     /// is intentionally read-only: effect staging must first resolve every
     /// effect, then build all replacements before mutating the candidate.
+    fn owner_reference_exists(&self, owner_ref: &str) -> bool {
+        self.world.patches().iter().any(|patch| patch.id().as_str() == owner_ref)
+            || self.organisms.iter().any(|organism| {
+                organism.organism_id().as_str() == owner_ref
+                    || matches!(organism.structures().structures(),
+                        OrganismStructureContents::Present(structures)
+                            if structures.iter().any(|structure| structure.id().as_str() == owner_ref))
+            })
+    }
+
     pub fn resolve_transformation_owner<'a>(
         &'a self,
         location: TransformationAccountingLocation,
@@ -114,7 +124,9 @@ impl SimulationRuntimeState {
             | TransformationAccountingLocation::EnvironmentalOutput => {
                 let patch = self.world.patches().iter()
                     .find(|patch| patch.id().as_str() == owner_ref)
-                    .ok_or(TransformationOwnerResolutionError::OwnerNotFound)?;
+                    .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
+                        TransformationOwnerResolutionError::OwnerLocationMismatch
+                    } else { TransformationOwnerResolutionError::OwnerNotFound })?;
                 Ok(ResolvedTransformationOwner::EnvironmentalPatch(patch))
             }
             TransformationAccountingLocation::OrganismAcquiredMaterial
@@ -122,7 +134,9 @@ impl SimulationRuntimeState {
             | TransformationAccountingLocation::OrganismProductInventory => {
                 let organism = self.organisms.iter()
                     .find(|organism| organism.organism_id().as_str() == owner_ref)
-                    .ok_or(TransformationOwnerResolutionError::OwnerNotFound)?;
+                    .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
+                        TransformationOwnerResolutionError::OwnerLocationMismatch
+                    } else { TransformationOwnerResolutionError::OwnerNotFound })?;
                 Ok(ResolvedTransformationOwner::Organism(organism))
             }
             TransformationAccountingLocation::AssembledStructure => {
@@ -133,7 +147,9 @@ impl SimulationRuntimeState {
                         .map(|structure| (organism, structure))
                 });
                 let (organism, structure) = matches.next()
-                    .ok_or(TransformationOwnerResolutionError::OwnerNotFound)?;
+                    .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
+                        TransformationOwnerResolutionError::OwnerLocationMismatch
+                    } else { TransformationOwnerResolutionError::OwnerNotFound })?;
                 if matches.next().is_some() {
                     return Err(TransformationOwnerResolutionError::AmbiguousStructureOwner);
                 }
@@ -980,14 +996,14 @@ mod tests {
                 TransformationAccountingLocation::OrganismProductInventory,
                 "patch:0",
             ).unwrap_err(),
-            TransformationOwnerResolutionError::OwnerNotFound,
+            TransformationOwnerResolutionError::OwnerLocationMismatch,
         );
         assert_eq!(
             runtime.resolve_transformation_owner(
                 TransformationAccountingLocation::EnvironmentalOutput,
                 "organism:1",
             ).unwrap_err(),
-            TransformationOwnerResolutionError::OwnerNotFound,
+            TransformationOwnerResolutionError::OwnerLocationMismatch,
         );
         assert_eq!(
             runtime.resolve_transformation_owner(
