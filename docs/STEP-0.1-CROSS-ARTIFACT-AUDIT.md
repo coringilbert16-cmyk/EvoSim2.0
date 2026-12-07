@@ -1393,3 +1393,8 @@ Audit found D1 eligibility is a prerequisite/evidence gate, not a quantitative t
 ### BCC90 D2 specialized adapter boundary — 2026-12-07
 
 The specialized intracellular D2 adapter rejects environmental phase-volume effects on proposal or transaction until it can stage them under an explicit owner/physical contract. Side-effect-free rejection is tested; the existing valid R6-to-product conversion still passes. CI #2248 passed 282 tests and GUI checks. See BCC90.
+
+
+### BCC91 phase-explicit acquired-material source — 2026-12-07
+
+Generic public environment-to-acquired transfer now declares the aqueous source phase explicitly and verifies both aggregate and phase allocation debit with identity-preserving acquired-inventory credit. CI #2255 passed Rust engine and GUI checks. The synthetic regression does not close biological D4 source selection or capability evaluation. See BCC91.
