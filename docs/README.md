@@ -298,3 +298,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC85 phase-transition/replay follow-through:** Synthetic declared phase-transition and public duplicate/replay regressions now pass; replay cannot apply the phase-volume effect twice. CI #2193 passed 279 workspace tests, formatting, Clippy and GUI typecheck/build. Public multi-patch material-plus-volume transfer, durable causal records and structure/environment occupancy non-overlap remain open.
+
+
+**BCC85 transaction-history follow-through:** AUD-089 now retains the full typed phase-volume effect payload and checks it against the evaluated proposal; a regression reads the payload back from committed transaction history. CI #2205 passed 279 workspace tests, formatting, Clippy and GUI typecheck/build. This is in-memory snapshot history; public multi-patch material-plus-volume transfer, specialized-path reconciliation, occupancy non-overlap and external persistence remain open.
