@@ -5146,3 +5146,6 @@ A public integration regression now executes D1 uptake followed by D2 homolactic
 ### BCC124 — D3 proton-coupled export contract
 
 Added profile-scoped evidence fields and a fail-closed readiness gate for the proton-coupled lactate export candidate: transporter identity, positive configurable proton:lactate ratio, outward-favourable proton-gradient direction, exact lactate/proton material references and versioned response law. Provisional/unresolved evidence and inward/no driving force block readiness. This does not yet execute D3 or change inventory; runtime electrochemical state, material catalog closure, local phase accounting, pH/energetic effects and atomic transaction remain open. See [BCC124](BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
+
+
+BCC124 follow-up: added snapshot-pinned proton electrochemical driving-force evidence (inside minus external, J/mol). The export gate rejects stale snapshots, mismatched proton material/profile, provisional evidence, zero driving force and inward-favourable gradients. Actual Δμ derivation and inventory-changing D3 commit remain open.
