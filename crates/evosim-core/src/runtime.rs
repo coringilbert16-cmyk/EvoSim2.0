@@ -30,7 +30,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AtomicCommitError, Transaction, VersionedState},
+    transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1115,6 +1115,66 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(TransformationCommitError::RequestDefinitionMismatch);
         }
+        if definition.category() != crate::transformation::TransformationFunctionalCategory::AcquisitionAndRelease
+            || definition.accounting() != crate::transformation::TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer
+        {
+            return Err(TransformationCommitError::D3DefinitionMismatch);
+        }
+        let lactate = contract.lactate();
+        let proton = contract.proton();
+        let mut lactate_source = false;
+        let mut proton_source = false;
+        let mut lactate_destination = None;
+        let mut proton_destination = None;
+        let mut declared_proton_amount = None;
+        for effect in proposal.input_effects() {
+            let port = definition.inputs().iter().find(|port| port.id() == effect.port_id())
+                .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
+            if effect.material().material_id() == lactate.material_id()
+                && effect.material().material_version() == lactate.material_version()
+                && port.location() == TransformationAccountingLocation::OrganismProductInventory
+                && effect.owner_ref() == format!("{}/products", organism_id.as_str())
+            {
+                lactate_source = true;
+            }
+            if effect.material().material_id() == proton.material_id()
+                && effect.material().material_version() == proton.material_version()
+                && port.location() == TransformationAccountingLocation::OrganismCytosolicSolutes
+                && effect.owner_ref() == format!("{}/cytosol", organism_id.as_str())
+            {
+                proton_source = true;
+                declared_proton_amount = match effect.quantity() {
+                    MaterialQuantity::Amount(amount) => Some(amount),
+                    _ => return Err(TransformationCommitError::D3DefinitionMismatch),
+                };
+            }
+        }
+        for effect in proposal.output_effects() {
+            let port = definition.outputs().iter().find(|port| port.id() == effect.port_id())
+                .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
+            if port.location() != TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous) {
+                continue;
+            }
+            if effect.material().material_id() == lactate.material_id()
+                && effect.material().material_version() == lactate.material_version()
+            {
+                lactate_destination = Some(effect.owner_ref().to_owned());
+            }
+            if effect.material().material_id() == proton.material_id()
+                && effect.material().material_version() == proton.material_version()
+            {
+                proton_destination = Some(effect.owner_ref().to_owned());
+            }
+        }
+        if !lactate_source || !proton_source
+            || lactate_destination.is_none()
+            || lactate_destination != proton_destination
+            || declared_proton_amount != Some(proton_amount)
+            || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::Energy)
+            || !transaction.commit_scope().iter().any(|scope| scope.domain() == CommitScopeDomain::Organism && scope.reference() == organism_id.as_str())
+        {
+            return Err(TransformationCommitError::D3DefinitionMismatch);
+        }
         let mut candidate = self.stage_transformation_effects_candidate(
             expected_snapshot, definition, proposal, atp_owner_ref,
         ).map_err(TransformationCommitError::Candidate)?;
@@ -1309,6 +1369,7 @@ impl VersionedState<SimulationRuntimeState> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TransformationCommitError {
     RequestDefinitionMismatch,
+    D3DefinitionMismatch,
     Candidate(RuntimeStateError),
     Commit(AtomicCommitError),
 }
