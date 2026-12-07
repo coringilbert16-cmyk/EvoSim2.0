@@ -34,15 +34,16 @@ use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, RuntimeStateError, SimulationRuntimeState};
+use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError};
 use material::MaterialCatalog;
 use organism::MaterialDefinitionReference;
 use quantity::MaterialQuantity;
 use transformation::{
     TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
     TransformationEngine, TransformationEvaluationContext, TransformationEvaluationReason,
-    TransformationFunctionalCategory, TransformationInputDisposition, TransformationMaterialTransfer,
-    TransformationOutputKind, TransformationProposal, TransformationProposalError, TransformationRuleResult,
+    TransformationFunctionalCategory, TransformationInputDisposition, TransformationInputEffect,
+    TransformationMaterialTransfer, TransformationOutputEffect, TransformationOutputKind,
+    TransformationProposal, TransformationProposalError, TransformationRuleResult,
 };
 use capability::D1AcquisitionProposal;
 use environment::PatchCoordinate;
@@ -165,6 +166,56 @@ impl fmt::Display for MaterialConversionCommitError {
     }
 }
 impl std::error::Error for MaterialConversionCommitError {}
+
+/// Failure while evaluating, validating and committing a generic shared
+/// transformation against the active run's pinned catalogs and AUD-089 record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationExecutionCommitError {
+    ProfileCatalogNotRetained,
+    ProfileVersionNotPinned,
+    ProfileDefinitionNotRetained { profile_version: u32 },
+    DefinitionProfileMismatch,
+    TransformationDefinitionNotInRunProfile,
+    MaterialCatalogNotRetained,
+    MaterialDefinitionNotInRunCatalog { material_id: MaterialDefinitionId, material_version: u32 },
+    RequestProposalMismatch,
+    CapabilityOwnerRequired,
+    CapabilityOwnerNotFound,
+    UnexpectedCapabilityOwner,
+    Proposal(TransformationProposalError),
+    OwnerResolution(TransformationEffectResolutionError),
+    EvaluationRejected(TransformationEvaluationReason),
+    ExecutionContextMismatch,
+    TransactionRecordMismatch,
+    MissingCommitScope { domain: CommitScopeDomain, reference: String },
+    Staging(TransformationCommitError),
+}
+
+impl fmt::Display for TransformationExecutionCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ProfileCatalogNotRetained => f.write_str("generic transformation commit requires the active run's retained profile catalog"),
+            Self::ProfileVersionNotPinned => f.write_str("generic transformation commit requires an exact run profile version"),
+            Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "run profile version {profile_version} is absent from the retained profile catalog"),
+            Self::DefinitionProfileMismatch => f.write_str("transformation definition profile does not match the active run profile"),
+            Self::TransformationDefinitionNotInRunProfile => f.write_str("exact transformation definition ID/version is absent from the run-pinned profile"),
+            Self::MaterialCatalogNotRetained => f.write_str("generic transformation commit requires the run-pinned material catalog"),
+            Self::MaterialDefinitionNotInRunCatalog { material_id, material_version } => write!(f, "material {material_id} version {material_version} is absent from the run-pinned catalog"),
+            Self::RequestProposalMismatch => f.write_str("operation request and transformation proposal identities or definition versions do not match"),
+            Self::CapabilityOwnerRequired => f.write_str("a definition with required capabilities needs an explicit capability-owner organism"),
+            Self::CapabilityOwnerNotFound => f.write_str("explicit capability-owner organism is not present in the authoritative runtime"),
+            Self::UnexpectedCapabilityOwner => f.write_str("a capability-owner organism was supplied for a definition with no capability requirements"),
+            Self::Proposal(error) => write!(f, "legacy paired effects could not be normalized into the shared port-effect form: {error}"),
+            Self::OwnerResolution(error) => write!(f, "transformation owner resolution failed: {error}"),
+            Self::EvaluationRejected(reason) => write!(f, "shared Transformation Engine rejected the proposal: {reason:?}"),
+            Self::ExecutionContextMismatch => f.write_str("OperationExecution evaluation context does not match the proposal snapshot"),
+            Self::TransactionRecordMismatch => f.write_str("transaction record does not cover the request, definition, state basis, effects, conservation domains and commit order"),
+            Self::MissingCommitScope { domain, reference } => write!(f, "transaction commit scope is missing {domain:?} owner {reference}"),
+            Self::Staging(error) => write!(f, "shared transformation staging/commit failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for TransformationExecutionCommitError {}
 
 /// Validated run setup. Its environment and version pins are copied from one
 /// immutable environment configuration.
