@@ -13,6 +13,30 @@ use crate::identity::{
 use crate::operation_execution::{OperationExecution, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome};
 
+/// Evidence-linked result of evaluating one ProcessExecution objective
+/// against its pinned baseline. The evaluator remains operation/domain specific.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProcessObjectiveAssessment {
+    satisfied: bool,
+    evidence_reference: String,
+}
+
+impl ProcessObjectiveAssessment {
+    pub fn new(
+        satisfied: bool,
+        evidence_reference: impl Into<String>,
+    ) -> Result<Self, ProcessExecutionError> {
+        let evidence_reference = evidence_reference.into();
+        if evidence_reference.trim().is_empty() {
+            return Err(ProcessExecutionError::EmptyObjectiveEvidence);
+        }
+        Ok(Self { satisfied, evidence_reference })
+    }
+
+    pub const fn satisfied(&self) -> bool { self.satisfied }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
+}
+
 /// Lifecycle state of one ExecutionAttempt. ProcessExecution is the parent
 /// invocation and may retain multiple attempts; a Failed attempt is never
 /// reset or reused.
@@ -56,7 +80,7 @@ impl ExecutionAttemptState {
         if self.can_transition_to(next) {
             Ok(next)
         } else {
-            Err(ExecutionAttemptTransitionError { from: self, to: next })
+            Err(ExecutionAttemptTransitionError { from: self, to: next, objective_not_satisfied: false })
         }
     }
 }
@@ -65,16 +89,22 @@ impl ExecutionAttemptState {
 pub struct ExecutionAttemptTransitionError {
     from: ExecutionAttemptState,
     to: ExecutionAttemptState,
+    objective_not_satisfied: bool,
 }
 
 impl ExecutionAttemptTransitionError {
     pub const fn from(self) -> ExecutionAttemptState { self.from }
     pub const fn to(self) -> ExecutionAttemptState { self.to }
+    pub const fn objective_not_satisfied(self) -> bool { self.objective_not_satisfied }
 }
 
 impl fmt::Display for ExecutionAttemptTransitionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "execution attempt cannot transition from {:?} to {:?}", self.from, self.to)
+        if self.objective_not_satisfied {
+            write!(f, "execution attempt cannot complete from {:?}: its declared objective is not satisfied", self.from)
+        } else {
+            write!(f, "execution attempt cannot transition from {:?} to {:?}", self.from, self.to)
+        }
     }
 }
 impl std::error::Error for ExecutionAttemptTransitionError {}
@@ -260,6 +290,7 @@ impl ProcessExecution {
             ordinal,
             state: ExecutionAttemptState::Pending,
             operations: Vec::new(),
+            objective_assessments: Vec::new(),
         });
         Ok(self.attempts.last().expect("attempt was just appended"))
     }
@@ -352,6 +383,7 @@ pub struct ExecutionAttempt {
     ordinal: u64,
     state: ExecutionAttemptState,
     operations: Vec<ProcessOperationReference>,
+    objective_assessments: Vec<ProcessObjectiveAssessment>,
 }
 
 impl ExecutionAttempt {
@@ -359,11 +391,33 @@ impl ExecutionAttempt {
     pub const fn ordinal(&self) -> u64 { self.ordinal }
     pub const fn state(&self) -> ExecutionAttemptState { self.state }
     pub fn operations(&self) -> &[ProcessOperationReference] { &self.operations }
+    pub fn objective_assessments(&self) -> &[ProcessObjectiveAssessment] { &self.objective_assessments }
+
+    /// Retain an evidence-linked objective assessment made against the pinned baseline.
+    pub fn record_objective_assessment(
+        &mut self,
+        assessment: ProcessObjectiveAssessment,
+    ) -> Result<(), ProcessExecutionError> {
+        if !matches!(self.state, ExecutionAttemptState::Evaluating | ExecutionAttemptState::InProgress) {
+            return Err(ProcessExecutionError::ObjectiveAssessmentOutsideEvaluation);
+        }
+        self.objective_assessments.push(assessment);
+        Ok(())
+    }
 
     pub fn transition_to(
         &mut self,
         next: ExecutionAttemptState,
     ) -> Result<(), ExecutionAttemptTransitionError> {
+        if next == ExecutionAttemptState::Completed
+            && !self.objective_assessments.last().is_some_and(ProcessObjectiveAssessment::satisfied)
+        {
+            return Err(ExecutionAttemptTransitionError {
+                from: self.state,
+                to: next,
+                objective_not_satisfied: true,
+            });
+        }
         self.state = self.state.transition_to(next)?;
         Ok(())
     }
@@ -381,6 +435,8 @@ pub enum ProcessExecutionError {
     OperationOutcomeMismatch,
     DuplicateOperationExecutionId,
     EmptyProcessContextReference,
+    EmptyObjectiveEvidence,
+    ObjectiveAssessmentOutsideEvaluation,
 }
 
 impl fmt::Display for ProcessExecutionError {
@@ -396,6 +452,8 @@ impl fmt::Display for ProcessExecutionError {
             Self::OperationOutcomeMismatch => f.write_str("operation request and execution outcomes do not match"),
             Self::DuplicateOperationExecutionId => f.write_str("operation execution is already recorded by this attempt"),
             Self::EmptyProcessContextReference => f.write_str("process execution context references must not be blank"),
+            Self::EmptyObjectiveEvidence => f.write_str("process objective assessment requires an evidence reference"),
+            Self::ObjectiveAssessmentOutsideEvaluation => f.write_str("process objective can only be assessed while its attempt is evaluating or in progress"),
         }
     }
 }
@@ -451,6 +509,50 @@ mod tests {
         assert_eq!(process.attempts().len(), 2);
         assert_eq!(process.attempts()[0].state(), ExecutionAttemptState::Failed);
         assert_eq!(process.definition_version(), "v1");
+    }
+
+    #[test]
+    fn execution_attempt_cannot_complete_without_a_satisfied_objective_assessment() {
+        let mut process = process();
+        let attempt_id = id("attempt-objective", ExecutionAttemptId::new);
+        process.start_attempt(attempt_id.clone()).expect("attempt");
+        let attempt = process.attempt_mut(&attempt_id).expect("attempt exists");
+        attempt.transition_to(ExecutionAttemptState::Evaluating).expect("evaluate");
+        attempt.transition_to(ExecutionAttemptState::InProgress).expect("in progress");
+
+        let error = attempt.transition_to(ExecutionAttemptState::Completed).unwrap_err();
+        assert!(error.objective_not_satisfied());
+        assert_eq!(attempt.state(), ExecutionAttemptState::InProgress);
+
+        attempt.record_objective_assessment(
+            ProcessObjectiveAssessment::new(false, "evidence:objective-not-yet-satisfied").unwrap(),
+        ).expect("record unsatisfied assessment");
+        let error = attempt.transition_to(ExecutionAttemptState::Completed).unwrap_err();
+        assert!(error.objective_not_satisfied());
+        assert_eq!(attempt.state(), ExecutionAttemptState::InProgress);
+
+        attempt.record_objective_assessment(
+            ProcessObjectiveAssessment::new(true, "evidence:objective-satisfied").unwrap(),
+        ).expect("record satisfied assessment");
+        attempt.transition_to(ExecutionAttemptState::Completed).expect("complete");
+        assert_eq!(attempt.state(), ExecutionAttemptState::Completed);
+        assert_eq!(attempt.objective_assessments().len(), 2);
+    }
+
+    #[test]
+    fn objective_assessment_requires_evidence_and_an_active_evaluation_state() {
+        assert_eq!(
+            ProcessObjectiveAssessment::new(true, " "),
+            Err(ProcessExecutionError::EmptyObjectiveEvidence),
+        );
+        let mut process = process();
+        let attempt_id = id("attempt-pending-assessment", ExecutionAttemptId::new);
+        process.start_attempt(attempt_id.clone()).expect("attempt");
+        let result = process.attempt_mut(&attempt_id).unwrap()
+            .record_objective_assessment(
+                ProcessObjectiveAssessment::new(true, "evidence:premature").unwrap(),
+            );
+        assert_eq!(result, Err(ProcessExecutionError::ObjectiveAssessmentOutsideEvaluation));
     }
 
     #[test]
