@@ -287,3 +287,8 @@ See [BCC85](research/BALANCED-CLOSURE-CYCLE-85-PHASE-VOLUME-RUNTIME-INTEGRATION-
 
 
 **BCC85 verification follow-through:** Public paired material-plus-phase-volume success and single-patch capacity rollback are now verified. CI #2168 passed 276 workspace tests, formatting, Clippy and GUI typecheck/build. Multi-patch, phase-transition, durable causal effect records, retry and occupancy non-overlap remain open.
+
+
+### BCC86 — D1–D8 execution coverage audit
+
+See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md). Reconciles the actual D1–D8 source implementation against the existing matrix, distinguishing shared execution infrastructure and generic owner primitives from complete biological operation pathways.
