@@ -16,6 +16,7 @@ use crate::{
         AcquiredMaterialContents, AcquiredMaterialInventory, FunctionalMachineryClass,
         FunctionalMachineryContents, FunctionalRealizerCondition, CytosolStateError,
         InternalResourceType, OrganismProductInventory, OrganismProductInventoryContents,
+        OrganismCytosolicSoluteInventory,
         OrganismStateAggregate, OrganismStructureContents, OrganismStructureState,
         ResourcePoolContents, ResourcePoolError,
         StructureComposition, StructureKind, StructureState, StructuralFunction,
@@ -181,11 +182,13 @@ impl SimulationRuntimeState {
             }
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
-            | TransformationAccountingLocation::OrganismProductInventory => {
+            | TransformationAccountingLocation::OrganismProductInventory
+            | TransformationAccountingLocation::OrganismCytosolicSolutes => {
                 let expected_sublocation = match location {
                     TransformationAccountingLocation::OrganismAcquiredMaterial => "acquired".to_owned(),
                     TransformationAccountingLocation::OrganismResourcePool(resource_type) => format!("R{}", resource_type.ordinal()),
                     TransformationAccountingLocation::OrganismProductInventory => "products".to_owned(),
+                    TransformationAccountingLocation::OrganismCytosolicSolutes => "cytosol".to_owned(),
                     _ => unreachable!("matched organism-owned accounting location"),
                 };
                 if sublocation != expected_sublocation {
@@ -550,7 +553,8 @@ impl SimulationRuntimeState {
             }
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
-            | TransformationAccountingLocation::OrganismProductInventory => {
+            | TransformationAccountingLocation::OrganismProductInventory
+            | TransformationAccountingLocation::OrganismCytosolicSolutes => {
                 let (organism_id, sublocation) = owner_ref.split_once('/')
                     .ok_or(RuntimeStateError::InvalidOwnerReference)?;
                 let index = self.organisms.iter().position(|organism| {
@@ -598,6 +602,20 @@ impl SimulationRuntimeState {
                         };
                         let resources = materials.resources().with_pool_contents(resource_type, contents)?;
                         materials.with_resources(resources)?
+                    }
+                    TransformationAccountingLocation::OrganismCytosolicSolutes => {
+                        if sublocation != "cytosol" { return Err(RuntimeStateError::InvalidOwnerReference); }
+                        let mut entries = match materials.cytosolic_solutes().contents() {
+                            OrganismProductInventoryContents::Present(entries) => entries.clone(),
+                            OrganismProductInventoryContents::ExplicitlyAbsent if credit => Vec::new(),
+                            OrganismProductInventoryContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
+                            OrganismProductInventoryContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
+                        };
+                        adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
+                        let contents = if entries.is_empty() { OrganismProductInventoryContents::ExplicitlyAbsent }
+                            else { OrganismProductInventoryContents::Present(entries) };
+                        let inventory = OrganismCytosolicSoluteInventory::new(contents)?;
+                        materials.with_cytosolic_solutes(inventory)?
                     }
                     TransformationAccountingLocation::OrganismProductInventory => {
                         if sublocation != "products" {
