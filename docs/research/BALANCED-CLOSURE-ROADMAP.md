@@ -447,3 +447,16 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### BCC75 — Phase-aware D1 acquisition accounting (2026-12-06)
 
 [BCC75](BALANCED-CLOSURE-CYCLE-75-PHASE-AWARE-D1-ACQUISITION-ACCOUNTING.md) hardens the patch-to-R6 candidate transfer: the organism must occupy the source patch, the exact material version must have an explicit aqueous allocation in a complete phase partition, and the transfer must use a positive molar amount. The aggregate environmental inventory and aqueous allocation are debited together; non-aqueous allocations remain untouched; the matching exact-version amount is credited to R6. Candidate state construction is validated before assignment, and publication remains behind AUD-089. Regression coverage includes unresolved phase partitions, non-aqueous sources, mixed-phase debit, non-molar basis, and spatially inaccessible patches. This is not yet complete D1 execution: uptake amount is caller-supplied, cytosolic free-substrate state is not updated, and evaluator-to-transaction orchestration remains open.
+
+
+### BCC100 — Target-demand completeness contract (2026-12-07)
+
+[BCC100](BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md) adds a typed comparison between a target-demand declaration and an independently supplied required-slot set. Missing and present-but-unresolved slots are distinguished. This avoids treating a partial declaration as complete merely because all declared entries are resolved. CI #2332 passed 296 Rust tests, formatting, Clippy and GUI build.
+
+### BCC101 — Profile-owned target requirements and founder gate (2026-12-07)
+
+[BCC101](BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md) gives the required-slot manifest an exact ProfileDefinition/version owner and integrates it into founder preflight. A configured manifest blocks a missing target declaration, missing required slots or unresolved required slots. The manifest remains optional until the profile's approved acceptance requirements are established; no M1 target values or required components are inferred. CI #2342 passed 299 Rust tests, formatting, Clippy and GUI build.
+
+### BCC102 — Elemental mass-basis conservation (2026-12-07)
+
+[BCC102](BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md) adds an optional complete elemental mass-composition representation for chemically defined materials and balances elemental masses across mass-basis conversion ports, including recursively expanded complete heterogeneous mixtures. Without explicit elemental mass fractions, exact identity-and-mass conservation remains the only supported mass-basis behavior. No molecular weights or mass↔mole conversions are inferred. CI #2350 passed 301 Rust tests, formatting, Clippy and GUI build. This is shared accounting capability, not a completed D5 route.
