@@ -16,7 +16,7 @@ use crate::{
         CapabilityId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
-    material::{MaterialCatalog, MaterialComposition},
+    material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
     organism::{
         FunctionalMachineryContents, FunctionalRealizerCondition, InternalResourceType,
         MaterialDefinitionReference, OrganismStateAggregate, OrganismStructureContents,
@@ -1334,10 +1334,81 @@ fn validate_proposal(
     }
 }
 
+fn validate_mass_fraction_constituent_ledger(
+    catalog: &MaterialCatalog,
+    inputs: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
+    outputs: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
+    declared: &[TransformationConstituentBalance],
+) -> Result<(), TransformationEvaluationReason> {
+    fn totals(
+        catalog: &MaterialCatalog,
+        effects: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
+    ) -> Result<std::collections::BTreeMap<String, f64>, TransformationEvaluationReason> {
+        let mut totals = std::collections::BTreeMap::<String, f64>::new();
+        for (material, quantity) in effects {
+            let MaterialQuantity::Mass(mass) = quantity else {
+                return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+            };
+            let definition = catalog.resolve_definition(
+                material.material_id(), material.material_version(),
+            ).ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
+            let composition = match definition.composition() {
+                Some(MaterialComposition::Heterogeneous(composition))
+                    if composition.characterization() == CompositionCharacterization::Complete => composition,
+                _ => return Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
+            };
+            for constituent in composition.constituents() {
+                let key = format!("{}@v{}", constituent.material_id(), constituent.material_version());
+                *totals.entry(key).or_default() += mass.value() * constituent.mass_fraction().value();
+            }
+        }
+        Ok(totals)
+    }
+
+    let input_totals = totals(catalog, inputs)?;
+    let output_totals = totals(catalog, outputs)?;
+    if input_totals != output_totals {
+        return Err(TransformationEvaluationReason::ConstituentImbalance);
+    }
+    if declared.len() != input_totals.len() {
+        return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
+    }
+    for (constituent, input_total) in &input_totals {
+        let balance = declared.iter().find(|balance| balance.constituent_id() == constituent)
+            .ok_or(TransformationEvaluationReason::ConstituentLedgerMismatch)?;
+        let (MaterialQuantity::Mass(input), MaterialQuantity::Mass(output)) =
+            (balance.input_quantity(), balance.output_quantity())
+        else {
+            return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
+        };
+        if input.value() != *input_total || output.value() != output_totals[constituent]
+            || input != output
+        {
+            return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
+        }
+    }
+    Ok(())
+}
+
 fn validate_elemental_constituent_ledger(
     catalog: &MaterialCatalog,
     proposal: &TransformationProposal,
 ) -> Result<(), TransformationEvaluationReason> {
+    if proposal.material_transfers().iter().any(|transfer| {
+        matches!(transfer.input_quantity(), MaterialQuantity::Mass(_))
+            || matches!(transfer.output_quantity(), MaterialQuantity::Mass(_))
+    }) {
+        return validate_mass_fraction_constituent_ledger(
+            catalog,
+            proposal.material_transfers().iter()
+                .map(|transfer| (transfer.input_material(), transfer.input_quantity()))
+                .collect(),
+            proposal.material_transfers().iter()
+                .map(|transfer| (transfer.output_material(), transfer.output_quantity()))
+                .collect(),
+            proposal.constituent_balances(),
+        );
+    }
     let mut input_elements = std::collections::BTreeMap::<String, f64>::new();
     let mut output_elements = std::collections::BTreeMap::<String, f64>::new();
     for transfer in proposal.material_transfers() {
@@ -1407,6 +1478,20 @@ fn validate_elemental_constituent_ledger_from_ports(
     catalog: &MaterialCatalog,
     proposal: &TransformationProposal,
 ) -> Result<(), TransformationEvaluationReason> {
+    if proposal.input_effects().iter().any(|effect| matches!(effect.quantity(), MaterialQuantity::Mass(_)))
+        || proposal.output_effects().iter().any(|effect| matches!(effect.quantity(), MaterialQuantity::Mass(_)))
+    {
+        return validate_mass_fraction_constituent_ledger(
+            catalog,
+            proposal.input_effects().iter()
+                .map(|effect| (effect.material(), effect.quantity()))
+                .collect(),
+            proposal.output_effects().iter()
+                .map(|effect| (effect.material(), effect.quantity()))
+                .collect(),
+            proposal.constituent_balances(),
+        );
+    }
     let mut input_elements = std::collections::BTreeMap::<String, f64>::new();
     let mut output_elements = std::collections::BTreeMap::<String, f64>::new();
     for (material, quantity) in proposal.input_effects().iter()
@@ -1480,7 +1565,7 @@ mod tests {
     use super::*;
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId, OperationRequestId},
-        material::{ChemicalComposition, ElementalStoichiometricAmount, MaterialCatalog, MaterialComposition, MaterialDefinition},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialMassFraction},
         request::OperationRequestOrigin,
     };
 
@@ -1664,6 +1749,106 @@ mod tests {
             rejected.reason(),
             Some(TransformationEvaluationReason::MissingRequiredPortTransfer),
         );
+    }
+
+    #[test]
+    fn shared_engine_balances_complete_heterogeneous_mass_fraction_compositions() {
+        let profile = ProfileId::new("profile:mass-fraction-test").unwrap();
+        let source_id = MaterialDefinitionId::new("material:composite-source").unwrap();
+        let a_id = MaterialDefinitionId::new("material:constituent-a").unwrap();
+        let b_id = MaterialDefinitionId::new("material:constituent-b").unwrap();
+        let product_a_id = MaterialDefinitionId::new("material:product-a").unwrap();
+        let product_b_id = MaterialDefinitionId::new("material:product-b").unwrap();
+        let constituent = |id: MaterialDefinitionId, fraction: f64| {
+            MaterialConstituentFraction::new(
+                id, 1, MaterialMassFraction::new(fraction).unwrap(),
+            ).unwrap()
+        };
+        let heterogeneous = |name: &str, constituents| {
+            MaterialComposition::Heterogeneous(
+                HeterogeneousComposition::new(CompositionCharacterization::Complete, constituents).unwrap(),
+            )
+        };
+        let source = MaterialDefinition::new(source_id.clone(), 1, "composite source").unwrap()
+            .with_composition(heterogeneous("source", vec![
+                constituent(a_id.clone(), 0.75), constituent(b_id.clone(), 0.25),
+            ]));
+        let product_a = MaterialDefinition::new(product_a_id.clone(), 1, "constituent A product").unwrap()
+            .with_composition(heterogeneous("product-a", vec![constituent(a_id.clone(), 1.0)]));
+        let product_b = MaterialDefinition::new(product_b_id.clone(), 1, "constituent B coproduct").unwrap()
+            .with_composition(heterogeneous("product-b", vec![constituent(b_id.clone(), 1.0)]));
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:mass-fraction-test").unwrap(),
+            vec![
+                source,
+                product_a,
+                product_b,
+                MaterialDefinition::new(a_id.clone(), 1, "constituent A").unwrap(),
+                MaterialDefinition::new(b_id.clone(), 1, "constituent B").unwrap(),
+            ],
+            vec![],
+        ).unwrap();
+        let source_ref = MaterialDefinitionReference::new(source_id, 1).unwrap();
+        let product_a_ref = MaterialDefinitionReference::new(product_a_id, 1).unwrap();
+        let product_b_ref = MaterialDefinitionReference::new(product_b_id, 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.mass-fraction-conversion").unwrap(),
+            1, profile.clone(), TransformationFunctionalCategory::BreakdownAndConversion,
+            "Partition a completely characterized composite by its declared mass fractions.",
+            vec![TransformationInputPort::new(
+                "source", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                source_ref.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![
+                TransformationOutputPort::new(
+                    "product-a", TransformationAccountingLocation::OrganismProductInventory,
+                    product_a_ref.clone(), MaterialQuantityBasis::Mass, true,
+                    TransformationOutputKind::Product,
+                ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(3, 4).unwrap()).unwrap(),
+                TransformationOutputPort::new(
+                    "product-b", TransformationAccountingLocation::OrganismProductInventory,
+                    product_b_ref.clone(), MaterialQuantityBasis::Mass, true,
+                    TransformationOutputKind::Coproduct,
+                ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(1, 4).unwrap()).unwrap(),
+            ],
+            vec![], TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:mass-fraction-test").unwrap(),
+            definition.id().clone(), definition.version_label(),
+            OperationRequestOrigin::External { context: "mass-fraction accounting regression".into() },
+            vec!["organism:1/acquired".into()], vec!["organism:1/products".into()],
+        ).unwrap();
+        let snapshot = SnapshotId::new("snapshot:mass-fraction-test").unwrap();
+        let mass = |value| MaterialQuantity::Mass(MassKg::new(value).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(1.0),
+            vec![TransformationInputEffect::new("source", "organism:1/acquired", source_ref, mass(1.0)).unwrap()],
+            vec![
+                TransformationOutputEffect::new("product-a", "organism:1/products", product_a_ref, mass(0.75)).unwrap(),
+                TransformationOutputEffect::new("product-b", "organism:1/products", product_b_ref, mass(0.25)).unwrap(),
+            ],
+            vec![
+                TransformationConstituentBalance::new("material:constituent-a@v1", mass(0.75), mass(0.75)).unwrap(),
+                TransformationConstituentBalance::new("material:constituent-b@v1", mass(0.25), mass(0.25)).unwrap(),
+            ],
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let context = TransformationEvaluationContext::new(&profile, &snapshot, Some(&catalog));
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context, TransformationRuleResult::proposed(proposal.clone()),
+        );
+        assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
+
+        let mut incorrect_ledger = proposal;
+        incorrect_ledger.constituent_balances[0].output_quantity = mass(0.70);
+        let rejected = TransformationEngine::evaluate(
+            &definition, &request, &context, TransformationRuleResult::proposed(incorrect_ledger),
+        );
+        assert_eq!(rejected.reason(), Some(TransformationEvaluationReason::ConstituentLedgerMismatch));
     }
 
     #[test]
