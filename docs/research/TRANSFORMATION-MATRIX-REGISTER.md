@@ -4867,3 +4867,8 @@ A synthetic explicitly volume-preserving aqueous-to-organic-particle category tr
 ### BCC85 complete effect payload in AUD-089 transaction history — 2026-12-07
 
 Transaction now retains the typed phase-volume effect payload (patch, category, disposition, signed delta magnitude, exact state-change reference, physical basis and provenance). Public commit requires exact equality between the evaluated proposal and the transaction record; a regression reads the committed payload from TransactionRegistry. CI #2205 passed **279 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. This is in-memory transaction/snapshot history, not an external durable persistence layer. Remaining: public multi-patch material-plus-volume transfer, specialized D1 path reconciliation, structure/environment occupancy non-overlap and persistence beyond snapshots.
+
+
+### BCC87 public multi-patch material + phase-volume transaction — 2026-12-07
+
+Public generic transformation regression now transfers one organism-owned resource across two distinct environmental patch owners, updating both material inventories, phase allocations and phase-volume ledgers in one AUD-089 commit. A second public regression proves a later-patch capacity failure rolls back every owner and leaves transaction history/state revision unchanged. CI #2223 passed **281 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. See BCC87. Specialized D1 reconciliation, occupancy non-overlap and external persistence remain open; synthetic test values are not biological parameters.
