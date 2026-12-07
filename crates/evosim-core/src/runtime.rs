@@ -1249,7 +1249,7 @@ impl VersionedState<SimulationRuntimeState> {
         let index = self.organisms.iter().position(|organism| {
             organism.organism_id() == organism_id
         }).ok_or(RuntimeStateError::OrganismNotFound)?;
-        let organism = &self.organisms[index];
+        let organism = self.organisms[index].clone();
         let reserve = organism.materials().d3_gradient_energy_reserve()
             .ok_or(RuntimeStateError::D3GradientReserveMissing)?;
         if !reserve.supports(organism_id, contract, expected_snapshot) {
