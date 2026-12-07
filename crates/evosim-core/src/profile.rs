@@ -656,6 +656,8 @@ pub enum ProfileCatalogError {
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityMachineryClassNotDeclared { capability_id: CapabilityId, capability_version: u32, machinery_class: FunctionalMachineryClass },
+    RequiredTransformationCapabilityDefinitionNotFound { transformation_id: TransformationDefinitionId, transformation_version: u32, capability_id: CapabilityId, capability_version: u32 },
+    RequiredTransformationCapabilityNotRequired { transformation_id: TransformationDefinitionId, transformation_version: u32, capability_id: CapabilityId, capability_version: u32 },
     DuplicateRequiredMachineryClass(FunctionalMachineryClass),
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
@@ -682,6 +684,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
             Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
             Self::RequiredCapabilityMachineryClassNotDeclared { capability_id, capability_version, machinery_class } => write!(f, "required capability {capability_id} version {capability_version} is realized by {machinery_class:?}, but that machinery class is not declared as required by the profile"),
+            Self::RequiredTransformationCapabilityDefinitionNotFound { transformation_id, transformation_version, capability_id, capability_version } => write!(f, "required transformation {transformation_id} version {transformation_version} refers to missing capability definition {capability_id} version {capability_version}"),
+            Self::RequiredTransformationCapabilityNotRequired { transformation_id, transformation_version, capability_id, capability_version } => write!(f, "required transformation {transformation_id} version {transformation_version} depends on capability {capability_id} version {capability_version}, which is not declared required by the profile"),
             Self::DuplicateRequiredMachineryClass(class) => write!(f, "required machinery class {class:?} is duplicated"),
             Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
                 f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
@@ -727,6 +731,36 @@ impl ProfileCatalog {
                     profile_id: key.0,
                     profile_version: key.1,
                 });
+            }
+            // Every required transformation must resolve each exact capability
+            // it declares, and that capability must itself be required for founder
+            // readiness. Catalog validation is order-independent and version-exact.
+            for transformation_requirement in profile.required_transformations() {
+                let definition = profile.transformations().iter().find(|definition|
+                    definition.id() == transformation_requirement.definition_id()
+                        && definition.version() == transformation_requirement.definition_version()
+                ).expect("required transformation definitions are validated by the profile builder");
+                for (capability_id, capability_version) in definition.required_capabilities() {
+                    if profile.resolve_capability(capability_id, *capability_version).is_none() {
+                        return Err(ProfileCatalogError::RequiredTransformationCapabilityDefinitionNotFound {
+                            transformation_id: definition.id().clone(),
+                            transformation_version: definition.version(),
+                            capability_id: capability_id.clone(),
+                            capability_version: *capability_version,
+                        });
+                    }
+                    if !profile.required_capabilities().iter().any(|requirement|
+                        requirement.capability_id() == capability_id
+                            && requirement.definition_version() == *capability_version
+                    ) {
+                        return Err(ProfileCatalogError::RequiredTransformationCapabilityNotRequired {
+                            transformation_id: definition.id().clone(),
+                            transformation_version: definition.version(),
+                            capability_id: capability_id.clone(),
+                            capability_version: *capability_version,
+                        });
+                    }
+                }
             }
             // Dependency-presence check only: this does not prove that machinery
             // is instantiated, activated, supplied or renewable.
