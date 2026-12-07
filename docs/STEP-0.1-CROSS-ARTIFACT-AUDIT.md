@@ -1424,3 +1424,8 @@ BCC94 verification update — CI #47848276075 passed on c7b59624cd5763ead56aadb6
 ### BCC95 hierarchical heterogeneous mass-fraction accounting — 2026-12-07
 
 The shared mass-fraction validator now recursively expands nested complete heterogeneous compositions to chemically defined leaf identities, so a composite can be physically partitioned directly into exact version-pinned constituent materials. Chemical leaves are conserved by identity and mass only; no elemental mass inference or chemical identity change is permitted. Partial compositions, uncharacterized leaves and mixed mass/molar ledgers remain fail-closed. CI #47849346808 passed formatting, Clippy, 284 Rust tests and GUI typecheck/build. Chemical D5 pathways remain open. See BCC95.
+
+
+### BCC100 — target-demand completeness contract — 2026-12-07
+
+Added `TargetDemandSlot`, `TargetDemandCompleteness` and `assess_completeness_against` in `target_demand.rs`. A declaration is checked against an external required-slot list; missing and unresolved slots remain distinct. This prevents a partial declaration with only resolved entries from being mistaken for a complete target. It does not supply the requirement manifest or any biological values. AUD-113 already establishes a synthetic unicellular phenotype without a fixed species; BCC98's former species-selection question is superseded. Code commit `2dbd543e6ed15325f8b17e1dbafba8e6846df346`; tests authored but no CI run/status was returned. See [BCC100](research/BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
