@@ -363,7 +363,7 @@ mod tests {
             .unwrap()
             .with_required_target_demand_slots(vec![slot.clone()])
             .unwrap();
-        assert_eq!(profile.required_target_demand_slots(), &[slot.clone()]);
+        assert_eq!(profile.required_target_demand_slots(), std::slice::from_ref(&slot));
         assert!(matches!(
             ProfileDefinition::new(ProfileId::new("profile:duplicate-target-slot").unwrap(), 1, Vec::new())
                 .unwrap()
