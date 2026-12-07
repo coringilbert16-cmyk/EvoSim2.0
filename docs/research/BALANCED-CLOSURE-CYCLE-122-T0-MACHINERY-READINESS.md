@@ -17,7 +17,7 @@ The exact-version founder/profile gate now requires:
 - The instance expression state to be Approved or Derived and have strictly positive relative abundance.
 - The required capability's matching realizer to agree on capability ID, machinery class and host structure, and pass the same functional-host check.
 
-Distinct errors identify missing classes, nonfunctional classes, missing required capabilities, unexpressed capabilities and nonfunctional capability realizers.
+Distinct errors identify missing classes, nonfunctional classes, missing required capabilities, unresolved capability-definition evidence, unexpressed capabilities and nonfunctional capability realizers.
 
 ## Scope boundary
 
@@ -30,6 +30,8 @@ This validates the founder's declared T0 state against the pinned profile. It do
 - [x] Required capability expression must be execution-ready and positive.
 - [x] Required capability realizer must match exact identity, class and host.
 - [x] Regression test rejects zero expression abundance and accepts positive execution-ready expression.
+- [x] Regression test rejects unresolved accepted-substrate/response-law definition evidence.
+- [ ] Regression tests for impaired realizers and invalid host structures.
 - [ ] CI verification for the new T0 rejection cases.
 - [ ] Quantitative operational/bootstrap feasibility.
 - [ ] Material/ATP supply and post-T0 renewal closure.
