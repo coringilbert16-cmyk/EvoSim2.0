@@ -1226,3 +1226,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC98 target/source evidence audit (2026-12-07):** Reconciled the existing 7.11B.3I/3M/3N/3O/3P calibration cards and BCC13/14 source-form decisions. The E. coli B/r biomass fractions are comparator-only; the membrane geometry formula leaves areal mass unresolved; orthophosphate, glutamine/glutamate, amino-acid and cysteine are candidates with source-specific routes/membership still open. No numerical R3/PG/membrane targets or T0/environmental source membership can be populated without an approved profile evidence scope. See BCC98. Next: establish whether M1 remains organism-agnostic or adopts a reference organism/profile before deriving source-backed aggregate coefficients.
+
+
+**BCC99 D1/D2 effect-ledger audit (2026-12-07):** Reconciled actual source behavior against BCC45 work-order item 4. D1 atomically debits patch aqueous glucose and credits R6/cytosol with neutral direct ATP, but its response-law reference does not calculate the proposal extent. D2 atomically debits R6, credits two lactate-equivalents and +2 ATP per glucose-equivalent with C/H/O constituent checks; its abstract port model omits full biochemical co-input/cofactor/redox/residual accounting. Lactate retention/D3 export, intracellular volume, D8 and FM-11 continuity remain open. See BCC99.
