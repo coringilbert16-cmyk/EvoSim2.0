@@ -1215,6 +1215,13 @@ impl VersionedState<SimulationRuntimeState> {
         }
         let destination_id = lactate_destination.as_deref()
             .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
+        if transaction.state_changes().iter().filter(|change| change.domain() == StateChangeDomain::MaterialInventory).count() < 4
+            || !transaction.commit_scope().iter().any(|scope| {
+                scope.domain() == CommitScopeDomain::Environment && scope.reference() == destination_id
+            })
+        {
+            return Err(TransformationCommitError::D3DefinitionMismatch);
+        }
         let organism = self.value().organisms().iter()
             .find(|organism| organism.organism_id() == organism_id)
             .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
