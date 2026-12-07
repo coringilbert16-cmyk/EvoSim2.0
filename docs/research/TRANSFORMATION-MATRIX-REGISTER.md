@@ -4928,3 +4928,8 @@ The target-demand declaration now supports comparison against an independently s
 ### BCC100 verification update — 2026-12-07
 
 CI #2332 / run #47858054214 passed formatting, Clippy with warnings denied, 296 Rust workspace tests and GUI typecheck/build on code commit `454b5fac5e620aa46e2f52d72c0b37bf60a63ca1`. The external required-slot comparison is software-verified. The actual required M1 slot manifest remains to be derived from approved profile/acceptance requirements; no target values, D4–D7 routes, recipes or viability are implied. See [BCC100](BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
+
+
+### BCC101 — profile-owned target requirements and founder gate (2026-12-07)
+
+The independent target-demand requirement manifest is now stored on the exact versioned ProfileDefinition. Founder preflight enforces completeness when a manifest is configured, distinguishing missing declarations, missing slots and unresolved required slots. The manifest is optional and no concrete M1 required-slot list or biological target values are selected. CI #2342 passed 299 Rust tests, formatting, Clippy and GUI build. See [BCC101](BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
