@@ -1247,3 +1247,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC102 public shared-engine regression (2026-12-07):** The final BCC102 test now exercises the mass-basis elemental ledger through the public Transformation Engine: conserved C/H/O mass is accepted and an unbalanced product is rejected after exact port identity checks. CI #2371 passed 301 Rust tests, formatting, Clippy and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
+
+
+**BCC103 profile-owned required transformation manifest (2026-12-07):** Added an optional exact-ID/version transformation requirement manifest to `ProfileDefinition`. Required entries must resolve against the profile's own transformation definitions; duplicates, zero versions, missing/wrong versions and later removal/version drift are rejected. This creates a profile-level declaration mechanism for mandatory operations without selecting biological routes or defaulting any D1–D7 requirement set. CI #2381 / run #47863190343 passed formatting, Clippy with warnings denied, **303 workspace Rust tests**, and GUI typecheck/build on code commit `b05a6c1d1b44bd0de04f6a3f907b5033016eaa04`. No D4–D7 route, founder feasibility or M1 viability is claimed. See [BCC103](research/BALANCED-CLOSURE-CYCLE-103-PROFILE-OWNED-REQUIRED-TRANSFORMATIONS.md).
