@@ -1353,3 +1353,8 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC122 material-reference integration:** Integrated founder preflight now resolves every required capability's accepted-substrate ID/version against the same run-pinned MaterialCatalog used for the founder batch. Unknown exact material versions are rejected. This is identity/catalog closure only: it does not establish available amount, compartment, accessibility, transport or energetic sufficiency. Regression coverage for unknown material references remains to be added; CI pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+## 2026-12-07 — BCC123: first integrated resource pathway
+
+The first sequential biological resource pathway is now verified through public SimulationState entry points: D1 transfers environmental glucose into R6/cytosolic free substrate; D2 consumes that same state and credits lactate plus the approved ATP yield. Both operations commit separately through the shared transaction boundary. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This is a test-fixture integration only; it does not close D3 export, D4–D7 material/structure renewal, D8 maintenance, quantitative bootstrap or M1 viability. See [BCC123](research/BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
