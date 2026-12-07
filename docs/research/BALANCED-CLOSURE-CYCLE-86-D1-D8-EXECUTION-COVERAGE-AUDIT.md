@@ -69,3 +69,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **D1 route qualification:** BCC89 clarifies that D1's evaluator is a prerequisite gate, not a quantitative flux model. The current response-law reference is metadata; the proposed molar extent is supplied separately and not derived by an executable kinetic law. D1 atomic accounting is implemented for the proposal, but predictive physical feasibility is not complete. See BCC89.
+
+
+**D4 shared-path follow-through:** BCC91 makes the generic environment-to-acquired regression phase-explicit and verifies both aggregate and phase-specific source debit with acquired-inventory credit. CI #2255 passed Rust and GUI checks. This is synthetic generic accounting coverage only; it does not close biological D4 source repertoire, capability, bioavailability, kinetics or energy coupling. See BCC91.
