@@ -167,7 +167,8 @@ impl SimulationRuntimeState {
         let (owner_id, sublocation) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         match location {
             TransformationAccountingLocation::EnvironmentalMaterial
-            | TransformationAccountingLocation::EnvironmentalOutput => {
+            | TransformationAccountingLocation::EnvironmentalOutput
+            | TransformationAccountingLocation::EnvironmentalMaterialInPhase(_) => {
                 if !sublocation.is_empty() {
                     return Err(TransformationOwnerResolutionError::OwnerLocationMismatch);
                 }
@@ -177,6 +178,11 @@ impl SimulationRuntimeState {
                         TransformationOwnerResolutionError::OwnerLocationMismatch
                     } else { TransformationOwnerResolutionError::OwnerNotFound })?;
                 Ok(ResolvedTransformationOwner::EnvironmentalPatch(patch))
+            }
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(phase) => {
+                self.apply_environmental_material_in_phase(
+                    owner_ref, material_id, material_version, quantity, credit, phase,
+                )
             }
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
@@ -315,6 +321,67 @@ impl SimulationRuntimeState {
         }
 
         *self = staged;
+        Ok(())
+    }
+
+    fn apply_environmental_material_in_phase(
+        &mut self,
+        owner_ref: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        credit: bool,
+        phase: PatchMaterialPhase,
+    ) -> Result<(), RuntimeStateError> {
+        let patch_index = self.world.patches().iter()
+            .position(|patch| patch.id().as_str() == owner_ref)
+            .ok_or(RuntimeStateError::SourceMaterialNotFound)?;
+        let patch = &self.world.patches()[patch_index];
+        let mut inventories = patch.material_inventories().to_vec();
+        adjust_material_inventory(
+            &mut inventories, material_id, material_version, quantity, credit,
+        )?;
+        let mut allocations = patch.phase_material_inventories()
+            .ok_or(RuntimeStateError::EnvironmentalPhaseAllocationUnresolved)?
+            .to_vec();
+        let matching: Vec<_> = allocations.iter().enumerate().filter(|(_, entry)| {
+            entry.material_id() == material_id && entry.phase() == phase
+        }).map(|(index, _)| index).collect();
+        if matching.len() > 1 {
+            return Err(RuntimeStateError::EnvironmentalPhaseAllocationAmbiguous);
+        }
+        if let Some(index) = matching.first().copied() {
+            if allocations[index].material_version() != material_version {
+                return Err(RuntimeStateError::MaterialVersionMismatch);
+            }
+            let updated = if credit {
+                allocations[index].quantity().checked_add(quantity)?
+            } else {
+                allocations[index].quantity().checked_sub(quantity)?
+            };
+            if material_quantity_is_zero(updated) {
+                allocations.remove(index);
+            } else {
+                allocations[index] = PhaseMaterialInventoryEntry::new(
+                    material_id.clone(), material_version, phase, updated,
+                )?;
+            }
+        } else if credit {
+            allocations.push(PhaseMaterialInventoryEntry::new(
+                material_id.clone(), material_version, phase, quantity,
+            )?);
+        } else {
+            return Err(RuntimeStateError::SourceMaterialNotFound);
+        }
+
+        let mut replacement = Patch::new(
+            patch.id().clone(), patch.coordinate(), inventories, patch.conditions(),
+        )?;
+        if let Some(volumes) = patch.phase_volumes() {
+            replacement = replacement.with_phase_volumes(*volumes);
+        }
+        replacement = replacement.with_phase_material_inventories(allocations)?;
+        self.world = self.world.replace_patch(replacement)?;
         Ok(())
     }
 
@@ -1270,6 +1337,7 @@ pub enum RuntimeStateError {
     AtpOwnerRequired,
     OwnerInventoryUnresolved,
     EnvironmentalPhaseAllocationAmbiguous,
+    EnvironmentalPhaseAllocationUnresolved,
     EnvironmentalOutputPhaseUnresolved,
     AmbiguousStructureOwner,
     EmptyStructureComposition,
@@ -1324,6 +1392,7 @@ impl fmt::Display for RuntimeStateError {
             Self::AtpOwnerRequired => f.write_str("a non-neutral ATP effect requires an explicit organism ATP owner reference"),
             Self::OwnerInventoryUnresolved => f.write_str("the selected material owner inventory is unresolved"),
             Self::EnvironmentalPhaseAllocationAmbiguous => f.write_str("environmental material effect cannot select one explicit phase allocation for this material"),
+            Self::EnvironmentalPhaseAllocationUnresolved => f.write_str("phase-qualified environmental effect requires a complete reconciled patch phase partition"),
             Self::EnvironmentalOutputPhaseUnresolved => f.write_str("environmental output cannot be assigned to a phase because no phase destination is declared"),
             Self::AmbiguousStructureOwner => f.write_str("structure effect resolves to more than one organism owner"),
             Self::EmptyStructureComposition => f.write_str("a structure composition cannot become empty without an explicit absent-composition state"),
