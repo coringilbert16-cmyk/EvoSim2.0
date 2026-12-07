@@ -1359,9 +1359,45 @@ fn validate_profile_target_demand_material_references(
         if uncovered_constituents {
             return Err(FounderAssessmentError::TargetDemandRouteCoverageIncomplete);
         }
+        // Every required constituent identity must have its own independently
+        // required, evidence-bearing quantity parameter on the same target subject.
+        // Aggregate domain TargetAmount values are not a substitute.
+        for slot in profile.required_target_demand_slots().iter()
+            .filter(|slot| slot.kind() == crate::target_demand::TargetDemandParameterKind::ConstituentMaterial)
+        {
+            let amount_required = profile.required_target_demand_slots().iter().any(|required|
+                required.domain() == slot.domain()
+                    && required.kind() == crate::target_demand::TargetDemandParameterKind::ConstituentRequiredAmount
+                    && required.subject() == slot.subject()
+            );
+            let amount_parameter = declaration.parameters().iter().find(|parameter|
+                parameter.domain() == slot.domain()
+                    && parameter.kind() == crate::target_demand::TargetDemandParameterKind::ConstituentRequiredAmount
+                    && parameter.subject() == slot.subject()
+            );
+            if !amount_required || !amount_parameter.is_some_and(|parameter|
+                parameter.is_execution_ready()
+                    && matches!(parameter.value(), Some(crate::target_demand::TargetDemandValue::MaterialQuantity(_)))
+            ) {
+                return Err(FounderAssessmentError::TargetDemandIncomplete);
+            }
+        }
         for seed in seeds {
             let mut allocations: Vec<(MaterialDefinitionReference, crate::quantity::MaterialQuantity)> = Vec::new();
             for binding in profile.target_demand_seed_stock_bindings() {
+                let required = declaration.parameters().iter().find(|parameter|
+                    parameter.domain() == binding.target_slot().domain()
+                        && parameter.kind() == crate::target_demand::TargetDemandParameterKind::ConstituentRequiredAmount
+                        && parameter.subject() == binding.target_slot().subject()
+                ).and_then(|parameter| match parameter.value() {
+                    Some(crate::target_demand::TargetDemandValue::MaterialQuantity(quantity))
+                        if parameter.is_execution_ready() => Some(*quantity),
+                    _ => None,
+                }).ok_or(FounderAssessmentError::TargetDemandIncomplete)?;
+                // checked_sub fails closed for both under-allocation and basis mismatch.
+                if binding.allocated_quantity().checked_sub(required).is_err() {
+                    return Err(FounderAssessmentError::TargetDemandSeedStockUnavailable);
+                }
                 let Some((_, total)) = allocations.iter_mut().find(|(reference, _)| reference == binding.material()) else {
                     allocations.push((binding.material().clone(), binding.allocated_quantity()));
                     continue;
