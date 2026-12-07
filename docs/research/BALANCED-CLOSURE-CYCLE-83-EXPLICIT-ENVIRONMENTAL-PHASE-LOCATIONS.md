@@ -23,7 +23,7 @@ The existing unqualified locations retain their previous fail-closed behaviour. 
 
 A runtime integration regression transfers acquired material into an explicitly declared aqueous environmental phase. It verifies that the acquired inventory is debited and the same material/version/quantity appears in both the aggregate patch inventory and the exact phase allocation.
 
-CI [run #2136](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47824968614), commit `f9c6630e5b0352ae471efb5b0d7b002763e5103a`, passed formatting, Clippy with warnings denied, all **271 workspace tests**, and GUI typecheck/build.
+CI [run #2142](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47825825189), commit `0dc093f60c61963cd3b2a3b48fdb03de17a032e8`, passed formatting, Clippy with warnings denied, all **272 workspace tests**, and GUI typecheck/build.
 
 ## Remaining work
 
