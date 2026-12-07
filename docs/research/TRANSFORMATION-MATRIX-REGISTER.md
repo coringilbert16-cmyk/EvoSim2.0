@@ -5136,3 +5136,8 @@ The user approved the complete M1 scientific decision package without exceptions
 
 
 **BCC122 material-reference integration:** Required capability accepted-substrate IDs/versions are now resolved during integrated founder preflight against the run-pinned MaterialCatalog. This closes exact material identity/catalog linkage, not source availability, compartment placement, transport accessibility, quantity or energy sufficiency. Unknown-reference regression and CI remain pending. See [BCC122](BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+### BCC123 — D1-to-D2 carbon/energy pathway integration
+
+A public integration regression now executes D1 uptake followed by D2 homolactic conversion in the same version-pinned SimulationState. The test verifies equal environmental glucose debit/R6 credit, the derived cytosolic free-substrate update, subsequent R6/cytosol debit, lactate product credit, ATP credit and separate atomic child commits. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This is an executable test-fixture integration, not calibrated kinetics, a production M1 recipe or a viability result. D3 export and D4–D8 pathway closure remain open. See [BCC123](BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
