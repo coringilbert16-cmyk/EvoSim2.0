@@ -1983,6 +1983,20 @@ mod tests {
             Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
             "one constituent ledger cannot silently combine mass and molar quantities",
         );
+
+        let constituent_ref = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:mass-basis-constituent").unwrap(), 1,
+        ).unwrap();
+        assert_eq!(
+            validate_mass_fraction_constituent_ledger(
+                &mixture_catalog,
+                vec![(&mixture_ref, mass)],
+                vec![(&constituent_ref, mass)],
+                &[],
+            ),
+            Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
+            "a material with no declared composition cannot be assumed to be a fully characterized leaf",
+        );
     }
 
     #[test]
