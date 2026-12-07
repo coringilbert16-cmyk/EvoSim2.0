@@ -463,6 +463,36 @@ impl SimulationRuntimeState {
         }
     }
 
+    /// Stage the D3 gradient-energy debit into an already isolated candidate.
+    /// The reserve, profile, proton material and gradient evidence must all
+    /// match the pre-commit snapshot; the replacement is pinned to the next revision.
+    pub fn stage_d3_gradient_energy_debit(
+        &mut self,
+        organism_id: &OrganismId,
+        contract: &D3ProtonCoupledExportContract,
+        gradient: &D3ProtonElectrochemicalGradientState,
+        expected_snapshot: &SnapshotId,
+        resulting_snapshot: SnapshotId,
+        proton_amount: AmountOfSubstanceMol,
+    ) -> Result<EnergyJoule, RuntimeStateError> {
+        let index = self.organisms.iter().position(|organism| {
+            organism.organism_id() == organism_id
+        }).ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = self.organisms[index].clone();
+        let reserve = organism.materials().d3_gradient_energy_reserve()
+            .ok_or(RuntimeStateError::D3GradientReserveMissing)?;
+        if !reserve.supports(organism_id, contract, expected_snapshot) {
+            return Err(RuntimeStateError::D3GradientReserve(D3ContractError::DrivingForceNotExecutionReady));
+        }
+        let work = gradient.available_work_for_export(contract, expected_snapshot, proton_amount)
+            .map_err(RuntimeStateError::D3GradientReserve)?;
+        let next_reserve = reserve.debit_for_export(work, resulting_snapshot)
+            .map_err(RuntimeStateError::D3GradientReserve)?;
+        let next_materials = organism.materials().with_d3_gradient_energy_reserve(next_reserve)?;
+        self.organisms[index] = organism.with_materials(next_materials)?;
+        Ok(work)
+    }
+
     fn apply_transformation_atp_effect(
         &mut self,
         owner_ref: &str,
@@ -1248,36 +1278,6 @@ impl VersionedState<SimulationRuntimeState> {
             output_material_id, output_material_version, output_quantity, atp_effect,
         )?;
         Ok((candidate, receipt))
-    }
-
-    /// Stage the D3 gradient-energy debit into an already isolated candidate.
-    /// The reserve, profile, proton material and gradient evidence must all
-    /// match the pre-commit snapshot; the replacement is pinned to the next revision.
-    pub fn stage_d3_gradient_energy_debit(
-        &mut self,
-        organism_id: &OrganismId,
-        contract: &D3ProtonCoupledExportContract,
-        gradient: &D3ProtonElectrochemicalGradientState,
-        expected_snapshot: &SnapshotId,
-        resulting_snapshot: SnapshotId,
-        proton_amount: AmountOfSubstanceMol,
-    ) -> Result<EnergyJoule, RuntimeStateError> {
-        let index = self.organisms.iter().position(|organism| {
-            organism.organism_id() == organism_id
-        }).ok_or(RuntimeStateError::OrganismNotFound)?;
-        let organism = self.organisms[index].clone();
-        let reserve = organism.materials().d3_gradient_energy_reserve()
-            .ok_or(RuntimeStateError::D3GradientReserveMissing)?;
-        if !reserve.supports(organism_id, contract, expected_snapshot) {
-            return Err(RuntimeStateError::D3GradientReserve(D3ContractError::DrivingForceNotExecutionReady));
-        }
-        let work = gradient.available_work_for_export(contract, expected_snapshot, proton_amount)
-            .map_err(RuntimeStateError::D3GradientReserve)?;
-        let next_reserve = reserve.debit_for_export(work, resulting_snapshot)
-            .map_err(RuntimeStateError::D3GradientReserve)?;
-        let next_materials = organism.materials().with_d3_gradient_energy_reserve(next_reserve)?;
-        self.organisms[index] = organism.with_materials(next_materials)?;
-        Ok(work)
     }
 
     pub fn stage_d1_acquisition_candidate(
