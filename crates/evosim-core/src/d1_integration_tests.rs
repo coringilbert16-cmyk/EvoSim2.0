@@ -1480,6 +1480,7 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         basis.as_str(),
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-a").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-a").unwrap(),
