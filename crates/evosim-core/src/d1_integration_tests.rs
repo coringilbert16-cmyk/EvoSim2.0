@@ -51,7 +51,7 @@ use crate::{
         AmountOfSubstanceMol, AreaSquareMetre, LengthMetre, MassKg, MaterialQuantity,
         MaterialQuantityBasis, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
-    request::{OperationRequest, OperationRequestOrigin},
+    request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
     transaction::{
         CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
         Transaction, VersionedState,
@@ -61,7 +61,8 @@ use crate::{
         TransformationAtpSpecification, TransformationDefinition, TransformationEngine,
         TransformationEvaluationContext, TransformationEvaluationOutcome, TransformationEvaluationReason,
         TransformationFunctionalCategory, TransformationInputDisposition, TransformationInputPort,
-        TransformationKineticSpecification, TransformationMaterialTransfer, TransformationOutputKind,
+        TransformationKineticSpecification, TransformationMaterialTransfer, TransformationInputEffect,
+        TransformationOutputEffect, TransformationOutputKind,
         RationalCoefficient, TransformationConstituentBalance, TransformationOutputPort,
         TransformationProposal, TransformationRuleResult, TransformationValidationStatus,
     },
@@ -198,6 +199,39 @@ fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefini
             consumed: RationalCoefficient::new(0, 1).unwrap(),
             produced: RationalCoefficient::new(2, 1).unwrap(),
         },
+    ).unwrap()
+}
+
+fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
+    let glucose = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+    ).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.environment_to_acquired").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only identity-preserving transfer from a patch into acquired material.",
+        vec![TransformationInputPort::new(
+            "environment-source",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            glucose.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-destination",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            glucose,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
     ).unwrap()
 }
 
@@ -529,6 +563,7 @@ fn fixture() -> D1Fixture {
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
                 r6_product_conversion_definition(&profile),
+                generic_environment_to_acquired_definition(&profile),
             ]).unwrap()],
     ).unwrap();
     let environment = environment_configuration(&profile);
@@ -901,6 +936,125 @@ fn public_simulation_state_commits_balanced_r6_to_product_conversion_atomically(
             .unwrap().quantity(),
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
     );
+}
+
+#[test]
+fn public_generic_transformation_dispatcher_evaluates_and_commits_multi_owner_effects() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_environment_to_acquired_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:generic-1").unwrap();
+    let mut request = request(
+        "request:generic-environment-acquired",
+        "mvs.test.environment_to_acquired",
+        PATCH,
+        &format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:generic-environment-acquired", &request, &basis);
+    let transaction = transaction(
+        "transaction:generic-environment-acquired",
+        &request, &execution, &basis, &resulting, PATCH, ORGANISM,
+    );
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let material = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis.clone(), quantity,
+        vec![TransformationInputEffect::new(
+            "environment-source", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-destination", &format!("{ORGANISM}/acquired"), material, quantity,
+        ).unwrap()],
+        Vec::new(), TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert!(matches!(
+        execution.events().last().map(|event| event.kind()),
+        Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(_),
+        })
+    ));
+    let patch = &fixture.state.world().patches()[0];
+    assert_eq!(patch.material_inventories()[0].quantity(), MaterialQuantity::Amount(
+        AmountOfSubstanceMol::new(4.0).unwrap(),
+    ));
+    assert_eq!(patch.phase_material_inventories().unwrap()[0].quantity(), MaterialQuantity::Amount(
+        AmountOfSubstanceMol::new(4.0).unwrap(),
+    ));
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let AcquiredMaterialContents::Present(acquired) =
+        organism.materials().acquired_material().contents() else {
+        panic!("generic output credits the acquired-material owner");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), GLUCOSE);
+    assert_eq!(acquired[0].quantity(), quantity);
+}
+
+#[test]
+fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_partial_commit() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_environment_to_acquired_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:generic-fail").unwrap();
+    let mut request = request(
+        "request:generic-insufficient-source",
+        "mvs.test.environment_to_acquired",
+        PATCH,
+        &format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:generic-insufficient-source", &request, &basis);
+    let transaction = transaction(
+        "transaction:generic-insufficient-source",
+        &request, &execution, &basis, &resulting, PATCH, ORGANISM,
+    );
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap());
+    let material = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis, quantity,
+        vec![TransformationInputEffect::new(
+            "environment-source", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-destination", &format!("{ORGANISM}/acquired"), material, quantity,
+        ).unwrap()],
+        Vec::new(), TransformationAtpEffect::neutral(),
+    ).unwrap();
+    let before = fixture.state.clone();
+    let request_before = request.clone();
+    let execution_before = execution.clone();
+
+    assert!(matches!(
+        fixture.state.commit_transformation(
+            &proposal, resulting, None, None,
+            &mut request, &mut execution, transaction,
+        ),
+        Err(crate::TransformationExecutionCommitError::Staging(
+            crate::runtime::TransformationCommitError::Candidate(
+                crate::runtime::RuntimeStateError::Quantity(crate::quantity::QuantityError::Negative),
+            ),
+        )),
+    ));
+    assert_eq!(fixture.state, before);
+    assert_eq!(request, request_before);
+    assert_eq!(execution, execution_before);
 }
 
 #[test]
