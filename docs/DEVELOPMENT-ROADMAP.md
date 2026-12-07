@@ -1301,3 +1301,5 @@ Regression added for a constituent target supplied by a finite abiotic stock all
 
 
 **BCC112 profile-time seed-stock quantity sufficiency (2026-12-07):** Profile construction now rejects T0 seed allocations below the independently required constituent amount or on an incompatible quantity basis. Founder preflight still checks each candidate's actual acquired stock and abiotic provenance. Underfunded and wrong-basis profile-binding regressions added. This does not prove scientific source validity, usability, transformation output sufficiency or biological route closure. See [BCC112](research/BALANCED-CLOSURE-CYCLE-112-PROFILE-SEED-STOCK-QUANTITY-SUFFICIENCY.md).
+
+**BCC112 verification update (2026-12-07):** CI #2449 / run ID 47882919864 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. This verifies profile-time T0 allocation sufficiency and founder inventory/provenance checks, not biological route closure.
