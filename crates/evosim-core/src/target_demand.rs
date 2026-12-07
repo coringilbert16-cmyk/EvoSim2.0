@@ -360,6 +360,7 @@ impl std::error::Error for TargetDemandError {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::quantity::MassKg;
 
     fn provenance(profile: &ProfileId, unit: &str) -> ParameterProvenance {
         ParameterProvenance::new(
