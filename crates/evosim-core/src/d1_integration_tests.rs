@@ -288,14 +288,24 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
         profile.clone(),
         TransformationFunctionalCategory::AcquisitionAndRelease,
         "Test-only transfer split across two explicitly named environmental patch owners.",
-        vec![TransformationInputPort::new(
-            "product-source",
-            TransformationAccountingLocation::OrganismProductInventory,
-            lactate.clone(),
-            MaterialQuantityBasis::AmountOfSubstance,
-            true,
-            TransformationInputDisposition::Consumed,
-        ).unwrap()],
+        vec![
+            TransformationInputPort::new(
+                "product-source-a",
+                TransformationAccountingLocation::OrganismProductInventory,
+                lactate.clone(),
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap(),
+            TransformationInputPort::new(
+                "product-source-b",
+                TransformationAccountingLocation::OrganismProductInventory,
+                lactate.clone(),
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap(),
+        ],
         vec![
             TransformationOutputPort::new(
                 "environmental-output-a",
@@ -1470,6 +1480,7 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         basis.as_str(),
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-a").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-a").unwrap(),
@@ -1490,10 +1501,15 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         definition.id().clone(),
         definition.version(),
         basis,
-        total,
-        vec![TransformationInputEffect::new(
-            "product-source", format!("{ORGANISM}/products"), lactate.clone(), total,
-        ).unwrap()],
+        half,
+        vec![
+            TransformationInputEffect::new(
+                "product-source-a", format!("{ORGANISM}/products"), lactate.clone(), half,
+            ).unwrap(),
+            TransformationInputEffect::new(
+                "product-source-b", format!("{ORGANISM}/products"), lactate.clone(), half,
+            ).unwrap(),
+        ],
         vec![
             TransformationOutputEffect::new(
                 "environmental-output-a", PATCH, lactate.clone(), half,
