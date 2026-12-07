@@ -313,3 +313,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC90 D2 volume boundary:** Specialized intracellular R6-to-product conversion now rejects unowned environmental phase-volume effects rather than silently dropping them. CI #2248 passed 282 tests and GUI checks. See `BALANCED-CLOSURE-CYCLE-90-SPECIALIZED-D2-VOLUME-BOUNDARY.md`.
+
+
+**BCC91 phase-explicit acquisition:** Generic public environment-to-acquired transfer now declares its aqueous source phase and verifies aggregate/phase debit plus acquired-inventory credit. CI #2255 passed Rust and GUI checks. Biological D4 remains open. See `BALANCED-CLOSURE-CYCLE-91-EXPLICIT-PHASE-ACQUISITION.md`.
