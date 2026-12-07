@@ -896,6 +896,98 @@ mod tests {
         ).unwrap()
     }
 
+    fn profile_test_transformation_requiring(
+        profile_id: &ProfileId, id: &str, capability_id: CapabilityId, capability_version: u32,
+    ) -> TransformationDefinition {
+        use crate::{
+            identity::{MaterialDefinitionId, TransformationDefinitionId},
+            organism::MaterialDefinitionReference,
+            quantity::MaterialQuantityBasis,
+            transformation::{
+                TransformationAccountingLocation, TransformationAccountingRule,
+                TransformationAtpSpecification, TransformationFunctionalCategory,
+                TransformationInputDisposition, TransformationInputPort,
+                TransformationKineticSpecification, TransformationOutputKind,
+                TransformationOutputPort,
+            },
+        };
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:profile-required-capability-fixture").unwrap(), 1,
+        ).unwrap();
+        TransformationDefinition::new(
+            TransformationDefinitionId::new(id).unwrap(), 1, profile_id.clone(),
+            TransformationFunctionalCategory::BreakdownAndConversion, "required capability fixture",
+            vec![TransformationInputPort::new(
+                "input", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "output", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material, MaterialQuantityBasis::Mass, true, TransformationOutputKind::Product,
+            ).unwrap()],
+            vec![(capability_id, capability_version)],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap()
+    }
+
+    #[test]
+    fn required_transformations_must_resolve_and_require_their_capabilities() {
+        let profile_id = ProfileId::new("profile:transformation-capability-closure").unwrap();
+        let capability_id = CapabilityId::new("capability:d5-processing").unwrap();
+        let transformation = profile_test_transformation_requiring(
+            &profile_id, "transformation:d5-needs-processing", capability_id.clone(), 1,
+        );
+        let transformation_requirement = TransformationRequirement::new(
+            transformation.id().clone(), 1,
+        ).unwrap();
+
+        let missing_definition = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![transformation.clone()]).unwrap()
+            .with_required_transformations(vec![transformation_requirement.clone()]).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(
+                CatalogVersionId::new("catalog:missing-transformation-capability").unwrap(),
+                vec![missing_definition],
+            ),
+            Err(ProfileCatalogError::RequiredTransformationCapabilityDefinitionNotFound {
+                capability_id: found, capability_version: 1, ..
+            }) if found == capability_id
+        ));
+
+        let realizer = profile_test_capability(
+            &profile_id, "capability:d5-processing", FunctionalMachineryClass::Fm06ConstituentProcessing,
+        );
+        let optional_capability = ProfileDefinition::new(profile_id.clone(), 1, vec![realizer.clone()]).unwrap()
+            .with_transformations(vec![transformation.clone()]).unwrap()
+            .with_required_transformations(vec![transformation_requirement.clone()]).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(
+                CatalogVersionId::new("catalog:optional-transformation-capability").unwrap(),
+                vec![optional_capability],
+            ),
+            Err(ProfileCatalogError::RequiredTransformationCapabilityNotRequired {
+                capability_id: found, capability_version: 1, ..
+            }) if found == capability_id
+        ));
+
+        let closed = ProfileDefinition::new(profile_id, 1, vec![realizer]).unwrap()
+            .with_transformations(vec![transformation]).unwrap()
+            .with_required_transformations(vec![transformation_requirement]).unwrap()
+            .with_required_capabilities(vec![
+                CapabilityRequirement::new(capability_id, 1).unwrap(),
+            ]).unwrap()
+            .with_required_machinery_classes(vec![
+                FunctionalMachineryClass::Fm06ConstituentProcessing,
+            ]).unwrap();
+        assert!(ProfileCatalog::new(
+            CatalogVersionId::new("catalog:closed-transformation-capability").unwrap(),
+            vec![closed],
+        ).is_ok());
+    }
+
     #[test]
     fn profile_requires_exact_transformation_versions_and_rejects_manifest_drift() {
         let profile_id = ProfileId::new("profile:required-transformations").unwrap();
