@@ -189,8 +189,6 @@ impl ProcessExecution {
     }
 }
 
-/// One effort to advance the objective of its parent ProcessExecution.
-#[derive(Debug, Clone, PartialEq, Eq)]
 /// A process-level pointer to an underlying operation disposition.
 /// It deliberately stores no resource effects or copied transaction payload.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -208,6 +206,8 @@ impl ProcessOperationReference {
     pub fn transaction_id(&self) -> Option<&TransactionId> { self.transaction_id.as_ref() }
 }
 
+/// One effort to advance the objective of its parent ProcessExecution.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExecutionAttempt {
     id: ExecutionAttemptId,
     ordinal: u64,
