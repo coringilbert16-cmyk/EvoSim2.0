@@ -1250,6 +1250,82 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
 }
 
 #[test]
+fn public_generic_transformation_dispatcher_commits_product_release_to_declared_environmental_phase() {
+    let mut fixture = fixture_with_product_stock(true);
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_product_to_environment_phase_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:generic-product-release").unwrap();
+    let mut request = request(
+        "request:generic-product-release",
+        "mvs.test.product_to_environment_phase",
+        format!("{ORGANISM}/products"),
+        PATCH,
+    );
+    let mut execution = execution("execution:generic-product-release", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:generic-product-release").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environmental-credit").unwrap(),
+        ],
+        vec!["conservation:product-to-explicit-environmental-phase".into()],
+        resulting.as_str(),
+        "evidence:generic-product-release",
+        "order:generic-product-release",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "product-source", format!("{ORGANISM}/products"), lactate.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "environmental-output", PATCH, lactate, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert!(matches!(
+        fixture.state.runtime_state().organisms()[0]
+            .materials().product_inventory().contents(),
+        OrganismProductInventoryContents::ExplicitlyAbsent,
+    ));
+    let patch = &fixture.state.world().patches()[0];
+    assert_eq!(
+        patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+    );
+    let phase_entry = patch.phase_material_inventories().unwrap().iter()
+        .find(|entry| entry.material_id().as_str() == LACTATE).unwrap();
+    assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
+    assert_eq!(phase_entry.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+}
+
+#[test]
 fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_outputs() {
     let mut fixture = fixture();
     let profile = ProfileId::new(PROFILE).unwrap();
