@@ -25,6 +25,7 @@ pub enum FounderProfileError {
     RequiredCapabilityMissing,
     RequiredCapabilityNotExpressed,
     RequiredCapabilityDefinitionNotExecutionReady,
+    RequiredCapabilitySubstrateMaterialNotFound,
     RequiredCapabilityRealizerNotFunctional,
     RequiredMachineryClassMissing,
     RequiredMachineryClassNotFunctional,
@@ -45,6 +46,7 @@ impl std::fmt::Display for FounderProfileError {
             Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),
             Self::RequiredCapabilityNotExpressed => f.write_str("a required capability has no execution-ready, positive expression state at T0"),
             Self::RequiredCapabilityDefinitionNotExecutionReady => f.write_str("a required capability lacks approved/derived accepted-substrate evidence or a versioned response-law reference"),
+            Self::RequiredCapabilitySubstrateMaterialNotFound => f.write_str("a required capability accepted-substrate material identity/version is absent from the run-pinned material catalog"),
             Self::RequiredCapabilityRealizerNotFunctional => f.write_str("a required capability realizer is absent, impaired, or hosted by a nonfunctional structure at T0"),
             Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
             Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
@@ -53,6 +55,35 @@ impl std::fmt::Display for FounderProfileError {
 }
 
 impl std::error::Error for FounderProfileError {}
+
+/// Validate every required capability substrate against the exact material
+/// catalog supplied by the active run. This is deliberately separate from
+/// profile-only validation because a profile catalog does not own materials.
+pub fn validate_required_capability_material_references(
+    envelope: &FounderSeedEnvelope,
+    catalog: &ProfileCatalog,
+    profile_version: u32,
+    material_catalog: &crate::material::MaterialCatalog,
+) -> Result<(), FounderProfileError> {
+    let profile = catalog
+        .resolve_profile(envelope.profile_id(), profile_version)
+        .ok_or(FounderProfileError::ProfileVersionNotFound)?;
+    for required in profile.required_capabilities() {
+        let definition = profile.resolve_capability(
+            required.capability_id(), required.definition_version(),
+        ).ok_or(FounderProfileError::CapabilityDefinitionNotFound)?;
+        let substrates = definition.accepted_substrates().value()
+            .ok_or(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady)?;
+        for substrate in substrates {
+            if material_catalog.resolve_definition(
+                substrate.material_id(), substrate.material_version(),
+            ).is_none() {
+                return Err(FounderProfileError::RequiredCapabilitySubstrateMaterialNotFound);
+            }
+        }
+    }
+    Ok(())
+}
 
 /// Validate a founder seed envelope against an exact profile version in the
 /// run's pinned profile catalog. No fallback to another version is permitted.
