@@ -13,7 +13,7 @@ use crate::{
     configuration::ParameterStatus,
     environment::PatchMaterialPhase,
     identity::{
-        CapabilityId, OperationRequestId, ProfileId, SnapshotId,
+        CapabilityId, MaterialDefinitionId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
     material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
