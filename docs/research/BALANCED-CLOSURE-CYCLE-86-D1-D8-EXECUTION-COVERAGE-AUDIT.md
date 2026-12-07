@@ -72,3 +72,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **D4 shared-path follow-through:** BCC91 makes the generic environment-to-acquired regression phase-explicit and verifies both aggregate and phase-specific source debit with acquired-inventory credit. CI #2255 passed Rust and GUI checks. This is synthetic generic accounting coverage only; it does not close biological D4 source repertoire, capability, bioavailability, kinetics or energy coupling. See BCC91.
+
+
+**D5 shared-engine boundary:** BCC92 audits the shared constituent-balanced conversion engine: elemental balance is derived and verified across all ports, but currently only for molar quantities and chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction compositions fail closed. D5 route chemistry, residual/cofactor/energy and D6 handoff remain open. See BCC92.
