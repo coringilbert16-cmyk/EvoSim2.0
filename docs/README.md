@@ -292,3 +292,6 @@ See [BCC85](research/BALANCED-CLOSURE-CYCLE-85-PHASE-VOLUME-RUNTIME-INTEGRATION-
 ### BCC86 — D1–D8 execution coverage audit
 
 See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md). Reconciles the actual D1–D8 source implementation against the existing matrix, distinguishing shared execution infrastructure and generic owner primitives from complete biological operation pathways.
+
+
+**BCC85 multi-patch follow-through:** Phase-volume effect sets now stage all-or-none across patches; a two-patch failure regression passes. CI #2185 passed 278 workspace tests, formatting, Clippy and GUI typecheck/build. Public multi-patch material-plus-volume transfer and remaining causal/occupancy acceptance cases are still open.
