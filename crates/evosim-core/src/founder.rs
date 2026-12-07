@@ -719,7 +719,7 @@ impl M1BaselineRequirements {
         StructureKind::PeptidoglycanSacculus,
     ];
 
-    const REQUIRED_MACHINERY: [FunctionalMachineryClass; 13] = [
+    const REQUIRED_MACHINERY: [FunctionalMachineryClass; 12] = [
         FunctionalMachineryClass::Fm01BoundaryPassiveExchange,
         FunctionalMachineryClass::Fm02GlucoseAcquisition,
         FunctionalMachineryClass::Fm03HomolacticCarbonAtp,
