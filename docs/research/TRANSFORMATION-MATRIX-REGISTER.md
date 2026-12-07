@@ -5052,3 +5052,12 @@ Profile validation now rejects a T0 seed-stock binding unless the exact constitu
 ### BCC114 — Version-pinned ProcessExecution context
 
 `ProcessExecutionContext` now retains selected configuration, mode, objective-contract and evaluation-baseline references. `ProcessExecution::new_with_context` pins that context alongside the exact ProcessDefinition identity/version and owning organism; blank references fail closed. The context remains orchestration metadata and does not evaluate objectives or mutate authoritative state. CI #47892351202 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This does not yet provide a typed ProcessDefinition or D8 mode schema, objective predicate evaluation, baseline snapshot semantics, child-operation planning or maintenance execution. See [BCC114](BALANCED-CLOSURE-CYCLE-114-VERSION-PINNED-PROCESS-INVOCATION-CONTEXT.md).
+
+
+### BCC115 — Typed D8 maintenance modes and invocation binding
+
+The four approved D8 modes are now represented by D8MaintenanceMode: baseline maintenance, condition-triggered repair, component replacement and turnover/dismantling. A versioned D8ProcessDefinition carries the selected mode, genome-derived configuration reference and objective-contract reference. ProcessExecution::from_d8_definition pins the exact definition ID/version, organism, mode, configuration, objective and baseline reference. CI #47892814143 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. No trigger, sequence, operation graph, chemistry or resource cost is inferred. See [BCC115](BALANCED-CLOSURE-CYCLE-115-TYPED-D8-MAINTENANCE-MODES.md).
+
+### BCC116 — Evidence-gated ProcessExecution completion
+
+ExecutionAttempt now retains ordered ProcessObjectiveAssessment records, each carrying a satisfied/not-satisfied result and non-empty evidence reference. Completion is rejected unless the latest assessment is satisfied; assessment is allowed only while Evaluating or InProgress. CI #47893106476 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. The generic guard does not supply the domain-specific D8 objective evaluator or biological predicates. See [BCC116](BALANCED-CLOSURE-CYCLE-116-EVIDENCE-GATED-PROCESS-COMPLETION.md).
