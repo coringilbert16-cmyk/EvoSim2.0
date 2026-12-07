@@ -338,7 +338,28 @@ mod tests {
             ).unwrap(),
             &profile_id,
         ).unwrap();
-        let declaration = ProfileTargetDemandDeclaration::new(profile_id.clone(), 1, vec![parameter]).unwrap();
+        let amount_slot = TargetDemandSlot::new(
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentRequiredAmount,
+            Some("FM-02|seed-stock-constituent".to_owned()),
+        ).unwrap();
+        let amount_parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:seed-stock:required-amount").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentRequiredAmount,
+            Some("FM-02|seed-stock-constituent".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialQuantity(
+                MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+            )),
+            ParameterProvenance::new(
+                "kg", "approved profile target", "independently evidenced constituent requirement", profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile_id.clone(), 1, vec![parameter, amount_parameter],
+        ).unwrap();
         let binding = TargetDemandSeedStockBinding::new(
             slot.clone(), stock_reference.clone(),
             MaterialQuantity::Mass(MassKg::new(0.5).unwrap()),
@@ -346,7 +367,7 @@ mod tests {
         ).unwrap();
         let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
             .with_target_demand_declaration(declaration).unwrap()
-            .with_required_target_demand_slots(vec![slot]).unwrap()
+            .with_required_target_demand_slots(vec![slot, amount_slot]).unwrap()
             .with_target_demand_seed_stock_bindings(vec![binding]).unwrap();
         let catalog_version = CatalogVersionId::new("catalog:seed-stock-test").unwrap();
         let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile.clone()]).unwrap();
