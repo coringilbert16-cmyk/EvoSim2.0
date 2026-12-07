@@ -658,6 +658,7 @@ impl OrganismMaterialState {
             self.acquired_material.clone(),
             self.product_inventory.clone(),
             self.cytosolic_solutes.clone(),
+            self.d3_gradient_energy_reserve.clone(),
         )
     }
 }
