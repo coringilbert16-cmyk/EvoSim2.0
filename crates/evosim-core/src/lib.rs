@@ -918,6 +918,16 @@ impl<P: Clone> SimulationState<P> {
         }
         for effect in normalized_proposal.phase_volume_effects() {
             add_scope(CommitScopeDomain::Environment, effect.patch_owner_ref().to_owned());
+            if let transformation::TransformationPhaseVolumeDisposition::Supported {
+                state_change_reference, ..
+            } = effect.disposition() {
+                if !transaction.state_changes().iter().any(|change| {
+                    change.domain() == StateChangeDomain::PhaseVolume
+                        && change.reference() == state_change_reference
+                }) {
+                    return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
+                }
+            }
         }
         for (domain, reference) in required_scopes {
             if !transaction.commit_scope().iter().any(|scope| {
