@@ -1350,3 +1350,6 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC122 extension — executable capability-definition evidence:** T0 founder/profile validation now also requires every required capability's accepted-substrate evidence to be Approved/Derived with at least one exact material ID/version, and its versioned response-law reference to be Approved/Derived. Regression coverage rejects unresolved definition evidence, zero expression abundance and accepts positive execution-ready expression. The gate does not yet resolve substrate references against the run-pinned material catalog or execute the response law; CI remains pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+**BCC122 material-reference integration:** Integrated founder preflight now resolves every required capability's accepted-substrate ID/version against the same run-pinned MaterialCatalog used for the founder batch. Unknown exact material versions are rejected. This is identity/catalog closure only: it does not establish available amount, compartment, accessibility, transport or energetic sufficiency. Regression coverage for unknown material references remains to be added; CI pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
