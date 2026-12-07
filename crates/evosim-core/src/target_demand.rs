@@ -176,13 +176,21 @@ fn validate_payload(
     unit: &str,
 ) -> Result<(), TargetDemandError> {
     let valid = match (kind, value) {
-        (TargetDemandParameterKind::TargetAmount | TargetDemandParameterKind::ConstituentRequiredAmount, TargetDemandValue::MaterialQuantity(quantity)) => {
+        (TargetDemandParameterKind::TargetAmount, TargetDemandValue::MaterialQuantity(quantity)) => {
             let expected = match quantity.basis() {
                 MaterialQuantityBasis::AmountOfSubstance => "mol",
                 MaterialQuantityBasis::Mass => "kg",
                 MaterialQuantityBasis::Count => "count",
             };
             unit == expected && (has_subject == (domain == TargetDemandDomain::R3FunctionalMachinery))
+        }
+        (TargetDemandParameterKind::ConstituentRequiredAmount, TargetDemandValue::MaterialQuantity(quantity)) => {
+            let expected = match quantity.basis() {
+                MaterialQuantityBasis::AmountOfSubstance => "mol",
+                MaterialQuantityBasis::Mass => "kg",
+                MaterialQuantityBasis::Count => "count",
+            };
+            unit == expected && has_subject
         }
         (TargetDemandParameterKind::CompositionFraction, TargetDemandValue::Fraction(fraction)) => {
             unit == "1" && has_subject && fraction.is_finite() && (0.0..=1.0).contains(fraction)
