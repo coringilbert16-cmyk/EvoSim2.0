@@ -57,3 +57,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **Verification follow-through:** CI #2193 passed formatting, Clippy with warnings denied, all **279 workspace tests**, and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Phase-volume verification now also includes an explicit synthetic phase transition and public replay rejection; this does not alter the D1–D8 coverage conclusions.
+
+
+**Verification follow-through:** CI #2205 passed formatting, Clippy with warnings denied, all **279 workspace tests**, and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. The AUD-089 transaction now retains the typed phase-volume effect payload and verifies it against the evaluated proposal. This improves shared infrastructure but does not change the D1–D8 route-coverage conclusions.
