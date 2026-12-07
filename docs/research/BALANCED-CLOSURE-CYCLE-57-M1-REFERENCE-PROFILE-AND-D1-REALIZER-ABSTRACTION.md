@@ -92,3 +92,8 @@ The BCC55 read-only Eligible/Blocked/Unresolved evaluator remains the next code 
 6. Integrate eligible proposals with BCC53 accounting and BCC51/BCC52 atomic transaction publication.
 
 No named organism, transporter protein, gene, numerical parameter, or M1 viability claim is selected by this cycle.
+
+
+## 8. Later decision reconciliation — AUD-113 (2026-12-07)
+
+AUD-113 is the later, authoritative design-direction decision for M1/M2: use a scientifically constrained synthetic unicellular phenotype, with no single extant species as the fixed blueprint and maximum evolutionary flexibility as a primary objective. BCC57 remains valid for its narrower D1 conclusion: the glucose-facilitating realizer is represented at an aggregate functional-trait level, and *Zymomonas mobilis* Glf remains a mechanistic/calibration precedent only. The phrase "heterotrophic prokaryotic reference profile" in this record describes the original M1 baseline interpretation; it must not be read as overriding AUD-113 or forbidding evidence-backed alternative modules. Any cross-taxon combination requires the explicit architectural, material, energy, machinery, regulatory and lifecycle compatibility review specified by AUD-113. No species-specific D1 realizer or parameter is authorized.
