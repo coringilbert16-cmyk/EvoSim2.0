@@ -1223,3 +1223,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC97 FM dependency reconciliation (2026-12-07):** Source/board crosswalk confirms all FM-01–FM-13 classes are required in the T0 founder seed. D1's first-operation dependency includes FM-01 boundary context and FM-02 glucose acquisition; D2 uses FM-03 and requires explicit FM-04 product disposition. FM-02/FM-03 remain unranked as first renewal candidates; FM-11 continuity/own-renewal and FM-08/09 parallel structural maintenance remain open. This closes the qualitative seeding/dependency map only, not concrete realizer definitions, routes or D8 execution. See BCC97.
+
+
+**BCC98 target/source evidence audit (2026-12-07):** Reconciled the existing 7.11B.3I/3M/3N/3O/3P calibration cards and BCC13/14 source-form decisions. The E. coli B/r biomass fractions are comparator-only; the membrane geometry formula leaves areal mass unresolved; orthophosphate, glutamine/glutamate, amino-acid and cysteine are candidates with source-specific routes/membership still open. No numerical R3/PG/membrane targets or T0/environmental source membership can be populated without an approved profile evidence scope. See BCC98. Next: establish whether M1 remains organism-agnostic or adopts a reference organism/profile before deriving source-backed aggregate coefficients.
