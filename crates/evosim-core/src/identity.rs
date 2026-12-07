@@ -135,6 +135,7 @@ mod tests {
             GenomeVersionId,
             CapabilityId,
             StructureId,
+            CompartmentId,
             MaterialDefinitionId,
             EnergySourceDefinitionId,
             TransformationDefinitionId,
