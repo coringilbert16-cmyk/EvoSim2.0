@@ -304,3 +304,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC87 public multi-patch atomicity:** One public transaction now updates organism material and two environmental patches' material, phase allocation and phase-volume state together; a later-patch capacity failure rolls back every owner. CI #2223 passed 281 tests, formatting, Clippy and GUI typecheck/build. See `BALANCED-CLOSURE-CYCLE-87-PUBLIC-MULTIPATCH-ATOMICITY.md`.
+
+
+**BCC88 D1 volume/occupancy boundary:** Specialized D1 rejects unsupported phase-volume effect records rather than silently dropping them or inferring volume from molar uptake. The occupancy audit confirms organism patch membership is not volumetric occupancy. CI #2233 passed 282 tests and GUI checks. See `BALANCED-CLOSURE-CYCLE-88-D1-VOLUME-OCCUPANCY-AUDIT.md`.
