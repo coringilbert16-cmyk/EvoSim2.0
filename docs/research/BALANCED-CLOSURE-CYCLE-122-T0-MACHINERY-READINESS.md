@@ -37,3 +37,8 @@ This validates the founder's declared T0 state against the pinned profile. It do
 - [ ] CI verification for the new T0 rejection cases.
 - [ ] Quantitative operational/bootstrap feasibility.
 - [ ] Material/ATP supply and post-T0 renewal closure.
+
+
+## CI correction record
+
+The first CI attempt for the new gate found one strict-Clippy warning (unnecessary_map_or) and two regression-fixture failures because the fixture attached a genome/profile binding to unresolved heritable information. The code now uses Option::is_none_or (the CI toolchain is Rust 1.100), and the fixture supplies an explicit intact heritable carrier in R10 before binding the genome. A new CI run is required to verify these corrections.
