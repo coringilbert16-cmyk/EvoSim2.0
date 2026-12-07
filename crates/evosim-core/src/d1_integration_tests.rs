@@ -1189,6 +1189,34 @@ fn public_simulation_state_commits_balanced_r6_to_product_conversion_atomically(
         "order:test-r6-product-conversion",
     ).unwrap();
 
+    // The specialized intracellular D2 adapter must not silently ignore
+    // environmental phase-volume payloads it does not own.
+    let unsupported_effect = TransformationPhaseVolumeEffect::supported(
+        PATCH,
+        TransformationPhaseVolumeCategory::Aqueous,
+        TransformationPhaseVolumeDirection::Decrease,
+        VolumeCubicMetre::new(0.001).unwrap(),
+        "change:d2-unowned-environment-volume",
+        "test:unsupported-d2-volume-basis",
+        "test:d2-intracellular-route",
+    ).unwrap();
+    let unsupported_transaction = transaction.clone()
+        .with_phase_volume_effects(std::slice::from_ref(&unsupported_effect));
+    let mut rejected_state = fixture.state.clone();
+    let mut rejected_request = request.clone();
+    let mut rejected_execution = execution.clone();
+    let result = rejected_state.commit_r6_product_conversion(
+        &proposal,
+        resulting.clone(),
+        &mut rejected_request,
+        &mut rejected_execution,
+        unsupported_transaction,
+    );
+    assert_eq!(result, Err(crate::MaterialConversionCommitError::UnsupportedPhaseVolumeEffect));
+    assert_eq!(rejected_state, fixture.state);
+    assert_eq!(rejected_request, request);
+    assert_eq!(rejected_execution, execution);
+
     let receipt = fixture.state.commit_r6_product_conversion(
         &proposal,
         resulting.clone(),
