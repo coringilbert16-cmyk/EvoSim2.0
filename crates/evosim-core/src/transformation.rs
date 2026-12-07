@@ -2691,4 +2691,70 @@ mod tests {
     }
 
 
+    fn multi_material_transfer_fixture(proton_output: f64) -> (TransformationDefinition, TransformationProposal) {
+        let profile = ProfileId::new("profile:multi-transfer-test").unwrap();
+        let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:test-lactate").unwrap(), 1).unwrap();
+        let proton = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:test-proton").unwrap(), 1).unwrap();
+        let amount = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
+        let input_lactate = TransformationInputPort::new(
+            "lactate-in", TransformationAccountingLocation::OrganismProductInventory,
+            lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap();
+        let input_proton = TransformationInputPort::new(
+            "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
+            proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(2, 1).unwrap()).unwrap();
+        let output_lactate = TransformationOutputPort::new(
+            "lactate-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap();
+        let output_proton = TransformationOutputPort::new(
+            "proton-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(2, 1).unwrap()).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.multi-material-symport").unwrap(), 1,
+            profile, TransformationFunctionalCategory::AcquisitionAndRelease,
+            "Move two distinct material identities together without conversion.",
+            vec![input_lactate, input_proton], vec![output_lactate, output_proton], vec![],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request_id = OperationRequestId::new("request:multi-material-symport").unwrap();
+        let snapshot = SnapshotId::new("snapshot:multi-material-symport").unwrap();
+        let proposal = TransformationProposal::new_with_port_effects(
+            request_id, definition.id().clone(), 1, snapshot, amount(0.25),
+            vec![
+                TransformationInputEffect::new("lactate-in", "organism:test/products", lactate.clone(), amount(0.25)).unwrap(),
+                TransformationInputEffect::new("proton-in", "organism:test/cytosol", proton.clone(), amount(0.5)).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new("lactate-out", "patch:test", lactate, amount(0.25)).unwrap(),
+                TransformationOutputEffect::new("proton-out", "patch:test", proton, amount(proton_output)).unwrap(),
+            ],
+            vec![], TransformationAtpEffect::neutral(),
+        ).unwrap();
+        (definition, proposal)
+    }
+
+    #[test]
+    fn multi_material_identity_transfer_accepts_balanced_co_transport() {
+        let (definition, proposal) = multi_material_transfer_fixture(0.5);
+        assert_eq!(validate_proposal(&definition, &proposal, None), Ok(()));
+    }
+
+    #[test]
+    fn multi_material_identity_transfer_rejects_unbalanced_species_quantity() {
+        let (definition, proposal) = multi_material_transfer_fixture(0.4);
+        assert_eq!(
+            validate_proposal(&definition, &proposal, None),
+            Err(TransformationEvaluationReason::IdentityTransferMismatch),
+        );
+    }
+
 }
