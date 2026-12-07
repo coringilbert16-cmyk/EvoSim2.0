@@ -4877,3 +4877,8 @@ Public generic transformation regression now transfers one organism-owned resour
 ### BCC88 D1 volume boundary + occupancy audit — 2026-12-07
 
 The specialized D1 commit path now rejects any transaction carrying phase-volume effect records because its physical-volume contract is not established; it does not infer a volume delta from molar glucose uptake or silently discard supplied effects. Regression confirms state, request and execution remain unchanged on rejection. CI #2233 passed **282 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `99ec2e8a9a49be4d88cec20e653201896675fc96`. This is not a claim of zero volume effect or completed D1 feasibility. SpatialOccupancy is only a patch-membership/collision index; no authoritative organism/structure volume allocation currently maps to PatchPhaseVolumes.other_occupied. Keep that overlap/double-counting gap open pending an approved ownership/geometry contract. See BCC88.
+
+
+### BCC89 D1 transport-extent audit — 2026-12-07
+
+D1's current evaluator is an evidence/prerequisite gate, not a quantitative flux calculation. The run-pinned response-law reference contains law ID/version/domain metadata but no executable function; proposal construction accepts a separately supplied derived molar extent and checks positivity/profile/unit/external-pool bounds, without proving derivation from response law, activity gradient, membrane area, time interval or transporter capacity. D1 therefore remains a bounded proposal/atomic-accounting pathway, not a predictive transport model. Do not invent kinetics or parameters; define the approved response-law contract and evaluated extent record first. See BCC89.
