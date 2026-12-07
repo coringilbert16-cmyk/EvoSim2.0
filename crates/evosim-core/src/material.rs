@@ -862,6 +862,14 @@ mod tests {
             ElementalMassComposition::new(vec![fraction("C", 0.4)], "source", "context").unwrap_err(),
             MaterialDefinitionError::ElementalMassCompositionDoesNotSumToOne,
         );
+        assert_eq!(
+            ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("H", 0.6)], "", "context").unwrap_err(),
+            MaterialDefinitionError::EmptyElementalMassCompositionSource,
+        );
+        assert_eq!(
+            ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("H", 0.6)], "source", " ").unwrap_err(),
+            MaterialDefinitionError::EmptyElementalMassCompositionContext,
+        );
     }
 
     #[test]
