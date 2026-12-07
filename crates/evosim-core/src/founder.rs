@@ -132,6 +132,90 @@ mod tests {
         .unwrap()
     }
 
+    fn profile_bound_founder_with_expression(
+        relative_abundance: f64,
+    ) -> (FounderSeedEnvelope, crate::profile::ProfileCatalog, CatalogVersionId, u32) {
+        use crate::{
+            capability::{CapabilityExpressionState, CapabilityRealizerDefinition, EvidenceValue},
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::{GenomeId, GenomeVersionId},
+            organism::{GenomeProfileBinding, OrganismInformationContents},
+            profile::{CapabilityRequirement, ProfileCatalog, ProfileDefinition},
+        };
+        let profile_id = ProfileId::new("profile:t0-machinery-readiness").unwrap();
+        let capability_id = CapabilityId::new("capability:glucose-uptake").unwrap();
+        let provenance = |unit: &str| ParameterProvenance::new(
+            unit, "test evidence", "fixture evidence for T0 gate", profile_id.clone(),
+        ).unwrap();
+        let definition = CapabilityRealizerDefinition::new(
+            capability_id.clone(), 1, profile_id.clone(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            EvidenceValue::new(ParameterStatus::Unresolved, None, provenance("material identity"), &profile_id).unwrap(),
+            EvidenceValue::new(ParameterStatus::Unresolved, None, provenance("law reference"), &profile_id).unwrap(),
+        ).unwrap();
+
+        let original = partial_m1_organism();
+        let instance = crate::capability::CapabilityInstanceState::new(
+            &definition,
+            StructureId::new("structure:membrane").unwrap(),
+            CapabilityExpressionState::new(
+                ParameterStatus::Approved, Some(relative_abundance), provenance("1"), &profile_id,
+            ).unwrap(),
+        ).unwrap();
+        let machinery = original.machinery().clone()
+            .with_capability_instances(vec![instance]).unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Unresolved, original.materials(),
+        ).unwrap().with_profile_binding(GenomeProfileBinding::new(
+            GenomeId::new("genome:t0-readiness").unwrap(),
+            GenomeVersionId::new("genome-version:t0-readiness").unwrap(),
+            profile_id.clone(),
+        )).unwrap();
+        let organism = OrganismStateAggregate::new(
+            original.organism_id().clone(), original.spatial_state().clone(),
+            original.materials().clone(), original.structures().clone(),
+            machinery, information, original.condition().clone(),
+        ).unwrap();
+        let provenance = FounderSeedProvenance::new(FounderSeedProvenanceContents::Present(vec![
+            FounderMaterialProvenance::new(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:composite-seed").unwrap(), 1).unwrap(),
+                FounderMaterialOrigin::AbioticCompositeStock,
+            ),
+            FounderMaterialProvenance::new(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:membrane-composition").unwrap(), 1).unwrap(),
+                FounderMaterialOrigin::BiologicalFounderSeed,
+            ),
+        ])).unwrap();
+        let envelope = FounderSeedEnvelope::new(
+            RunId::new("run:t0-machinery-readiness").unwrap(), profile_id.clone(),
+            organism, provenance,
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id, 1, vec![definition]).unwrap()
+            .with_required_capabilities(vec![CapabilityRequirement::new(capability_id, 1).unwrap()]).unwrap()
+            .with_required_machinery_classes(vec![FunctionalMachineryClass::Fm02GlucoseAcquisition]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:t0-machinery-readiness").unwrap();
+        let catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        (envelope, catalog, catalog_version, 1)
+    }
+
+    #[test]
+    fn founder_profile_requires_positive_execution_ready_capability_expression() {
+        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.0);
+        assert_eq!(
+            crate::founder_profile::validate_founder_profile(
+                &envelope, &catalog, &catalog_version, version,
+            ),
+            Err(crate::founder_profile::FounderProfileError::RequiredCapabilityNotExpressed),
+        );
+        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.5);
+        assert_eq!(
+            crate::founder_profile::validate_founder_profile(
+                &envelope, &catalog, &catalog_version, version,
+            ),
+            Ok(()),
+        );
+    }
+
     #[test]
     fn m1_requirements_block_missing_structure_and_functional_machinery_classes() {
         let requirements = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap());
