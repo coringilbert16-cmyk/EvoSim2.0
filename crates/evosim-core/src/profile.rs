@@ -104,6 +104,8 @@ pub enum TargetDemandSeedStockBindingError {
     TargetSlotNotRequired,
     TargetDeclarationMissing,
     TargetConstituentMissingOrUnresolved,
+    TargetConstituentRequiredAmountMissingOrUnresolved,
+    AllocationBelowRequiredQuantityOrBasisMismatch,
     MaterialMismatch,
     DuplicateTargetSlot,
     ConflictingSupplyRoutes,
@@ -516,6 +518,28 @@ impl ProfileDefinition {
                 Some(TargetDemandValue::MaterialReference(reference)) if parameter.is_execution_ready() && reference == binding.material() => {}
                 Some(TargetDemandValue::MaterialReference(_)) => return Err(TargetDemandSeedStockBindingError::MaterialMismatch),
                 _ => return Err(TargetDemandSeedStockBindingError::TargetConstituentMissingOrUnresolved),
+            }
+            let required_amount_slot_present = required_slots.iter().any(|slot|
+                slot.domain() == binding.target_slot().domain()
+                    && slot.kind() == TargetDemandParameterKind::ConstituentRequiredAmount
+                    && slot.subject() == binding.target_slot().subject()
+            );
+            let required_amount = declaration.parameters().iter().find(|parameter|
+                parameter.domain() == binding.target_slot().domain()
+                    && parameter.kind() == TargetDemandParameterKind::ConstituentRequiredAmount
+                    && parameter.subject() == binding.target_slot().subject()
+            ).and_then(|parameter| match parameter.value() {
+                Some(TargetDemandValue::MaterialQuantity(quantity)) if parameter.is_execution_ready() => Some(*quantity),
+                _ => None,
+            });
+            if !required_amount_slot_present || !required_amount.is_some_and(|required|
+                binding.allocated_quantity().checked_sub(required).is_ok()
+            ) {
+                return Err(if required_amount_slot_present && required_amount.is_some() {
+                    TargetDemandSeedStockBindingError::AllocationBelowRequiredQuantityOrBasisMismatch
+                } else {
+                    TargetDemandSeedStockBindingError::TargetConstituentRequiredAmountMissingOrUnresolved
+                });
             }
         }
         Ok(())
