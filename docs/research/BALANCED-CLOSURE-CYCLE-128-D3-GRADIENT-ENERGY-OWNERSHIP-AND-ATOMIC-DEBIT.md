@@ -53,3 +53,8 @@ This contract does not select a transporter, proton:lactate ratio, kinetic law, 
 ## Scope
 
 BCC128 specifies the missing owner and transaction boundary only. It does not claim D3 runtime execution, local pH/chemistry response, or M1 viability. The next implementation is the quantity-bearing state owner and its integration into the shared candidate-staging/atomic-commit path, followed by the acceptance tests above.
+
+
+### BCC128 implementation update — gradient reserve state owner
+
+Added a finite joule-denominated reserve owner to organism material state, pinned to organism/profile/proton material version/snapshot and validated against the containing organism/profile. Explicit debit creates a positive remaining balance at the resulting snapshot; no ATP conversion or replenishment is implied. This closes the typed owner representation only. D3's reserve initialization, coupled material/energy staging, stale-evidence check at operation entry and all-or-none transaction remain open; D3 is not executable.
