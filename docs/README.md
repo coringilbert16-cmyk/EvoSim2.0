@@ -284,3 +284,6 @@ See [BCC84](research/BALANCED-CLOSURE-CYCLE-84-PUBLIC-PRODUCT-TO-ENVIRONMENT-REL
 ### BCC85 — Phase-volume runtime integration
 
 See [BCC85](research/BALANCED-CLOSURE-CYCLE-85-PHASE-VOLUME-RUNTIME-INTEGRATION-AUDIT.md). Adds typed phase-volume proposal effects and candidate application with fail-closed unresolved/absent-ledger/underflow handling and fixed-capacity validation. Initial runtime slice passed CI; durable causal provenance and public paired material-plus-volume transaction acceptance remain open.
+
+
+**BCC85 verification follow-through:** Public paired material-plus-phase-volume success and single-patch capacity rollback are now verified. CI #2168 passed 276 workspace tests, formatting, Clippy and GUI typecheck/build. Multi-patch, phase-transition, durable causal effect records, retry and occupancy non-overlap remain open.
