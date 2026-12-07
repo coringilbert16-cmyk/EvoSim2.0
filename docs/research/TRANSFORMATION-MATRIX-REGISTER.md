@@ -4909,3 +4909,6 @@ The shared Transformation Engine now supports complete heterogeneous material co
 ### BCC94 D5 source chemistry versus shared accounting — 2026-12-07
 
 BCC93's mass-fraction extension was checked against approved M1 source directions. It covers complete heterogeneous physical mixtures only; it does not balance chemical transformations of glutamine/glutamate, ammonium, orthophosphate, cysteine or amino acids, nor convert their mass quantities to molar elemental totals. The shared engine now has negative-path regression guards rejecting chemically defined mass quantities through the heterogeneous path and mixed mass/molar ledgers. No molecular weights, species forms or reaction equations were invented. Further shared-contract changes are gated on exact pinned source material definitions, composition, sourced molar-mass basis where needed, selected target demands and complete route effects. See BCC94.
+
+
+BCC94 verification — CI #47848276075 passed on code commit c7b59624cd5763ead56aadb6567279525a82f6f8: 284 workspace Rust tests, formatting, Clippy with warnings denied, and GUI typecheck/build. Chemical mass quantities and mixed mass/molar ledgers now have verified fail-closed regression coverage. This does not close D5 chemistry.

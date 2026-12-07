@@ -1415,3 +1415,6 @@ The shared conversion validator now supports complete heterogeneous compositions
 ### BCC94 D5 source-chemistry/accounting boundary — 2026-12-07
 
 Checked BCC93 against approved source directions: staged-hybrid nitrogen (glutamine/glutamate candidates, optional ammonium assimilation), orthophosphate-primary phosphorus, cysteine-primary reduced sulfur, selective amino-acid supply, and finite T0 composite stock. BCC93 supports complete heterogeneous mass-fraction constituent accounting only. It does not provide elemental reaction balancing or mass↔mole conversion for chemically defined source species. Added fail-closed regression guards for chemical mass quantities and mixed mass/molar ledgers. Exact source material definitions/forms, elemental composition, sourced molar-mass basis where required, selected founder demand and complete route effects are still prerequisites. No D5 route/M1 viability claim. See BCC94.
+
+
+BCC94 verification update — CI #47848276075 passed on c7b59624cd5763ead56aadb6567279525a82f6f8: `cargo fmt`, Clippy with warnings denied, 284 workspace Rust tests, GUI typecheck/build. This verifies the negative-path guards only; exact source chemistry and D5 route closure remain open.

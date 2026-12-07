@@ -325,3 +325,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC94 D5 source-chemistry boundary:** Audit of the approved nitrogen, orthophosphate, cysteine, selective amino-acid and T0-composite directions confirms BCC93 only covers complete heterogeneous mass-fraction constituent accounting. It does not provide chemical reaction balancing or mass↔mole conversion for chemically defined sources. Regression guards now reject chemical mass quantities and mixed mass/molar ledgers rather than infer missing chemistry. Exact material definitions and sourced composition/molar-mass bases must precede any broader shared-contract change. See research/BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md.
+
+
+**BCC94 verification:** CI #47848276075 passed on code commit c7b59624cd5763ead56aadb6567279525a82f6f8: 284 workspace Rust tests, formatting, Clippy with warnings denied, and GUI typecheck/build. The new negative-path guards ensure chemically defined mass quantities and mixed mass/molar ledgers fail closed. BCC94 does not select D5 chemistry or close a biological route.

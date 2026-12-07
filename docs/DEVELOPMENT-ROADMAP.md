@@ -1211,3 +1211,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC94 source-chemistry gate (2026-12-07):** Checked BCC93 against the approved staged-hybrid nitrogen, orthophosphate-primary, cysteine-primary, selective amino-acid and T0-composite source directions. BCC93 covers complete heterogeneous mass-fraction constituent accounting only; it does not balance chemical reactions or convert chemically defined mass quantities to molar elemental totals. Regression guards reject chemically defined mass quantities and mixed mass/molar ledgers. Next: pin exact material identities/forms, compositions, sourced molar-mass basis where required, founder target demands and complete route effects before extending the shared contract. No D5 biological route or M1 viability is claimed. See BCC94.
+
+
+**BCC94 verification update (2026-12-07):** CI #47848276075 passed on c7b59624cd5763ead56aadb6567279525a82f6f8: formatting, Clippy with warnings denied, 284 workspace Rust tests, and GUI typecheck/build. Chemical mass and mixed mass/molar accounting rejection guards are verified. The D5 source chemistry gate remains open; no D5 route or M1 viability item is closed.

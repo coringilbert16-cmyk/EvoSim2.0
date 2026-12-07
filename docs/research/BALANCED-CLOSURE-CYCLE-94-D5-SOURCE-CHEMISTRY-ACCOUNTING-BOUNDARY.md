@@ -2,7 +2,7 @@
 
 **Record:** BCC94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY-01  
 **Date:** 2026-12-07  
-**Status:** Source-contract audit complete; fail-closed regression guards added; no unsupported chemistry or molecular-weight model introduced.
+**Status:** Source-contract audit complete; fail-closed regression guards implemented and CI verified; no unsupported chemistry or molecular-weight model introduced.
 
 ## 1. Purpose
 
@@ -35,13 +35,22 @@ Two negative-path regression assertions now protect the boundary:
 
 The existing BCC93 positive-path regression continues to cover complete heterogeneous mass-fraction partitioning, declared-ledger mismatch rejection and partial-composition rejection. The existing molar elemental accounting path remains unchanged.
 
-## 5. Why no further chemistry model was added
+## 5. Verification
+
+CI run [#47848276075](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47848276075) passed on code commit `c7b59624cd5763ead56aadb6567279525a82f6f8`:
+
+- `cargo fmt`
+- Clippy with warnings denied
+- 284 workspace Rust tests
+- GUI typecheck and build
+
+## 6. Why no further chemistry model was added
 
 The approved source directions do not yet select the exact material-definition instances, protonation/hydration forms, molar-mass values, target-demand vectors, chemical reactions, route yields, cofactor/redox effects or transport realizers needed to define a scientifically grounded mass-to-mole or chemical-reaction accounting contract.
 
 Adding generic molecular weights or converting arbitrary mass quantities to elemental totals now would manufacture missing biological/chemical parameters. Adding a D5-only ledger would also violate the established shared-engine architecture. The correct current behavior is to reject unresolved chemical mass accounting and retain the shared constituent/atomic-commit boundary.
 
-## 6. Next implementation gate
+## 7. Next implementation gate
 
 Before broadening the shared contract, select and pin the minimum actual material-definition set needed by the already-approved M1 source policies and selected founder target demands. For each exact definition, establish:
 
@@ -56,6 +65,6 @@ Before broadening the shared contract, select and pin the minimum actual materia
 
 Only then decide whether the shared contract needs a typed mass-to-mole composition representation, a more general composition basis, or no new abstraction. Do not infer source suitability from catalog presence.
 
-## 7. Explicitly open
+## 8. Explicitly open
 
 Exact nitrogen source membership and ammonium-assimilation capability; orthophosphate transporter/coupling; cysteine transporter/coupling; external amino-acid subset; founder R3/PG/membrane target-demand declarations; exact T0 composite recipe; source chemical definitions; molecular masses; D5 reactions and coproducts; ATP/redox; capacities/kinetics; and executable D5→D6 pathways remain open. M1 remains unproven.
