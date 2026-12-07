@@ -85,6 +85,9 @@ impl TargetDemandParameter {
         if !role_is_valid_for_domain(domain, kind) {
             return Err(TargetDemandError::InvalidParameterForDomain);
         }
+        if !subject_is_valid_for_role(domain, kind, subject.is_some()) {
+            return Err(TargetDemandError::SubjectScopeMismatch);
+        }
         if let Some(payload) = &value {
             validate_payload(domain, kind, subject.is_some(), payload, provenance.unit_symbol())?;
         }
@@ -128,6 +131,26 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::LipidClass),
+    }
+}
+
+fn subject_is_valid_for_role(
+    domain: TargetDemandDomain,
+    kind: TargetDemandParameterKind,
+    has_subject: bool,
+) -> bool {
+    match kind {
+        TargetDemandParameterKind::TargetAmount => {
+            has_subject == (domain == TargetDemandDomain::R3FunctionalMachinery)
+        }
+        TargetDemandParameterKind::CompositionFraction
+        | TargetDemandParameterKind::TargetCoefficient
+        | TargetDemandParameterKind::MachineryClass
+        | TargetDemandParameterKind::LipidClass => has_subject,
+        TargetDemandParameterKind::CompositionBasis
+        | TargetDemandParameterKind::RenewalMode
+        | TargetDemandParameterKind::PeptidoglycanChemotype
+        | TargetDemandParameterKind::BridgeDescriptor => !has_subject,
     }
 }
 
@@ -228,6 +251,7 @@ pub enum TargetDemandError {
     ResolvedParameterMissingValue,
     PayloadKindOrUnitMismatch,
     InvalidParameterForDomain,
+    SubjectScopeMismatch,
     DuplicateParameterId,
     DuplicateParameterSlot,
 }
@@ -243,6 +267,7 @@ impl std::fmt::Display for TargetDemandError {
             Self::ResolvedParameterMissingValue => f.write_str("resolved target-demand parameter must carry a value"),
             Self::PayloadKindOrUnitMismatch => f.write_str("target-demand value kind, component scope or unit does not match its parameter role"),
             Self::InvalidParameterForDomain => f.write_str("target-demand parameter role is not valid for its target domain"),
+            Self::SubjectScopeMismatch => f.write_str("target-demand parameter subject does not match its scalar or component-scoped role"),
             Self::DuplicateParameterId => f.write_str("target-demand parameter IDs must be unique within a declaration"),
             Self::DuplicateParameterSlot => f.write_str("target-demand domain/role/subject slots must be unique"),
         }
@@ -271,7 +296,7 @@ mod tests {
             ParameterId::new("demand:r3:target-amount").unwrap(),
             TargetDemandDomain::R3FunctionalMachinery,
             TargetDemandParameterKind::TargetAmount,
-            None,
+            Some("FM-02".to_owned()),
             ParameterStatus::Unresolved,
             None,
             provenance(&profile, "mol"),
@@ -408,6 +433,25 @@ mod tests {
         ).unwrap();
         assert_eq!(coefficient.subject(), Some("D-Ala-D-Ala"));
         assert!(!coefficient.is_execution_ready());
+    }
+
+
+    #[test]
+    fn unresolved_component_parameters_still_require_their_component_key() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            TargetDemandParameter::new(
+                ParameterId::new("demand:r3:fraction:missing-subject").unwrap(),
+                TargetDemandDomain::R3FunctionalMachinery,
+                TargetDemandParameterKind::CompositionFraction,
+                None,
+                ParameterStatus::Unresolved,
+                None,
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap_err(),
+            TargetDemandError::SubjectScopeMismatch,
+        );
     }
 
 }
