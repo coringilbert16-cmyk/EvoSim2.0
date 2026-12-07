@@ -6,7 +6,6 @@
 //! required fields are approved/derived and identify the same profile.
 
 use crate::capability::{CapabilitySubstrateReference, EvidenceValue, TransportResponseLawReference};
-use crate::configuration::ParameterStatus;
 use crate::identity::{CapabilityId, ProfileId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
