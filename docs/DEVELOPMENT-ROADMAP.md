@@ -1341,3 +1341,6 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC120 — Required capability-to-machinery closure (2026-12-07):** Profile catalog construction now rejects any required capability whose exact versioned realizer's machinery class is absent from the profile's required machinery manifest. Positive and negative regression cases added. This closes only the declared dependency edge; T0 machinery instantiation/activation, transformation prerequisite closure, machinery synthesis/renewal and bootstrap sufficiency remain open. CI pending. See [BCC120](research/BALANCED-CLOSURE-CYCLE-120-REQUIRED-CAPABILITY-MACHINERY-CLOSURE.md).
+
+
+**BCC121 — Required transformation-to-capability closure (2026-12-07):** Profile catalog construction now resolves every capability ID/version required by each exact required transformation and rejects missing definitions or capabilities not declared founder-required. Combined with BCC120, the static manifest chain is required transformation → exact required capability realizer → required machinery class. This does not establish T0 machinery presence/activation, material/temporal handoffs, finite synthesis/renewal supply or bootstrap feasibility. Regression coverage added; CI verification pending. See [BCC121](research/BALANCED-CLOSURE-CYCLE-121-REQUIRED-TRANSFORMATION-CAPABILITY-CLOSURE.md).
