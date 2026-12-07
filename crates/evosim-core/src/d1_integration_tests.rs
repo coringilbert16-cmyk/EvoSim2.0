@@ -288,14 +288,24 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
         profile.clone(),
         TransformationFunctionalCategory::AcquisitionAndRelease,
         "Test-only transfer split across two explicitly named environmental patch owners.",
-        vec![TransformationInputPort::new(
-            "product-source",
-            TransformationAccountingLocation::OrganismProductInventory,
-            lactate.clone(),
-            MaterialQuantityBasis::AmountOfSubstance,
-            true,
-            TransformationInputDisposition::Transferred,
-        ).unwrap()],
+        vec![
+            TransformationInputPort::new(
+                "product-source-a",
+                TransformationAccountingLocation::OrganismProductInventory,
+                lactate.clone(),
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap(),
+            TransformationInputPort::new(
+                "product-source-b",
+                TransformationAccountingLocation::OrganismProductInventory,
+                lactate.clone(),
+                MaterialQuantityBasis::AmountOfSubstance,
+                true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap(),
+        ],
         vec![
             TransformationOutputPort::new(
                 "environmental-output-a",
@@ -1491,9 +1501,14 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         definition.version(),
         basis,
         total,
-        vec![TransformationInputEffect::new(
-            "product-source", format!("{ORGANISM}/products"), lactate.clone(), total,
-        ).unwrap()],
+        vec![
+            TransformationInputEffect::new(
+                "product-source-a", format!("{ORGANISM}/products"), lactate.clone(), half,
+            ).unwrap(),
+            TransformationInputEffect::new(
+                "product-source-b", format!("{ORGANISM}/products"), lactate.clone(), half,
+            ).unwrap(),
+        ],
         vec![
             TransformationOutputEffect::new(
                 "environmental-output-a", PATCH, lactate.clone(), half,
