@@ -1,6 +1,6 @@
 # BCC126 — Multi-material identity-preserving transfer
 
-**Status:** Implemented; CI verification pending  
+**Status:** Implemented; CI verified  
 **Date:** 2026-12-07
 
 ## Why this was needed
@@ -21,4 +21,4 @@ This generic transfer contract enables lactate and proton to move together in on
 
 ## Verification
 
-CI run 47917266658 is running on the commit that adds this contract and regression coverage. Record the result after completion.
+CI run **47917745035** passed formatting, Clippy with warnings denied, **336 workspace tests**, and GUI typecheck/build. A follow-up correction aligned the negative regression with the earlier stoichiometric-extent validation result; CI run **47918247695** then passed formatting, Clippy, **337 workspace tests**, and GUI typecheck/build.
