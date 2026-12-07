@@ -511,7 +511,7 @@ fn founder_organism(
     ).unwrap().with_cytosol_state(cytosol).unwrap()
 }
 
-fn request(id: &str, definition: &str, input: &str, target: &str) -> OperationRequest {
+fn request(id: &str, definition: &str, input: &str, target: impl Into<String>) -> OperationRequest {
     OperationRequest::new(
         OperationRequestId::new(id).unwrap(),
         TransformationDefinitionId::new(definition).unwrap(),
