@@ -330,7 +330,7 @@ mod tests {
         request.record_outcome(OperationRequestOutcome::Committed).expect("outcome");
         let mut execution = OperationExecution::new(
             id("operation-execution-1", OperationExecutionId::new),
-            request_id,
+            request_id.clone(),
             Some(attempt_id.clone()),
             "test:evaluation-context",
         ).expect("execution");
