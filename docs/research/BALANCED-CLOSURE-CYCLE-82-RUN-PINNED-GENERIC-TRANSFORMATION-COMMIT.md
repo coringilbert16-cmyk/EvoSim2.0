@@ -28,6 +28,7 @@ This is an intentional invariant guard, not a new pathway rule.
 Four public-path integration tests exercise:
 
 - successful environmental material debit and acquired-material credit;
+- two independent input ports and two independent output ports committed as one operation, with both environmental phase allocations debited and one authoritative acquired-material entry updated;
 - insufficient source material rejected without changing state, request or execution history;
 - a constituent-balanced test conversion that credits the explicitly named organism ATP reserve;
 - insufficient ATP rejected without publishing the otherwise valid material debit/credit.
@@ -36,11 +37,11 @@ The ATP conversion uses synthetic, test-only material definitions and a test-onl
 
 ## Verification
 
-CI [run #2121](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47822697094), commit `0b9e26d62d835f8bce15096a4a1ba547bc2424b`, passed:
+CI [run #2129](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47824190920), commit `b2200fbe798e62c19e9ecdd8909e91a9286f1761`, passed:
 
 - `cargo fmt --all`;
 - Clippy with warnings denied;
-- all **269 workspace tests**;
+- all **270 workspace tests**;
 - GUI typecheck and build.
 
 ## Remaining work
