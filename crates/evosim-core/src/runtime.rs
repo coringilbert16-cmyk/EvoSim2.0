@@ -1552,6 +1552,36 @@ mod tests {
         ).unwrap()
     }
 
+    fn world_with_phase_volumes() -> World {
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            Vec::new(),
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.2).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            VolumeCubicMetre::new(0.05).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            Some(VolumeCubicMetre::new(0.2).unwrap()),
+        ).unwrap());
+        World::new(
+            WorldId::new("world:volume-test").unwrap(),
+            geometry,
+            BoundaryCondition::Closed,
+            vec![patch],
+        ).unwrap()
+    }
+
     fn world() -> World {
         world_with_phase(Some(PatchMaterialPhase::Aqueous))
     }
@@ -2570,6 +2600,82 @@ mod tests {
             .pool(InternalResourceType::UsableCarbohydrates).contents() else { panic!("R6 should be present") };
         assert_eq!(entries[0].quantity(), receipt.quantity());
         assert_eq!(execution.events().len(), 1);
+    }
+
+    #[test]
+    fn supported_phase_volume_effect_updates_the_declared_patch_category() {
+        let mut runtime = SimulationRuntimeState::new(world_with_phase_volumes());
+        let effect = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(0.05).unwrap(),
+            "test:explicit-aggregate-volume-basis",
+            "test:fixture-evidence",
+        ).unwrap();
+
+        runtime.apply_transformation_phase_volume_effect(&effect).unwrap();
+
+        let volumes = runtime.world().patches()[0].phase_volumes().unwrap();
+        assert_eq!(volumes.aqueous().value(), 0.25);
+        assert_eq!(volumes.mineral_solid().value(), 0.1);
+    }
+
+    #[test]
+    fn phase_volume_effect_rejects_underflow_and_capacity_overflow_without_mutation() {
+        let mut runtime = SimulationRuntimeState::new(world_with_phase_volumes());
+        let before = runtime.world().clone();
+        let underflow = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Decrease,
+            VolumeCubicMetre::new(0.3).unwrap(),
+            "test:explicit-aggregate-volume-basis",
+            "test:fixture-evidence",
+        ).unwrap();
+        assert_eq!(
+            runtime.apply_transformation_phase_volume_effect(&underflow),
+            Err(RuntimeStateError::PhaseVolumeUnderflow),
+        );
+        assert_eq!(runtime.world(), &before);
+
+        let overflow = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(2.0).unwrap(),
+            "test:explicit-aggregate-volume-basis",
+            "test:fixture-evidence",
+        ).unwrap();
+        assert!(matches!(
+            runtime.apply_transformation_phase_volume_effect(&overflow),
+            Err(RuntimeStateError::Environment(EnvironmentError::PhaseVolumeExceedsCapacity)),
+        ));
+        assert_eq!(runtime.world(), &before);
+    }
+
+    #[test]
+    fn unresolved_phase_volume_effect_blocks_but_explicit_no_effect_is_a_noop() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        let before = runtime.world().clone();
+        let no_effect = crate::transformation::TransformationPhaseVolumeEffect::explicit_no_effect(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            "test:operation-contract-establishes-no-occupancy-change",
+        ).unwrap();
+        runtime.apply_transformation_phase_volume_effect(&no_effect).unwrap();
+        assert_eq!(runtime.world(), &before);
+
+        let unresolved = crate::transformation::TransformationPhaseVolumeEffect::unresolved(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            "test:physical-volume-basis-not-established",
+        ).unwrap();
+        assert_eq!(
+            runtime.apply_transformation_phase_volume_effect(&unresolved),
+            Err(RuntimeStateError::PhaseVolumeEffectUnresolved),
+        );
+        assert_eq!(runtime.world(), &before);
     }
 
 }
