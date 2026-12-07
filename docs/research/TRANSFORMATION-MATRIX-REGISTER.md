@@ -4941,3 +4941,6 @@ The shared material model now optionally records complete, directly characterize
 
 
 **BCC102 provenance/verification update — 2026-12-07:** Complete elemental mass compositions require a non-empty source reference and evidence context, retained on the composition. This provides traceability metadata but does not replace scientific source-quality or uncertainty assessment. CI #2362 passed formatting, Clippy, 301 Rust tests and GUI build on `a87d2b6057f8695a8843222c2f3e358fde90f17b`. Actual D5 routes remain open. See [BCC102](BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
+
+
+**BCC102 public-engine verification — 2026-12-07:** A public Transformation Engine regression now proves that mass-basis elemental conservation is active in the shared port path: conserved C/H/O mass is accepted and an unbalanced product is rejected. CI #2371 passed 301 tests, formatting, Clippy and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
