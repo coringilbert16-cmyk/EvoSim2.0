@@ -147,6 +147,14 @@ mod tests {
     }
 
     #[test]
+    fn m1_founder_requires_a_positive_explicit_t0_atp_reserve() {
+        let blockers = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap())
+            .evaluate(&partial_m1_organism());
+        assert!(blockers.contains(&FounderRequirementBlocker::AtpReserveNotPositive));
+        assert_eq!(FounderRequirementBlocker::AtpReserveNotPositive.domain(), FounderStateDomain::EnergyReserve);
+    }
+
+    #[test]
     fn founder_provenance_distinguishes_biological_seed_from_abiotic_stock() {
         let organism = partial_m1_organism();
         let provenance = FounderSeedProvenance::new(
@@ -691,6 +699,7 @@ pub enum FounderStateDomain {
     HeritableInformationAndCarrier,
     BiologicalCondition,
     AcquiredMaterialInventory,
+    EnergyReserve,
     FounderSeedProvenance,
     FounderMaterialSourceProvenanceAndProfileCompatibility,
     ProfileRequirednessAndBootstrapFeasibility,
@@ -836,6 +845,10 @@ impl M1BaselineRequirements {
             }
         }
 
+        if organism.materials().resources().atp_reserve().amount().value() <= 0.0 {
+            blockers.push(FounderRequirementBlocker::AtpReserveNotPositive);
+        }
+
         match organism.materials().acquired_material().contents() {
             AcquiredMaterialContents::Present(_) if !organism
                 .materials()
@@ -884,6 +897,7 @@ pub enum FounderRequirementBlocker {
     NoFunctionalRealizerForClass(FunctionalMachineryClass),
     AcquiredMaterialStockAbsent,
     AcquiredMaterialStockNotPositive,
+    AtpReserveNotPositive,
     InformationCompromised,
     FounderNotLiving,
 }
@@ -902,6 +916,7 @@ impl FounderRequirementBlocker {
             Self::AcquiredMaterialStockAbsent | Self::AcquiredMaterialStockNotPositive => {
                 FounderStateDomain::AcquiredMaterialInventory
             }
+            Self::AtpReserveNotPositive => FounderStateDomain::EnergyReserve,
             Self::InformationCompromised => FounderStateDomain::HeritableInformationAndCarrier,
             Self::FounderNotLiving => FounderStateDomain::BiologicalCondition,
         }
