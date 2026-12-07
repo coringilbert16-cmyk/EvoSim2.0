@@ -407,6 +407,38 @@ mod tests {
             Ok(()),
         );
 
+        let underallocated = TargetDemandSeedStockBinding::new(
+            slot.clone(), stock_reference.clone(),
+            MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+            "evidence:approved-t0-stock-composition",
+        ).unwrap();
+        let underallocated_profile = profile.with_target_demand_seed_stock_bindings(vec![underallocated]).unwrap();
+        let underallocated_catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:seed-stock-test").unwrap(), vec![underallocated_profile],
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &underallocated_catalog, &material_catalog, std::slice::from_ref(&seed),
+            ),
+            Err(FounderAssessmentError::TargetDemandSeedStockUnavailable),
+        );
+
+        let wrong_basis = TargetDemandSeedStockBinding::new(
+            slot.clone(), stock_reference.clone(),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.1).unwrap()),
+            "evidence:approved-t0-stock-composition",
+        ).unwrap();
+        let wrong_basis_profile = profile.with_target_demand_seed_stock_bindings(vec![wrong_basis]).unwrap();
+        let wrong_basis_catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:seed-stock-test").unwrap(), vec![wrong_basis_profile],
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &wrong_basis_catalog, &material_catalog, std::slice::from_ref(&seed),
+            ),
+            Err(FounderAssessmentError::TargetDemandSeedStockUnavailable),
+        );
+
         let overallocated = TargetDemandSeedStockBinding::new(
             TargetDemandSlot::new(
                 TargetDemandDomain::R3FunctionalMachinery,
