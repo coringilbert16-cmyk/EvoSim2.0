@@ -1445,3 +1445,6 @@ Added optional complete elemental mass composition to chemically defined materia
 
 
 **BCC102 provenance/verification update — 2026-12-07:** Elemental mass composition now requires and retains a non-empty source reference and evidence context. These fields support traceability but do not establish scientific adequacy or uncertainty bounds. CI #2362 / run #47860376211 passed formatting, Clippy with warnings denied, 301 Rust tests and GUI typecheck/build on final code commit `a87d2b6057f8695a8843222c2f3e358fde90f17b`. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
+
+
+**BCC102 public-engine verification — 2026-12-07:** The mass-basis elemental ledger is exercised through the public Transformation Engine, including acceptance of conserved C/H/O mass and rejection of an unbalanced product. CI #2371 / run #47860964980 passed formatting, Clippy, 301 workspace tests and GUI typecheck/build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
