@@ -1849,24 +1849,25 @@ mod tests {
         ).unwrap()
     }
 
-    fn d3_test_contract() -> D3ProtonCoupledExportContract {
-        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
-        let provenance = |unit: &str, label: &str| ParameterProvenance::new(
+    fn d3_test_evidence<T>(profile: &ProfileId, value: T, unit: &str, label: &str) -> EvidenceValue<T> {
+        let provenance = ParameterProvenance::new(
             unit, format!("evidence:{label}"), format!("D3 runtime test evidence: {label}"), profile.clone(),
         ).unwrap();
-        let evidence = |status, value, unit: &str, label: &str| {
-            EvidenceValue::new(status, Some(value), provenance(unit, label), &profile).unwrap()
-        };
+        EvidenceValue::new(ParameterStatus::Approved, Some(value), provenance, profile).unwrap()
+    }
+
+    fn d3_test_contract() -> D3ProtonCoupledExportContract {
+        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
         D3ProtonCoupledExportContract::new(
             profile.clone(),
             CapabilityId::new("capability:d3-export").unwrap(),
             1,
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1).unwrap(),
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
-            evidence(ParameterStatus::Approved, "profile-d3-transporter".to_owned(), "1", "transporter"),
-            evidence(ParameterStatus::Approved, D3ProtonLactateRatio::new(1, 1).unwrap(), "mol/mol", "ratio"),
-            evidence(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable, "direction", "direction"),
-            evidence(ParameterStatus::Approved, TransportResponseLawReference::new(
+            d3_test_evidence(&profile, "profile-d3-transporter".to_owned(), "1", "transporter"),
+            d3_test_evidence(&profile, D3ProtonLactateRatio::new(1, 1).unwrap(), "mol/mol", "ratio"),
+            d3_test_evidence(&profile, D3ProtonGradientDirection::OutwardFavourable, "direction", "direction"),
+            d3_test_evidence(&profile, TransportResponseLawReference::new(
                 "law:d3-runtime-test", 1, "profile-supported D3 runtime test response law",
             ).unwrap(), "1", "response-law"),
         ).unwrap()
@@ -1984,12 +1985,23 @@ mod tests {
         assert_eq!(reserve.snapshot_id(), &next);
 
         let before = runtime.clone();
+        let refreshed_gradient = d3_test_gradient(&next);
         let error = runtime.stage_d3_gradient_energy_debit(
-            &organism_id, &contract, &gradient, &next, SnapshotId::new("snapshot:d3-runtime-after-failure").unwrap(),
+            &organism_id, &contract, &refreshed_gradient, &next,
+            SnapshotId::new("snapshot:d3-runtime-after-failure").unwrap(),
             AmountOfSubstanceMol::new(5.0).unwrap(),
         );
         assert_eq!(
             error,
+            Err(RuntimeStateError::D3GradientReserve(D3ContractError::GradientEnergyReserveInsufficient)),
+        );
+        assert_eq!(runtime, before);
+        assert_eq!(
+            runtime.stage_d3_gradient_energy_debit(
+                &organism_id, &contract, &gradient, &next,
+                SnapshotId::new("snapshot:d3-runtime-stale-attempt").unwrap(),
+                AmountOfSubstanceMol::new(0.5).unwrap(),
+            ),
             Err(RuntimeStateError::D3GradientReserve(D3ContractError::DrivingForceNotExecutionReady)),
         );
         assert_eq!(runtime, before);
