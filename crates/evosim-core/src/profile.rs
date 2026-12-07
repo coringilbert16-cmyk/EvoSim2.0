@@ -230,6 +230,34 @@ impl ProfileDefinition {
     }
 
     pub fn required_transformations(&self) -> &[TransformationRequirement] { &self.required_transformations }
+    fn validate_transformation_dependency(transformations: &[TransformationDefinition], required: &[TransformationRequirement], dependency: &TransformationDependency) -> Result<(), TransformationDependencyError> {
+        let has_required = |id: &TransformationDefinitionId, version: u32| required.iter().any(|r| r.definition_id() == id && r.definition_version() == version);
+        if !has_required(dependency.producer_id(), dependency.producer_version()) { return Err(TransformationDependencyError::ProducerNotRequired); }
+        if !has_required(dependency.consumer_id(), dependency.consumer_version()) { return Err(TransformationDependencyError::ConsumerNotRequired); }
+        let producer = transformations.iter().find(|d| d.id() == dependency.producer_id() && d.version() == dependency.producer_version()).ok_or(TransformationDependencyError::ProducerDefinitionNotFound)?;
+        let consumer = transformations.iter().find(|d| d.id() == dependency.consumer_id() && d.version() == dependency.consumer_version()).ok_or(TransformationDependencyError::ConsumerDefinitionNotFound)?;
+        let output = producer.outputs().iter().find(|p| p.id() == dependency.output_port_id()).ok_or(TransformationDependencyError::OutputPortNotFound)?;
+        let input = consumer.inputs().iter().find(|p| p.id() == dependency.input_port_id()).ok_or(TransformationDependencyError::InputPortNotFound)?;
+        if !output.required() || !input.required() { return Err(TransformationDependencyError::PortNotRequired); }
+        if output.material() != input.material() { return Err(TransformationDependencyError::MaterialMismatch); }
+        if output.quantity_basis() != input.quantity_basis() { return Err(TransformationDependencyError::QuantityBasisMismatch); }
+        if output.location() != input.location() { return Err(TransformationDependencyError::AccountingLocationMismatch); }
+        Ok(())
+    }
+
+    pub fn with_required_transformation_dependencies(mut self, dependencies: Vec<TransformationDependency>) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(dependencies.len());
+        for dependency in &dependencies {
+            if !seen.insert(dependency.clone()) { return Err(ProfileCatalogError::DuplicateRequiredTransformationDependency(dependency.clone())); }
+            Self::validate_transformation_dependency(&self.transformations, &self.required_transformations, dependency)
+                .map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
+        }
+        self.required_transformation_dependencies = dependencies;
+        Ok(self)
+    }
+
+    pub fn required_transformation_dependencies(&self) -> &[TransformationDependency] { &self.required_transformation_dependencies }
+
 
 
     /// Attach one symbolic target-demand declaration to this exact profile version.
