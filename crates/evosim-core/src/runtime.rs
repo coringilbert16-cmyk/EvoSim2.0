@@ -462,8 +462,32 @@ impl SimulationRuntimeState {
                             OrganismProductInventoryContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
                             OrganismProductInventoryContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
                         };
-                        if credit && inventory.capacity_limits().is_none() {
-                            return Err(RuntimeStateError::ProductInventoryCapacityUnresolved);
+                        if credit {
+                            let capacity = inventory.capacity_limit(material_id, material_version)
+                                .ok_or(RuntimeStateError::ProductInventoryCapacityUnresolved)?;
+                            if !capacity.maximum_amount().is_execution_ready() {
+                                return Err(RuntimeStateError::ProductInventoryCapacityUnresolved);
+                            }
+                            let maximum = *capacity.maximum_amount().value()
+                                .ok_or(RuntimeStateError::ProductInventoryCapacityUnresolved)?;
+                            let current = match entries.iter().find(|entry| entry.material_id() == material_id) {
+                                Some(entry) => {
+                                    if entry.material_version() != material_version {
+                                        return Err(RuntimeStateError::MaterialVersionMismatch);
+                                    }
+                                    match entry.quantity() {
+                                        MaterialQuantity::Amount(amount) => amount,
+                                        _ => return Err(RuntimeStateError::ConversionRequiresMolarAmount),
+                                    }
+                                }
+                                None => AmountOfSubstanceMol::new(0.0)?,
+                            };
+                            let MaterialQuantity::Amount(incoming) = quantity else {
+                                return Err(RuntimeStateError::ConversionRequiresMolarAmount);
+                            };
+                            if current.checked_add(incoming)?.value() > maximum.value() {
+                                return Err(RuntimeStateError::ProductInventoryCapacityExceeded);
+                            }
                         }
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = if entries.is_empty() {
