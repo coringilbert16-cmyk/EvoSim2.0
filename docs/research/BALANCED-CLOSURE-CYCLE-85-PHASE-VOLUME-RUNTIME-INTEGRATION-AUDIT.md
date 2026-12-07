@@ -105,3 +105,8 @@ The generic public AUD-089 path now has a successful single-request transfer fro
 ## BCC88 specialized D1 boundary and occupancy audit — 2026-12-07
 
 Specialized D1 now rejects transactions that carry phase-volume effects because no approved physical-volume contract exists for its molar glucose uptake. This does not assert zero volume change. Regression verifies side-effect-free rejection. Audit confirms SpatialOccupancy indexes patch membership only; no authoritative organism/structure volume mapping currently reconciles with PatchPhaseVolumes.other_occupied. CI #2233 passed **282 workspace tests**, formatting, Clippy and GUI typecheck/build on `99ec2e8a9a49be4d88cec20e653201896675fc96`. See BCC88. Physical D1 volume and occupancy non-overlap remain unresolved.
+
+
+## BCC90 specialized D2 volume boundary — 2026-12-07
+
+The intracellular R6-to-product adapter now rejects phase-volume effects on its proposal or transaction because it does not own/stage environmental patch volume. Regression verifies side-effect-free rejection and preserves the valid conversion path. CI #2248 passed 282 tests, formatting, Clippy and GUI typecheck/build on `376cbce8861e50971f45209870a1add0fd5809ca`. Intracellular physical-volume accounting remains separate and unresolved. See BCC90.
