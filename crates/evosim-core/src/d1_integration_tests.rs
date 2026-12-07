@@ -204,7 +204,7 @@ fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefini
 
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
     let glucose = MaterialDefinitionReference::new(
-        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
     ).unwrap();
     TransformationDefinition::new(
         TransformationDefinitionId::new("mvs.test.environment_to_acquired").unwrap(),
@@ -270,7 +270,9 @@ fn environment_configuration(
     let coordinate = PatchCoordinate::new(0, 0);
     let patch_id = PatchId::new(PATCH).unwrap();
     let glucose_id = MaterialDefinitionId::new(GLUCOSE).unwrap();
+    let lactate_id = MaterialDefinitionId::new(LACTATE).unwrap();
     let source_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap());
+    let lactate_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap());
     let phase_volumes = PatchPhaseVolumes::new(
         VolumeCubicMetre::new(2.0).unwrap(),
         VolumeCubicMetre::new(0.0).unwrap(),
@@ -281,7 +283,7 @@ fn environment_configuration(
     let patch = Patch::new(
         patch_id.clone(),
         coordinate,
-        vec![inventory(GLUCOSE, source_quantity)],
+        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity)],
         EnvironmentalConditions::new(
             TemperatureKelvin::new(298.15).unwrap(),
             PhValue::new(7.0).unwrap(),
@@ -292,6 +294,9 @@ fn environment_configuration(
         .with_phase_material_inventories(vec![
             PhaseMaterialInventoryEntry::new(
                 glucose_id.clone(), 1, PatchMaterialPhase::Aqueous, source_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                lactate_id.clone(), 1, PatchMaterialPhase::Aqueous, lactate_quantity,
             ).unwrap(),
         ]).unwrap();
     let world = World::new(
@@ -347,7 +352,7 @@ fn environment_configuration(
 
     let material_metadata = PatchMaterialInventoryMetadata::new(
         PatchMaterialInventoryMetadataInput {
-            patch_id,
+            patch_id: patch_id.clone(),
             material_id: glucose_id,
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
@@ -357,11 +362,23 @@ fn environment_configuration(
             required: true,
         },
     ).unwrap();
+    let lactate_metadata = PatchMaterialInventoryMetadata::new(
+        PatchMaterialInventoryMetadataInput {
+            patch_id,
+            material_id: lactate_id,
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(profile, "mol", "finite aqueous lactate-equivalent source"),
+            required: true,
+        },
+    ).unwrap();
 
     EnvironmentConfiguration::new(metadata, vec![parameter], world)
         .with_patch_condition_metadata(conditions)
         .with_patch_phase_volume_metadata(phase_metadata)
-        .with_patch_material_inventory_metadata(vec![material_metadata])
+        .with_patch_material_inventory_metadata(vec![material_metadata, lactate_metadata])
 }
 
 fn founder_organism(
@@ -958,7 +975,7 @@ fn public_generic_transformation_dispatcher_evaluates_and_commits_multi_owner_ef
     );
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let material = MaterialDefinitionReference::new(
-        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
     ).unwrap();
     let proposal = TransformationProposal::new_with_port_effects(
         request.id().clone(), definition.id().clone(), definition.version(),
@@ -988,11 +1005,11 @@ fn public_generic_transformation_dispatcher_evaluates_and_commits_multi_owner_ef
         })
     ));
     let patch = &fixture.state.world().patches()[0];
-    assert_eq!(patch.material_inventories()[0].quantity(), MaterialQuantity::Amount(
-        AmountOfSubstanceMol::new(4.0).unwrap(),
+    assert_eq!(patch.material_inventories().iter().find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(), MaterialQuantity::Amount(
+        AmountOfSubstanceMol::new(1.0).unwrap(),
     ));
-    assert_eq!(patch.phase_material_inventories().unwrap()[0].quantity(), MaterialQuantity::Amount(
-        AmountOfSubstanceMol::new(4.0).unwrap(),
+    assert_eq!(patch.phase_material_inventories().unwrap().iter().find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(), MaterialQuantity::Amount(
+        AmountOfSubstanceMol::new(1.0).unwrap(),
     ));
     let organism = &fixture.state.runtime_state().organisms()[0];
     let AcquiredMaterialContents::Present(acquired) =
@@ -1000,7 +1017,7 @@ fn public_generic_transformation_dispatcher_evaluates_and_commits_multi_owner_ef
         panic!("generic output credits the acquired-material owner");
     };
     assert_eq!(acquired.len(), 1);
-    assert_eq!(acquired[0].material_id().as_str(), GLUCOSE);
+    assert_eq!(acquired[0].material_id().as_str(), LACTATE);
     assert_eq!(acquired[0].quantity(), quantity);
 }
 
@@ -1022,7 +1039,7 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
         "transaction:generic-insufficient-source",
         &request, &execution, &basis, &resulting, PATCH, ORGANISM,
     );
-    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap());
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap());
     let material = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
     ).unwrap();
