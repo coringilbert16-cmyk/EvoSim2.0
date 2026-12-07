@@ -1368,3 +1368,8 @@ A two-patch regression now verifies phase-volume effect sets stage all-or-none: 
 ### BCC85 phase-transition and replay verification — 2026-12-07
 
 The phase-volume path now has a synthetic explicit phase-transition regression and a public duplicate/replay regression that rejects the second application. CI #2193 passed 279 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Remaining: public multi-patch material-plus-volume transfer, durable causal effect records, and structure/environment occupancy non-overlap. No biological volume rule inferred from the synthetic test.
+
+
+### BCC85 transaction-history payload retention — 2026-12-07
+
+The AUD-089 Transaction now retains the complete typed phase-volume effect payload and public commit requires exact equality with the evaluated proposal. Regression verifies the record in TransactionRegistry history. CI #2205 passed 279 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. This is in-memory snapshot history, not an external durable store. Remaining: public multi-patch material-plus-volume transfer, D1/specialized path reconciliation, structure/environment occupancy non-overlap and external persistence.
