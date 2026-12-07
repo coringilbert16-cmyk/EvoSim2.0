@@ -23,7 +23,10 @@ pub enum FounderProfileError {
     CapabilityInstanceProfileMismatch,
     CapabilityDefinitionNotFound,
     RequiredCapabilityMissing,
+    RequiredCapabilityNotExpressed,
+    RequiredCapabilityRealizerNotFunctional,
     RequiredMachineryClassMissing,
+    RequiredMachineryClassNotFunctional,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -39,7 +42,10 @@ impl std::fmt::Display for FounderProfileError {
             Self::CapabilityInstanceProfileMismatch => f.write_str("founder capability instance is scoped to a different profile"),
             Self::CapabilityDefinitionNotFound => f.write_str("founder capability instance definition/version is absent from the resolved profile"),
             Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),
+            Self::RequiredCapabilityNotExpressed => f.write_str("a required capability has no execution-ready, positive expression state at T0"),
+            Self::RequiredCapabilityRealizerNotFunctional => f.write_str("a required capability realizer is absent, impaired, or hosted by a nonfunctional structure at T0"),
             Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
+            Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
         }
     }
 }
@@ -87,24 +93,63 @@ pub fn validate_founder_profile(
         }
     }
 
-    for required_class in profile.required_machinery_classes() {
-        let class_present = match envelope.organism().machinery().contents() {
-            crate::organism::FunctionalMachineryContents::Present(realizers) =>
-                realizers.iter().any(|realizer| realizer.class() == *required_class),
-            crate::organism::FunctionalMachineryContents::Unresolved => false,
-        };
-        if !class_present {
+    let structures = match envelope.organism().structures().structures() {
+        crate::organism::OrganismStructureContents::Present(structures) => structures,
+        crate::organism::OrganismStructureContents::Unresolved => {
+            return Err(FounderProfileError::RequiredMachineryClassNotFunctional);
+        }
+    };
+    let realizers = match envelope.organism().machinery().contents() {
+        crate::organism::FunctionalMachineryContents::Present(realizers) => realizers,
+        crate::organism::FunctionalMachineryContents::Unresolved => {
             return Err(FounderProfileError::RequiredMachineryClassMissing);
+        }
+    };
+
+    let realizer_is_functional = |realizer: &crate::organism::FunctionalRealizerState| {
+        realizer.condition() == crate::organism::FunctionalRealizerCondition::Functional
+            && structures.iter().any(|structure| {
+                structure.id() == realizer.host_structure()
+                    && structure.integrity() == crate::organism::StructuralIntegrity::Intact
+                    && structure.function() == crate::organism::StructuralFunction::Functional
+                    && match structure.composition() {
+                        crate::organism::StructureComposition::Present(_) => structure.has_positive_composition(),
+                        crate::organism::StructureComposition::Unresolved => false,
+                    }
+            })
+    };
+
+    for required_class in profile.required_machinery_classes() {
+        if !realizers.iter().any(|realizer|
+            realizer.class() == *required_class && realizer_is_functional(realizer)
+        ) {
+            let class_exists = realizers.iter().any(|realizer| realizer.class() == *required_class);
+            return Err(if class_exists {
+                FounderProfileError::RequiredMachineryClassNotFunctional
+            } else {
+                FounderProfileError::RequiredMachineryClassMissing
+            });
         }
     }
 
     for required in profile.required_capabilities() {
-        if !instances.iter().any(|instance| {
+        let instance = instances.iter().find(|instance| {
             instance.capability_id() == required.capability_id()
                 && instance.definition_version() == required.definition_version()
                 && instance.profile_id() == profile.id()
-        }) {
-            return Err(FounderProfileError::RequiredCapabilityMissing);
+        }).ok_or(FounderProfileError::RequiredCapabilityMissing)?;
+        if !instance.expression().is_execution_ready()
+            || !instance.expression().relative_abundance().is_some_and(|abundance| abundance > 0.0)
+        {
+            return Err(FounderProfileError::RequiredCapabilityNotExpressed);
+        }
+        let realizer = realizers.iter().find(|realizer|
+            realizer.capability_id() == required.capability_id()
+                && realizer.class() == instance.machinery_class()
+                && realizer.host_structure() == instance.host_structure()
+        ).ok_or(FounderProfileError::RequiredCapabilityRealizerNotFunctional)?;
+        if !realizer_is_functional(realizer) {
+            return Err(FounderProfileError::RequiredCapabilityRealizerNotFunctional);
         }
     }
 
