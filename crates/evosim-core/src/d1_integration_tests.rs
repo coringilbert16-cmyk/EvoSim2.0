@@ -2140,6 +2140,39 @@ fn public_generic_transformation_dispatcher_rejects_atp_underflow_without_partia
 }
 
 #[test]
+fn specialized_d1_commit_rejects_unapproved_phase_volume_effect_without_mutation() {
+    let mut fixture = fixture();
+    let before = fixture.state.clone();
+    let request_before = fixture.request.clone();
+    let execution_before = fixture.execution.clone();
+    let effect = TransformationPhaseVolumeEffect::supported(
+        PATCH,
+        TransformationPhaseVolumeCategory::Aqueous,
+        TransformationPhaseVolumeDirection::Decrease,
+        VolumeCubicMetre::new(0.001).unwrap(),
+        "change:d1-unapproved-aqueous-volume",
+        "test:unapproved-volume-basis",
+        "test:d1-volume-contract-not-established",
+    ).unwrap();
+    let transaction = fixture.transaction.clone()
+        .with_phase_volume_effects(std::slice::from_ref(&effect));
+
+    let result = fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision.clone(),
+        &mut fixture.request,
+        &mut fixture.execution,
+        transaction,
+    );
+
+    assert_eq!(result, Err(crate::D1AcquisitionCommitError::UnsupportedPhaseVolumeEffect));
+    assert_eq!(fixture.state, before);
+    assert_eq!(fixture.request, request_before);
+    assert_eq!(fixture.execution, execution_before);
+}
+
+#[test]
 fn public_simulation_state_d1_commit_publishes_equal_source_and_r6_deltas() {
     let mut fixture = fixture();
     let receipt = fixture.state.commit_d1_acquisition(
