@@ -495,6 +495,7 @@ impl SimulationRuntimeState {
                 }
                 let (organism_index, structure_index) = owner_match.ok_or(RuntimeStateError::OrganismNotFound)?;
                 let organism = &self.organisms[organism_index];
+                let materials = organism.materials();
                 let OrganismStructureContents::Present(structures) = organism.structures().structures() else {
                     return Err(RuntimeStateError::OwnerInventoryUnresolved);
                 };
