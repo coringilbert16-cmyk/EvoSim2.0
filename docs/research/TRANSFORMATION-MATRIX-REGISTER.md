@@ -5179,3 +5179,8 @@ Added a finite joule-denominated reserve owner to organism material state, pinne
 ### BCC128 implementation update — atomic D3 candidate path
 
 A specialized public D3 commit path now stages the finite gradient reserve debit into the same candidate as the paired lactate/proton material and local aqueous-phase effects, then publishes once through AUD-089. Entry checks require run-pinned exact material/capability definitions, execution-ready profile evidence, matching proton ratio, one local aqueous destination, and declared energy/organism/environment transaction scopes. Exact reserve depletion to zero is explicit; no replenishment or ATP conversion is inferred. End-to-end commit/rollback/stale-evidence regressions and founder reserve initialization remain open, so D3 is not yet verified executable.
+
+
+### BCC128 evidence-initialization refinement
+
+Added `D3GradientEnergyReserve::from_evidence`: initialization requires an explicit joule-valued reserve with Approved/Derived status and provenance scoped to the selected profile. Provisional/unresolved evidence and incompatible units fail closed. The low-level explicit constructor remains available for controlled construction/tests, but founder/profile initialization does not yet call the evidence-gated constructor. A reserve may be exactly depleted to an explicit zero balance; subsequent positive debit fails. CI run 47929937973 passed Rust engine checks, workspace tests/Clippy and GUI typecheck/build at this code head. End-to-end D3 transaction regressions and T0 reserve initialization remain open.
