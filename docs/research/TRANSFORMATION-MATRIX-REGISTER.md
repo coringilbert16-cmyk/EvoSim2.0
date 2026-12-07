@@ -5028,3 +5028,8 @@ Added the profile-scoped `ConstituentRequiredAmount` parameter kind. Every requi
 **Boundary:** transformation-output bindings remain identity/topology coverage. The producer port does not yet guarantee a quantity, so this increment does not claim output sufficiency for transformation-supplied constituents. Scientific evidence quality, chemical usability, route kinetics, energy coupling and D4–D7 closure remain open. No biological quantities are invented; regression quantities are synthetic. See [BCC110](BALANCED-CLOSURE-CYCLE-110-EVIDENCE-BACKED-CONSTITUENT-TARGET-QUANTITIES.md).
 
 **BCC110 verification update:** CI run ID 47881838043 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. This verifies the typed constituent-demand parameter and founder seed-stock sufficiency regressions; transformation-output quantity sufficiency and biological route closure remain open.
+
+
+## BCC111 — Constituent target-to-producer quantity-basis compatibility
+
+Profile route validation now requires every transformation-supplied constituent target to have an independently required, execution-ready `ConstituentRequiredAmount` parameter for the exact same domain/subject, and requires its quantity basis to match the exact producer output port. This composes BCC107 route identity with BCC110 target quantity semantics and the engine's existing per-proposal port-basis/stoichiometric checks. A synthetic regression confirms a mass-vs-mole mismatch is rejected. **Boundary:** dimensional compatibility does not prove total output sufficiency, producer capacity or cumulative target fulfillment across multiple executions. See [BCC111](BALANCED-CLOSURE-CYCLE-111-CONSTITUENT-ROUTE-QUANTITY-BASIS.md).
