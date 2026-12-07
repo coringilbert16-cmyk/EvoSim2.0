@@ -195,6 +195,9 @@ pub enum TransformationKineticSpecification {
 pub enum TransformationAccountingRule {
     /// Matter moves without changing identity or represented composition.
     IdentityPreservingTransfer,
+    /// Two or more independent material identities move unchanged in one atomic operation.
+    /// This is used for coupled co-transport without classifying it as chemical conversion.
+    MultiMaterialIdentityPreservingTransfer,
     /// Material conversion requires a balanced ledger for every represented
     /// constituent selected by the configured rule.
     ConstituentBalancedConversion,
@@ -316,12 +319,25 @@ impl TransformationDefinition {
             }
             let input = &inputs[0];
             let output = &outputs[0];
-            if input.material() != output.material()
-                || input.quantity_basis() != output.quantity_basis()
+            if input.material() != output.material() || input.quantity_basis() != output.quantity_basis()
                 || input.disposition() != TransformationInputDisposition::Transferred
                 || output.kind() != TransformationOutputKind::TransferredMaterial
-                || input.location() == output.location()
-            {
+                || input.location() == output.location() {
+                return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
+            }
+        }
+        if accounting == TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer {
+            if inputs.len() < 2 || inputs.len() != outputs.len() { return Err(TransformationDefinitionError::InvalidIdentityTransferPorts); }
+            for input in &inputs {
+                let matches: Vec<_> = outputs.iter().filter(|output| output.material() == input.material()).collect();
+                if matches.len() != 1 || input.disposition() != TransformationInputDisposition::Transferred
+                    || matches[0].kind() != TransformationOutputKind::TransferredMaterial
+                    || input.quantity_basis() != matches[0].quantity_basis()
+                    || input.location() == matches[0].location() {
+                    return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
+                }
+            }
+            if outputs.iter().any(|output| !inputs.iter().any(|input| input.material() == output.material())) {
                 return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
             }
         }
@@ -1298,6 +1314,21 @@ fn validate_proposal(
             if !proposal.atp_effect().is_neutral() {
                 return Err(TransformationEvaluationReason::AtpEffectMismatch);
             }
+        }
+        TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer => {
+            if !proposal.constituent_balances().is_empty() || !proposal.atp_effect().is_neutral() {
+                return Err(TransformationEvaluationReason::AtpEffectMismatch);
+            }
+            if proposal.input_effects().len() < 2 || proposal.input_effects().len() != proposal.output_effects().len() {
+                return Err(TransformationEvaluationReason::IdentityTransferMismatch);
+            }
+            for input in proposal.input_effects() {
+                let outputs: Vec<_> = proposal.output_effects().iter().filter(|output| output.material() == input.material()).collect();
+                if outputs.len() != 1 || outputs[0].quantity() != input.quantity() {
+                    return Err(TransformationEvaluationReason::IdentityTransferMismatch);
+                }
+            }
+            Ok(())
         }
         TransformationAccountingRule::ConstituentBalancedConversion => {
             if proposal.constituent_balances().is_empty() {
