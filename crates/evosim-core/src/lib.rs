@@ -133,6 +133,7 @@ impl std::error::Error for D1AcquisitionCommitError {}
 /// Failure while evaluating, staging or committing one R6-to-product conversion.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MaterialConversionCommitError {
+    UnsupportedPhaseVolumeEffect,
     ProfileCatalogNotRetained,
     ProfileVersionNotPinned,
     ProfileDefinitionNotRetained { profile_version: u32 },
@@ -151,6 +152,7 @@ pub enum MaterialConversionCommitError {
 impl fmt::Display for MaterialConversionCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::UnsupportedPhaseVolumeEffect => f.write_str("R6-to-product conversion cannot commit environmental phase-volume effects through its specialized intracellular adapter"),
             Self::ProfileCatalogNotRetained => f.write_str("material conversion requires the active run's retained profile catalog"),
             Self::ProfileVersionNotPinned => f.write_str("material conversion requires an exact run profile version"),
             Self::ProfileDefinitionNotRetained { profile_version } => write!(f, "run profile version {profile_version} is absent from the retained catalog"),
@@ -580,6 +582,14 @@ impl<P: Clone> SimulationState<P> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<MaterialConversionReceipt, MaterialConversionCommitError> {
+        // D2 is an intracellular R6-to-product conversion. This specialized
+        // adapter does not own environmental patch-volume effects; reject
+        // either proposal or transaction payload rather than silently drop it.
+        if !proposal.phase_volume_effects().is_empty()
+            || !transaction.phase_volume_effects().is_empty()
+        {
+            return Err(MaterialConversionCommitError::UnsupportedPhaseVolumeEffect);
+        }
         let profile_catalog = self.profile_catalog.as_ref()
             .ok_or(MaterialConversionCommitError::ProfileCatalogNotRetained)?;
         let profile_version = self.run_configuration.profile_version()
