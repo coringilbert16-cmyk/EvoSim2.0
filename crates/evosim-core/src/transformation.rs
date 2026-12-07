@@ -1340,7 +1340,43 @@ fn validate_mass_fraction_constituent_ledger(
     outputs: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
     declared: &[TransformationConstituentBalance],
 ) -> Result<(), TransformationEvaluationReason> {
-    fn accumulate_constituents(
+    fn has_elemental_mass_composition(
+        catalog: &MaterialCatalog,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Result<bool, TransformationEvaluationReason> {
+        let definition = catalog.resolve_definition(material_id, material_version)
+            .ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
+        match definition.composition() {
+            Some(MaterialComposition::ChemicallyDefined(composition)) =>
+                Ok(composition.elemental_mass_composition().is_some()),
+            Some(MaterialComposition::Heterogeneous(composition))
+                if composition.characterization() == CompositionCharacterization::Complete => {
+                    for constituent in composition.constituents() {
+                        if !has_elemental_mass_composition(catalog, constituent.material_id(), constituent.material_version())? {
+                            return Ok(false);
+                        }
+                    }
+                    Ok(true)
+                }
+            Some(MaterialComposition::Heterogeneous(_)) | None => Ok(false),
+        }
+    }
+
+    let mut all_have_elemental_mass_composition = true;
+    for (material, quantity) in inputs.iter().chain(outputs.iter()) {
+        if !matches!(quantity, MaterialQuantity::Mass(_)) {
+            return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+        }
+        all_have_elemental_mass_composition &= has_elemental_mass_composition(
+            catalog, material.material_id(), material.material_version(),
+        )?;
+    }
+    if all_have_elemental_mass_composition {
+        return validate_elemental_mass_fraction_ledger(catalog, inputs, outputs, declared);
+    }
+
+    fn accumulate_identity_constituents(
         catalog: &MaterialCatalog,
         material_id: &MaterialDefinitionId,
         material_version: u32,
@@ -1351,20 +1387,16 @@ fn validate_mass_fraction_constituent_ledger(
             .ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
         match definition.composition() {
             Some(MaterialComposition::Heterogeneous(composition))
-                if composition.characterization() == CompositionCharacterization::Complete =>
-            {
-                for constituent in composition.constituents() {
-                    accumulate_constituents(
-                        catalog,
-                        constituent.material_id(),
-                        constituent.material_version(),
-                        mass * constituent.mass_fraction().value(),
-                        totals,
-                    )?;
+                if composition.characterization() == CompositionCharacterization::Complete => {
+                    for constituent in composition.constituents() {
+                        accumulate_identity_constituents(
+                            catalog, constituent.material_id(), constituent.material_version(),
+                            mass * constituent.mass_fraction().value(), totals,
+                        )?;
+                    }
                 }
-            }
-            // A chemically defined leaf is tracked by its exact material identity and
-            // mass. Its elemental chemistry is deliberately not inferred on this basis.
+            // Without explicit elemental mass fractions, a chemical leaf is conserved
+            // only by exact material identity and mass. No chemistry is inferred.
             Some(MaterialComposition::ChemicallyDefined(_)) => {
                 let key = format!("{}@v{}", material_id, material_version);
                 *totals.entry(key).or_default() += mass;
@@ -1376,6 +1408,65 @@ fn validate_mass_fraction_constituent_ledger(
         Ok(())
     }
 
+    fn identity_totals(
+        catalog: &MaterialCatalog,
+        effects: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
+    ) -> Result<std::collections::BTreeMap<String, f64>, TransformationEvaluationReason> {
+        let mut totals = std::collections::BTreeMap::<String, f64>::new();
+        for (material, quantity) in effects {
+            let MaterialQuantity::Mass(mass) = quantity else {
+                return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+            };
+            accumulate_identity_constituents(catalog, material.material_id(), material.material_version(), mass.value(), &mut totals)?;
+        }
+        Ok(totals)
+    }
+
+    let input_totals = identity_totals(catalog, inputs)?;
+    let output_totals = identity_totals(catalog, outputs)?;
+    if input_totals != output_totals {
+        return Err(TransformationEvaluationReason::ConstituentImbalance);
+    }
+    validate_declared_mass_constituent_totals(&input_totals, &output_totals, declared)
+}
+
+fn validate_elemental_mass_fraction_ledger(
+    catalog: &MaterialCatalog,
+    inputs: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
+    outputs: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
+    declared: &[TransformationConstituentBalance],
+) -> Result<(), TransformationEvaluationReason> {
+    fn accumulate(
+        catalog: &MaterialCatalog,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        mass: f64,
+        totals: &mut std::collections::BTreeMap<String, f64>,
+    ) -> Result<(), TransformationEvaluationReason> {
+        let definition = catalog.resolve_definition(material_id, material_version)
+            .ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
+        match definition.composition() {
+            Some(MaterialComposition::ChemicallyDefined(composition)) => {
+                let elemental = composition.elemental_mass_composition()
+                    .ok_or(TransformationEvaluationReason::MaterialCompositionUnresolved)?;
+                for fraction in elemental.fractions() {
+                    *totals.entry(fraction.element_symbol().to_owned()).or_default()
+                        += mass * fraction.mass_fraction().value();
+                }
+            }
+            Some(MaterialComposition::Heterogeneous(composition))
+                if composition.characterization() == CompositionCharacterization::Complete => {
+                    for constituent in composition.constituents() {
+                        accumulate(catalog, constituent.material_id(), constituent.material_version(),
+                            mass * constituent.mass_fraction().value(), totals)?;
+                    }
+                }
+            Some(MaterialComposition::Heterogeneous(_)) | None => {
+                return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+            }
+        }
+        Ok(())
+    }
     fn totals(
         catalog: &MaterialCatalog,
         effects: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
@@ -1385,36 +1476,33 @@ fn validate_mass_fraction_constituent_ledger(
             let MaterialQuantity::Mass(mass) = quantity else {
                 return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
             };
-            accumulate_constituents(
-                catalog,
-                material.material_id(),
-                material.material_version(),
-                mass.value(),
-                &mut totals,
-            )?;
+            accumulate(catalog, material.material_id(), material.material_version(), mass.value(), &mut totals)?;
         }
         Ok(totals)
     }
-
     let input_totals = totals(catalog, inputs)?;
     let output_totals = totals(catalog, outputs)?;
     if input_totals != output_totals {
         return Err(TransformationEvaluationReason::ConstituentImbalance);
     }
+    validate_declared_mass_constituent_totals(&input_totals, &output_totals, declared)
+}
+
+fn validate_declared_mass_constituent_totals(
+    input_totals: &std::collections::BTreeMap<String, f64>,
+    output_totals: &std::collections::BTreeMap<String, f64>,
+    declared: &[TransformationConstituentBalance],
+) -> Result<(), TransformationEvaluationReason> {
     if declared.len() != input_totals.len() {
         return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
     }
-    for (constituent, input_total) in &input_totals {
+    for (constituent, input_total) in input_totals {
         let balance = declared.iter().find(|balance| balance.constituent_id() == constituent)
             .ok_or(TransformationEvaluationReason::ConstituentLedgerMismatch)?;
         let (MaterialQuantity::Mass(input), MaterialQuantity::Mass(output)) =
             (balance.input_quantity(), balance.output_quantity())
-        else {
-            return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
-        };
-        if input.value() != *input_total || output.value() != output_totals[constituent]
-            || input != output
-        {
+        else { return Err(TransformationEvaluationReason::ConstituentLedgerMismatch); };
+        if input.value() != *input_total || output.value() != output_totals[constituent] || input != output {
             return Err(TransformationEvaluationReason::ConstituentLedgerMismatch);
         }
     }
