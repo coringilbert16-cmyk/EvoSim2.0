@@ -766,7 +766,8 @@ mod tests {
     use super::*;
 
     fn profile_test_capability(profile_id: &ProfileId, capability_id: &str, machinery_class: FunctionalMachineryClass) -> CapabilityRealizerDefinition {
-        use crate::configuration::{EvidenceValue, ParameterProvenance, ParameterStatus};
+        use crate::capability::EvidenceValue;
+        use crate::configuration::{ParameterProvenance, ParameterStatus};
         let provenance = |unit: &str| ParameterProvenance::new(
             unit, "test evidence", "test-only unresolved evidence", profile_id.clone(),
         ).unwrap();
