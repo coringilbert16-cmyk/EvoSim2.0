@@ -11,6 +11,7 @@ use std::collections::HashSet;
 
 use crate::{
     configuration::ParameterStatus,
+    environment::PatchMaterialPhase,
     identity::{
         CapabilityId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
@@ -45,6 +46,9 @@ pub enum TransformationAccountingLocation {
     OrganismProductInventory,
     AssembledStructure,
     EnvironmentalOutput,
+    /// Environmental inventory with an explicitly declared physical phase.
+    /// Unlike EnvironmentalMaterial, this never infers a phase from stock.
+    EnvironmentalMaterialInPhase(PatchMaterialPhase),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
