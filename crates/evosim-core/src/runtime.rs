@@ -933,20 +933,20 @@ mod tests {
             OrganismConditionState, OrganismInformationContents, OrganismInformationState,
             OrganismMachineryState, OrganismMaterialState, OrganismResourceState,
             OrganismStructureContents, OrganismStructureState, OrganismLifecycleState,
-            PeptidoglycanCarrierContents, ResourcePoolState, StructureComposition,
-            StructureKind, StructureState, StructuralFunction, StructuralIntegrity,
+            MaterialDefinitionReference, PeptidoglycanCarrierContents, ResourcePoolState,
+            StructureComposition, StructureKind, StructureState, StructuralFunction,
+            StructuralIntegrity,
         },
         quantity::{
             AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue,
             PressurePascal, TemperatureKelvin,
         },
         transformation::{
-            MaterialDefinitionReference, TransformationAccountingRule,
+            TransformationAccountingRule,
             TransformationFunctionalCategory, TransformationInputDisposition,
             TransformationInputEffect, TransformationInputPort, TransformationKineticSpecification,
             TransformationOutputEffect, TransformationOutputKind, TransformationOutputPort,
-            TransformationAtpSpecification, TransformationConstituentBalance,
-            TransformationProposal,
+            TransformationAtpSpecification, TransformationProposal,
         },
     };
 
