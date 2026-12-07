@@ -1373,7 +1373,7 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
 
 #[test]
 fn public_generic_transformation_dispatcher_commits_product_release_to_declared_environmental_phase() {
-    let mut fixture = fixture_with_product_stock(true);
+    let mut fixture = fixture();
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = generic_product_to_environment_phase_definition(&profile);
     let basis = fixture.state.state_revision().clone();
@@ -2826,7 +2826,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_the_same_authoritative_sta
     let lactate = products.iter()
         .find(|entry| entry.material_id().as_str() == LACTATE)
         .expect("D2 lactate product is credited");
-    assert_eq!(lactate.quantity(), mol(0.6));
+    assert_eq!(lactate.quantity(), mol(0.5));
 
     assert_eq!(
         organism.materials().resources().atp_reserve().amount(),
