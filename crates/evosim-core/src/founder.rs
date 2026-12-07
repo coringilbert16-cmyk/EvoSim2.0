@@ -367,7 +367,7 @@ mod tests {
         ).unwrap();
         let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
             .with_target_demand_declaration(declaration).unwrap()
-            .with_required_target_demand_slots(vec![slot, amount_slot]).unwrap()
+            .with_required_target_demand_slots(vec![slot.clone(), amount_slot]).unwrap()
             .with_target_demand_seed_stock_bindings(vec![binding]).unwrap();
         let catalog_version = CatalogVersionId::new("catalog:seed-stock-test").unwrap();
         let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile.clone()]).unwrap();
@@ -384,7 +384,7 @@ mod tests {
         ).unwrap();
         let provenance = FounderSeedProvenance::new(FounderSeedProvenanceContents::Present(vec![
             FounderMaterialProvenance::new(
-                stock_reference,
+                stock_reference.clone(),
                 FounderMaterialOrigin::AbioticCompositeStock,
             ),
             FounderMaterialProvenance::new(
@@ -412,7 +412,7 @@ mod tests {
             MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
             "evidence:approved-t0-stock-composition",
         ).unwrap();
-        let underallocated_profile = profile.with_target_demand_seed_stock_bindings(vec![underallocated]).unwrap();
+        let underallocated_profile = profile.clone().with_target_demand_seed_stock_bindings(vec![underallocated]).unwrap();
         let underallocated_catalog = ProfileCatalog::new(
             CatalogVersionId::new("catalog:seed-stock-test").unwrap(), vec![underallocated_profile],
         ).unwrap();
@@ -428,7 +428,7 @@ mod tests {
             MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.1).unwrap()),
             "evidence:approved-t0-stock-composition",
         ).unwrap();
-        let wrong_basis_profile = profile.with_target_demand_seed_stock_bindings(vec![wrong_basis]).unwrap();
+        let wrong_basis_profile = profile.clone().with_target_demand_seed_stock_bindings(vec![wrong_basis]).unwrap();
         let wrong_basis_catalog = ProfileCatalog::new(
             CatalogVersionId::new("catalog:seed-stock-test").unwrap(), vec![wrong_basis_profile],
         ).unwrap();
