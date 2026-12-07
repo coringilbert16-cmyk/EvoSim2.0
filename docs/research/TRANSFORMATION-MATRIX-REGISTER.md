@@ -5164,3 +5164,8 @@ Added a generic transformation accounting rule for co-transport of multiple dist
 ### BCC127 — D3 electrochemical work derivation
 
 The D3 gradient evidence now derives an operation's released electrochemical work as `W = Δμ(H⁺) × n(H⁺)` with canonical joule output. Calculation requires current snapshot-bound execution-ready outward-favourable evidence and positive proton amount. This does not yet debit an authoritative gradient-energy reserve or publish a transaction. D3 must remain blocked until the quantity-bearing energy owner and atomic debit are integrated with lactate/proton movement. CI run 47918247695 passed formatting, Clippy, 337 workspace tests and GUI typecheck/build. See [BCC127](BALANCED-CLOSURE-CYCLE-127-D3-ELECTROCHEMICAL-WORK-DERIVATION.md).
+
+
+### BCC128 — D3 gradient-energy ownership and atomic debit
+
+D3 remains non-executable until electrochemical work derived under BCC127 has an authoritative finite joule-denominated owner and is debited atomically with the paired lactate/proton material transfers. The owner must be bound to organism, profile, exact proton material version and snapshot; no ATP conversion or implicit replenishment is permitted. The successful operation invalidates its pre-commit gradient evidence, requiring refresh against the new state. Required all-or-none tests and remaining implementation boundary are specified in [BCC128](BALANCED-CLOSURE-CYCLE-128-D3-GRADIENT-ENERGY-OWNERSHIP-AND-ATOMIC-DEBIT.md). No D3 execution or M1 viability claim is made.
