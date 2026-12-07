@@ -1244,3 +1244,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC102 verification/provenance update (2026-12-07):** Elemental mass compositions now require a non-empty source reference and evidence context in addition to unique, complete elemental mass fractions. The source/context are retained on the material composition record; they are traceability metadata, not a substitute for scientific source-quality or uncertainty review. CI #2362 / run #47860376211 passed formatting, Clippy, **301 Rust tests**, and GUI typecheck/build on final code commit `a87d2b6057f8695a8843222c2f3e358fde90f17b`. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
+
+
+**BCC102 public shared-engine regression (2026-12-07):** The final BCC102 test now exercises the mass-basis elemental ledger through the public Transformation Engine: conserved C/H/O mass is accepted and an unbalanced product is rejected after exact port identity checks. CI #2371 passed 301 Rust tests, formatting, Clippy and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
