@@ -7,6 +7,7 @@
 use std::fmt;
 
 pub mod capability;
+pub mod d3;
 pub mod compartment;
 pub mod configuration;
 pub mod environment;
