@@ -1127,6 +1127,7 @@ impl VersionedState<SimulationRuntimeState> {
         let mut lactate_destination = None;
         let mut proton_destination = None;
         let mut declared_proton_amount = None;
+        let mut proton_ratio_matches = false;
         for effect in proposal.input_effects() {
             let port = definition.inputs().iter().find(|port| port.id() == effect.port_id())
                 .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
@@ -1143,6 +1144,10 @@ impl VersionedState<SimulationRuntimeState> {
                 && effect.owner_ref() == format!("{}/cytosol", organism_id.as_str())
             {
                 proton_source = true;
+                proton_ratio_matches = contract.proton_per_lactate().value().is_some_and(|ratio| {
+                    port.stoichiometric_coefficient().numerator() == ratio.protons()
+                        && port.stoichiometric_coefficient().denominator() == ratio.lactate()
+                });
                 declared_proton_amount = match effect.quantity() {
                     MaterialQuantity::Amount(amount) => Some(amount),
                     _ => return Err(TransformationCommitError::D3DefinitionMismatch),
@@ -1166,7 +1171,7 @@ impl VersionedState<SimulationRuntimeState> {
                 proton_destination = Some(effect.owner_ref().to_owned());
             }
         }
-        if !lactate_source || !proton_source
+        if !lactate_source || !proton_source || !proton_ratio_matches
             || lactate_destination.is_none()
             || lactate_destination != proton_destination
             || declared_proton_amount != Some(proton_amount)
