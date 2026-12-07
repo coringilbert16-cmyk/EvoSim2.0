@@ -1180,6 +1180,17 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(TransformationCommitError::D3DefinitionMismatch);
         }
+        let destination_id = lactate_destination.as_deref()
+            .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
+        let organism = self.value().organisms().iter()
+            .find(|organism| organism.organism_id() == organism_id)
+            .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
+        let destination_patch = self.value().world().patches().iter()
+            .find(|patch| patch.id().as_str() == destination_id)
+            .ok_or(TransformationCommitError::D3DefinitionMismatch)?;
+        if !organism.spatial_state().footprint().contains(destination_patch.coordinate()) {
+            return Err(TransformationCommitError::D3DefinitionMismatch);
+        }
         let mut candidate = self.stage_transformation_effects_candidate(
             expected_snapshot, definition, proposal, atp_owner_ref,
         ).map_err(TransformationCommitError::Candidate)?;
