@@ -6,7 +6,9 @@
 
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
-    identity::{ParameterId, ProfileId},
+    identity::{MaterialDefinitionId, ParameterId, ProfileId},
+    material::MaterialCatalog,
+    organism::MaterialDefinitionReference,
     quantity::{MaterialQuantity, MaterialQuantityBasis},
 };
 use std::collections::HashSet;
@@ -25,6 +27,7 @@ pub enum TargetDemandParameterKind {
     TargetAmount,
     CompositionFraction,
     TargetCoefficient,
+    ConstituentMaterial,
     CompositionBasis,
     RenewalMode,
     MachineryClass,
@@ -37,6 +40,7 @@ pub enum TargetDemandParameterKind {
 #[derive(Debug, Clone, PartialEq)]
 pub enum TargetDemandValue {
     MaterialQuantity(MaterialQuantity),
+    MaterialReference(MaterialDefinitionReference),
     Fraction(f64),
     Coefficient(f64),
     Descriptor(String),
@@ -116,7 +120,8 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::CompositionFraction
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
-                | TargetDemandParameterKind::MachineryClass),
+                | TargetDemandParameterKind::MachineryClass
+                | TargetDemandParameterKind::ConstituentMaterial),
         TargetDemandDomain::PeptidoglycanSupport => matches!(kind,
             TargetDemandParameterKind::TargetAmount
                 | TargetDemandParameterKind::CompositionFraction
@@ -124,13 +129,15 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::PeptidoglycanChemotype
-                | TargetDemandParameterKind::BridgeDescriptor),
+                | TargetDemandParameterKind::BridgeDescriptor
+                | TargetDemandParameterKind::ConstituentMaterial),
         TargetDemandDomain::Membrane => matches!(kind,
             TargetDemandParameterKind::TargetAmount
                 | TargetDemandParameterKind::CompositionFraction
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
-                | TargetDemandParameterKind::LipidClass),
+                | TargetDemandParameterKind::LipidClass
+                | TargetDemandParameterKind::ConstituentMaterial),
     }
 }
 
@@ -146,7 +153,8 @@ fn subject_is_valid_for_role(
         TargetDemandParameterKind::CompositionFraction
         | TargetDemandParameterKind::TargetCoefficient
         | TargetDemandParameterKind::MachineryClass
-        | TargetDemandParameterKind::LipidClass => has_subject,
+        | TargetDemandParameterKind::LipidClass
+        | TargetDemandParameterKind::ConstituentMaterial => has_subject,
         TargetDemandParameterKind::CompositionBasis
         | TargetDemandParameterKind::RenewalMode
         | TargetDemandParameterKind::PeptidoglycanChemotype
@@ -172,6 +180,9 @@ fn validate_payload(
         }
         (TargetDemandParameterKind::CompositionFraction, TargetDemandValue::Fraction(fraction)) => {
             unit == "1" && has_subject && fraction.is_finite() && (0.0..=1.0).contains(fraction)
+        }
+        (TargetDemandParameterKind::ConstituentMaterial, TargetDemandValue::MaterialReference(_)) => {
+            unit == "1" && has_subject
         }
         (TargetDemandParameterKind::TargetCoefficient, TargetDemandValue::Coefficient(coefficient)) => {
             unit == "1" && has_subject && coefficient.is_finite() && *coefficient >= 0.0
@@ -242,6 +253,23 @@ impl ProfileTargetDemandDeclaration {
     pub fn all_declared_parameters_execution_ready(&self) -> bool {
         self.parameters.iter().all(TargetDemandParameter::is_execution_ready)
     }
+
+    /// Resolve every declared constituent material against the exact catalog
+    /// supplied by the run. The run configuration remains responsible for
+    /// pinning which catalog version is authoritative.
+    pub fn validate_against_material_catalog(
+        &self,
+        catalog: &MaterialCatalog,
+    ) -> Result<(), TargetDemandError> {
+        for parameter in &self.parameters {
+            if let Some(TargetDemandValue::MaterialReference(reference)) = parameter.value() {
+                if catalog.resolve_definition(reference.material_id(), reference.material_version()).is_none() {
+                    return Err(TargetDemandError::MaterialReferenceNotFound);
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -255,6 +283,7 @@ pub enum TargetDemandError {
     PayloadKindOrUnitMismatch,
     InvalidParameterForDomain,
     SubjectScopeMismatch,
+    MaterialReferenceNotFound,
     DuplicateParameterId,
     DuplicateParameterSlot,
 }
@@ -271,6 +300,7 @@ impl std::fmt::Display for TargetDemandError {
             Self::PayloadKindOrUnitMismatch => f.write_str("target-demand value kind, component scope or unit does not match its parameter role"),
             Self::InvalidParameterForDomain => f.write_str("target-demand parameter role is not valid for its target domain"),
             Self::SubjectScopeMismatch => f.write_str("target-demand parameter subject does not match its scalar or component-scoped role"),
+            Self::MaterialReferenceNotFound => f.write_str("target-demand constituent material is absent from the exact supplied material catalog"),
             Self::DuplicateParameterId => f.write_str("target-demand parameter IDs must be unique within a declaration"),
             Self::DuplicateParameterSlot => f.write_str("target-demand domain/role/subject slots must be unique"),
         }
@@ -454,6 +484,47 @@ mod tests {
                 &profile,
             ).unwrap_err(),
             TargetDemandError::SubjectScopeMismatch,
+        );
+    }
+
+
+    #[test]
+    fn constituent_materials_resolve_against_exact_material_catalog_versions() {
+        use crate::{
+            identity::CatalogVersionId,
+            material::{MaterialCatalog, MaterialDefinition},
+            organism::MaterialDefinitionReference,
+        };
+
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let material_id = crate::identity::MaterialDefinitionId::new("material:l-alanine").unwrap();
+        let reference = MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:l-alanine").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|L-alanine".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(reference)),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile, 1, vec![parameter]).unwrap();
+        let exact_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:m1:v1").unwrap(),
+            vec![MaterialDefinition::new(material_id.clone(), 1, "L-alanine").unwrap()],
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(declaration.validate_against_material_catalog(&exact_catalog), Ok(()));
+
+        let different_version_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:m1:v2").unwrap(),
+            vec![MaterialDefinition::new(material_id, 2, "L-alanine v2").unwrap()],
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(
+            declaration.validate_against_material_catalog(&different_version_catalog),
+            Err(TargetDemandError::MaterialReferenceNotFound),
         );
     }
 
