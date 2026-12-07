@@ -144,6 +144,18 @@ mod tests {
     }
 
     #[test]
+    fn root_compartment_can_be_bounded_by_the_cell_membrane() {
+        let cytosol = CompartmentState::new(
+            CompartmentId::new("compartment:cytosol").unwrap(),
+            "cytosol",
+            None,
+            Some(StructureId::new("structure:plasma").unwrap()),
+        ).unwrap();
+        let topology = CompartmentTopology::new(vec![cytosol], &structures()).unwrap();
+        assert_eq!(topology.compartments()[0].boundary_structure().unwrap().as_str(), "structure:plasma");
+    }
+
+    #[test]
     fn nested_compartments_resolve_explicit_boundaries_without_fixing_an_organelle_set() {
         let cytosol = CompartmentState::new(CompartmentId::new("compartment:cytosol").unwrap(), "cytosol", None, None).unwrap();
         let organelle = CompartmentState::new(CompartmentId::new("compartment:organelle").unwrap(), "organelle lumen", Some(cytosol.id().clone()), Some(StructureId::new("structure:organelle").unwrap())).unwrap();
