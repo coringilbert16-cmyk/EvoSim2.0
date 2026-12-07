@@ -1996,6 +1996,84 @@ mod tests {
     }
 
     #[test]
+    fn phase_qualified_environmental_output_updates_the_declared_phase_and_aggregate() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let material_id = MaterialDefinitionId::new("material:composite-seed").unwrap();
+        let material = MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.acquired-to-explicit-environmental-phase").unwrap(),
+            1,
+            crate::identity::ProfileId::new("profile:phase-output-test").unwrap(),
+            TransformationFunctionalCategory::AcquisitionAndRelease,
+            "Transfer acquired material into an explicitly declared environmental phase.",
+            vec![TransformationInputPort::new(
+                "acquired-input",
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "environmental-output",
+                TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::IdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:phase-output").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:phase-output").unwrap(),
+            quantity,
+            vec![TransformationInputEffect::new(
+                "acquired-input", "organism:1/acquired", material.clone(), quantity,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "environmental-output", "patch:0", material, quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(&definition, &proposal, None).unwrap();
+
+        let organism = &runtime.organisms()[0];
+        assert!(matches!(
+            organism.materials().acquired_material().contents(),
+            AcquiredMaterialContents::ExplicitlyAbsent,
+        ));
+        let patch = &runtime.world().patches()[0];
+        assert_eq!(
+            patch.material_inventories().iter()
+                .find(|entry| entry.material_id().as_str() == "material:composite-seed")
+                .unwrap().quantity(),
+            quantity,
+        );
+        assert_eq!(
+            patch.phase_material_inventories().unwrap().iter()
+                .find(|entry| entry.material_id().as_str() == "material:composite-seed")
+                .unwrap().phase(),
+            PatchMaterialPhase::Aqueous,
+        );
+        assert_eq!(
+            patch.phase_material_inventories().unwrap().iter()
+                .find(|entry| entry.material_id().as_str() == "material:composite-seed")
+                .unwrap().quantity(),
+            quantity,
+        );
+    }
+
+    #[test]
     fn acquired_material_can_be_incorporated_into_an_existing_structure() {
         let mut runtime = SimulationRuntimeState::new(world());
         runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
