@@ -655,6 +655,7 @@ pub enum ProfileCatalogError {
     ZeroCapabilityVersion,
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
+    RequiredCapabilityMachineryClassNotDeclared { capability_id: CapabilityId, capability_version: u32, machinery_class: FunctionalMachineryClass },
     DuplicateRequiredMachineryClass(FunctionalMachineryClass),
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
@@ -680,6 +681,7 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
             Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
+            Self::RequiredCapabilityMachineryClassNotDeclared { capability_id, capability_version, machinery_class } => write!(f, "required capability {capability_id} version {capability_version} is realized by {machinery_class:?}, but that machinery class is not declared as required by the profile"),
             Self::DuplicateRequiredMachineryClass(class) => write!(f, "required machinery class {class:?} is duplicated"),
             Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
                 f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
@@ -725,6 +727,20 @@ impl ProfileCatalog {
                     profile_id: key.0,
                     profile_version: key.1,
                 });
+            }
+            // Dependency-presence check only: this does not prove that machinery
+            // is instantiated, activated, supplied or renewable.
+            for requirement in profile.required_capabilities() {
+                let realizer = profile.resolve_capability(
+                    requirement.capability_id(), requirement.definition_version(),
+                ).expect("required capability definitions are validated by the profile builder");
+                if !profile.required_machinery_classes().contains(&realizer.machinery_class()) {
+                    return Err(ProfileCatalogError::RequiredCapabilityMachineryClassNotDeclared {
+                        capability_id: requirement.capability_id().clone(),
+                        capability_version: requirement.definition_version(),
+                        machinery_class: realizer.machinery_class(),
+                    });
+                }
             }
         }
         Ok(Self { catalog_version, profiles })
