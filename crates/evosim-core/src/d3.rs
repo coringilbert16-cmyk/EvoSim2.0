@@ -282,7 +282,7 @@ impl std::error::Error for D3ContractError {}
 mod tests {
     use super::*;
     use crate::configuration::{ParameterProvenance, ParameterStatus};
-    use crate::identity::{MaterialDefinitionId, ProfileId, SnapshotId};
+    use crate::identity::{MaterialDefinitionId, OrganismId, ProfileId, SnapshotId};
 
     fn provenance(profile: &ProfileId, unit: &str, label: &str) -> ParameterProvenance {
         ParameterProvenance::new(unit, format!("evidence:{label}"),
@@ -375,6 +375,41 @@ mod tests {
         assert_eq!(
             state.available_work_for_export(&definition, &stale, AmountOfSubstanceMol::new(0.5).unwrap()),
             Err(D3ContractError::DrivingForceNotExecutionReady),
+        );
+    }
+
+    #[test]
+    fn d3_gradient_reserve_is_owner_and_snapshot_pinned_and_finitely_debitable() {
+        let profile = ProfileId::new("profile:m1-d3-test").unwrap();
+        let organism = OrganismId::new("organism:d3-test").unwrap();
+        let proton = CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let snapshot = SnapshotId::new("snapshot:d3-current").unwrap();
+        let next_snapshot = SnapshotId::new("snapshot:d3-after-export").unwrap();
+        let reserve = D3GradientEnergyReserve::new(
+            organism.clone(), profile.clone(), proton, snapshot.clone(),
+            EnergyJoule::new(100.0).unwrap(),
+        ).unwrap();
+        let definition = contract(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable);
+        assert!(reserve.supports(&organism, &definition, &snapshot));
+        assert!(!reserve.supports(&OrganismId::new("organism:other").unwrap(), &definition, &snapshot));
+        assert!(!reserve.supports(&organism, &definition, &next_snapshot));
+        let remaining = reserve.debit_for_export(
+            EnergyJoule::new(40.0).unwrap(), next_snapshot.clone(),
+        ).unwrap();
+        assert_eq!(remaining.amount(), EnergyJoule::new(60.0).unwrap());
+        assert_eq!(remaining.snapshot_id(), &next_snapshot);
+        assert_eq!(
+            reserve.debit_for_export(EnergyJoule::new(100.0).unwrap(), next_snapshot.clone()),
+            Err(D3ContractError::GradientEnergyReserveInsufficient),
+        );
+        assert_eq!(
+            D3GradientEnergyReserve::new(
+                organism, profile, reserve.proton().clone(), snapshot,
+                EnergyJoule::new(0.0).unwrap(),
+            ),
+            Err(D3ContractError::NonPositiveGradientEnergyReserve),
         );
     }
 }
