@@ -1338,3 +1338,6 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC119 — Positive T0 ATP presence gate (2026-12-07):** M1 founder readiness now blocks a zero/non-positive explicit ATP reserve and reports it under the EnergyReserve domain. Positive ATP clears only the presence gate; no numeric sufficiency threshold or bootstrap-feasibility claim is inferred. Tests cover zero and positive cases. CI pending; see [BCC119](research/BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
+
+
+**BCC120 — Required capability-to-machinery closure (2026-12-07):** Profile catalog construction now rejects any required capability whose exact versioned realizer's machinery class is absent from the profile's required machinery manifest. Positive and negative regression cases added. This closes only the declared dependency edge; T0 machinery instantiation/activation, transformation prerequisite closure, machinery synthesis/renewal and bootstrap sufficiency remain open. CI pending. See [BCC120](research/BALANCED-CLOSURE-CYCLE-120-REQUIRED-CAPABILITY-MACHINERY-CLOSURE.md).
