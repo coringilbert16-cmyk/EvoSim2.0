@@ -309,9 +309,7 @@ impl SimulationRuntimeState {
             )?;
         }
 
-        for effect in proposal.phase_volume_effects() {
-            staged.apply_transformation_phase_volume_effect(effect)?;
-        }
+        staged.stage_transformation_phase_volume_effects(proposal.phase_volume_effects())?;
 
         let atp_effect = proposal.atp_effect();
         if !atp_effect.is_neutral() {
@@ -381,6 +379,18 @@ impl SimulationRuntimeState {
         }
         replacement = replacement.with_phase_material_inventories(allocations)?;
         self.world = self.world.replace_patch(replacement)?;
+        Ok(())
+    }
+
+    fn stage_transformation_phase_volume_effects(
+        &mut self,
+        effects: &[crate::transformation::TransformationPhaseVolumeEffect],
+    ) -> Result<(), RuntimeStateError> {
+        let mut candidate = self.clone();
+        for effect in effects {
+            candidate.apply_transformation_phase_volume_effect(effect)?;
+        }
+        *self = candidate;
         Ok(())
     }
 
@@ -1585,6 +1595,37 @@ mod tests {
         ).unwrap()
     }
 
+    fn world_with_two_phase_volume_patches() -> World {
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let conditions = EnvironmentalConditions::new(
+            TemperatureKelvin::new(293.15).unwrap(),
+            PhValue::new(7.0).unwrap(),
+            Some(PressurePascal::new(101_325.0).unwrap()),
+        );
+        let make_patch = |id: &str, q: i32| Patch::new(
+            PatchId::new(id).unwrap(),
+            PatchCoordinate::new(q, 0),
+            Vec::new(),
+            conditions,
+        ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.2).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            VolumeCubicMetre::new(0.05).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            Some(VolumeCubicMetre::new(0.2).unwrap()),
+        ).unwrap());
+        World::new(
+            WorldId::new("world:two-volume-patches").unwrap(),
+            geometry,
+            BoundaryCondition::Closed,
+            vec![make_patch("patch:0", 0), make_patch("patch:1", 1)],
+        ).unwrap()
+    }
+
     fn world() -> World {
         world_with_phase(Some(PatchMaterialPhase::Aqueous))
     }
@@ -2655,6 +2696,36 @@ mod tests {
         ).unwrap();
         assert!(matches!(
             runtime.apply_transformation_phase_volume_effect(&overflow),
+            Err(RuntimeStateError::Environment(EnvironmentError::PhaseVolumeExceedsCapacity)),
+        ));
+        assert_eq!(runtime.world(), &before);
+    }
+
+    #[test]
+    fn multi_patch_phase_volume_staging_is_all_or_none() {
+        let mut runtime = SimulationRuntimeState::new(world_with_two_phase_volume_patches());
+        let before = runtime.world().clone();
+        let first = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(0.01).unwrap(),
+            "change:patch-0-aqueous",
+            "test:explicit-aggregate-volume-basis",
+            "test:multi-patch-fixture",
+        ).unwrap();
+        let second = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:1",
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(2.0).unwrap(),
+            "change:patch-1-aqueous",
+            "test:explicit-aggregate-volume-basis",
+            "test:multi-patch-fixture",
+        ).unwrap();
+
+        assert!(matches!(
+            runtime.stage_transformation_phase_volume_effects(&[first, second]),
             Err(RuntimeStateError::Environment(EnvironmentError::PhaseVolumeExceedsCapacity)),
         ));
         assert_eq!(runtime.world(), &before);
