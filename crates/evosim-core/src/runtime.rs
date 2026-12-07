@@ -1378,6 +1378,7 @@ impl fmt::Display for TransformationCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::RequestDefinitionMismatch => f.write_str("operation request, proposal and transformation definition identities do not match"),
+            Self::D3DefinitionMismatch => f.write_str("D3 commit requires paired profile-pinned lactate/proton transfers to one local aqueous phase and a declared energy/organism commit scope"),
             Self::Candidate(error) => write!(f, "transformation candidate staging failed: {error}"),
             Self::Commit(error) => write!(f, "transformation atomic commit failed: {error}"),
         }
