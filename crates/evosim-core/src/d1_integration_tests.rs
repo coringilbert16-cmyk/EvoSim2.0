@@ -1259,7 +1259,7 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
     ).unwrap();
 
     assert_eq!(fixture.state.state_revision(), &resulting);
-    let acquired = &fixture.state.runtime_state().organisms()[0]
+    let acquired = fixture.state.runtime_state().organisms()[0]
         .materials().acquired_material().contents();
     let AcquiredMaterialContents::Present(entries) = acquired else {
         panic!("both independent outputs are credited to acquired material");
