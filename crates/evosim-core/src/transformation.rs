@@ -1764,19 +1764,19 @@ mod tests {
                 id, 1, MaterialMassFraction::new(fraction).unwrap(),
             ).unwrap()
         };
-        let heterogeneous = |name: &str, constituents| {
+        let heterogeneous = |constituents| {
             MaterialComposition::Heterogeneous(
                 HeterogeneousComposition::new(CompositionCharacterization::Complete, constituents).unwrap(),
             )
         };
         let source = MaterialDefinition::new(source_id.clone(), 1, "composite source").unwrap()
-            .with_composition(heterogeneous("source", vec![
+            .with_composition(heterogeneous(vec![
                 constituent(a_id.clone(), 0.75), constituent(b_id.clone(), 0.25),
             ]));
         let product_a = MaterialDefinition::new(product_a_id.clone(), 1, "constituent A product").unwrap()
-            .with_composition(heterogeneous("product-a", vec![constituent(a_id.clone(), 1.0)]));
+            .with_composition(heterogeneous(vec![constituent(a_id.clone(), 1.0)]));
         let product_b = MaterialDefinition::new(product_b_id.clone(), 1, "constituent B coproduct").unwrap()
-            .with_composition(heterogeneous("product-b", vec![constituent(b_id.clone(), 1.0)]));
+            .with_composition(heterogeneous(vec![constituent(b_id.clone(), 1.0)]));
         let catalog = MaterialCatalog::new(
             CatalogVersionId::new("catalog:mass-fraction-test").unwrap(),
             vec![
