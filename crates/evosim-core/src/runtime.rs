@@ -1091,10 +1091,24 @@ mod tests {
             ),
             Ok(ResolvedTransformationOwner::Structure { .. }),
         ));
-        assert_eq!(
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                "organism:1/acquired",
+            ),
+            Ok(ResolvedTransformationOwner::Organism(_)),
+        ));
+        assert!(matches!(
             runtime.resolve_transformation_owner(
                 TransformationAccountingLocation::OrganismProductInventory,
                 "organism:1/products",
+            ),
+            Ok(ResolvedTransformationOwner::Organism(_)),
+        ));
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismProductInventory,
+                "organism:1/acquired",
             ).unwrap_err(),
             TransformationOwnerResolutionError::OwnerLocationMismatch,
         );
