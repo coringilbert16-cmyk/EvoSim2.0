@@ -1702,3 +1702,6 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **BCC119 — T0 ATP reserve gate (2026-12-07):** The approved finite ATP reserve is now enforced at M1 founder readiness: zero/non-positive ATP is a blocker in the EnergyReserve domain. This does not invent a quantity or prove that a positive amount is sufficient for bootstrap. Quantitative ATP sufficiency and full bootstrap feasibility remain open. CI pending; see [BCC119](research/BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
+
+
+**BCC130 — Approved initial M1 source strategy (2026-12-07):** The first M1 organism profile will use defined L-glutamine/L-glutamate sources through ATP-coupled GlnPQ-like acquisition, inorganic orthophosphate through ATP-dependent uptake with explicit aqueous speciation, no assumed free-cysteine pool until a supported cysteine/cystine/peptide route and redox/persistence ledger are selected, and demand-derived (not universal) amino-acid source membership after R3/PG/T0/internal-route reconciliation. This approves source strategy only; exact material IDs/versions, transporter/response-law evidence, speciation, ATP coefficients, and source stock remain blockers to executable routes. The shared kernel remains architecture-neutral. See [BCC130](research/BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).
