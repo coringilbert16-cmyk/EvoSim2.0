@@ -1649,3 +1649,6 @@ No scientific decision changed. The versioned profile can now own an optional re
 ## BCC102 implementation status — 2026-12-07
 
 No scientific decision changed. The shared accounting layer can now balance elemental masses for mass-basis conversions when complete elemental mass fractions are explicitly recorded on all chemically defined leaves. No molecular-weight conversions or inferred composition are permitted. This is not an approved source recipe or D5 pathway. CI #2350 passed 301 Rust tests, formatting, Clippy and GUI build. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
+
+
+**BCC102 provenance/verification update — 2026-12-07:** Elemental mass compositions require source and evidence-context strings, stored with the composition. This is traceability metadata only; it does not certify source quality or uncertainty. CI #2362 passed 301 Rust tests, formatting, Clippy and GUI build on `a87d2b6057f8695a8843222c2f3e358fde90f17b`. No biological source recipe or D5 pathway is approved by this implementation.
