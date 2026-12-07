@@ -589,7 +589,7 @@ pub enum TransformationPhaseVolumeCategory { Aqueous, MineralSolid, OrganicParti
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransformationPhaseVolumeDirection { Increase, Decrease }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum TransformationPhaseVolumeDisposition {
     Supported { direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, physical_basis: String, provenance: String },
     ExplicitNoEffect { evidence: String },
@@ -597,7 +597,7 @@ pub enum TransformationPhaseVolumeDisposition {
 }
 
 /// Patch-owned physical occupancy effect staged with related state in AUD-089.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct TransformationPhaseVolumeEffect {
     patch_owner_ref: String,
     category: TransformationPhaseVolumeCategory,
