@@ -764,6 +764,7 @@ impl<P: Clone> SimulationState<P> {
                 proposal.extent(), inputs, outputs,
                 proposal.constituent_balances().to_vec(), proposal.atp_effect(),
             ).map_err(TransformationExecutionCommitError::Proposal)?
+                .with_phase_volume_effects(proposal.phase_volume_effects().to_vec())
         };
 
         // R6 is the cytosol-backed usable-substrate pool. Its biological
@@ -915,6 +916,9 @@ impl<P: Clone> SimulationState<P> {
             }
             add_scope(CommitScopeDomain::Organism, organism_id.to_owned());
         }
+        for effect in normalized_proposal.phase_volume_effects() {
+            add_scope(CommitScopeDomain::Environment, effect.patch_owner_ref().to_owned());
+        }
         for (domain, reference) in required_scopes {
             if !transaction.commit_scope().iter().any(|scope| {
                 scope.domain() == domain && scope.reference() == reference
@@ -936,6 +940,11 @@ impl<P: Clone> SimulationState<P> {
                 && !transaction.state_changes().iter().any(|change| {
                     change.domain() == StateChangeDomain::Energy
                 }))
+            || (normalized_proposal.phase_volume_effects().iter().any(|effect| {
+                matches!(effect.disposition(), transformation::TransformationPhaseVolumeDisposition::Supported { .. })
+            }) && !transaction.state_changes().iter().any(|change| {
+                change.domain() == StateChangeDomain::PhaseVolume
+            }))
         {
             return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
         }
