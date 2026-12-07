@@ -11,7 +11,7 @@ use crate::{
     identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
     organism::FunctionalMachineryClass,
     transformation::TransformationDefinition,
-    target_demand::{ProfileTargetDemandDeclaration, TargetDemandSlot},
+    target_demand::{ProfileTargetDemandDeclaration, TargetDemandParameterKind, TargetDemandSlot, TargetDemandValue},
 };
 
 /// One immutable, versioned organism profile and its configured capabilities.
@@ -27,6 +27,57 @@ pub struct ProfileDefinition {
     required_transformation_dependencies: Vec<TransformationDependency>,
     target_demand: Option<ProfileTargetDemandDeclaration>,
     required_target_demand_slots: Vec<TargetDemandSlot>,
+    target_demand_route_bindings: Vec<TargetDemandRouteBinding>,
+}
+
+/// Binds one required constituent-material target slot to an exact required
+/// transformation output. This establishes identity-level route coverage only;
+/// it does not prove quantity, kinetic, energetic or biological sufficiency.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TargetDemandRouteBinding {
+    target_slot: TargetDemandSlot,
+    producer_id: TransformationDefinitionId,
+    producer_version: u32,
+    output_port_id: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetDemandRouteBindingError {
+    ZeroProducerVersion,
+    EmptyOutputPortId,
+    NonConstituentTargetSlot,
+    TargetSlotNotRequired,
+    TargetDeclarationMissing,
+    TargetConstituentMissingOrUnresolved,
+    ProducerNotRequired,
+    ProducerDefinitionNotFound,
+    OutputPortNotFound,
+    OutputPortNotRequired,
+    MaterialMismatch,
+    DuplicateTargetSlot,
+    ProducerOutputAlreadyAssigned,
+}
+
+impl TargetDemandRouteBinding {
+    pub fn new(
+        target_slot: TargetDemandSlot,
+        producer_id: TransformationDefinitionId,
+        producer_version: u32,
+        output_port_id: impl Into<String>,
+    ) -> Result<Self, TargetDemandRouteBindingError> {
+        let output_port_id = output_port_id.into();
+        if producer_version == 0 { return Err(TargetDemandRouteBindingError::ZeroProducerVersion); }
+        if output_port_id.trim().is_empty() { return Err(TargetDemandRouteBindingError::EmptyOutputPortId); }
+        if target_slot.kind() != TargetDemandParameterKind::ConstituentMaterial {
+            return Err(TargetDemandRouteBindingError::NonConstituentTargetSlot);
+        }
+        Ok(Self { target_slot, producer_id, producer_version, output_port_id })
+    }
+
+    pub fn target_slot(&self) -> &TargetDemandSlot { &self.target_slot }
+    pub fn producer_id(&self) -> &TransformationDefinitionId { &self.producer_id }
+    pub const fn producer_version(&self) -> u32 { self.producer_version }
+    pub fn output_port_id(&self) -> &str { &self.output_port_id }
 }
 
 /// Exact capability definition required for a founder to satisfy profile readiness.
@@ -133,7 +184,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -201,6 +252,7 @@ impl ProfileDefinition {
             &self.required_transformations,
             &self.required_transformation_dependencies,
         ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
+        Self::validate_target_demand_route_bindings(&transformations, &self.required_transformations, &self.required_target_demand_slots, self.target_demand.as_ref(), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
         self.transformations = transformations;
         Ok(self)
     }
@@ -229,6 +281,7 @@ impl ProfileDefinition {
             &required,
             &self.required_transformation_dependencies,
         ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
+        Self::validate_target_demand_route_bindings(&self.transformations, &required, &self.required_target_demand_slots, self.target_demand.as_ref(), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
         self.required_transformations = required;
         Ok(self)
     }
@@ -308,6 +361,7 @@ impl ProfileDefinition {
         if self.target_demand.is_some() {
             return Err(ProfileCatalogError::DuplicateTargetDemandDeclaration);
         }
+        Self::validate_target_demand_route_bindings(&self.transformations, &self.required_transformations, &self.required_target_demand_slots, Some(&declaration), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
         self.target_demand = Some(declaration);
         Ok(self)
     }
@@ -328,12 +382,79 @@ impl ProfileDefinition {
                 return Err(ProfileCatalogError::DuplicateRequiredTargetDemandSlot(slot.clone()));
             }
         }
+        Self::validate_target_demand_route_bindings(&self.transformations, &self.required_transformations, &required, self.target_demand.as_ref(), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
         self.required_target_demand_slots = required;
         Ok(self)
     }
 
     pub fn required_target_demand_slots(&self) -> &[TargetDemandSlot] {
         &self.required_target_demand_slots
+    }
+
+    /// Attach exact target-constituent → required-transformation-output links.
+    /// Existing links are revalidated whenever their target or producer contracts change.
+    pub fn with_target_demand_route_bindings(
+        mut self,
+        bindings: Vec<TargetDemandRouteBinding>,
+    ) -> Result<Self, ProfileCatalogError> {
+        Self::validate_target_demand_route_bindings(
+            &self.transformations, &self.required_transformations,
+            &self.required_target_demand_slots, self.target_demand.as_ref(), &bindings,
+        ).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
+        self.target_demand_route_bindings = bindings;
+        Ok(self)
+    }
+
+    pub fn target_demand_route_bindings(&self) -> &[TargetDemandRouteBinding] {
+        &self.target_demand_route_bindings
+    }
+
+    fn validate_target_demand_route_bindings(
+        transformations: &[TransformationDefinition],
+        required: &[TransformationRequirement],
+        required_slots: &[TargetDemandSlot],
+        declaration: Option<&ProfileTargetDemandDeclaration>,
+        bindings: &[TargetDemandRouteBinding],
+    ) -> Result<(), TargetDemandRouteBindingError> {
+        let mut target_slots = HashSet::with_capacity(bindings.len());
+        let mut producer_outputs = HashSet::with_capacity(bindings.len());
+        for binding in bindings {
+            if !required_slots.contains(binding.target_slot()) {
+                return Err(TargetDemandRouteBindingError::TargetSlotNotRequired);
+            }
+            if !target_slots.insert(binding.target_slot().clone()) {
+                return Err(TargetDemandRouteBindingError::DuplicateTargetSlot);
+            }
+            let declaration = declaration.ok_or(TargetDemandRouteBindingError::TargetDeclarationMissing)?;
+            let parameter = declaration.parameters().iter().find(|parameter|
+                parameter.domain() == binding.target_slot().domain()
+                    && parameter.kind() == TargetDemandParameterKind::ConstituentMaterial
+                    && parameter.subject() == binding.target_slot().subject()
+            ).ok_or(TargetDemandRouteBindingError::TargetConstituentMissingOrUnresolved)?;
+            let target_material = match parameter.value() {
+                Some(TargetDemandValue::MaterialReference(reference)) if parameter.is_execution_ready() => reference,
+                _ => return Err(TargetDemandRouteBindingError::TargetConstituentMissingOrUnresolved),
+            };
+            if !required.iter().any(|item|
+                item.definition_id() == binding.producer_id()
+                    && item.definition_version() == binding.producer_version()
+            ) {
+                return Err(TargetDemandRouteBindingError::ProducerNotRequired);
+            }
+            let producer = transformations.iter().find(|item|
+                item.id() == binding.producer_id() && item.version() == binding.producer_version()
+            ).ok_or(TargetDemandRouteBindingError::ProducerDefinitionNotFound)?;
+            let output = producer.outputs().iter().find(|port|
+                port.id() == binding.output_port_id()
+            ).ok_or(TargetDemandRouteBindingError::OutputPortNotFound)?;
+            if !output.required() { return Err(TargetDemandRouteBindingError::OutputPortNotRequired); }
+            if output.material() != target_material { return Err(TargetDemandRouteBindingError::MaterialMismatch); }
+            let endpoint = (binding.producer_id().clone(), binding.producer_version(), binding.output_port_id().to_owned());
+            if !producer_outputs.insert(endpoint) {
+                return Err(TargetDemandRouteBindingError::ProducerOutputAlreadyAssigned);
+            }
+        }
+        Ok(())
     }
 
     /// Resolve only the exact canonical transformation definition version.
@@ -393,6 +514,7 @@ pub enum ProfileCatalogError {
     TargetDemandProfileMismatch,
     DuplicateTargetDemandDeclaration,
     DuplicateRequiredTargetDemandSlot(TargetDemandSlot),
+    InvalidTargetDemandRouteBinding(TargetDemandRouteBindingError),
 }
 
 impl std::fmt::Display for ProfileCatalogError {
@@ -426,6 +548,7 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::TargetDemandProfileMismatch => f.write_str("target-demand declaration must match the exact profile ID and version"),
             Self::DuplicateTargetDemandDeclaration => f.write_str("profile version may contain only one target-demand declaration"),
             Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
+            Self::InvalidTargetDemandRouteBinding(error) => write!(f, "target-demand route binding is invalid: {error:?}"),
         }
     }
 }
