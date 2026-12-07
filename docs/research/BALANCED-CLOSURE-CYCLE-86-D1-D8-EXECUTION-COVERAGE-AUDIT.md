@@ -66,3 +66,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **Shared D1 boundary update:** BCC88 makes specialized D1 reject phase-volume effect records until its physical contract is established, without inferring volume from molar uptake. The same audit confirms current SpatialOccupancy is only patch-membership/collision indexing, not a physical-volume ledger. CI #2233 passed 282 workspace tests and GUI checks. D1 physical feasibility and organism/structure volumetric non-overlap remain open; see BCC88.
+
+
+**D1 route qualification:** BCC89 clarifies that D1's evaluator is a prerequisite gate, not a quantitative flux model. The current response-law reference is metadata; the proposed molar extent is supplied separately and not derived by an executable kinetic law. D1 atomic accounting is implemented for the proposal, but predictive physical feasibility is not complete. See BCC89.
