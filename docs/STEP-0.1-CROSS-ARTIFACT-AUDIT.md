@@ -1432,3 +1432,8 @@ Added `TargetDemandSlot`, `TargetDemandCompleteness` and `assess_completeness_ag
 
 
 **BCC100 verification update — 2026-12-07:** CI #2332 / run #47858054214 passed `cargo fmt`, Clippy with warnings denied, **296 workspace tests**, and GUI typecheck/build on code commit `454b5fac5e620aa46e2f52d72c0b37bf60a63ca1`. The API distinguishes missing required target slots from present-but-unresolved slots against an independent manifest. The manifest itself and biological target values remain open. AUD-113's approved synthetic unicellular phenotype remains the governing M1 scope; no fixed species is selected. See [BCC100](research/BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
+
+
+### BCC101 — profile-owned target requirements and founder preflight — 2026-12-07
+
+ProfileDefinition now owns an optional required target-demand slot manifest. Integrated founder preflight validates a configured manifest against the declaration and rejects absent declarations, missing required slots or unresolved required slots. The existing exact material reference validation remains active. No concrete M1 manifest, target values, biological source recipe or pathway is inferred. CI #2342 / run #47858660209 passed formatting, Clippy with warnings denied, 299 Rust tests and GUI typecheck/build on `9236a35055100a0d028540b00f0ac9d15fd961fc`. See [BCC101](research/BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
