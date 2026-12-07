@@ -5174,3 +5174,8 @@ D3 remains non-executable until electrochemical work derived under BCC127 has an
 ### BCC128 implementation update — gradient reserve state owner
 
 Added a finite joule-denominated reserve owner to organism material state, pinned to organism/profile/proton material version/snapshot and validated against the containing organism/profile. Explicit debit creates a positive remaining balance at the resulting snapshot; no ATP conversion or replenishment is implied. This closes the typed owner representation only. D3's reserve initialization, coupled material/energy staging, stale-evidence check at operation entry and all-or-none transaction remain open; D3 is not executable.
+
+
+### BCC128 implementation update — atomic D3 candidate path
+
+A specialized public D3 commit path now stages the finite gradient reserve debit into the same candidate as the paired lactate/proton material and local aqueous-phase effects, then publishes once through AUD-089. Entry checks require run-pinned exact material/capability definitions, execution-ready profile evidence, matching proton ratio, one local aqueous destination, and declared energy/organism/environment transaction scopes. Exact reserve depletion to zero is explicit; no replenishment or ATP conversion is inferred. End-to-end commit/rollback/stale-evidence regressions and founder reserve initialization remain open, so D3 is not yet verified executable.
