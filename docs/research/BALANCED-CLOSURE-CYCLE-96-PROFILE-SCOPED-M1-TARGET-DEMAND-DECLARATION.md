@@ -26,7 +26,7 @@ The contract includes:
 - parameter status and provenance scoped to the exact profile ID;
 - a declaration pinned to both profile ID and profile version;
 - unresolved parameter slots represented with no value, never with a zero placeholder;
-- validation for quantity basis/unit agreement, dimensionless composition fractions/coefficients, component identity, target-domain/role compatibility, duplicate IDs and duplicate domain/role/subject slots.
+- validation for quantity basis/unit agreement, dimensionless composition fractions/coefficients, component identity even for unresolved vector slots, target-domain/role compatibility, duplicate IDs and duplicate domain/role/subject slots. R3 class-specific target amounts are keyed by machinery class; PG and membrane target amounts are aggregate scalar slots.
 
 ProfileDefinition::with_target_demand_declaration accepts only a declaration matching that exact profile ID and version. One immutable profile version can carry at most one declaration; changing it requires a new profile version. Existing profiles without this optional declaration remain valid.
 
@@ -67,9 +67,10 @@ The changes were committed directly to implementation/step-0-foundation:
 - f222bb7 — module export;
 - bc0beca — domain/role and coefficient guards;
 - 4126436 — profile attachment tests;
-- d451d6f — domain and PG coefficient tests.
+- d451d6f — domain and PG coefficient tests;
+- 1e0ecc6 — unresolved component-scope validation.
 
-GitHub commit read-back succeeded. The GitHub Actions workflow-run lookup returned no runs for the latest push commit, and the combined commit status has no reported checks. The current execution environment has neither cargo nor rustfmt; therefore formatting, Clippy, compilation and tests are not verified. Do not mark this increment complete until a CI run executes successfully and its diagnostics are inspected.
+GitHub commit read-back succeeded. The GitHub Actions workflow-run lookup returned no runs for the latest push commit (1e0ecc6), and the combined commit status has no reported checks. The current execution environment has neither cargo nor rustfmt; therefore formatting, Clippy, compilation and tests are not verified. Do not mark this increment complete until a CI run executes successfully and its diagnostics are inspected.
 
 ## 6. Next work
 
