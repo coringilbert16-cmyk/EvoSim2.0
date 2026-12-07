@@ -349,7 +349,7 @@ mod tests {
             .with_required_target_demand_slots(vec![slot]).unwrap()
             .with_target_demand_seed_stock_bindings(vec![binding]).unwrap();
         let catalog_version = CatalogVersionId::new("catalog:seed-stock-test").unwrap();
-        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile.clone()]).unwrap();
         let material_catalog = MaterialCatalog::new(
             catalog_version,
             vec![
@@ -381,9 +381,32 @@ mod tests {
         ).unwrap();
         assert_eq!(
             validate_profile_target_demand_material_references(
-                &profile_id, 1, &profile_catalog, &material_catalog, &[seed],
+                &profile_id, 1, &profile_catalog, &material_catalog, std::slice::from_ref(&seed),
             ),
             Ok(()),
+        );
+
+        let overallocated = TargetDemandSeedStockBinding::new(
+            TargetDemandSlot::new(
+                TargetDemandDomain::R3FunctionalMachinery,
+                TargetDemandParameterKind::ConstituentMaterial,
+                Some("FM-02|seed-stock-constituent".to_owned()),
+            ).unwrap(),
+            MaterialDefinitionReference::new(
+                MaterialDefinitionId::new("material:composite-seed").unwrap(), 1,
+            ).unwrap(),
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+            "evidence:approved-t0-stock-composition",
+        ).unwrap();
+        let overallocated_profile = profile.with_target_demand_seed_stock_bindings(vec![overallocated]).unwrap();
+        let overallocated_catalog = ProfileCatalog::new(
+            catalog_version, vec![overallocated_profile],
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &overallocated_catalog, &material_catalog, &[seed],
+            ),
+            Err(FounderAssessmentError::TargetDemandSeedStockUnavailable),
         );
     }
 
