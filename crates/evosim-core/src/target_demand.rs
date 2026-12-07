@@ -1,0 +1,338 @@
+//! Versioned, profile-scoped symbolic target-demand declarations.
+//!
+//! This records the parameter slots needed to describe aggregate R3, PG and
+//! membrane targets. It deliberately does not supply biological values,
+//! composition vectors, source recipes, or route coefficients.
+
+use crate::{
+    configuration::{ParameterProvenance, ParameterStatus},
+    identity::{ParameterId, ProfileId},
+    quantity::{MaterialQuantity, MaterialQuantityBasis},
+};
+use std::collections::HashSet;
+
+/// One of the three coupled initial-MVS target domains.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TargetDemandDomain {
+    R3FunctionalMachinery,
+    PeptidoglycanSupport,
+    Membrane,
+}
+
+/// Meaning of one independently sourced target-demand parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TargetDemandParameterKind {
+    TargetAmount,
+    CompositionFraction,
+    CompositionBasis,
+    RenewalMode,
+    MachineryClass,
+    PeptidoglycanChemotype,
+    BridgeDescriptor,
+    LipidClass,
+}
+
+/// Typed payload for a resolved target-demand parameter.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TargetDemandValue {
+    MaterialQuantity(MaterialQuantity),
+    Fraction(f64),
+    Descriptor(String),
+    Included(bool),
+}
+
+/// One evidence-bearing parameter slot. `subject` identifies a component,
+/// machinery class or lipid class when the parameter is vector-valued.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TargetDemandParameter {
+    id: ParameterId,
+    domain: TargetDemandDomain,
+    kind: TargetDemandParameterKind,
+    subject: Option<String>,
+    status: ParameterStatus,
+    value: Option<TargetDemandValue>,
+    provenance: ParameterProvenance,
+}
+
+impl TargetDemandParameter {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        id: ParameterId,
+        domain: TargetDemandDomain,
+        kind: TargetDemandParameterKind,
+        subject: Option<String>,
+        status: ParameterStatus,
+        value: Option<TargetDemandValue>,
+        provenance: ParameterProvenance,
+        profile_id: &ProfileId,
+    ) -> Result<Self, TargetDemandError> {
+        if provenance.profile_scope() != profile_id {
+            return Err(TargetDemandError::ProfileScopeMismatch);
+        }
+        if subject.as_ref().is_some_and(|value| value.trim().is_empty()) {
+            return Err(TargetDemandError::EmptySubject);
+        }
+        match (status, value.is_some()) {
+            (ParameterStatus::Unresolved, true) => {
+                return Err(TargetDemandError::UnresolvedParameterHasValue);
+            }
+            (ParameterStatus::Unresolved, false) => {}
+            (_, false) => return Err(TargetDemandError::ResolvedParameterMissingValue),
+            (_, true) => {}
+        }
+        if let Some(payload) = &value {
+            validate_payload(kind, subject.is_some(), payload, provenance.unit_symbol())?;
+        }
+        Ok(Self { id, domain, kind, subject, status, value, provenance })
+    }
+
+    pub fn id(&self) -> &ParameterId { &self.id }
+    pub const fn domain(&self) -> TargetDemandDomain { self.domain }
+    pub const fn kind(&self) -> TargetDemandParameterKind { self.kind }
+    pub fn subject(&self) -> Option<&str> { self.subject.as_deref() }
+    pub const fn status(&self) -> ParameterStatus { self.status }
+    pub fn value(&self) -> Option<&TargetDemandValue> { self.value.as_ref() }
+    pub fn provenance(&self) -> &ParameterProvenance { &self.provenance }
+    pub const fn is_execution_ready(&self) -> bool {
+        matches!(self.status, ParameterStatus::Approved | ParameterStatus::Derived)
+    }
+}
+
+fn validate_payload(
+    kind: TargetDemandParameterKind,
+    has_subject: bool,
+    value: &TargetDemandValue,
+    unit: &str,
+) -> Result<(), TargetDemandError> {
+    let valid = match (kind, value) {
+        (TargetDemandParameterKind::TargetAmount, TargetDemandValue::MaterialQuantity(quantity)) => {
+            let expected = match quantity.basis() {
+                MaterialQuantityBasis::AmountOfSubstance => "mol",
+                MaterialQuantityBasis::Mass => "kg",
+                MaterialQuantityBasis::Count => "count",
+            };
+            unit == expected && !has_subject
+        }
+        (TargetDemandParameterKind::CompositionFraction, TargetDemandValue::Fraction(fraction)) => {
+            unit == "1" && has_subject && fraction.is_finite() && (0.0..=1.0).contains(fraction)
+        }
+        (TargetDemandParameterKind::CompositionBasis, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::RenewalMode, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanChemotype, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::BridgeDescriptor, TargetDemandValue::Descriptor(value)) => {
+            unit == "1" && !has_subject && !value.trim().is_empty()
+        }
+        (TargetDemandParameterKind::MachineryClass, TargetDemandValue::Included(_))
+        | (TargetDemandParameterKind::LipidClass, TargetDemandValue::Included(_)) => {
+            unit == "1" && has_subject
+        }
+        _ => false,
+    };
+    if valid { Ok(()) } else { Err(TargetDemandError::PayloadKindOrUnitMismatch) }
+}
+
+/// Immutable declaration pinned to one exact profile ID and version.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileTargetDemandDeclaration {
+    profile_id: ProfileId,
+    profile_version: u32,
+    parameters: Vec<TargetDemandParameter>,
+}
+
+impl ProfileTargetDemandDeclaration {
+    pub fn new(
+        profile_id: ProfileId,
+        profile_version: u32,
+        parameters: Vec<TargetDemandParameter>,
+    ) -> Result<Self, TargetDemandError> {
+        if profile_version == 0 {
+            return Err(TargetDemandError::ZeroProfileVersion);
+        }
+        if parameters.is_empty() {
+            return Err(TargetDemandError::EmptyDeclaration);
+        }
+        let mut ids = HashSet::with_capacity(parameters.len());
+        for (index, parameter) in parameters.iter().enumerate() {
+            if parameter.provenance().profile_scope() != &profile_id {
+                return Err(TargetDemandError::ProfileScopeMismatch);
+            }
+            if !ids.insert(parameter.id().clone()) {
+                return Err(TargetDemandError::DuplicateParameterId);
+            }
+            if parameters[..index].iter().any(|prior| {
+                prior.domain() == parameter.domain()
+                    && prior.kind() == parameter.kind()
+                    && prior.subject() == parameter.subject()
+            }) {
+                return Err(TargetDemandError::DuplicateParameterSlot);
+            }
+        }
+        Ok(Self { profile_id, profile_version, parameters })
+    }
+
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub const fn profile_version(&self) -> u32 { self.profile_version }
+    pub fn parameters(&self) -> &[TargetDemandParameter] { &self.parameters }
+    pub fn unresolved_parameters(&self) -> impl Iterator<Item = &TargetDemandParameter> {
+        self.parameters.iter().filter(|parameter| parameter.status() == ParameterStatus::Unresolved)
+    }
+    pub fn is_execution_ready(&self) -> bool {
+        self.parameters.iter().all(TargetDemandParameter::is_execution_ready)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetDemandError {
+    ZeroProfileVersion,
+    EmptyDeclaration,
+    EmptySubject,
+    ProfileScopeMismatch,
+    UnresolvedParameterHasValue,
+    ResolvedParameterMissingValue,
+    PayloadKindOrUnitMismatch,
+    DuplicateParameterId,
+    DuplicateParameterSlot,
+}
+
+impl std::fmt::Display for TargetDemandError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ZeroProfileVersion => f.write_str("target-demand profile version must be nonzero"),
+            Self::EmptyDeclaration => f.write_str("target-demand declaration must contain at least one parameter slot"),
+            Self::EmptySubject => f.write_str("target-demand component subject must not be empty"),
+            Self::ProfileScopeMismatch => f.write_str("target-demand evidence must match the exact profile scope"),
+            Self::UnresolvedParameterHasValue => f.write_str("unresolved target-demand parameter cannot carry a value"),
+            Self::ResolvedParameterMissingValue => f.write_str("resolved target-demand parameter must carry a value"),
+            Self::PayloadKindOrUnitMismatch => f.write_str("target-demand value kind, component scope or unit does not match its parameter role"),
+            Self::DuplicateParameterId => f.write_str("target-demand parameter IDs must be unique within a declaration"),
+            Self::DuplicateParameterSlot => f.write_str("target-demand domain/role/subject slots must be unique"),
+        }
+    }
+}
+
+impl std::error::Error for TargetDemandError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn provenance(profile: &ProfileId, unit: &str) -> ParameterProvenance {
+        ParameterProvenance::new(
+            unit,
+            "profile target evidence",
+            "unresolved until selected target evidence is approved",
+            profile.clone(),
+        ).unwrap()
+    }
+
+    #[test]
+    fn unresolved_target_slots_preserve_profile_scope_without_inventing_values() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:target-amount").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::TargetAmount,
+            None,
+            ParameterStatus::Unresolved,
+            None,
+            provenance(&profile, "mol"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![parameter],
+        ).unwrap();
+
+        assert_eq!(declaration.profile_id(), &profile);
+        assert_eq!(declaration.profile_version(), 1);
+        assert_eq!(declaration.unresolved_parameters().count(), 1);
+        assert!(!declaration.is_execution_ready());
+    }
+
+    #[test]
+    fn composition_fraction_requires_component_identity_and_dimensionless_unit() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let fraction = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:composition:ala").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::CompositionFraction,
+            Some("L-alanine".to_owned()),
+            ParameterStatus::Provisional,
+            Some(TargetDemandValue::Fraction(0.25)),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        assert_eq!(fraction.subject(), Some("L-alanine"));
+        assert!(!fraction.is_execution_ready());
+    }
+
+    #[test]
+    fn rejects_mixed_units_duplicate_slots_and_wrong_profile_scope() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            TargetDemandParameter::new(
+                ParameterId::new("demand:r3:amount").unwrap(),
+                TargetDemandDomain::R3FunctionalMachinery,
+                TargetDemandParameterKind::TargetAmount,
+                None,
+                ParameterStatus::Approved,
+                Some(TargetDemandValue::MaterialQuantity(MaterialQuantity::Mass(
+                    crate::quantity::MassKg::new(1.0).unwrap(),
+                ))),
+                provenance(&profile, "mol"),
+                &profile,
+            ).unwrap_err(),
+            TargetDemandError::PayloadKindOrUnitMismatch,
+        );
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:amount").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::TargetAmount,
+            None,
+            ParameterStatus::Unresolved,
+            None,
+            provenance(&profile, "mol"),
+            &profile,
+        ).unwrap();
+        let duplicate = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:amount-copy").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::TargetAmount,
+            None,
+            ParameterStatus::Unresolved,
+            None,
+            provenance(&profile, "mol"),
+            &profile,
+        ).unwrap();
+        assert_eq!(
+            ProfileTargetDemandDeclaration::new(profile.clone(), 1, vec![parameter.clone(), duplicate]).unwrap_err(),
+            TargetDemandError::DuplicateParameterSlot,
+        );
+        let other = ProfileId::new("profile:other").unwrap();
+        assert_eq!(
+            TargetDemandParameter::new(
+                ParameterId::new("demand:wrong-scope").unwrap(),
+                TargetDemandDomain::Membrane,
+                TargetDemandParameterKind::TargetAmount,
+                None,
+                ParameterStatus::Unresolved,
+                None,
+                provenance(&other, "mol"),
+                &profile,
+            ).unwrap_err(),
+            TargetDemandError::ProfileScopeMismatch,
+        );
+    }
+
+    #[test]
+    fn profile_version_must_be_nonzero_and_declaration_nonempty() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            ProfileTargetDemandDeclaration::new(profile.clone(), 0, vec![]).unwrap_err(),
+            TargetDemandError::ZeroProfileVersion,
+        );
+        assert_eq!(
+            ProfileTargetDemandDeclaration::new(profile, 1, vec![]).unwrap_err(),
+            TargetDemandError::EmptyDeclaration,
+        );
+    }
+}
