@@ -1348,3 +1348,8 @@ The board was read back on pages **00 — Governance & Traceability**, **14.4–
 ### BCC85 implementation follow-through — 2026-12-07
 
 The first dynamic phase-volume runtime slice is implemented and CI verified. Typed supported/no-effect/unresolved effects are carried in TransformationProposal and applied to an isolated candidate; checked arithmetic, absent/unresolved-ledger rejection, category underflow and fixed geometric capacity are enforced. AUD-089 now requires the PhaseVolume state-change domain and affected environment scope. Three runtime regressions pass. CI #2160 passed 275 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `16baf8bca9724dfc87c5900e3cb936934d1f056e`. This does not yet close BCC2: public paired material+volume transaction proof, exact state-change record mapping, durable causal provenance, multi-patch/phase-transition/retry and structure non-overlap tests remain open. No biological volume delta is selected.
+
+
+### BCC85 public-path verification follow-through — 2026-12-07
+
+A public success regression now verifies organism product debit, environmental material/phase credit and a supported synthetic phase-volume effect in one AUD-089 commit. A public over-capacity regression verifies complete rollback across both owners, volume, request outcome and revision. CI #2168 passed 276 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `4af64301cc55df7504ec0177ffed2ac985249566`. Remaining gaps: exact per-patch effect/state-change mapping, durable causal physical-basis/provenance history, multi-patch/phase-transition/retry acceptance and structure/environment occupancy non-overlap. No D1–D8 physical volume rule selected.
