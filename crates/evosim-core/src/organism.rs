@@ -582,6 +582,20 @@ impl OrganismMaterialState {
         )
     }
 
+    /// Rebuild the complete material-ownership aggregate with replacement
+    /// acquired-material contents while rechecking uniqueness across every
+    /// organism-owned inventory.
+    pub fn with_acquired_material(
+        &self,
+        acquired_material: AcquiredMaterialInventory,
+    ) -> Result<Self, ResourcePoolError> {
+        Self::with_all_inventories(
+            self.resources.clone(),
+            acquired_material,
+            self.product_inventory.clone(),
+        )
+    }
+
     pub fn with_resources(
         &self,
         resources: OrganismResourceState,
