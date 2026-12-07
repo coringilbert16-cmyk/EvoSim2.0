@@ -29,6 +29,7 @@ This validates the founder's declared T0 state against the pinned profile. It do
 - [x] Required machinery host structure must be intact, functional and positively composed.
 - [x] Required capability expression must be execution-ready and positive.
 - [x] Required capability realizer must match exact identity, class and host.
-- [ ] Regression tests and CI verification for the new T0 rejection cases.
+- [x] Regression test rejects zero expression abundance and accepts positive execution-ready expression.
+- [ ] CI verification for the new T0 rejection cases.
 - [ ] Quantitative operational/bootstrap feasibility.
 - [ ] Material/ATP supply and post-T0 renewal closure.
