@@ -1388,3 +1388,8 @@ D1's specialized commit now rejects supplied phase-volume effects until an appro
 ### BCC89 D1 response-law boundary — 2026-12-07
 
 Audit found D1 eligibility is a prerequisite/evidence gate, not a quantitative transport calculation. The response-law reference stores identity/version/domain metadata; proposal amount is separately supplied and only bounded by external free substrate. No proof ties it to a kinetic law, gradient, membrane area, time or capacity. D1's atomic accounting remains valid for the proposed amount, but predictive physical feasibility remains open pending an approved executable response-law contract. See BCC89.
+
+
+### BCC90 D2 specialized adapter boundary — 2026-12-07
+
+The specialized intracellular D2 adapter rejects environmental phase-volume effects on proposal or transaction until it can stage them under an explicit owner/physical contract. Side-effect-free rejection is tested; the existing valid R6-to-product conversion still passes. CI #2248 passed 282 tests and GUI checks. See BCC90.
