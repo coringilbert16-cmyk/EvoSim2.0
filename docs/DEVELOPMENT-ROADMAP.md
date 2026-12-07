@@ -1203,3 +1203,7 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC92 D5 ledger boundary (2026-12-07):** The shared conversion engine derives and verifies elemental balances across all ports, but currently only for molar quantities and chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction composition fail closed. This is a genuine resolution limit for D5 source processing, not a reason to create a separate D5 ledger or invent molecular-weight conversions. Next, define supported composition/quantity basis semantics for selected source families, then close residual/cofactor/redox/ATP and D6 handoffs. See BCC92.
+
+
+
+**BCC93 shared composition-accounting extension (2026-12-07):** The shared conversion validator now supports complete heterogeneous mass-fraction compositions paired with mass quantities, balancing exact version-pinned constituent identities and mass quantities across all input/output ports. The molar elemental path remains unchanged. Partial composition, mixed bases, count-based composition and implicit mass↔mole conversion remain unresolved and fail closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is shared accounting infrastructure, not a D5 source route or M1 viability closure. See BCC93.

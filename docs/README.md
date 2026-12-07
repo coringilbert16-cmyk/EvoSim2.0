@@ -319,3 +319,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC92 D5 constituent ledger:** Shared elemental balance validation exists, but currently supports molar quantities with chemically defined elemental stoichiometry only; mass/count and heterogeneous mass-fraction compositions fail closed. See `BALANCED-CLOSURE-CYCLE-92-D5-CONSTITUENT-LEDGER-BOUNDARY.md`.
+
+
+**BCC93 shared heterogeneous mass-fraction accounting:** The shared conversion validator now supports complete heterogeneous compositions on a mass basis by balancing version-pinned constituent identities and mass quantities across all ports. Partial composition, mixed bases, count quantities and implicit mass↔mole conversion remain fail-closed. CI #47846843802 passed 283 workspace tests, Clippy, formatting and GUI checks. This is generic accounting support, not a completed D5 route. See research/BALANCED-CLOSURE-CYCLE-93-SHARED-MASS-FRACTION-ACCOUNTING.md.

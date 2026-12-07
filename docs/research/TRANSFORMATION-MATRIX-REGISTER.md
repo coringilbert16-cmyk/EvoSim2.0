@@ -4897,3 +4897,9 @@ The public generic environment-to-acquired-material transfer definition now pins
 ### BCC92 D5 constituent-ledger resolution boundary — 2026-12-07
 
 Source audit confirms the shared constituent-balanced conversion engine derives elemental totals from run-pinned material definitions and verifies explicit per-element balance records across all input/output ports. It currently supports only molar quantities with chemically defined elemental stoichiometry; mass/count quantities, heterogeneous mass-fraction composition and unresolved/non-elemental composition fail closed. This limits executable D5 source families and must not be bypassed with invented molecular weights or implicit conversions. Cofactor/redox, ATP/energy, kinetics, residual disposition and D5→D6 compatibility remain route-level requirements. Preserve one shared accounting rule; extend basis semantics only when explicitly specified. See BCC92.
+
+
+
+### BCC93 shared heterogeneous mass-fraction accounting — 2026-12-07
+
+The shared Transformation Engine now supports complete heterogeneous material compositions on an explicit mass basis. It derives constituent mass quantities from declared mass fractions and exact constituent material ID/version references, aggregates those constituents across all input/output ports, and validates the proposal's explicit constituent-balance records. The existing molar elemental-stoichiometry path is unchanged. Partial composition, mixed mass/molar effects, count quantities, chemically defined mass quantities without a mass-fraction representation and implicit mass↔mole conversion remain fail-closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is shared mass-fraction constituent accounting only; it does not prove elemental balance for arbitrary chemistry or close biological D5 routes. See BCC93.

@@ -1403,3 +1403,9 @@ Generic public environment-to-acquired transfer now declares the aqueous source 
 ### BCC92 D5 constituent accounting audit — 2026-12-07
 
 Shared elemental constituent validation is implemented across input/output ports, but current executable basis is limited to molar quantities with chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction material compositions fail closed. This boundary must be resolved for selected D5 material families without implicit conversions or a duplicate ledger. See BCC92.
+
+
+
+### BCC93 shared heterogeneous mass-fraction accounting — 2026-12-07
+
+The shared conversion validator now supports complete heterogeneous compositions represented by mass fractions and mass quantities. It derives constituent masses from the version-pinned constituent material IDs/versions, balances them across all input/output ports, and checks the declared constituent ledger. Molar elemental accounting remains unchanged. Partial composition, mixed quantity bases, count quantities and implicit mass↔mole conversion remain fail-closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is mass-fraction constituent accounting, not proof of elemental balance for arbitrary chemistry and not a completed biological D5 route. See BCC93.

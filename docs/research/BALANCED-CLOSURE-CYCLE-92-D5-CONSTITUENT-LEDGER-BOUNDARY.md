@@ -32,3 +32,8 @@ The current elemental ledger also does not itself define route chemistry, cofact
 This is a source audit of the shared engine and material model. Adjacent code verification: CI #2255 passed Rust engine checks and GUI typecheck/build for phase-explicit acquisition. BCC92 adds no code and claims no D5 route completion.
 
 No source species, chemical reaction, coefficients, energy values or quantity conversions are selected here.
+
+
+## Resolution follow-through — BCC93
+
+BCC93 extends the shared validator with a narrow heterogeneous mass-fraction basis: complete heterogeneous material definitions paired with mass quantities are decomposed into declared, version-pinned constituent material identities and mass quantities, then balanced across all ports. The existing molar elemental basis remains unchanged. This is not mass-to-mole conversion or elemental mass inference. Partial composition, mixed bases, count quantities and chemically defined mass quantities without a declared mass-fraction representation remain unresolved. See [BCC93](BALANCED-CLOSURE-CYCLE-93-SHARED-MASS-FRACTION-ACCOUNTING.md).
