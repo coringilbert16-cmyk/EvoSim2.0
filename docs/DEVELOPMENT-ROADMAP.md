@@ -1,0 +1,1403 @@
+# EvoSim2.0 — Development Roadmap and Master Checklist
+
+> **Traceability protocol:** Follow [TRACEABILITY-AND-SYNCHRONIZATION.md](TRACEABILITY-AND-SYNCHRONIZATION.md) for every change. See the [Decision Status Register](DECISION-STATUS-REGISTER.md). This document distinguishes **ESTABLISHED** requirements, **PROVISIONAL** implementation abstractions and **UNDECIDED** scientific mechanisms. Implementation status is not scientific approval.
+
+**Roadmap status rule:** Checklist completion means implementation evidence exists; it does not by itself approve a scientific mechanism. Each item inherits the status in the [Decision Status Register](DECISION-STATUS-REGISTER.md) unless explicitly marked.
+
+
+**Status:** Living implementation checklist  
+**Current implementation branch:** `implementation/step-0-foundation`  
+**Specification authority:** [EvoSim2.0 developmental board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page)  
+**Implementation authority:** This repository, with `crates/evosim-core` authoritative for simulation behavior.
+
+This document is the project-level source of truth for development progress. Update it whenever a task is completed, reopened, split, or moved. Each task must cross-reference stable decision ID(s), its exact board page/card through the register crosswalk, repository contract, implementation path and verification evidence. Do not mark an implementation item complete because it has merely been discussed, approved, documented, or partially scaffolded. A task is synchronized when every affected artifact agrees; this does not mean its scientific specification or implementation is complete.
+
+## Mandatory task traceability
+
+Every non-trivial checklist item must identify: **Decision ID(s)**, **board page/card**, **repository contract**, **implementation path**, and **test/acceptance evidence**. If implementation or verification is not yet due, say so explicitly. Scientific status (ESTABLISHED / PROVISIONAL / UNDECIDED / SUPERSEDED) is separate from implementation status. See the [full synchronization protocol](TRACEABILITY-AND-SYNCHRONIZATION.md).
+
+## How to use this checklist
+
+- `[x]` Complete: implementation exists where required, tests/evidence pass, and the linked contract is satisfied.
+- `[ ]` Not complete: not implemented, only partially implemented, or not yet verified.
+- `[~]` In progress: active work exists but the completion condition is not met.
+- `[?]` Decision required: the scientific or product decision is unresolved. Do not invent a default to unblock coding.
+- Each task links to its principal repository location. Links identify the expected home of the work; they do not imply the work is already present.
+- Additional files may be added as a system grows. Keep the task's primary link current.
+- Every completed implementation task must have relevant automated tests and a passing CI run. Scientific acceptance additionally requires evidence appropriate to the claim.
+- A milestone closes only when its exit criteria are satisfied. Do not expand a milestone silently; propose a new milestone or explicitly revise this roadmap.
+- Keep work on the existing implementation branch unless the user explicitly approves a different branch strategy. Avoid unnecessary branches and PRs; group related changes into coherent commits.
+- The scientific model does not prescribe which valid transformation, movement strategy, structure, or evolutionary outcome is beneficial. Do not add hidden optimization targets, preferred pathways, or assumed defaults.
+
+## Project map — primary repository locations
+
+| Area | Primary location |
+|---|---|
+| Scientific-to-software traceability | [Traceability and synchronization protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Complete Step 0.1 cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md) |
+| Architecture and ownership boundaries | [Architecture](ARCHITECTURE.md) |
+| Project-level principles | [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) |
+| Executable foundation contract | [Step 0.1 contract design](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) · [Environmental model and generation specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md) |
+| Reconciliation history | [Step 0.1 reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md) |
+| Rust simulation kernel | [crates/evosim-core](../crates/evosim-core/) |
+| Rust core modules | [src](../crates/evosim-core/src/) |
+| GUI | [web](../web/) |
+| GUI simulation boundary | [web/src/simulation](../web/src/simulation/) |
+| Scientific analysis | [analysis](../analysis/) |
+| CI | [CI workflow](../.github/workflows/ci.yml) |
+
+---
+
+# Step 0 — Scientific and architectural readiness
+
+**Purpose:** Establish an approved, internally consistent scientific specification and a traceable software architecture. This step defines what the simulator must represent; it does not require all systems to be implemented.
+
+**Current status:** Substantially complete; maintain as a controlled specification/change-management activity.
+
+### 0.A Scientific specification integrity
+
+- [x] Establish the developmental board as the scientific decision authority. **[EVO-ARCH-001]** [Governing source: Board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v-28739.-19869.8229.16130.page) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish ten canonical internal functional resource types R1–R10 and distinguish them from environmental substances. **[EVO-MAT-001]** [Governing source: Board: 02 — Shared Material System](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) **[Governing decisions: EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish ATP as the single abstract intracellular spendable energy currency, distinct from material inventories and energy measured in physical units. **[EVO-ENER-001]** [Governing source: Board: 00 — Overview & Integrated Model](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish five integrated biological foundations: Materials, Reactions, Structures, Energy and Information. **[EVO-ARCH-001]** [Governing source: Board: 01 — Project Charter & Core Principles](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish seven transformation categories as classifications executed by one shared transformation engine, not seven independent engines. **[EVO-TRANS-001]** [Governing source: Board: 03 — Reactions Foundation](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish that transformation definitions/equations are mutable through evolution and that validity does not imply benefit. **[EVO-EVOL-001]** [Governing source: Board: 03 — Reactions Foundation](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) **[Governing decisions: EVO-EVOL-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish finite heritable information as a model concept. **[EVO-INFO-001; initial-MVS functional/opaque abstraction ESTABLISHED; future-profile resolution UNDECIDED]** Do not require decoded DNA/RNA sequence simulation for the initial MVS; any higher-resolution future profile needs separate approval. [Governing source: Board: 04 — Structures & Information](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Master charter](EVOSIM-2.0-MASTER-CHARTER.md) **[Governing decisions: EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish the initial minimum-viable-system profile separately from universal engine constraints. [Governing contract: Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001, EVO-STRUCT-001, EVO-INFO-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Reconcile energy-source accounting so chemical energy is not duplicated as an independently spendable environmental reserve. [Governing contract: Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md) **[Governing decisions: EVO-ENER-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Reconcile the architecture ownership model: Environment and Organism own state; Transformation Engine evaluates; Simulation Engine coordinates. [Governing contract: Architecture](ARCHITECTURE.md) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Reconcile scheduler phase order, snapshot evaluation, explicit conflict resolution and atomic commit requirements. [Governing contract: Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Record the approved twelve-heading / hex-grid spatial change on the authoritative board and verify its primary contract. **[EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001]** [Governing source: Board: 05 — Environment](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Reconciliation record](STEP-0.1-RECONCILIATION-RECORD.md). The approved amendment is the current spatial authority. **[Governing decisions: EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Mark retained square/rectangular and eight-neighbor cards on the Environment and MVS pages as partially SUPERSEDED for geometry only, preserving compatible historical content and linking to the approved hex amendment. **[EVO-WORLD-001]** [Governing source: Board: 05 — Environment](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) **[Governing decisions: EVO-WORLD-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Keep unresolved scientific calibrations explicitly listed with their source decision, owner (or explicitly undecided owner) and affected milestone; never silently turn unknowns into defaults. **[EVO-CONFIG-001, EVO-ENV-001, EVO-TRANS-001, EVO-EVOL-001]** [Decision register: Decision register](DECISION-STATUS-REGISTER.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [~] Complete the lake-like freshwater reference evidence base without collapsing waterbody classes or inventing a universal average. Partial AWQDFGL pH/physical extraction is documented; PHALK, SWatCh v2 and EPA NLA 2022 source structure and limitations are verified. NLA raw sample extraction, PHALK site-summary extraction/license resolution, SWatCh chunked extraction, lineage deduplication and constituent-level joint analysis remain outstanding; no numerical profile is approved. [Research register](REFERENCE-FRESHWATER-DATASET-RESEARCH.md) · [Coverage assessment](research/LAKE-REFERENCE-DATA-COVERAGE-ASSESSMENT.md) · [Raw extraction log](research/LAKE-RAW-DATA-EXTRACTION-LOG.md) **[Governing decisions: EVO-ENV-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+
+- [x] Establish and apply the project-wide board → decision register → roadmap → implementation-contract → source/test-reference protocol; complete the live board status/content pass and cross-artifact read-back. Verified 2026-12-01 under AUD-006: 20 pages, 318 shapes, 260 geo cards, 163 status-bearing cards, 36 decision-bearing cards and 37 live register-crosswalk references. **[EVO-ARCH-001, EVO-SW-001]** [Governing contract: Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md) · [Synchronization audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md)
+- [x] Create a dedicated board governance/navigation page explaining the board → register → checklist → code → tests/CI chain. [Governing source: Board: 00 — Governance & Traceability](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Assign stable decision IDs and cross-reference them to exact board cards, repository contracts, implementation modules and verification homes. [Decision Status Register](DECISION-STATUS-REGISTER.md) · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [x] Add decision-ID references to the current Rust foundation modules and a mandatory pull-request traceability template. [Implementation location: Rust core](../crates/evosim-core/src/) · [PR template](../.github/PULL_REQUEST_TEMPLATE.md) **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+
+
+### 0.B Architecture and verification strategy
+
+- [x] Map major systems to responsibilities, governing requirements, inputs/outputs, invariants and correctness tests. [Governing contract: Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Define Rust as the sole authority for simulation state and behavior. [Governing contract: Architecture](ARCHITECTURE.md) **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Define GUI and analysis as non-authoritative clients/observers. [Governing contract: Architecture](ARCHITECTURE.md) **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Define change-control expectations when an approved board decision changes. [Governing contract: Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Reconcile current implementation-contract wording/status and governing-source links against the live board; unsupported assumptions remain PROVISIONAL or UNDECIDED rather than silently promoted. Verified 2026-12-01 under AUD-006/AUD-041. **[EVO-ARCH-001, EVO-SW-001]** [Governing contract: Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Verify explicit traceability from each currently implemented foundation behavior to its governing requirement and test reference; this is a reference-alignment check, not a scientific/code-correctness certification. Verified 2026-12-01 against Rust module headers and the Step 0.1 requirement-to-test matrix. **[EVO-ARCH-001, EVO-SW-001]** [Governing contract: Traceability protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+
+**Exit criteria:** The approved model, system ownership, major interfaces, invariants and verification obligations are traceable. Unresolved numerical or mechanistic decisions are explicitly recorded and are not guessed. This step can remain under controlled revision without reopening completed implementation milestones.
+
+---
+
+# Step 0.1 — Executable software foundation
+
+**Purpose:** Build the smallest reliable, tested software foundation on which later systems can be implemented. This is deliberately limited to repository/toolchain foundations, canonical types/identity, world representation, initial spatial state representation, and immutable configuration/run identity contracts.
+
+**Not included:** Full deterministic scheduling, durable checkpoint/recovery, material ledgers, transaction execution, environmental redistribution, physical movement execution/interpolation, complete biological state, transformation mechanics, or a production GUI. Those have their own milestones below.
+
+**Current status:** In progress. Several foundational slices exist; do not call the milestone complete yet. The exact Rust test names and their governing decision families are mapped in [the Step 0.1 audit test matrix](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-01-requirement-to-test-name-matrix). Latest full CI on the current code commit `f3e89700b5cda004d7964decff86bed178280dca` passed: [run 46780649870](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46780649870), including formatting, Clippy, all 100 Rust tests and GUI build. This is interim verification, not the final Step 0.1 closing revision.
+
+### 0.1.A Repository and build foundation
+
+- [x] Establish Rust workspace and authoritative simulation crate. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [crates/evosim-core](../crates/evosim-core/) · [Cargo workspace](../Cargo.toml) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Establish typed TypeScript/React GUI workspace. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [web](../web/) · [package manifest](../web/package.json) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Establish separate scientific analysis workspace. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [analysis](../analysis/) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Establish CI for Rust formatting, Clippy, Rust tests and GUI build. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [CI workflow](../.github/workflows/ci.yml) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Verify the audited foundation changes with passing CI: commit `2b478cb94131c22a27e0886ab451e1c522c8e9d4`, run [Verification evidence: 46707760854](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46707760854) (53 Rust tests passed; Clippy, formatting and GUI build passed). **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Add CI coverage for Python analysis checks when the analysis package has executable tests. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [analysis](../analysis/) · [CI workflow](../.github/workflows/ci.yml) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+
+### 0.1.B Canonical identity and quantities
+
+- [x] Establish strongly typed, non-interchangeable entity identifiers. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [identity.rs](../crates/evosim-core/src/identity.rs) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Audit all persistent identifier domains for blank-value rejection and opaque-value preservation. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [identity.rs](../crates/evosim-core/src/identity.rs) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [x] Establish canonical SI quantity types and validation for the currently represented quantities. **[Decision register: EVO-MAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [x] Audit dimensional operations, conversions, overflow/underflow and invalid-value handling across every quantity type. **[Decision register: EVO-MAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [ ] Add explicit types for any additional compound quantities before they are admitted into configuration schemas. **[Decision register: EVO-MAT-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [quantity.rs](../crates/evosim-core/src/quantity.rs) · [Configuration contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [x] Represent version-pinned material density metadata with explicit pure-substance/particulate-bulk/effective-aggregate/mixture-or-solution basis, phase, reference temperature/pressure, source and uncertainty/range. The property is integrated into the version-pinned `MaterialCatalog`; this does not supply composition status/provenance, profile admission, or a mass-to-volume conversion rule. **[EVO-MAT-001, EVO-CONFIG-001, EVO-ENV-001]** [material.rs](../crates/evosim-core/src/material.rs) · tests: `density_property_retains_material_version_basis_phase_conditions_and_source`, `density_basis_categories_remain_distinct`, `density_property_requires_nonzero_version_and_nonempty_source`, `density_uncertainty_must_contain_the_stated_density_or_explain_absence` · [Governing source: Step 7.11.1A and 7.11B.2E](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW)
+- [x] Add a positive finite `MassDensityKgPerCubicMetre` primitive, distinct from mass concentration despite shared kg/m³ dimensions. Its identity, phase, basis, reference conditions, source and uncertainty are carried by the version-pinned `MaterialDensityProperty` in `MaterialCatalog`; profile admission and mass-to-volume conversion remain open. **[EVO-MAT-001, EVO-CONFIG-001, EVO-ENV-001]** [quantity.rs](../crates/evosim-core/src/quantity.rs) · test: `material_density_is_positive_finite_and_distinctly_typed` · [Material-property requirements](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-72-quantity-to-schema-matrix--initial-world-profile)
+- [x] Complete the Step 7.2 initial-MVS quantity-to-schema matrix: map every currently approved initial-world field domain to its canonical quantity/basis or explicit derivation, identify implemented primitives and conditional missing types, and separate Step 0.1 fields from later scheduler/transport dimensions. Remaining unresolved schema choices are explicitly retained rather than treated as matrix omissions. **[EVO-MAT-001, EVO-ENV-001, EVO-ENER-001, EVO-WORLD-001, EVO-CONFIG-001]** [Governing source: Canonical units contract](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Recovered configuration contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) · [Completed matrix and audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-72-quantity-to-schema-matrix--initial-world-profile) · [Quantity implementation](../crates/evosim-core/src/quantity.rs) · [Decision register](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)
+
+### 0.1.C Material identity and local world representation
+
+- [x] Establish versioned material identity and typed inventory-entry foundations. **[Decision register: EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [material.rs](../crates/evosim-core/src/material.rs) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [x] Establish finite explicit world patch membership and stable axial patch coordinates. **[Decision register: EVO-WORLD-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish finite hexagonal patch adjacency with six edge-sharing neighbors and no wraparound. **[Decision register: EVO-WORLD-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Correct and test pointy-top hex physical geometry so all six adjacent patch centres are separated by the declared centre spacing. **[Decision register: EVO-WORLD-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish twelve distinct organism headings separated by 30 degrees, independent of the six patch-neighbor directions. **[Decision register: EVO-MOVE-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish signed continuous Cartesian world positions in metres, independently from axial patch coordinates. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish explicit non-empty, unique multi-patch organism footprints without assuming a footprint shape. **[Governing decisions: EVO-MAT-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Add a direct regression test proving continuous position, heading and explicit footprint can each vary independently without deriving one from another. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · `organism_position_heading_and_explicit_footprint_are_independent` **[EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish occupancy registration and collision checks for explicit footprint samples. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish revalidation and atomic occupancy replacement for caller-supplied movement path samples. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Bind spatial occupancy to its originating world identity and reject cross-world registration/movement. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Add regression coverage proving failed movement commits preserve every organism state and occupancy index. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Add regression coverage for partial footprint overlap during successful movement. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Add regression coverage proving organism removal clears only that organism's occupancy. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Audit material definition and inventory-entry invariants, including preservation of versioned identity and quantity basis. **[Decision register: EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [material.rs](../crates/evosim-core/src/material.rs) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [x] Add regression coverage rejecting geometries whose positive inputs underflow derived area, depth-volume or side-length dimensions to zero. **[Decision register: EVO-WORLD-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Test that failed registration does not bind or mutate occupancy, and that a later invalid movement sample leaves the index unchanged. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Audit occupancy-index consistency across registration, movement, removal and failed operations using adversarial operation-sequence tests. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Define and test the contract for explicit footprint path samples, including temporal ordering and repeated samples, without inventing interpolation. **[Decision register: EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+
+### 0.1.D Immutable configuration and run identity
+
+- [x] Establish typed configuration parameter values, provenance and status foundations. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Establish immutable/versioned environment configuration records and compatibility checks for currently represented values. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Establish run records that pin configuration/model/catalog/schema/profile versions and seed. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Retain the exact environment configuration and provenance in in-memory simulation state/snapshots, with pin consistency validation. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [lib.rs](../crates/evosim-core/src/lib.rs) · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [x] Represent the initial world as an explicit finite axial-hex patch set, stored in the immutable environment configuration; preserve the 40×40 phrase only as a historical reference until patch-count/radius migration is explicitly approved. No rectangular grid or inferred 1,600-patch count is encoded. **[EVO-WORLD-001, EVO-CONFIG-001]** [Governing source: Spatial Contract 03 and MVS Step 6.2](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [environment.rs](../crates/evosim-core/src/environment.rs) · [configuration.rs](../crates/evosim-core/src/configuration.rs) · tests: `finite_world_returns_only_present_neighbors_and_never_wraps`, `arbitrary_finite_sets_allow_holes_and_disconnected_components`, `environment_configuration_pins_immutable_versions_and_world`. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Establish initial organism-placement record ownership: immutable run configuration owns initial placement inputs (world location, initial position, heading and explicit footprint); organism initialization consumes the record; live state belongs to the organism and Environment maintains occupancy/collision indexing. **[EVO-CONFIG-001, EVO-SPAT-001]** [Governing source: Initial world–organism integration](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Decision register](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)
+- [x] Reconstruct and re-home Step 7.8 from surviving approved sources, with general configuration requirements separated from the initial-MVS profile overlay; preserve the unrecovered-original boundary and all unresolved items. **[EVO-CONFIG-001]** [Board: 14.6–14.8 · `shape:step-7-8-configuration-and-parameters`](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Governing contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) · [Recovery record](STEP-7.8-RECOVERY-RECORD.md) · [Audit finding AUD-022](STEP-0.1-CROSS-ARTIFACT-AUDIT.md) **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [~] Complete the remaining Step 7.8 field-level schema and profile coverage. Initial placement ownership, salinity meaning and physical-water-only availability semantics are ESTABLISHED; exact salinity metric/derivation, energy-source schema, per-patch condition/profile requiredness, material inventory/composition provenance and recipe parameters remain incomplete or UNDECIDED. Per-patch condition and phase-volume status/provenance for currently represented fields, plus exact initial-world material-catalog reference validation, are implemented; these slices do not complete profile coverage. **[EVO-CONFIG-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001]** [Environmental model and generation specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md) · [Step 7.8 contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Consolidate the environmental model and initial-world generation contract, preserving established requirements and explicitly listing unresolved profile values, derivations, recipe algorithms and runtime dynamics. Consolidated draft and document-level cross-artifact reconciliation completed 2026-12-02; unresolved items remain explicitly open. The separate developmental-board read-back remains open as AUD-042 and does not imply specification or Step 0.1 completion. **[EVO-ENV-001, EVO-WORLD-001, EVO-MAT-001, EVO-ENER-001, EVO-CONFIG-001]** [Environmental model and generation specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md) · [Decision Status Register](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk) · [Cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md)
+- [ ] Represent environmental energy-source definitions and initial local availability/gradients with typed, versioned configuration fields, distinct from material inventories and ATP. **[Decision register: EVO-CONFIG-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [x] Represent status/provenance for each currently represented per-patch temperature, pH and pressure field without duplicating its value: exact patch/field coverage, unit and profile-scope checks, status/value-presence consistency, and required-unresolved run gating. This does not add numeric ranges or imply those rules are scientifically approved. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · tests: `run_configuration_requires_status_and_provenance_for_each_patch_condition`, `patch_condition_metadata_rejects_duplicate_patch_field_records`, `patch_condition_metadata_must_match_configuration_profile`, `optional_unresolved_patch_condition_is_allowed_when_value_is_absent`, `required_unresolved_patch_condition_blocks_run_configuration`, `patch_condition_status_must_match_value_presence`, `patch_condition_metadata_rejects_wrong_units` · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Represent patch/field-keyed status and provenance for all five optional phase-volume categories (aqueous, mineral-solid, organic-particle, other occupied, unoccupied/non-liquid), preserving absent ledger versus explicit zero and optional unoccupied-space absence. Validate exact patch/field coverage, m³ unit, profile scope, status/value consistency and required-unresolved run gating; requiredness remains explicitly supplied by the selected profile and is not inferred. **[EVO-CONFIG-001, EVO-ENV-001]** [configuration.rs](../crates/evosim-core/src/configuration.rs) · tests: `absent_phase_volume_ledger_is_distinct_from_explicit_zero_ledger`, `explicit_zero_unoccupied_volume_is_not_treated_as_absent`, `required_unresolved_phase_volume_blocks_run_configuration`, `phase_volume_metadata_rejects_missing_and_duplicate_patch_fields`, `phase_volume_metadata_rejects_wrong_unit_and_profile_scope`, `phase_volume_status_must_match_value_presence`. **[Governing contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md)
+- [ ] Add per-patch environmental operating-range and cross-field physical-consistency validation only where an approved source supplies the rules; unknown ranges remain unresolved. **[Decision register: EVO-CONFIG-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Governing contract](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md)
+- [x] Implement an immutable version-pinned `MaterialCatalog`: resolve exact material ID/version pairs, reject duplicate definition versions, require density properties to reference an exact catalog definition, and validate the environment configuration's pinned catalog version and every patch-local inventory reference. No latest-version fallback is permitted. **[EVO-MAT-001, EVO-CONFIG-001]** [material.rs](../crates/evosim-core/src/material.rs) · [configuration.rs](../crates/evosim-core/src/configuration.rs) · tests: `material_catalog_resolves_exact_versioned_definitions_and_density_properties`, `material_catalog_rejects_duplicate_definition_versions`, `material_catalog_rejects_density_properties_without_exact_definitions`, `material_catalog_inventory_resolution_requires_exact_version`, `configuration_validates_material_references_against_exact_catalog_version`, `configuration_rejects_a_catalog_version_mismatch`, `configuration_rejects_unknown_patch_material_references`
+- [x] Represent optional per-patch phase-volume ledgers for aqueous, mineral-solid, organic-particle, other occupied and explicitly modeled unoccupied/non-liquid volume; validate represented volume against the hex patch's nominal geometric capacity without deriving values from unapproved densities or inventing fractions. This is a resolved-state representation; separate patch/field status and provenance now records all five categories without duplicating values. An absent ledger is represented by five UNRESOLVED optional metadata records, while explicit zero values are resolved values. Initial-MVS requiredness remains profile-supplied and undecided. **[EVO-CONFIG-001, EVO-ENV-001, EVO-WORLD-001]** [environment.rs](../crates/evosim-core/src/environment.rs) · tests: `patch_phase_volume_ledger_preserves_explicit_categories_and_validates_capacity`, `world_rejects_phase_volumes_that_exceed_patch_capacity`, `world_counts_explicit_unoccupied_space_against_patch_capacity`, `phase_volume_ledger_is_not_inferred_or_required_for_other_world_profiles`. **[Governing contract](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#step-72-quantity-to-schema-matrix--initial-world-profile)**
+- [x] Represent explicit patch-local material inventory entries with material identity, definition version and typed quantity basis; each patch's initial inventory is retained inside the configured World. **[Decision register: EVO-CONFIG-001, EVO-MAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [environment.rs](../crates/evosim-core/src/environment.rs) · [material.rs](../crates/evosim-core/src/material.rs) · tests: `patch_inventory_keeps_material_identity_and_quantity_basis`, `duplicate_material_inventory_identity_is_rejected`. · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [ ] Complete the profile-specific initial material/distribution schema, including approved composition fields, per-patch initialization parameters and provenance. The five initial distribution recipe families (uniform, spatial gradient, localized deposit, explicit patch-by-patch allocation, seeded stochastic) are established and enumerated in `configuration.rs`; multiple families may be combined through additive layering, with contributions accumulating rather than replacing or taking precedence over earlier contributions. Exact contribution formulas, quantity reconciliation, total constraints, blending details, family-specific parameters, allocation algorithms, stochastic semantics and field provenance remain open. Do not infer numerical quantities or distribution rules. Exact catalog reference resolution is implemented. **[EVO-CONFIG-001, EVO-MAT-001, EVO-ENV-001]** [Governing contract: Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Initial quantities contract](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [x] Preserve explicit unresolved/provisional status and block run initialization when a represented required parameter is unresolved; no default is substituted. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · tests: `unresolved_parameters_remain_explicitly_without_values`, `unresolved_required_parameter_blocks_run_initialization`. · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [ ] Apply the status/provenance contract to every field admitted by the final initial-world schema; this remains open until the Step 7.8 authority and complete field list are reconciled. **[EVO-CONFIG-001]** [Governing contract: Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [ ] Complete typed schema coverage for every approved initial-world configuration field, preserving explicit unresolved/missing values. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Reject duplicate parameter identifiers within a configuration parameter set. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Verify that a parameter vector cannot mix provenance scopes from different profiles. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+- [x] Enforce exact canonical unit/value compatibility, non-empty source/rationale/unit provenance, profile-scope consistency and unique parameter IDs for represented fields. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · tests: `parameter_value_type_must_match_declared_unit`, `provenance_requires_units_source_rationale_and_profile_scope`, `selected_profile_must_match_every_parameter_provenance_scope`, `parameter_sets_reject_duplicate_parameter_ids`. · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [ ] Complete approved range validation and cross-field physical-consistency checks for every field in the final initial-world schema; do not invent ranges or constraints. **[EVO-CONFIG-001]** [Governing contract: Configuration implementation record](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md) **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [ ] Define configuration/model/catalog/schema version evolution and migration policy, including a compatibility matrix. Current foundation pins exact version IDs and rejects mismatches; it does not provide migration or a version registry. **[Decision register: EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [configuration.rs](../crates/evosim-core/src/configuration.rs) · [lib.rs](../crates/evosim-core/src/lib.rs) · [Governing contract](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
+
+
+- [~] Add configuration-owned status/provenance and profile coverage for each admitted patch-local material inventory entry and composition characterization, preserving exact catalog references and absent/zero/unresolved distinctions. **PARTIAL:** `PatchMaterialInventoryMetadata` and `MaterialInventoryState::{Present, ExplicitlyAbsent, Unresolved}` are implemented in `configuration.rs`, including quantity-basis/unit matching, patch/profile coverage, required-unresolved gating and exact catalog reference checks. Composition characterization status/provenance and full validation remain open. Reuse the existing material composition hierarchy; do not add accessibility flags or guessed composition values. **[EVO-CONFIG-001, EVO-MAT-001, EVO-ENV-001]** [Material inventory/composition schema closure](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#3-material-inventory-and-composition) · [Implementation](../crates/evosim-core/src/material.rs) · [Configuration](../crates/evosim-core/src/configuration.rs)
+- [ ] Represent identified dissolved species as explicit profile-scoped inventory records with typed quantity/concentration basis and status/provenance; bind concentration to actual local aqueous volume when used. Include approved major-ion, inorganic-carbon and dissolved-nutrient scope without selecting species values or trace constituents. **[EVO-CONFIG-001, EVO-ENV-001, EVO-MAT-001]** [Dissolved chemistry schema](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#4-dissolved-chemistry-and-analytical-observations) · [Step 7.8](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md)
+- [ ] Represent bulk analytical observations separately from species inventory, retaining measurement/derivation method, source lineage, sampling context, uncertainty and status/provenance; prohibit double counting. **[EVO-CONFIG-001, EVO-ENV-001]** [Measurement schema](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#42-analytical-measurements) · [Reference research](REFERENCE-FRESHWATER-DATASET-RESEARCH.md)
+- [ ] Represent derived aggregates and speciation-validation results with explicit input references and derivation/version provenance; keep derived inorganic-carbon aggregate out of inventory. Do not implement an equilibrium solver or choose salinity metric/derivation. **[EVO-CONFIG-001, EVO-ENV-001]** [Derived chemistry schema](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#43-derived-aggregates-and-validation-results)
+- [ ] Represent optional profile-defined environmental energy sources with typed static availability, spatial scope, optional temporal profile, provenance and distinct external-input versus consumption semantics. Do not invent source categories, identities, values or universal presence; keep substrate energy and intracellular ATP distinct. **[EVO-CONFIG-001, EVO-ENER-001]** [Energy-source schema](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#5-environmental-energy-source-records)
+- [ ] Represent reusable initial-condition spatial assignments separately from resulting patch values, preserving uniform defaults, explicit patch overrides and per-field/per-patch provenance. Leave overlapping reusable-assignment conflict rules unresolved. **[EVO-CONFIG-001, EVO-ENV-001]** [Spatial assignment schema](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#6-initial-spatial-assignment-and-material-recipe-representation)
+- [ ] Extend recipe-layer records with approved typed parameter/provenance and target references while preserving the five families, additive contributions and seed/generator identity. Do not implement unapproved equations, target-selection, stochastic distribution or normalization. **[EVO-CONFIG-001, EVO-MAT-001, EVO-ENV-001]** [Recipe schema](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#6-initial-spatial-assignment-and-material-recipe-representation)
+- [ ] Integrate all newly admitted fields into immutable configuration validation: required coverage, profile scope, exact references, unit/basis, status/provenance and absent/zero/unresolved semantics; test non-double-counting and atomic initialization failure. **[EVO-CONFIG-001, EVO-ENV-001, EVO-MAT-001, EVO-ENER-001]** [Validation contract](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md#7-validation-obligations)
+
+### 0.1.E Foundation implementation audit and closure
+
+
+- [ ] Perform adversarial correctness audit of quantity, material, identity, configuration and spatial foundation implementations. **[Decision register: EVO-SW-001, EVO-MAT-001, EVO-CONFIG-001, EVO-WORLD-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Rust core](../crates/evosim-core/src/) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [ ] Verify all public foundation APIs preserve invariants and reject invalid states without partial mutation. **[Decision register: EVO-SW-001, EVO-CONFIG-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Rust core](../crates/evosim-core/src/) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Verify test coverage maps to approved contracts, including negative tests and boundary cases. **[Decision register: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Remove or explicitly justify unused, duplicated, stale or prematurely introduced foundation abstractions. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [Rust core](../crates/evosim-core/src/) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Update implementation records and this checklist to reflect audited facts. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [docs](./) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Run full CI on the exact final Step 0.1 commit and record the run. **[Decision register: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** [CI workflow](../.github/workflows/ci.yml) · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+
+**Step 0.1 exit criteria:** The foundational types and world/spatial/configuration contracts are coherent, adversarially tested, traceable to approved requirements, and pass CI. No scheduler, durable checkpoint system, ledger, transaction engine, biological mechanisms or full GUI is required to close this step.
+
+---
+
+# Step 0.2 — Deterministic simulation infrastructure
+
+**Purpose:** Implement the execution coordinator and reproducibility machinery. This milestone owns time and process coordination, not biological state or transformation definitions.
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Architecture](ARCHITECTURE.md) · [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.2.A Simulation clock and scheduler
+
+- [ ] Define the versioned simulation clock and cycle/phase representation. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement deterministic phase progression using the approved phase order. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement process activation, durations, triggers and scheduling contracts without assuming every process runs every cycle. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Represent active process instances and their progress explicitly. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Define deterministic event ordering and stable tie-breaking. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Define concurrency and arbitration only from approved policy; leave unresolved policy explicit. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure rendering frequency and wall-clock speed cannot change biological outcomes. **[Governing decisions: EVO-SW-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.2.B Request/evaluation/commit coordination
+
+- [ ] Define typed process/action/movement requests and causal identifiers. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Provide a consistent immutable snapshot for evaluation. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure request generation, evaluation and inspection do not mutate or reserve state. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement explicit conflict resolution between competing requests. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Coordinate state-owner commits atomically across all affected owners. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure biological rejection is a normal outcome, not an engine fault. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure invariant violations block commit and integrity failures fail closed. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Test that rejected or failed operations leave all state unchanged. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.2.C Randomness and reproducibility
+
+- [ ] Define explicit RNG ownership and versioned generator identity. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Eliminate ambient/unseeded randomness from simulation behavior. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Capture and restore complete internal RNG state. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Verify identical inputs, engine/schema versions and seed produce identical state/event sequences. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Verify independent runs do not accidentally share mutable RNG state. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.2.D Events and execution provenance
+
+- [ ] Define append-only typed event records with stable IDs and causal references. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Record requests, evaluations, rejections, conflicts, commits and lifecycle events as appropriate. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Preserve origin process/request/transaction and relevant configuration/version provenance. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure event history cannot silently rewrite committed past events. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Define event ordering and integrity checks. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.2.E Durable checkpoints and continuation
+
+- [ ] Define a versioned canonical serialization format for the complete committed state. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Capture world, patches, materials, organisms, populations and lineage references as their owning systems are implemented. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Capture clock, cycle, phase, scheduler queues and active process progress. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Capture complete RNG state. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Capture event and transaction/ledger positions plus integrity metadata. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Capture all configuration/model/schema/catalog versions. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Save only at a coherent committed boundary. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Finalize checkpoint writes atomically. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Validate complete packages and cross-domain references before publishing restored state. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Reject corrupt, incomplete or incompatible checkpoints without silently repairing biology. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure loading never advances a process or triggers biological activity. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Prove restore-and-continue matches uninterrupted execution under identical versions, inputs and RNG state. **[Governing decisions: EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+**Step 0.2 exit criteria:** Deterministic phase scheduling, conflict coordination, event provenance, complete RNG capture and durable restore-and-continue all pass integration and reproducibility tests.
+
+---
+
+# Step 0.3 — Material transport, ledgers and transaction infrastructure
+
+**Purpose:** Implement auditable accounting and the shared transaction execution substrate. This milestone implements generic execution/accounting mechanics, not prescribed biological equations or preferred pathways.
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Architecture](ARCHITECTURE.md)
+
+### 0.3.A Material and constituent accounting
+
+- [x] Define canonical material quantity bases and the general composition representation: minimal chemical identity with optional elemental stoichiometry; heterogeneous constituent materials with mass fractions and explicit complete/partial characterization; nested heterogeneous composition with hierarchy preserved and cycles rejected. This does not define reaction stoichiometry, profile-specific composition values, composition provenance or biological accessibility rules. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Implementation](../crates/evosim-core/src/material.rs) · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [ ] Implement runtime versioned material-catalog lookup and reject unresolved or mismatched material ID/version references at live inventory admission/transaction boundaries. Initial-world configuration pin and patch-inventory reference validation is already implemented in Step 0.1; runtime ledger/admission behavior remains Step 0.3. [Implementation location: material.rs](../crates/evosim-core/src/material.rs) **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
+- [ ] Represent finite inventories with explicit ownership/location. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Define constituent coefficients and tolerances only from approved specification/calibration. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement append-only material ledger entries for every creation-by-boundary-input, transfer, conversion, loss and removal. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Reconcile global and local material balances. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Reject negative inventories and unaccounted creation/disappearance. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Keep environmental substances distinct from internal R1–R10 functional pools. **[Governing decisions: EVO-MAT-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.3.B Energy and ATP accounting
+
+- [ ] Represent physical energy quantities separately from ATP quantity. **[Governing decisions: EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Associate chemical energy with the finite substrate/material inventory that carries it. **[Governing decisions: EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Represent other environmental energy sources/gradients only when explicitly configured and scientifically approved. **[Governing decisions: EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [~] Non-neutral ATP effects now require an explicit canonical organism ATP owner and stage with the material effects before the AUD-089 commit. Full public-dispatcher enforcement and energy-ledger reconciliation remain open. **[Governing decisions: EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Account for energy yields, costs, dissipation and coupling without duplicate spendable reserves. **[Governing decisions: EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Test energy balance and reject unaccounted ATP creation or expenditure. **[Governing decisions: EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+### 0.3.C Environmental transport, physical movement and local access
+
+**Decision status:** Adjacent-patch-only redistribution and its high-level drivers (material-specific transport properties, local gradients/availability, conditions, barriers and capacity/rate) are established. Exact per-material transport laws/equations and numerical calibration remain undecided. Twelve headings and explicit footprints are established; movement rates/costs, interpolation, position-to-footprint mapping and detailed collision/boundary mechanics remain undecided.
+
+- [ ] Implement local patch inventory access and transfer constraints. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Build a material/source-by-material transport specification matrix: approved properties and drivers, barrier/condition effects, candidate law family, equation/coefficients, time dependence, calibration evidence and acceptance tests; keep unresolved fields explicit. **[EVO-ENV-001]** [Governing source: Board: 05 — Environment / Step 2](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
+- [ ] Implement the approved configurable redistribution contract between adjacent hex patches. **[EVO-ENV-001; HIGH-LEVEL DRIVERS ESTABLISHED, EXACT PER-MATERIAL LAWS/EQUATIONS/CALIBRATION UNDECIDED]** Do not choose a particular law, coefficient or rate without definition-specific approval. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Ensure no non-adjacent environmental redistribution bypass. **[ESTABLISHED]** **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Specify geometric position-to-footprint mapping and its tolerances from an approved spatial rule. [Governing contract: Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [ ] Specify movement path interpolation and swept-volume collision semantics from an approved physical model. [Governing contract: Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md) **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [ ] Specify movement distance, rate, capability variation and costs only when supported by approved scientific decisions. [Governing contract: Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)**
+- [ ] Specify barriers, obstructions and detailed world-boundary interaction semantics. [Implementation location: environment.rs](../crates/evosim-core/src/environment.rs) · [Specification map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [ ] Implement boundary semantics for closed, open and reservoir cases as approved. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Record all boundary exchange and explicit replenishment. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Implement environmental energy/material gradients and abiotic dynamics only as approved processes. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Ensure local transport conserves matter and records every transfer. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Test finite-edge behavior, no wraparound and transport conservation. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+### 0.3.D Shared transaction model
+
+**Decision status:** One shared engine, mutable transformation definitions, the Universal Transformation Specification and the Step 7.11.2 kinetic framework are established. The seven functional categories and the ten initial-profile definitions D1–D10 are established; each D-number maps to a canonical versioned mvs.* definition. This is not a universal fixed count. Audit each definition against the common contract and preserve extensibility for future profiles and evolved variants. Exact simultaneous-request arbitration and conflict policies also require reconciliation.
+
+- [ ] Inventory the actual named individual transformation definitions from the authoritative specification and audit each against its approved inputs/outputs, equation/stoichiometry, rate-law family, parameters, conditions, ATP consequences and acceptance tests; do not assume a fixed count or invent identifiers. **[EVO-TRANS-001, EVO-EVOL-001]** [Governing source: Board: 03 — Reactions Foundation; 14.4–14.5 — Transformations & Processes](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Decision Status Register](DECISION-STATUS-REGISTER.md)
+- [ ] Define typed transaction definitions separately from execution engine mechanics. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Define transaction requests, immutable-snapshot evaluation results and commit records. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [~] Typed input/output ports and independent product/coproduct/residual/waste effects are represented and validated by the shared Transformation Engine; runtime staging now applies the supported material-owner effects. Complete loss/ledger provenance and public D1–D8 dispatch integration remain open. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement the approved Universal Transformation Specification and Step 7.11.2 kinetic framework without hard-coding preferred equations; bind each actual individual definition only to its approved rule and parameters. **[EVO-TRANS-001; GENERIC CONTRACT ESTABLISHED, PER-DEFINITION COMPLETION VARIES]** **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [~] ATP effects are typed in the shared transformation contract and can now be staged against an explicit organism ATP owner in the isolated candidate. Complete run-pinned evaluation, causal energy ledger and generic conservation proof remain open. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [~] Each staged owner is rebuilt and its typed invariants revalidated before candidate publication; product credits require exact-version execution-ready capacity evidence. Run-pinned catalog checks, complete global/local conservation and specialized sub-ledger reconciliation remain open. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [x] Resolve every independent proposal effect through its exact definition port to an authoritative typed owner and stage the supported material effects against that owner. Canonical organism sublocations are /acquired, /R1–/R10 and /products; environmental patches and uniquely owned structures are resolved explicitly. Phase-ambiguous environmental debits and environmental outputs requiring an undeclared phase reject rather than infer a destination. **[EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-SW-001]** [Board: 14.4–14.5 — Transformations & Processes](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW) · [Implementation](../crates/evosim-core/src/runtime.rs) · [BCC80](research/BALANCED-CLOSURE-CYCLE-80-TYPED-TRANSFORMATION-OWNER-RESOLUTION.md) · [BCC81](research/BALANCED-CLOSURE-CYCLE-81-SHARED-TRANSFORMATION-EFFECT-STAGING.md)
+- [~] A shared transformation entry point now stages material and ATP effects on an isolated candidate and publishes state, request outcome, execution history and transaction through AUD-089, or publishes nothing. Full D1–D8 dispatcher integration and public-path conflict/rollback coverage remain open. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Record complete causal provenance and ledger entries for every committed transaction. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Prove conservation and ATP accounting for generic transaction execution. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Prove a valid transaction can be neutral or harmful; validity must not imply fitness or benefit. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+**Step 0.3 exit criteria:** Generic transfers and transactions preserve matter/energy invariants, commit atomically across owners, reject insufficient resources without side effects, and provide complete causal ledgers.
+
+---
+
+# Step 0.4 — Production GUI and experiment workspace
+
+**Purpose:** Replace preview-only interaction with a typed, production connection to the authoritative Rust engine. The GUI visualizes and controls; it never implements independent biology.
+
+**Primary locations:** [GUI](../web/) · [GUI simulation boundary](../web/src/simulation/) · [Rust core](../crates/evosim-core/) · [Architecture](ARCHITECTURE.md)
+
+### 0.4.A Engine bridge and typed client
+
+- [ ] Define and version the production Rust/WASM or equivalent engine bridge. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Generate or maintain typed request/response contracts shared with the GUI. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Ensure all commands pass through engine validation. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Ensure GUI state cannot mutate authoritative biological state directly. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Keep preview adapter clearly labelled and separate from production mode. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Add contract tests between engine and GUI. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+
+### 0.4.B Environment and run authoring
+
+- [ ] Build environment creation, editing, validation, save, duplicate and load workflows. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Expose only approved configurable environmental fields and parameter status/provenance. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Clearly distinguish unresolved values from zero, null and default values. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Build run setup for environment, seed, engine/schema/catalog version and supported options. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Display the exact initial configuration before a run begins. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Support reproducible experiment naming and metadata. **[Governing decisions: EVO-CONFIG-001, EVO-WORLD-001, EVO-ENV-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+
+### 0.4.C Live simulation control
+
+- [ ] Implement start, pause, resume, step and stop controls. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Expose supported speed/rendering controls without affecting simulation outcomes. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Apply interventions only through explicit engine-supported commands. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Record every intervention in causal event history. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Surface invalid commands and engine errors without silently rewriting user input. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+
+### 0.4.D Inspection and visualization
+
+- [ ] Visualize finite hex world geometry and patch-local state. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Inspect environmental materials, conditions, gradients and transfers. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Visualize organism Cartesian positions, headings and explicit footprints. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Inspect organism structures, R1–R10 pools, ATP and opaque information state. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Inspect active processes, transformation definitions and transaction history. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Inspect material/energy ledgers and event history. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Visualize population, lineage, inheritance and mutation history. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Ensure every displayed value is derived from engine snapshots/events. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Ensure rendering/inspection frequency cannot advance or alter simulation state. **[Governing decisions: EVO-SW-001, EVO-WORLD-001, EVO-SPAT-001, EVO-ENV-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+
+### 0.4.E Experiment management and usability
+
+- [ ] Save and load versioned run checkpoints through the engine. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Compare runs and configurations without mutating source runs. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Reproduce a run from its recorded configuration and seed. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Add accessibility, responsive layout and error-state tests. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+- [ ] Add end-to-end tests for create/configure/save/load/run/inspect workflows. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](ARCHITECTURE.md)
+
+**Step 0.4 exit criteria:** A user can author an approved environment, configure and run the authoritative engine, inspect all required state and causal history, and reproduce an experiment without GUI-side simulation logic.
+
+---
+
+# Step 1 — Biological model implementation
+
+**Purpose:** Implement the approved biological system on top of the completed foundations and infrastructure. The five biological foundations are integrated and genome-governed; they are not five isolated mini-simulators.
+
+**Gate:** Do not begin full biological transformation mechanics until Steps 0.1–0.3 provide the necessary contracts and accounting guarantees. GUI work may proceed in parallel only against stable typed contracts.
+
+## Step 1.1 — Organism identity, compartments and structures
+
+**Decision status:** The reference MVS membrane/support profile is established for that profile only. A single organizational boundary is provisional; multilayer structures remain permitted in the general model. Detailed permeability and membrane-transport mechanisms are undecided.
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Architecture](ARCHITECTURE.md)
+
+- [ ] Define and implement initial organism placement records using explicit Cartesian position, twelve-way heading and footprint, without inferring organism shape or position-to-footprint mapping. **[REPRESENTATION AND OWNERSHIP ESTABLISHED; IMPLEMENTATION PENDING]** [Implementation location: environment.rs](../crates/evosim-core/src/environment.rs) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-ENVIRONMENT-FOUNDATION-IMPLEMENTATION.md)
+- [ ] Define organism-owned state and stable identity lifecycle. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement the approved initial organism profile without turning profile constraints into universal engine limits. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement one internal aqueous compartment for the initial profile. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement the reference MVS selective membrane and external support layer as specified. **[ESTABLISHED FOR REFERENCE PROFILE; ONE-BOUNDARY SOFTWARE ABSTRACTION PROVISIONAL]** **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Keep the general Structures foundation capable of approved ordered/multilayer structures; do not hard-code a universal one-layer limit. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Represent structural materials, construction, maintenance, damage and failure through explicit accounted processes. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Enforce inside/outside transfer through approved boundary mechanisms. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Test structural integrity, boundary selectivity, construction cost, maintenance cost and failure. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-STRUCT-001, EVO-INFO-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+
+## Step 1.2 — Five integrated biological foundations
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement Materials foundation and typed internal R1–R10 pools. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Preserve distinction between external compounds/materials and internal functional resources. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement Reactions foundation as mutable data interpreted by the shared engine. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement Structures foundation and organism architecture. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement Energy foundation with ATP as the single abstract intracellular currency. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement the Information foundation as finite heritable information associated with its R10 carrier. **[INITIAL MVS FUNCTIONAL/OPAQUE ABSTRACTION ESTABLISHED; FUTURE-PROFILE RESOLUTION UNDECIDED; MUTATION/EXPRESSION MECHANICS UNDECIDED]** **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Connect the five foundations through shared transactions and causal state ownership. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Verify that no foundation bypasses material/energy accounting or transaction validation. **[Governing decisions: EVO-ARCH-001, EVO-MAT-001, EVO-TRANS-001, EVO-STRUCT-001, EVO-ENER-001, EVO-INFO-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+
+## Step 1.3 — Shared transformation engine and approved functional categories
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md) · [Executable foundation contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+- [ ] Implement the single shared Transformation Engine over the generic transaction infrastructure. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement the seven approved functional transformation categories as classifications, not separate engines. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Represent each actual approved individual transformation definition as versioned mutable data; do not assume a fixed catalogue size. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement required inputs, outputs, coproducts, intermediates, losses and material constituents. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement condition, catalyst, machinery, capacity and rate constraints. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Implement ATP coupling, yield, expenditure and dissipation. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure definitions can evolve to accept different inputs and produce different outputs without breaking generic execution. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Ensure no preferred substrate, product, pathway, equation or complexity level is built into the engine. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Test each inventoried individual transformation definition against its approved definition-specific acceptance criteria. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Test invalid-input, insufficient-resource, insufficient-ATP, catalyst, condition and capacity rejection. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+- [ ] Test valid but neutral and valid but harmful mutations; do not equate validity with benefit. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](STEP-0.1-EXECUTABLE-FOUNDATION-CONTRACT-DESIGN.md)
+
+## Step 1.4 — Information, inheritance and expression
+
+**Decision status:** Finite heritable information and its causal role are established. The functional/opaque representation is established for the initial MVS; resolution beyond that profile is undecided. Mutation operators, copying fidelity and expression/interpretation algorithms remain undecided.
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement finite heritable information-bearing state with explicit R10 material-carrier accounting. **[INITIAL MVS FUNCTIONAL/OPAQUE ABSTRACTION ESTABLISHED; FUTURE-PROFILE RESOLUTION UNDECIDED]** **[Governing decisions: EVO-INFO-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement copying/replication of information through valid resource-consuming processes. **[Governing decisions: EVO-INFO-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement heritable variation through an extensible information representation. **[UNDECIDED]** Specify mutation operators, encoding, copying fidelity and expression semantics before implementation; do not require sequence-level simulation as an initial prerequisite. **[Governing decisions: EVO-INFO-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement causal expression from inherited information into foundation/transaction definitions and capabilities. **[Governing decisions: EVO-INFO-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Preserve versioning and integrity of information state. **[Governing decisions: EVO-INFO-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Test inheritance fidelity, variation, copying costs, causal expression and persistence. **[Governing decisions: EVO-INFO-001, EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+
+## Step 1.5 — Regulation, maintenance and viability
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement regulation and environmental response through available information, structures and transformations. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement maintenance, repair, turnover and damage processes with finite resource/ATP costs. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement viability-relevant state and approved observation rules. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Keep viability distinct from growth and reproduction. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Allow resource limitation and environmental perturbation to cause dysfunction or failure. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Avoid a scripted survival guarantee or hidden viability bonus. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Test starvation, damage, repair, perturbation, homeostasis limits and failure conditions. **[Governing decisions: EVO-STRUCT-001, EVO-ENER-001, EVO-MAT-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+
+## Step 1.6 — Growth, replication, reproduction and division
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement the approved minimum viable starting-system acceptance profile. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement growth as a distinct, optional process rather than a prerequisite for viability. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement reproduction as distinct from viability and growth. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement information copying, material acquisition and ATP requirements for division. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement daughter-state construction and identity creation only at the approved establishment point. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement inheritance and lineage links. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Preserve approved post-death behavior for remains, material pools, ATP and occupancy. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Test resource-limited growth, successful/failed reproduction, daughter accounting and viability/reproduction independence. **[Governing decisions: EVO-ARCH-001, EVO-INFO-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+
+## Step 1.7 — Mutation, selection and evolution
+
+**Primary locations:** [Rust core](../crates/evosim-core/src/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+- [ ] Implement heritable mutation of approved information and transformation definitions. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Ensure mutation uses explicit, reproducible randomness and records provenance. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Allow variants to be neutral, harmful or beneficial according to modeled consequences. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Implement differential persistence/reproduction through actual modeled outcomes. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Preserve population, ancestry and lineage histories. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Ensure selection is not driven by hard-coded fitness scores, complexity rewards or preferred pathways. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Test neutral/beneficial/deleterious variants and repeatability under fixed seeds. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+- [ ] Audit for hidden evolutionary oracles and unintended preference in engine defaults. **[Governing decisions: EVO-EVOL-001, EVO-INFO-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](EVOSIM-2.0-MASTER-CHARTER.md)
+
+**Step 1 exit criteria:** The initial approved minimum viable system operates through explicit accounted processes, can maintain viability under its defined conditions, and can reproduce with causal inheritance. The engine permits variation without scripting improvement. Passing software tests is not, by itself, evidence of biological validity.
+
+---
+
+# Step 2 — Integrated minimum viable simulation and scientific validation
+
+**Purpose:** Demonstrate the complete initial scenario and establish independent evidence that the implementation behaves as specified.
+
+**Primary locations:** [Analysis workspace](../analysis/) · [Rust core](../crates/evosim-core/) · [Specification implementation map](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+### 2.A End-to-end acceptance
+
+- [ ] Build the finite initial freshwater environment from the approved profile and calibrated values. **[Governing decisions: EVO-WORLD-001, EVO-ENV-001, EVO-CONFIG-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Initialize the approved single-cell heterotrophic prokaryote profile. **[Governing decisions: EVO-ARCH-001, EVO-STRUCT-001, EVO-INFO-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate all required initial MVS acceptance conditions. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001, EVO-INFO-001, EVO-ENV-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate baseline viability without requiring growth or reproduction. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate reproduction as a separate conditional process. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001, EVO-INFO-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate resource/ATP limitation and valid failure outcomes. **[Governing decisions: EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate each inventoried individual transformation definition against its acceptance tests. **[Governing decisions: EVO-TRANS-001, EVO-EVOL-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate environmental transport, organism movement and local patch access. **[Governing decisions: EVO-ENV-001, EVO-WORLD-001, EVO-MOVE-001, EVO-SPAT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate checkpoint/restore continuation identical to uninterrupted execution. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Demonstrate GUI inspection of world, organisms, processes, ledgers, events and lineage. **[Governing decisions: EVO-SW-001, EVO-ARCH-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+### 2.B Independent scientific verification
+
+- [ ] Recompute material and energy balances independently from event/ledger outputs. **[Governing decisions: EVO-MAT-001, EVO-ENER-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Compare model assumptions and outcomes against relevant biological evidence. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-EVOL-001, EVO-INFO-001, EVO-STRUCT-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Run sensitivity analysis for calibrated parameters and unresolved uncertainties. **[Governing decisions: EVO-CONFIG-001, EVO-ENV-001, EVO-TRANS-001, EVO-MAT-001, EVO-ENER-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Verify that model behavior is not an artifact of numerical defaults or hidden preferences. **[Governing decisions: EVO-EVOL-001, EVO-CONFIG-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Record falsification tests and known limitations. **[Governing decisions: EVO-ARCH-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Separate established biological evidence, explicit model assumptions and implementation choices in reports. **[Governing decisions: EVO-ARCH-001, EVO-EVOL-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+- [ ] Ensure analysis outputs cannot mutate simulation state or become hidden selection objectives. **[Governing decisions: EVO-SW-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](SPECIFICATION-IMPLEMENTATION-MAP.md)
+
+### 2.C Reproducibility and release readiness
+
+- [ ] Produce versioned experiment records with engine, schema, catalog, configuration and seed metadata. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Verify repeatability across clean environments and supported platforms. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Document installation, experiment authoring, execution, inspection and recovery. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Document known limitations and unsupported scientific claims. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Complete regression, integration, acceptance and scientific validation suites. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Approve a tagged release only after the acceptance evidence is reviewed. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+
+**Step 2 exit criteria:** The approved initial scenario completes its defined acceptance tests, independent accounting and scientific validation are available, and experiments can be reproduced from recorded inputs and versions.
+
+---
+
+## Ongoing project-wide controls
+
+These apply to every milestone and remain active after earlier steps close.
+
+- [ ] Every new scientific behavior links to an approved board decision and an implementation contract. **[Governing decisions: EVO-ARCH-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Every state mutation has an explicit owner, cause and transaction/event record. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Every material/energy change is accounted for; no implicit replenishment or free work. **[Governing decisions: EVO-MAT-001, EVO-ENER-001, EVO-ENV-001, EVO-TRANS-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Every random choice is seeded, owned and reproducible. **[Governing decisions: EVO-SW-001, EVO-CONFIG-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Every failed/rejected operation has defined no-partial-effect behavior. **[Governing decisions: EVO-ARCH-001, EVO-TRANS-001, EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] GUI and analysis remain non-authoritative. **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] No hidden fitness, complexity, novelty, pathway or preferred-outcome objective is introduced. **[Governing decisions: EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Unknown scientific values remain explicitly unresolved until approved. **[Governing decisions: EVO-CONFIG-001, EVO-ENV-001, EVO-TRANS-001, EVO-EVOL-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Completed checklist items are reopened if later changes invalidate their evidence. **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+- [ ] Update this checklist in the same coherent implementation change that completes the work. **[Governing decisions: EVO-SW-001](DECISION-STATUS-REGISTER.md#5-stable-decision-ids-and-board-crosswalk)** · [Governing contract](TRACEABILITY-AND-SYNCHRONIZATION.md)
+
+## Current project position
+
+The active implementation branch is `implementation/step-0-foundation`. The latest full CI run currently recorded is on code commit `42ad5650b603794d2f9c2d1d93404cdcb31bda1d`, [run 46788551436](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/46788551436); formatting, Clippy with warnings denied, all 117 workspace Rust tests, and GUI typecheck/build passed. Subsequent documentation-only commits have not yet been rerun through CI. This is interim evidence only; the final Step 0.1 close requires another full CI run on the exact closing commit.
+
+Focused audits have verified canonical quantity primitives (including typed area), typed identifier domains, material definition/inventory-entry identity and quantity basis, finite hex geometry, and supplied-footprint occupancy/path-sample invariants. Configuration tests cover represented-field unit compatibility, provenance/profile scope, unique parameter IDs, explicit unresolved values, required-unresolved blocking, exact run-version pin mismatch rejection, per-patch condition metadata coverage/status/provenance for represented temperature, pH and pressure, and all five phase-volume categories with absent-versus-zero preservation. Exact material catalog-version and patch-inventory reference validation is also implemented. The full adversarial public-API audit remains open. The full approved initial-world schema is incomplete: environmental energy-source fields, per-patch condition ranges, material inventory/composition/distribution status coverage, profile-specific inventory/distribution fields, recipe composition/evaluation semantics, parameters/algorithms/stochastic semantics/provenance, full-schema status coverage, and range/cross-field physical consistency remain open. The general material composition representation is implemented; concrete composition values and profile coverage are not. Initial organism-placement ownership is ESTABLISHED: immutable run configuration owns the initial placement record, organism initialization materializes live state, and Environment owns occupancy indexing. The Step 7.8 contract has been reconstructed and re-homed, but its field-level schema/profile coverage remains incomplete; the Step 7.2 quantity-to-schema analysis is complete, but implementation/schema coverage remains incomplete. Do not supply unapproved numerical defaults or physical rules to fill these gaps.
+
+Physical movement execution/interpolation, environmental redistribution, runtime inventory-admission/catalog operations, scheduler/runtime state, persistence, ledgers and transactions remain in their later milestones. Step 0.1 now validates the immutable catalog pinned by an initial-world configuration and its patch inventory references; this is configuration referential integrity, not the later runtime material-ledger/catalog workflow.
+
+**Current milestone:** Step 0.1 — Executable software foundation.  
+**Immediate next task:** Complete status/provenance/validation coverage for represented material composition and inventory fields; complete the profile-specific initial inventory schema and define parameter/algorithm contract boundaries for the five approved composable GUI-authored distribution recipe families; define combination evaluation semantics before generating allocations; identify any environmental energy-source fields required by the approved initial-MVS profile without inventing source types or values. Extend status/provenance/validation coverage to each admitted material and energy-source field. Preserve the established initial-placement ownership boundary, composition-derived salinity representation, physical-water-quantity representation and approved spatial-assignment precedence (patch override over uniform default). Their remaining numerical values, detailed derivations and capability mechanics are still open; do not invent defaults. Then complete the adversarial public-API audit. Step 7.8 recovery and the project-wide cross-artifact synchronization audit are complete; neither is an outstanding Step 0.1 recovery gate. Run the lake-like reference evidence work in parallel with schema completion: first extract the NLA 2022 sample-level chemistry and metadata, then PHALK site medians after resolving file-license terms, then SWatCh v2 with chunked processing; compare with AWQDFGL while preserving lake/reservoir class and source lineage. The exact final CI run must follow the remaining Step 0.1 implementation corrections. Do not start scheduler, persistence, ledger or biological-mechanics work under Step 0.1.
+
+
+## 2026-12-01 approval reconciliation — Step 0.1 material/environment schema
+
+The user approved separate material identity, composition and inventory allocation; organism-capability-dependent access rather than a universal material usability fraction; five initial distribution recipe families (uniform, spatial gradient, localized deposit, explicit patch-by-patch allocation, seeded stochastic), combinable within one material distribution, with GUI participation and explicit reproducible per-patch allocations preserving totals; and environmental energy-source records distinct from substrate inventories and ATP, with no implicit external energy input in the closed initial MVS.
+
+The general composition representation is approved and implemented. The five initial recipe families and their composability within one material distribution are established; combination evaluation semantics, family-specific parameters/algorithms/randomization semantics, and source-specific fields for profiles that use environmental energy sources remain undecided. These are the next schema design gates; do not implement invented scientific details. Step 0.1 remains in progress.
+
+
+## 2026-12-02 approval — environment-first definition
+
+The user approved a **high-productivity** ecological character, **mixed** physical structure (water column, sediment and shoreline/nearshore variation), and **essential-only** research scope for the lake-like initial reference environment. These are environment-character decisions, not numerical profile values. The [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) now defines the conceptual environment and records unresolved structural gates. Continue the organism-to-environment dependency map and remaining structural gates before finalizing the required/optional numerical variable list. Source-level evidence gathering may proceed in parallel and has begun; the partial AWQDFGL extraction is documented separately. No numerical resource values are approved by this decision.
+
+The preliminary [Initial Organism–Environment Dependency Audit](research/INITIAL-ORGANISM-ENVIRONMENT-DEPENDENCY-AUDIT.md) now identifies the coarse required environmental inputs and separates them from internal R1–R10 resources. It is not a finalized species/pathway specification. The next audit pass is the genome/capability and actual-definition crosswalk; exact chemical forms, elemental ratios, rates and numerical values remain open.
+
+The [Transformation-Category and R1–R10 Relationship and Equation Audit](research/TRANSFORMATION-CATEGORY-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md) now establishes the shared state domains, resource-balance equations, ATP accounting, material conservation, feasibility/atomicity constraints and the definition-by-definition mapping template. The next action is canonical read-back and population of that matrix; no D-number functions or per-definition equations have been invented.
+
+
+## 2026-12-02 approval — per-patch water depth and connected-water equalization
+
+The lake-like environment uses one aggregated water column per 2D hex patch, with nonuniform patch-specific water depth and bed elevation. Connected water-bearing patches exchange water across adjacent edges and tend toward equal water-surface elevation; local depths and volumes may differ. Bathymetry is model-configured rather than sourced from exact real-lake depth measurements. Internal transfers conserve total water in a closed world. The equalization target is approved; bathymetry schema and water-flow mechanics remain open. See [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md). Runtime water flow is not Step 0.1 implementation work.
+
+
+## 2026-12-02 approval — environmental material catalogue and composition framework (Levels 1–11)
+
+**Scientific status:** The conceptual decisions below are ESTABLISHED by explicit user approval. **Implementation status:** Documentation recorded; schema implementation and research-backed composition values are not thereby complete. The tldraw board update is pending access and is not claimed as synchronized.
+
+- [x] Level 1 — Define environmental base material families, separate from internal R1–R10 resources. [Blueprint §10.1](ENVIRONMENT-FIRST-BLUEPRINT.md#10-approved-environmental-material-catalogue-and-composition-architecture--levels-111-2026-12-02) · [Specification §11](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md#11-approved-environmental-material-catalogue-and-recipe-generation-framework--levels-111)
+- [x] Level 2 — Define reusable basic environmental composite families.
+- [x] Level 3 — Define higher-level environmental formations and distributions.
+- [x] Level 4 — Define patch coexistence domains and prevent double-counting water/material inventories.
+- [x] Level 5 — Establish patch material accounting descriptors: identity, composition, quantity, physical state, location and organism-relative usability.
+- [x] Level 6 — Approve eight reusable environmental material recipe templates.
+- [x] Level 7 — Approve patch-level, regional and procedural recipe assignment methods.
+- [x] Level 8 — Approve six representative patch-profile templates.
+- [x] Level 9 — Establish heterogeneous spatial transition principles, adjacent material-specific transfer and conservation constraints.
+- [x] Level 10 — Establish the conceptual initial-environment generation order.
+- [x] Level 11 — Distinguish core biological inputs, environmental structure/context materials and conditional materials.
+
+**Checklist interpretation:** The boxes above record approval and documentary capture of conceptual decisions only. They do not indicate that field-level schemas, recipe allocation algorithms, numeric profiles, runtime environmental processes or tests have been implemented or verified. See the [Decision Status Register](DECISION-STATUS-REGISTER.md), [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) and [Step 0.1 specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md).
+
+**Next research activity:** Begin numerical composition research and calibration for the eight approved recipes. Preserve lake/reservoir provenance, analytical comparability and uncertainty. No numerical baseline or recipe proportions are approved yet. Tldraw synchronization/read-back remains pending.
+
+
+## Level 12 research checklist — approvals recorded (2026-12-02)
+
+- [x] Recipe 1 — Typical lake water: conceptual background composition and accounting distinctions approved; numerical baseline remains open.
+- [x] Recipe 2 — Nutrient-bearing water: additive nutrient-enrichment structure approved; availability and total-versus-dissolved distinctions retained.
+- [x] Recipe 3 — Suspended particulate mixture: mineral, organic detrital, biological particulate and aggregate categories approved, subject to evolutionary-origin rule.
+- [x] Recipe 4 — Mineral lakebed sediment: four mineral groups approved; particle size remains a descriptor.
+- [x] Recipe 5 — Mixed lakebed sediment: mineral, coarse/fine organic and organomineral categories approved, subject to evolutionary-origin rule.
+- [x] Recipe 6 — Organic-rich sediment: revised as an emergent formation, not a required/pre-populated initial recipe.
+- [x] Governing rule: all biological organic matter must originate from organisms in the simulated evolutionary tree; external/pre-existing biological biomass and detritus are excluded from the initial environment.
+- [x] Recipe 7 — Shoreline substrate: four mineral substrate components and shoreline-state/transfer rules approved.
+- [x] Recipe 8 — Carbonate-rich sediment: conditional geological/abiotic carbonate components approved; biological carbonate remains subject to the evolutionary-origin rule.
+- [x] Governing evolutionary-origin rule: biological carbonate (e.g. shells/skeletal material) may enter only through organisms in the simulated evolutionary tree; initial external biological material remains excluded.
+- [ ] Numerical composition research and calibration for all eight approved recipes: pending.
+- [ ] Tldraw board synchronization/read-back: pending.
+
+All eight Level 12 recipe assessments are conceptually approved. These checkmarks record approval/documentation only, not numerical calibration, implementation, or runtime validation.
+
+
+
+## 2026-12-02 session reconciliation — current research and synchronization position
+
+**Review record:** See [AUD-054 in the cross-artifact audit](STEP-0.1-CROSS-ARTIFACT-AUDIT.md#aud-054--2026-12-02-session-wide-decision-and-documentation-reconciliation). The approvals below were already captured in the active-branch scientific documents; this entry consolidates their checklist interpretation and immediate next gate.
+
+### Approved conceptual environmental specification — documentation recorded
+
+- [x] Lake-like initial reference scenario; lake observations primary, reservoir observations a distinct traceable evidence stratum, river observations comparative only unless constituent-specific comparability supports use.
+- [x] Deliberately selected scientifically plausible baseline as the meaning of typical; not a literal global mean or pooled median.
+- [x] High-productivity reference character, mixed water-column/sediment/shoreline domains, and essential-only research/model scope.
+- [x] One aggregated water column per 2D hex patch; nonuniform local water depth; bed elevation distinct from water depth; connected water-bearing patches tend toward equal water-surface elevation with conservation in a closed world.
+- [x] Environmental material catalogue Levels 1–11 and conceptual Level 12 assessment of all eight recipes.
+- [x] Biological organic matter must originate within the simulated evolutionary tree; no imported pre-existing biological biomass, detritus, biological waste or biological deposits in the initial environment. Abiotic organic compounds remain distinct and conditionally permitted. Recipe 6 is emergent rather than seeded.
+
+**Interpretation:** These checkmarks mean explicit conceptual approval and documentary capture only. They do not mean numerical composition/calibration, complete initial-world field schema, transport equations/rates, water-flow implementation, material ledger, environmental runtime implementation or validation are complete.
+
+### Transformation-definition and R1–R10 relationship audit — next research gate
+
+- [x] Common accounting framework recorded in [Transformation-Category and R1–R10 Relationship and Equation Audit](research/TRANSFORMATION-CATEGORY-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md).
+- [ ] Inventory actual individual transformation definitions from the authoritative specification and record their real identifiers/source locations and versions.
+- [ ] Read back and verify canonical R1–R10 definitions and their accounting boundaries.
+- [ ] Map each actually identified individual definition to the relevant R-types and state domains; do not assume a fixed count or one-to-one mapping.
+- [ ] For each actual definition, record material inputs/outputs and source domains, constituent changes, R-pool deltas, structure/information effects, ATP effect, capabilities, conditions, capacity and lifecycle relevance.
+- [ ] Distinguish balanced stoichiometry/state transitions from kinetic laws, rate parameters and calibration.
+- [ ] Build the dependency graph and reconcile environmental input requirements only after the actual definitions have been inventoried and mapped.
+
+**Source boundary:** The consolidated foundations page establishes the seven categories, shared contract and R1–R10 identities. The live board's Step 7.10.9 and Step 7.11B.3O separately establish the ten initial-profile definitions D1–D10, mapped to canonical mvs.* IDs. Do not infer a universal fixed count. The board remains the scientific authority.
+
+### Remaining environment research and implementation work
+
+- [ ] Research and calibrate the eight approved environmental recipes using traceable lake-primary/reservoir-distinct evidence; retain uncertainty and comparability limitations.
+- [ ] Resolve recipe proportions, initial material quantities and patch distributions without treating templates as mandatory contents.
+- [ ] Complete field-level environmental schema and provenance coverage; do not invent unresolved numerical defaults.
+- [ ] Specify bathymetry representation, model-relative vertical datum, water-flow/equalization mechanics, wetting/drying and numerical stability separately from the approved high-level behavior.
+- [ ] Keep environmental material redistribution, boundary exchange, physical movement and all associated conservation/ledger execution as unimplemented until their contracts and verification are complete.
+- [ ] Complete board↔register↔roadmap↔specification read-back when board access is restored.
+
+**Branch note:** The working documentation reviewed for this session is on `implementation/step-0-foundation`. The repository default branch `main` does not yet contain the active documentation set. This roadmap is not a claim that the two branches have been merged.
+
+
+## Transformation architecture and matrix workstream — approved 2026-12-03
+
+**Governing decisions:** EVO-TRANS-001, EVO-TRANS-HIER-001, EVO-MAT-001, EVO-MAT-002, EVO-ENER-001, EVO-EVOL-001. **Board locations:** 02 — Shared Material System (shape:evosim-material-provenance-002); 03 — Reactions Foundation (shape:evosim-transformation-hierarchy-001, shape:evosim-transformation-hierarchy-contract-001, shape:universal-transformation-specification-draft, shape:reaction-resource-matrix-draft); 14.4–14.5 — Transformations & Processes (Step 7.4 and Step 7.5 cards; ten named initial-MVS definitions). **Contracts:** [Shared Material and Transformation Architecture](research/SHARED-MATERIAL-AND-TRANSFORMATION-ARCHITECTURE.md), [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md), [Category × R1–R10 Audit](research/TRANSFORMATION-CATEGORY-R1-R10-RELATIONSHIP-AND-EQUATION-AUDIT.md). **Implementation:** scientific documentation only at this stage; no biological transformation engine implementation is claimed. **Verification:** board read-back and cross-artifact documentation check; no runtime/CI verification implied.
+
+- [x] Record the approved three-level hierarchy: fundamental transformations → composite transformations → biological processes. Keep hierarchy levels distinct from the seven functional categories and preserve one shared Transformation Engine. **EVO-TRANS-HIER-001**
+- [x] Record the evolutionary-tree provenance requirement for biological organic matter; exclude external/pre-existing biological biomass and detritus while preserving the conditional allowance for scientifically justified abiotic organic compounds. **EVO-MAT-002**
+- [x] Reconcile the live board's ten named initial-MVS transformation definitions D1–D10 to their canonical mvs.* IDs; do not infer a universal fixed rule count.
+- [x] Create a linked transformation matrix register with separate hierarchy levels, definition identity, category, inputs/outputs, R1–R10 links, dependencies/capabilities, ATP, conditions, kinetics, accounting and status fields.
+- [x] Classify the initial-profile definitions against EVO-TRANS-HIER-001: D1–D7 are fundamental transformation definitions; D8–D10 are biological ProcessDefinitions. Preserve source IDs/version history; canonical ProcessDefinition identity migration remains a separate contract task.
+- [~] Extract each definition's inputs, outputs, intermediates, residuals, ATP effects, capability/machinery requirements and operating conditions from its full board card. Initial high-level extraction is recorded in the Transformation Matrix Register; complete definition-by-definition detail and validation remain open.
+- [~] Populate the named-definition × R1–R10 direct-effect matrix; a first-pass D1–D10 relationship table is now recorded. Distinguish consumed, produced, moved, assembled, recovered, unchanged and unknown; verify every entry against the complete definition cards.
+- [~] Audit dependency/prerequisite relationships, machinery and structural dependencies. The board's workload-level dependency crosswalk (D1→D2→D3; D4→D5→D6→D7; D8; D9; D10) is recorded. Definition-level capabilities, machinery, structural dependencies and concurrency remain open. D1–D10 are transformation identifiers, not dependency-type labels.
+
+
+- [x] **Classification decision approved:** D1–D7 are fundamental transformation definitions (D5–D7 require configured route/target instances); D8–D10 are biological ProcessDefinitions. D2 remains aggregate unless internal stages are explicitly modeled. Preserve source identifiers and versions; do not invent canonical ProcessDefinition IDs or perform schema migration without a separate Step 7.5 identity contract. See [Transformation Matrix Register §10](research/TRANSFORMATION-MATRIX-REGISTER.md#10-approved-initial-profile-hierarchy-classification--user-approval-2026-12-03). **[EVO-TRANS-HIER-001, EVO-TRANS-001]**
+- [ ] Identify composite sequences and biological ProcessDefinitions; verify that all steps use the shared engine and that complete sequence accounting closes.
+- [x] Resolve D8 process decomposition: approved as one ProcessDefinition with four configurable modes (baseline maintenance, condition-triggered repair, component replacement, turnover/dismantling). Each mode invokes underlying fundamental transformations; separate process identities are not created by default.
+- [ ] Reconcile biological organic inventory candidates against EVO-MAT-002 provenance. No external/pre-existing biological biomass or detritus may enter the initial world; abiotic organic compounds require scientific justification and explicit distinction from biological material.
+- [ ] Derive or validate definition-specific equations only where the source provides a sufficient accounting basis; leave unsupported stoichiometry, coefficients, ATP costs/yields, rates and capacities UNDECIDED.
+
+**Current status:** hierarchy classification and provenance decisions recorded; D1–D10 hierarchy crosswalk synchronized; matrix structure and initial named-definition inventory recorded. Definition-level relationship population, concrete route/target recipes, typed dependency edges and canonical ProcessDefinition identity migration remain open. This is a scientific specification workstream, not proof of biological implementation or Step 0.1 completion.
+
+
+### D5 — constituent-processing family structure (STRUCTURE APPROVED 2026-12-03)
+
+D5 is structured into three independently configurable families: nitrogen (N), phosphorus (P) and sulfur (S). Each may contain multiple source-specific routes where supported by the organism's inherited capabilities. Sulfur is configured only where required by the organism's composition/functions. The next work is to establish compatible environmental source forms and route inputs/outputs, followed by intermediate mappings and constituent conservation. Specific pathways, chemical forms, equations, ATP costs/yields and kinetics are not yet approved.
+
+
+### D1–D10 abstract transaction reconciliation — NEXT PRIORITY (APPROVED ORDER)
+
+Before source-specific chemistry or material compatibility work, complete an abstract transaction pass across D1–D10. Establish for each definition/process request its abstract inputs and outputs, inventory ownership/debit-credit rules, conserved constituents, unchanged material, structural/information effects, energy-accounting interface, typed prerequisites, capacity/condition boundaries, failure/incomplete outcomes and dependencies/order. Then check the entire chain for consistent handoffs, no unexplained creation/loss, no double counting and no incompatible inventory ownership.
+
+Only after the abstract flows agree should the project map candidate materials and source forms to transactions, beginning with compatibility assessment. The five candidate environmental nitrogen classes (ammonium/ammonia, nitrate, nitrite, dissolved organic nitrogen, particulate/bound nitrogen) are approved for later assessment, not presumed usable. Do not progress into detailed pathways, stoichiometry, coefficients, ATP costs/yields or kinetics simply to populate the matrix.
+
+### D4 inventory representation — APPROVED
+
+Use one authoritative acquired-material inventory for D4. Track constituent identity and quantities as accounting metadata/views, never as duplicate spendable stocks. D5 must explicitly account for selected and non-selected constituents across products, retained material and residuals. This decision resolves the D4 inventory representation question in the abstract transaction-flow draft.
+
+
+### D2 product inventory — APPROVED 2026-12-03
+
+D2 credits its product to an explicit organism-associated product inventory, separate from R1–R10. D3 debits that same inventory when releasing product to the environmental destination inventory. Product remains organism-associated between transactions; accumulated product is state and may constrain further D2 activity through validated prerequisites. No numerical capacity threshold or D3 energy-coupling rule is established. See the Transformation Matrix Register §10.5.2.
+
+
+### D5 source-constituent conservation — APPROVED 2026-12-03
+
+For every D5 processing transaction, account for all constituents in the debited acquired source material. Route-used constituents enter declared products/intermediates; unused constituents remain in retained material or explicitly accounted coproduct/residual inventories. Debit the source once and avoid duplicate constituent stocks. Specific chemistry and quantitative recovery remain open. See Transformation Matrix Register §10.5.3.
+
+
+
+### D6 synthesis accounting — APPROVED 2026-12-03
+
+For each successful D6 synthesis transaction, debit only the quantities actually consumed, credit the complete declared product, and explicitly account for coproducts/residuals. Unconsumed inputs remain in their original authoritative inventories. An incomplete or unsuccessful synthesis does not create a completed product. Enforce the shared atomic-commit boundary: no partial debit or credit. This does not establish target recipes, input identities, stoichiometry, ATP effects, kinetics or partial-progress semantics. See Transformation Matrix Register §10.5.4.
+
+
+
+### D7 assembly accounting — APPROVED 2026-12-03
+
+D7 evaluates completion feasibility before commit. Successful assembly debits required free-material inputs and credits the completed structure atomically. Failed, rejected or deferred assembly produces no partial authoritative changes; unused materials remain in their original inventories. A partially assembled structure is valid only if explicitly defined and independently accounted as an intermediate state. Later assembly must account for existing intermediate structure and incorporated material without double-counting. Specific recipes, identities, quantities, ATP effects and kinetics remain open. See Transformation Matrix Register §10.5.5.
+
+
+
+### D8 multi-operation maintenance — APPROVED 2026-12-03
+
+Each underlying D8 operation uses the shared atomic transaction contract; the whole maintenance episode is not automatically atomic. Previously committed operations remain valid after later failure. D8 re-evaluates current state before continuing and tracks succeeded, failed, deferred and outstanding operations. Reversal requires a separately valid transformation; implicit rollback is not assumed. Applies to all four D8 modes. See Transformation Matrix Register §10.5.6.
+
+
+
+### Genome → D8–D10 → D1–D7 control architecture — APPROVED 2026-12-03
+
+The genome encodes biological capabilities, D8–D10 ProcessDefinition configurations, regulatory logic and relevant parameters. D8–D10 respond to organism state and environmental conditions and coordinate requests for D1–D7. D1–D7 perform fundamental transformations through the shared mechanism. The Core Simulation Engine retains universal scheduling, validation, arbitration and atomic commitment. Genome evolution can change biological capabilities and process regulation without changing universal transaction mechanics. Detailed genome schema, gene-to-process mapping and algorithms remain open. See Transformation Matrix Register §10.5.7.
+
+
+
+### D9 replication and offspring-establishment accounting — APPROVED 2026-12-03
+
+Each D9 operation is atomic; the complete replication/establishment process is not automatically atomic. Committed work remains accounted for after later failure; no implicit rollback or silent discard. D9 tracks applicable copying, material allocation, assembly and establishment states. Offspring success is credited only after declared establishment requirements are satisfied. Incomplete attempts retain committed material and structure accounting; continuation re-evaluates current state. Specific mechanisms, ratios, order, viability criteria and retry policies remain open. See Transformation Matrix Register §10.5.8.
+
+
+
+### D10 net-growth accounting — APPROVED 2026-12-03
+
+Growth is credited only for a net increase in valid, functioning biological structure. Underlying operations are atomic, but the whole growth episode is not automatically atomic; committed operations remain valid after later failure. Incorporated material leaves free pools once. Maintenance, repair and replacement are not automatically growth. Incomplete construction is not completed growth and is represented only as an explicitly defined, independently accounted intermediate state. D10 re-evaluates actual state after each commit. Quantitative metrics, validity criteria, rates and detailed representations remain open. See Transformation Matrix Register §10.5.9.
+
+
+
+### D1–D10 abstract transaction consistency audit — 2026-12-03
+
+The approved abstract rules are consistent for inventory ownership, transfer/conversion boundaries, constituent conservation, process-versus-transaction responsibilities, per-operation atomicity and genome/engine separation. The operation architecture remains open because three lower-level capabilities are not mapped to explicit atomic operations: heritable-information copying/variation for D9, structural deconstruction/recovery for D8, and structural-loss/degradation accounting needed for D10 net growth. D9 parent/candidate-offspring ownership, process execution-state semantics, non-D1/D2 ATP effects and genome mapping also remain unresolved. Resolve operation coverage before material-specific equations. See Transformation Matrix Register §10.6.
+
+
+
+### D9 heritable-information copying — APPROVED 2026-12-03
+
+D9 must request an explicit atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. This information-state operation is distinct from synthesis of its physical carrier/material. Variation is allowed only through explicitly configured rules. The operation commits atomically through the shared transformation mechanism; D9 coordinates the request and does not directly mutate authoritative heritable state.
+
+Do not assign a new operation identifier or presume copying chemistry, fidelity, mutation rules, physical carrier synthesis, allocation, operation order, ATP effects or runtime schema. See Transformation Matrix Register §10.7.
+
+
+### AUD-078 — Expanded decision restatement (same approved copying contract)
+
+D9 requests an explicit, independently defined atomic information-copying transformation. It reads a valid heritable template and produces a separately accounted copied heritable state. Information copying is distinct from synthesis of its physical carrier/material. Variation is allowed only through explicitly configured rules. The information-state change commits atomically; D9 does not directly mutate heritable state or bypass the shared transformation mechanism. No identifier, molecular mechanism, sequence representation, mutation model, error rate, physical-material requirements or parent/offspring allocation policy is implied. See Transformation Matrix Register §10.7.
+
+
+
+### D8 structural deconstruction and recovery — APPROVED 2026-12-03
+
+D8 requests a distinct atomic structural-deconstruction transformation. The operation removes an eligible incorporated structure/component from valid structural state, removes its material from structural accounting exactly once, and explicitly accounts for recovered material and unrecovered residuals. Structural-state and material-accounting changes commit atomically. D8 does not directly mutate state. Deconstruction is not assumed to be D7 in reverse.
+
+No operation identifier, material identities, recovery fractions, chemistry, triggers, sequencing, ATP effects or kinetics are assigned. Whether this operation also covers spontaneous structural loss/degradation for D10 remains undecided. See Transformation Matrix Register §10.8.
+
+
+### D10 structural-loss accounting — APPROVED 2026-12-03
+
+Every reduction in valid, functioning biological structure requires an explicit, independently accounted atomic structural-loss operation. It identifies the affected structure/component, updates structural state atomically, accounts for resulting material disposition (including recovered material and residuals as applicable), and provides the loss information D10 needs to evaluate actual net structural change rather than gross additions alone. D8 deconstruction may serve where its semantics fit; deliberate deconstruction and spontaneous degradation/other loss are not presumed identical. Do not leave invalid structure counted as functioning biomass. Operation identity, chemistry, triggers, recovery fractions, material identities, sequence, ATP effects, kinetics and quantitative growth metrics remain open. See Transformation Matrix Register §10.9.
+
+
+### D1–D10 operation-coverage re-audit — 2026-12-03
+
+The D9 heritable-information-copying, D8 structural-deconstruction/recovery and D10 structural-loss operation-coverage gaps are closed at the abstract contract level. All three decisions retain the shared atomic transaction boundary; D8–D10 remain genome-configured coordinating ProcessDefinitions and do not directly mutate authoritative state. This does not complete Step 0.1 or the transformation matrix. Remaining work includes D9 parent/offspring ownership, Core Simulation Engine process execution-state/retry/resumption semantics, unresolved ATP effects, detailed genome mapping, operation identities, material-specific pathways and quantitative parameters. See Transformation Matrix Register §§10.7–10.10 and audit AUD-081.
+### D9 parent/offspring state and inventory ownership — APPROVED 2026-12-03
+
+The parent's heritable information, structures and material inventories remain authoritative. Copied heritable information and candidate-offspring structures/materials are separately accounted for. Information copying does not duplicate physical inventory; candidate material must be acquired or transferred through valid transactions, debiting the source and crediting the destination exactly once. An incomplete candidate is not an established organism. Establishment is an explicit transition after declared requirements are met, giving the offspring its own authoritative state and inventories. Failure preserves all previously committed transactions; no implicit rollback, disappearance or automatic return to the parent occurs.
+
+This is an ownership/accounting contract, not a mechanism or quantitative specification. Copying/allocation mechanisms, quantities, ratios, sequence, viability criteria, schema, retry policy, physical carrier synthesis and ATP effects remain open. Each underlying operation remains atomic; D9 as a complete process is not automatically atomic. See Transformation Matrix Register §10.11 and audit AUD-082.
+### Core Simulation Engine process execution lifecycle — APPROVED 2026-12-03
+
+Track each D8–D10 ProcessDefinition independently from its underlying atomic operations using these abstract states: **Pending**, **Evaluating**, **In progress**, **Deferred**, **Interrupted**, **Completed** and **Failed**. Preserve committed operation history and effects regardless of later process deferral, interruption or failure. Process-state metadata does not mutate authoritative biological/material state or make a multi-operation process atomic. Resumption and retry must re-evaluate actual current state and must not repeat committed effects or assume uncommitted proposals occurred. Credit completion only when the declared process objective is satisfied.
+
+The transition graph was subsequently approved in AUD-084 and Transformation Matrix Register §10.13. Triggers, scheduling, persistence, timeout behavior, retry limits/backoff, failure taxonomy, cancellation, concurrency and implementation algorithms remain open. See Transformation Matrix Register §10.12 and audit AUD-083.
+
+
+### Approved — abstract process-state transition structure (2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.13; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-084; tldraw Transformations & Processes board.
+
+The Core Simulation Engine process lifecycle now has an approved abstract transition graph: Pending → Evaluating; Evaluating → In progress, Deferred, Completed or Failed; In progress → Evaluating, Deferred, Interrupted, Completed or Failed; Deferred → Evaluating; Interrupted → Evaluating; Failed → a new execution attempt subject to re-evaluation; Completed is terminal for that execution record. A new attempt preserves the prior failed attempt and its committed history. A completed record does not prevent a later independent invocation.
+
+The transition graph is orchestration metadata only. Underlying operations remain individually atomic through the shared transaction mechanism; D8–D10 processes are not process-wide atomic. Committed effects persist. Deferred/interrupted work and new attempts require re-evaluation against current authoritative state.
+
+**Still open:** transition triggers, scheduling, persistence schema, timeout/cancellation semantics, retry limits/backoff, failure taxonomy, concurrency/locking and process-attempt identity. This documentation decision does not establish implementation or CI verification. Step 0.1 and the full matrix remain incomplete.
+
+
+### Approved — ProcessDefinition, ProcessExecution and ExecutionAttempt identity (2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.14; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-085; tldraw Transformations & Processes board.
+
+The identity model separates (1) a versioned, genome-configured **ProcessDefinition**, (2) a uniquely identified **ProcessExecution** representing one invocation and pinning the exact definition version/configuration used at its start, and (3) uniquely identified **ExecutionAttempts** representing individual efforts within that invocation. The seven approved lifecycle states apply to each ExecutionAttempt. Deferred/interrupted work resumes under the same attempt after re-evaluation. Failure preserves the attempt; retry creates a new attempt under the same ProcessExecution. Committed operations link to their originating attempt and authoritative transaction record. Completion closes that invocation; a later independent invocation receives a new ProcessExecution identity.
+
+This is an abstract identity/traceability contract, not a database schema or implementation decision. It preserves operation-level atomicity, process-level non-atomicity and authoritative state ownership.
+
+**Still open:** persistence representation, identity encoding, scheduling, triggers, cancellation/timeouts, retry limits/backoff, failure taxonomy, concurrency/locking and concrete schema. No implementation or CI verification is established. Step 0.1 and the full matrix remain incomplete.
+
+
+### Approved — operation-request identity, transaction identity and idempotency (2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.15; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-086; tldraw Transformations & Processes board.
+
+Every underlying operation request has a unique stable OperationRequest identity, distinct from the operation definition, originating process/attempt and transaction/commit. Each successful authoritative state change has its own transaction identity linked to exactly one request. Process-originated requests trace through ProcessExecution and ExecutionAttempt. Repeated delivery of the same request cannot produce a second committed effect; duplicate deliveries reference the existing outcome/transaction. Concurrent duplicates must not both commit, with duplicate detection and commit forming one atomic correctness boundary. Request semantic content is immutable; materially changed requests require new identities. Unchanged deferred/interrupted requests retain identity. New attempts inspect request/transaction history rather than replaying old requests automatically.
+
+This is an abstract identity/idempotency contract, not an implementation or persistence-schema decision. It preserves the shared atomic transaction boundary and D8–D10 process-level non-atomicity.
+
+**Still open:** ID generation/encoding, payload canonicalization/fingerprinting, deduplication horizon, concurrency mechanism/locking, transaction-log schema, crash recovery, indeterminate commit acknowledgements, external side effects and concrete retry policies. No implementation or CI verification is established. Step 0.1 and the full matrix remain incomplete.
+
+
+### Approved — authoritative operation-request outcomes (AUD-087, 2026-12-03)
+
+**Recorded in:** Transformation Matrix Register §10.16; Decision Status Register; Step 0.1 Cross-Artifact Audit AUD-087; shared material/transformation architecture §6.
+
+The five request outcomes are Committed, Rejected, Deferred, Failed and Indeterminate. OperationRequest identity/disposition, OperationExecution history/diagnostics and Transaction/Commit existence are separate. Committed is terminal and references exactly one successful transaction. Rejected has no effect; a materially corrected operation is a new request. Deferred may be reevaluated under the same unchanged request identity. Failed is retryable under the same identity only after authoritative history confirms no commit. Indeterminate blocks blind retry until transaction history is reconciled. Evaluation errors are execution diagnostics, not a sixth request outcome; classify as Failed only when no commit is established, otherwise Indeterminate.
+
+This preserves AUD-084 attempt lifecycle, AUD-085 process/attempt identity, AUD-086 request idempotency, the shared atomic operation boundary and D8–D10 process-level non-atomicity. No partial authoritative effects are permitted for noncommitted outcomes; earlier commits within a multi-operation process remain valid.
+
+**Still open:** failure/diagnostic taxonomy, retry limits/backoff/scheduling, cancellation/timeouts, transaction-log schema, commit reconciliation and crash recovery, acknowledgement handling, concurrency/locking, persistence and implementation. No implementation or CI verification is established. Step 0.1 and the full transformation matrix remain incomplete.
+
+
+**Newly identified follow-up:** Define the traceability relationship when a Failed OperationRequest retains its identity but a retry occurs under a new ExecutionAttempt; preserve originating-attempt provenance and do not invent reassignment semantics. Also define the request disposition after Indeterminate is reconciled and no commit is found. These belong with the authoritative transaction-reconciliation contract and remain undecided.
+
+
+### Cross-artifact reconciliation — process and request contract scope (2026-12-03)
+
+The later approved decisions AUD-084–AUD-087 supersede earlier roadmap statements that the process transition graph, process/attempt identity, operation-request identity or authoritative request outcomes were still undecided. The seven-state lifecycle and transition graph apply to ExecutionAttempt; ProcessDefinition → ProcessExecution → ExecutionAttempt is the identity hierarchy; OperationRequest identity/idempotency and the five request outcomes are established at the abstract contract level. Older Step 7.5.7 scheduler labels and Step 7.4.6 evaluation results remain subordinate layers, not competing lifecycle/outcome sets. See Transformation Matrix Register §10.17 and Step 0.1 Cross-Artifact Audit reconciliation record. Transaction reconciliation/recovery protocol and implementation details remain open.
+
+
+## EVO-WORLD-002 — uniform patch depth and stacked 3D world (approved 2026-12-04)
+
+The spatial architecture decision is approved and documented. This is a specification change, not completed code implementation.
+
+- [ ] Reconcile the canonical World/Patch schema to patch identity (q,r,k), shared uniform depth h, explicit finite 3D patch membership, and variable stack count by horizontal column.
+- [ ] Reconcile environmental water-depth/bathymetry: supersede continuous nonuniform per-patch depth; retain water-surface equalization only as a high-level target pending discrete-layer mechanics.
+- [ ] Specify vertical adjacency, layer/column footprint rules, gaps/overhangs, top/bottom and lateral boundaries, and 3D organism footprint/movement contracts.
+- [ ] Specify cross-layer transport/diffusion and water-flow rules with explicit conservation, capacity, rates, energy coupling and time integration before implementation.
+- [ ] Extend immutable configuration, validation, event/ledger and checkpoint/persistence schemas for layered worlds and migration/versioning.
+- [ ] Extend visualization/inspection to show vertical columns and layer-aware organism/environment state.
+- [ ] Add geometry, adjacency, occupancy, movement, transport, conservation, determinism and persistence tests after the contracts are approved.
+
+The initial single-cell MVS uses one patch depth. Additional layers are not required for initial viability. No numerical h/d, dynamic layer-creation mechanism, genome control of layer count or implementation completion is implied.
+
+
+## BCC31 — T0 founder manifest field-to-gate audit (2026-12-04)
+
+[BCC31](research/BALANCED-CLOSURE-CYCLE-31-T0-FOUNDER-MANIFEST-FIELD-AUDIT.md) maps the BCC3 founder checklist onto the Step 0.1 configuration implementation and BCC30's D1/D2 gates. The existing founder manifest is a requirements checklist, not a populated/executable profile. Immutable configuration already represents versioned run/profile provenance, finite world/patch inventories, material catalog/composition primitives, environmental conditions/phase-volume metadata and the initial-placement ownership contract; full profile inventory/composition provenance and end-to-end placement materialization remain partial. Organism-owned R1–R10/acquired-material pools, ATP reserve/ledger, aggregate structure/machinery state, information payload/carrier and biological runtime are not implemented.
+
+**Disposition:** keep configuration, founder-owned runtime state and post-T0 operation effects separate. D1 still requires a seeded passive realizer, finite local glucose, supported gradient/capacity, R6 and atomic execution. D2 separately requires all co-inputs/cofactors, finite ATP reserve/ledger and explicit lactate disposition. At least one ordinary D8-coordinated maintenance action remains necessary for M1 continuity. No quantities, routes or checklist completions are added by BCC31.
+
+## BCC32 — minimum aggregate founder-state ownership and initialization (2026-12-04)
+
+[BCC32](research/BALANCED-CLOSURE-CYCLE-32-MINIMUM-FOUNDER-STATE-OWNERSHIP-AND-INITIALIZATION.md) defines the minimum organism-owned state root and its T0 initialization boundary. Organism owns aggregate biological state, pools, one ATP reserve and authoritative spatial state; Environment owns patch inventories/conditions/boundaries and occupancy projection. SimulationState aggregates both; only the BCC21/AUD-089 coordinator commits cross-owner effects. Initialization consumes existing configuration plus a founder seed declaration, validates/stages all founders and occupancy, and publishes all-or-none without hidden biological effects. D1 patch glucose transfers equally into R6 with ATP delta zero and no shadow acquired-material credit; D2 remains separately gated. Snapshot/restore and schema evolution must include organism roots and occupancy consistency. This is a specification, not implementation; no checklist item or M1 viability status changes.
+
+## BCC33 — source-level founder-state implementation map (2026-12-04)
+
+[BCC33](research/BALANCED-CLOSURE-CYCLE-33-SOURCE-LEVEL-FOUNDER-STATE-IMPLEMENTATION-MAP.md) identifies reusable Rust primitives and the missing organism-state/initializer boundary. Reuse existing typed IDs, run/profile pins, World/patch lookup, OrganismSpatialState, SpatialOccupancy, MaterialInventoryEntry and MaterialQuantity/SI wrappers. Add only a compact organism state module and staged all-or-none founder initialization after exact field contracts are traced. Before persisting organism state, resolve the current coupling between STATE_SCHEMA_VERSION and EnvironmentConfiguration/RunConfiguration schema; define distinct snapshot/environment schema compatibility. No Rust source changed and no checklist item completed.
+
+## BCC34 — Version-domain and founder-manifest contract — 2026-12-04
+See `docs/research/BALANCED-CLOSURE-CYCLE-34-INDEPENDENT-SCHEMA-DOMAINS-AND-FOUNDER-MANIFEST.md`. Environment-configuration and persisted-snapshot schemas have independent owners, support constants and validation; RunConfiguration retains the environment schema pin only. Founder declaration sections and no-duplicate ownership rules are reconciled. Exact R1–R10 type/basis trace, ATP semantics, founder values, Rust state/initializer and snapshot integration remain open. No checklist completion count changes; no Rust implementation or M1 viability claimed.
+
+
+BCC34 SOURCE IMPLEMENTATION UPDATE — 2026-12-04
+Canonical record: `docs/research/BALANCED-CLOSURE-CYCLE-34-INDEPENDENT-SCHEMA-DOMAINS-AND-FOUNDER-MANIFEST.md`. Initial Rust correction now separates `ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION` from `SIMULATION_SNAPSHOT_SCHEMA_VERSION`; `SimulationConfig` validates the former, snapshot initialization/restore validate the latter, and `RunConfiguration::environment_schema_version()` retains only the environment pin. Restore now checks run/environment pin agreement without equating it to snapshot schema. Regression test explicitly retains a supported snapshot schema while testing a mismatched environment pin. CI push run #47456169145 was queued for commit `6fd2f42ccc295ee17b8dfa741f6af9ee50986473`; outcome pending and no tests are claimed passed. Founder R1–R10 type/basis trace and biological state/initializer remain open. This supersedes any earlier BCC34 note saying no source changes; no checklist completion or M1 viability status changes.
+
+
+CI VERIFICATION FOLLOW-UP — BCC34 SOURCE IMPLEMENTATION — 2026-12-04
+Push run #47456169145 (code commit `6fd2f42ccc295ee17b8dfa741f6af9ee50986473`) and documentation sync run #47456246015 both completed with Rust engine and GUI typecheck/build jobs reporting failure. Both runs expose null step lists and null job-log URLs. The failing command, whether compilation/tests began, and the cause remain unknown. No test/build pass or specific source defect is established. CI observability remains blocked; retrying without diagnostics would not resolve the cause. Source changes are on `implementation/step-0-foundation`; PR #3 remains open/unmerged and its head is separate. No checklist completion or M1 viability status changes.
+
+
+BCC34 RESOURCE IDENTITY CROSSWALK CORRECTION — 2026-12-04
+Direct read-back of the authoritative Materials — Resource Families & Accounting board card closes the R1–R10 functional identity mapping. R1 water; R2 amino-acid building blocks; R3 functional proteins; R4 lipid precursors; R5 functional lipids; R6 usable carbohydrates; R7 stored carbohydrates; R8 structural carbohydrates; R9 information-material precursors; R10 heritable information-bearing material/state. ATP remains separate. BCC25's proteinogenic L-amino-acid demand is input demand for R3 machinery and is supplied by R2; it does not redefine R3. R6 and R7 are distinct; R8 is not automatically PG; R9 precursors and R10 physical carrier remain distinct from opaque heritable information content. Functional identities are closed; exact profile-specific quantity bases, typed representations and present/absent/unresolved field semantics remain open. Canonical detail: BCC34 §4.1. This corrects earlier BCC34 synchronization notes that said the remaining pool identities still required source tracing.
+
+
+## BCC35 — Founder resource quantities and ATP reserve — 2026-12-04
+Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-35-FOUNDER-RESOURCE-QUANTITIES-AND-ATP-RESERVE.md`. Resource category is a functional accounting class; each present pool holds catalog-pinned MaterialInventoryEntry values with the material's own MaterialQuantity basis (mol/kg/count). No category-wide unit is assumed and unlike bases are never added. Present, explicit absence, unresolved and present-zero semantics are distinct. ATP is one AtpReserve in mol ATP, separate from R1–R10 and joule accounting; zero is a valid present reserve, not a default. Added `crates/evosim-core/src/organism.rs` with InternalResourceType, ResourcePoolContents, ResourcePoolState and AtpReserve; exported from lib.rs. Tests authored for vocabulary, per-entry bases, presence states, duplicate/empty entries and ATP checked arithmetic; no tests claimed passed because CI diagnostics remain unavailable. Cross-category ownership/material compatibility validation, founder seed wrapper/root/initializer, profile quantities, transaction execution and M1 viability remain open. No checklist completion changes.
+
+
+BCC35 CI FOLLOW-UP — 2026-12-04: Push run #47457271047, triggered by the new organism resource/ATP module and lib export, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began are unknown; no passing test/build or source defect is established. CI observability remains blocked. Canonical BCC35 record §9. No checklist completion or M1 viability status change.
+
+
+## BCC36 — Organism resource aggregate and ownership validation — 2026-12-04
+Canonical: `docs/research/BALANCED-CLOSURE-CYCLE-36-ORGANISM-RESOURCE-AGGREGATE-AND-OWNERSHIP.md`. Added `OrganismResourceState` with exactly ten `ResourcePoolState` records in canonical R1–R10 order and one required `AtpReserve`. Construction rejects incomplete/duplicate categories and duplicate material ID/version ownership across R-pools. This closes only internal pool-set completeness and cross-pool uniqueness. Material-to-category compatibility and uniqueness across structures/acquired material remain blocked until those state domains exist. Tests authored, not verified; CI logs unavailable. No complete organism root, founder initializer, checklist completion or M1 viability claim.
+
+
+BCC36 CI FOLLOW-UP — 2026-12-04: Push run #47457612392, triggered by the OrganismResourceState aggregate/ownership implementation, completed with Rust engine and GUI typecheck/build jobs both failed. Both jobs expose null step lists and null log URLs. Failing command and whether compilation/tests began remain unknown; no passing test/build or source defect established. CI observability remains blocked. Canonical BCC36 §6. No checklist completion or M1 viability status change.
+
+
+
+
+## BCC43 — founder provenance and pinned-catalog closure — 2026-12-05
+
+See [BCC43](research/BALANCED-CLOSURE-CYCLE-43-FOUNDER-PROVENANCE-AND-PINNED-CATALOG-CLOSURE.md). The founder T0 ownership/origin manifest now covers all represented material owners and validates every present material ID/version against the exact run-pinned immutable catalog. Catalog membership is now distinguished from scientific source provenance and M1 profile compatibility. The latter, route/category compatibility, profile-specific T0 quantities, ATP reserve and bootstrap feasibility remain open. Focused tests are authored but unverified. This is later M1 founder scaffolding and does not change Step 0.1 checklist completion or claim a functioning organism.
+
+
+
+
+## BCC44 — M1 founder material-demand and route-interface reconciliation — 2026-12-05
+
+See [BCC44](research/BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md). This reconciles existing source/target/transaction decisions across R3, PG/R8, membrane/R4–R5, R9/R10, energy and homeostasis. The remaining gap is specific target composition, source acceptance and balanced route instances, not a missing generic transaction category. No checklist completion or M1 viability status changes.
+
+
+
+
+## BCC45 — M1 target-demand and bootstrap dependency closure — 2026-12-05
+
+See [BCC45](research/BALANCED-CLOSURE-CYCLE-45-M1-TARGET-DEMAND-AND-BOOTSTRAP-DEPENDENCY-CLOSURE.md). The existing symbolic R3/PG demand contracts and D1/D2 bootstrap sequence are now reconciled with membrane carbon/redox coupling, source compatibility, FM-11 continuity and the D8 maintenance gate. FM-02/FM-03 remain unranked as first renewal targets. The next work is to resolve only evidence-backed aggregate target composition and source/route data, then close the D1/D2 effect ledger and maintenance child operation. No checklist completion or M1 viability claim is made.
+
+
+
+
+## BCC46 — ExecutionAttempt lifecycle state-machine implementation — 2026-12-05
+
+See [BCC46](research/BALANCED-CLOSURE-CYCLE-46-EXECUTION-ATTEMPT-LIFECYCLE-IMPLEMENTATION.md). The approved seven-state ExecutionAttempt transition relation is now implemented as a pure Rust state machine in `crates/evosim-core/src/execution.rs` and exported from `lib.rs`. Tests are authored but CI provides no inspectable steps/logs; no test pass is claimed. This is the first orchestration primitive only; ProcessExecution identity/history, OperationRequest/OperationExecution/Transaction records, atomic commits, D8 scheduling and biological execution remain open.
+
+
+## BCC47 — Process execution and ordered attempt history — 2026-12-05
+
+See [BCC47](research/BALANCED-CLOSURE-CYCLE-47-PROCESS-EXECUTION-AND-ORDERED-ATTEMPT-HISTORY.md). Added typed ProcessExecution/ExecutionAttempt identities and in-memory ProcessExecution history pinned to a ProcessDefinition version and owning organism. Attempts receive ordered ordinals; failed attempts remain in history and retries append a new attempt. The approved lifecycle remains metadata-only. Tests are authored but unverified; no checklist completion or M1 viability change.
+
+
+## BCC48 — Operation request identity and outcome layer — 2026-12-05
+
+See [BCC48](research/BALANCED-CLOSURE-CYCLE-48-OPERATION-REQUEST-IDENTITY-AND-OUTCOME-LAYER.md). Added the OperationRequest identity envelope, process/external origin distinction, five approved authoritative outcomes and conservative handling guards. Full canonical semantic payload, global deduplication, OperationExecution history, transaction reconciliation and atomic commit remain open. Tests are authored but unverified; no checklist completion or M1 viability change.
+
+
+## BCC49 — OperationExecution append-only history — 2026-12-05
+
+See [BCC49](research/BALANCED-CLOSURE-CYCLE-49-OPERATION-EXECUTION-APPEND-ONLY-HISTORY.md). Added a distinct OperationExecution record linked to one request, optional responsible attempt and required evaluation-context reference. Evaluation/proposal/arbitration/diagnostic/outcome references are retained as ordered append-only events; Committed requires a TransactionId reference. Tests are authored but unverified. Durable history, detailed schemas, transaction records, atomic commit and biological execution remain open.
+
+
+## BCC50 — Transaction record and request uniqueness index — 2026-12-05
+
+See [BCC50](research/BALANCED-CLOSURE-CYCLE-50-TRANSACTION-RECORD-AND-REQUEST-UNIQUENESS.md). Added a typed Transaction record linking one OperationRequest to its OperationExecution, exact definition version, commit scope, state basis/result, state-change references, conservation references, evidence and order. An in-memory registry rejects duplicate transaction IDs and a second transaction for the same request. This is not an atomic commit engine or durable/concurrency-safe uniqueness mechanism; it does not mutate state or prove evidence. Tests are authored but unverified.
+
+
+## BCC51 — In-memory atomic commit coordinator — 2026-12-05
+
+See [BCC51](research/BALANCED-CLOSURE-CYCLE-51-IN-MEMORY-ATOMIC-COMMIT-COORDINATOR.md). Added generic `VersionedState<S>` in `transaction.rs`. It validates state-basis/result references and request/execution links, stages the registry and outcome histories, then atomically replaces the in-memory value/revision and associated metadata. Stale-basis and unresolved Indeterminate requests leave state untouched. Tests are authored but unverified. This is not durable/concurrent, not integrated into `SimulationState`, and does not validate biological material/ATP deltas.
+
+
+## BCC52 — SimulationState biological runtime root integration — 2026-12-05
+
+See [BCC52](research/BALANCED-CLOSURE-CYCLE-52-SIMULATIONSTATE-BIOLOGICAL-RUNTIME-ROOT-INTEGRATION.md). Added `SimulationRuntimeState` owning the World, complete OrganismStateAggregate collection and validated SpatialOccupancy index; replaced SimulationState's separate World field with `VersionedState<SimulationRuntimeState>`; added SimulationState commit delegation; snapshots retain the versioned root. Snapshot schema advanced to 2. Source implemented; tests authored but unverified. Founder publication, movement/update API, domain conservation validation, durable recovery, D1 and M1 viability remain open.
+
+
+## BCC53 — Exact patch-to-R6 transfer accounting primitive — 2026-12-05
+
+See [BCC53](research/BALANCED-CLOSURE-CYCLE-53-EXACT-PATCH-TO-R6-MATERIAL-TRANSFER-ACCOUNTING.md). Added validated Patch/World inventory replacement, organism R-pool/material replacement, and `SimulationRuntimeState::stage_material_transfer_to_r6`. The candidate effect debits an exact patch material ID/version and typed quantity, credits the same amount directly to R6, records before/after balances, preserves ATP and acquired stock, and leaves the candidate unchanged on validation failure. This is an accounting primitive only: no catalog-semantic glucose check, realizer/gradient/capacity evaluation, request/transaction construction or authoritative commit. Tests authored but unverified; D1 and M1 viability remain open.
+
+
+**BCC53 follow-up:** Added an end-to-end candidate/commit regression test covering the exact patch debit/R6 credit through VersionedState::commit, including revision, transaction registry and Committed request outcome. It is authored but unverified. Phase-volume reconciliation remains open. Latest CI run #47474650802 again has null steps/logs; no verification claim.
+
+
+## BCC54 — D1 passive uptake physical-feasibility source audit — 2026-12-05
+
+See [BCC54](research/BALANCED-CLOSURE-CYCLE-54-D1-PASSIVE-UPTAKE-PHYSICAL-FEASIBILITY-SOURCE-AUDIT.md). Source audit confirms current types can represent finite patch inventory, material ID/version/quantity, T/pH/pressure, phase volumes, structure integrity/function and FM realizer class/host/condition. They do not represent the glucose activity/gradient, phase accessibility, selective permeability, passive transport capacity/headroom or approved operating range required by D1. BCC53 closes accounting only. No values or mechanism are guessed; D1 remains blocked pending a minimal evidence-backed feasibility contract.
+
+
+**BCC54 board-source refinement:** The authoritative D1 card further specifies that the gradient needs an internal *free-glucose* activity/concentration basis; total R6 cannot automatically represent this if it aggregates species. Realized capacity should emerge from expressed transporter abundance, affinity, turnover, selectivity, membrane area/condition and gradient, not an opaque independent cap. Step 7.11B.3's uniform dissolved-glucose concentration rule remains pending a numerical target and actual aqueous volumes. No transporter species or parameter selected.
+
+
+## BCC55 — D1 passive-uptake evidence contract — 2026-12-05
+
+See [BCC55](research/BALANCED-CLOSURE-CYCLE-55-D1-PASSIVE-UPTAKE-EVIDENCE-CONTRACT.md). Converted the BCC54 source audit into a minimum profile-pinned evidence contract and read-only evaluator specification. D1 remains the approved passive route. Physical uptake must be derived from external and internal free-glucose activity, accessible phases/volumes, membrane area/selectivity, FM-02 expression/abundance and sourced affinity/turnover/response under supported conditions. Total R6 is not internal free glucose; arbitrary capacity is prohibited. Evaluator outcomes are Eligible/Blocked/Unresolved and pin one state revision. No evaluator/runtime fields were added because profile values, source evidence and phase/kinetic semantics remain unresolved. D1 execution and M1 viability remain unproven; no checklist completion.
+
+## BCC56 — Bacterial passive glucose-facilitator evidence screen — 2026-12-05
+
+See [BCC56](research/BALANCED-CLOSURE-CYCLE-56-BACTERIAL-PASSIVE-GLUCOSE-FACILITATOR-EVIDENCE-SCREEN.md). Literature supports *Zymomonas mobilis* Glf as a bacterial facilitated-diffusion glucose-transport archetype, with transport separable from glucokinase. Cross-study substrate-selectivity findings differ and reported kinetic values are assay/system-specific. Glf is not selected for M1; no species, transporter, expression level, membrane area, rate law or numerical parameter is adopted. The evidence narrows the mechanism search but does not enable D1.
+
+## BCC57 — M1 reference-profile and D1 realizer abstraction — 2026-12-05
+
+See [BCC57](research/BALANCED-CLOSURE-CYCLE-57-M1-REFERENCE-PROFILE-AND-D1-REALIZER-ABSTRACTION.md). The Master Charter resolves M1 as a genome-configured heterotrophic-prokaryote reference profile, not a named species. Accordingly, Glf is retained as a mechanistic/calibration precedent only; the runtime realizer should be a generalized profile-configured passive facilitated-transport capability with aggregate expression, selectivity, response/turnover and membrane/gradient traits. No species or numeric parameter is selected. BCC55's evidence contract and read-only evaluator boundary remain in force.
+
+## BCC58 — D1 realizer-trait ownership source map — 2026-12-05
+
+See [BCC58](research/BALANCED-CLOSURE-CYCLE-58-D1-REALIZER-TRAIT-OWNERSHIP-SOURCE-MAP.md). Source inspection maps existing FM-02 class/host/condition/dependencies, generic profile-scoped configuration parameter provenance, opaque R10-linked information, and the unified runtime owner. It finds no separate versioned organism capability/realizer definition, dynamic expression state, distinct external/internal free-glucose state or D1 evaluation context/result. The next schema should add a reusable genome-configured capability/realizer definition rather than D1-specific fields to every FM class; mutable expression and free-glucose state remain organism/world-owned. No code or checklist completion claimed.
+
+## BCC59 — Approved project direction and pre-evolution acceptance
+
+The user approved generalized quantitative/coarse-grained biology, a finite explicit initial environment with no spontaneous material or implicit replenishment, a finite heterogeneous T0 bootstrap stock that cannot replace ongoing environmental acquisition, sustained essential-function maintenance, successful reproduction with viable descendants, and evolution only after reproduction is proven. See [BCC59](research/BALANCED-CLOSURE-CYCLE-59-APPROVED-PROJECT-DIRECTION-AND-PRE-EVOLUTION-ACCEPTANCE.md).
+
+**Milestone interpretation:** preserve M1 = viable self-maintaining founder; M2 = successful reproduction and viable descendant establishment; M3 = evolution. The combined pre-evolution acceptance gate requires M1 and M2. Do not begin M3 before M2 evidence passes. Implementation details within these boundaries are delegated; scientific, biological or scope-changing decisions remain escalated. No existing checklist completion is inferred from this approval.
+
+
+---
+
+## Local developer tooling — Windows Control Center
+
+**Scope:** Development infrastructure only. This does not change scientific requirements or count as M1 simulation progress. The intended handoff is a simple download-and-double-click workflow. A standalone installer is optional; do not let installer polish block first use.
+
+- [x] Define and record Windows-first Control Center architecture on tldraw page **15 — Local Control Center**.
+- [x] Add a PowerShell command runner for dependency setup, safe GitHub fast-forward sync, local verification, Rust executable launch and GUI launch. **Evidence:** `evosim.ps1`, `scripts/evosim.ps1`.
+- [x] Add Windows first-use/developer workflow and document simulation/GUI limitations. **Evidence:** [LOCAL-DEVELOPMENT-WINDOWS.md](LOCAL-DEVELOPMENT-WINDOWS.md).
+- [x] Add Electron desktop application source with one-time clone into Documents, repository status, canonical remote/branch checks, dirty-tree sync protection, local task controls and local logs. **Evidence:** [control-center](../control-center/).
+- [x] Add local JavaScript syntax-check command for desktop source. **Evidence:** `control-center/package.json`; included in `evosim.ps1 verify`.
+- [x] Harden desktop shell with context isolation, sandbox, restrictive Content Security Policy and blocked in-app navigation.
+- [x] Add in-app prerequisite diagnostics for Git, PowerShell, Rust, Node/npm and Python; prevent overwriting an existing non-repository target folder.
+- [x] Add `START-CONTROL-CENTER.bat` and a guided PowerShell bootstrap that checks/optionally installs Git and Node.js LTS, installs the desktop app dependencies, and launches the app.
+- [x] Document the repository ZIP → double-click → clone working copy workflow as the preferred user path.
+- [ ] Run the bootstrap on Windows from a freshly downloaded ZIP and fix any launch/setup issues.
+- [ ] Generate a reproducible lockfile in a supported npm environment.
+- [ ] Validate first clone, project dependency setup, update protections, full local verification, simulation launch, GUI launch, concurrent tasks, stop behavior and logs.
+- [ ] Optionally build a standalone Windows installer after the simpler workflow works.
+
+**Current status (2026-12-06):** Desktop source, one-click bootstrap, prerequisite diagnostics and repository safety guards are present. Main/preload/renderer syntax parsed in the available V8 environment; package JSON parsed; renderer DOM references matched the HTML. These are source-level checks only, not Node 24 test execution. The bootstrap and Windows acceptance remain untested on a real Windows machine; standalone installer is optional. No runtime/test/build pass is claimed. GitHub Actions are not required for user-side verification, but local build/acceptance evidence must be recorded before release.
+
+
+## M1 implementation update — integrated founder preflight
+
+**Status: source added; local compilation and tests not yet verified.**
+
+The founder assessment now has an integrated read-only entry point,
+`assess_founder_batch_integrated`, in
+`crates/evosim-core/src/founder.rs`. It composes the existing spatial,
+material-provenance and qualitative M1 baseline assessment with exact
+run-pinned genome/profile/capability validation from the retained
+`ProfileCatalog`.
+
+`SimulationState::assess_founders` exposes this preflight using the active run's retained profile catalog, world and occupancy projection, reducing the chance that callers accidentally validate against a different profile catalog or spatial state. The integrated result preserves one profile-validation result per seed and
+does not allow profile compatibility to erase unresolved bootstrap or
+source-feasibility domains. Its publication predicate requires both the
+baseline assessment and all profile checks to pass. The added regression test
+asserts that successful profile validation alone cannot make a founder
+publishable while bootstrap feasibility remains unresolved.
+
+**Explicit boundary:** this is a preflight integration, not founder
+publication, a complete T0 initializer, proof of bootstrap material
+sufficiency, or M1 viability. The existing unresolved gates remain open.
+Run local `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+and `cargo test --workspace` before treating this implementation as verified.
+
+
+## BCC71 — D1 uptake bounded by evidenced free substrate
+
+See [BCC71](research/BALANCED-CLOSURE-CYCLE-71-D1-UPTAKE-FREE-SUBSTRATE-BOUND.md). D1 proposal construction now rejects a proposed uptake amount greater than the independently evidenced free external substrate amount, even when the larger aqueous-phase inventory could cover it. This closes a proposal-level overdraw gap without equating aqueous stock with free substrate or inventing a flux law. A focused regression was added. Commit `dae2efe0e5adc4a2b0062141b93b580df353808e` passed GitHub Actions run [#47683720759](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47683720759), including Rust formatting, Clippy, workspace tests and GUI typecheck/build. D1 execution, rate/response-law evaluation, transaction integration and M1 viability remain open.
+
+## BCC72 — D1 atomic SimulationState integration
+
+See [BCC72](research/BALANCED-CLOSURE-CYCLE-72-D1-ATOMIC-SIMULATIONSTATE-INTEGRATION.md). Added `SimulationState::commit_d1_acquisition` to connect the existing revision-pinned D1 proposal and candidate-staging path to the shared AUD-089 atomic commit coordinator. It requires proposal profile identity to match the active run, resolves the exact run-pinned profile and capability definition/version from the retained catalog, then revalidates current source, free-substrate, cytosol and FM-02 capability/realizer state before staging; then publishes candidate state, request outcome, execution event and transaction together or not at all. Returns a transfer receipt only after successful commit. This is orchestration only: no flux/kinetic law or uptake amount is inferred, and no D1 feasibility or M1 gate is closed. Final source commit `0cb45565b1cba8fae6a617c477a17c8fb3ea035f` passed CI run [#47684987275](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47684987275): formatting, Clippy, all 221 workspace tests and GUI typecheck/build. A direct end-to-end test of the new SimulationState D1 entry point remains open; passing the existing suite does not demonstrate sustained D1 operation.
+
+## BCC73 — D1 stale-proposal rejection regression
+
+See [BCC73](research/BALANCED-CLOSURE-CYCLE-73-D1-STALE-PROPOSAL-REJECTION-REGRESSION.md). Added a regression using the existing eligible D1 proposal fixture to prove candidate staging rejects a proposal pinned to an older snapshot before inspecting or mutating owner state. The initial test fixture exceeded geometric phase-volume capacity; geometry was corrected in commit `c32c41ae360a67fbda86b3f93813dd355ae9def8`. The corrected test source and active-run profile guard passed CI run [#47685377338](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47685377338): formatting, Clippy, 221 workspace tests, and GUI typecheck/build. This is a stale-basis negative-path test, not an end-to-end D1 commit test or M1 evidence.
+
+**Verification note:** A subsequent stale-proposal regression was added (BCC73); its first CI attempt exposed an undersized test-world geometry, which was corrected. A further D1 commit guard rejects proposal profile IDs that differ from the active run profile. The combined latest source state passed CI run [#47685377338](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47685377338): formatting, Clippy, 221 workspace tests, and GUI typecheck/build.
+
+**Additional fail-closed validation added:** D1 commit now requires the retained run profile catalog, an exact run profile-version pin, a retained matching profile definition, and the proposal's exact capability definition/version within that profile. This closes a version-pinning gap not covered by merely comparing profile IDs or organism capability-instance versions. The new guard was subsequently verified in CI run [#47685645750](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47685645750), which passed Rust formatting, Clippy, all 221 workspace tests, and GUI typecheck/build.
+
+**Further D1 definition-binding guard added:** Beyond resolving the exact run-pinned capability ID/version, the commit boundary now checks that the proposal's substrate identity/version and response-law identity/version match the retained capability definition, that the definition is evidence-complete, and that it is the FM-02 glucose-acquisition class. This prevents a caller-supplied same-ID/version alternate definition from authorizing a proposal. The source passed CI run [#47685645750](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47685645750): Rust formatting, Clippy, all 221 workspace tests, and GUI typecheck/build.
+
+
+## BCC74 — D1 SimulationState end-to-end regression fixture contract
+
+See [BCC74](research/BALANCED-CLOSURE-CYCLE-74-D1-SIMULATIONSTATE-END-TO-END-TEST-CONTRACT.md). The remaining BCC72 integration-test gap has been decomposed into the exact coherent fixture required: retained run-pinned profile/capability definitions; phase-consistent world source and free-substrate evidence; registered organism with genome/profile binding, host structure, FM-02 realizer and capability instance; R6-backed cytosolic substrate; snapshot-bound D1 evidence/proposal; and atomic request/execution/transaction records. The contract defines successful publication, stale-basis atomicity, and profile/definition mismatch regressions. The public-path fixture and seven integration regressions are implemented in `crates/evosim-core/src/d1_integration_tests.rs`; CI run [#47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543) passed formatting, Clippy, all 229 workspace tests and GUI typecheck/build. BCC74 is complete as a test-integration item only; no D1 physical-feasibility or M1 gate is closed.
+
+## BCC75 — D1 membrane-host functionality guard
+
+See [BCC75](research/BALANCED-CLOSURE-CYCLE-75-D1-MEMBRANE-HOST-FUNCTIONALITY-GUARD.md). D1 runtime staging now requires the exact proposal host to be an intact, functional cytoplasmic membrane, rather than relying only on a functional FM-02 realizer label and host ID. Focused regression coverage rejects damaged, impaired and wrong-kind hosts. Source and test passed GitHub Actions run [#47688836506](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47688836506), including Rust engine checks and GUI typecheck/build. This is a runtime prerequisite guard only. The public SimulationState D1 end-to-end test, passive-transport feasibility and M1 viability remain open.
+
+## BCC76 — Current board/documentation/source reconciliation — 2026-12-06
+
+**Authority and scope:** The live tldraw board remains the scientific/architectural decision authority. This entry reconciles implementation evidence through BCC75; it does not create or alter biological decisions, transformation definitions, resource types, categories, engine boundaries, or milestone criteria. Canonical reconciliation record: [BCC76](research/BALANCED-CLOSURE-CYCLE-76-BOARD-DOCUMENTATION-SOURCE-RECONCILIATION.md).
+
+**Preserved architecture:** Five integrated biological foundations; seven functional transformation categories executed by one shared Transformation Engine; the universal transformation contract applies to every definition; the initial profile has seven fundamental transformation definitions D1–D7 and three coordinating ProcessDefinitions D8–D10. These are not ten independent engines. D8–D10 coordinate child operations and do not own direct material/ATP ledgers. Every concrete state-changing operation uses the existing AUD-089 atomic transaction boundary. Child operations commit independently; a multi-step biological process is not implicitly one all-or-nothing transaction. This reconciles the hierarchy in the Transformation Matrix Register and board cards BCC6-FM-D1-D10-XREF-01, AUD-100 and AUD-131.
+
+**Current source evidence (branch `implementation/step-0-foundation`, head `c53a51838a324eb1b0d711636d20fd72c9da1551`):** BCC70 phase-partitioned patch inventory; BCC71 finite free-substrate/concentration guards; BCC72 public `SimulationState::commit_d1_acquisition` with run-pinned profile/capability/substrate/response-law validation and atomic publication of state/request/execution/transaction; BCC73 stale-proposal rejection; BCC74 end-to-end fixture/test contract; BCC75 exact intact, functional cytoplasmic-membrane host guard. BCC75 focused regression and GUI checks passed CI run [#47688836506](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47688836506). This is not the BCC74 public-entry-point end-to-end proof.
+
+**D1–D3 abstract ledger remains as already approved on the board:** D1: environment glucose −g, R6 +g, ATP 0. D2: R6 −ξ, lactate-equivalent product +2ξ, ATP +2ξ. D3: organism lactate −λ, local environment lactate +λ; ATP effect ε3(λ) remains unresolved. D1, D2 and D3 are separate concrete operations/commits; D3 release is conditional and is not a prerequisite for D2 fermentation. These abstract equations do not establish kinetics, physical feasibility, full constituent/energy closure or M1 viability.
+
+**Immediate work:** Complete BCC74's public `SimulationState::commit_d1_acquisition` successful-path and atomic failure regressions against the coherent run-pinned founder fixture. Then continue the existing AUD-131 balanced closure across all nine workstreams, retaining D1–D10 hierarchy and all existing owner/transaction boundaries. No roadmap completion count changes in this reconciliation. M1 remains not demonstrated; M2/M3 boundaries remain unchanged.
+
+
+## BCC77 — Existing D1–D10 matrix reconciled against executable source — 2026-12-06
+
+The existing [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md) now includes a source-to-contract audit of the already-approved D1–D10 architecture. This does not create another matrix or checklist.
+
+**Finding:** current Rust source represents the major resource and structure owners and provides generic AUD-089 state/request/execution/transaction publication. It also contains a partial D1 evaluator/proposal/candidate/commit path. It does not yet contain the shared executable Transformation Engine, an executable D2–D8 pathway network, or D8 process coordination. D9/D10 remain outside the baseline M1 implementation gate. `SimulationState::step` still advances the tick only.
+
+**Important distinction:** generic commit publication is not a biological transformation executor and does not itself validate constituent, material or ATP conservation. State representation is not a resource pathway. The public D1 SimulationState end-to-end test remains open under BCC74. No D2–D8 implementation or M1 viability status is inferred.
+
+**Next implementation sequence:** complete BCC74's public D1 regression; implement the already-specified shared Transformation Engine and Universal Transformation Specification; then connect D2/D3 and the finite-source D4/D5 → D6 → D7 pathways using existing source/target contracts; then implement D8 coordination over independently committed child operations. Preserve unresolved scientific inputs as explicit blockers rather than inventing route chemistry, coefficients or zero-cost effects. No Development Roadmap completion count or milestone status changes.
+
+## BCC78 — BCC74 public D1 SimulationState integration tests — 2026-12-06
+
+**Status: TEST-INTEGRATION ITEM COMPLETE.** The existing BCC74 contract is now exercised through the public `SimulationState::commit_d1_acquisition` entry point using a coherent, run-pinned founder fixture. Seven regressions cover the successful environment-to-R6/cytosol transfer, stale-snapshot rejection, atomic rejection after candidate staging, active-profile mismatch, absent retained catalog, absent D1 definition in the pinned profile, and substrate-evidence mismatch.
+
+**Implementation:** `crates/evosim-core/src/d1_integration_tests.rs` (crate-local test-only support); `crates/evosim-core/src/lib.rs` registers the module under `#[cfg(test)]`.
+
+**Evidence:** commit `ca4e121f8867a55c7be33c4a3bd74ad6dcdb47a9`; [CI run #47698577543](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47698577543): `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (229 passed, 0 failed), and GUI typecheck/build all passed.
+
+This closes only the public D1 integration-test gap. It does not implement a shared Transformation Engine, D2–D8 execution, D1 kinetic/physical feasibility, complete D1–D3 energy/constituent closure, D8 maintenance, or finite-horizon M1 viability. No scientific decision or milestone acceptance criterion changed.
+
+
+## BCC79 — Independent transformation port effects — 2026-12-06
+
+The existing shared Transformation Engine now accepts independently represented input and output port effects, each with an exact material reference, quantity, port ID and owner reference. Validation covers declared port membership, material identity, quantity basis, coefficient × extent, duplicate effects, required ports, elemental constituent closure and the configured ATP rule. Existing paired-transfer proposals remain supported.
+
+**Source:** `crates/evosim-core/src/transformation.rs`; commit `2b0ae8f36c576d887b8e4d2205eec4ca1b5cf928`.
+
+**Verification:** CI [#47705810336](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47705810336) passed `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (258 passed, 0 failed), and GUI typecheck/build.
+
+**Scope correction to BCC77:** its statement that no shared Transformation Engine existed is superseded by this implementation. The existing runtime root, material/ATP owners and AUD-089 coordinator were also already present. These are partial foundations, not a complete biological execution network. The independent port effects are currently a proposal/validation capability; a generalized runtime adapter that applies their complete multi-owner effect vector is still open. A synthetic integration fixture exercises the narrow R6-to-product commit path, but does not establish a production D2 biochemical route or select glucose/lactate chemistry. D3 and D4–D8 operation execution, D8 process coordination, complete resource-route closure and finite-horizon M1 viability remain open.
+
+**Next:** connect independently declared effects to one validated candidate across all affected environmental, acquired-material, R-pool, product, ATP and structure owners, then publish each child operation through the existing AUD-089 boundary. Do not add a parallel ledger or transaction mechanism, and do not infer unresolved chemistry or energy effects. No checklist count, milestone state or scientific decision changes.
+
+
+**BCC79 rejection coverage follow-up:** the multi-port regression now also verifies rejection of an output quantity that disagrees with coefficient × extent, duplicate use of one output port, and omission of a required coproduct port. Commit `a8091b8d5271db217917c573355712301597097c`; CI [#47706407327](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47706407327) passed formatting, Clippy, all 258 workspace tests and GUI typecheck/build.
+
+## BCC80 — Typed transformation effect-owner resolution — 2026-12-07
+
+**Status: owner-resolution foundation implemented and CI verified; generalized effect staging/application remains open.** This is implementation of the existing Step 7.4 transformation-port, material-accounting and AUD-089 contracts, not a new biological decision or a replacement matrix.
+
+crates/evosim-core/src/runtime.rs now resolves each independent proposal input/output effect through its exact declared definition port to an authoritative runtime owner. It checks definition identity/version, material identity/version and quantity basis; resolves environmental patches, organism-owned acquired/R1–R10/product locations and uniquely owned structures; and rejects blank, missing, wrong-location, unsupported-sublocation or ambiguous references. Canonical organism sublocations are /acquired, /R1–/R10 and /products.
+
+Regression tests cover owner classes, invalid references and a two-input/two-output proposal. The source passed [CI #2084](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47814159773) on identical source content: Rust engine checks and GUI typecheck/build passed. It was copied to the existing implementation/step-0-foundation branch in commit 8710194ad2a36ad13d78c06a06a673d1c92c6fb0; this branch commit requires its own CI confirmation.
+
+**Historical boundary at BCC80:** owner resolution was implemented first; generic staging/application was still open at that point. BCC81 subsequently added isolated multi-owner staging, explicit ATP-owner binding and a shared AUD-089 stage-and-commit entry point. See the current implementation boundary and remaining work in [BCC81](research/BALANCED-CLOSURE-CYCLE-81-SHARED-TRANSFORMATION-EFFECT-STAGING.md). D2–D8 are not thereby implemented. No chemistry, quantities, coefficients, ATP effects, kinetic laws or destinations are newly approved.
+
+
+## BCC81 — Shared transformation effect staging and atomic commit path — 2026-12-07
+
+**Status: generic runtime staging/commit foundation implemented and CI verified; full M1 execution-network closure remains open.** The shared adapter stages independent material effects on an isolated runtime clone and replaces the candidate only after all requested owner updates succeed. It covers environmental aggregate/phase inventories where phase choice is unambiguous, acquired material, R1–R10, capacity-limited product inventory, assembled structures and explicit organism-owned ATP reserves. Non-neutral ATP effects require an explicit organism:<id>/atp owner reference.
+
+The shared VersionedState entry point connects candidate staging to the existing AUD-089 commit coordinator, publishing candidate state, OperationRequest outcome, OperationExecution history and Transaction together. No parallel ledger or transaction mechanism was added.
+
+Environmental phase boundaries are deliberately fail-closed: a debit split across multiple phases is rejected as ambiguous, and environmental output into a phase-partitioned patch is rejected because the current port contract does not declare a destination phase. Product credits require exact-version, execution-ready molar capacity evidence. These are explicit limits, not inferred routes.
+
+Regression coverage includes acquired-to-R1 transfer, insufficient-source rollback, environmental phase debit plus R6/ATP credit, structure incorporation and shared stage-and-commit publication. [CI #2101](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47817040020) passed formatting, Clippy, all 265 workspace tests and GUI typecheck/build on commit `70577c0beb3e77efb2b4e99bb36f9f642f610428`.
+
+**Still open:** connect every D1–D8 public operation to the shared Transformation Engine and this adapter; enforce run-pinned catalog/profile admission at the public boundary; add append-only causal material/energy ledger records; prove complete global/local constituent and ATP conservation; reconcile specialized cytosol/R6, PG-carrier and other sub-ledgers; and add public-path success/conflict/insufficiency/capacity/phase-ambiguity/all-or-none regressions. D2–D8 pathways are not thereby implemented, and no M1 viability claim follows. No scientific pathway, coefficient, quantity, ATP rule, rate or destination was newly approved.
+
+
+## BCC82 — Run-pinned generic transformation evaluation and commit — 2026-12-07
+
+**Status: generic public proposal evaluation/commit entry point implemented and CI verified; D1–D8 route integration remains open.** `SimulationState::commit_transformation` now resolves the exact run-pinned profile and transformation definition, normalizes paired effects into independent port effects, validates material definitions against the run-pinned material catalog, requires explicit capability ownership where declared, evaluates through the shared TransformationEngine, checks transaction scope/state-change coverage, and commits staged owner effects through AUD-089.
+
+The generic entry point deliberately rejects R6 effects that would bypass cytosol-backed substrate reconciliation; those continue through specialized adapters. Public-path regressions cover successful multi-owner transfer, two independent input and output ports in one commit, source underflow rollback, explicit ATP-owner credit and ATP underflow rollback. The ATP tests use synthetic test-only material definitions and do not establish a biological ATP-yield rule.
+
+[CI #2129](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47824190920) passed formatting, Clippy with warnings denied, all **270 workspace tests**, and GUI typecheck/build on commit `b2200fbe798e62c19e9ecdd8909e91a9286f1761`.
+
+**Still open:** construct and integrate the route-specific D1–D8 proposals/evaluators; reconcile specialized R6/cytosol and PG-carrier sub-ledgers; close environmental phase and product-capacity contracts; add append-only causal material/energy ledgers; prove global/local constituent and ATP conservation; expand public-path conflict, stale-state and rollback coverage; complete founder initialization and finite-horizon M1 viability. No D-number completion or milestone exit is implied.
+
+
+## BCC83 — Explicit environmental phase-qualified transformation locations — 2026-12-07
+
+**Status: typed location and atomic phase-qualified application implemented and CI verified; D3 route remains open.** Added `EnvironmentalMaterialInPhase(PatchMaterialPhase)` so a transformation port can explicitly declare an environmental phase. Runtime staging requires a complete reconciled phase partition and updates aggregate inventory plus the exact phase allocation together. It rejects unresolved partitions, wrong versions and underflow without publishing a partial candidate. Existing unqualified environmental output into a phase-partitioned patch remains fail-closed.
+
+Regressions cover phase-qualified source debits in public multi-port commits, runtime phase credits, and a D3-shaped public product-to-environmental-phase transfer. [CI #2142](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47825825189) passed formatting, Clippy, all **272 workspace tests**, and GUI typecheck/build on commit `0dc093f60c61963cd3b2a3b48fdb03de17a032e8`.
+
+This is only the typed mechanism. It does not select D3's destination phase or implement its route. D1–D8 route-specific proposal/evaluator integration, global/local conservation, causal ledgers, specialized sub-ledger reconciliation, founder initialization and M1 viability remain open. No biological phase or pathway decision changed.
+
+
+## BCC84 — Public product-to-environmental phase release regression — 2026-12-07
+
+**Status: D3-shaped generic public owner transfer verified; D3 pathway remains open.** The public `SimulationState::commit_transformation` path now has an integration regression that debits an organism product inventory and credits an environmental patch's aggregate inventory plus an explicitly declared phase allocation in one AUD-089 commit. It checks both owner scopes, request publication and preservation of product capacity metadata.
+
+The operation definition and aqueous phase are synthetic test fixtures only. They do not choose D3's real destination phase, material route, evaluator or biological feasibility. See [BCC84](research/BALANCED-CLOSURE-CYCLE-84-PUBLIC-PRODUCT-TO-ENVIRONMENT-RELEASE.md). CI #2142 passed all **272 workspace tests**, formatting, Clippy and GUI typecheck/build.
+
+**Still open:** D3 route-specific proposal/evaluator and destination-phase decision; full D1–D8 route integration; append-only causal ledgers; global/local constituent and ATP conservation; specialized sub-ledger reconciliation; founder initialization and finite-horizon M1 viability. No D3–D8 completion or M1 exit follows.
+\n\n## BCC85 — Dynamic phase-volume transaction integration audit — 2026-12-07\n\n**Status: initial typed runtime integration implemented and CI verified; full phase-volume transaction closure remains open.** BCC82–BCC84 close the generic public transformation entry point, explicit environmental material-phase allocation and a synthetic D3-shaped public material transfer regression. They do not update physical occupancy. Source inspection confirms that TransformationProposal has no phase-volume effect/disposition and runtime staging copies PatchPhaseVolumes unchanged while applying material changes. This is a distinct gap under approved BCC2-VOL-DEC-01, not a new design decision.\n\n**Next implementation target:** extend the existing transformation proposal and AUD-089 candidate with typed patch/category signed-volume effects, physical basis/provenance and supported/no-effect/unresolved disposition; apply effects to the same candidate with checked arithmetic and fixed geometric capacity; preserve absent-ledger semantics; and add acceptance regressions. Density metadata alone must never be used for conversion. Do not assign biological D1–D8 volume effects without an approved physical basis. Full contract and source audit: [BCC85](research/BALANCED-CLOSURE-CYCLE-85-PHASE-VOLUME-RUNTIME-INTEGRATION-AUDIT.md). No checklist completion, D-number completion or M1 milestone change is implied.\n
+
+**BCC85 verification update (2026-12-07):** Added typed phase-volume proposal effects and candidate application with supported/no-effect/unresolved dispositions, checked category arithmetic, absent-ledger and underflow rejection, fixed-capacity validation, and AUD-089 PhaseVolume scope/state-change requirements. Three runtime regressions pass. CI #2160 passed all **275 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on commit `16baf8bca9724dfc87c5900e3cb936934d1f056e`. Public paired material+volume commit and single-patch capacity rollback are now verified. Still required: exact per-patch state-change reference mapping, durable causal history for physical basis/provenance, multi-patch/phase-transition/retry and structure non-overlap tests. No biological volume delta or D-number completion is claimed.
+
+
+**BCC85 public-path verification update (2026-12-07):** CI #2168 passed all **276 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `4af64301cc55df7504ec0177ffed2ac985249566`. Public success regression confirms material and physical phase-volume effects publish together through one AUD-089 commit. Public over-capacity regression confirms the organism product debit, environmental material credit, phase-volume change, request outcome and state revision all remain unchanged on failure. Remaining BCC85 work is multi-patch/phase-transition/retry coverage, exact per-patch state-change reference mapping, durable causal physical-basis/provenance records and structure/environment occupancy non-overlap. No biological phase-volume effect or D-number completion is implied.
+
+
+## BCC86 — D1–D8 execution coverage audit — 2026-12-07
+
+**Status: audit complete; biological execution network remains incomplete.** The generic run-pinned Transformation Engine and AUD-089 infrastructure are present, but only D1 has a dedicated specialized evaluator/commit path. D2 is a narrow abstract R6-to-product conversion; D3 is a synthetic generic public release regression; D4 has generic acquired-material transfer; D5/D6 have no complete executable processing/synthesis routes; D7 has lower-level structure incorporation primitives but no complete assembly pathway; D8 has process/attempt foundations but no complete child-operation coordinator or post-T0 maintenance loop. See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md) for evidence and remaining gates. Do not mark D1–D8 complete based on generic owner/transaction support. D9 is M2; D10 remains optional/phase-dependent. No M1 viability or milestone exit is claimed.
+
+
+**BCC85 multi-patch verification update (2026-12-07):** Added all-or-none staging for a set of phase-volume effects and a two-patch regression proving a valid first effect is not published when a later patch exceeds capacity. CI #2185 passed all **278 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`. Remaining: public multi-patch material-plus-volume transfer, phase-transition and retry/idempotency tests, durable causal effect records with physical basis/provenance, and structure/environment occupancy non-overlap.
+
+
+**BCC85 phase-transition/replay verification update (2026-12-07):** Added a synthetic declared volume-preserving category-transition regression and a public same-proposal/transaction replay regression; the second attempt is rejected without applying the phase-volume effect twice. CI #2193 passed all **279 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Remaining BCC85 closure: public multi-patch material-plus-volume transfer, durable causal records with exact effect values/basis/provenance/causal links, and structure/environment occupancy non-overlap validation. The synthetic transition is not a universal physical law.
+
+
+**BCC85 transaction-history payload update (2026-12-07):** AUD-089 Transaction now retains the complete typed phase-volume effect payload, and the public commit boundary requires it to match the evaluated proposal exactly. Public regression verifies patch/category/disposition/delta/state-change reference/physical-basis/provenance are retained in TransactionRegistry history. CI #2205 passed all **279 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. This is in-memory transaction/snapshot history, not external persistent storage. Remaining BCC85 gaps: public multi-patch material-plus-volume transfer, specialized D1 path reconciliation, structure/environment occupancy non-overlap and persistence beyond the current snapshot model.
+
+
+**BCC87 shared-accounting update (2026-12-07):** The generic public AUD-089 path now has multi-patch material-plus-phase-volume success and all-owner rollback regressions. A single organism-to-two-patch operation updates both aggregate material inventories, phase allocations and volume ledgers together; a later-patch capacity failure leaves every owner, transaction history and state revision unchanged. CI #2223 passed **281 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. See BCC87. Remaining shared gaps: specialized D1 reconciliation, environment/organism/structure occupancy non-overlap, and persistence beyond snapshots.
+
+
+**BCC88 D1/occupancy update (2026-12-07):** Specialized D1 now fails closed if a transaction attempts to carry phase-volume effects, because its physical-volume contract is unresolved. No volume is inferred from molar uptake; a regression verifies no state/request/execution mutation on rejection. CI #2233 passed **282 tests**, formatting, Clippy and GUI typecheck/build on `99ec2e8a9a49be4d88cec20e653201896675fc96`. Audit confirms SpatialOccupancy is patch membership only and does not reconcile organism/structure volumes with PatchPhaseVolumes.other_occupied. Do not add a duplicate ledger: define authoritative ownership and geometry first. See BCC88. D1 feasibility and occupancy non-overlap remain open.
+
+
+**BCC89 D1 quantitative transport gap (2026-12-07):** D1 eligibility currently verifies evidence/prerequisites, but its response-law reference is metadata only and proposal amount is separately supplied derived evidence bounded by the external free pool. It does not calculate flux/extent from activity, membrane area, time or transporter capacity. The existing atomic commit accounts for the proposed amount but does not establish biological correctness of that amount. Next D1 work requires an approved response-law mathematical contract and evaluated extent record; no kinetic values should be invented. See BCC89.
+
+
+**BCC90 D2 boundary (2026-12-07):** Specialized intracellular R6-to-product conversion now rejects proposal or transaction phase-volume effects it does not own/stage. A regression proves rejection has no state/request/execution side effects and preserves the valid conversion path. CI #2248 passed 282 tests, formatting, Clippy and GUI typecheck/build on `376cbce8861e50971f45209870a1add0fd5809ca`. Intracellular volume accounting remains a separate unresolved physical model; do not infer zero or reuse environmental patch volume. See BCC90.
+
+
+**BCC91 D4-shaped acquisition primitive (2026-12-07):** The generic public environment-to-acquired transfer now names its source phase explicitly (aqueous), and its regression verifies aggregate and phase-allocation debits plus the single acquired-inventory credit. CI #2255 passed Rust and GUI checks on `052e5a6ff545999f69787001d3328c391fd3e9d2`. This is synthetic generic accounting coverage, not a complete biological D4 route. Profile-specific source forms, N/P/S repertoire, capability/evaluator, bioavailability, kinetics and coupling remain open. See BCC91.
+
+
+**BCC92 D5 ledger boundary (2026-12-07):** The shared conversion engine derives and verifies elemental balances across all ports, but currently only for molar quantities and chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction composition fail closed. This is a genuine resolution limit for D5 source processing, not a reason to create a separate D5 ledger or invent molecular-weight conversions. Next, define supported composition/quantity basis semantics for selected source families, then close residual/cofactor/redox/ATP and D6 handoffs. See BCC92.
+
+
+
+**BCC93 shared composition-accounting extension (2026-12-07):** The shared conversion validator now supports complete heterogeneous mass-fraction compositions paired with mass quantities, balancing exact version-pinned constituent identities and mass quantities across all input/output ports. The molar elemental path remains unchanged. Partial composition, mixed bases, count-based composition and implicit mass↔mole conversion remain unresolved and fail closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is shared accounting infrastructure, not a D5 source route or M1 viability closure. See BCC93.
+
+
+
+**BCC94 source-chemistry gate (2026-12-07):** Checked BCC93 against the approved staged-hybrid nitrogen, orthophosphate-primary, cysteine-primary, selective amino-acid and T0-composite source directions. BCC93 covers complete heterogeneous mass-fraction constituent accounting only; it does not balance chemical reactions or convert chemically defined mass quantities to molar elemental totals. Regression guards reject identity-changing chemical conversions, mixed mass/molar ledgers and uncharacterized leaves; chemically defined leaves are conserved only by exact identity and mass. Next: pin exact material identities/forms, compositions, sourced molar-mass basis where required, founder target demands and complete route effects before extending the shared contract. No D5 biological route or M1 viability is claimed. See BCC94.
+
+
+**BCC94 verification update (2026-12-07):** CI #47848276075 passed on c7b59624cd5763ead56aadb6567279525a82f6f8: formatting, Clippy with warnings denied, 284 workspace Rust tests, and GUI typecheck/build. Identity-changing chemical conversion and mixed mass/molar rejection guards are verified; BCC95 permits chemical leaves only as unchanged identity-bearing constituents. The D5 source chemistry gate remains open; no D5 route or M1 viability item is closed.
+
+
+**BCC95 hierarchical composition accounting (2026-12-07):** Shared mass-fraction validation now recursively expands nested complete heterogeneous definitions to chemically defined leaf identities, enabling physical mixture partition into exact leaf materials. Uncharacterized leaves, partial compositions, mixed bases and identity-changing chemical transformations fail closed. CI #47849346808 passed 284 workspace tests, fmt, Clippy and GUI typecheck/build. This does not close chemical D5 routes or M1 viability.
+
+
+**BCC96 profile-scoped M1 target-demand contract (2026-12-07):** Added typed symbolic demand parameter slots for R3 functional machinery, PG support and membrane renewal in `crates/evosim-core/src/target_demand.rs`, attached to an exact `ProfileDefinition` ID/version. The declaration preserves unresolved values/provenance and validates units, target-domain roles, component keys and duplicate slots. No numeric target, composition, source or route was selected. CI #47852793615 passed on 386eb377, and the API-readiness clarification passed CI #47853573482: formatting, Clippy with warnings denied, 292 workspace Rust tests and GUI typecheck/build. The code increment is verified; exact constituent material references now resolve against the supplied run-pinned catalog by ID/version. Profile values and route instances remain unresolved. Latest CI #47854849658 passed 293 Rust tests, formatting, Clippy and GUI build; founder-preflight integration CI #47855354804 passed 294 Rust tests, formatting, Clippy and GUI build. Declared constituent material references are now validated against the run-pinned catalog during integrated founder preflight. See BCC96. See BCC96 and [research record](research/BALANCED-CLOSURE-CYCLE-96-PROFILE-SCOPED-M1-TARGET-DEMAND-DECLARATION.md). Next: verify CI, then continue BCC45's FM-01–FM-13 T0-seeded versus post-T0 renewal dependency audit.
+
+
+**BCC97 FM dependency reconciliation (2026-12-07):** Source/board crosswalk confirms all FM-01–FM-13 classes are required in the T0 founder seed. D1's first-operation dependency includes FM-01 boundary context and FM-02 glucose acquisition; D2 uses FM-03 and requires explicit FM-04 product disposition. FM-02/FM-03 remain unranked as first renewal candidates; FM-11 continuity/own-renewal and FM-08/09 parallel structural maintenance remain open. This closes the qualitative seeding/dependency map only, not concrete realizer definitions, routes or D8 execution. See BCC97.
+
+
+**BCC98 target/source evidence audit (2026-12-07):** Reconciled the existing 7.11B.3I/3M/3N/3O/3P calibration cards and BCC13/14 source-form decisions. The E. coli B/r biomass fractions are comparator-only; the membrane geometry formula leaves areal mass unresolved; orthophosphate, glutamine/glutamate, amino-acid and cysteine are candidates with source-specific routes/membership still open. No numerical R3/PG/membrane targets or T0/environmental source membership can be populated without an approved profile evidence scope. See BCC98. Next: establish whether M1 remains organism-agnostic or adopts a reference organism/profile before deriving source-backed aggregate coefficients.
+
+
+**BCC99 D1/D2 effect-ledger audit (2026-12-07):** Reconciled actual source behavior against BCC45 work-order item 4. D1 atomically debits patch aqueous glucose and credits R6/cytosol with neutral direct ATP, but its response-law reference does not calculate the proposal extent. D2 atomically debits R6, credits two lactate-equivalents and +2 ATP per glucose-equivalent with C/H/O constituent checks; its abstract port model omits full biochemical co-input/cofactor/redox/residual accounting. Lactate retention/D3 export, intracellular volume, D8 and FM-11 continuity remain open. See BCC99.
+
+
+**BCC100 target-demand completeness contract (2026-12-07):** Added typed required target slots and an independent completeness assessment to `target_demand.rs`. Missing slots are distinguished from present-but-unresolved slots; declaration self-readiness is not treated as target completeness. The requirement set must come from an independent profile/acceptance contract. No biological target values or required-component manifest have been invented. The earlier BCC98 next-step wording about selecting an organism is superseded by the already-approved AUD-113 synthetic unicellular phenotype; reference mechanisms remain comparative evidence, not a fixed species blueprint. Code commit `2dbd543e6ed15325f8b17e1dbafba8e6846df346`; tests authored, CI unavailable/no checks reported. See [BCC100](research/BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
+
+
+**BCC100 verification update (2026-12-07):** The independent target-demand completeness contract is implemented and verified. CI #2332 / run #47858054214 passed Rust formatting, Clippy with warnings denied, **296 workspace tests**, and GUI typecheck/build on code commit `454b5fac5e620aa46e2f52d72c0b37bf60a63ca1`. The earlier BCC98 wording about selecting an organism is superseded by the already-approved AUD-113 synthetic unicellular phenotype; reference mechanisms remain comparative evidence, not a fixed species blueprint. The next step is to derive the external required-slot manifest from approved M1 profile/acceptance contracts; no values or biological requirements are invented. See [BCC100](research/BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
+
+
+**BCC101 profile-owned target requirements (2026-12-07):** `ProfileDefinition` now owns an optional required-target-slot manifest. Integrated founder preflight rejects a missing declaration, missing required slots, or present-but-unresolved required slots when that manifest is configured; exact material references continue to resolve against the run-pinned catalog. No concrete M1 manifest or biological values are populated. CI #2342 / run #47858660209 passed formatting, Clippy, **299 Rust tests**, and GUI typecheck/build on code commit `9236a35055100a0d028540b00f0ac9d15fd961fc`. See [BCC101](research/BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
+
+
+**BCC102 elemental mass-basis conservation (2026-12-07):** Extended the shared transformation validator to balance elemental masses when every chemically defined leaf has a complete, directly characterized elemental mass composition. Complete heterogeneous mixtures expand recursively. If elemental mass fractions are absent, the prior exact identity-and-mass fallback remains; it cannot authorize identity-changing chemistry. No molecular-weight conversion or inferred composition is introduced. CI #2350 passed formatting, Clippy, **301 Rust tests**, and GUI build on `ca4ec07b930d5b2b37b6d65dee5535798e6aa2d9`. This is accounting capability, not a D5 biological route. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
+
+
+**BCC102 verification/provenance update (2026-12-07):** Elemental mass compositions now require a non-empty source reference and evidence context in addition to unique, complete elemental mass fractions. The source/context are retained on the material composition record; they are traceability metadata, not a substitute for scientific source-quality or uncertainty review. CI #2362 / run #47860376211 passed formatting, Clippy, **301 Rust tests**, and GUI typecheck/build on final code commit `a87d2b6057f8695a8843222c2f3e358fde90f17b`. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
+
+
+**BCC102 public shared-engine regression (2026-12-07):** The final BCC102 test now exercises the mass-basis elemental ledger through the public Transformation Engine: conserved C/H/O mass is accepted and an unbalanced product is rejected after exact port identity checks. CI #2371 passed 301 Rust tests, formatting, Clippy and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
+
+
+**BCC103 profile-owned required transformation manifest (2026-12-07):** Added an optional exact-ID/version transformation requirement manifest to `ProfileDefinition`. Required entries must resolve against the profile's own transformation definitions; duplicates, zero versions, missing/wrong versions and later removal/version drift are rejected. This creates a profile-level declaration mechanism for mandatory operations without selecting biological routes or defaulting any D1–D7 requirement set. CI #2381 / run #47863190343 passed formatting, Clippy with warnings denied, **303 workspace Rust tests**, and GUI typecheck/build on code commit `b05a6c1d1b44bd0de04f6a3f907b5033016eaa04`. No D4–D7 route, founder feasibility or M1 viability is claimed. See [BCC103](research/BALANCED-CLOSURE-CYCLE-103-PROFILE-OWNED-REQUIRED-TRANSFORMATIONS.md).
+
+
+**BCC104 explicit profile transformation handoffs (2026-12-07):** Added profile-owned exact producer-output → consumer-input dependency declarations between required transformations. Validation requires both exact definitions in the required manifest, existing required ports, and matching material ID/version, quantity basis and accounting location; changes to definitions or requirements revalidate existing edges. CI #2386 / run #47864388080 passed formatting, Clippy with warnings denied, **304 workspace Rust tests**, and GUI typecheck/build on code commit `0a87fb92288e490a9705123290dc881bab4bd0a1`. This is a typed handoff contract, not a route solver: no D4–D7 route, chemistry, kinetics, energy or M1 viability is claimed. See [BCC104](research/BALANCED-CLOSURE-CYCLE-104-EXPLICIT-PROFILE-TRANSFORMATION-HANDOFFS.md).
+
+
+**BCC105 explicit handoff endpoint uniqueness (2026-12-07):** Profile-level transformation dependency validation now rejects producer-output fanout and consumer-input fan-in unless a future explicit split/allocation or merge/aggregation operation is modeled. The constraints are revalidated when profile transformations, required transformations or handoffs change. Two regressions cover ambiguous fanout and fan-in. CI #2388 / run #47865337701 passed Rust formatting, Clippy, workspace tests, GUI typecheck and build on code commit `f206b9fac450e030c4695b4c979400588203c6e7`. This prevents ambiguous endpoint reuse; it does not solve route topology, quantity sufficiency, chemistry, energy or M1 viability. See [BCC105](research/BALANCED-CLOSURE-CYCLE-105-UNAMBIGUOUS-TRANSFORMATION-HANDOFF-ENDPOINTS.md).
+
+
+**BCC106 D4–D7 route-instantiation gate (2026-12-07):** Reconciled the existing D4→D5→D6→D7 dependency chain and approved source directions against BCC44 founder-demand requirements and BCC94/BCC102 chemistry/accounting boundaries. The immediate blocker is exact source/target instance selection and evidence-backed route data, not another generic transaction category. Recorded explicit D4 species/transport/provenance blockers; D5 reaction/elemental/coproduct/ATP blockers; D6 R3/PG/membrane target and precursor blockers; and D7 assembly/occupancy blockers. Added cross-route safeguards for shared constituent allocation, stereochemistry, phosphate and cysteine double-counting, T0 composition, and exact handoff endpoints. Updated [Transformation Matrix Register §5.3](research/TRANSFORMATION-MATRIX-REGISTER.md) and [BCC106](research/BALANCED-CLOSURE-CYCLE-106-D4-D7-ROUTE-INSTANTIATION-GATE.md). No recipe, chemistry, quantities, kinetics, biological route or M1 viability is invented or claimed.
+
+
+**BCC107 founder target-to-transformation-output integration (2026-12-07):** Added profile-owned exact bindings from required constituent-material target slots to required transformation output ports. Validation pins the target declaration, exact material ID/version, producer definition/version and required output port; duplicate target or producer-output assignments are rejected. The link is revalidated when related profile contracts change. This provides identity-level route coverage only, not quantity/kinetic/energy sufficiency or D4–D7 closure. Code commit `d1d20c774c3495da03870cbbe886ce7b7ab14b96`. See [BCC107](research/BALANCED-CLOSURE-CYCLE-107-FOUNDER-TARGET-TO-TRANSFORMATION-OUTPUT-INTEGRATION.md).
+
+
+**BCC108 founder constituent route-coverage gate (2026-12-07):** Integrated BCC107 target-to-output bindings into the existing integrated founder preflight. Every independently required target slot of kind `ConstituentMaterial` must now have exactly one profile-validated binding to an exact required transformation output; missing coverage returns a dedicated fail-closed assessment error. Added a regression proving an execution-ready, catalog-resolved constituent target still fails preflight when no route binding exists. This is identity/topology coverage only: output quantity sufficiency, kinetics, ATP/redox, environmental acquisition evidence, and T0/seed-stock supply remain unproven. No environmental source is credited as acquired inventory, and no implicit seed-stock pathway is inferred. See [BCC108](research/BALANCED-CLOSURE-CYCLE-108-FOUNDER-CONSTITUENT-ROUTE-COVERAGE-GATE.md).
+
+
+**BCC108 verification update (2026-12-07):** CI run #2404 / run ID 47871520623 executed the BCC108 regression and all **308 workspace tests passed**; formatting passed and GUI typecheck/build passed. Clippy initially failed on a pre-existing BCC107 test's unused import/moved value, then on the recommended slice-reference lint after the first correction. Both diagnostics were corrected in profile test cleanup commits `5f3729e01c822f22df7d73a29c2a4336a2535186` and `322d61ac3e2b1172fa2449592bb8733c08fe9565`. A CI run for the final Clippy-cleanup commit has not yet been returned, so final Clippy/CI success is not claimed.
+
+
+## BCC109 — Explicit T0 seed-stock target allocations
+
+Added profile-owned `TargetDemandSeedStockBinding` as the alternative to BCC107 transformation-output coverage for a required constituent-material target. Each binding pins the exact target slot and material ID/version, an explicit positive allocation in one material quantity basis, and a nonempty evidence reference. A target slot cannot be assigned to both a transformation output and seed stock, and bindings are revalidated when the target declaration, required-slot manifest, or transformation route bindings change.
+
+Integrated founder preflight now treats a required constituent slot as covered only when it has one of those explicit supply bindings. For every founder candidate, each seed-stock allocation is checked against the candidate's existing acquired-material inventory and `FounderSeedProvenance`: the exact material ID/version must be present, provenance must classify it as `AbioticCompositeStock`, and the sum of allocations for that material must fit within the one authoritative acquired-inventory quantity on the same basis. The preflight does not mint inventory, move stock, or credit environmental source presence as acquired material.
+
+**Boundary:** This is finite-stock identity, provenance-class, and allocated-quantity availability validation. The evidence reference is required but its external scientific content is not adjudicated by this contract. The target declaration still does not carry a required numeric amount for constituent-material slots, so this does not prove that the allocated stock meets total biological target demand, nor does it prove chemical usability, accessibility, residual disposition, conversion, energy/redox coupling, or D4–D7 closure. No material identities or biological quantities have been invented.
+
+Regression added for a constituent target supplied by a finite abiotic stock allocation backed by matching acquired inventory and provenance. CI is pending for the BCC109 implementation commit.
+
+
+**BCC109 CI correction:** Initial CI #2411 failed because the new founder-preflight helper gained a seed-envelope argument and five older unit-test call sites had not yet been updated. Those call sites now explicitly pass an empty seed slice; the new seed-stock regression supplies its candidate envelope. This was a test-call integration error, not a biological route or inventory validation failure. A fresh CI run for the corrected code is pending.
+
+
+**BCC109 test extension:** Added a second founder-preflight assertion proving an allocation larger than the candidate's acquired stock inventory is rejected with `TargetDemandSeedStockUnavailable`. The CI #2411 failure was limited to five older test call sites not yet passing the new seed-envelope argument; those call sites were corrected, and the over-allocation regression was added afterward. A fresh workflow result for the final code commits has not yet appeared.
+
+
+**BCC109 verification complete:** CI run #2424 / run ID 47874451117 passed on the branch after the corrected founder test call sites and over-allocation regression were present. Rust engine checks and GUI typecheck/build both succeeded. This verifies implementation and regression suite execution, not biological target sufficiency or D4–D7 closure.
+
+
+**BCC110 evidence-backed constituent target quantities (2026-12-07):** Added an independently required typed quantity for each required constituent-material target, keyed by the exact domain and subject and carrying profile-scoped provenance/unit. Founder preflight now rejects T0 allocations below that amount or on an incompatible quantity basis, while retaining the authoritative acquired-stock/provenance check. Synthetic regressions cover sufficient, underfunded, wrong-basis and inventory-overallocated cases. Transformation-output routes still lack a guaranteed output quantity and runtime target-quantity enforcement; no biological amounts or routes are inferred. See [BCC110](research/BALANCED-CLOSURE-CYCLE-110-EVIDENCE-BACKED-CONSTITUENT-TARGET-QUANTITIES.md).
+
+**BCC110 verification update (2026-12-07):** CI run ID 47881838043 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. This verifies the seed-stock allocation-vs-required-quantity gate, not biological evidence adjudication or transformation-output/runtime quantity sufficiency.
+
+
+**BCC111 constituent route quantity-basis compatibility (2026-12-07):** Profile route bindings now require the exact constituent target's independently required, execution-ready quantity parameter and match its basis to the exact producer output port. The generic engine continues to validate each proposal's actual port effect against the declared basis and stoichiometric extent. Synthetic regression rejects a molar target on a mass-basis output. Total output sufficiency, producer capacity and cumulative fulfillment remain open. See [BCC111](research/BALANCED-CLOSURE-CYCLE-111-CONSTITUENT-ROUTE-QUANTITY-BASIS.md).
+
+**BCC111 verification update (2026-12-07):** CI #2441 / run ID 47882475407 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. Producer capacity and runtime/cumulative target fulfillment remain open.
+
+
+**BCC112 profile-time seed-stock quantity sufficiency (2026-12-07):** Profile construction now rejects T0 seed allocations below the independently required constituent amount or on an incompatible quantity basis. Founder preflight still checks each candidate's actual acquired stock and abiotic provenance. Underfunded and wrong-basis profile-binding regressions added. This does not prove scientific source validity, usability, transformation output sufficiency or biological route closure. See [BCC112](research/BALANCED-CLOSURE-CYCLE-112-PROFILE-SEED-STOCK-QUANTITY-SUFFICIENCY.md).
+
+**BCC112 verification update (2026-12-07):** CI #2449 / run ID 47882919864 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. This verifies profile-time T0 allocation sufficiency and founder inventory/provenance checks, not biological route closure.
+
+
+**BCC113 D8 process-attempt operation traceability (2026-12-07):** `ExecutionAttempt` now retains request/execution/outcome/transaction references for each underlying child operation. `ProcessExecution::record_operation` verifies process and attempt origin, request/execution linkage, outcome agreement and unique execution identity. Deferred then committed reevaluation of one request is preserved as distinct execution history; no resource effects are copied into the process record. CI #47891798005 passed Rust formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This is a D8 orchestration-history primitive only; ProcessDefinition/configuration, bounded objective evaluation, child planning/sequencing and biological maintenance execution remain open. See [BCC113](research/BALANCED-CLOSURE-CYCLE-113-D8-PROCESS-ATTEMPT-OPERATION-TRACEABILITY.md).
+
+
+**BCC114 version-pinned process invocation context (2026-12-07):** Added `ProcessExecutionContext` and `ProcessExecution::new_with_context`. Each invocation can pin its selected genome-derived configuration, process mode, objective contract and evaluation baseline alongside its exact ProcessDefinition ID/version and organism identity; blank references are rejected. Existing legacy constructor remains available but does not carry complete context. CI #47892351202 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This is invocation metadata only; typed D8 ProcessDefinition/mode schemas, objective predicate evaluation, baseline-state semantics, child planning and maintenance coordination remain open. See [BCC114](research/BALANCED-CLOSURE-CYCLE-114-VERSION-PINNED-PROCESS-INVOCATION-CONTEXT.md).
+
+
+**BCC115 typed D8 maintenance modes (2026-12-07):** Added the four approved D8MaintenanceMode values and a versioned D8ProcessDefinition carrying the selected mode, genome-derived configuration reference and objective-contract reference. ProcessExecution::from_d8_definition pins the exact definition ID/version, organism, mode, configuration, objective and baseline reference. CI #47892814143 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. Operation graph, trigger logic, child sequencing and biological effects remain open. See [BCC115](research/BALANCED-CLOSURE-CYCLE-115-TYPED-D8-MAINTENANCE-MODES.md).
+
+**BCC116 evidence-gated process completion (2026-12-07):** Added evidence-linked ProcessObjectiveAssessment history to ExecutionAttempt. Completion now fails closed unless the latest retained assessment is satisfied; blank evidence and assessments outside Evaluating/InProgress are rejected. CI #47893106476 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This is a generic completion guard only; D8-specific objective evaluators, maintenance predicates and biological maintenance execution remain open. See [BCC116](research/BALANCED-CLOSURE-CYCLE-116-EVIDENCE-GATED-PROCESS-COMPLETION.md).
+
+
+## 2026-12-07 — M1 scientific baseline A–N approved
+
+The user approved the complete M1 scientific decision package (A–N; no exceptions). The approved reference direction is a monoderm, predominantly cytosolic heterotrophic founder with one selective cytoplasmic membrane and one PG sacculus; facilitated passive glucose uptake (D1); strict homolactic fermentation (D2, net +2 ATP/glucose-equivalent); gradient-driven facilitated lactate export (D3, with physical coupling and energy consequences still to be evidenced); the minimum N/P/S and demand-derived amino-acid source strategy; only founder-required D5 processing and D6/D7 material/structure routes; condition-based D8 maintenance without a universal interval; a fully declared T0 founder with finite ATP and abiotic composite stock; a finite static-initialized chemically defined low-oxygen freshwater environment without hidden replenishment; passive water exchange and only evidence-supported ion/pH regulation; a minimum capability-to-machinery graph with essential post-T0 renewal; no movement/cross-layer requirement for baseline viability; and sustained founder self-maintenance (not growth/reproduction) as the M1 exit criterion.
+
+**Milestone boundary:** M1 proves the self-maintaining founder. Reproduction and viable descendant establishment remain M2; evolution remains M3. The previously approved combined pre-evolution proof still requires M1 plus M2. No conflict or milestone expansion is implied.
+
+**Not a scientific-parameter closure:** exact source species/recipes and amounts, founder seed composition/quantities, environmental values, kinetic laws and coefficients, D3 coupling, D4 uptake energy effects, D5–D7 reaction/assembly recipes, D8 condition predicates and lifecycle effects, machinery renewal costs, water/ion/pH quantitative laws and acceptance horizon remain evidence-backed specification tasks. Unknown is not zero. See the Decision Status Register and Transformation Matrix Register M1 approval addendum.
+
+
+**2026-12-07 — General biological simulation foundation approved:** M1's shared kernel and transaction/resource contracts must be organism-architecture agnostic. The monoderm prokaryote-like founder is the first M1 reference profile, not a universal cell schema. Future organism profiles must be able to represent additional/nested membranes, compartments and organelles, distinct genetic organization, intracellular transport, symbiosis, colonies and multicellular specialization (including plant-, fungal- and animal-like forms) without replacing the core transaction engine. M1 scope remains unchanged: implement the general foundations and prevent accidental prokaryote-specific kernel invariants; do not implement eukaryotic biology or multicellular life as M1 acceptance requirements. See the 2026-12-07 addendum in [Decision Status Register](DECISION-STATUS-REGISTER.md) and [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md).
+
+
+**BCC117 implementation increment (2026-12-07):** Added typed compartment identity and a generic nested-compartment topology primitive with explicit boundary-structure references and validation for duplicate IDs, missing parents/boundaries, self-parenting and cycles. The M1 envelope requirements remain in the M1-specific founder acceptance contract. This topology layer does not yet model compartment-owned inventories or cross-boundary transport/energy. CI verification pending; see [BCC117](research/BALANCED-CLOSURE-CYCLE-117-GENERAL-BIOLOGICAL-SIMULATION-FOUNDATION.md).
+
+
+**BCC117 integration increment (2026-12-07):** Compartment topology is now retained by `OrganismStateAggregate` through an explicit validated attachment method, and is revalidated against the organism's owned structure collection. A founder-level regression proves a monoderm M1 organism can retain a membrane-bounded cytosol using the same generic representation. This remains topology-only; per-compartment resource ownership and cross-boundary transport are still open. CI pending.
+
+
+**BCC118 conditional homeostasis correction (2026-12-07):** Removed Fm12 ion/pH homeostasis from the unconditional M1 baseline machinery manifest. Profile-specific requirements may still include it when justified by the selected phenotype and complete mechanism/accounting evidence. This preserves passive water exchange as baseline and avoids requiring unsupported active regulation. Regression updated; CI pending. See [BCC118](research/BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
+
+
+**BCC119 — Positive T0 ATP presence gate (2026-12-07):** M1 founder readiness now blocks a zero/non-positive explicit ATP reserve and reports it under the EnergyReserve domain. Positive ATP clears only the presence gate; no numeric sufficiency threshold or bootstrap-feasibility claim is inferred. Tests cover zero and positive cases. CI pending; see [BCC119](research/BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
+
+
+**BCC120 — Required capability-to-machinery closure (2026-12-07):** Profile catalog construction now rejects any required capability whose exact versioned realizer's machinery class is absent from the profile's required machinery manifest. Positive and negative regression cases added. This closes only the declared dependency edge; T0 machinery instantiation/activation, transformation prerequisite closure, machinery synthesis/renewal and bootstrap sufficiency remain open. CI pending. See [BCC120](research/BALANCED-CLOSURE-CYCLE-120-REQUIRED-CAPABILITY-MACHINERY-CLOSURE.md).
+
+
+**BCC121 — Required transformation-to-capability closure (2026-12-07):** Profile catalog construction now resolves every capability ID/version required by each exact required transformation and rejects missing definitions or capabilities not declared founder-required. Combined with BCC120, the static manifest chain is required transformation → exact required capability realizer → required machinery class. This does not establish T0 machinery presence/activation, material/temporal handoffs, finite synthesis/renewal supply or bootstrap feasibility. Regression coverage added; CI verification pending. See [BCC121](research/BALANCED-CLOSURE-CYCLE-121-REQUIRED-TRANSFORMATION-CAPABILITY-CLOSURE.md).
+
+
+**BCC122 — T0 functional machinery readiness (2026-12-07):** Exact-version founder/profile validation now rejects required machinery classes without a functional realizer on an intact, functional, positively composed host structure. Each required capability must also have its exact profile-scoped instance with Approved/Derived positive expression abundance and a matching functional realizer/host. This upgrades static presence to a declared T0 readiness check; it does not prove kinetic operation, material/ATP sufficiency, bootstrap order or renewal. A regression test rejects zero expression abundance and accepts positive execution-ready expression; CI verification remains pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+**BCC122 extension — executable capability-definition evidence:** T0 founder/profile validation now also requires every required capability's accepted-substrate evidence to be Approved/Derived with at least one exact material ID/version, and its versioned response-law reference to be Approved/Derived. Regression coverage rejects unresolved definition evidence, zero expression abundance and accepts positive execution-ready expression. The gate does not yet resolve substrate references against the run-pinned material catalog or execute the response law; CI remains pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+**BCC122 material-reference integration:** Integrated founder preflight now resolves every required capability's accepted-substrate ID/version against the same run-pinned MaterialCatalog used for the founder batch. Unknown exact material versions are rejected. This is identity/catalog closure only: it does not establish available amount, compartment, accessibility, transport or energetic sufficiency. Regression coverage for unknown material references remains to be added; CI pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+## 2026-12-07 — BCC123: first integrated resource pathway
+
+The first sequential biological resource pathway is now verified through public SimulationState entry points: D1 transfers environmental glucose into R6/cytosolic free substrate; D2 consumes that same state and credits lactate plus the approved ATP yield. Both operations commit separately through the shared transaction boundary. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This is a test-fixture integration only; it does not close D3 export, D4–D7 material/structure renewal, D8 maintenance, quantitative bootstrap or M1 viability. See [BCC123](research/BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
+
+
+## 2026-12-07 — BCC124: D3 proton-coupled export contract
+
+Implemented a profile-scoped, evidence-gated D3 candidate in `crates/evosim-core/src/d3.rs`. The exact lactate/proton material versions, transporter identity, positive proton:lactate molar ratio, outward-favourable proton-gradient direction and versioned response law are represented as profile evidence. Execution readiness fails closed unless all evidence is Approved/Derived and the proton gradient is outward-favourable. This is not yet a runtime gradient evaluator or inventory-changing D3 transaction. Exact state-bound electrochemical driving force, material-catalog resolution, local aqueous proton/lactate credits, pH/energetic accounting and atomic commit remain open. See [BCC124](research/BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
+
+
+BCC124 follow-up: D3 now includes a snapshot-bound electrochemical-gradient evidence state. Export readiness checks exact profile, snapshot and proton material version, approved/derived evidence and a positive inside-minus-external Δμ_H+ in J/mol. It still does not derive Δμ from pH/concentration/voltage or commit material transfers. Runtime state integration and local chemistry/energy accounting remain open.
+
+
+### BCC125 — Cytosolic solute accounting
+
+Added a distinct organism-owned cytosolic solute inventory and connected it to the shared transformation accounting-location resolver and staging path. It is not an R11 resource category. This supplies a correct physical owner for intracellular dissolved species such as the proton input in the approved D3 candidate. CI run 47916511968 passed formatting, Clippy, 334 workspace tests and GUI typecheck/build. D3's complete two-material atomic transfer, chemistry response and end-to-end regressions remain open. See [BCC125](research/BALANCED-CLOSURE-CYCLE-125-CYTOSOLIC-SOLUTE-ACCOUNTING.md).
+
+
+### BCC126 — Multi-material identity-preserving transfer
+
+The shared transformation contract now supports two or more distinct material identities moving together as one atomic operation, with exact input/output identity pairing, independent port effects, stoichiometric extent checks and per-species quantity equality. This avoids misclassifying coupled co-transport as chemical conversion or splitting it across transactions. Synthetic tests cover balanced and unbalanced co-transport. D3 execution remains blocked on quantity-bearing electrochemical-gradient energy accounting: the current snapshot-bound J/mol value is intensive and does not specify the total gradient energy depleted by a proton flux. No ATP cost, ratio, pH response or kinetics is inferred. See [BCC126](research/BALANCED-CLOSURE-CYCLE-126-MULTI-MATERIAL-IDENTITY-TRANSFER.md).
+
+
+### BCC127 — D3 electrochemical work derivation
+
+D3's snapshot-bound proton electrochemical driving-force evidence can now derive the work released by a proposed outward proton amount as `W = Δμ × n(H⁺)`, returned in joules. Stale snapshot, provisional/unfavourable evidence and non-positive amounts fail closed. This is a derived quantity only; it is not yet an authoritative energy reserve or a committed state debit. D3 execution remains blocked until a quantity-bearing gradient-energy reserve is represented and atomically debited with both material transfers. CI run 47918247695 passed formatting, Clippy, 337 workspace tests and GUI typecheck/build. See [BCC127](research/BALANCED-CLOSURE-CYCLE-127-D3-ELECTROCHEMICAL-WORK-DERIVATION.md).
+
+
+### BCC128 — D3 gradient-energy ownership and atomic debit
+
+Specified the missing authoritative owner and fail-closed commit boundary for D3's BCC127-derived electrochemical work. The reserve must be finite, joule-denominated, organism/profile/proton/snapshot pinned, and explicitly initialized or derived from evidence; it is not ATP or a generic energy source. A single D3 commit must debit lactate, proton and gradient-energy reserve while crediting both exact materials to the same local aqueous phase. Stale driving-force evidence must be refreshed after every successful export. This is a contract specification only: runtime energy ownership, candidate staging, and acceptance tests remain open. See [BCC128](research/BALANCED-CLOSURE-CYCLE-128-D3-GRADIENT-ENERGY-OWNERSHIP-AND-ATOMIC-DEBIT.md).
+
+
+### BCC128 implementation update — finite gradient reserve owner
+
+Added an optional organism-owned `D3GradientEnergyReserve` to `OrganismMaterialState`, distinct from ATP and material inventories. It is pinned to organism, genome-bound profile, exact proton material version and snapshot; organism aggregate construction rejects owner/profile mismatch. Explicit debit returns a remaining positive reserve pinned to the resulting snapshot and rejects insufficient energy. Reserve retention is preserved when material inventories are rebuilt. D3 remains non-executable: founder initialization, operation-level snapshot validation, joint material/energy candidate staging and one atomic commit are still open. No reserve amount or replenishment is inferred.
+
+
+### BCC128 implementation update — atomic D3 candidate path
+
+Added a specialized `SimulationState::commit_d3_transformation` entry point. It resolves the exact transformation and material definitions from run-pinned catalogs, checks execution-ready profile-scoped D3 capability evidence, and sends the operation through a specialized VersionedState commit path. That path requires paired lactate/proton source and destination effects, profile-evidenced proton stoichiometry, a shared local aqueous destination occupied by the organism, and declared energy/organism/environment commit scopes. It stages the reserve debit alongside the generic material/phase candidate and publishes once through AUD-089. Exact depletion to zero is represented explicitly. End-to-end success/rollback tests and approved founder reserve initialization remain open; D3 is not yet called executable.
+
+
+### BCC128 evidence-initialization refinement
+
+Added `D3GradientEnergyReserve::from_evidence`: initialization requires an explicit joule-valued reserve with Approved/Derived status and provenance scoped to the selected profile. Provisional/unresolved evidence and incompatible units fail closed. The low-level explicit constructor remains available for controlled construction/tests, but founder/profile initialization does not yet call the evidence-gated constructor. A reserve may be exactly depleted to an explicit zero balance; subsequent positive debit fails. CI run 47929937973 passed Rust engine checks, workspace tests/Clippy and GUI typecheck/build at this code head. End-to-end D3 transaction regressions and T0 reserve initialization remain open.
