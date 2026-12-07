@@ -76,6 +76,7 @@ const GLUCOSE: &str = "material:glucose";
 const LACTATE: &str = "material:lactate-equivalent";
 const R6_PRODUCT_CONVERSION: &str = "mvs.test.r6-to-product-conversion";
 const PATCH: &str = "patch:d1-source";
+const PATCH_2: &str = "patch:d1-destination";
 const ORGANISM: &str = "organism:d1-founder";
 const HOST: &str = "structure:d1-membrane";
 
@@ -425,6 +426,25 @@ fn environment_configuration(
                 lactate_id.clone(), 1, PatchMaterialPhase::Aqueous, lactate_quantity,
             ).unwrap(),
         ]).unwrap();
+    let second_patch = Patch::new(
+        PatchId::new(PATCH_2).unwrap(),
+        PatchCoordinate::new(1, 0),
+        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity)],
+        EnvironmentalConditions::new(
+            TemperatureKelvin::new(298.15).unwrap(),
+            PhValue::new(7.0).unwrap(),
+            Some(PressurePascal::new(101_325.0).unwrap()),
+        ),
+    ).unwrap()
+        .with_phase_volumes(phase_volumes)
+        .with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                glucose_id.clone(), 1, PatchMaterialPhase::Aqueous, source_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                lactate_id.clone(), 1, PatchMaterialPhase::Aqueous, lactate_quantity,
+            ).unwrap(),
+        ]).unwrap();
     let world = World::new(
         WorldId::new("world:d1-integration").unwrap(),
         WorldGeometry::new(
@@ -433,7 +453,7 @@ fn environment_configuration(
             WorldOrigin::new(0.0, 0.0).unwrap(),
         ).unwrap(),
         BoundaryCondition::Closed,
-        vec![patch],
+        vec![patch, second_patch],
     ).unwrap();
 
     let parameter = ConfigurationParameter::new(
@@ -452,29 +472,30 @@ fn environment_configuration(
         profile.clone(),
     ).unwrap().with_profile_version(1).unwrap();
 
-    let conditions = [
+    let patch_ids = [patch_id.clone(), PatchId::new(PATCH_2).unwrap()];
+    let conditions = patch_ids.iter().flat_map(|id| [
         (PatchConditionField::Temperature, "K"),
         (PatchConditionField::Ph, "1"),
         (PatchConditionField::Pressure, "Pa"),
-    ].into_iter().map(|(field, unit)| {
+    ].into_iter().map(move |(field, unit)| {
         PatchConditionMetadata::new(
-            patch_id.clone(), field, ParameterStatus::Approved,
+            id.clone(), field, ParameterStatus::Approved,
             provenance(profile, unit, "explicit patch condition"), true,
         ).unwrap()
-    }).collect();
+    })).collect();
 
-    let phase_metadata = [
+    let phase_metadata = patch_ids.iter().flat_map(|id| [
         (PatchPhaseVolumeField::Aqueous, ParameterStatus::Approved),
         (PatchPhaseVolumeField::MineralSolid, ParameterStatus::Approved),
         (PatchPhaseVolumeField::OrganicParticles, ParameterStatus::Approved),
         (PatchPhaseVolumeField::OtherOccupied, ParameterStatus::Approved),
         (PatchPhaseVolumeField::UnoccupiedNonLiquid, ParameterStatus::Unresolved),
-    ].into_iter().map(|(field, status)| {
+    ].into_iter().map(move |(field, status)| {
         PatchPhaseVolumeMetadata::new(
-            patch_id.clone(), field, status,
+            id.clone(), field, status,
             provenance(profile, "m^3", "explicit phase-volume status"), false,
         ).unwrap()
-    }).collect();
+    })).collect();
 
     let material_metadata = PatchMaterialInventoryMetadata::new(
         PatchMaterialInventoryMetadataInput {
@@ -490,8 +511,8 @@ fn environment_configuration(
     ).unwrap();
     let lactate_metadata = PatchMaterialInventoryMetadata::new(
         PatchMaterialInventoryMetadataInput {
-            patch_id,
-            material_id: lactate_id,
+            patch_id: patch_id.clone(),
+            material_id: lactate_id.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
             state: MaterialInventoryState::Present,
@@ -500,11 +521,27 @@ fn environment_configuration(
             required: true,
         },
     ).unwrap();
+    let second_material_metadata = [
+        (glucose_id, "finite aqueous glucose source"),
+        (lactate_id, "finite aqueous lactate-equivalent source"),
+    ].into_iter().map(|(material_id, rationale)| {
+        PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
+            patch_id: PatchId::new(PATCH_2).unwrap(),
+            material_id,
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(profile, "mol", rationale),
+            required: true,
+        }).unwrap()
+    }).collect::<Vec<_>>();
 
     EnvironmentConfiguration::new(metadata, vec![parameter], world)
         .with_patch_condition_metadata(conditions)
         .with_patch_phase_volume_metadata(phase_metadata)
         .with_patch_material_inventory_metadata(vec![material_metadata, lactate_metadata])
+        .with_patch_material_inventory_metadata(second_material_metadata)
 }
 
 fn founder_organism(
