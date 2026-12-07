@@ -1353,3 +1353,8 @@ The first dynamic phase-volume runtime slice is implemented and CI verified. Typ
 ### BCC85 public-path verification follow-through — 2026-12-07
 
 A public success regression now verifies organism product debit, environmental material/phase credit and a supported synthetic phase-volume effect in one AUD-089 commit. A public over-capacity regression verifies complete rollback across both owners, volume, request outcome and revision. CI #2168 passed 276 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `4af64301cc55df7504ec0177ffed2ac985249566`. Remaining gaps: exact per-patch effect/state-change mapping, durable causal physical-basis/provenance history, multi-patch/phase-transition/retry acceptance and structure/environment occupancy non-overlap. No D1–D8 physical volume rule selected.
+
+
+### BCC86 — D1–D8 execution coverage reconciliation — 2026-12-07
+
+Source-level coverage is reconciled in docs/research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md. D1 has a specialized evaluator/commit; D2 a narrow abstract R6-to-product path; D3 a synthetic generic public release regression; D4 generic acquired-material transfer; D5/D6 no complete executable routes; D7 lower-level structure incorporation but no complete assembly; D8 process/attempt foundations but no complete child-operation coordination or post-T0 maintenance. The shared generic engine is infrastructure, not proof of route completion. D9 remains M2 and D10 optional/phase-dependent. No scientific decision or milestone state changed.
