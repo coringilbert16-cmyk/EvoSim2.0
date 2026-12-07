@@ -11,7 +11,7 @@ use crate::{
     identity::{CatalogVersionId, CapabilityId, ProfileId},
     organism::FunctionalMachineryClass,
     transformation::TransformationDefinition,
-    target_demand::ProfileTargetDemandDeclaration,
+    target_demand::{ProfileTargetDemandDeclaration, TargetDemandSlot},
 };
 
 /// One immutable, versioned organism profile and its configured capabilities.
@@ -24,6 +24,7 @@ pub struct ProfileDefinition {
     required_machinery_classes: Vec<FunctionalMachineryClass>,
     transformations: Vec<TransformationDefinition>,
     target_demand: Option<ProfileTargetDemandDeclaration>,
+    required_target_demand_slots: Vec<TargetDemandSlot>,
 }
 
 /// Exact capability definition required for a founder to satisfy profile readiness.
@@ -66,7 +67,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), target_demand: None })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -147,6 +148,26 @@ impl ProfileDefinition {
         self.target_demand.as_ref()
     }
 
+    /// Declare the exact target-demand slots required by this profile version.
+    /// This requirement manifest is independent of the values present in the declaration.
+    pub fn with_required_target_demand_slots(
+        mut self,
+        required: Vec<TargetDemandSlot>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(required.len());
+        for slot in &required {
+            if !seen.insert(slot.clone()) {
+                return Err(ProfileCatalogError::DuplicateRequiredTargetDemandSlot(slot.clone()));
+            }
+        }
+        self.required_target_demand_slots = required;
+        Ok(self)
+    }
+
+    pub fn required_target_demand_slots(&self) -> &[TargetDemandSlot] {
+        &self.required_target_demand_slots
+    }
+
     /// Resolve only the exact canonical transformation definition version.
     pub fn resolve_transformation(
         &self,
@@ -198,6 +219,7 @@ pub enum ProfileCatalogError {
     DuplicateTransformationDefinition { definition_id: crate::identity::TransformationDefinitionId, definition_version: u32 },
     TargetDemandProfileMismatch,
     DuplicateTargetDemandDeclaration,
+    DuplicateRequiredTargetDemandSlot(TargetDemandSlot),
 }
 
 impl std::fmt::Display for ProfileCatalogError {
@@ -225,6 +247,7 @@ impl std::fmt::Display for ProfileCatalogError {
             ),
             Self::TargetDemandProfileMismatch => f.write_str("target-demand declaration must match the exact profile ID and version"),
             Self::DuplicateTargetDemandDeclaration => f.write_str("profile version may contain only one target-demand declaration"),
+            Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
         }
     }
 }
