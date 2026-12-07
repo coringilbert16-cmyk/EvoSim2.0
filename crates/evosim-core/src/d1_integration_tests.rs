@@ -653,7 +653,7 @@ fn founder_organism_with_lactate_product(
             profile, "mol", ParameterStatus::Approved,
             AmountOfSubstanceMol::new(1.0).unwrap(),
         ),
-        profile.clone(),
+        profile,
     ).unwrap()]).unwrap();
     let materials = organism.materials().with_product_inventory(product_inventory).unwrap();
     organism.with_materials(materials).unwrap()
