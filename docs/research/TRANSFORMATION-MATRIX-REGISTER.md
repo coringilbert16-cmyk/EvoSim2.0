@@ -5089,3 +5089,23 @@ The user approved the complete M1 scientific decision package without exceptions
 **M1 versus pre-evolution gate:** M1 exit is founder self-maintenance. The previously approved pre-evolution proof remains a combined M1+M2 gate, with reproduction and viable descendant establishment required in M2, not M1.
 
 **Status:** Direction/scope decisions A–N are approved. This is not evidence that source recipes, quantitative scientific parameters, D1–D8 pathways, bootstrap feasibility, implementation or M1 viability are complete. Continue the balanced closure cycle and update the board/checklist with verified implementation evidence only.
+
+
+## 2026-12-07 — General biological simulation architecture requirement
+
+**Approved requirement:** the M1 kernel is a general biological simulation foundation; the approved monoderm prokaryote-like founder is one versioned organism configuration, not the universal cell model.
+
+| Architectural layer | Required generality | M1 reference-profile constraint |
+|---|---|---|
+| Organism identity/configuration | Versioned, genome/profile-bound organism architecture | One initial monoderm heterotrophic founder |
+| Envelope/structures | Extensible collection of structures and membranes with explicit ownership/geometry | One cytoplasmic membrane and one PG sacculus |
+| Compartments | Zero or more explicitly defined compartments and nested boundaries | Predominantly cytosolic baseline |
+| Machinery/capabilities | Configurable capabilities and physical realizers, not fixed universal machinery classes | Only machinery required by approved M1 functions |
+| Resource/energy accounting | Shared conservation and atomic transaction semantics across compartments and organism architectures | M1's approved finite founder/environment accounting |
+| Processes/transport | Explicit, versioned, owner- and boundary-aware transformations | D1–D8 initial pathways only |
+| Organism composition | Support future symbiotic, colonial and multicellular assemblies | Single founder for M1 viability acceptance |
+| Lifecycle/development | Extensible lifecycle and differentiation models | Sustained self-maintenance only; reproduction remains M2 |
+
+**Future compatibility targets:** eukaryotic nucleus and organelles; mitochondria/chloroplast-like compartments and their inventories/processes; internal membranes and cytoskeleton; endosymbiosis; cell-cell adhesion/communication; colonies; multicellularity and differentiated tissues/organs; plant-, fungal- and animal-like organism configurations. These are architecture targets, not M1 feature-completion claims or a fixed evolutionary ladder.
+
+**Implementation test:** a future organism configuration must be representable by data/configuration and explicit structure/compartment/process definitions without changing universal transaction/resource accounting or rewriting the kernel around a second cell type. Any currently shared-layer assumption that violates this is an architectural gap; M1-specific assumptions belong in the M1 profile. No arbitrary biological values are authorized.
