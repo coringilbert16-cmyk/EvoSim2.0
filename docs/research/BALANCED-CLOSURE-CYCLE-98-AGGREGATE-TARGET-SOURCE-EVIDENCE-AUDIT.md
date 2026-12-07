@@ -73,7 +73,7 @@ Therefore BCC96's unresolved slots are the correct current representation. Filli
 
 ## 4. Required evidence before population
 
-1. Select the reference organism/profile scope or explicitly retain an organism-agnostic functional profile with a documented evidence basis for every target coefficient.
+1. Apply AUD-113's approved synthetic unicellular phenotype scope; do not select one extant species as the fixed blueprint. For each mechanism/target coefficient, identify its reference evidence and perform the required cross-taxon compatibility review.
 2. Resolve the R3 aggregate composition basis and only the selected FM class/component fractions needed for the first candidate comparison.
 3. Resolve the PG target basis, chemotype, bridge denominator and precursor coefficients from the selected structural profile.
 4. Resolve membrane areal-mass/composition basis without borrowing the E. coli B/r whole-cell lipid percentage.
@@ -86,3 +86,8 @@ Therefore BCC96's unresolved slots are the correct current representation. Filli
 No R3/PG/membrane quantity or composition, amino-acid membership, N/P/S source membership, T0 composite composition, source quantity, usable fraction, reaction coefficient, ATP reserve, D4/D5/D6/D7 route or first-renewal ranking is approved by this audit.
 
 The next technically valid step is to establish the M1 reference-profile evidence scope and then populate only source-supported fields. If the project intentionally remains organism-agnostic, the aggregate target coefficients must remain symbolic until an approved functional evidence basis is supplied. M1 viability remains open.
+
+
+## 5. AUD-113 scope reconciliation — 2026-12-07
+
+The profile-scope question is resolved by AUD-113: M1/M2 use a scientifically constrained synthetic unicellular phenotype; no single extant species is the fixed blueprint. Natural reference systems are evidence sources for mechanisms, not a license to combine traits without review. Every cross-taxon combination must pass architectural, material, energy, machinery, regulatory and lifecycle compatibility checks. BCC98's evidence findings remain unchanged: the cited percentages are comparators, target quantities and component sets remain unresolved, and no source membership or route is selected by this scope decision.
