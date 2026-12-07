@@ -5191,3 +5191,10 @@ Added `D3GradientEnergyReserve::from_evidence`: initialization requires an expli
 Added a runtime-level success regression through `VersionedState::commit_d3_transformation_candidate`. It stages and commits the paired identity-preserving lactate/proton transfer into one organism-occupied aqueous patch together with the snapshot-bound gradient-energy debit. Assertions verify both organism inventories are debited, both environmental aqueous inventories receive the exact material quantities, the finite reserve decreases by the derived work and is rebound to the resulting snapshot, one transaction is recorded, and the request is committed at the new revision. Separate candidate-stage tests verify insufficient reserve and stale gradient evidence fail without mutating runtime state. CI run 47931282834 passed Rust formatting, Clippy, all 342 workspace tests and GUI typecheck/build.
 
 **Remaining D3 blockers:** the public `SimulationState::commit_d3_transformation` wrapper still needs a full run-pinned integration regression; reserve evidence is not yet wired into T0 founder initialization; destination-capacity/chemistry limits and fresh-gradient evidence after non-D3 state changes need explicit treatment. D3 is not yet closed or claimed as M1-viable.
+
+
+### BCC129 implementation cross-check — D3 public integration and D4 boundary
+
+D3's public `SimulationState` commit path now has a run-pinned integration regression; runtime and public API tests cover paired lactate/proton transfer, local aqueous destination, finite gradient-work debit, one transaction/revision, insufficient-reserve rollback and stale-gradient rejection. CI #47932189487 passed all 343 workspace tests plus Clippy, formatting and GUI typecheck/build. Actual M1 D3 configuration remains evidence-gated.
+
+D4's generic environmental → acquired-material transfer already executes through the shared transformation dispatcher and atomic commit. This is not a source-specific M1 nutrient pathway. Exact glutamine/glutamate, orthophosphate, cysteine and demand-derived amino-acid material instances and uptake energy/realizer evidence remain open.
