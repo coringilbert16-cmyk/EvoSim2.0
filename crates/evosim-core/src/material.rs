@@ -29,6 +29,8 @@ pub enum MaterialDefinitionError {
     EmptyElementalMassComposition,
     DuplicateElementalMassFraction,
     ElementalMassCompositionDoesNotSumToOne,
+    EmptyElementalMassCompositionSource,
+    EmptyElementalMassCompositionContext,
 }
 
 impl fmt::Display for MaterialDefinitionError {
@@ -68,6 +70,8 @@ impl fmt::Display for MaterialDefinitionError {
             Self::EmptyElementalMassComposition => f.write_str("elemental mass composition must contain at least one element"),
             Self::DuplicateElementalMassFraction => f.write_str("elemental mass composition must not repeat an element"),
             Self::ElementalMassCompositionDoesNotSumToOne => f.write_str("complete elemental mass composition must sum to one"),
+            Self::EmptyElementalMassCompositionSource => f.write_str("elemental mass composition requires a source reference"),
+            Self::EmptyElementalMassCompositionContext => f.write_str("elemental mass composition requires an evidence context"),
         }
     }
 }
@@ -134,11 +138,21 @@ impl ChemicalComposition {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ElementalMassComposition {
     fractions: Vec<ElementalMassFraction>,
+    source: String,
+    context: String,
 }
 
 impl ElementalMassComposition {
-    pub fn new(fractions: Vec<ElementalMassFraction>) -> Result<Self, MaterialDefinitionError> {
+    pub fn new(
+        fractions: Vec<ElementalMassFraction>,
+        source: impl Into<String>,
+        context: impl Into<String>,
+    ) -> Result<Self, MaterialDefinitionError> {
         if fractions.is_empty() { return Err(MaterialDefinitionError::EmptyElementalMassComposition); }
+        let source = source.into();
+        let context = context.into();
+        if source.trim().is_empty() { return Err(MaterialDefinitionError::EmptyElementalMassCompositionSource); }
+        if context.trim().is_empty() { return Err(MaterialDefinitionError::EmptyElementalMassCompositionContext); }
         let mut symbols = HashSet::with_capacity(fractions.len());
         let total: f64 = fractions.iter().map(|entry| entry.mass_fraction().value()).sum();
         for entry in &fractions {
@@ -149,9 +163,11 @@ impl ElementalMassComposition {
         if !total.is_finite() || (total - 1.0).abs() > 1e-9 {
             return Err(MaterialDefinitionError::ElementalMassCompositionDoesNotSumToOne);
         }
-        Ok(Self { fractions })
+        Ok(Self { fractions, source, context })
     }
     pub fn fractions(&self) -> &[ElementalMassFraction] { &self.fractions }
+    pub fn source(&self) -> &str { &self.source }
+    pub fn context(&self) -> &str { &self.context }
 }
 
 /// Element symbol and directly characterized fraction of material mass.
@@ -834,14 +850,16 @@ mod tests {
         let fraction = |symbol: &str, value| ElementalMassFraction::new(
             symbol, MaterialMassFraction::new(value).unwrap(),
         ).unwrap();
-        let valid = ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("H", 0.1), fraction("O", 0.5)]).unwrap();
+        let valid = ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("H", 0.1), fraction("O", 0.5)], "source:composition-study", "reported dry-mass elemental composition").unwrap();
         assert_eq!(valid.fractions().len(), 3);
+        assert_eq!(valid.source(), "source:composition-study");
+        assert_eq!(valid.context(), "reported dry-mass elemental composition");
         assert_eq!(
-            ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("C", 0.6)]).unwrap_err(),
+            ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("C", 0.6)], "source", "context").unwrap_err(),
             MaterialDefinitionError::DuplicateElementalMassFraction,
         );
         assert_eq!(
-            ElementalMassComposition::new(vec![fraction("C", 0.4)]).unwrap_err(),
+            ElementalMassComposition::new(vec![fraction("C", 0.4)], "source", "context").unwrap_err(),
             MaterialDefinitionError::ElementalMassCompositionDoesNotSumToOne,
         );
     }
