@@ -13,11 +13,13 @@ use crate::{
     identity::{MaterialDefinitionId, OrganismId, PatchId, SnapshotId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
-        FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
-        CytosolStateError, InternalResourceType, OrganismProductInventory,
-        OrganismProductInventoryContents, OrganismStateAggregate, OrganismStructureContents,
-        StructureKind, StructureState, StructuralFunction, StructuralIntegrity,
-        OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
+        AcquiredMaterialContents, AcquiredMaterialInventory, FunctionalMachineryClass,
+        FunctionalMachineryContents, FunctionalRealizerCondition, CytosolStateError,
+        InternalResourceType, OrganismProductInventory, OrganismProductInventoryContents,
+        OrganismStateAggregate, OrganismStructureContents, OrganismStructureState,
+        PeptidoglycanCarrierContents, ResourcePoolContents, ResourcePoolError,
+        StructureComposition, StructureKind, StructureState, StructuralFunction,
+        StructuralIntegrity, OrganismStateAggregateError,
     },
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
     transformation::{
@@ -256,6 +258,280 @@ impl SimulationRuntimeState {
         }
 
         Ok(ResolvedTransformationEffectOwners { inputs, outputs })
+    }
+
+    /// Apply every independent material effect and the explicitly owned ATP
+    /// delta to an isolated clone. The receiver is replaced only after all
+    /// owners have been rebuilt and all aggregate invariants have passed.
+    ///
+    /// ATP ownership is explicit (organism:<id>/atp); it is never guessed from
+    /// whichever material effect happens to be first.
+    pub fn stage_transformation_effects(
+        &mut self,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+        atp_owner_ref: Option<&str>,
+    ) -> Result<(), RuntimeStateError> {
+        self.resolve_transformation_effect_owners(definition, proposal)
+            .map_err(RuntimeStateError::TransformationEffectResolution)?;
+
+        let mut staged = self.clone();
+        for effect in proposal.input_effects() {
+            let port = definition.inputs().iter()
+                .find(|port| port.id() == effect.port_id())
+                .ok_or(RuntimeStateError::TransformationEffectResolution(
+                    TransformationEffectResolutionError::InputPortNotFound,
+                ))?;
+            if matches!(
+                port.disposition(),
+                crate::transformation::TransformationInputDisposition::Consumed
+                    | crate::transformation::TransformationInputDisposition::Transferred
+            ) {
+                staged.apply_transformation_material_effect(
+                    port.location(), effect.owner_ref(), effect.material().material_id(),
+                    effect.material().material_version(), effect.quantity(), false,
+                )?;
+            }
+        }
+
+        for effect in proposal.output_effects() {
+            let port = definition.outputs().iter()
+                .find(|port| port.id() == effect.port_id())
+                .ok_or(RuntimeStateError::TransformationEffectResolution(
+                    TransformationEffectResolutionError::OutputPortNotFound,
+                ))?;
+            staged.apply_transformation_material_effect(
+                port.location(), effect.owner_ref(), effect.material().material_id(),
+                effect.material().material_version(), effect.quantity(), true,
+            )?;
+        }
+
+        let atp_effect = proposal.atp_effect();
+        if !atp_effect.is_neutral() {
+            let owner_ref = atp_owner_ref.ok_or(RuntimeStateError::AtpOwnerRequired)?;
+            staged.apply_transformation_atp_effect(owner_ref, atp_effect)?;
+        }
+
+        *self = staged;
+        Ok(())
+    }
+
+    fn apply_transformation_atp_effect(
+        &mut self,
+        owner_ref: &str,
+        effect: TransformationAtpEffect,
+    ) -> Result<(), RuntimeStateError> {
+        let (organism_id, sublocation) = owner_ref.split_once('/')
+            .ok_or(RuntimeStateError::InvalidAtpOwner)?;
+        if sublocation != "atp" {
+            return Err(RuntimeStateError::InvalidAtpOwner);
+        }
+        let index = self.organisms.iter().position(|organism| {
+            organism.organism_id().as_str() == organism_id
+        }).ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = &self.organisms[index];
+        let resources = organism.materials().resources();
+        let after_debit = resources.atp_reserve().checked_sub(effect.consumed())
+            .map_err(|_| RuntimeStateError::InsufficientAtp)?;
+        let after_credit = after_debit.checked_add(effect.produced())?;
+        let next_resources = resources.with_atp_reserve(after_credit)?;
+        let next_materials = organism.materials().with_resources(next_resources)?;
+        let replacement = organism.with_materials(next_materials)?;
+        self.organisms[index] = replacement;
+        Ok(())
+    }
+
+    fn apply_transformation_material_effect(
+        &mut self,
+        location: TransformationAccountingLocation,
+        owner_ref: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        credit: bool,
+    ) -> Result<(), RuntimeStateError> {
+        match location {
+            TransformationAccountingLocation::EnvironmentalMaterial
+            | TransformationAccountingLocation::EnvironmentalOutput => {
+                let patch_index = self.world.patches().iter()
+                    .position(|patch| patch.id().as_str() == owner_ref)
+                    .ok_or(RuntimeStateError::SourceMaterialNotFound)?;
+                let patch = &self.world.patches()[patch_index];
+                let mut inventories = patch.material_inventories().to_vec();
+                adjust_material_inventory(
+                    &mut inventories, material_id, material_version, quantity, credit,
+                )?;
+
+                let mut phase_allocations = patch.phase_material_inventories().map(|entries| entries.to_vec());
+                if credit && phase_allocations.is_some() {
+                    return Err(RuntimeStateError::EnvironmentalOutputPhaseUnresolved);
+                }
+                if let Some(allocations) = phase_allocations.as_mut() {
+                    let matching: Vec<_> = allocations.iter().enumerate().filter(|(_, entry)| {
+                        entry.material_id() == material_id
+                    }).map(|(index, _)| index).collect();
+                    if matching.len() != 1 {
+                        return Err(RuntimeStateError::EnvironmentalPhaseAllocationAmbiguous);
+                    }
+                    let phase_index = matching[0];
+                    let phase = &allocations[phase_index];
+                    if phase.material_version() != material_version {
+                        return Err(RuntimeStateError::MaterialVersionMismatch);
+                    }
+                    let remaining = phase.quantity().checked_sub(quantity)?;
+                    if material_quantity_is_zero(remaining) {
+                        allocations.remove(phase_index);
+                    } else {
+                        allocations[phase_index] = PhaseMaterialInventoryEntry::new(
+                            material_id.clone(), material_version, phase.phase(), remaining,
+                        )?;
+                    }
+                }
+
+                let mut replacement = Patch::new(
+                    patch.id().clone(), patch.coordinate(), inventories, patch.conditions(),
+                )?;
+                if let Some(volumes) = patch.phase_volumes() {
+                    replacement = replacement.with_phase_volumes(*volumes);
+                }
+                if let Some(allocations) = phase_allocations {
+                    replacement = replacement.with_phase_material_inventories(allocations)?;
+                }
+                self.world = self.world.replace_patch(replacement)?;
+                Ok(())
+            }
+            TransformationAccountingLocation::OrganismAcquiredMaterial
+            | TransformationAccountingLocation::OrganismResourcePool(_)
+            | TransformationAccountingLocation::OrganismProductInventory => {
+                let (organism_id, sublocation) = owner_ref.split_once('/')
+                    .ok_or(RuntimeStateError::InvalidOwnerReference)?;
+                let index = self.organisms.iter().position(|organism| {
+                    organism.organism_id().as_str() == organism_id
+                }).ok_or(RuntimeStateError::OrganismNotFound)?;
+                let organism = &self.organisms[index];
+                let materials = organism.materials();
+                let next_materials = match location {
+                    TransformationAccountingLocation::OrganismAcquiredMaterial => {
+                        if sublocation != "acquired" {
+                            return Err(RuntimeStateError::InvalidOwnerReference);
+                        }
+                        let mut entries = match materials.acquired_material().contents() {
+                            AcquiredMaterialContents::Present(entries) => entries.clone(),
+                            AcquiredMaterialContents::ExplicitlyAbsent if credit => Vec::new(),
+                            AcquiredMaterialContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
+                            AcquiredMaterialContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
+                        };
+                        adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
+                        let contents = if entries.is_empty() {
+                            AcquiredMaterialContents::ExplicitlyAbsent
+                        } else {
+                            AcquiredMaterialContents::Present(entries)
+                        };
+                        let acquired = AcquiredMaterialInventory::new(contents)
+                            .map_err(|_| RuntimeStateError::OwnerInventoryUnresolved)?;
+                        materials.with_acquired_material(acquired)?
+                    }
+                    TransformationAccountingLocation::OrganismResourcePool(resource_type) => {
+                        if sublocation != format!("R{}", resource_type.ordinal()) {
+                            return Err(RuntimeStateError::InvalidOwnerReference);
+                        }
+                        let pool = materials.resources().pool(resource_type);
+                        let mut entries = match pool.contents() {
+                            ResourcePoolContents::Present(entries) => entries.clone(),
+                            ResourcePoolContents::ExplicitlyAbsent if credit => Vec::new(),
+                            ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
+                            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
+                        };
+                        adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
+                        let contents = if entries.is_empty() {
+                            ResourcePoolContents::ExplicitlyAbsent
+                        } else {
+                            ResourcePoolContents::Present(entries)
+                        };
+                        let resources = materials.resources().with_pool_contents(resource_type, contents)?;
+                        materials.with_resources(resources)?
+                    }
+                    TransformationAccountingLocation::OrganismProductInventory => {
+                        if sublocation != "products" {
+                            return Err(RuntimeStateError::InvalidOwnerReference);
+                        }
+                        let inventory = materials.product_inventory();
+                        let mut entries = match inventory.contents() {
+                            OrganismProductInventoryContents::Present(entries) => entries.clone(),
+                            OrganismProductInventoryContents::ExplicitlyAbsent if credit => Vec::new(),
+                            OrganismProductInventoryContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
+                            OrganismProductInventoryContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
+                        };
+                        if credit && inventory.capacity_limits().is_none() {
+                            return Err(RuntimeStateError::ProductInventoryCapacityUnresolved);
+                        }
+                        adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
+                        let contents = if entries.is_empty() {
+                            OrganismProductInventoryContents::ExplicitlyAbsent
+                        } else {
+                            OrganismProductInventoryContents::Present(entries)
+                        };
+                        let mut next_inventory = OrganismProductInventory::new(contents)?;
+                        if let Some(limits) = inventory.capacity_limits() {
+                            next_inventory = next_inventory.with_capacity_limits(limits.to_vec())?;
+                        }
+                        materials.with_product_inventory(next_inventory)?
+                    }
+                    _ => unreachable!("matched organism-owned inventory location"),
+                };
+                self.organisms[index] = organism.with_materials(next_materials)?;
+                Ok(())
+            }
+            TransformationAccountingLocation::AssembledStructure => {
+                let mut owner_match = None;
+                for (organism_index, organism) in self.organisms.iter().enumerate() {
+                    let OrganismStructureContents::Present(structures) = organism.structures().structures() else { continue; };
+                    if let Some(structure_index) = structures.iter().position(|structure| structure.id().as_str() == owner_ref) {
+                        if owner_match.is_some() {
+                            return Err(RuntimeStateError::AmbiguousStructureOwner);
+                        }
+                        owner_match = Some((organism_index, structure_index));
+                    }
+                }
+                let (organism_index, structure_index) = owner_match.ok_or(RuntimeStateError::OrganismNotFound)?;
+                let organism = &self.organisms[organism_index];
+                let OrganismStructureContents::Present(structures) = organism.structures().structures() else {
+                    return Err(RuntimeStateError::OwnerInventoryUnresolved);
+                };
+                let mut next_structures = structures.clone();
+                let structure = &next_structures[structure_index];
+                let StructureComposition::Present(mut entries) = structure.composition().clone() else {
+                    return Err(RuntimeStateError::OwnerInventoryUnresolved);
+                };
+                adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
+                if entries.is_empty() {
+                    return Err(RuntimeStateError::EmptyStructureComposition);
+                }
+                next_structures[structure_index] = StructureState::new(
+                    structure.id().clone(), structure.kind(), structure.definition_version(),
+                    StructureComposition::Present(entries), structure.integrity(), structure.function(),
+                ).map_err(|error| RuntimeStateError::OrganismState(
+                    OrganismStateAggregateError::InvalidStructureState(error),
+                ))?;
+                let next_structure_state = OrganismStructureState::new(
+                    OrganismStructureContents::Present(next_structures),
+                    organism.structures().pg_carrier().clone(),
+                    materials,
+                ).map_err(|error| RuntimeStateError::OrganismState(
+                    OrganismStateAggregateError::InvalidStructureState(error),
+                ))?;
+                let mut replacement = OrganismStateAggregate::new(
+                    organism.organism_id().clone(), organism.spatial_state().clone(),
+                    materials.clone(), next_structure_state, organism.machinery().clone(),
+                    organism.information().clone(), organism.condition().clone(),
+                )?;
+                if let Some(cytosol) = organism.cytosol() {
+                    replacement = replacement.with_cytosol_state(cytosol.clone())?;
+                }
+                self.organisms[organism_index] = replacement;
+                Ok(())
+            }
+        }
     }
 
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
@@ -821,6 +1097,39 @@ impl MaterialTransferReceipt {
     pub const fn atp_reserve_after(&self) -> crate::quantity::AmountOfSubstanceMol { self.atp_reserve_after }
 }
 
+fn adjust_material_inventory(
+    entries: &mut Vec<MaterialInventoryEntry>,
+    material_id: &MaterialDefinitionId,
+    material_version: u32,
+    quantity: MaterialQuantity,
+    credit: bool,
+) -> Result<(), RuntimeStateError> {
+    if let Some(index) = entries.iter().position(|entry| entry.material_id() == material_id) {
+        if entries[index].material_version() != material_version {
+            return Err(RuntimeStateError::MaterialVersionMismatch);
+        }
+        let updated = if credit {
+            entries[index].quantity().checked_add(quantity)?
+        } else {
+            entries[index].quantity().checked_sub(quantity)?
+        };
+        if material_quantity_is_zero(updated) {
+            entries.remove(index);
+        } else {
+            entries[index] = MaterialInventoryEntry::new(
+                material_id.clone(), material_version, updated,
+            )?;
+        }
+    } else if credit {
+        entries.push(MaterialInventoryEntry::new(
+            material_id.clone(), material_version, quantity,
+        )?);
+    } else {
+        return Err(RuntimeStateError::SourceMaterialNotFound);
+    }
+    Ok(())
+}
+
 fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
     match quantity {
         MaterialQuantity::Amount(value) => value.value() > 0.0,
@@ -863,6 +1172,15 @@ pub enum RuntimeStateError {
     MaterialDefinition(MaterialDefinitionError),
     ResourcePool(ResourcePoolError),
     OrganismState(OrganismStateAggregateError),
+    TransformationEffectResolution(TransformationEffectResolutionError),
+    InvalidOwnerReference,
+    InvalidAtpOwner,
+    AtpOwnerRequired,
+    OwnerInventoryUnresolved,
+    EnvironmentalPhaseAllocationAmbiguous,
+    EnvironmentalOutputPhaseUnresolved,
+    AmbiguousStructureOwner,
+    EmptyStructureComposition,
 }
 
 impl From<EnvironmentError> for RuntimeStateError {
@@ -908,6 +1226,15 @@ impl fmt::Display for RuntimeStateError {
             Self::MaterialDefinition(error) => write!(f, "material inventory entry validation failed: {error}"),
             Self::ResourcePool(error) => write!(f, "organism resource pool validation failed: {error}"),
             Self::OrganismState(error) => write!(f, "organism aggregate validation failed: {error}"),
+            Self::TransformationEffectResolution(error) => write!(f, "transformation effect owner resolution failed: {error}"),
+            Self::InvalidOwnerReference => f.write_str("transformation effect owner reference is not canonical for its declared location"),
+            Self::InvalidAtpOwner => f.write_str("ATP owner reference must use the canonical organism:<id>/atp path"),
+            Self::AtpOwnerRequired => f.write_str("a non-neutral ATP effect requires an explicit organism ATP owner reference"),
+            Self::OwnerInventoryUnresolved => f.write_str("the selected material owner inventory is unresolved"),
+            Self::EnvironmentalPhaseAllocationAmbiguous => f.write_str("environmental material effect cannot select one explicit phase allocation for this material"),
+            Self::EnvironmentalOutputPhaseUnresolved => f.write_str("environmental output cannot be assigned to a phase because no phase destination is declared"),
+            Self::AmbiguousStructureOwner => f.write_str("structure effect resolves to more than one organism owner"),
+            Self::EmptyStructureComposition => f.write_str("a structure composition cannot become empty without an explicit absent-composition state"),
         }
     }
 }
