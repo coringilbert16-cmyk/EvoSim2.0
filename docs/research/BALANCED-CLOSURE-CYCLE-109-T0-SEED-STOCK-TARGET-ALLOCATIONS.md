@@ -40,3 +40,6 @@ BCC108's final CI run #2408 passed. BCC109 CI run #2411 was queued at the time t
 
 
 **BCC109 test extension:** Added a second founder-preflight assertion proving an allocation larger than the candidate's acquired stock inventory is rejected with `TargetDemandSeedStockUnavailable`. The CI #2411 failure was limited to five older test call sites not yet passing the new seed-envelope argument; those call sites were corrected, and the over-allocation regression was added afterward. A fresh workflow result for the final code commits has not yet appeared.
+
+
+**BCC109 verification complete:** CI run #2424 / run ID 47874451117 passed on the branch after the corrected founder test call sites and over-allocation regression were present. Rust engine checks and GUI typecheck/build both succeeded. This verifies implementation and regression suite execution, not biological target sufficiency or D4–D7 closure.
