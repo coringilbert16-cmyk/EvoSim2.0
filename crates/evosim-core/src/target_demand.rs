@@ -6,7 +6,7 @@
 
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
-    identity::{MaterialDefinitionId, ParameterId, ProfileId},
+    identity::{ParameterId, ProfileId},
     material::MaterialCatalog,
     organism::MaterialDefinitionReference,
     quantity::{MaterialQuantity, MaterialQuantityBasis},
