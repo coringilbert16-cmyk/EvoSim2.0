@@ -301,3 +301,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC85 transaction-history follow-through:** AUD-089 now retains the full typed phase-volume effect payload and checks it against the evaluated proposal; a regression reads the payload back from committed transaction history. CI #2205 passed 279 workspace tests, formatting, Clippy and GUI typecheck/build. This is in-memory snapshot history; public multi-patch material-plus-volume transfer, specialized-path reconciliation, occupancy non-overlap and external persistence remain open.
+
+
+**BCC87 public multi-patch atomicity:** One public transaction now updates organism material and two environmental patches' material, phase allocation and phase-volume state together; a later-patch capacity failure rolls back every owner. CI #2223 passed 281 tests, formatting, Clippy and GUI typecheck/build. See `BALANCED-CLOSURE-CYCLE-87-PUBLIC-MULTIPATCH-ATOMICITY.md`.
