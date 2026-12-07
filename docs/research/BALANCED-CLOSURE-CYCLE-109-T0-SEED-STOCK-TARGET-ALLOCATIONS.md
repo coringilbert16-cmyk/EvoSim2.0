@@ -37,3 +37,6 @@ BCC108's final CI run #2408 passed. BCC109 CI run #2411 was queued at the time t
 
 
 **BCC109 CI correction:** Initial CI #2411 failed because the new founder-preflight helper gained a seed-envelope argument and five older unit-test call sites had not yet been updated. Those call sites now explicitly pass an empty seed slice; the new seed-stock regression supplies its candidate envelope. This was a test-call integration error, not a biological route or inventory validation failure. A fresh CI run for the corrected code is pending.
+
+
+**BCC109 test extension:** Added a second founder-preflight assertion proving an allocation larger than the candidate's acquired stock inventory is rejected with `TargetDemandSeedStockUnavailable`. The CI #2411 failure was limited to five older test call sites not yet passing the new seed-envelope argument; those call sites were corrected, and the over-allocation regression was added afterward. A fresh workflow result for the final code commits has not yet appeared.
