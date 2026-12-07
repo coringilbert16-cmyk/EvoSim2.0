@@ -1,0 +1,54 @@
+# Balanced Closure Cycle 86 — D1–D8 execution coverage audit
+
+**Record:** BCC86-D1-D8-EXECUTION-COVERAGE-01  
+**Date:** 2026-12-07  
+**Scope:** Source-level implementation coverage against the existing Transformation Matrix Register and approved shared execution/transaction architecture.  
+**Scientific decisions:** None changed. The matrix and existing decision register remain authoritative.
+
+## Executive finding
+
+The shared execution foundation is now substantially present: run-pinned generic transformation evaluation/commit, independent input/output port effects, multi-owner candidate staging, AUD-089 atomic publication, explicit environmental material-phase allocation, and an initial dynamic phase-volume effect path. This is not equivalent to a complete D1–D8 biological operation network.
+
+Only D1 has a dedicated specialized evaluator/commit path. D2 has a narrow abstract R6-to-product conversion path. D3 has a synthetic generic public transfer regression. D4 has generic material-transfer primitives. D5–D8 lack complete route-specific executable pathways/process coordination.
+
+## D1–D8 coverage
+
+| Operation | Existing executable coverage | What remains before it is a complete biological pathway |
+|---|---|---|
+| D1 — boundary acquisition | Dedicated read-only evaluator/proposal and specialized SimulationState atomic commit; public success, stale-state, profile/catalog and rollback regressions. | Profile-backed realizer/gradient evidence is represented, but physical uptake law, amount/rate derivation, calibration and actual M1 feasibility remain unresolved. |
+| D2 — substrate-to-product energy transformation | Narrow R6-to-product atomic conversion path; shared validator checks declared material composition, extent and ATP specification; public conversion regression. | Complete route-specific evaluator, approved physical/chemical boundary, quantitative route feasibility and operation-level energy closure remain open. |
+| D3 — boundary release | Generic public transformation can debit organism product inventory and credit environmental aggregate inventory plus an explicit material phase in one AUD-089 commit; synthetic fixture verified. | Real D3 definition/evaluator, destination phase, product/route compatibility and energy coupling remain unresolved. Synthetic aqueous fixture is not a biological decision. |
+| D4 — constituent acquisition | Generic patch-to-acquired-material transfer and independent multi-port staging exist. | No complete finite source-specific N/P/S acquisition/compatibility pathways; co-constituent composition, source availability and route energy boundaries remain open. |
+| D5 — constituent processing | Acquired-material ownership and constituent-accounting interfaces exist. | No complete executable N, P or S processing family with source-specific products, intermediates, coproducts, retained inputs and constituent-wise closure. |
+| D6 — functional-material synthesis | R1–R10 pools, ATP and shared port/constituent validation can represent effects. | No complete target-specific precursor-to-functional-material recipe/evaluator, complete coproduct/residual accounting or validated energy closure. |
+| D7 — assembly/construction | Structure-owned composition and generic material incorporation/staging primitives exist, with lower-level regression coverage. | No complete target assembly definitions/evaluators, compatible component recipes, geometry/interface validation or end-to-end all-or-none construction pathway. |
+| D8 — maintenance/repair/turnover | Process execution and attempt-history foundations exist; shared atomic operation machinery is available. | No executable D8 ProcessDefinition coordinator for its approved modes, no complete child-operation request graph, and no verified post-T0 self-maintenance loop. |
+
+## Shared requirements that apply across the chain
+
+- All state-changing operations use the same run-pinned Transformation Engine and AUD-089 commit boundary.
+- D8 coordinates underlying atomic requests; it does not create process-wide atomicity or own resource ledgers.
+- D4 acquired material is one authoritative inventory; N/P/S are composition metadata, not duplicate spendable pools.
+- R1–R10, ATP, acquired stock, products, structures, PG carrier and environmental stock retain their approved distinct ownership semantics.
+- Material identity/quantity and physical phase-volume occupancy are distinct authoritative state domains; when both change they publish in the same transaction.
+- Unknown chemistry, energy, physical feasibility or volume effects remain unresolved blockers, not zero-valued defaults.
+- D9 is M2 and D10 is optional/phase-dependent; neither is a prerequisite for completing the M1 D1–D8 baseline.
+
+## Verification and limits
+
+CI #2178 passed formatting, Clippy with warnings denied, all **277 workspace tests**, and GUI typecheck/build on commit `eb51dccf1460be9250f9751a52c09b1d5ab36ca8`. This includes public paired material-plus-phase-volume success, over-capacity all-or-none rollback, and exact phase-volume state-change-reference matching regressions.
+
+Passing software tests establish conformance to the tested abstractions; they do not establish that unresolved biological routes, physical laws, recipes, coefficients or founder viability are scientifically complete.
+
+## Recommended implementation order
+
+1. Preserve the common engine, owner model and AUD-089 boundary; do not rebuild the matrix or transaction coordinator.
+2. Complete D1 physical evidence/feasibility without inventing an uptake law or rate.
+3. Close the D2/D3 glucose-product-release chain, including the explicit unresolved D3 phase/energy boundary.
+4. Implement finite, source-specific D4/D5 N/P/S acquisition and processing with full constituent accounting.
+5. Implement target-specific D6 synthesis and D7 structure assembly, including PG and membrane dependencies and no free-pool/structure double counting.
+6. Implement D8's approved child-operation coordination and modes using separate AUD-089 transactions for each underlying operation.
+7. Close global/local constituent and ATP conservation, durable causal history, multi-patch/phase-volume invariants and founder/bootstrap validation.
+8. Demonstrate finite-horizon M1 self-maintenance before advancing to M2.
+
+**Status:** Audit complete. D1–D8 biological execution network remains incomplete; no milestone exit or viability claim follows.
