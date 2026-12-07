@@ -717,6 +717,7 @@ impl TransformationProposal {
             output_effects,
             constituent_balances,
             atp_effect,
+            phase_volume_effects: Vec::new(),
         })
     }
 
