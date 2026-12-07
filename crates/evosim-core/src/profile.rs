@@ -11,6 +11,7 @@ use crate::{
     identity::{CatalogVersionId, CapabilityId, ProfileId},
     organism::FunctionalMachineryClass,
     transformation::TransformationDefinition,
+    target_demand::ProfileTargetDemandDeclaration,
 };
 
 /// One immutable, versioned organism profile and its configured capabilities.
@@ -22,6 +23,7 @@ pub struct ProfileDefinition {
     required_capabilities: Vec<CapabilityRequirement>,
     required_machinery_classes: Vec<FunctionalMachineryClass>,
     transformations: Vec<TransformationDefinition>,
+    target_demand: Option<ProfileTargetDemandDeclaration>,
 }
 
 /// Exact capability definition required for a founder to satisfy profile readiness.
@@ -64,7 +66,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), target_demand: None })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -125,6 +127,26 @@ impl ProfileDefinition {
 
     pub fn transformations(&self) -> &[TransformationDefinition] { &self.transformations }
 
+    /// Attach one symbolic target-demand declaration to this exact profile version.
+    /// A new profile version is required to change the declaration after publication.
+    pub fn with_target_demand_declaration(
+        mut self,
+        declaration: ProfileTargetDemandDeclaration,
+    ) -> Result<Self, ProfileCatalogError> {
+        if declaration.profile_id() != &self.id || declaration.profile_version() != self.version {
+            return Err(ProfileCatalogError::TargetDemandProfileMismatch);
+        }
+        if self.target_demand.is_some() {
+            return Err(ProfileCatalogError::DuplicateTargetDemandDeclaration);
+        }
+        self.target_demand = Some(declaration);
+        Ok(self)
+    }
+
+    pub fn target_demand_declaration(&self) -> Option<&ProfileTargetDemandDeclaration> {
+        self.target_demand.as_ref()
+    }
+
     /// Resolve only the exact canonical transformation definition version.
     pub fn resolve_transformation(
         &self,
@@ -174,6 +196,8 @@ pub enum ProfileCatalogError {
     DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
     TransformationProfileMismatch { definition_id: crate::identity::TransformationDefinitionId },
     DuplicateTransformationDefinition { definition_id: crate::identity::TransformationDefinitionId, definition_version: u32 },
+    TargetDemandProfileMismatch,
+    DuplicateTargetDemandDeclaration,
 }
 
 impl std::fmt::Display for ProfileCatalogError {
@@ -199,6 +223,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateTransformationDefinition { definition_id, definition_version } => write!(
                 f, "profile contains duplicate transformation {definition_id} version {definition_version}"
             ),
+            Self::TargetDemandProfileMismatch => f.write_str("target-demand declaration must match the exact profile ID and version"),
+            Self::DuplicateTargetDemandDeclaration => f.write_str("profile version may contain only one target-demand declaration"),
         }
     }
 }
