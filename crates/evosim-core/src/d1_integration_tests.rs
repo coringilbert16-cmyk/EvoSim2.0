@@ -168,6 +168,7 @@ fn d1_transformation_definition(profile: &ProfileId) -> TransformationDefinition
 }
 
 fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefinition {
+    let glucose = MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap();
     let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
     TransformationDefinition::new(
         TransformationDefinitionId::new(R6_PRODUCT_CONVERSION).unwrap(),
@@ -1219,7 +1220,6 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
     ).unwrap();
     let amount = AmountOfSubstanceMol::new(1.0).unwrap();
     let quantity = MaterialQuantity::Amount(amount);
-    let glucose = MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap();
     let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
     let proposal = TransformationProposal::new_with_port_effects(
         request.id().clone(), definition.id().clone(), definition.version(),
