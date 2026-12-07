@@ -26,3 +26,5 @@ Synthetic values are used only for contract tests; they are not M1 biological am
 ## Boundary
 
 This prevents invalid seed-stock supply bindings from entering an otherwise valid profile. It does not adjudicate external scientific evidence, chemical usability or accessibility, nor does it close transformation-output quantity sufficiency, runtime cumulative target fulfillment, D4–D7 routes or founder viability.
+
+**Verification:** CI #2449 / run ID 47882919864 passed formatting, Clippy with warnings denied, all **309 workspace tests**, and GUI typecheck/build.
