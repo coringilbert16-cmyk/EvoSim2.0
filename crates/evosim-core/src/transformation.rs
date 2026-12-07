@@ -2092,7 +2092,7 @@ mod tests {
         );
         assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
 
-        let mut unbalanced_proposal = TransformationProposal::new_with_port_effects(
+        let unbalanced_proposal = TransformationProposal::new_with_port_effects(
             request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(1.0),
             vec![TransformationInputEffect::new("source", "organism:1/acquired", MaterialDefinitionReference::new(MaterialDefinitionId::new("material:mass-element-source").unwrap(), 1).unwrap(), mass(1.0)).unwrap()],
             vec![TransformationOutputEffect::new("product", "organism:1/products", unbalanced_ref, mass(1.0)).unwrap()],
