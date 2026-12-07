@@ -4852,3 +4852,8 @@ The public SimulationState transformation commit now has a verified paired mater
 ### BCC86 — D1–D8 executable coverage audit — 2026-12-07
 
 The current source-level coverage is now explicitly reconciled in [BCC86](BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md). D1 has a dedicated evaluator/proposal and specialized atomic commit; D2 has a narrow abstract R6-to-product atomic conversion; D3 has a synthetic generic public product-release transfer; D4 has generic acquired-material transfer primitives; D5/D6 lack complete executable source-processing and functional-synthesis routes; D7 has lower-level structure-composition/integration primitives but no complete assembly pathway; D8 has process/attempt foundations but no complete child-operation coordinator or post-T0 maintenance loop. These are implementation boundaries, not changes to approved biology. D9 remains M2 and D10 optional/phase-dependent.
+
+
+### BCC85 multi-patch phase-volume candidate atomicity — 2026-12-07
+
+A two-patch runtime regression now confirms a valid first patch effect is not published when a later patch effect exceeds fixed capacity. Phase-volume effect sets stage all-or-none. CI #2185 passed **278 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`. Public multi-patch material-plus-volume transfer, phase transition, retry/idempotency, durable causal effect records and structure/environment occupancy non-overlap remain open.
