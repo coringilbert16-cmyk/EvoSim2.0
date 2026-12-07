@@ -288,24 +288,14 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
         profile.clone(),
         TransformationFunctionalCategory::AcquisitionAndRelease,
         "Test-only transfer split across two explicitly named environmental patch owners.",
-        vec![
-            TransformationInputPort::new(
-                "product-source-a",
-                TransformationAccountingLocation::OrganismProductInventory,
-                lactate.clone(),
-                MaterialQuantityBasis::AmountOfSubstance,
-                true,
-                TransformationInputDisposition::Transferred,
-            ).unwrap(),
-            TransformationInputPort::new(
-                "product-source-b",
-                TransformationAccountingLocation::OrganismProductInventory,
-                lactate.clone(),
-                MaterialQuantityBasis::AmountOfSubstance,
-                true,
-                TransformationInputDisposition::Transferred,
-            ).unwrap(),
-        ],
+        vec![TransformationInputPort::new(
+            "product-source",
+            TransformationAccountingLocation::OrganismProductInventory,
+            lactate.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap()],
         vec![
             TransformationOutputPort::new(
                 "environmental-output-a",
@@ -313,7 +303,7 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
                 lactate.clone(),
                 MaterialQuantityBasis::AmountOfSubstance,
                 true,
-                TransformationOutputKind::TransferredMaterial,
+                TransformationOutputKind::Product,
             ).unwrap(),
             TransformationOutputPort::new(
                 "environmental-output-b",
@@ -321,12 +311,12 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
                 lactate,
                 MaterialQuantityBasis::AmountOfSubstance,
                 true,
-                TransformationOutputKind::TransferredMaterial,
+                TransformationOutputKind::Coproduct,
             ).unwrap(),
         ],
         Vec::new(),
         TransformationKineticSpecification::EvidenceBoundExtent,
-        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAccountingRule::ConstituentBalancedConversion,
         TransformationAtpSpecification::Neutral,
     ).unwrap()
 }
@@ -1480,7 +1470,6 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         basis.as_str(),
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-a").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-a").unwrap(),
@@ -1502,14 +1491,9 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
         definition.version(),
         basis,
         total,
-        vec![
-            TransformationInputEffect::new(
-                "product-source-a", format!("{ORGANISM}/products"), lactate.clone(), half,
-            ).unwrap(),
-            TransformationInputEffect::new(
-                "product-source-b", format!("{ORGANISM}/products"), lactate.clone(), half,
-            ).unwrap(),
-        ],
+        vec![TransformationInputEffect::new(
+            "product-source", format!("{ORGANISM}/products"), lactate.clone(), total,
+        ).unwrap()],
         vec![
             TransformationOutputEffect::new(
                 "environmental-output-a", PATCH, lactate.clone(), half,
@@ -1518,7 +1502,20 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
                 "environmental-output-b", PATCH_2, lactate, half,
             ).unwrap(),
         ],
-        Vec::new(),
+        vec![
+            TransformationConstituentBalance::new(
+                "C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            ).unwrap(),
+            TransformationConstituentBalance::new(
+                "H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()),
+            ).unwrap(),
+            TransformationConstituentBalance::new(
+                "O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            ).unwrap(),
+        ],
         TransformationAtpEffect::neutral(),
     ).unwrap().with_phase_volume_effects(vec![
         TransformationPhaseVolumeEffect::supported(
