@@ -582,7 +582,6 @@ impl TransformationAtpEffect {
     pub fn is_neutral(self) -> bool { self.consumed.value() == 0.0 && self.produced.value() == 0.0 }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransformationPhaseVolumeCategory { Aqueous, MineralSolid, OrganicParticles, OtherOccupied, UnoccupiedNonLiquid }
 
