@@ -25,10 +25,13 @@ Added a regression test proving that an approved, catalog-resolved constituent-m
 
 ## Verification
 
-The regression is authored. GitHub Actions status has not yet been confirmed for this code commit; no test or CI pass is claimed.
+The BCC108 regression executed successfully as part of CI run #2404: all 308 workspace tests passed and formatting plus GUI typecheck/build passed. Clippy exposed two pre-existing BCC107 test cleanups, now corrected in follow-up commits. A CI result for the final Clippy-cleanup commit is still outstanding; full CI success is not claimed.
 
 ## Commits
 
 - Code: `820bfb0971669c09f3c31a638a95715fc2e7a02a`
 - Transformation matrix: `ec136e04391fd7d673a03c58a92a6a6ad6928353`
 - Roadmap: `da6c8a794a98e087338a62c5437b7e0980b2a5a7`
+
+
+**BCC108 verification update (2026-12-07):** CI run #2404 / run ID 47871520623 executed the BCC108 regression and all **308 workspace tests passed**; formatting passed and GUI typecheck/build passed. Clippy initially failed on a pre-existing BCC107 test's unused import/moved value, then on the recommended slice-reference lint after the first correction. Both diagnostics were corrected in profile test cleanup commits `5f3729e01c822f22df7d73a29c2a4336a2535186` and `322d61ac3e2b1172fa2449592bb8733c08fe9565`. A CI run for the final Clippy-cleanup commit has not yet been returned, so final Clippy/CI success is not claimed.
