@@ -2137,6 +2137,81 @@ mod tests {
     }
 
     #[test]
+    fn shared_engine_balances_multiple_mass_basis_inputs_and_products() {
+        let profile = ProfileId::new("profile:multiport-elemental-mass").unwrap();
+        let mass_fraction = |value| MaterialMassFraction::new(value).unwrap();
+        let elemental = |pairs: &[(&str, f64)]| ElementalMassComposition::new(
+            pairs.iter().map(|(symbol, value)| ElementalMassFraction::new(*symbol, mass_fraction(*value)).unwrap()).collect(),
+            "source:multiport-elemental-mass-regression",
+            "synthetic directly declared elemental mass composition",
+        ).unwrap();
+        let chemical = |id: &str, name: &str, pairs: &[(&str, f64)]| MaterialDefinition::new(
+            MaterialDefinitionId::new(id).unwrap(), 1, name,
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new(name, None).unwrap().with_elemental_mass_composition(elemental(pairs)),
+        ));
+        let a = chemical("material:multiport-input-a", "input A", &[("C", 0.5), ("H", 0.5)]);
+        let b = chemical("material:multiport-input-b", "input B", &[("O", 0.5), ("N", 0.5)]);
+        let c_product = chemical("material:multiport-product-c", "product C", &[("C", 0.5), ("O", 0.5)]);
+        let d_product = chemical("material:multiport-product-d", "product D", &[("H", 0.5), ("N", 0.5)]);
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:multiport-elemental-mass").unwrap(),
+            vec![a, b, c_product, d_product], vec![],
+        ).unwrap();
+        let a_ref = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:multiport-input-a").unwrap(), 1).unwrap();
+        let b_ref = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:multiport-input-b").unwrap(), 1).unwrap();
+        let c_ref = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:multiport-product-c").unwrap(), 1).unwrap();
+        let d_ref = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:multiport-product-d").unwrap(), 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.multiport-elemental-mass-conversion").unwrap(),
+            1, profile.clone(), TransformationFunctionalCategory::BreakdownAndConversion,
+            "Recombine two material inputs into two products while conserving each elemental mass.",
+            vec![
+                TransformationInputPort::new("source-a", TransformationAccountingLocation::OrganismAcquiredMaterial, a_ref.clone(), MaterialQuantityBasis::Mass, true, TransformationInputDisposition::Consumed).unwrap(),
+                TransformationInputPort::new("source-b", TransformationAccountingLocation::OrganismAcquiredMaterial, b_ref.clone(), MaterialQuantityBasis::Mass, true, TransformationInputDisposition::Consumed).unwrap(),
+            ],
+            vec![
+                TransformationOutputPort::new("product-c", TransformationAccountingLocation::OrganismProductInventory, c_ref.clone(), MaterialQuantityBasis::Mass, true, TransformationOutputKind::Product).unwrap(),
+                TransformationOutputPort::new("product-d", TransformationAccountingLocation::OrganismProductInventory, d_ref.clone(), MaterialQuantityBasis::Mass, true, TransformationOutputKind::Coproduct).unwrap(),
+            ],
+            vec![], TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:multiport-elemental-mass").unwrap(),
+            definition.id().clone(), definition.version_label(),
+            OperationRequestOrigin::External { context: "multiport elemental mass regression".into() },
+            vec!["organism:1/acquired".into()], vec!["organism:1/products".into()],
+        ).unwrap();
+        let snapshot = SnapshotId::new("snapshot:multiport-elemental-mass").unwrap();
+        let mass = |value| MaterialQuantity::Mass(MassKg::new(value).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(2.0),
+            vec![
+                TransformationInputEffect::new("source-a", "organism:1/acquired", a_ref, mass(1.0)).unwrap(),
+                TransformationInputEffect::new("source-b", "organism:1/acquired", b_ref, mass(1.0)).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new("product-c", "organism:1/products", c_ref, mass(1.0)).unwrap(),
+                TransformationOutputEffect::new("product-d", "organism:1/products", d_ref, mass(1.0)).unwrap(),
+            ],
+            vec![
+                TransformationConstituentBalance::new("C", mass(0.5), mass(0.5)).unwrap(),
+                TransformationConstituentBalance::new("H", mass(0.5), mass(0.5)).unwrap(),
+                TransformationConstituentBalance::new("O", mass(0.5), mass(0.5)).unwrap(),
+                TransformationConstituentBalance::new("N", mass(0.5), mass(0.5)).unwrap(),
+            ],
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let context = TransformationEvaluationContext::new(&profile, &snapshot, Some(&catalog));
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context, TransformationRuleResult::proposed(proposal),
+        );
+        assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
+    }
+
+    #[test]
     fn mass_fraction_accounting_rejects_chemical_identity_changes_and_mixed_quantity_bases() {
         let chemical_id = MaterialDefinitionId::new("material:candidate-cysteine").unwrap();
         let chemical_ref = MaterialDefinitionReference::new(chemical_id.clone(), 1).unwrap();
