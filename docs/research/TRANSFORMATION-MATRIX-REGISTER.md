@@ -5115,3 +5115,6 @@ The user approved the complete M1 scientific decision package without exceptions
 
 
 **BCC117 organism-state integration:** Validated compartment topology is now attachable to and retained by `OrganismStateAggregate`; its boundary structures must resolve against that organism's structure collection. This does not yet attach separate inventories or transport contracts to compartments. CI pending.
+
+
+**BCC118 requiredness correction:** Fm12 ion/pH homeostasis is no longer in the unconditional M1 founder machinery set. It remains available as an explicit profile-level requirement when supported by the selected phenotype and a complete physical/energetic contract. This implements decision K without assigning arbitrary ion transport or ATP costs. CI pending; see [BCC118](BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
