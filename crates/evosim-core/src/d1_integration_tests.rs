@@ -1171,9 +1171,9 @@ fn public_generic_transformation_dispatcher_binds_and_commits_explicit_atp_owner
             MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-atp-product").unwrap(), 1).unwrap(), quantity,
         ).unwrap()],
         vec![
-            TransformationConstituentBalance::new("C", quantity, quantity).unwrap(),
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap())).unwrap(),
             TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap())).unwrap(),
-            TransformationConstituentBalance::new("O", quantity, quantity).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap())).unwrap(),
         ],
         TransformationAtpEffect::new(
             AmountOfSubstanceMol::new(0.0).unwrap(),
@@ -1247,9 +1247,14 @@ fn public_generic_transformation_dispatcher_rejects_atp_underflow_without_partia
             "environment-source", PATCH, lactate.clone(), quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "acquired-destination", format!("{ORGANISM}/acquired"), lactate, quantity,
+            "acquired-destination", format!("{ORGANISM}/acquired"),
+            MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-atp-product").unwrap(), 1).unwrap(), quantity,
         ).unwrap()],
-        Vec::new(),
+        vec![
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap())).unwrap(),
+        ],
         TransformationAtpEffect::new(
             AmountOfSubstanceMol::new(1.0).unwrap(),
             AmountOfSubstanceMol::new(0.0).unwrap(),
