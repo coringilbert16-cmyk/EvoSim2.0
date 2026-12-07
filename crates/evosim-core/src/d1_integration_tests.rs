@@ -2720,3 +2720,122 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
     assert_eq!(result, Err(crate::runtime::RuntimeStateError::StaleSnapshot));
     assert_eq!(versioned.value(), &before);
 }
+
+
+#[test]
+fn integrated_d1_uptake_feeds_d2_fermentation_through_the_same_authoritative_state() {
+    // One run, one founder, one environment: D1 commits glucose into R6,
+    // then D2 consumes that exact R6 inventory and credits lactate + ATP.
+    let mut fixture = fixture_with_product_stock(true);
+    fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision.clone(),
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    ).unwrap();
+
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = r6_product_conversion_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:3").unwrap();
+    let mut request = request(
+        "request:integrated-d1-d2-fermentation",
+        R6_PRODUCT_CONVERSION,
+        format!("{ORGANISM}/R6/{GLUCOSE}"),
+        format!("{ORGANISM}/product-inventory/{LACTATE}"),
+    );
+    let mut execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
+    let extent = AmountOfSubstanceMol::new(0.25).unwrap();
+    let input_quantity = MaterialQuantity::Amount(extent);
+    let output_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
+    let transfer = TransformationMaterialTransfer::new_conversion(
+        "r6-glucose",
+        "lactate-product",
+        ORGANISM,
+        ORGANISM,
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap(),
+        input_quantity,
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+        output_quantity,
+    ).unwrap();
+    let mol = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
+    let proposal = TransformationProposal::new(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        basis.clone(),
+        input_quantity,
+        vec![transfer],
+        vec![
+            TransformationConstituentBalance::new("C", mol(1.5), mol(1.5)).unwrap(),
+            TransformationConstituentBalance::new("H", mol(3.0), mol(3.0)).unwrap(),
+            TransformationConstituentBalance::new("O", mol(1.5), mol(1.5)).unwrap(),
+        ],
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    ).unwrap();
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:integrated-d1-d2-fermentation").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:R6-glucose-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:C-H-O-balance").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-production").unwrap(),
+        ],
+        vec![
+            "conservation:carbon".into(),
+            "conservation:hydrogen".into(),
+            "conservation:oxygen".into(),
+            "accounting:ATP-yield-per-extent".into(),
+        ],
+        resulting.as_str(),
+        "evidence:integrated-D1-D2-test",
+        "order:integrated-D1-D2-test",
+    ).unwrap();
+
+    fixture.state.commit_r6_product_conversion(
+        &proposal,
+        resulting.clone(),
+        &mut request,
+        &mut execution,
+        transaction,
+    ).unwrap();
+
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Present(glucose_entries) = r6.contents() else {
+        panic!("R6 remains explicitly present after D1 and D2");
+    };
+    let remaining_glucose = glucose_entries.iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE)
+        .expect("D1 glucose inventory remains represented");
+    assert_eq!(remaining_glucose.quantity(), mol(0.375));
+
+    let products = organism.materials().product_inventory().contents();
+    let crate::organism::OrganismProductInventoryContents::Present(products) = products else {
+        panic!("product inventory remains explicitly present");
+    };
+    let lactate = products.iter()
+        .find(|entry| entry.material_id().as_str() == LACTATE)
+        .expect("D2 lactate product is credited");
+    assert_eq!(lactate.quantity(), mol(0.6));
+
+    assert_eq!(
+        organism.materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+    );
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(fixture.state.transactions().transactions().len(), 3);
+    assert_eq!(
+        request.latest_outcome(),
+        Some(crate::request::OperationRequestOutcome::Committed),
+    );
+}
