@@ -2359,7 +2359,7 @@ fn public_simulation_state_commits_d3_export_against_run_pinned_profile_and_cata
     let d3 = d3_capability_definition(&profile);
     let d3_transform = d3_transformation_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
-        CatalogVersionId::new("catalog:d3-integration:v1").unwrap(),
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
         vec![ProfileDefinition::new(profile.clone(), 1, vec![d1.clone(), d3.clone()]).unwrap()
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
