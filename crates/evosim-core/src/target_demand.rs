@@ -24,6 +24,7 @@ pub enum TargetDemandDomain {
 pub enum TargetDemandParameterKind {
     TargetAmount,
     CompositionFraction,
+    TargetCoefficient,
     CompositionBasis,
     RenewalMode,
     MachineryClass,
@@ -37,6 +38,7 @@ pub enum TargetDemandParameterKind {
 pub enum TargetDemandValue {
     MaterialQuantity(MaterialQuantity),
     Fraction(f64),
+    Coefficient(f64),
     Descriptor(String),
     Included(bool),
 }
@@ -80,8 +82,11 @@ impl TargetDemandParameter {
             (_, false) => return Err(TargetDemandError::ResolvedParameterMissingValue),
             (_, true) => {}
         }
+        if !role_is_valid_for_domain(domain, kind) {
+            return Err(TargetDemandError::InvalidParameterForDomain);
+        }
         if let Some(payload) = &value {
-            validate_payload(kind, subject.is_some(), payload, provenance.unit_symbol())?;
+            validate_payload(domain, kind, subject.is_some(), payload, provenance.unit_symbol())?;
         }
         Ok(Self { id, domain, kind, subject, status, value, provenance })
     }
@@ -98,7 +103,36 @@ impl TargetDemandParameter {
     }
 }
 
+fn role_is_valid_for_domain(
+    domain: TargetDemandDomain,
+    kind: TargetDemandParameterKind,
+) -> bool {
+    match domain {
+        TargetDemandDomain::R3FunctionalMachinery => matches!(kind,
+            TargetDemandParameterKind::TargetAmount
+                | TargetDemandParameterKind::CompositionFraction
+                | TargetDemandParameterKind::CompositionBasis
+                | TargetDemandParameterKind::RenewalMode
+                | TargetDemandParameterKind::MachineryClass),
+        TargetDemandDomain::PeptidoglycanSupport => matches!(kind,
+            TargetDemandParameterKind::TargetAmount
+                | TargetDemandParameterKind::CompositionFraction
+                | TargetDemandParameterKind::TargetCoefficient
+                | TargetDemandParameterKind::CompositionBasis
+                | TargetDemandParameterKind::RenewalMode
+                | TargetDemandParameterKind::PeptidoglycanChemotype
+                | TargetDemandParameterKind::BridgeDescriptor),
+        TargetDemandDomain::Membrane => matches!(kind,
+            TargetDemandParameterKind::TargetAmount
+                | TargetDemandParameterKind::CompositionFraction
+                | TargetDemandParameterKind::CompositionBasis
+                | TargetDemandParameterKind::RenewalMode
+                | TargetDemandParameterKind::LipidClass),
+    }
+}
+
 fn validate_payload(
+    domain: TargetDemandDomain,
     kind: TargetDemandParameterKind,
     has_subject: bool,
     value: &TargetDemandValue,
@@ -111,10 +145,13 @@ fn validate_payload(
                 MaterialQuantityBasis::Mass => "kg",
                 MaterialQuantityBasis::Count => "count",
             };
-            unit == expected && !has_subject
+            unit == expected && (has_subject == (domain == TargetDemandDomain::R3FunctionalMachinery))
         }
         (TargetDemandParameterKind::CompositionFraction, TargetDemandValue::Fraction(fraction)) => {
             unit == "1" && has_subject && fraction.is_finite() && (0.0..=1.0).contains(fraction)
+        }
+        (TargetDemandParameterKind::TargetCoefficient, TargetDemandValue::Coefficient(coefficient)) => {
+            unit == "1" && has_subject && coefficient.is_finite() && *coefficient >= 0.0
         }
         (TargetDemandParameterKind::CompositionBasis, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::RenewalMode, TargetDemandValue::Descriptor(value))
@@ -190,6 +227,7 @@ pub enum TargetDemandError {
     UnresolvedParameterHasValue,
     ResolvedParameterMissingValue,
     PayloadKindOrUnitMismatch,
+    InvalidParameterForDomain,
     DuplicateParameterId,
     DuplicateParameterSlot,
 }
@@ -204,6 +242,7 @@ impl std::fmt::Display for TargetDemandError {
             Self::UnresolvedParameterHasValue => f.write_str("unresolved target-demand parameter cannot carry a value"),
             Self::ResolvedParameterMissingValue => f.write_str("resolved target-demand parameter must carry a value"),
             Self::PayloadKindOrUnitMismatch => f.write_str("target-demand value kind, component scope or unit does not match its parameter role"),
+            Self::InvalidParameterForDomain => f.write_str("target-demand parameter role is not valid for its target domain"),
             Self::DuplicateParameterId => f.write_str("target-demand parameter IDs must be unique within a declaration"),
             Self::DuplicateParameterSlot => f.write_str("target-demand domain/role/subject slots must be unique"),
         }
