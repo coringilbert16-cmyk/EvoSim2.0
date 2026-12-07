@@ -203,11 +203,36 @@ fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefini
 }
 
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
-    generic_environment_to_acquired_definition_with_atp(
-        profile,
-        "mvs.test.environment_to_acquired",
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.environment_to_acquired").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only identity-preserving transfer from a patch into acquired material.",
+        vec![TransformationInputPort::new(
+            "environment-source",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            lactate.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-destination",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            lactate,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
         TransformationAtpSpecification::Neutral,
-    )
+    ).unwrap()
 }
 
 fn generic_environment_to_acquired_definition_with_atp(
@@ -1149,6 +1174,7 @@ fn public_generic_transformation_dispatcher_binds_and_commits_explicit_atp_owner
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:constituent-ledger").unwrap(),
             StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-credit").unwrap(),
         ],
         vec!["conservation:lactate-transfer-and-explicit-ATP-yield".into()],
@@ -1229,6 +1255,7 @@ fn public_generic_transformation_dispatcher_rejects_atp_underflow_without_partia
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:constituent-ledger").unwrap(),
             StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-debit").unwrap(),
         ],
         vec!["conservation:failed-ATP-debit-is-atomic".into()],
