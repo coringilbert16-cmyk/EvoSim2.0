@@ -1335,3 +1335,6 @@ The user approved the complete M1 scientific decision package (A–N; no excepti
 
 
 **BCC118 conditional homeostasis correction (2026-12-07):** Removed Fm12 ion/pH homeostasis from the unconditional M1 baseline machinery manifest. Profile-specific requirements may still include it when justified by the selected phenotype and complete mechanism/accounting evidence. This preserves passive water exchange as baseline and avoids requiring unsupported active regulation. Regression updated; CI pending. See [BCC118](research/BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
+
+
+**BCC119 — Positive T0 ATP presence gate (2026-12-07):** M1 founder readiness now blocks a zero/non-positive explicit ATP reserve and reports it under the EnergyReserve domain. Positive ATP clears only the presence gate; no numeric sufficiency threshold or bootstrap-feasibility claim is inferred. Tests cover zero and positive cases. CI pending; see [BCC119](research/BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
