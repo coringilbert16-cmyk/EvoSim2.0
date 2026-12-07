@@ -20,6 +20,7 @@ pub mod operation_execution;
 pub mod quantity;
 pub mod runtime;
 pub mod transaction;
+pub mod target_demand;
 pub mod transformation;
 pub mod request;
 
