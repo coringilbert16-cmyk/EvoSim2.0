@@ -8,6 +8,8 @@ use std::collections::HashSet;
 
 use crate::{
     capability::CapabilityRealizerDefinition,
+    organism::MaterialDefinitionReference,
+    quantity::MaterialQuantity,
     identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
     organism::FunctionalMachineryClass,
     transformation::TransformationDefinition,
@@ -28,6 +30,7 @@ pub struct ProfileDefinition {
     target_demand: Option<ProfileTargetDemandDeclaration>,
     required_target_demand_slots: Vec<TargetDemandSlot>,
     target_demand_route_bindings: Vec<TargetDemandRouteBinding>,
+    target_demand_seed_stock_bindings: Vec<TargetDemandSeedStockBinding>,
 }
 
 /// Binds one required constituent-material target slot to an exact required
@@ -78,6 +81,58 @@ impl TargetDemandRouteBinding {
     pub fn producer_id(&self) -> &TransformationDefinitionId { &self.producer_id }
     pub const fn producer_version(&self) -> u32 { self.producer_version }
     pub fn output_port_id(&self) -> &str { &self.output_port_id }
+}
+
+/// Allocates a profile-required constituent target to a finite, pre-existing
+/// abiotic T0 stock entry. The amount is an explicit reservation against the
+/// founder's acquired-material inventory; it does not create or duplicate stock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TargetDemandSeedStockBinding {
+    target_slot: TargetDemandSlot,
+    material: MaterialDefinitionReference,
+    allocated_quantity: MaterialQuantity,
+    evidence_reference: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetDemandSeedStockBindingError {
+    NonConstituentTargetSlot,
+    ZeroAllocation,
+    EmptyEvidenceReference,
+    TargetSlotNotRequired,
+    TargetDeclarationMissing,
+    TargetConstituentMissingOrUnresolved,
+    MaterialMismatch,
+    DuplicateTargetSlot,
+    ConflictingSupplyRoutes,
+}
+
+impl TargetDemandSeedStockBinding {
+    pub fn new(
+        target_slot: TargetDemandSlot,
+        material: MaterialDefinitionReference,
+        allocated_quantity: MaterialQuantity,
+        evidence_reference: impl Into<String>,
+    ) -> Result<Self, TargetDemandSeedStockBindingError> {
+        if target_slot.kind() != TargetDemandParameterKind::ConstituentMaterial {
+            return Err(TargetDemandSeedStockBindingError::NonConstituentTargetSlot);
+        }
+        let positive = match allocated_quantity {
+            MaterialQuantity::Amount(value) => value.value() > 0.0,
+            MaterialQuantity::Mass(value) => value.value() > 0.0,
+            MaterialQuantity::Count(value) => value > 0,
+        };
+        if !positive { return Err(TargetDemandSeedStockBindingError::ZeroAllocation); }
+        let evidence_reference = evidence_reference.into();
+        if evidence_reference.trim().is_empty() {
+            return Err(TargetDemandSeedStockBindingError::EmptyEvidenceReference);
+        }
+        Ok(Self { target_slot, material, allocated_quantity, evidence_reference })
+    }
+    pub fn target_slot(&self) -> &TargetDemandSlot { &self.target_slot }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn allocated_quantity(&self) -> MaterialQuantity { self.allocated_quantity }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
 }
 
 /// Exact capability definition required for a founder to satisfy profile readiness.
@@ -184,7 +239,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -253,6 +308,7 @@ impl ProfileDefinition {
             &self.required_transformation_dependencies,
         ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         Self::validate_target_demand_route_bindings(&transformations, &self.required_transformations, &self.required_target_demand_slots, self.target_demand.as_ref(), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
+        Self::validate_target_demand_seed_stock_bindings(&self.required_target_demand_slots, self.target_demand.as_ref(), &self.target_demand_route_bindings, &self.target_demand_seed_stock_bindings).map_err(ProfileCatalogError::InvalidTargetDemandSeedStockBinding)?;
         self.transformations = transformations;
         Ok(self)
     }
@@ -282,6 +338,7 @@ impl ProfileDefinition {
             &self.required_transformation_dependencies,
         ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         Self::validate_target_demand_route_bindings(&self.transformations, &required, &self.required_target_demand_slots, self.target_demand.as_ref(), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
+        Self::validate_target_demand_seed_stock_bindings(&self.required_target_demand_slots, self.target_demand.as_ref(), &self.target_demand_route_bindings, &self.target_demand_seed_stock_bindings).map_err(ProfileCatalogError::InvalidTargetDemandSeedStockBinding)?;
         self.required_transformations = required;
         Ok(self)
     }
@@ -362,6 +419,7 @@ impl ProfileDefinition {
             return Err(ProfileCatalogError::DuplicateTargetDemandDeclaration);
         }
         Self::validate_target_demand_route_bindings(&self.transformations, &self.required_transformations, &self.required_target_demand_slots, Some(&declaration), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
+        Self::validate_target_demand_seed_stock_bindings(&self.required_target_demand_slots, Some(&declaration), &self.target_demand_route_bindings, &self.target_demand_seed_stock_bindings).map_err(ProfileCatalogError::InvalidTargetDemandSeedStockBinding)?;
         self.target_demand = Some(declaration);
         Ok(self)
     }
@@ -383,6 +441,7 @@ impl ProfileDefinition {
             }
         }
         Self::validate_target_demand_route_bindings(&self.transformations, &self.required_transformations, &required, self.target_demand.as_ref(), &self.target_demand_route_bindings).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
+        Self::validate_target_demand_seed_stock_bindings(&required, self.target_demand.as_ref(), &self.target_demand_route_bindings, &self.target_demand_seed_stock_bindings).map_err(ProfileCatalogError::InvalidTargetDemandSeedStockBinding)?;
         self.required_target_demand_slots = required;
         Ok(self)
     }
@@ -401,12 +460,63 @@ impl ProfileDefinition {
             &self.transformations, &self.required_transformations,
             &self.required_target_demand_slots, self.target_demand.as_ref(), &bindings,
         ).map_err(ProfileCatalogError::InvalidTargetDemandRouteBinding)?;
+        Self::validate_target_demand_seed_stock_bindings(&self.required_target_demand_slots, self.target_demand.as_ref(), &bindings, &self.target_demand_seed_stock_bindings).map_err(ProfileCatalogError::InvalidTargetDemandSeedStockBinding)?;
         self.target_demand_route_bindings = bindings;
         Ok(self)
     }
 
     pub fn target_demand_route_bindings(&self) -> &[TargetDemandRouteBinding] {
         &self.target_demand_route_bindings
+    }
+
+    /// Attach explicit, quantity-bounded allocations from the existing abiotic
+    /// T0 stock inventory to required constituent targets.
+    pub fn with_target_demand_seed_stock_bindings(
+        mut self,
+        bindings: Vec<TargetDemandSeedStockBinding>,
+    ) -> Result<Self, ProfileCatalogError> {
+        Self::validate_target_demand_seed_stock_bindings(
+            &self.required_target_demand_slots, self.target_demand.as_ref(),
+            &self.target_demand_route_bindings, &bindings,
+        ).map_err(ProfileCatalogError::InvalidTargetDemandSeedStockBinding)?;
+        self.target_demand_seed_stock_bindings = bindings;
+        Ok(self)
+    }
+
+    pub fn target_demand_seed_stock_bindings(&self) -> &[TargetDemandSeedStockBinding] {
+        &self.target_demand_seed_stock_bindings
+    }
+
+    fn validate_target_demand_seed_stock_bindings(
+        required_slots: &[TargetDemandSlot],
+        declaration: Option<&ProfileTargetDemandDeclaration>,
+        route_bindings: &[TargetDemandRouteBinding],
+        bindings: &[TargetDemandSeedStockBinding],
+    ) -> Result<(), TargetDemandSeedStockBindingError> {
+        let mut slots = HashSet::new();
+        for binding in bindings {
+            if !required_slots.contains(binding.target_slot()) {
+                return Err(TargetDemandSeedStockBindingError::TargetSlotNotRequired);
+            }
+            if !slots.insert(binding.target_slot().clone()) {
+                return Err(TargetDemandSeedStockBindingError::DuplicateTargetSlot);
+            }
+            if route_bindings.iter().any(|route| route.target_slot() == binding.target_slot()) {
+                return Err(TargetDemandSeedStockBindingError::ConflictingSupplyRoutes);
+            }
+            let declaration = declaration.ok_or(TargetDemandSeedStockBindingError::TargetDeclarationMissing)?;
+            let parameter = declaration.parameters().iter().find(|parameter|
+                parameter.domain() == binding.target_slot().domain()
+                    && parameter.kind() == TargetDemandParameterKind::ConstituentMaterial
+                    && parameter.subject() == binding.target_slot().subject()
+            ).ok_or(TargetDemandSeedStockBindingError::TargetConstituentMissingOrUnresolved)?;
+            match parameter.value() {
+                Some(TargetDemandValue::MaterialReference(reference)) if parameter.is_execution_ready() && reference == binding.material() => {}
+                Some(TargetDemandValue::MaterialReference(_)) => return Err(TargetDemandSeedStockBindingError::MaterialMismatch),
+                _ => return Err(TargetDemandSeedStockBindingError::TargetConstituentMissingOrUnresolved),
+            }
+        }
+        Ok(())
     }
 
     fn validate_target_demand_route_bindings(
@@ -515,6 +625,7 @@ pub enum ProfileCatalogError {
     DuplicateTargetDemandDeclaration,
     DuplicateRequiredTargetDemandSlot(TargetDemandSlot),
     InvalidTargetDemandRouteBinding(TargetDemandRouteBindingError),
+    InvalidTargetDemandSeedStockBinding(TargetDemandSeedStockBindingError),
 }
 
 impl std::fmt::Display for ProfileCatalogError {
@@ -549,6 +660,7 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateTargetDemandDeclaration => f.write_str("profile version may contain only one target-demand declaration"),
             Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
             Self::InvalidTargetDemandRouteBinding(error) => write!(f, "target-demand route binding is invalid: {error:?}"),
+            Self::InvalidTargetDemandSeedStockBinding(error) => write!(f, "target-demand seed-stock binding is invalid: {error:?}"),
         }
     }
 }
