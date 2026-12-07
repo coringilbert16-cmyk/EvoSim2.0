@@ -1055,18 +1055,75 @@ mod tests {
             ).unwrap(),
             &profile_id,
         ).unwrap();
-        let declaration = ProfileTargetDemandDeclaration::new(profile_id.clone(), 1, vec![parameter]).unwrap();
+        let amount_slot = TargetDemandSlot::new(
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentRequiredAmount,
+            Some("FM-02|L-alanine".to_owned()),
+        ).unwrap();
+        let amount_parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:fm02-alanine:amount").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentRequiredAmount,
+            Some("FM-02|L-alanine".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialQuantity(
+                crate::quantity::MaterialQuantity::Mass(crate::quantity::MassKg::new(0.25).unwrap()),
+            )),
+            ParameterProvenance::new(
+                "kg", "approved target quantity", "constituent-specific required amount",
+                profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile_id.clone(), 1, vec![parameter, amount_parameter.clone()],
+        ).unwrap();
         let requirement = TransformationRequirement::new(producer.id().clone(), 3).unwrap();
         let binding = TargetDemandRouteBinding::new(
             slot.clone(), producer.id().clone(), 3, "output",
         ).unwrap();
-        let profile = ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
-            .with_transformations(vec![producer]).unwrap()
-            .with_required_transformations(vec![requirement]).unwrap()
-            .with_target_demand_declaration(declaration).unwrap()
-            .with_required_target_demand_slots(vec![slot.clone()]).unwrap()
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![producer.clone()]).unwrap()
+            .with_required_transformations(vec![requirement.clone()]).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap()
+            .with_required_target_demand_slots(vec![slot.clone(), amount_slot.clone()]).unwrap()
             .with_target_demand_route_bindings(vec![binding.clone()]).unwrap();
         assert_eq!(profile.target_demand_route_bindings(), std::slice::from_ref(&binding));
+
+        // A target demand in mol cannot be routed through a mass-basis output port.
+        let wrong_basis_parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:fm02-alanine:wrong-basis").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentRequiredAmount,
+            Some("FM-02|L-alanine".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialQuantity(
+                crate::quantity::MaterialQuantity::Amount(
+                    crate::quantity::AmountOfSubstanceMol::new(0.25).unwrap(),
+                ),
+            )),
+            ParameterProvenance::new(
+                "mol", "approved target quantity", "incompatible synthetic fixture basis",
+                profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let wrong_basis_declaration = ProfileTargetDemandDeclaration::new(
+            profile_id.clone(), 1, vec![
+                declaration.parameters()[0].clone(), wrong_basis_parameter,
+            ],
+        ).unwrap();
+        let wrong_basis_profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![producer.clone()]).unwrap()
+            .with_required_transformations(vec![requirement]).unwrap()
+            .with_target_demand_declaration(wrong_basis_declaration).unwrap()
+            .with_required_target_demand_slots(vec![slot.clone(), amount_slot]).unwrap();
+        assert!(matches!(
+            wrong_basis_profile.with_target_demand_route_bindings(vec![binding.clone()]),
+            Err(ProfileCatalogError::InvalidTargetDemandRouteBinding(
+                TargetDemandRouteBindingError::QuantityBasisMismatch
+            )),
+        ));
 
         let missing_manifest = ProfileDefinition::new(
             ProfileId::new("profile:target-route-missing-manifest").unwrap(), 1, Vec::new(),
