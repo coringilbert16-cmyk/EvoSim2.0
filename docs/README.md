@@ -334,3 +334,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC96 profile-scoped M1 target-demand declaration:** Adds symbolic, profile-version-pinned declaration slots for R3, peptidoglycan and membrane target parameters. Unresolved values and provenance remain explicit; no numerical composition or demand is selected. CI #47852793615 passed 292 Rust tests, formatting, Clippy and GUI build. See [BCC96](research/BALANCED-CLOSURE-CYCLE-96-PROFILE-SCOPED-M1-TARGET-DEMAND-DECLARATION.md).
+
+
+**BCC97 FM-01–FM-13 T0/first-cycle dependency audit:** Reconciles the qualitative founder gate and machinery contract: all thirteen FM classes are seeded at T0; D1 requires FM-01 boundary context and FM-02 acquisition; FM-02/FM-03 remain unranked for first renewal; FM-11 continuity and FM-08/09 structural maintenance remain explicit. No concrete route or renewal amount is selected. See [BCC97](research/BALANCED-CLOSURE-CYCLE-97-FM-SEEDING-FIRST-CYCLE-DEPENDENCY-AUDIT.md).
