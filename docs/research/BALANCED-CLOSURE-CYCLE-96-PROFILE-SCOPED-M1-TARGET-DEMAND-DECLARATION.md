@@ -72,3 +72,6 @@ The immediately preceding run #47852496569 exposed one test-fixture error: the R
 Verified code commit: `386eb377bc561cf2c4a1ce60c86f213ee2b11f50`. Documentation reconciliation follows separately and does not change the tested code.
 
 
+
+
+**BCC96 API precision follow-through:** Renamed the declaration-level readiness query to `all_declared_parameters_execution_ready`. This prevents a partially populated declaration from being mistaken for a complete target merely because all currently present slots are resolved. The per-parameter readiness check remains available. Code commit: `8fa032ba9e4a43790ecc50ae4cd0bbd9cf2a9ff3`; CI verification is pending.
