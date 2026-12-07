@@ -44,6 +44,8 @@ pub enum TransformationAccountingLocation {
     OrganismAcquiredMaterial,
     OrganismResourcePool(InternalResourceType),
     OrganismProductInventory,
+    /// Organism-owned dissolved solutes in the cytosol, separate from R1-R10.
+    OrganismCytosolicSolutes,
     AssembledStructure,
     EnvironmentalOutput,
     /// Environmental inventory with an explicitly declared physical phase.
