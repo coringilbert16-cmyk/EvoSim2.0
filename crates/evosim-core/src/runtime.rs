@@ -388,10 +388,13 @@ impl SimulationRuntimeState {
         &mut self,
         effect: &crate::transformation::TransformationPhaseVolumeEffect,
     ) -> Result<(), RuntimeStateError> {
+        if !self.world.patches().iter().any(|patch| patch.id().as_str() == effect.patch_owner_ref()) {
+            return Err(RuntimeStateError::SourceMaterialNotFound);
+        }
         match effect.disposition() {
-            TransformationPhaseVolumeDisposition::ExplicitNoEffect { .. } => return Ok(()),
+            TransformationPhaseVolumeDisposition::ExplicitNoEffect { .. } => Ok(()),
             TransformationPhaseVolumeDisposition::Unresolved { .. } => {
-                return Err(RuntimeStateError::PhaseVolumeEffectUnresolved);
+                Err(RuntimeStateError::PhaseVolumeEffectUnresolved)
             }
             TransformationPhaseVolumeDisposition::Supported { direction, magnitude, .. } => {
                 let patch_index = self.world.patches().iter()
