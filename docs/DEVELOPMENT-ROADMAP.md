@@ -1415,3 +1415,8 @@ Added a runtime-level success regression through `VersionedState::commit_d3_tran
 D3 now has a public `SimulationState::commit_d3_transformation` integration regression against run-pinned profile and material catalogs, in addition to runtime-level atomic material/energy commit tests. CI #47932189487 passed formatting, Clippy, 343 workspace tests and GUI typecheck/build. Synthetic evidence/quantities are test-only; actual M1 D3 remains profile-gated on approved transporter/response-law and T0 reserve evidence.
 
 D4's generic environmental-to-acquired-material atomic transfer path is already exercised by the public generic transformation dispatcher and insufficient-source rollback test. M1-specific D4 acquisition is not closed: exact source forms/versions, source persistence, local availability, compatible transporter/realizer and energetic effects remain unresolved. Do not add a second D4 engine or invent source identities.
+
+
+### D4 source-route evidence review
+
+Literature supports ATP-coupled GlnPQ uptake of glutamine/glutamate in *Lactococcus lactis* (PMIDs 15795228, 26553850) and ATP-dependent, not PMF-driven, phosphate uptake in *Streptococcus lactis* ML3 (PMID 3119562). Free cysteine remains unsafe as a persistent default: *L. lactis* MG1363 cysteine-transporter expression is conditional/uncertain (PMCID PMC7375092), and free cysteine can oxidize rapidly in oxygenated neutral-pH solutions (DOI 10.1111/mmi.14403). The generic D4 transaction already works; profile-specific source materials/realizers and energetic contracts require a reference-phenotype and cysteine-route decision. No source concentrations, speciation fractions or uptake costs are inferred.
