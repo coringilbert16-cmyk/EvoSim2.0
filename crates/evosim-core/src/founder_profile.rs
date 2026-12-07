@@ -24,6 +24,7 @@ pub enum FounderProfileError {
     CapabilityDefinitionNotFound,
     RequiredCapabilityMissing,
     RequiredCapabilityNotExpressed,
+    RequiredCapabilityDefinitionNotExecutionReady,
     RequiredCapabilityRealizerNotFunctional,
     RequiredMachineryClassMissing,
     RequiredMachineryClassNotFunctional,
@@ -43,6 +44,7 @@ impl std::fmt::Display for FounderProfileError {
             Self::CapabilityDefinitionNotFound => f.write_str("founder capability instance definition/version is absent from the resolved profile"),
             Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),
             Self::RequiredCapabilityNotExpressed => f.write_str("a required capability has no execution-ready, positive expression state at T0"),
+            Self::RequiredCapabilityDefinitionNotExecutionReady => f.write_str("a required capability lacks approved/derived accepted-substrate evidence or a versioned response-law reference"),
             Self::RequiredCapabilityRealizerNotFunctional => f.write_str("a required capability realizer is absent, impaired, or hosted by a nonfunctional structure at T0"),
             Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
             Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
@@ -138,6 +140,15 @@ pub fn validate_founder_profile(
                 && instance.definition_version() == required.definition_version()
                 && instance.profile_id() == profile.id()
         }).ok_or(FounderProfileError::RequiredCapabilityMissing)?;
+        let definition = profile.resolve_capability(
+            required.capability_id(), required.definition_version(),
+        ).ok_or(FounderProfileError::CapabilityDefinitionNotFound)?;
+        if !definition.accepted_substrates().is_execution_ready()
+            || definition.accepted_substrates().value().is_none_or(|substrates| substrates.is_empty())
+            || !definition.response_law().is_execution_ready()
+        {
+            return Err(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady);
+        }
         if !instance.expression().is_execution_ready()
             || !instance.expression().relative_abundance().is_some_and(|abundance| abundance > 0.0)
         {
