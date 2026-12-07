@@ -54,3 +54,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 **Status:** Audit complete. D1–D8 biological execution network remains incomplete; no milestone exit or viability claim follows.
 
 **Verification follow-through:** The shared phase-volume candidate staging now also has a two-patch all-or-none regression. Latest CI #2185 passed formatting, Clippy with warnings denied, all **278 workspace tests**, and GUI typecheck/build on `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`. This does not change the D1–D8 route-coverage findings above.
+
+
+**Verification follow-through:** CI #2193 passed formatting, Clippy with warnings denied, all **279 workspace tests**, and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Phase-volume verification now also includes an explicit synthetic phase transition and public replay rejection; this does not alter the D1–D8 coverage conclusions.
