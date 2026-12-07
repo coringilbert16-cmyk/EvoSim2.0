@@ -87,6 +87,8 @@ pub enum TransformationDependencyError {
     MaterialMismatch,
     QuantityBasisMismatch,
     AccountingLocationMismatch,
+    ProducerOutputAlreadyAssigned,
+    ConsumerInputAlreadyAssigned,
 }
 
 impl TransformationDependency {
@@ -194,10 +196,11 @@ impl ProfileDefinition {
                 });
             }
         }
-        for dependency in &self.required_transformation_dependencies {
-            Self::validate_transformation_dependency(&transformations, &self.required_transformations, dependency)
-                .map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
-        }
+        Self::validate_transformation_dependencies(
+            &transformations,
+            &self.required_transformations,
+            &self.required_transformation_dependencies,
+        ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         self.transformations = transformations;
         Ok(self)
     }
@@ -221,10 +224,11 @@ impl ProfileDefinition {
                 });
             }
         }
-        for dependency in &self.required_transformation_dependencies {
-            Self::validate_transformation_dependency(&self.transformations, &required, dependency)
-                .map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
-        }
+        Self::validate_transformation_dependencies(
+            &self.transformations,
+            &required,
+            &self.required_transformation_dependencies,
+        ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         self.required_transformations = required;
         Ok(self)
     }
@@ -245,13 +249,45 @@ impl ProfileDefinition {
         Ok(())
     }
 
+    fn validate_transformation_dependencies(
+        transformations: &[TransformationDefinition],
+        required: &[TransformationRequirement],
+        dependencies: &[TransformationDependency],
+    ) -> Result<(), TransformationDependencyError> {
+        let mut producer_outputs = HashSet::with_capacity(dependencies.len());
+        let mut consumer_inputs = HashSet::with_capacity(dependencies.len());
+        for dependency in dependencies {
+            let output_key = (
+                dependency.producer_id().clone(),
+                dependency.producer_version(),
+                dependency.output_port_id().to_owned(),
+            );
+            if !producer_outputs.insert(output_key) {
+                return Err(TransformationDependencyError::ProducerOutputAlreadyAssigned);
+            }
+            let input_key = (
+                dependency.consumer_id().clone(),
+                dependency.consumer_version(),
+                dependency.input_port_id().to_owned(),
+            );
+            if !consumer_inputs.insert(input_key) {
+                return Err(TransformationDependencyError::ConsumerInputAlreadyAssigned);
+            }
+            Self::validate_transformation_dependency(transformations, required, dependency)?;
+        }
+        Ok(())
+    }
+
     pub fn with_required_transformation_dependencies(mut self, dependencies: Vec<TransformationDependency>) -> Result<Self, ProfileCatalogError> {
         let mut seen = HashSet::with_capacity(dependencies.len());
         for dependency in &dependencies {
             if !seen.insert(dependency.clone()) { return Err(ProfileCatalogError::DuplicateRequiredTransformationDependency(dependency.clone())); }
-            Self::validate_transformation_dependency(&self.transformations, &self.required_transformations, dependency)
-                .map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         }
+        Self::validate_transformation_dependencies(
+            &self.transformations,
+            &self.required_transformations,
+            &dependencies,
+        ).map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         self.required_transformation_dependencies = dependencies;
         Ok(self)
     }
@@ -552,6 +588,58 @@ mod tests {
                 .with_required_transformation_dependencies(vec![dependency]),
             Err(ProfileCatalogError::InvalidRequiredTransformationDependency(
                 TransformationDependencyError::ProducerNotRequired
+            )),
+        ));
+    }
+
+    #[test]
+    fn profile_rejects_handoff_output_fanout_without_explicit_split_contract() {
+        let profile_id = ProfileId::new("profile:handoff-output-fanout").unwrap();
+        let producer = profile_test_transformation(&profile_id, "transformation:producer", 1);
+        let first_consumer = profile_test_transformation(&profile_id, "transformation:first-consumer", 1);
+        let second_consumer = profile_test_transformation(&profile_id, "transformation:second-consumer", 1);
+        let requirements = vec![
+            TransformationRequirement::new(producer.id().clone(), 1).unwrap(),
+            TransformationRequirement::new(first_consumer.id().clone(), 1).unwrap(),
+            TransformationRequirement::new(second_consumer.id().clone(), 1).unwrap(),
+        ];
+        let dependencies = vec![
+            TransformationDependency::new(producer.id().clone(), 1, "output", first_consumer.id().clone(), 1, "input").unwrap(),
+            TransformationDependency::new(producer.id().clone(), 1, "output", second_consumer.id().clone(), 1, "input").unwrap(),
+        ];
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_transformations(vec![producer, first_consumer, second_consumer]).unwrap()
+                .with_required_transformations(requirements).unwrap()
+                .with_required_transformation_dependencies(dependencies),
+            Err(ProfileCatalogError::InvalidRequiredTransformationDependency(
+                TransformationDependencyError::ProducerOutputAlreadyAssigned
+            )),
+        ));
+    }
+
+    #[test]
+    fn profile_rejects_handoff_input_fanin_without_explicit_merge_contract() {
+        let profile_id = ProfileId::new("profile:handoff-input-fanin").unwrap();
+        let first_producer = profile_test_transformation(&profile_id, "transformation:first-producer", 1);
+        let second_producer = profile_test_transformation(&profile_id, "transformation:second-producer", 1);
+        let consumer = profile_test_transformation(&profile_id, "transformation:consumer", 1);
+        let requirements = vec![
+            TransformationRequirement::new(first_producer.id().clone(), 1).unwrap(),
+            TransformationRequirement::new(second_producer.id().clone(), 1).unwrap(),
+            TransformationRequirement::new(consumer.id().clone(), 1).unwrap(),
+        ];
+        let dependencies = vec![
+            TransformationDependency::new(first_producer.id().clone(), 1, "output", consumer.id().clone(), 1, "input").unwrap(),
+            TransformationDependency::new(second_producer.id().clone(), 1, "output", consumer.id().clone(), 1, "input").unwrap(),
+        ];
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_transformations(vec![first_producer, second_producer, consumer]).unwrap()
+                .with_required_transformations(requirements).unwrap()
+                .with_required_transformation_dependencies(dependencies),
+            Err(ProfileCatalogError::InvalidRequiredTransformationDependency(
+                TransformationDependencyError::ConsumerInputAlreadyAssigned
             )),
         ));
     }
