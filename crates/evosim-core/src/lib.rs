@@ -1082,7 +1082,9 @@ impl<P: Clone> SimulationState<P> {
         {
             return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
         }
-        let environmental_owner = proposal.output_effects().first()
+        let environmental_owner = proposal.output_effects().iter()
+            .find(|effect| effect.material().material_id() == contract.lactate().material_id()
+                && effect.material().material_version() == contract.lactate().material_version())
             .map(|effect| effect.owner_ref().to_owned())
             .ok_or(TransformationExecutionCommitError::D3ContractMismatch)?;
         let (patch_id, sublocation) = environmental_owner.split_once('/')
