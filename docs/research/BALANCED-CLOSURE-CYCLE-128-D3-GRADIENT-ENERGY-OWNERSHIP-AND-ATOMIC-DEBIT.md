@@ -1,0 +1,55 @@
+# BCC128 — D3 gradient-energy ownership and atomic debit
+
+**Date:** 2026-12-07  
+**Status:** Contract boundary specified; runtime implementation remains open.
+
+## Problem
+
+BCC127 derives the electrochemical work associated with an outward proton amount:
+
+`W = Δμ(H⁺) × n(H⁺)`
+
+The result is currently a proposal-time quantity only. It is not owned by authoritative simulation state and cannot yet be debited by the transaction coordinator. Therefore the D3 lactate/proton material transfer must not be committed while silently discarding the associated electrochemical work.
+
+## Required state contract
+
+The D3 energy quantity must be represented as a distinct, finite, organism-owned electrochemical-gradient energy reserve, denominated in joules. It is not:
+
+- the ATP reserve (mol ATP);
+- an R1–R10 material pool;
+- a generic unlimited energy source;
+- an inferred ATP-equivalent or universal conversion factor.
+
+The reserve must be tied to the exact organism, profile, proton material definition/version, and authoritative snapshot/state revision from which the driving-force evidence was evaluated. Its quantity must be explicitly initialized or derived from approved profile/runtime evidence. Missing or unresolved initialization is a hard execution blocker, not zero-cost permission.
+
+## Atomic D3 commit requirements
+
+One D3 operation must stage and commit together:
+
+1. the declared lactate debit from the organism product/intermediate inventory;
+2. the declared proton debit from the cytosolic-solute inventory;
+3. equal identity/version-preserving lactate and proton credits to the same local environmental aqueous phase;
+4. the electrochemical-gradient energy debit, bounded by the current snapshot's evidence-derived available work;
+5. the matching request, execution, transaction, and state-revision publication.
+
+All effects must be staged against one candidate state and published all-or-none. Underflow, stale snapshot/evidence, material-version mismatch, phase mismatch, unsupported energy ownership, or any failed validation must publish none of them.
+
+## Evidence and refresh boundary
+
+The current `Δμ` evidence is snapshot-bound. A successful proton transfer changes the physical state to which that evidence applies. The same pre-commit value must not be reused for a subsequent export. A later D3 attempt requires refreshed post-commit driving-force evidence from the new state revision.
+
+This contract does not select a transporter, proton:lactate ratio, kinetic law, pH response, energy destination, or numerical reserve. Those remain profile-specific and require evidence. No energy conversion to ATP is implied.
+
+## Acceptance tests required before D3 is called executable
+
+- Positive, correctly pinned reserve permits only a debit no greater than evidenced available work.
+- Missing, unresolved, zero/insufficient, or stale reserve blocks execution.
+- Lactate and proton underflow each reject the whole candidate.
+- Material version, profile, organism, snapshot, and aqueous-phase mismatches reject the whole candidate.
+- Successful commit debits both intracellular owners, credits both exact environmental phase inventories, debits the energy reserve, and advances one shared state revision.
+- Every failed case leaves material inventories, energy reserve, request outcome, execution history, transaction registry, and state revision unchanged.
+- A second operation cannot reuse the first operation's stale gradient evidence.
+
+## Scope
+
+BCC128 specifies the missing owner and transaction boundary only. It does not claim D3 runtime execution, local pH/chemistry response, or M1 viability. The next implementation is the quantity-bearing state owner and its integration into the shared candidate-staging/atomic-commit path, followed by the acceptance tests above.
