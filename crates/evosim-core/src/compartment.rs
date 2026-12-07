@@ -9,7 +9,7 @@
 
 use std::collections::HashSet;
 
-use crate::{identity::CompartmentId, organism::{OrganismStructureContents, StructureId}};
+use crate::{identity::{CompartmentId, StructureId}, organism::OrganismStructureContents};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompartmentState {
@@ -30,9 +30,6 @@ impl CompartmentState {
         if label.trim().is_empty() {
             return Err(CompartmentTopologyError::EmptyLabel);
         }
-        if parent.is_none() && boundary_structure.is_some() {
-            return Err(CompartmentTopologyError::RootHasBoundary);
-        }
         if parent.is_some() && boundary_structure.is_none() {
             return Err(CompartmentTopologyError::NestedCompartmentMissingBoundary);
         }
@@ -50,7 +47,6 @@ pub enum CompartmentTopologyError {
     EmptyPresentTopology,
     EmptyLabel,
     DuplicateCompartmentId,
-    RootHasBoundary,
     NestedCompartmentMissingBoundary,
     ParentNotFound,
     SelfParent,
@@ -65,7 +61,6 @@ impl std::fmt::Display for CompartmentTopologyError {
             Self::EmptyPresentTopology => f.write_str("a present compartment topology must contain at least one compartment"),
             Self::EmptyLabel => f.write_str("compartment label must not be blank"),
             Self::DuplicateCompartmentId => f.write_str("compartment topology contains a duplicate compartment ID"),
-            Self::RootHasBoundary => f.write_str("a root compartment cannot declare an enclosing membrane boundary"),
             Self::NestedCompartmentMissingBoundary => f.write_str("a nested compartment requires an explicit boundary structure"),
             Self::ParentNotFound => f.write_str("compartment parent is absent from the same topology"),
             Self::SelfParent => f.write_str("a compartment cannot be its own parent"),
