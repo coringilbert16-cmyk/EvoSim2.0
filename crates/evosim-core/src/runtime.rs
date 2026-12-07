@@ -1091,6 +1091,44 @@ impl VersionedState<SimulationRuntimeState> {
         ).map_err(TransformationCommitError::Commit)
     }
 
+    /// Commit a D3 transformation with its gradient-energy debit staged
+    /// into the same candidate as all declared material/phase effects.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_d3_transformation_candidate(
+        &mut self,
+        expected_snapshot: &SnapshotId,
+        resulting_revision: SnapshotId,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+        atp_owner_ref: Option<&str>,
+        organism_id: &OrganismId,
+        contract: &D3ProtonCoupledExportContract,
+        gradient: &D3ProtonElectrochemicalGradientState,
+        proton_amount: AmountOfSubstanceMol,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<EnergyJoule, TransformationCommitError> {
+        if request.id() != proposal.request_id()
+            || request.definition_id() != definition.id()
+            || request.definition_version() != definition.version_label()
+        {
+            return Err(TransformationCommitError::RequestDefinitionMismatch);
+        }
+        let mut candidate = self.stage_transformation_effects_candidate(
+            expected_snapshot, definition, proposal, atp_owner_ref,
+        ).map_err(TransformationCommitError::Candidate)?;
+        let work = candidate.stage_d3_gradient_energy_debit(
+            organism_id, contract, gradient, expected_snapshot,
+            resulting_revision.clone(), proton_amount,
+        ).map_err(TransformationCommitError::Candidate)?;
+        self.commit(
+            expected_snapshot, resulting_revision, candidate,
+            request, execution, transaction,
+        ).map_err(TransformationCommitError::Commit)?;
+        Ok(work)
+    }
+
     /// Build a complete transformation candidate from the exact evaluated
     /// snapshot. The candidate is isolated until the caller publishes it with
     /// the shared AUD-089 commit coordinator.
