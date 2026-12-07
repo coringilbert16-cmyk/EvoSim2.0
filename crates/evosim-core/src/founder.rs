@@ -438,8 +438,7 @@ mod tests {
         ).unwrap();
         assert_eq!(
             validate_profile_target_demand_material_references(
-                &profile_id, 1, &profile_catalog, &exact_material_catalog,
-            ),
+                &profile_id, 1, &profile_catalog, &exact_material_catalog,\n                &[],\n            ),
             Ok(()),
         );
 
@@ -450,8 +449,7 @@ mod tests {
         ).unwrap();
         assert_eq!(
             validate_profile_target_demand_material_references(
-                &profile_id, 1, &profile_catalog, &wrong_material_catalog,
-            ),
+                &profile_id, 1, &profile_catalog, &wrong_material_catalog,\n                &[],\n            ),
             Err(FounderAssessmentError::TargetDemandMaterialReferenceNotFound),
         );
     }
@@ -488,7 +486,7 @@ mod tests {
         let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
         let material_catalog = MaterialCatalog::new(catalog_version, Vec::new(), Vec::new()).unwrap();
         assert_eq!(
-            validate_profile_target_demand_material_references(&profile_id, 1, &profile_catalog, &material_catalog),
+            validate_profile_target_demand_material_references(&profile_id, 1, &profile_catalog, &material_catalog, &[]),
             Err(FounderAssessmentError::TargetDemandIncomplete),
         );
     }
@@ -540,8 +538,7 @@ mod tests {
         ).unwrap();
         assert_eq!(
             validate_profile_target_demand_material_references(
-                &profile_id, 1, &profile_catalog, &material_catalog,
-            ),
+                &profile_id, 1, &profile_catalog, &material_catalog,\n                &[],\n            ),
             Err(FounderAssessmentError::TargetDemandRouteCoverageIncomplete),
         );
     }
