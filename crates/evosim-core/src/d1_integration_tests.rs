@@ -497,7 +497,7 @@ fn environment_configuration(
         ).unwrap()
     })).collect();
 
-    let material_metadata = PatchMaterialInventoryMetadata::new(
+    let glucose_metadata = PatchMaterialInventoryMetadata::new(
         PatchMaterialInventoryMetadataInput {
             patch_id: patch_id.clone(),
             material_id: glucose_id,
@@ -537,11 +537,13 @@ fn environment_configuration(
         }).unwrap()
     }).collect::<Vec<_>>();
 
+    let mut material_metadata = vec![glucose_metadata, lactate_metadata];
+    material_metadata.extend(second_material_metadata);
+
     EnvironmentConfiguration::new(metadata, vec![parameter], world)
         .with_patch_condition_metadata(conditions)
         .with_patch_phase_volume_metadata(phase_metadata)
-        .with_patch_material_inventory_metadata(vec![material_metadata, lactate_metadata])
-        .with_patch_material_inventory_metadata(second_material_metadata)
+        .with_patch_material_inventory_metadata(material_metadata)
 }
 
 fn founder_organism(
