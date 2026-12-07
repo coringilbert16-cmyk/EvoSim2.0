@@ -52,6 +52,8 @@ pub enum TargetDemandRouteBindingError {
     TargetSlotNotRequired,
     TargetDeclarationMissing,
     TargetConstituentMissingOrUnresolved,
+    TargetConstituentRequiredAmountMissingOrUnresolved,
+    QuantityBasisMismatch,
     ProducerNotRequired,
     ProducerDefinitionNotFound,
     OutputPortNotFound,
@@ -559,6 +561,25 @@ impl ProfileDefinition {
             ).ok_or(TargetDemandRouteBindingError::OutputPortNotFound)?;
             if !output.required() { return Err(TargetDemandRouteBindingError::OutputPortNotRequired); }
             if output.material() != target_material { return Err(TargetDemandRouteBindingError::MaterialMismatch); }
+            let required_amount_slot_present = required_slots.iter().any(|slot|
+                slot.domain() == binding.target_slot().domain()
+                    && slot.kind() == TargetDemandParameterKind::ConstituentRequiredAmount
+                    && slot.subject() == binding.target_slot().subject()
+            );
+            let required_amount = declaration.parameters().iter().find(|parameter|
+                parameter.domain() == binding.target_slot().domain()
+                    && parameter.kind() == TargetDemandParameterKind::ConstituentRequiredAmount
+                    && parameter.subject() == binding.target_slot().subject()
+            ).and_then(|parameter| match parameter.value() {
+                Some(TargetDemandValue::MaterialQuantity(quantity)) if parameter.is_execution_ready() => Some(*quantity),
+                _ => None,
+            }).ok_or(TargetDemandRouteBindingError::TargetConstituentRequiredAmountMissingOrUnresolved)?;
+            if !required_amount_slot_present {
+                return Err(TargetDemandRouteBindingError::TargetConstituentRequiredAmountMissingOrUnresolved);
+            }
+            if output.quantity_basis() != required_amount.basis() {
+                return Err(TargetDemandRouteBindingError::QuantityBasisMismatch);
+            }
             let endpoint = (binding.producer_id().clone(), binding.producer_version(), binding.output_port_id().to_owned());
             if !producer_outputs.insert(endpoint) {
                 return Err(TargetDemandRouteBindingError::ProducerOutputAlreadyAssigned);
