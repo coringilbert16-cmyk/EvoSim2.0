@@ -412,6 +412,59 @@ mod tests {
     }
 
     #[test]
+    fn founder_target_demand_preflight_rejects_unrouted_required_constituent_material() {
+        use crate::{
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::{CatalogVersionId, ParameterId},
+            material::MaterialCatalog,
+            profile::{ProfileCatalog, ProfileDefinition},
+            organism::MaterialDefinitionReference,
+            target_demand::{
+                ProfileTargetDemandDeclaration, TargetDemandDomain, TargetDemandParameter,
+                TargetDemandParameterKind, TargetDemandSlot, TargetDemandValue,
+            },
+        };
+        let profile_id = ProfileId::new("profile:unrouted-constituent").unwrap();
+        let material_id = MaterialDefinitionId::new("material:l-alanine").unwrap();
+        let slot = TargetDemandSlot::new(
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|L-alanine".to_owned()),
+        ).unwrap();
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:l-alanine").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|L-alanine".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(
+                MaterialDefinitionReference::new(material_id.clone(), 1).unwrap(),
+            )),
+            ParameterProvenance::new(
+                "1", "profile target evidence", "exact material identity", profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile_id.clone(), 1, vec![parameter]).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_target_demand_declaration(declaration).unwrap()
+            .with_required_target_demand_slots(vec![slot]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:unrouted-constituent").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let material_catalog = MaterialCatalog::new(
+            catalog_version,
+            vec![crate::material::MaterialDefinition::new(material_id, 1, "L-alanine").unwrap()],
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &profile_catalog, &material_catalog,
+            ),
+            Err(FounderAssessmentError::TargetDemandRouteCoverageIncomplete),
+        );
+    }
+
+    #[test]
     fn founder_target_demand_preflight_rejects_requirement_manifest_without_declaration() {
         use crate::{
             identity::CatalogVersionId,
@@ -1056,6 +1109,7 @@ pub enum FounderAssessmentError {
     TargetDemandMaterialReferenceNotFound,
     TargetDemandDeclarationMissing,
     TargetDemandIncomplete,
+    TargetDemandRouteCoverageIncomplete,
     InvalidSpatialState(EnvironmentError),
 }
 
@@ -1076,6 +1130,7 @@ impl std::fmt::Display for FounderAssessmentError {
             Self::TargetDemandMaterialReferenceNotFound => f.write_str("profile target-demand constituent material is absent from the run-pinned material catalog"),
             Self::TargetDemandDeclarationMissing => f.write_str("profile requires target-demand slots but has no target-demand declaration"),
             Self::TargetDemandIncomplete => f.write_str("profile target-demand declaration is missing required slots or contains unresolved required slots"),
+            Self::TargetDemandRouteCoverageIncomplete => f.write_str("one or more required constituent-material target slots have no exact required transformation-output route binding"),
             Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
         }
     }
@@ -1185,6 +1240,12 @@ fn validate_profile_target_demand_material_references(
         );
         if !completeness.is_complete_and_execution_ready() {
             return Err(FounderAssessmentError::TargetDemandIncomplete);
+        }
+        let uncovered_constituents = profile.required_target_demand_slots().iter()
+            .filter(|slot| slot.kind() == crate::target_demand::TargetDemandParameterKind::ConstituentMaterial)
+            .any(|slot| !profile.target_demand_route_bindings().iter().any(|binding| binding.target_slot() == slot));
+        if uncovered_constituents {
+            return Err(FounderAssessmentError::TargetDemandRouteCoverageIncomplete);
         }
     } else if !profile.required_target_demand_slots().is_empty() {
         return Err(FounderAssessmentError::TargetDemandDeclarationMissing);
