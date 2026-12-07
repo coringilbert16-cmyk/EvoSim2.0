@@ -696,6 +696,235 @@ impl<P: Clone> SimulationState<P> {
         Ok(receipt)
     }
 
+    /// Evaluate one generic transformation against this run's exact profile
+    /// and material catalogs, validate its transaction envelope, then stage
+    /// and publish all supported owner effects through the shared AUD-089 path.
+    ///
+    /// D1 and transformations with additional derived-state requirements may
+    /// retain specialized evaluators/adapters; they still use the same request,
+    /// transaction and atomic publication contract.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_transformation(
+        &mut self,
+        proposal: &TransformationProposal,
+        resulting_revision: SnapshotId,
+        atp_owner_ref: Option<&str>,
+        capability_owner_ref: Option<&str>,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), TransformationExecutionCommitError> {
+        if request.id() != proposal.request_id()
+            || request.definition_id() != proposal.definition_id()
+            || request.definition_version() != format!("v{}", proposal.definition_version())
+        {
+            return Err(TransformationExecutionCommitError::RequestProposalMismatch);
+        }
+
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(TransformationExecutionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(TransformationExecutionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(), profile_version,
+        ).ok_or(TransformationExecutionCommitError::ProfileDefinitionNotRetained {
+            profile_version,
+        })?;
+        let definition = profile.resolve_transformation(
+            request.definition_id(), request.definition_version(),
+        ).ok_or(TransformationExecutionCommitError::TransformationDefinitionNotInRunProfile)?;
+        if definition.profile_id() != self.run_configuration.profile_id() {
+            return Err(TransformationExecutionCommitError::DefinitionProfileMismatch);
+        }
+
+        // Preserve the legacy paired-transfer proposal API while routing both
+        // proposal forms through one independent-port staging implementation.
+        let normalized_proposal = if proposal.material_transfers().is_empty() {
+            proposal.clone()
+        } else {
+            let inputs = proposal.material_transfers().iter().map(|transfer| {
+                TransformationInputEffect::new(
+                    transfer.input_port_id(), transfer.source_owner_ref(),
+                    transfer.input_material().clone(), transfer.input_quantity(),
+                )
+            }).collect::<Result<Vec<_>, _>>()
+                .map_err(TransformationExecutionCommitError::Proposal)?;
+            let outputs = proposal.material_transfers().iter().map(|transfer| {
+                TransformationOutputEffect::new(
+                    transfer.output_port_id(), transfer.destination_owner_ref(),
+                    transfer.output_material().clone(), transfer.output_quantity(),
+                )
+            }).collect::<Result<Vec<_>, _>>()
+                .map_err(TransformationExecutionCommitError::Proposal)?;
+            TransformationProposal::new_with_port_effects(
+                proposal.request_id().clone(), proposal.definition_id().clone(),
+                proposal.definition_version(), proposal.snapshot_id().clone(),
+                proposal.extent(), inputs, outputs,
+                proposal.constituent_balances().to_vec(), proposal.atp_effect(),
+            ).map_err(TransformationExecutionCommitError::Proposal)?
+        };
+
+        let material_catalog = self.material_catalog.as_ref()
+            .ok_or(TransformationExecutionCommitError::MaterialCatalogNotRetained)?;
+        let mut validate_material = |material_id: &MaterialDefinitionId, material_version: u32| {
+            if material_catalog.resolve_definition(material_id, material_version).is_none() {
+                Err(TransformationExecutionCommitError::MaterialDefinitionNotInRunCatalog {
+                    material_id: material_id.clone(), material_version,
+                })
+            } else {
+                Ok(())
+            }
+        };
+        for transfer in normalized_proposal.material_transfers() {
+            validate_material(transfer.input_material().material_id(), transfer.input_material().material_version())?;
+            validate_material(transfer.output_material().material_id(), transfer.output_material().material_version())?;
+        }
+        for effect in normalized_proposal.input_effects() {
+            validate_material(effect.material().material_id(), effect.material().material_version())?;
+        }
+        for effect in normalized_proposal.output_effects() {
+            validate_material(effect.material().material_id(), effect.material().material_version())?;
+        }
+
+        let capability_organism = if definition.required_capabilities().is_empty() {
+            if capability_owner_ref.is_some() {
+                return Err(TransformationExecutionCommitError::UnexpectedCapabilityOwner);
+            }
+            None
+        } else {
+            let owner_ref = capability_owner_ref
+                .ok_or(TransformationExecutionCommitError::CapabilityOwnerRequired)?;
+            Some(self.runtime_state.value().organisms().iter().find(|organism| {
+                organism.organism_id().as_str() == owner_ref
+            }).ok_or(TransformationExecutionCommitError::CapabilityOwnerNotFound)?)
+        };
+        let mut context = TransformationEvaluationContext::new(
+            self.run_configuration.profile_id(),
+            normalized_proposal.snapshot_id(),
+            Some(material_catalog),
+        ).with_profile_definition(profile)
+            .with_profile_version(profile_version);
+        if let Some(organism) = capability_organism {
+            context = context.with_organism(organism);
+        }
+        let evaluation = TransformationEngine::evaluate(
+            definition,
+            request,
+            &context,
+            TransformationRuleResult::proposed(normalized_proposal.clone()),
+        );
+        if !evaluation.is_proposed() {
+            return Err(TransformationExecutionCommitError::EvaluationRejected(
+                evaluation.reason().unwrap_or(TransformationEvaluationReason::InvalidRuleResult),
+            ));
+        }
+
+        if execution.request_id() != request.id()
+            || execution.evaluation_context_reference() != normalized_proposal.snapshot_id().as_str()
+            || transaction.request_id() != request.id()
+            || transaction.operation_execution_id() != execution.id()
+            || transaction.definition_id() != definition.id()
+            || transaction.definition_version() != definition.version_label()
+            || transaction.state_basis_reference() != normalized_proposal.snapshot_id().as_str()
+            || transaction.resulting_state_reference() != resulting_revision.as_str()
+            || transaction.conservation_accounting_references().is_empty()
+        {
+            return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
+        }
+
+        let resolved = self.runtime_state.value()
+            .resolve_transformation_effect_owners(definition, &normalized_proposal)
+            .map_err(TransformationExecutionCommitError::OwnerResolution)?;
+        let mut required_scopes: Vec<(CommitScopeDomain, String)> = Vec::new();
+        let mut structure_changed = false;
+        let mut material_changes_required = 0usize;
+        let mut add_scope = |domain: CommitScopeDomain, reference: String| {
+            if !required_scopes.iter().any(|(existing_domain, existing_reference)| {
+                *existing_domain == domain && *existing_reference == reference
+            }) {
+                required_scopes.push((domain, reference));
+            }
+        };
+        let owner_scope = |owner: ResolvedTransformationOwner<'_>| -> (CommitScopeDomain, String) {
+            match owner {
+                ResolvedTransformationOwner::EnvironmentalPatch(patch) => (
+                    CommitScopeDomain::Environment, patch.id().as_str().to_owned(),
+                ),
+                ResolvedTransformationOwner::Organism(organism) => (
+                    CommitScopeDomain::Organism, organism.organism_id().as_str().to_owned(),
+                ),
+                ResolvedTransformationOwner::Structure { organism, .. } => (
+                    CommitScopeDomain::Organism, organism.organism_id().as_str().to_owned(),
+                ),
+            }
+        };
+        for (port_id, owner) in &resolved.inputs {
+            let port = definition.inputs().iter().find(|port| port.id() == port_id)
+                .ok_or(TransformationExecutionCommitError::TransactionRecordMismatch)?;
+            if matches!(
+                port.disposition(),
+                TransformationInputDisposition::Consumed | TransformationInputDisposition::Transferred
+            ) {
+                let (domain, reference) = owner_scope(*owner);
+                add_scope(domain, reference);
+                material_changes_required += 1;
+                structure_changed |= matches!(port.location(), TransformationAccountingLocation::AssembledStructure);
+            }
+        }
+        for (port_id, owner) in &resolved.outputs {
+            let port = definition.outputs().iter().find(|port| port.id() == port_id)
+                .ok_or(TransformationExecutionCommitError::TransactionRecordMismatch)?;
+            let (domain, reference) = owner_scope(*owner);
+            add_scope(domain, reference);
+            material_changes_required += 1;
+            structure_changed |= matches!(port.location(), TransformationAccountingLocation::AssembledStructure);
+        }
+        if !normalized_proposal.atp_effect().is_neutral() {
+            let owner_ref = atp_owner_ref.ok_or(TransformationExecutionCommitError::TransactionRecordMismatch)?;
+            let (organism_id, sublocation) = owner_ref.split_once('/')
+                .ok_or(TransformationExecutionCommitError::TransactionRecordMismatch)?;
+            if sublocation != "atp" {
+                return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
+            }
+            add_scope(CommitScopeDomain::Organism, organism_id.to_owned());
+        }
+        for (domain, reference) in required_scopes {
+            if !transaction.commit_scope().iter().any(|scope| {
+                scope.domain() == domain && scope.reference() == reference
+            }) {
+                return Err(TransformationExecutionCommitError::MissingCommitScope { domain, reference });
+            }
+        }
+        if transaction.state_changes().iter().filter(|change| {
+            change.domain() == StateChangeDomain::MaterialInventory
+        }).count() < material_changes_required
+            || (structure_changed && !transaction.state_changes().iter().any(|change| {
+                change.domain() == StateChangeDomain::Structure
+            }))
+            || (!normalized_proposal.constituent_balances().is_empty()
+                && !transaction.state_changes().iter().any(|change| {
+                    change.domain() == StateChangeDomain::Constituent
+                }))
+            || (!normalized_proposal.atp_effect().is_neutral()
+                && !transaction.state_changes().iter().any(|change| {
+                    change.domain() == StateChangeDomain::Energy
+                }))
+        {
+            return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
+        }
+
+        self.runtime_state.commit_transformation_candidate(
+            normalized_proposal.snapshot_id(),
+            resulting_revision,
+            definition,
+            &normalized_proposal,
+            atp_owner_ref,
+            request,
+            execution,
+            transaction,
+        ).map_err(TransformationExecutionCommitError::Staging)
+    }
+
     /// Publish one fully validated cross-owner candidate through the AUD-089 commit boundary.
     pub fn commit_runtime_state(
         &mut self,
