@@ -36,7 +36,8 @@ mod tests {
         organism::{
             AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
             BiologicalConditionState, FunctionalRealizerState, InternalResourceType,
-            OrganismConditionState, OrganismInformationState, OrganismMachineryState,
+            HeritableInformationState, InformationIntegrity, MaterialDefinitionReference,
+            OrganismConditionState, OrganismInformationContents, OrganismInformationState, OrganismMachineryState,
             OrganismMaterialState, OrganismResourceState, OrganismStructureState,
             PeptidoglycanCarrierContents, ResourcePoolContents, ResourcePoolState,
             StructureComposition, StructureState, StructuralFunction, StructuralIntegrity,
@@ -170,6 +171,23 @@ mod tests {
         ).unwrap();
 
         let original = partial_m1_organism();
+        let carrier_reference = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:heritable-carrier").unwrap(), 1,
+        ).unwrap();
+        let resources = original.materials().resources().with_pool_contents(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![material_entry(
+                "material:heritable-carrier", MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+            )]),
+        ).unwrap();
+        let materials = OrganismMaterialState::new(
+            resources, original.materials().acquired_material().clone(),
+        ).unwrap();
+        let structures = OrganismStructureState::new(
+            original.structures().structures().clone(),
+            original.structures().pg_carrier().clone(),
+            &materials,
+        ).unwrap();
         let instance = crate::capability::CapabilityInstanceState::new(
             &definition,
             StructureId::new("structure:membrane").unwrap(),
@@ -179,17 +197,20 @@ mod tests {
         ).unwrap();
         let machinery = original.machinery().clone()
             .with_capability_instances(vec![instance]).unwrap();
+        let genome_id = GenomeId::new("genome:t0-readiness").unwrap();
+        let genome_version = GenomeVersionId::new("genome-version:t0-readiness").unwrap();
+        let heritable = HeritableInformationState::new(
+            genome_id.clone(), genome_version.clone(), InformationIntegrity::Intact,
+            vec![carrier_reference.clone()],
+        ).unwrap();
         let information = OrganismInformationState::new(
-            OrganismInformationContents::Unresolved, original.materials(),
+            OrganismInformationContents::Present(heritable), &materials,
         ).unwrap().with_profile_binding(GenomeProfileBinding::new(
-            GenomeId::new("genome:t0-readiness").unwrap(),
-            GenomeVersionId::new("genome-version:t0-readiness").unwrap(),
-            profile_id.clone(),
+            genome_id, genome_version, profile_id.clone(),
         )).unwrap();
         let organism = OrganismStateAggregate::new(
             original.organism_id().clone(), original.spatial_state().clone(),
-            original.materials().clone(), original.structures().clone(),
-            machinery, information, original.condition().clone(),
+            materials, structures, machinery, information, original.condition().clone(),
         ).unwrap();
         let provenance = FounderSeedProvenance::new(FounderSeedProvenanceContents::Present(vec![
             FounderMaterialProvenance::new(
@@ -198,6 +219,10 @@ mod tests {
             ),
             FounderMaterialProvenance::new(
                 MaterialDefinitionReference::new(MaterialDefinitionId::new("material:membrane-composition").unwrap(), 1).unwrap(),
+                FounderMaterialOrigin::BiologicalFounderSeed,
+            ),
+            FounderMaterialProvenance::new(
+                carrier_reference,
                 FounderMaterialOrigin::BiologicalFounderSeed,
             ),
         ])).unwrap();
