@@ -4,6 +4,8 @@
 **Scientific authority:** Live tldraw board, especially **03 — Reactions Foundation**, **02 — Shared Material System**, **14.4–14.5 — Transformations & Processes**, and the initial MVS transformation cards.  
 **Decision IDs:** EVO-TRANS-001, EVO-TRANS-HIER-001, EVO-MAT-001, EVO-MAT-002, EVO-ENER-001, EVO-EVOL-001.
 
+**Profile wiring implementation note (2026-12-07):** BCC103–BCC105 now provide generic profile-owned required-transformation manifests, exact producer-output → consumer-input handoff declarations, and unique handoff endpoint enforcement. These contracts can express and validate an approved route graph when exact definitions and ports are populated. They do not populate the D1–D7 matrix, choose source identities, resolve input origins, or establish quantity/energy sufficiency. The register remains **definition-level relationship population IN PROGRESS**; no biological route closure is implied. See [BCC103](BALANCED-CLOSURE-CYCLE-103-PROFILE-OWNED-REQUIRED-TRANSFORMATIONS.md), [BCC104](BALANCED-CLOSURE-CYCLE-104-EXPLICIT-PROFILE-TRANSFORMATION-HANDOFFS.md), and [BCC105](BALANCED-CLOSURE-CYCLE-105-UNAMBIGUOUS-TRANSFORMATION-HANDOFF-ENDPOINTS.md).
+
 ## 1. Purpose and scope
 
 This is the working register for connecting the approved transformation architecture to material resources, biological capabilities/dependencies, structures, ATP, environmental conditions and higher-level processes. It is a linked matrix, not a second specification or execution engine. The universal transformation contract remains authoritative for every individual definition.
