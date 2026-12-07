@@ -590,7 +590,7 @@ pub enum TransformationPhaseVolumeDirection { Increase, Decrease }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TransformationPhaseVolumeDisposition {
-    Supported { direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, physical_basis: String, provenance: String },
+    Supported { direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, state_change_reference: String, physical_basis: String, provenance: String },
     ExplicitNoEffect { evidence: String },
     Unresolved { reason: String },
 }
@@ -604,14 +604,15 @@ pub struct TransformationPhaseVolumeEffect {
 }
 
 impl TransformationPhaseVolumeEffect {
-    pub fn supported(patch_owner_ref: impl Into<String>, category: TransformationPhaseVolumeCategory, direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, physical_basis: impl Into<String>, provenance: impl Into<String>) -> Result<Self, TransformationProposalError> {
+    pub fn supported(patch_owner_ref: impl Into<String>, category: TransformationPhaseVolumeCategory, direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, state_change_reference: impl Into<String>, physical_basis: impl Into<String>, provenance: impl Into<String>) -> Result<Self, TransformationProposalError> {
         let patch_owner_ref = patch_owner_ref.into();
+        let state_change_reference = state_change_reference.into();
         let physical_basis = physical_basis.into();
         let provenance = provenance.into();
-        if patch_owner_ref.trim().is_empty() || physical_basis.trim().is_empty() || provenance.trim().is_empty() || magnitude.value() <= 0.0 {
+        if patch_owner_ref.trim().is_empty() || state_change_reference.trim().is_empty() || physical_basis.trim().is_empty() || provenance.trim().is_empty() || magnitude.value() <= 0.0 {
             return Err(TransformationProposalError::InvalidPhaseVolumeEffect);
         }
-        Ok(Self { patch_owner_ref, category, disposition: TransformationPhaseVolumeDisposition::Supported { direction, magnitude, physical_basis, provenance } })
+        Ok(Self { patch_owner_ref, category, disposition: TransformationPhaseVolumeDisposition::Supported { direction, magnitude, state_change_reference, physical_basis, provenance } })
     }
     pub fn explicit_no_effect(patch_owner_ref: impl Into<String>, category: TransformationPhaseVolumeCategory, evidence: impl Into<String>) -> Result<Self, TransformationProposalError> {
         let patch_owner_ref = patch_owner_ref.into();
