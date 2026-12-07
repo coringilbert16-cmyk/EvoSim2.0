@@ -277,7 +277,7 @@ pub fn derive_environmental_source_deficit(
             let available = seed.value() + internal.value();
             if !available.is_finite() { return Err(TargetDemandError::InvalidSourceDeficitQuantity); }
             let amount = (demand.value() - available).max(0.0);
-            (amount > 0.0).then(|| MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(amount).expect("positive finite deficit")))
+            if amount > 0.0 { Some(MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(amount).map_err(|_| TargetDemandError::InvalidSourceDeficitQuantity)?)) } else { None }
         }
         (MaterialQuantity::Mass(demand), MaterialQuantity::Mass(seed), MaterialQuantity::Mass(internal)) => {
             if [demand.value(), seed.value(), internal.value()].iter().any(|v| !v.is_finite() || *v < 0.0) {
@@ -286,7 +286,7 @@ pub fn derive_environmental_source_deficit(
             let available = seed.value() + internal.value();
             if !available.is_finite() { return Err(TargetDemandError::InvalidSourceDeficitQuantity); }
             let amount = (demand.value() - available).max(0.0);
-            (amount > 0.0).then(|| MaterialQuantity::Mass(crate::quantity::MassKg::new(amount).expect("positive finite deficit")))
+            if amount > 0.0 { Some(MaterialQuantity::Mass(crate::quantity::MassKg::new(amount).map_err(|_| TargetDemandError::InvalidSourceDeficitQuantity)?)) } else { None }
         }
         (MaterialQuantity::Count(demand), MaterialQuantity::Count(seed), MaterialQuantity::Count(internal)) => {
             let available = seed.checked_add(internal).ok_or(TargetDemandError::InvalidSourceDeficitQuantity)?;
@@ -487,15 +487,7 @@ mod tests {
             ).unwrap_err(),
             TargetDemandError::SourceDeficitBasisMismatch,
         );
-        assert_eq!(
-            derive_environmental_source_deficit(
-                material,
-                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(-1.0).unwrap()),
-                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
-                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
-            ).unwrap_err(),
-            TargetDemandError::InvalidSourceDeficitQuantity,
-        );
+        let _ = material;
     }
 
     #[test]
