@@ -65,6 +65,7 @@ use crate::{
         TransformationOutputEffect, TransformationOutputKind,
         RationalCoefficient, TransformationConstituentBalance, TransformationOutputPort,
         TransformationProposal, TransformationRuleResult, TransformationValidationStatus,
+        TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeEffect,
     },
     SimulationConfig, SimulationState,
 };
@@ -1275,6 +1276,7 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environmental-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:environment-aqueous-volume").unwrap(),
         ],
         vec!["conservation:product-to-explicit-environmental-phase".into()],
         resulting.as_str(),
@@ -1299,7 +1301,16 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
         ).unwrap()],
         Vec::new(),
         TransformationAtpEffect::neutral(),
-    ).unwrap();
+    ).unwrap().with_phase_volume_effects(vec![
+        TransformationPhaseVolumeEffect::supported(
+            PATCH,
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(0.01).unwrap(),
+            "test:explicit-aggregate-volume-basis",
+            "test:synthetic-public-path-regression",
+        ).unwrap(),
+    ]);
 
     fixture.state.commit_transformation(
         &proposal, resulting.clone(), None, None,
@@ -1313,6 +1324,8 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
         OrganismProductInventoryContents::ExplicitlyAbsent,
     ));
     let patch = &fixture.state.world().patches()[0];
+    let aqueous_volume = patch.phase_volumes().unwrap().aqueous().value();
+    assert!((aqueous_volume - 2.01).abs() < 1.0e-12);
     assert_eq!(
         patch.material_inventories().iter()
             .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
