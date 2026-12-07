@@ -2702,6 +2702,38 @@ mod tests {
     }
 
     #[test]
+    fn supported_phase_transition_updates_source_and_destination_categories_together() {
+        let mut runtime = SimulationRuntimeState::new(world_with_phase_volumes());
+        let before = runtime.world().patches()[0].phase_volumes().unwrap().occupied_volume().unwrap().value();
+        let source = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:0",
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Decrease,
+            VolumeCubicMetre::new(0.05).unwrap(),
+            "change:phase-transition-aqueous",
+            "test:explicit-volume-preserving-phase-transition",
+            "test:synthetic-phase-transition",
+        ).unwrap();
+        let destination = crate::transformation::TransformationPhaseVolumeEffect::supported(
+            "patch:0",
+            TransformationPhaseVolumeCategory::OrganicParticles,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(0.05).unwrap(),
+            "change:phase-transition-organic",
+            "test:explicit-volume-preserving-phase-transition",
+            "test:synthetic-phase-transition",
+        ).unwrap();
+
+        runtime.stage_transformation_phase_volume_effects(&[source, destination]).unwrap();
+
+        let volumes = runtime.world().patches()[0].phase_volumes().unwrap();
+        assert!((volumes.aqueous().value() - 0.15).abs() < 1.0e-12);
+        assert!((volumes.organic_particles().value() - 0.10).abs() < 1.0e-12);
+        let after = volumes.occupied_volume().unwrap().value();
+        assert!((after - before).abs() < 1.0e-12);
+    }
+
+    #[test]
     fn multi_patch_phase_volume_staging_is_all_or_none() {
         let mut runtime = SimulationRuntimeState::new(world_with_two_phase_volume_patches());
         let before = runtime.world().clone();
