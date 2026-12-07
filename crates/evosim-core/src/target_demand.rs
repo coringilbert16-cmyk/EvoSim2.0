@@ -569,7 +569,7 @@ mod tests {
         ).unwrap();
         let declaration = ProfileTargetDemandDeclaration::new(profile, 1, vec![unresolved]).unwrap();
         let required = TargetDemandSlot::new(TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::PeptidoglycanChemotype, None).unwrap();
-        let completeness = declaration.assess_completeness_against(&[required.clone()]);
+        let completeness = declaration.assess_completeness_against(std::slice::from_ref(&required));
         assert!(completeness.missing_slots().is_empty());
         assert_eq!(completeness.unresolved_slots(), &[required]);
         assert!(!completeness.is_complete_and_execution_ready());
