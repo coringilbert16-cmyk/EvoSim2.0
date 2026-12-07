@@ -304,6 +304,76 @@ mod tests {
         assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 13);
     }
 
+
+    #[test]
+    fn integrated_founder_assessment_validates_target_materials_against_run_catalog() {
+        use crate::{
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::CatalogVersionId,
+            material::{MaterialCatalog, MaterialDefinition},
+            organism::MaterialDefinitionReference,
+            profile::{ProfileCatalog, ProfileDefinition},
+            target_demand::{
+                ProfileTargetDemandDeclaration, TargetDemandDomain,
+                TargetDemandParameter, TargetDemandParameterKind, TargetDemandValue,
+            },
+        };
+
+        let profile_id = ProfileId::new("profile:m1").unwrap();
+        let material_id = MaterialDefinitionId::new("material:l-alanine").unwrap();
+        let parameter = TargetDemandParameter::new(
+            crate::identity::ParameterId::new("demand:r3:constituent:l-alanine").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|L-alanine".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(
+                MaterialDefinitionReference::new(material_id.clone(), 1).unwrap(),
+            )),
+            ParameterProvenance::new(
+                "1",
+                "profile target evidence",
+                "exact material reference for selected component",
+                profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile_id.clone(), 1, vec![parameter],
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new())
+            .unwrap()
+            .with_target_demand_declaration(declaration)
+            .unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:m1:v1").unwrap();
+        let profile_catalog = ProfileCatalog::new(
+            catalog_version.clone(), vec![profile],
+        ).unwrap();
+        let exact_material_catalog = MaterialCatalog::new(
+            catalog_version.clone(),
+            vec![MaterialDefinition::new(material_id.clone(), 1, "L-alanine").unwrap()],
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &profile_catalog, &exact_material_catalog,
+            ),
+            Ok(()),
+        );
+
+        let wrong_material_catalog = MaterialCatalog::new(
+            catalog_version,
+            vec![MaterialDefinition::new(material_id, 2, "L-alanine v2").unwrap()],
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &profile_catalog, &wrong_material_catalog,
+            ),
+            Err(FounderAssessmentError::TargetDemandMaterialReferenceNotFound),
+        );
+    }
+
     #[test]
     fn integrated_profile_success_does_not_clear_unresolved_bootstrap_gate() {
         let assessment = IntegratedFounderBatchAssessment {
@@ -921,6 +991,7 @@ pub enum FounderAssessmentError {
         actual: CatalogVersionId,
     },
     FounderProvenance(FounderProvenanceError),
+    TargetDemandMaterialReferenceNotFound,
     InvalidSpatialState(EnvironmentError),
 }
 
@@ -938,6 +1009,7 @@ impl std::fmt::Display for FounderAssessmentError {
                 "founder assessment requires catalog {expected}, but received {actual}"
             ),
             Self::FounderProvenance(error) => write!(f, "founder provenance validation failed: {error}"),
+            Self::TargetDemandMaterialReferenceNotFound => f.write_str("profile target-demand constituent material is absent from the run-pinned material catalog"),
             Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
         }
     }
@@ -1030,6 +1102,22 @@ pub fn assess_founder_batch(
 }
 
 
+fn validate_profile_target_demand_material_references(
+    profile_id: &ProfileId,
+    profile_version: u32,
+    profile_catalog: &crate::profile::ProfileCatalog,
+    material_catalog: &MaterialCatalog,
+) -> Result<(), FounderAssessmentError> {
+    let Some(profile) = profile_catalog.resolve_profile(profile_id, profile_version) else {
+        return Ok(());
+    };
+    if let Some(declaration) = profile.target_demand_declaration() {
+        declaration.validate_against_material_catalog(material_catalog)
+            .map_err(|_| FounderAssessmentError::TargetDemandMaterialReferenceNotFound)?;
+    }
+    Ok(())
+}
+
 /// Integrated pre-publication assessment that evaluates the M1 baseline and
 /// exact run-pinned genome/profile/capability compatibility for the same
 /// founder batch. This closes a validation-integration gap without claiming
@@ -1079,6 +1167,14 @@ pub fn assess_founder_batch_integrated(
         seeds,
     )?;
     let profile_version = run.profile_version();
+    if let Some(version) = profile_version {
+        validate_profile_target_demand_material_references(
+            run.profile_id(),
+            version,
+            profile_catalog,
+            material_catalog,
+        )?;
+    }
     let profile_results = seeds.iter().map(|seed| {
         match profile_version {
             Some(version) => crate::founder_profile::validate_founder_profile(
