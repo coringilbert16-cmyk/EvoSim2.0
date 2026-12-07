@@ -100,6 +100,7 @@ pub enum D1AcquisitionCommitError {
     InvalidTransformationMaterialReference,
     TransformationProposal(TransformationProposalError),
     TransformationEvaluationRejected(TransformationEvaluationReason),
+    UnsupportedPhaseVolumeEffect,
     Staging(D1ProposalApplicationError),
     Commit(AtomicCommitError),
 }
@@ -414,6 +415,13 @@ impl<P: Clone> SimulationState<P> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<MaterialTransferReceipt, D1AcquisitionCommitError> {
+        // The specialized D1 staging path currently moves aqueous substrate
+        // inventory but has no approved physical-volume effect contract.
+        // Reject a transaction that attempts to smuggle in a volume change;
+        // do not silently discard it or infer one from molar uptake.
+        if !transaction.phase_volume_effects().is_empty() {
+            return Err(D1AcquisitionCommitError::UnsupportedPhaseVolumeEffect);
+        }
         if proposal.profile_id() != self.run_configuration.profile_id() {
             return Err(D1AcquisitionCommitError::RunProfileMismatch {
                 expected: self.run_configuration.profile_id().clone(),
