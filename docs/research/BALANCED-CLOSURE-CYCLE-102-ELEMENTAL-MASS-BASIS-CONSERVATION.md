@@ -6,32 +6,24 @@
 
 ## Gap addressed
 
-BCC92–BCC95 established:
-- elemental stoichiometric balancing for chemically defined materials on a molar quantity basis;
-- complete heterogeneous mass-fraction accounting for physical mixtures;
-- exact identity-and-mass conservation for chemically defined leaves when no chemical conversion is being represented;
-- fail-closed behavior for incomplete compositions, mixed quantity bases and unsupported identity changes.
-
-A remaining gap was chemical conversion when all material quantities are legitimately represented by mass and direct elemental mass fractions are available. Requiring molar quantities would otherwise force a molecular-mass conversion that may not be sourced.
+BCC92–BCC95 established elemental stoichiometric balancing on a molar basis, complete heterogeneous mass-fraction accounting, exact identity-and-mass conservation for chemically defined leaves, and fail-closed behavior for incomplete compositions and unsupported basis changes. A remaining gap was chemical conversion when quantities are represented by mass and directly characterized elemental mass fractions are available.
 
 ## Implementation
 
 ### Material definition
 
-`ChemicalComposition` can now optionally retain an `ElementalMassComposition` consisting of unique element symbols and directly characterized mass fractions.
+`ChemicalComposition` can optionally retain an `ElementalMassComposition`: unique element symbols and directly characterized mass fractions. The composition requires:
+- at least one element, with no duplicate symbols;
+- finite fractions in [0, 1] through the typed mass-fraction wrapper;
+- a complete total of one;
+- a non-empty source reference and evidence context.
 
-The constructor requires:
-- at least one element;
-- no duplicate element symbols;
-- finite fractions in [0, 1] through the existing typed mass-fraction wrapper;
-- a complete total of one.
-
-This is an independent mass-basis evidence representation. The engine does not derive it from a molecular formula, atomic weights or molar mass.
+The source/context are retained on the composition object. This is an independent mass-basis evidence representation; it is not derived from a molecular formula, atomic weights or molar mass.
 
 ### Shared transformation accounting
 
-For mass-basis conversions, the shared validator now:
-1. Detects whether every chemically defined leaf across all input/output ports has a complete elemental mass composition.
+For mass-basis conversions, the shared validator:
+1. Checks whether every chemically defined leaf across all input/output ports has a complete elemental mass composition.
 2. If so, recursively expands complete heterogeneous mixtures and balances elemental masses across all ports.
 3. Checks the declared constituent ledger against those elemental mass totals.
 4. If elemental mass compositions are not available, retains the prior exact identity-and-mass behavior for chemically defined leaves. That fallback cannot authorize a chemical identity change.
@@ -40,9 +32,9 @@ The same shared Transformation Engine contract is used. No D5-specific ledger or
 
 ## Regression coverage
 
-- Valid complete elemental mass compositions are accepted.
-- Duplicate elements and incomplete totals are rejected.
-- A mass-basis chemical conversion between different material identities is accepted when C/H/O mass totals are conserved.
+- Valid complete elemental mass compositions are accepted and retain source/context.
+- Duplicate elements, incomplete totals, empty source and empty context are rejected.
+- A mass-basis conversion between different material identities is accepted when C/H/O mass totals are conserved.
 - A product with a different elemental mass distribution is rejected as imbalanced.
 - Existing heterogeneous identity-preserving mass accounting and molar elemental accounting remain covered.
 
@@ -50,15 +42,16 @@ The same shared Transformation Engine contract is used. No D5-specific ledger or
 
 - No molecular weights, atomic-weight conversions or mass↔mole conversions are introduced.
 - No chemical formula is used to infer elemental mass fractions.
+- The source/context fields provide traceability metadata; they do not prove that a source is scientifically adequate or that uncertainty is fully characterized.
 - This is conservation validation, not a reaction mechanism, kinetics model, bioavailability rule or ATP model.
 - Actual D5 N/P/S source identities, compositions, co-inputs, coproducts, redox and energy effects remain open.
 - No D4–D7 biological route or M1 viability is claimed.
 
 ## Verification
 
-Code commit: `ca4ec07b930d5b2b37b6d65dee5535798e6aa2d9`.
+Final code commit: `a87d2b6057f8695a8843222c2f3e358fde90f17b`.
 
-CI #2350 / run #47859505764 passed:
+CI #2362 / run #47860376211 passed:
 - `cargo fmt --all`
 - `cargo clippy --workspace --all-targets -- -D warnings`
 - `cargo test --workspace`: **301 passed, 0 failed**
@@ -66,4 +59,4 @@ CI #2350 / run #47859505764 passed:
 
 ## Next
 
-Use this capability only when selected, version-pinned source and product definitions carry complete sourced elemental mass fractions. Then implement the actual source-specific D5 routes and their co-input/coproduct/energy ledgers under the same shared engine and AUD-089 commit.
+Use this capability only when selected, version-pinned source and product definitions carry complete sourced elemental mass fractions. The source/context metadata must point to the actual evidence and experimental/measurement basis. Then implement actual source-specific D5 routes and their co-input/coproduct/energy ledgers under the same shared engine and AUD-089 commit.
