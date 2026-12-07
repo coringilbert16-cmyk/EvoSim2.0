@@ -631,6 +631,7 @@ impl TransformationPhaseVolumeEffect {
     pub fn disposition(&self) -> &TransformationPhaseVolumeDisposition { &self.disposition }
 }
 
+#[derive(Debug, Clone, PartialEq)]
 pub struct TransformationProposal {
     request_id: OperationRequestId,
     definition_id: TransformationDefinitionId,
