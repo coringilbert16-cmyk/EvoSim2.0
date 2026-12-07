@@ -1699,3 +1699,6 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **BCC118 — Conditional homeostasis requirement (2026-12-07):** The M1 default founder machinery manifest no longer unconditionally requires Fm12 ion/pH homeostasis. This aligns the implementation with approved decision K: passive water exchange is baseline; active ion/pH regulation is required only when the selected phenotype/profile needs it and a complete physical mechanism/accounting contract exists. A profile may still explicitly require the machinery. No transport mechanism or energy cost is inferred. CI pending; see [BCC118](research/BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
+
+
+**BCC119 — T0 ATP reserve gate (2026-12-07):** The approved finite ATP reserve is now enforced at M1 founder readiness: zero/non-positive ATP is a blocker in the EnergyReserve domain. This does not invent a quantity or prove that a positive amount is sufficient for bootstrap. Quantitative ATP sufficiency and full bootstrap feasibility remain open. CI pending; see [BCC119](research/BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
