@@ -8,7 +8,7 @@ use std::collections::HashSet;
 
 use crate::{
     capability::CapabilityRealizerDefinition,
-    identity::{CatalogVersionId, CapabilityId, ProfileId},
+    identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
     organism::FunctionalMachineryClass,
     transformation::TransformationDefinition,
     target_demand::{ProfileTargetDemandDeclaration, TargetDemandSlot},
@@ -23,6 +23,7 @@ pub struct ProfileDefinition {
     required_capabilities: Vec<CapabilityRequirement>,
     required_machinery_classes: Vec<FunctionalMachineryClass>,
     transformations: Vec<TransformationDefinition>,
+    required_transformations: Vec<TransformationRequirement>,
     target_demand: Option<ProfileTargetDemandDeclaration>,
     required_target_demand_slots: Vec<TargetDemandSlot>,
 }
@@ -40,6 +41,21 @@ impl CapabilityRequirement {
         Ok(Self { capability_id, definition_version })
     }
     pub fn capability_id(&self) -> &CapabilityId { &self.capability_id }
+    pub const fn definition_version(&self) -> u32 { self.definition_version }
+}
+
+/// Exact transformation definition/version required by this profile.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TransformationRequirement {
+    definition_id: TransformationDefinitionId,
+    definition_version: u32,
+}
+impl TransformationRequirement {
+    pub fn new(definition_id: TransformationDefinitionId, definition_version: u32) -> Result<Self, ProfileCatalogError> {
+        if definition_version == 0 { return Err(ProfileCatalogError::ZeroTransformationVersion); }
+        Ok(Self { definition_id, definition_version })
+    }
+    pub fn definition_id(&self) -> &TransformationDefinitionId { &self.definition_id }
     pub const fn definition_version(&self) -> u32 { self.definition_version }
 }
 
@@ -67,7 +83,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -122,11 +138,43 @@ impl ProfileDefinition {
                 });
             }
         }
+        for requirement in &self.required_transformations {
+            if !transformations.iter().any(|definition| definition.id() == requirement.definition_id() && definition.version() == requirement.definition_version()) {
+                return Err(ProfileCatalogError::RequiredTransformationDefinitionNotFound {
+                    definition_id: requirement.definition_id().clone(),
+                    definition_version: requirement.definition_version(),
+                });
+            }
+        }
         self.transformations = transformations;
         Ok(self)
     }
 
     pub fn transformations(&self) -> &[TransformationDefinition] { &self.transformations }
+
+    /// Declare exact required transformations independently of optional profile definitions.
+    pub fn with_required_transformations(mut self, required: Vec<TransformationRequirement>) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(required.len());
+        for requirement in &required {
+            if !seen.insert(requirement.clone()) {
+                return Err(ProfileCatalogError::DuplicateRequiredTransformation {
+                    definition_id: requirement.definition_id().clone(),
+                    definition_version: requirement.definition_version(),
+                });
+            }
+            if !self.transformations.iter().any(|definition| definition.id() == requirement.definition_id() && definition.version() == requirement.definition_version()) {
+                return Err(ProfileCatalogError::RequiredTransformationDefinitionNotFound {
+                    definition_id: requirement.definition_id().clone(),
+                    definition_version: requirement.definition_version(),
+                });
+            }
+        }
+        self.required_transformations = required;
+        Ok(self)
+    }
+
+    pub fn required_transformations(&self) -> &[TransformationRequirement] { &self.required_transformations }
+
 
     /// Attach one symbolic target-demand declaration to this exact profile version.
     /// A new profile version is required to change the declaration after publication.
@@ -217,6 +265,9 @@ pub enum ProfileCatalogError {
     DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
     TransformationProfileMismatch { definition_id: crate::identity::TransformationDefinitionId },
     DuplicateTransformationDefinition { definition_id: crate::identity::TransformationDefinitionId, definition_version: u32 },
+    ZeroTransformationVersion,
+    DuplicateRequiredTransformation { definition_id: TransformationDefinitionId, definition_version: u32 },
+    RequiredTransformationDefinitionNotFound { definition_id: TransformationDefinitionId, definition_version: u32 },
     TargetDemandProfileMismatch,
     DuplicateTargetDemandDeclaration,
     DuplicateRequiredTargetDemandSlot(TargetDemandSlot),
@@ -245,6 +296,9 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateTransformationDefinition { definition_id, definition_version } => write!(
                 f, "profile contains duplicate transformation {definition_id} version {definition_version}"
             ),
+            Self::ZeroTransformationVersion => f.write_str("required transformation version must be greater than zero"),
+            Self::DuplicateRequiredTransformation { definition_id, definition_version } => write!(f, "required transformation {definition_id} version {definition_version} is duplicated"),
+            Self::RequiredTransformationDefinitionNotFound { definition_id, definition_version } => write!(f, "required transformation {definition_id} version {definition_version} is absent from profile definitions"),
             Self::TargetDemandProfileMismatch => f.write_str("target-demand declaration must match the exact profile ID and version"),
             Self::DuplicateTargetDemandDeclaration => f.write_str("profile version may contain only one target-demand declaration"),
             Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
@@ -305,6 +359,71 @@ mod tests {
         assert_eq!(catalog.resolve_profile(&profile_id, 1).unwrap().version(), 1);
         assert_eq!(catalog.resolve_profile(&profile_id, 2).unwrap().version(), 2);
         assert!(catalog.resolve_profile(&profile_id, 3).is_none());
+    }
+
+    fn profile_test_transformation(profile_id: &ProfileId, id: &str, version: u32) -> TransformationDefinition {
+        use crate::{
+            identity::{MaterialDefinitionId, TransformationDefinitionId},
+            organism::MaterialDefinitionReference,
+            quantity::MaterialQuantityBasis,
+            transformation::{
+                TransformationAccountingLocation, TransformationAccountingRule,
+                TransformationAtpSpecification, TransformationFunctionalCategory,
+                TransformationInputDisposition, TransformationInputPort,
+                TransformationKineticSpecification, TransformationOutputKind,
+                TransformationOutputPort,
+            },
+        };
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:profile-requirement-fixture").unwrap(), 1,
+        ).unwrap();
+        TransformationDefinition::new(
+            TransformationDefinitionId::new(id).unwrap(), version, profile_id.clone(),
+            TransformationFunctionalCategory::BreakdownAndConversion, "profile requirement fixture",
+            vec![TransformationInputPort::new(
+                "input", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "output", TransformationAccountingLocation::OrganismProductInventory,
+                material, MaterialQuantityBasis::Mass, true, TransformationOutputKind::Product,
+            ).unwrap()],
+            Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap()
+    }
+
+    #[test]
+    fn profile_requires_exact_transformation_versions_and_rejects_manifest_drift() {
+        let profile_id = ProfileId::new("profile:required-transformations").unwrap();
+        let definition = profile_test_transformation(&profile_id, "transformation:d5-fixture", 2);
+        let requirement = TransformationRequirement::new(definition.id().clone(), 2).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![definition]).unwrap()
+            .with_required_transformations(vec![requirement.clone()]).unwrap();
+        assert_eq!(profile.required_transformations(), &[requirement.clone()]);
+        assert_eq!(
+            TransformationRequirement::new(requirement.definition_id().clone(), 0).unwrap_err(),
+            ProfileCatalogError::ZeroTransformationVersion,
+        );
+        assert!(matches!(
+            ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_transformations(vec![profile_test_transformation(&profile_id, "transformation:d5-fixture", 2)]).unwrap()
+                .with_required_transformations(vec![requirement.clone(), requirement.clone()]),
+            Err(ProfileCatalogError::DuplicateRequiredTransformation { .. }),
+        ));
+        assert!(matches!(
+            ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_transformations(vec![profile_test_transformation(&profile_id, "transformation:d5-fixture", 2)]).unwrap()
+                .with_required_transformations(vec![TransformationRequirement::new(requirement.definition_id().clone(), 1).unwrap()]),
+            Err(ProfileCatalogError::RequiredTransformationDefinitionNotFound { .. }),
+        ));
+        assert!(matches!(
+            profile.with_transformations(Vec::new()),
+            Err(ProfileCatalogError::RequiredTransformationDefinitionNotFound { .. }),
+        ));
     }
 
     #[test]
