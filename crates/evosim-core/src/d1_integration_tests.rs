@@ -1339,6 +1339,18 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
     assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
     assert_eq!(phase_entry.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let committed = fixture.state.transactions().transactions().last().unwrap();
+    assert_eq!(committed.phase_volume_effects().len(), 1);
+    assert_eq!(committed.phase_volume_effects()[0].patch_owner_ref(), PATCH);
+    assert_eq!(committed.phase_volume_effects()[0].category(), TransformationPhaseVolumeCategory::Aqueous);
+    assert!(matches!(
+        committed.phase_volume_effects()[0].disposition(),
+        crate::transaction::PhaseVolumeEffectRecordDisposition::Supported {
+            state_change_reference, physical_basis, provenance, ..
+        } if state_change_reference == "change:environment-aqueous-volume"
+            && physical_basis == "test:explicit-aggregate-volume-basis"
+            && provenance == "test:synthetic-public-path-regression"
+    ));
     let duplicate_result = fixture.state.commit_transformation(
         &proposal, resulting.clone(), None, None,
         &mut request, &mut execution, duplicate_transaction,
