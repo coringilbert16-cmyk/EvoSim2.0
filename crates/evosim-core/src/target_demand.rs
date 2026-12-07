@@ -374,4 +374,40 @@ mod tests {
             TargetDemandError::EmptyDeclaration,
         );
     }
+
+    #[test]
+    fn rejects_parameter_roles_outside_their_target_domain() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            TargetDemandParameter::new(
+                ParameterId::new("demand:membrane:pg-bridge").unwrap(),
+                TargetDemandDomain::Membrane,
+                TargetDemandParameterKind::BridgeDescriptor,
+                None,
+                ParameterStatus::Unresolved,
+                None,
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap_err(),
+            TargetDemandError::InvalidParameterForDomain,
+        );
+    }
+
+    #[test]
+    fn peptidoglycan_coefficients_are_dimensionless_and_component_scoped() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let coefficient = TargetDemandParameter::new(
+            ParameterId::new("demand:pg:coefficient:d-ala-d-ala").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::TargetCoefficient,
+            Some("D-Ala-D-Ala".to_owned()),
+            ParameterStatus::Unresolved,
+            None,
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        assert_eq!(coefficient.subject(), Some("D-Ala-D-Ala"));
+        assert!(!coefficient.is_execution_ready());
+    }
+
 }
