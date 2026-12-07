@@ -20,6 +20,7 @@ pub enum StateChangeDomain {
     Constituent,
     Energy,
     Structure,
+    PhaseVolume,
     HeritableInformation,
     OwnershipAllocation,
     Other,
