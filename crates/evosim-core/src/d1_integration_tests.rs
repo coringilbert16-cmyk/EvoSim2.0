@@ -1338,6 +1338,112 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
 }
 
+
+#[test]
+fn public_generic_transformation_dispatcher_rolls_back_product_release_when_phase_volume_exceeds_capacity() {
+    let mut fixture = fixture_with_product_stock(true);
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_product_to_environment_phase_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let initial_revision = basis.clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:phase-volume-overflow-release").unwrap();
+    let mut request = request(
+        "request:phase-volume-overflow-release",
+        "mvs.test.product_to_environment_phase",
+        format!("{ORGANISM}/products"),
+        PATCH,
+    );
+    let mut execution = execution("execution:phase-volume-overflow-release", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:phase-volume-overflow-release").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:product-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environmental-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:environment-aqueous-volume").unwrap(),
+        ],
+        vec!["conservation:product-to-explicit-environmental-phase".into()],
+        resulting.as_str(),
+        "evidence:phase-volume-overflow-release",
+        "order:phase-volume-overflow-release",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "product-source", format!("{ORGANISM}/products"), lactate.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "environmental-output", PATCH, lactate, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::neutral(),
+    ).unwrap().with_phase_volume_effects(vec![
+        TransformationPhaseVolumeEffect::supported(
+            PATCH,
+            TransformationPhaseVolumeCategory::Aqueous,
+            TransformationPhaseVolumeDirection::Increase,
+            VolumeCubicMetre::new(100.0).unwrap(),
+            "test:explicit-aggregate-volume-basis",
+            "test:synthetic-public-path-regression",
+        ).unwrap(),
+    ]);
+
+    let result = fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, None,
+        &mut request, &mut execution, transaction,
+    );
+    assert!(result.is_err());
+    assert_eq!(fixture.state.state_revision(), &initial_revision);
+    assert_eq!(request.latest_outcome(), None);
+    assert!(matches!(
+        fixture.state.runtime_state().organisms()[0].materials().product_inventory().contents(),
+        OrganismProductInventoryContents::Present(entries)
+            if entries.iter().any(|entry| entry.material_id().as_str() == LACTATE
+                && entry.quantity() == MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()))
+    ));
+    let patch = &fixture.state.world().patches()[0];
+    assert_eq!(patch.phase_volumes().unwrap().aqueous().value(), 2.0);
+    assert_eq!(
+        patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+    );
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert!(matches!(
+        fixture.state.runtime_state().organisms()[0]
+            .materials().product_inventory().contents(),
+        OrganismProductInventoryContents::ExplicitlyAbsent,
+    ));
+    let patch = &fixture.state.world().patches()[0];
+    let aqueous_volume = patch.phase_volumes().unwrap().aqueous().value();
+    assert!((aqueous_volume - 2.01).abs() < 1.0e-12);
+    assert_eq!(
+        patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+    );
+    let phase_entry = patch.phase_material_inventories().unwrap().iter()
+        .find(|entry| entry.material_id().as_str() == LACTATE).unwrap();
+    assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
+    assert_eq!(phase_entry.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+}
+
 #[test]
 fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_outputs() {
     let mut fixture = fixture();
