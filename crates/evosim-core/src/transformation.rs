@@ -2752,7 +2752,7 @@ mod tests {
         let (definition, proposal) = multi_material_transfer_fixture(0.4);
         assert_eq!(
             validate_proposal(&definition, &proposal, None),
-            Err(TransformationEvaluationReason::IdentityTransferMismatch),
+            Err(TransformationEvaluationReason::StoichiometricExtentMismatch),
         );
     }
 
