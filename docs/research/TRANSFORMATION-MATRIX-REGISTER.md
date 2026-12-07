@@ -5141,3 +5141,8 @@ The user approved the complete M1 scientific decision package without exceptions
 ### BCC123 — D1-to-D2 carbon/energy pathway integration
 
 A public integration regression now executes D1 uptake followed by D2 homolactic conversion in the same version-pinned SimulationState. The test verifies equal environmental glucose debit/R6 credit, the derived cytosolic free-substrate update, subsequent R6/cytosol debit, lactate product credit, ATP credit and separate atomic child commits. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This is an executable test-fixture integration, not calibrated kinetics, a production M1 recipe or a viability result. D3 export and D4–D8 pathway closure remain open. See [BCC123](BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
+
+
+### BCC124 — D3 proton-coupled export contract
+
+Added profile-scoped evidence fields and a fail-closed readiness gate for the proton-coupled lactate export candidate: transporter identity, positive configurable proton:lactate ratio, outward-favourable proton-gradient direction, exact lactate/proton material references and versioned response law. Provisional/unresolved evidence and inward/no driving force block readiness. This does not yet execute D3 or change inventory; runtime electrochemical state, material catalog closure, local phase accounting, pH/energetic effects and atomic transaction remain open. See [BCC124](BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
