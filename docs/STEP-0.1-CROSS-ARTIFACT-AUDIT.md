@@ -1363,3 +1363,8 @@ Source-level coverage is reconciled in docs/research/BALANCED-CLOSURE-CYCLE-86-D
 ### BCC85 multi-patch phase-volume staging — 2026-12-07
 
 A two-patch regression now verifies phase-volume effect sets stage all-or-none: a valid first patch increase is discarded when a later patch's increase exceeds capacity. CI #2185 passed 278 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `67a0a55998fbd2f3b32e31cd5e79bd83894efc5d`. Public multi-patch material-plus-volume transfer, phase transition, retry/idempotency, durable causal records and structure/environment occupancy non-overlap remain open.
+
+
+### BCC85 phase-transition and replay verification — 2026-12-07
+
+The phase-volume path now has a synthetic explicit phase-transition regression and a public duplicate/replay regression that rejects the second application. CI #2193 passed 279 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Remaining: public multi-patch material-plus-volume transfer, durable causal effect records, and structure/environment occupancy non-overlap. No biological volume rule inferred from the synthetic test.
