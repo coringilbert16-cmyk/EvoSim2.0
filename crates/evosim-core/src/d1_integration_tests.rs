@@ -2353,6 +2353,149 @@ fn specialized_d1_commit_rejects_unapproved_phase_volume_effect_without_mutation
 }
 
 #[test]
+fn public_simulation_state_commits_d3_export_against_run_pinned_profile_and_catalogs() {
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let d1 = d1_definition(&profile);
+    let d3 = d3_capability_definition(&profile);
+    let d3_transform = d3_transformation_definition(&profile);
+    let profile_catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d3-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![d1.clone(), d3.clone()]).unwrap()
+            .with_transformations(vec![
+                d1_transformation_definition(&profile),
+                d3_transform.clone(),
+                r6_product_conversion_definition(&profile),
+            ]).unwrap()],
+    ).unwrap();
+    let environment = environment_configuration(&profile);
+    let config = SimulationConfig::new(
+        RunId::new("run:d3-public-entry").unwrap(), 7, &environment,
+    ).unwrap().with_profile_catalog(profile_catalog).unwrap()
+        .with_material_catalog(material_catalog()).unwrap();
+    let mut state = SimulationState::initialize(config);
+    let basis = state.state_revision().clone();
+    let registered = SnapshotId::new("simulation:run:d3-public-entry:snapshot:1").unwrap();
+    let mut candidate = state.runtime_state().clone();
+    candidate.register_organism(founder_organism_with_d3(
+        &profile, &d1, &d3, &registered,
+    )).unwrap();
+    let mut bootstrap_request = request(
+        "request:d3-founder-registration",
+        "mvs.founder.initial_registration",
+        "founder:seed-envelope",
+        ORGANISM,
+    );
+    let mut bootstrap_execution = execution(
+        "execution:d3-founder-registration", &bootstrap_request, &basis,
+    );
+    let bootstrap_transaction = transaction(
+        "transaction:d3-founder-registration", &bootstrap_request,
+        &bootstrap_execution, &basis, &registered, "environment:founder-seed", ORGANISM,
+    );
+    state.commit_runtime_state(
+        &basis, registered.clone(), candidate,
+        &mut bootstrap_request, &mut bootstrap_execution, bootstrap_transaction,
+    ).unwrap();
+
+    let contract = d3_contract(&profile);
+    let gradient = D3ProtonElectrochemicalGradientState::new(
+        profile.clone(),
+        registered.clone(),
+        CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap(),
+        evidence(
+            &profile, "J/mol", ParameterStatus::Approved, 20.0,
+        ),
+    ).unwrap();
+    let amount = AmountOfSubstanceMol::new(1.0).unwrap();
+    let quantity = MaterialQuantity::Amount(amount);
+    let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proton = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        OperationRequestId::new("request:d3-export").unwrap(),
+        d3_transform.id().clone(), d3_transform.version(), registered.clone(), quantity,
+        vec![
+            TransformationInputEffect::new(
+                "lactate-in", format!("{ORGANISM}/products"), lactate.clone(), quantity,
+            ).unwrap(),
+            TransformationInputEffect::new(
+                "proton-in", format!("{ORGANISM}/cytosol"), proton.clone(), quantity,
+            ).unwrap(),
+        ],
+        vec![
+            TransformationOutputEffect::new(
+                "lactate-out", PATCH, lactate.clone(), quantity,
+            ).unwrap(),
+            TransformationOutputEffect::new(
+                "proton-out", PATCH, proton.clone(), quantity,
+            ).unwrap(),
+        ],
+        Vec::new(), TransformationAtpEffect::neutral(),
+    ).unwrap();
+    let mut operation_request = OperationRequest::new(
+        OperationRequestId::new("request:d3-export").unwrap(),
+        d3_transform.id().clone(), d3_transform.version_label(),
+        OperationRequestOrigin::External { context: "BCC D3 public SimulationState integration".to_owned() },
+        vec![format!("{ORGANISM}/products"), format!("{ORGANISM}/cytosol")],
+        vec![PATCH.to_owned()],
+    ).unwrap();
+    let mut operation_execution = execution(
+        "execution:d3-export", &operation_request, &registered,
+    );
+    let resulting = SnapshotId::new("simulation:run:d3-public-entry:snapshot:2").unwrap();
+    let operation_transaction = Transaction::new(
+        TransactionId::new("transaction:d3-export").unwrap(),
+        &operation_request, &operation_execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+        ],
+        registered.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:proton-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:proton-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:gradient-energy-debit").unwrap(),
+        ],
+        vec![
+            "conservation:d3-lactate".to_owned(),
+            "conservation:d3-proton".to_owned(),
+            "conservation:d3-gradient-work".to_owned(),
+        ],
+        resulting.as_str(), "evidence:d3-public-entry", "order:d3-public-entry",
+    ).unwrap();
+
+    let work = state.commit_d3_transformation(
+        &proposal, resulting.clone(), &OrganismId::new(ORGANISM).unwrap(),
+        &contract, &gradient, amount,
+        &mut operation_request, &mut operation_execution, operation_transaction,
+    ).unwrap();
+
+    assert_eq!(work, EnergyJoule::new(20.0).unwrap());
+    assert_eq!(state.state_revision(), &resulting);
+    assert_eq!(state.transactions().transactions().len(), 2);
+    assert_eq!(operation_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let organism = &state.runtime_state().organisms()[0];
+    assert!(matches!(organism.materials().product_inventory().contents(), OrganismProductInventoryContents::ExplicitlyAbsent));
+    assert!(matches!(organism.materials().cytosolic_solutes().contents(), crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent));
+    assert_eq!(
+        organism.materials().d3_gradient_energy_reserve().unwrap().amount(),
+        EnergyJoule::new(80.0).unwrap(),
+    );
+    let patch = state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        patch.material_inventories().iter().find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+    );
+    assert_eq!(
+        patch.material_inventories().iter().find(|entry| entry.material_id().as_str() == "material:proton-equivalent").unwrap().quantity(),
+        quantity,
+    );
+}
+
+#[test]
 fn public_simulation_state_d1_commit_publishes_equal_source_and_r6_deltas() {
     let mut fixture = fixture();
     let receipt = fixture.state.commit_d1_acquisition(
