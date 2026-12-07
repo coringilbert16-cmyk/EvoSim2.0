@@ -202,6 +202,50 @@ fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefini
     ).unwrap()
 }
 
+fn generic_two_material_acquisition_definition(profile: &ProfileId) -> TransformationDefinition {
+    let glucose = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+    ).unwrap();
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.multi_material_acquisition").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only independent two-input/two-output owner transfer.",
+        vec![
+            TransformationInputPort::new(
+                "glucose-source", TransformationAccountingLocation::EnvironmentalMaterial,
+                glucose.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap(),
+            TransformationInputPort::new(
+                "lactate-source", TransformationAccountingLocation::EnvironmentalMaterial,
+                lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap(),
+        ],
+        vec![
+            TransformationOutputPort::new(
+                "glucose-acquired", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                glucose, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+            TransformationOutputPort::new(
+                "lactate-acquired", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                lactate, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+        ],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -632,6 +676,7 @@ fn fixture() -> D1Fixture {
                 d1_transformation_definition(&profile),
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
+                generic_two_material_acquisition_definition(&profile),
                 generic_environment_to_acquired_definition_with_atp(
                     &profile,
                     "mvs.test.environment_to_acquired_atp",
@@ -1139,6 +1184,101 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
     assert_eq!(fixture.state, before);
     assert_eq!(request, request_before);
     assert_eq!(execution, execution_before);
+}
+
+#[test]
+fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_outputs() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_two_material_acquisition_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:generic-multi-port").unwrap();
+    let mut request = request(
+        "request:generic-multi-port",
+        "mvs.test.multi_material_acquisition",
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:generic-multi-port", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:generic-multi-port").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:glucose-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:glucose-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:multi-material-ledger").unwrap(),
+        ],
+        vec!["conservation:glucose-and-lactate-independent-port-transfer".into()],
+        resulting.as_str(),
+        "evidence:generic-multi-port",
+        "order:generic-multi-port",
+    ).unwrap();
+    let amount = AmountOfSubstanceMol::new(1.0).unwrap();
+    let quantity = MaterialQuantity::Amount(amount);
+    let glucose = MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap();
+    let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis, quantity,
+        vec![
+            TransformationInputEffect::new("glucose-source", PATCH, glucose.clone(), quantity).unwrap(),
+            TransformationInputEffect::new("lactate-source", PATCH, lactate.clone(), quantity).unwrap(),
+        ],
+        vec![
+            TransformationOutputEffect::new("glucose-acquired", format!("{ORGANISM}/acquired"), glucose, quantity).unwrap(),
+            TransformationOutputEffect::new("lactate-acquired", format!("{ORGANISM}/acquired"), lactate, quantity).unwrap(),
+        ],
+        vec![
+            TransformationConstituentBalance::new(
+                "C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()),
+            ).unwrap(),
+            TransformationConstituentBalance::new(
+                "H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(18.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(18.0).unwrap()),
+            ).unwrap(),
+            TransformationConstituentBalance::new(
+                "O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()),
+            ).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    let acquired = &fixture.state.runtime_state().organisms()[0]
+        .materials().acquired_material().contents();
+    let AcquiredMaterialContents::Present(entries) = acquired else {
+        panic!("both independent outputs are credited to acquired material");
+    };
+    assert_eq!(entries.len(), 2);
+    assert_eq!(entries.iter().find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap().quantity(), quantity);
+    assert_eq!(entries.iter().find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(), quantity);
+    let patch = &fixture.state.world().patches()[0];
+    for material_id in [GLUCOSE, LACTATE] {
+        assert_eq!(
+            patch.material_inventories().iter().find(|entry| entry.material_id().as_str() == material_id).unwrap().quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(if material_id == GLUCOSE { 4.0 } else { 1.0 }).unwrap()),
+        );
+        assert_eq!(
+            patch.phase_material_inventories().unwrap().iter().find(|entry| entry.material_id().as_str() == material_id).unwrap().quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(if material_id == GLUCOSE { 4.0 } else { 1.0 }).unwrap()),
+        );
+    }
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
 }
 
 #[test]
