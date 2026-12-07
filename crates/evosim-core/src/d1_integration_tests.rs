@@ -1373,7 +1373,7 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
 
 #[test]
 fn public_generic_transformation_dispatcher_commits_product_release_to_declared_environmental_phase() {
-    let mut fixture = fixture();
+    let mut fixture = fixture_with_product_stock(true);
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = generic_product_to_environment_phase_definition(&profile);
     let basis = fixture.state.state_revision().clone();
@@ -2726,7 +2726,7 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
 fn integrated_d1_uptake_feeds_d2_fermentation_through_the_same_authoritative_state() {
     // One run, one founder, one environment: D1 commits glucose into R6,
     // then D2 consumes that exact R6 inventory and credits lactate + ATP.
-    let mut fixture = fixture_with_product_stock(true);
+    let mut fixture = fixture();
     fixture.state.commit_d1_acquisition(
         &fixture.proposal,
         fixture.source_coordinate,
