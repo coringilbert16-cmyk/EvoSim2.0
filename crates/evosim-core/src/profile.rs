@@ -446,7 +446,7 @@ mod tests {
                 TransformationInputDisposition::Consumed,
             ).unwrap()],
             vec![TransformationOutputPort::new(
-                "output", TransformationAccountingLocation::OrganismProductInventory,
+                "output", TransformationAccountingLocation::OrganismAcquiredMaterial,
                 material, MaterialQuantityBasis::Mass, true, TransformationOutputKind::Product,
             ).unwrap()],
             Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
@@ -483,6 +483,48 @@ mod tests {
         assert!(matches!(
             profile.with_transformations(Vec::new()),
             Err(ProfileCatalogError::RequiredTransformationDefinitionNotFound { .. }),
+        ));
+    }
+
+    #[test]
+    fn profile_requires_explicit_material_handoffs_between_required_transformations() {
+        let profile_id = ProfileId::new("profile:required-handoffs").unwrap();
+        let producer = profile_test_transformation(&profile_id, "transformation:d4-fixture", 1);
+        let consumer = profile_test_transformation(&profile_id, "transformation:d5-fixture", 1);
+        let dependency = TransformationDependency::new(
+            producer.id().clone(), 1, "output", consumer.id().clone(), 1, "input",
+        ).unwrap();
+        let requirements = vec![
+            TransformationRequirement::new(producer.id().clone(), 1).unwrap(),
+            TransformationRequirement::new(consumer.id().clone(), 1).unwrap(),
+        ];
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![producer.clone(), consumer.clone()]).unwrap()
+            .with_required_transformations(requirements.clone()).unwrap()
+            .with_required_transformation_dependencies(vec![dependency.clone()]).unwrap();
+        assert_eq!(profile.required_transformation_dependencies(), std::slice::from_ref(&dependency));
+
+        let missing_port = TransformationDependency::new(
+            producer.id().clone(), 1, "missing-output", consumer.id().clone(), 1, "input",
+        ).unwrap();
+        assert!(matches!(
+            ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_transformations(vec![producer.clone(), consumer.clone()]).unwrap()
+                .with_required_transformations(requirements.clone()).unwrap()
+                .with_required_transformation_dependencies(vec![missing_port]),
+            Err(ProfileCatalogError::InvalidRequiredTransformationDependency(
+                TransformationDependencyError::OutputPortNotFound
+            )),
+        ));
+
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_transformations(vec![producer.clone(), consumer]).unwrap()
+                .with_required_transformations(vec![requirements[1].clone()]).unwrap()
+                .with_required_transformation_dependencies(vec![dependency]),
+            Err(ProfileCatalogError::InvalidRequiredTransformationDependency(
+                TransformationDependencyError::ProducerNotRequired
+            )),
         ));
     }
 
