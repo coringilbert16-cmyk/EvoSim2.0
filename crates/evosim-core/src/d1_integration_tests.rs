@@ -1485,6 +1485,7 @@ fn public_generic_transformation_commits_material_and_volume_effects_across_two_
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-credit-b").unwrap(),
             StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-a").unwrap(),
             StateChangeReference::new(StateChangeDomain::PhaseVolume, "change:phase-volume-b").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:constituent-conservation").unwrap(),
         ],
         vec!["conservation:two-patch-product-release".into()],
         resulting.as_str(),
