@@ -26,6 +26,9 @@ pub enum MaterialDefinitionError {
     InvalidConstituentMassFraction,
     CompleteCompositionDoesNotSumToOne,
     PartialCompositionExceedsOne,
+    EmptyElementalMassComposition,
+    DuplicateElementalMassFraction,
+    ElementalMassCompositionDoesNotSumToOne,
 }
 
 impl fmt::Display for MaterialDefinitionError {
@@ -62,6 +65,9 @@ impl fmt::Display for MaterialDefinitionError {
             Self::PartialCompositionExceedsOne => {
                 f.write_str("characterized constituent mass fractions must not exceed one")
             }
+            Self::EmptyElementalMassComposition => f.write_str("elemental mass composition must contain at least one element"),
+            Self::DuplicateElementalMassFraction => f.write_str("elemental mass composition must not repeat an element"),
+            Self::ElementalMassCompositionDoesNotSumToOne => f.write_str("complete elemental mass composition must sum to one"),
         }
     }
 }
@@ -83,6 +89,7 @@ pub enum MaterialComposition {
 pub struct ChemicalComposition {
     identity: String,
     elemental_stoichiometry: Option<Vec<ElementalStoichiometricAmount>>,
+    elemental_mass_composition: Option<ElementalMassComposition>,
 }
 
 impl ChemicalComposition {
@@ -102,6 +109,7 @@ impl ChemicalComposition {
         Ok(Self {
             identity,
             elemental_stoichiometry,
+            elemental_mass_composition: None,
         })
     }
 
@@ -111,6 +119,56 @@ impl ChemicalComposition {
     pub fn elemental_stoichiometry(&self) -> Option<&[ElementalStoichiometricAmount]> {
         self.elemental_stoichiometry.as_deref()
     }
+    pub fn elemental_mass_composition(&self) -> Option<&ElementalMassComposition> {
+        self.elemental_mass_composition.as_ref()
+    }
+    pub fn with_elemental_mass_composition(mut self, composition: ElementalMassComposition) -> Self {
+        self.elemental_mass_composition = Some(composition);
+        self
+    }
+}
+
+/// Complete elemental composition on a mass basis. This is a separately
+/// declared representation; it does not infer molecular weights or convert
+/// molar stoichiometry into mass fractions.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ElementalMassComposition {
+    fractions: Vec<ElementalMassFraction>,
+}
+
+impl ElementalMassComposition {
+    pub fn new(fractions: Vec<ElementalMassFraction>) -> Result<Self, MaterialDefinitionError> {
+        if fractions.is_empty() { return Err(MaterialDefinitionError::EmptyElementalMassComposition); }
+        let mut symbols = HashSet::with_capacity(fractions.len());
+        let total: f64 = fractions.iter().map(|entry| entry.mass_fraction().value()).sum();
+        for entry in &fractions {
+            if !symbols.insert(entry.element_symbol().to_owned()) {
+                return Err(MaterialDefinitionError::DuplicateElementalMassFraction);
+            }
+        }
+        if !total.is_finite() || (total - 1.0).abs() > 1e-9 {
+            return Err(MaterialDefinitionError::ElementalMassCompositionDoesNotSumToOne);
+        }
+        Ok(Self { fractions })
+    }
+    pub fn fractions(&self) -> &[ElementalMassFraction] { &self.fractions }
+}
+
+/// Element symbol and directly characterized fraction of material mass.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ElementalMassFraction {
+    element_symbol: String,
+    mass_fraction: MaterialMassFraction,
+}
+
+impl ElementalMassFraction {
+    pub fn new(element_symbol: impl Into<String>, mass_fraction: MaterialMassFraction) -> Result<Self, MaterialDefinitionError> {
+        let element_symbol = element_symbol.into();
+        if element_symbol.trim().is_empty() { return Err(MaterialDefinitionError::EmptyElementSymbol); }
+        Ok(Self { element_symbol, mass_fraction })
+    }
+    pub fn element_symbol(&self) -> &str { &self.element_symbol }
+    pub const fn mass_fraction(&self) -> MaterialMassFraction { self.mass_fraction }
 }
 
 /// Element symbol and stoichiometric amount. This is not a molecular
@@ -769,6 +827,23 @@ mod tests {
         )
         .unwrap();
         assert_eq!(composition.elemental_stoichiometry().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn elemental_mass_composition_requires_unique_complete_element_fractions() {
+        let fraction = |symbol: &str, value| ElementalMassFraction::new(
+            symbol, MaterialMassFraction::new(value).unwrap(),
+        ).unwrap();
+        let valid = ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("H", 0.1), fraction("O", 0.5)]).unwrap();
+        assert_eq!(valid.fractions().len(), 3);
+        assert_eq!(
+            ElementalMassComposition::new(vec![fraction("C", 0.4), fraction("C", 0.6)]).unwrap_err(),
+            MaterialDefinitionError::DuplicateElementalMassFraction,
+        );
+        assert_eq!(
+            ElementalMassComposition::new(vec![fraction("C", 0.4)]).unwrap_err(),
+            MaterialDefinitionError::ElementalMassCompositionDoesNotSumToOne,
+        );
     }
 
     #[test]
