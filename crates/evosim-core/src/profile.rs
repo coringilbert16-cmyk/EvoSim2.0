@@ -352,6 +352,27 @@ mod tests {
     }
 
     #[test]
+    fn profile_owns_an_independent_unique_target_demand_requirement_manifest() {
+        use crate::target_demand::{TargetDemandDomain, TargetDemandParameterKind, TargetDemandSlot};
+        let slot = TargetDemandSlot::new(
+            TargetDemandDomain::Membrane,
+            TargetDemandParameterKind::LipidClass,
+            Some("phospholipid-class-A".to_owned()),
+        ).unwrap();
+        let profile = ProfileDefinition::new(ProfileId::new("profile:m1").unwrap(), 1, Vec::new())
+            .unwrap()
+            .with_required_target_demand_slots(vec![slot.clone()])
+            .unwrap();
+        assert_eq!(profile.required_target_demand_slots(), &[slot.clone()]);
+        assert!(matches!(
+            ProfileDefinition::new(ProfileId::new("profile:duplicate-target-slot").unwrap(), 1, Vec::new())
+                .unwrap()
+                .with_required_target_demand_slots(vec![slot.clone(), slot]),
+            Err(ProfileCatalogError::DuplicateRequiredTargetDemandSlot(_))
+        ));
+    }
+
+    #[test]
     fn profile_rejects_zero_version() {
         assert_eq!(
             ProfileDefinition::new(
