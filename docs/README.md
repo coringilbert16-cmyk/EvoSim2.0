@@ -310,3 +310,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC89 D1 transport extent:** D1's current evaluator checks prerequisites but does not calculate quantitative flux from its response-law reference. The proposal amount is externally supplied derived evidence, bounded by free substrate. Predictive transport remains open pending an approved executable law. See `BALANCED-CLOSURE-CYCLE-89-D1-TRANSPORT-EXTENT-AUDIT.md`.
+
+
+**BCC90 D2 volume boundary:** Specialized intracellular R6-to-product conversion now rejects unowned environmental phase-volume effects rather than silently dropping them. CI #2248 passed 282 tests and GUI checks. See `BALANCED-CLOSURE-CYCLE-90-SPECIALIZED-D2-VOLUME-BOUNDARY.md`.
