@@ -37,3 +37,12 @@ Audit the existing organism, founder, profile, structure and capability contract
 ## Acceptance evidence
 
 This decision is documented and approved. It is not yet evidence that all future architectures are representable. Implementation closure requires a code-level audit, typed extensibility where missing, tests that separate profile-specific constraints from kernel invariants, and successful CI. M1 biological viability remains a separate integrated acceptance task.
+
+
+## Implementation progress — first topology primitive
+
+Added `CompartmentId` and an architecture-neutral `CompartmentTopology` in `crates/evosim-core/src/compartment.rs`. A compartment has an opaque ID, descriptive label, optional parent and optional explicit boundary structure. Nested compartments require a boundary; a root compartment may explicitly reference the cell's outer membrane. Topology validation rejects duplicate IDs, missing parents, self-parenting, cycles, missing boundary structures and unresolved organism structure state. Tests cover a membrane-bounded cytosol, a nested organelle-like compartment, missing boundary and parent-cycle rejection.
+
+**Strict boundary:** this primitive represents topology only. It does not create per-compartment inventories, infer material movement, grant membrane permeability, model organelle energetics, or establish eukaryotic functionality. Those require separately evidenced ownership, transport, transformation and energy contracts. Existing M1 membrane/PG requirements remain in `M1BaselineRequirements`; they are not moved into the shared compartment model.
+
+**Verification:** CI is running for the documentation and code commits; do not treat the primitive as verified until the workflow result is green.
