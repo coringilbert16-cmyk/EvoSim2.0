@@ -8,6 +8,7 @@
 use std::fmt;
 
 use crate::{
+    d3::{D3ContractError, D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
     identity::{MaterialDefinitionId, OrganismId, PatchId, SnapshotId},
@@ -22,7 +23,7 @@ use crate::{
         StructureComposition, StructureKind, StructureState, StructuralFunction,
         StructuralIntegrity, OrganismStateAggregateError,
     },
-    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
+    quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, QuantityError, VolumeCubicMetre},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
         TransformationProposal, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
@@ -1135,6 +1136,36 @@ impl VersionedState<SimulationRuntimeState> {
         Ok((candidate, receipt))
     }
 
+    /// Stage the D3 gradient-energy debit into an already isolated candidate.
+    /// The reserve, profile, proton material and gradient evidence must all
+    /// match the pre-commit snapshot; the replacement is pinned to the next revision.
+    pub fn stage_d3_gradient_energy_debit(
+        &mut self,
+        organism_id: &OrganismId,
+        contract: &D3ProtonCoupledExportContract,
+        gradient: &D3ProtonElectrochemicalGradientState,
+        expected_snapshot: &SnapshotId,
+        resulting_snapshot: SnapshotId,
+        proton_amount: AmountOfSubstanceMol,
+    ) -> Result<EnergyJoule, RuntimeStateError> {
+        let index = self.organisms.iter().position(|organism| {
+            organism.organism_id() == organism_id
+        }).ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = &self.organisms[index];
+        let reserve = organism.materials().d3_gradient_energy_reserve()
+            .ok_or(RuntimeStateError::D3GradientReserveMissing)?;
+        if !reserve.supports(organism_id, contract, expected_snapshot) {
+            return Err(RuntimeStateError::D3GradientReserve(D3ContractError::DrivingForceNotExecutionReady));
+        }
+        let work = gradient.available_work_for_export(contract, expected_snapshot, proton_amount)
+            .map_err(RuntimeStateError::D3GradientReserve)?;
+        let next_reserve = reserve.debit_for_export(work, resulting_snapshot)
+            .map_err(RuntimeStateError::D3GradientReserve)?;
+        let next_materials = organism.materials().with_d3_gradient_energy_reserve(next_reserve)?;
+        self.organisms[index] = organism.with_materials(next_materials)?;
+        Ok(work)
+    }
+
     pub fn stage_d1_acquisition_candidate(
         &self,
         proposal: &D1AcquisitionProposal,
@@ -1420,6 +1451,8 @@ pub enum RuntimeStateError {
     ProductInventoryCapacityMaterialMismatch,
     ProductInventoryCapacityExceeded,
     InsufficientAtp,
+    D3GradientReserveMissing,
+    D3GradientReserve(D3ContractError),
     PhasePartitionUnresolved,
     AqueousSourceUnavailable,
     SourceNotAqueous,
@@ -1478,6 +1511,8 @@ impl fmt::Display for RuntimeStateError {
             Self::ProductInventoryCapacityMaterialMismatch => f.write_str("product capacity limit is pinned to a different material version"),
             Self::ProductInventoryCapacityExceeded => f.write_str("proposed product accumulation exceeds the explicit organism product capacity"),
             Self::InsufficientAtp => f.write_str("organism ATP reserve cannot fund the configured transformation debit"),
+            Self::D3GradientReserveMissing => f.write_str("D3 requires an explicitly initialized organism-owned electrochemical-gradient energy reserve"),
+            Self::D3GradientReserve(error) => write!(f, "D3 gradient-energy reserve validation failed: {error}"),
             Self::PhasePartitionUnresolved => f.write_str("D1 acquisition requires a complete, reconciled patch phase partition"),
             Self::AqueousSourceUnavailable => f.write_str("the exact material version has no phase allocation in the source patch"),
             Self::SourceNotAqueous => f.write_str("D1 acquisition can debit only an explicitly aqueous material allocation"),
