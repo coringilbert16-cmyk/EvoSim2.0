@@ -144,7 +144,7 @@ pub fn validate_founder_profile(
             required.capability_id(), required.definition_version(),
         ).ok_or(FounderProfileError::CapabilityDefinitionNotFound)?;
         if !definition.accepted_substrates().is_execution_ready()
-            || definition.accepted_substrates().value().is_none_or(|substrates| substrates.is_empty())
+            || definition.accepted_substrates().value().map_or(true, |substrates| substrates.is_empty())
             || !definition.response_law().is_execution_ready()
         {
             return Err(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady);
