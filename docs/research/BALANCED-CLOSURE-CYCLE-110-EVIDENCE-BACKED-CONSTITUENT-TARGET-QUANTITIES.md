@@ -35,3 +35,4 @@ Synthetic test values are used only to exercise contracts; they are not M1 biolo
 ## Next
 
 Add evidence-backed output quantity/capacity requirements to the relevant transformation route contract and enforce them against evaluated transaction effects. Keep the target demand distinct from producer capacity and runtime realized quantity. Then continue closing the approved D4/D5 → D6/D7 pathways.
+**Verification:** CI run ID 47881838043 passed `cargo fmt --all`, Clippy with warnings denied, all **309 workspace tests**, and GUI typecheck/build. The first run exposed only test-fixture ownership errors; those were corrected before the passing run. The verified code includes the sufficient, underfunded, wrong-basis and inventory-overallocated founder regressions.
