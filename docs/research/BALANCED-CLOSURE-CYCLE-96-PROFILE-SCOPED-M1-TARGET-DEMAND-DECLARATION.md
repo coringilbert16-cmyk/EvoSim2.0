@@ -67,11 +67,11 @@ CI run [#47852793615](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/r
 - `cargo test --workspace`: exit 0, **292 passed, 0 failed**;
 - GUI dependency installation and build: passed.
 
-The immediately preceding run #47852496569 exposed one test-fixture error: the R3 target-amount fixture omitted its required machinery-class subject and therefore failed at the earlier subject-scope guard instead of the intended unit mismatch. The fixture was corrected; the full subsequent run passed. Diagnostics are retained in the CI artifacts.
+The initial run #47852496569 exposed one test-fixture error: the R3 target-amount fixture omitted its required machinery-class subject and therefore failed at the earlier subject-scope guard instead of the intended unit mismatch. The fixture was corrected and run #47852793615 passed. The later API-readiness clarification was also verified by run #47853573482. Diagnostics are retained in the CI artifacts.
 
 Verified code commit: `386eb377bc561cf2c4a1ce60c86f213ee2b11f50`. Documentation reconciliation follows separately and does not change the tested code.
 
 
 
 
-**BCC96 API precision follow-through:** Renamed the declaration-level readiness query to `all_declared_parameters_execution_ready`. This prevents a partially populated declaration from being mistaken for a complete target merely because all currently present slots are resolved. The per-parameter readiness check remains available. Code commit: `8fa032ba9e4a43790ecc50ae4cd0bbd9cf2a9ff3`; CI verification is pending.
+**BCC96 API precision follow-through:** Renamed the declaration-level readiness query to `all_declared_parameters_execution_ready`. This prevents a partially populated declaration from being mistaken for a complete target merely because all currently present slots are resolved. The per-parameter readiness check remains available. Code commit: `8fa032ba9e4a43790ecc50ae4cd0bbd9cf2a9ff3`. CI #47853573482 passed on documentation sync commit `a9a591eceb1bc08444ef03a272d7dc047c2c5806`: 292 Rust tests, formatting, Clippy with warnings denied and GUI typecheck/build.
