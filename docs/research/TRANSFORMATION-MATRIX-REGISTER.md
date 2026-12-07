@@ -4999,3 +4999,14 @@ Integrated founder preflight now enforces BCC107's exact target-to-required-outp
 
 
 **BCC108 verification update (2026-12-07):** CI run #2404 / run ID 47871520623 executed the BCC108 regression and all **308 workspace tests passed**; formatting passed and GUI typecheck/build passed. Clippy initially failed on a pre-existing BCC107 test's unused import/moved value, then on the recommended slice-reference lint after the first correction. Both diagnostics were corrected in profile test cleanup commits `5f3729e01c822f22df7d73a29c2a4336a2535186` and `322d61ac3e2b1172fa2449592bb8733c08fe9565`. A CI run for the final Clippy-cleanup commit has not yet been returned, so final Clippy/CI success is not claimed.
+
+
+## BCC109 — Explicit T0 seed-stock target allocations
+
+Added profile-owned `TargetDemandSeedStockBinding` as the alternative to BCC107 transformation-output coverage for a required constituent-material target. Each binding pins the exact target slot and material ID/version, an explicit positive allocation in one material quantity basis, and a nonempty evidence reference. A target slot cannot be assigned to both a transformation output and seed stock, and bindings are revalidated when the target declaration, required-slot manifest, or transformation route bindings change.
+
+Integrated founder preflight now treats a required constituent slot as covered only when it has one of those explicit supply bindings. For every founder candidate, each seed-stock allocation is checked against the candidate's existing acquired-material inventory and `FounderSeedProvenance`: the exact material ID/version must be present, provenance must classify it as `AbioticCompositeStock`, and the sum of allocations for that material must fit within the one authoritative acquired-inventory quantity on the same basis. The preflight does not mint inventory, move stock, or credit environmental source presence as acquired material.
+
+**Boundary:** This is finite-stock identity, provenance-class, and allocated-quantity availability validation. The evidence reference is required but its external scientific content is not adjudicated by this contract. The target declaration still does not carry a required numeric amount for constituent-material slots, so this does not prove that the allocated stock meets total biological target demand, nor does it prove chemical usability, accessibility, residual disposition, conversion, energy/redox coupling, or D4–D7 closure. No material identities or biological quantities have been invented.
+
+Regression added for a constituent target supplied by a finite abiotic stock allocation backed by matching acquired inventory and provenance. CI is pending for the BCC109 implementation commit.
