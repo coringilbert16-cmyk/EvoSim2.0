@@ -340,3 +340,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC98 aggregate target/source evidence audit:** Reconciles 3I/3M/3N/3O/3P and BCC13/14. The E. coli B/r percentages remain comparators only; membrane geometry does not resolve areal mass; source candidates do not close D4/D5. R3/PG/membrane targets and exact T0/environmental source membership remain unresolved. See [BCC98](research/BALANCED-CLOSURE-CYCLE-98-AGGREGATE-TARGET-SOURCE-EVIDENCE-AUDIT.md).
+
+
+**BCC99 D1/D2 first-cycle effect ledger audit:** Reconciles D1's atomic aqueous debit/R6/cytosol credit with its still-uncomputed response-law extent, and D2's glucose-to-lactate +2 ATP abstraction with its missing biochemical co-input/cofactor/redox boundary. D1/D2 accounting remains shared and atomic; lactate disposition and D8 maintenance remain open. See [BCC99](research/BALANCED-CLOSURE-CYCLE-99-D1-D2-FIRST-CYCLE-EFFECT-LEDGER-AUDIT.md).
