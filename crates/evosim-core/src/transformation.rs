@@ -1340,6 +1340,42 @@ fn validate_mass_fraction_constituent_ledger(
     outputs: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
     declared: &[TransformationConstituentBalance],
 ) -> Result<(), TransformationEvaluationReason> {
+    fn accumulate_constituents(
+        catalog: &MaterialCatalog,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        mass: f64,
+        totals: &mut std::collections::BTreeMap<String, f64>,
+    ) -> Result<(), TransformationEvaluationReason> {
+        let definition = catalog.resolve_definition(material_id, material_version)
+            .ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
+        match definition.composition() {
+            Some(MaterialComposition::Heterogeneous(composition))
+                if composition.characterization() == CompositionCharacterization::Complete =>
+            {
+                for constituent in composition.constituents() {
+                    accumulate_constituents(
+                        catalog,
+                        constituent.material_id(),
+                        constituent.material_version(),
+                        mass * constituent.mass_fraction().value(),
+                        totals,
+                    )?;
+                }
+            }
+            // A chemically defined leaf is tracked by its exact material identity and
+            // mass. Its elemental chemistry is deliberately not inferred on this basis.
+            Some(MaterialComposition::ChemicallyDefined(_)) => {
+                let key = format!("{}@v{}", material_id, material_version);
+                *totals.entry(key).or_default() += mass;
+            }
+            Some(MaterialComposition::Heterogeneous(_)) | None => {
+                return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
+            }
+        }
+        Ok(())
+    }
+
     fn totals(
         catalog: &MaterialCatalog,
         effects: Vec<(&MaterialDefinitionReference, MaterialQuantity)>,
@@ -1349,18 +1385,13 @@ fn validate_mass_fraction_constituent_ledger(
             let MaterialQuantity::Mass(mass) = quantity else {
                 return Err(TransformationEvaluationReason::MaterialCompositionUnresolved);
             };
-            let definition = catalog.resolve_definition(
-                material.material_id(), material.material_version(),
-            ).ok_or(TransformationEvaluationReason::MaterialDefinitionNotInCatalog)?;
-            let composition = match definition.composition() {
-                Some(MaterialComposition::Heterogeneous(composition))
-                    if composition.characterization() == CompositionCharacterization::Complete => composition,
-                _ => return Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
-            };
-            for constituent in composition.constituents() {
-                let key = format!("{}@v{}", constituent.material_id(), constituent.material_version());
-                *totals.entry(key).or_default() += mass.value() * constituent.mass_fraction().value();
-            }
+            accumulate_constituents(
+                catalog,
+                material.material_id(),
+                material.material_version(),
+                mass.value(),
+                &mut totals,
+            )?;
         }
         Ok(totals)
     }
@@ -1757,8 +1788,7 @@ mod tests {
         let source_id = MaterialDefinitionId::new("material:composite-source").unwrap();
         let a_id = MaterialDefinitionId::new("material:constituent-a").unwrap();
         let b_id = MaterialDefinitionId::new("material:constituent-b").unwrap();
-        let product_a_id = MaterialDefinitionId::new("material:product-a").unwrap();
-        let product_b_id = MaterialDefinitionId::new("material:product-b").unwrap();
+        let nested_id = MaterialDefinitionId::new("material:nested-composite").unwrap();
         let constituent = |id: MaterialDefinitionId, fraction: f64| {
             MaterialConstituentFraction::new(
                 id, 1, MaterialMassFraction::new(fraction).unwrap(),
@@ -1771,26 +1801,30 @@ mod tests {
         };
         let source = MaterialDefinition::new(source_id.clone(), 1, "composite source").unwrap()
             .with_composition(heterogeneous(vec![
-                constituent(a_id.clone(), 0.75), constituent(b_id.clone(), 0.25),
+                constituent(nested_id.clone(), 0.5), constituent(a_id.clone(), 0.5),
             ]));
-        let product_a = MaterialDefinition::new(product_a_id.clone(), 1, "constituent A product").unwrap()
-            .with_composition(heterogeneous(vec![constituent(a_id.clone(), 1.0)]));
-        let product_b = MaterialDefinition::new(product_b_id.clone(), 1, "constituent B coproduct").unwrap()
-            .with_composition(heterogeneous(vec![constituent(b_id.clone(), 1.0)]));
+        let nested = MaterialDefinition::new(nested_id, 1, "nested composite").unwrap()
+            .with_composition(heterogeneous(vec![
+                constituent(a_id.clone(), 0.5), constituent(b_id.clone(), 0.5),
+            ]));
+        let chemical_leaf = |id: MaterialDefinitionId, name: &str| {
+            MaterialDefinition::new(id, 1, name).unwrap()
+                .with_composition(MaterialComposition::ChemicallyDefined(
+                    ChemicalComposition::new(name, None).unwrap(),
+                ))
+        };
         let catalog = MaterialCatalog::new(
             CatalogVersionId::new("catalog:mass-fraction-test").unwrap(),
             vec![
-                source,
-                product_a,
-                product_b,
-                MaterialDefinition::new(a_id.clone(), 1, "constituent A").unwrap(),
-                MaterialDefinition::new(b_id.clone(), 1, "constituent B").unwrap(),
+                source, nested,
+                chemical_leaf(a_id.clone(), "constituent-a"),
+                chemical_leaf(b_id.clone(), "constituent-b"),
             ],
             vec![],
         ).unwrap();
         let source_ref = MaterialDefinitionReference::new(source_id, 1).unwrap();
-        let product_a_ref = MaterialDefinitionReference::new(product_a_id, 1).unwrap();
-        let product_b_ref = MaterialDefinitionReference::new(product_b_id, 1).unwrap();
+        let product_a_ref = MaterialDefinitionReference::new(a_id.clone(), 1).unwrap();
+        let product_b_ref = MaterialDefinitionReference::new(b_id.clone(), 1).unwrap();
         let definition = TransformationDefinition::new(
             TransformationDefinitionId::new("test.mass-fraction-conversion").unwrap(),
             1, profile.clone(), TransformationFunctionalCategory::BreakdownAndConversion,
@@ -1857,18 +1891,18 @@ mod tests {
                 constituent(a_id.clone(), 0.5), constituent(b_id.clone(), 0.25),
             ]).unwrap(),
         ));
-        let partial_product_a = MaterialDefinition::new(
-            MaterialDefinitionId::new("material:product-a").unwrap(), 1, "constituent A product",
-        ).unwrap().with_composition(heterogeneous(vec![constituent(a_id.clone(), 1.0)]));
-        let partial_product_b = MaterialDefinition::new(
-            MaterialDefinitionId::new("material:product-b").unwrap(), 1, "constituent B coproduct",
-        ).unwrap().with_composition(heterogeneous(vec![constituent(b_id.clone(), 1.0)]));
         let partial_catalog = MaterialCatalog::new(
             CatalogVersionId::new("catalog:partial-mass-fraction-test").unwrap(),
             vec![
-                partial_source, partial_product_a, partial_product_b,
-                MaterialDefinition::new(a_id, 1, "constituent A").unwrap(),
-                MaterialDefinition::new(b_id, 1, "constituent B").unwrap(),
+                partial_source,
+                MaterialDefinition::new(a_id.clone(), 1, "constituent A").unwrap()
+                    .with_composition(MaterialComposition::ChemicallyDefined(
+                        ChemicalComposition::new("constituent-a", None).unwrap(),
+                    )),
+                MaterialDefinition::new(b_id, 1, "constituent B").unwrap()
+                    .with_composition(MaterialComposition::ChemicallyDefined(
+                        ChemicalComposition::new("constituent-b", None).unwrap(),
+                    )),
             ],
             vec![],
         ).unwrap();
@@ -1897,15 +1931,35 @@ mod tests {
         ).unwrap();
         let chemical_ref = MaterialDefinitionReference::new(chemical_id, 1).unwrap();
         let mass = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        let product_id = MaterialDefinitionId::new("material:cysteine-derived-product").unwrap();
+        let product = MaterialDefinition::new(
+            product_id.clone(), 1, "uncharacterized cysteine-derived product",
+        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+            ChemicalComposition::new("derived-product", None).unwrap(),
+        ));
+        let chemical_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:chemical-mass-rejection").unwrap(),
+            vec![
+                MaterialDefinition::new(
+                    MaterialDefinitionId::new("material:candidate-cysteine").unwrap(),
+                    1, "candidate cysteine",
+                ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+                    ChemicalComposition::new("cysteine", None).unwrap(),
+                )),
+                product,
+            ],
+            vec![],
+        ).unwrap();
+        let product_ref = MaterialDefinitionReference::new(product_id, 1).unwrap();
         assert_eq!(
             validate_mass_fraction_constituent_ledger(
                 &chemical_catalog,
                 vec![(&chemical_ref, mass)],
-                vec![(&chemical_ref, mass)],
+                vec![(&product_ref, mass)],
                 &[],
             ),
-            Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
-            "chemically defined candidate sources must not be treated as heterogeneous mass-fraction mixtures",
+            Err(TransformationEvaluationReason::ConstituentImbalance),
+            "chemical identity changes must not be inferred from mass-fraction accounting",
         );
 
         let constituent_id = MaterialDefinitionId::new("material:mass-basis-constituent").unwrap();
