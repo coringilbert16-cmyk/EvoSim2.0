@@ -465,3 +465,6 @@ The first-operation gate now requires one authoritative starting basis, independ
 ### AUD-113 reconciliation — BCC57/BCC98 scope clarification (2026-12-07)
 
 AUD-113 is the governing M1/M2 design direction: a scientifically constrained synthetic unicellular phenotype, with no single extant species as the fixed blueprint. BCC57 remains applicable to D1's aggregate passive-transport abstraction and use of Glf as a mechanistic precedent only; its earlier prokaryotic reference-profile wording does not override AUD-113. BCC98's evidence gaps remain, but its first evidence action is now mechanism-specific evidence mapping and explicit cross-taxon compatibility review, not organism selection. See the addenda in BCC57 and BCC98.
+
+
+**BCC102 final verification update — 2026-12-07:** Elemental mass compositions also require retained source and evidence-context metadata. CI #2362 passed formatting, Clippy, 301 Rust tests and GUI build on `a87d2b6057f8695a8843222c2f3e358fde90f17b`. This metadata improves traceability but does not replace scientific source-quality or uncertainty review.
