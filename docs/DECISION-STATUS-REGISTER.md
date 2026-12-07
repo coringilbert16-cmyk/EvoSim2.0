@@ -1639,3 +1639,8 @@ No scientific decision changed. The implementation now compares profile target-d
 ## BCC100 verification update — 2026-12-07
 
 The target-demand completeness implementation is CI verified: run #47858054214 passed formatting, Clippy with warnings denied, 296 Rust workspace tests and GUI typecheck/build on code commit `454b5fac5e620aa46e2f52d72c0b37bf60a63ca1`. No scientific decision changed. AUD-113's synthetic unicellular phenotype remains approved; no fixed extant species or biological target values are selected. The profile-owned required-slot manifest remains an implementation/evidence task, not a settled numerical target. See [BCC100](research/BALANCED-CLOSURE-CYCLE-100-TARGET-DEMAND-COMPLETENESS-CONTRACT.md).
+
+
+## BCC101 implementation status — 2026-12-07
+
+No scientific decision changed. The versioned profile can now own an optional required target-demand slot manifest, and founder preflight enforces that manifest against the declaration when supplied. No concrete M1 manifest or target values have been approved/populated. AUD-113's synthetic unicellular phenotype remains authoritative. CI #2342 passed 299 Rust tests, formatting, Clippy and GUI build. See [BCC101](research/BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
