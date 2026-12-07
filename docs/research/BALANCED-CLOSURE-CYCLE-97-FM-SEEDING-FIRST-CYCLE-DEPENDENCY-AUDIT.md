@@ -88,6 +88,6 @@ FM-08/PG and FM-09/membrane remain parallel essential structural workstreams. Ch
 
 ## 8. Verification and non-claims
 
-This is a source/decision reconciliation record; it changes no Rust behavior and closes no runtime acceptance case. The target-demand declaration contract it follows is implemented and verified separately in BCC96 (CI #47852793615, 292 Rust tests, formatting, Clippy and GUI build).
+This is a source/decision reconciliation record; it changes no Rust behavior and closes no runtime acceptance case. The target-demand declaration contract it follows is implemented and verified separately in BCC96 (CI #47852793615 and readiness-API follow-through CI #47853573482, each 292 Rust tests, formatting, Clippy and GUI build). The BCC97 documentation cross-artifact sync also passed CI #47853342572.
 
 No concrete realizer, source recipe, target quantity, composition coefficient, first-renewal ranking, D8 child operation, successful post-T0 maintenance transaction or M1 viability is claimed.
