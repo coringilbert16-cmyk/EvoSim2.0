@@ -887,4 +887,63 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn target_constituent_must_be_covered_by_exact_required_transformation_output() {
+        use crate::{
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::{MaterialDefinitionId, ParameterId, TransformationDefinitionId},
+            organism::MaterialDefinitionReference,
+            target_demand::{
+                ProfileTargetDemandDeclaration, TargetDemandDomain, TargetDemandParameter,
+                TargetDemandParameterKind, TargetDemandSlot, TargetDemandValue,
+            },
+        };
+        let profile_id = ProfileId::new("profile:target-route-binding").unwrap();
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:profile-requirement-fixture").unwrap(), 1,
+        ).unwrap();
+        let producer = profile_test_transformation(&profile_id, "transformation:target-producer", 3);
+        let slot = TargetDemandSlot::new(
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|L-alanine".to_owned()),
+        ).unwrap();
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:fm02-alanine").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|L-alanine".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(material)),
+            ParameterProvenance::new(
+                "1", "approved material identity", "profile-specific target material",
+                profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile_id.clone(), 1, vec![parameter]).unwrap();
+        let requirement = TransformationRequirement::new(producer.id().clone(), 3).unwrap();
+        let binding = TargetDemandRouteBinding::new(
+            slot.clone(), producer.id().clone(), 3, "output",
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+            .with_transformations(vec![producer]).unwrap()
+            .with_required_transformations(vec![requirement]).unwrap()
+            .with_target_demand_declaration(declaration).unwrap()
+            .with_required_target_demand_slots(vec![slot.clone()]).unwrap()
+            .with_target_demand_route_bindings(vec![binding.clone()]).unwrap();
+        assert_eq!(profile.target_demand_route_bindings(), &[binding]);
+
+        let missing_manifest = ProfileDefinition::new(
+            ProfileId::new("profile:target-route-missing-manifest").unwrap(), 1, Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            missing_manifest.with_target_demand_route_bindings(vec![binding]),
+            Err(ProfileCatalogError::InvalidTargetDemandRouteBinding(
+                TargetDemandRouteBindingError::TargetSlotNotRequired
+            )),
+        ));
+    }
+
 }
