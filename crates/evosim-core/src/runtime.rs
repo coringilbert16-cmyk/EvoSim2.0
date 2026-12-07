@@ -2613,6 +2613,7 @@ mod tests {
             TransformationPhaseVolumeCategory::Aqueous,
             TransformationPhaseVolumeDirection::Increase,
             VolumeCubicMetre::new(0.05).unwrap(),
+            "change:test-phase-volume",
             "test:explicit-aggregate-volume-basis",
             "test:fixture-evidence",
         ).unwrap();
@@ -2633,6 +2634,7 @@ mod tests {
             TransformationPhaseVolumeCategory::Aqueous,
             TransformationPhaseVolumeDirection::Decrease,
             VolumeCubicMetre::new(0.3).unwrap(),
+            "change:test-phase-volume",
             "test:explicit-aggregate-volume-basis",
             "test:fixture-evidence",
         ).unwrap();
@@ -2647,6 +2649,7 @@ mod tests {
             TransformationPhaseVolumeCategory::Aqueous,
             TransformationPhaseVolumeDirection::Increase,
             VolumeCubicMetre::new(2.0).unwrap(),
+            "change:test-phase-volume",
             "test:explicit-aggregate-volume-basis",
             "test:fixture-evidence",
         ).unwrap();
