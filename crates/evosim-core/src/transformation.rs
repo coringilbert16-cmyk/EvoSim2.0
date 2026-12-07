@@ -23,7 +23,7 @@ use crate::{
         StructuralFunction, StructuralIntegrity,
     },
     profile::ProfileDefinition,
-    quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity, MaterialQuantityBasis},
+    quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity, MaterialQuantityBasis, VolumeCubicMetre},
     request::OperationRequest,
 };
 
@@ -583,6 +583,54 @@ impl TransformationAtpEffect {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationPhaseVolumeCategory { Aqueous, MineralSolid, OrganicParticles, OtherOccupied, UnoccupiedNonLiquid }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationPhaseVolumeDirection { Increase, Decrease }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationPhaseVolumeDisposition {
+    Supported { direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, physical_basis: String, provenance: String },
+    ExplicitNoEffect { evidence: String },
+    Unresolved { reason: String },
+}
+
+/// Patch-owned physical occupancy effect staged with related state in AUD-089.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransformationPhaseVolumeEffect {
+    patch_owner_ref: String,
+    category: TransformationPhaseVolumeCategory,
+    disposition: TransformationPhaseVolumeDisposition,
+}
+
+impl TransformationPhaseVolumeEffect {
+    pub fn supported(patch_owner_ref: impl Into<String>, category: TransformationPhaseVolumeCategory, direction: TransformationPhaseVolumeDirection, magnitude: VolumeCubicMetre, physical_basis: impl Into<String>, provenance: impl Into<String>) -> Result<Self, TransformationProposalError> {
+        let patch_owner_ref = patch_owner_ref.into();
+        let physical_basis = physical_basis.into();
+        let provenance = provenance.into();
+        if patch_owner_ref.trim().is_empty() || physical_basis.trim().is_empty() || provenance.trim().is_empty() || magnitude.value() <= 0.0 {
+            return Err(TransformationProposalError::InvalidPhaseVolumeEffect);
+        }
+        Ok(Self { patch_owner_ref, category, disposition: TransformationPhaseVolumeDisposition::Supported { direction, magnitude, physical_basis, provenance } })
+    }
+    pub fn explicit_no_effect(patch_owner_ref: impl Into<String>, category: TransformationPhaseVolumeCategory, evidence: impl Into<String>) -> Result<Self, TransformationProposalError> {
+        let patch_owner_ref = patch_owner_ref.into();
+        let evidence = evidence.into();
+        if patch_owner_ref.trim().is_empty() || evidence.trim().is_empty() { return Err(TransformationProposalError::InvalidPhaseVolumeEffect); }
+        Ok(Self { patch_owner_ref, category, disposition: TransformationPhaseVolumeDisposition::ExplicitNoEffect { evidence } })
+    }
+    pub fn unresolved(patch_owner_ref: impl Into<String>, category: TransformationPhaseVolumeCategory, reason: impl Into<String>) -> Result<Self, TransformationProposalError> {
+        let patch_owner_ref = patch_owner_ref.into();
+        let reason = reason.into();
+        if patch_owner_ref.trim().is_empty() || reason.trim().is_empty() { return Err(TransformationProposalError::InvalidPhaseVolumeEffect); }
+        Ok(Self { patch_owner_ref, category, disposition: TransformationPhaseVolumeDisposition::Unresolved { reason } })
+    }
+    pub fn patch_owner_ref(&self) -> &str { &self.patch_owner_ref }
+    pub const fn category(&self) -> TransformationPhaseVolumeCategory { self.category }
+    pub fn disposition(&self) -> &TransformationPhaseVolumeDisposition { &self.disposition }
+}
+
 pub struct TransformationProposal {
     request_id: OperationRequestId,
     definition_id: TransformationDefinitionId,
@@ -594,6 +642,7 @@ pub struct TransformationProposal {
     output_effects: Vec<TransformationOutputEffect>,
     constituent_balances: Vec<TransformationConstituentBalance>,
     atp_effect: TransformationAtpEffect,
+    phase_volume_effects: Vec<TransformationPhaseVolumeEffect>,
 }
 
 impl TransformationProposal {
@@ -628,6 +677,7 @@ impl TransformationProposal {
             output_effects: Vec::new(),
             constituent_balances,
             atp_effect,
+            phase_volume_effects: Vec::new(),
         })
     }
 
@@ -680,6 +730,8 @@ impl TransformationProposal {
     pub fn output_effects(&self) -> &[TransformationOutputEffect] { &self.output_effects }
     pub fn constituent_balances(&self) -> &[TransformationConstituentBalance] { &self.constituent_balances }
     pub const fn atp_effect(&self) -> TransformationAtpEffect { self.atp_effect }
+    pub fn phase_volume_effects(&self) -> &[TransformationPhaseVolumeEffect] { &self.phase_volume_effects }
+    pub fn with_phase_volume_effects(mut self, effects: Vec<TransformationPhaseVolumeEffect>) -> Self { self.phase_volume_effects = effects; self }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -690,6 +742,7 @@ pub enum TransformationProposalError {
     QuantityBasisMismatch,
     MissingMaterialTransfers,
     InvalidStoichiometricResult,
+    InvalidPhaseVolumeEffect,
 }
 impl std::fmt::Display for TransformationProposalError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -700,6 +753,7 @@ impl std::fmt::Display for TransformationProposalError {
             Self::QuantityBasisMismatch => f.write_str("transformation proposal quantities must use the same basis"),
             Self::MissingMaterialTransfers => f.write_str("transformation proposal requires at least one material transfer"),
             Self::InvalidStoichiometricResult => f.write_str("stoichiometric result is outside the valid amount domain"),
+            Self::InvalidPhaseVolumeEffect => f.write_str("phase-volume effects require exact patch ownership and nonblank physical basis/provenance"),
         }
     }
 }
