@@ -1378,3 +1378,8 @@ The AUD-089 Transaction now retains the complete typed phase-volume effect paylo
 ### BCC87 multi-patch atomicity verification — 2026-12-07
 
 The public generic transformation path now verifies material and phase-volume changes across two distinct environmental patch owners in one AUD-089 transaction, plus rollback of all owners when the later patch exceeds capacity. CI #2223 passed 281 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. See BCC87. Specialized D1 volume reconciliation, occupancy non-overlap and external persistence remain open.
+
+
+### BCC88 D1 volume fail-closed + occupancy audit — 2026-12-07
+
+D1's specialized commit now rejects supplied phase-volume effects until an approved physical contract exists; no volume is inferred from molar substrate transfer. Regression verifies rejection is side-effect free. CI #2233 passed 282 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `99ec2e8a9a49be4d88cec20e653201896675fc96`. SpatialOccupancy only indexes organism patch membership/collisions; it does not establish structure/organism volumetric allocations in patch phase volumes. This remains open pending explicit owner/geometry semantics. See BCC88.
