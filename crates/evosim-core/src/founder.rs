@@ -318,7 +318,10 @@ mod tests {
         let requirements = M1BaselineRequirements::new(profile_id.clone());
         assert_eq!(requirements.profile_id(), &profile_id);
         assert_eq!(M1BaselineRequirements::required_structure_kinds().len(), 2);
-        assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 13);
+        assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 12);
+        assert!(!M1BaselineRequirements::required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm12IonPhOsmoticHomeostasis
+        ));
     }
 
 
@@ -728,7 +731,6 @@ impl M1BaselineRequirements {
         FunctionalMachineryClass::Fm09MembraneLipidRenewal,
         FunctionalMachineryClass::Fm10NucleotideCofactorSupply,
         FunctionalMachineryClass::Fm11InformationExpressionMachineryRenewal,
-        FunctionalMachineryClass::Fm12IonPhOsmoticHomeostasis,
         FunctionalMachineryClass::Fm13MaintenanceCoordination,
     ];
 
