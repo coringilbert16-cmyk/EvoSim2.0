@@ -1396,3 +1396,8 @@ Added an optional organism-owned `D3GradientEnergyReserve` to `OrganismMaterialS
 ### BCC128 implementation update — atomic D3 candidate path
 
 Added a specialized `SimulationState::commit_d3_transformation` entry point. It resolves the exact transformation and material definitions from run-pinned catalogs, checks execution-ready profile-scoped D3 capability evidence, and sends the operation through a specialized VersionedState commit path. That path requires paired lactate/proton source and destination effects, profile-evidenced proton stoichiometry, a shared local aqueous destination occupied by the organism, and declared energy/organism/environment commit scopes. It stages the reserve debit alongside the generic material/phase candidate and publishes once through AUD-089. Exact depletion to zero is represented explicitly. End-to-end success/rollback tests and approved founder reserve initialization remain open; D3 is not yet called executable.
+
+
+### BCC128 evidence-initialization refinement
+
+Added `D3GradientEnergyReserve::from_evidence`: initialization requires an explicit joule-valued reserve with Approved/Derived status and provenance scoped to the selected profile. Provisional/unresolved evidence and incompatible units fail closed. The low-level explicit constructor remains available for controlled construction/tests, but founder/profile initialization does not yet call the evidence-gated constructor. A reserve may be exactly depleted to an explicit zero balance; subsequent positive debit fails. CI run 47929937973 passed Rust engine checks, workspace tests/Clippy and GUI typecheck/build at this code head. End-to-end D3 transaction regressions and T0 reserve initialization remain open.
