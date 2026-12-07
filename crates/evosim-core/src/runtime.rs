@@ -2041,7 +2041,7 @@ mod tests {
                 TransformationInputPort::new(
                     "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
                     proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
-                    TransformationInputDisposition::Consumed,
+                    TransformationInputDisposition::Transferred,
                 ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(1, 1).unwrap()).unwrap(),
             ],
             vec![
