@@ -765,6 +765,52 @@ impl ProfileCatalog {
 mod tests {
     use super::*;
 
+    fn profile_test_capability(profile_id: &ProfileId, capability_id: &str, machinery_class: FunctionalMachineryClass) -> CapabilityRealizerDefinition {
+        use crate::configuration::{EvidenceValue, ParameterProvenance, ParameterStatus};
+        let provenance = |unit: &str| ParameterProvenance::new(
+            unit, "test evidence", "test-only unresolved evidence", profile_id.clone(),
+        ).unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance("material identity"), profile_id,
+        ).unwrap();
+        let law = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance("law reference"), profile_id,
+        ).unwrap();
+        CapabilityRealizerDefinition::new(
+            CapabilityId::new(capability_id).unwrap(), 1, profile_id.clone(),
+            machinery_class, accepted, law,
+        ).unwrap()
+    }
+
+    #[test]
+    fn required_capability_must_declare_its_realizer_machinery_class() {
+        let profile_id = ProfileId::new("profile:m1-machinery-closure").unwrap();
+        let capability_id = CapabilityId::new("capability:d1-glucose-acquisition").unwrap();
+        let capability = profile_test_capability(
+            &profile_id, "capability:d1-glucose-acquisition",
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        );
+        let requirement = CapabilityRequirement::new(capability_id.clone(), 1).unwrap();
+        let incomplete = ProfileDefinition::new(profile_id.clone(), 1, vec![capability.clone()])
+            .unwrap()
+            .with_required_capabilities(vec![requirement.clone()]).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(CatalogVersionId::new("catalog:m1-incomplete-machinery").unwrap(), vec![incomplete]),
+            Err(ProfileCatalogError::RequiredCapabilityMachineryClassNotDeclared {
+                capability_id: found, capability_version: 1,
+                machinery_class: FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            }) if found == capability_id
+        ));
+
+        let complete = ProfileDefinition::new(profile_id, 1, vec![capability])
+            .unwrap()
+            .with_required_capabilities(vec![requirement]).unwrap()
+            .with_required_machinery_classes(vec![FunctionalMachineryClass::Fm02GlucoseAcquisition]).unwrap();
+        assert!(ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-machinery-closed").unwrap(), vec![complete],
+        ).is_ok());
+    }
+
     #[test]
     fn catalog_resolves_exact_profile_version_and_never_falls_forward() {
         let profile_id = ProfileId::new("profile:generalized-heterotroph").unwrap();
