@@ -203,11 +203,23 @@ fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefini
 }
 
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
-    let glucose = MaterialDefinitionReference::new(
+    generic_environment_to_acquired_definition_with_atp(
+        profile,
+        "mvs.test.environment_to_acquired",
+        TransformationAtpSpecification::Neutral,
+    )
+}
+
+fn generic_environment_to_acquired_definition_with_atp(
+    profile: &ProfileId,
+    id: &str,
+    atp: TransformationAtpSpecification,
+) -> TransformationDefinition {
+    let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
     ).unwrap();
     TransformationDefinition::new(
-        TransformationDefinitionId::new("mvs.test.environment_to_acquired").unwrap(),
+        TransformationDefinitionId::new(id).unwrap(),
         1,
         profile.clone(),
         TransformationFunctionalCategory::AcquisitionAndRelease,
@@ -215,7 +227,7 @@ fn generic_environment_to_acquired_definition(profile: &ProfileId) -> Transforma
         vec![TransformationInputPort::new(
             "environment-source",
             TransformationAccountingLocation::EnvironmentalMaterial,
-            glucose.clone(),
+            lactate.clone(),
             MaterialQuantityBasis::AmountOfSubstance,
             true,
             TransformationInputDisposition::Transferred,
@@ -223,7 +235,7 @@ fn generic_environment_to_acquired_definition(profile: &ProfileId) -> Transforma
         vec![TransformationOutputPort::new(
             "acquired-destination",
             TransformationAccountingLocation::OrganismAcquiredMaterial,
-            glucose,
+            lactate,
             MaterialQuantityBasis::AmountOfSubstance,
             true,
             TransformationOutputKind::TransferredMaterial,
@@ -231,7 +243,7 @@ fn generic_environment_to_acquired_definition(profile: &ProfileId) -> Transforma
         Vec::new(),
         TransformationKineticSpecification::EvidenceBoundExtent,
         TransformationAccountingRule::IdentityPreservingTransfer,
-        TransformationAtpSpecification::Neutral,
+        atp,
     ).unwrap()
 }
 
@@ -581,6 +593,22 @@ fn fixture() -> D1Fixture {
                 d1_transformation_definition(&profile),
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
+                generic_environment_to_acquired_definition_with_atp(
+                    &profile,
+                    "mvs.test.environment_to_acquired_atp",
+                    TransformationAtpSpecification::PerExtent {
+                        consumed: RationalCoefficient::new(0, 1).unwrap(),
+                        produced: RationalCoefficient::new(1, 1).unwrap(),
+                    },
+                ),
+                generic_environment_to_acquired_definition_with_atp(
+                    &profile,
+                    "mvs.test.environment_to_acquired_atp_debit",
+                    TransformationAtpSpecification::PerExtent {
+                        consumed: RationalCoefficient::new(1, 1).unwrap(),
+                        produced: RationalCoefficient::new(0, 1).unwrap(),
+                    },
+                ),
             ]).unwrap()],
     ).unwrap();
     let environment = environment_configuration(&profile);
@@ -1066,6 +1094,160 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
         Err(crate::TransformationExecutionCommitError::Staging(
             crate::runtime::TransformationCommitError::Candidate(
                 crate::runtime::RuntimeStateError::Quantity(crate::quantity::QuantityError::Negative),
+            ),
+        )),
+    ));
+    assert_eq!(fixture.state, before);
+    assert_eq!(request, request_before);
+    assert_eq!(execution, execution_before);
+}
+
+#[test]
+fn public_generic_transformation_dispatcher_binds_and_commits_explicit_atp_owner() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_environment_to_acquired_definition_with_atp(
+        &profile,
+        "mvs.test.environment_to_acquired_atp",
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(0, 1).unwrap(),
+            produced: RationalCoefficient::new(1, 1).unwrap(),
+        },
+    );
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:generic-atp").unwrap();
+    let mut request = request(
+        "request:generic-atp-credit",
+        "mvs.test.environment_to_acquired_atp",
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:generic-atp-credit", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:generic-atp-credit").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-credit").unwrap(),
+        ],
+        vec!["conservation:lactate-transfer-and-explicit-ATP-yield".into()],
+        resulting.as_str(),
+        "evidence:generic-atp-credit",
+        "order:generic-atp-credit",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis, quantity,
+        vec![TransformationInputEffect::new(
+            "environment-source", PATCH, lactate.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-destination", format!("{ORGANISM}/acquired"), lactate, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+        ),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), Some(&format!("{ORGANISM}/atp")), None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(
+        fixture.state.runtime_state().organisms()[0]
+            .materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(1.0).unwrap(),
+    );
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+}
+
+#[test]
+fn public_generic_transformation_dispatcher_rejects_atp_underflow_without_partial_commit() {
+    let mut fixture = fixture();
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_environment_to_acquired_definition_with_atp(
+        &profile,
+        "mvs.test.environment_to_acquired_atp_debit",
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 1).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        },
+    );
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:generic-atp-fail").unwrap();
+    let mut request = request(
+        "request:generic-atp-underflow",
+        "mvs.test.environment_to_acquired_atp_debit",
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:generic-atp-underflow", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:generic-atp-underflow").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-debit").unwrap(),
+        ],
+        vec!["conservation:failed-ATP-debit-is-atomic".into()],
+        resulting.as_str(),
+        "evidence:generic-atp-underflow",
+        "order:generic-atp-underflow",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis, quantity,
+        vec![TransformationInputEffect::new(
+            "environment-source", PATCH, lactate.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-destination", format!("{ORGANISM}/acquired"), lactate, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+    let before = fixture.state.clone();
+    let request_before = request.clone();
+    let execution_before = execution.clone();
+
+    assert!(matches!(
+        fixture.state.commit_transformation(
+            &proposal, resulting, Some(&format!("{ORGANISM}/atp")), None,
+            &mut request, &mut execution, transaction,
+        ),
+        Err(crate::TransformationExecutionCommitError::Staging(
+            crate::runtime::TransformationCommitError::Candidate(
+                crate::runtime::RuntimeStateError::InsufficientAtp,
             ),
         )),
     ));
