@@ -445,4 +445,44 @@ mod tests {
             Err(D3ContractError::NonPositiveGradientEnergyReserve),
         );
     }
+
+    #[test]
+    fn d3_reserve_initialization_requires_approved_profile_scoped_joule_evidence() {
+        let profile = ProfileId::new("profile:m1-d3-test").unwrap();
+        let organism = OrganismId::new("organism:d3-test").unwrap();
+        let proton = CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let snapshot = SnapshotId::new("snapshot:d3-initial").unwrap();
+        let approved = evidence(
+            &profile, ParameterStatus::Approved, Some(EnergyJoule::new(75.0).unwrap()),
+            "J", "gradient-reserve",
+        );
+        let reserve = D3GradientEnergyReserve::from_evidence(
+            organism.clone(), profile.clone(), proton.clone(), snapshot.clone(), &approved,
+        ).unwrap();
+        assert_eq!(reserve.amount(), EnergyJoule::new(75.0).unwrap());
+
+        let provisional = evidence(
+            &profile, ParameterStatus::Provisional, Some(EnergyJoule::new(75.0).unwrap()),
+            "J", "provisional-gradient-reserve",
+        );
+        assert_eq!(
+            D3GradientEnergyReserve::from_evidence(
+                organism.clone(), profile.clone(), proton.clone(), snapshot.clone(), &provisional,
+            ),
+            Err(D3ContractError::GradientReserveEvidenceNotReady),
+        );
+
+        let wrong_unit = evidence(
+            &profile, ParameterStatus::Approved, Some(EnergyJoule::new(75.0).unwrap()),
+            "kJ", "wrong-unit-gradient-reserve",
+        );
+        assert_eq!(
+            D3GradientEnergyReserve::from_evidence(
+                organism, profile, proton, snapshot, &wrong_unit,
+            ),
+            Err(D3ContractError::GradientReserveEvidenceMismatch),
+        );
+    }
 }
