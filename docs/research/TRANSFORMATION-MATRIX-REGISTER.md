@@ -4887,3 +4887,8 @@ D1's current evaluator is an evidence/prerequisite gate, not a quantitative flux
 ### BCC90 specialized D2 volume boundary — 2026-12-07
 
 The specialized intracellular R6-to-product adapter now rejects phase-volume effects supplied on either the proposal or transaction, rather than silently ignoring environmental patch volume state it does not stage. The regression verifies side-effect-free rejection and then exercises the valid conversion. CI #2248 passed **282 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `376cbce8861e50971f45209870a1add0fd5809ca`. This is not a claim of zero intracellular volume effect; any such model needs its own physical basis and owner. See BCC90.
+
+
+### BCC91 phase-explicit acquired-material source — 2026-12-07
+
+The public generic environment-to-acquired-material transfer definition now pins its source to `EnvironmentalMaterialInPhase(Aqueous)`, rather than unqualified aggregate environmental stock. The existing integration test verifies the aggregate material debit and matching aqueous allocation debit alongside the identity-preserving credit to the single acquired-material inventory; insufficient source remains rejected. CI #2255 passed Rust engine checks and GUI typecheck/build on `052e5a6ff545999f69787001d3328c391fd3e9d2`. This is a synthetic generic transfer regression, not a completed biological D4 route or a selection of N/P/S source forms, transport capability, bioavailability, kinetics or energy coupling. See BCC91.
