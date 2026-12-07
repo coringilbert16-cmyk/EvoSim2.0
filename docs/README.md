@@ -267,3 +267,20 @@ See [BCC68](research/BALANCED-CLOSURE-CYCLE-68-PROFILE-REQUIRED-CAPABILITIES-AND
 ### BCC70 — Phase-partitioned patch material inventories
 
 `research/BALANCED-CLOSURE-CYCLE-70-PHASE-PARTITIONED-PATCH-MATERIAL-INVENTORIES.md` records exact-version, quantity-basis-preserving phase allocation for patch material stock.
+
+
+### BCC82 — Run-pinned generic transformation evaluation and commit
+
+See [BCC82 in the Development Roadmap](DEVELOPMENT-ROADMAP.md). Adds the run-pinned public transformation evaluation/commit entry point through the shared Transformation Engine and AUD-089 coordinator. It is generic execution infrastructure, not D1–D8 route completion.
+
+### BCC83 — Explicit environmental phase-qualified transformation locations
+
+See [BCC83 in the Development Roadmap](DEVELOPMENT-ROADMAP.md). Adds explicit phase-qualified material source/destination locations and atomic aggregate-inventory/phase-allocation updates. Material phase allocation is distinct from physical phase-volume occupancy.
+
+### BCC84 — Public product-to-environment release regression
+
+See [BCC84](research/BALANCED-CLOSURE-CYCLE-84-PUBLIC-PRODUCT-TO-ENVIRONMENT-RELEASE.md). Verifies a synthetic D3-shaped product-to-environment material transfer through the public AUD-089 path; it does not select or implement the biological D3 route.
+
+### BCC85 — Phase-volume runtime integration
+
+See [BCC85](research/BALANCED-CLOSURE-CYCLE-85-PHASE-VOLUME-RUNTIME-INTEGRATION-AUDIT.md). Adds typed phase-volume proposal effects and candidate application with fail-closed unresolved/absent-ledger/underflow handling and fixed-capacity validation. Initial runtime slice passed CI; durable causal provenance and public paired material-plus-volume transaction acceptance remain open.
