@@ -5169,3 +5169,8 @@ The D3 gradient evidence now derives an operation's released electrochemical wor
 ### BCC128 — D3 gradient-energy ownership and atomic debit
 
 D3 remains non-executable until electrochemical work derived under BCC127 has an authoritative finite joule-denominated owner and is debited atomically with the paired lactate/proton material transfers. The owner must be bound to organism, profile, exact proton material version and snapshot; no ATP conversion or implicit replenishment is permitted. The successful operation invalidates its pre-commit gradient evidence, requiring refresh against the new state. Required all-or-none tests and remaining implementation boundary are specified in [BCC128](BALANCED-CLOSURE-CYCLE-128-D3-GRADIENT-ENERGY-OWNERSHIP-AND-ATOMIC-DEBIT.md). No D3 execution or M1 viability claim is made.
+
+
+### BCC128 implementation update — gradient reserve state owner
+
+Added a finite joule-denominated reserve owner to organism material state, pinned to organism/profile/proton material version/snapshot and validated against the containing organism/profile. Explicit debit creates a positive remaining balance at the resulting snapshot; no ATP conversion or replenishment is implied. This closes the typed owner representation only. D3's reserve initialization, coupled material/energy staging, stale-evidence check at operation entry and all-or-none transaction remain open; D3 is not executable.
