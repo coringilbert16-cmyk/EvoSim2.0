@@ -1383,3 +1383,8 @@ The public generic transformation path now verifies material and phase-volume ch
 ### BCC88 D1 volume fail-closed + occupancy audit — 2026-12-07
 
 D1's specialized commit now rejects supplied phase-volume effects until an approved physical contract exists; no volume is inferred from molar substrate transfer. Regression verifies rejection is side-effect free. CI #2233 passed 282 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `99ec2e8a9a49be4d88cec20e653201896675fc96`. SpatialOccupancy only indexes organism patch membership/collisions; it does not establish structure/organism volumetric allocations in patch phase volumes. This remains open pending explicit owner/geometry semantics. See BCC88.
+
+
+### BCC89 D1 response-law boundary — 2026-12-07
+
+Audit found D1 eligibility is a prerequisite/evidence gate, not a quantitative transport calculation. The response-law reference stores identity/version/domain metadata; proposal amount is separately supplied and only bounded by external free substrate. No proof ties it to a kinetic law, gradient, membrane area, time or capacity. D1's atomic accounting remains valid for the proposed amount, but predictive physical feasibility remains open pending an approved executable response-law contract. See BCC89.
