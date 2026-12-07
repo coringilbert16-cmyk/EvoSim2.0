@@ -1644,3 +1644,8 @@ The target-demand completeness implementation is CI verified: run #47858054214 p
 ## BCC101 implementation status — 2026-12-07
 
 No scientific decision changed. The versioned profile can now own an optional required target-demand slot manifest, and founder preflight enforces that manifest against the declaration when supplied. No concrete M1 manifest or target values have been approved/populated. AUD-113's synthetic unicellular phenotype remains authoritative. CI #2342 passed 299 Rust tests, formatting, Clippy and GUI build. See [BCC101](research/BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
+
+
+## BCC102 implementation status — 2026-12-07
+
+No scientific decision changed. The shared accounting layer can now balance elemental masses for mass-basis conversions when complete elemental mass fractions are explicitly recorded on all chemically defined leaves. No molecular-weight conversions or inferred composition are permitted. This is not an approved source recipe or D5 pathway. CI #2350 passed 301 Rust tests, formatting, Clippy and GUI build. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
