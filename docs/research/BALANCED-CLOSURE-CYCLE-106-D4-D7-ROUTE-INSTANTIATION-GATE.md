@@ -71,3 +71,10 @@ The existing matrix already contains the correct high-level D4→D7 chain and ap
 This audit does not select chemical species/forms, material quantities, source subsets, target compositions, molecular masses, reaction equations, ATP/redox values, transport kinetics, or founder reserve. No D4–D7 executable route, founder viability or M1 completion is claimed.
 
 See the detailed matrix section **5.3 D4–D7 route-instantiation gate** and [BCC44](BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md), [BCC94](BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md), [BCC103](BALANCED-CLOSURE-CYCLE-103-PROFILE-OWNED-REQUIRED-TRANSFORMATIONS.md), [BCC104](BALANCED-CLOSURE-CYCLE-104-EXPLICIT-PROFILE-TRANSFORMATION-HANDOFFS.md), and [BCC105](BALANCED-CLOSURE-CYCLE-105-UNAMBIGUOUS-TRANSFORMATION-HANDOFF-ENDPOINTS.md).
+
+
+## Implementation cross-check — D4 mechanics versus M1 source closure
+
+The shared public transformation dispatcher already has an integration regression for environmental material → organism acquired-material inventory, including source debit, destination credit, request/transaction history and atomic failure on insufficient source. This verifies the generic D4 acquisition mechanics under AUD-089. It is a synthetic lactate-equivalent transfer, not an M1 nutrient source route.
+
+The M1-specific D4 gap remains exact source-instance selection and evidence: glutamine/glutamate forms and membership, orthophosphate speciation/uptake realizer/energetic coupling, cysteine persistence and uptake realizer, and the amino-acid subset derived from actual R3/PG target demand. No source material IDs/versions or transport/energy contracts should be fabricated to turn the generic transfer test into a biological claim.
