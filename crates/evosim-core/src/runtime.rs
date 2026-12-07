@@ -1152,6 +1152,9 @@ impl VersionedState<SimulationRuntimeState> {
         }
         let lactate = contract.lactate();
         let proton = contract.proton();
+        if proposal.input_effects().len() != 2 || proposal.output_effects().len() != 2 {
+            return Err(TransformationCommitError::D3DefinitionMismatch);
+        }
         let mut lactate_source = false;
         let mut proton_source = false;
         let mut lactate_destination = None;
