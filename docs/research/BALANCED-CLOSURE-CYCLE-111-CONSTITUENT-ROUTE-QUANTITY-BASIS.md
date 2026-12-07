@@ -26,3 +26,5 @@ No biological quantities, conversion factors or route coefficients are inferred.
 ## Remaining limitation
 
 Matching quantity basis is not quantity sufficiency. The route binding still does not prove that the producer can generate the required total amount, that repeated executions accumulate toward the target, or that runtime output effects fulfill a target-demand balance. Producer capacity, route extent feasibility and cumulative target fulfillment remain open. Evidence quality, chemistry, kinetics, energy coupling and D4–D7 closure also remain open.
+
+**Verification:** CI run #2441 / run ID 47882475407 passed formatting, Clippy with warnings denied, all **309 workspace tests**, and GUI typecheck/build.
