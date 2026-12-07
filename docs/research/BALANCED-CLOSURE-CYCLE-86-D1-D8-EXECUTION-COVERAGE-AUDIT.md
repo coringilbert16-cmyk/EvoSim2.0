@@ -63,3 +63,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **Shared infrastructure follow-through:** BCC87 verifies public multi-patch material-plus-volume success and all-owner rollback through one AUD-089 transaction. CI #2223 passed formatting, Clippy with warnings denied, **281 workspace tests**, and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. This closes a shared generic-path gap only; it does not alter the D1–D8 biological route-coverage findings.
+
+
+**Shared D1 boundary update:** BCC88 makes specialized D1 reject phase-volume effect records until its physical contract is established, without inferring volume from molar uptake. The same audit confirms current SpatialOccupancy is only patch-membership/collision indexing, not a physical-volume ledger. CI #2233 passed 282 workspace tests and GUI checks. D1 physical feasibility and organism/structure volumetric non-overlap remain open; see BCC88.
