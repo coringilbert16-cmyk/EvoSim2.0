@@ -1110,6 +1110,7 @@ pub enum FounderAssessmentError {
     TargetDemandDeclarationMissing,
     TargetDemandIncomplete,
     TargetDemandRouteCoverageIncomplete,
+    TargetDemandSeedStockUnavailable,
     InvalidSpatialState(EnvironmentError),
 }
 
@@ -1130,7 +1131,8 @@ impl std::fmt::Display for FounderAssessmentError {
             Self::TargetDemandMaterialReferenceNotFound => f.write_str("profile target-demand constituent material is absent from the run-pinned material catalog"),
             Self::TargetDemandDeclarationMissing => f.write_str("profile requires target-demand slots but has no target-demand declaration"),
             Self::TargetDemandIncomplete => f.write_str("profile target-demand declaration is missing required slots or contains unresolved required slots"),
-            Self::TargetDemandRouteCoverageIncomplete => f.write_str("one or more required constituent-material target slots have no exact required transformation-output route binding"),
+            Self::TargetDemandRouteCoverageIncomplete => f.write_str("one or more required constituent-material target slots have no exact transformation-output or T0 seed-stock supply binding"),
+            Self::TargetDemandSeedStockUnavailable => f.write_str("a declared T0 seed-stock allocation is not backed by matching abiotic acquired inventory, provenance, and quantity basis/amount"),
             Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
         }
     }
@@ -1228,6 +1230,7 @@ fn validate_profile_target_demand_material_references(
     profile_version: u32,
     profile_catalog: &crate::profile::ProfileCatalog,
     material_catalog: &MaterialCatalog,
+    seeds: &[FounderSeedEnvelope],
 ) -> Result<(), FounderAssessmentError> {
     let Some(profile) = profile_catalog.resolve_profile(profile_id, profile_version) else {
         return Ok(());
@@ -1243,9 +1246,42 @@ fn validate_profile_target_demand_material_references(
         }
         let uncovered_constituents = profile.required_target_demand_slots().iter()
             .filter(|slot| slot.kind() == crate::target_demand::TargetDemandParameterKind::ConstituentMaterial)
-            .any(|slot| !profile.target_demand_route_bindings().iter().any(|binding| binding.target_slot() == slot));
+            .any(|slot| !profile.target_demand_route_bindings().iter().any(|binding| binding.target_slot() == slot)
+                && !profile.target_demand_seed_stock_bindings().iter().any(|binding| binding.target_slot() == slot));
         if uncovered_constituents {
             return Err(FounderAssessmentError::TargetDemandRouteCoverageIncomplete);
+        }
+        for seed in seeds {
+            let mut allocations: Vec<(MaterialDefinitionReference, crate::quantity::MaterialQuantity)> = Vec::new();
+            for binding in profile.target_demand_seed_stock_bindings() {
+                let Some((_, total)) = allocations.iter_mut().find(|(reference, _)| reference == binding.material()) else {
+                    allocations.push((binding.material().clone(), binding.allocated_quantity()));
+                    continue;
+                };
+                *total = total.checked_add(binding.allocated_quantity())
+                    .map_err(|_| FounderAssessmentError::TargetDemandSeedStockUnavailable)?;
+            }
+            for (reference, allocated) in allocations {
+                let provenance_matches = matches!(
+                    seed.provenance().contents(),
+                    FounderSeedProvenanceContents::Present(records)
+                        if records.iter().any(|record| record.reference() == &reference
+                            && record.origin() == FounderMaterialOrigin::AbioticCompositeStock)
+                );
+                if !provenance_matches {
+                    return Err(FounderAssessmentError::TargetDemandSeedStockUnavailable);
+                }
+                let available = match seed.organism().materials().acquired_material().contents() {
+                    AcquiredMaterialContents::Present(entries) => entries.iter()
+                        .find(|entry| entry.material_id() == reference.material_id()
+                            && entry.material_version() == reference.material_version())
+                        .map(|entry| entry.quantity()),
+                    _ => None,
+                }.ok_or(FounderAssessmentError::TargetDemandSeedStockUnavailable)?;
+                if available.checked_sub(allocated).is_err() {
+                    return Err(FounderAssessmentError::TargetDemandSeedStockUnavailable);
+                }
+            }
         }
     } else if !profile.required_target_demand_slots().is_empty() {
         return Err(FounderAssessmentError::TargetDemandDeclarationMissing);
@@ -1308,6 +1344,7 @@ pub fn assess_founder_batch_integrated(
             version,
             profile_catalog,
             material_catalog,
+            seeds,
         )?;
     }
     let profile_results = seeds.iter().map(|seed| {
