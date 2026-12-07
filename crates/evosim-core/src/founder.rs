@@ -1700,7 +1700,9 @@ pub fn assess_founder_batch_integrated(
                 profile_catalog,
                 run.catalog_version_id(),
                 version,
-            ),
+            ).and_then(|()| crate::founder_profile::validate_required_capability_material_references(
+                seed, profile_catalog, version, material_catalog,
+            )),
             None => Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned),
         }
     }).collect();
