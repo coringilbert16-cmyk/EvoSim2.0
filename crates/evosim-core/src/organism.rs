@@ -503,6 +503,29 @@ impl OrganismResourceState {
     }
 }
 
+/// Distinct organism-owned dissolved solutes in the cytosol. This is a physical
+/// accounting domain, not an eleventh functional resource category.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismCytosolicSoluteInventory {
+    contents: OrganismProductInventoryContents,
+}
+
+impl OrganismCytosolicSoluteInventory {
+    pub fn new(contents: OrganismProductInventoryContents) -> Result<Self, ResourcePoolError> {
+        if let OrganismProductInventoryContents::Present(entries) = &contents {
+            if entries.is_empty() { return Err(ResourcePoolError::EmptyPresentProductInventory); }
+            for (index, entry) in entries.iter().enumerate() {
+                if entries[..index].iter().any(|prior| prior.material_id() == entry.material_id()
+                    && prior.material_version() == entry.material_version()) {
+                    return Err(ResourcePoolError::DuplicateProductMaterialEntry);
+                }
+            }
+        }
+        Ok(Self { contents })
+    }
+    pub fn contents(&self) -> &OrganismProductInventoryContents { &self.contents }
+}
+
 /// Material and energy ownership substate: the R1–R10 resource aggregate,
 /// acquired raw-material inventory and generated-product inventory. These
 /// are distinct owners; none duplicates material held in another location.
@@ -511,6 +534,7 @@ pub struct OrganismMaterialState {
     resources: OrganismResourceState,
     acquired_material: AcquiredMaterialInventory,
     product_inventory: OrganismProductInventory,
+    cytosolic_solutes: OrganismCytosolicSoluteInventory,
 }
 
 impl OrganismMaterialState {
@@ -522,6 +546,7 @@ impl OrganismMaterialState {
             resources,
             acquired_material,
             OrganismProductInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent)?,
+            OrganismCytosolicSoluteInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent)?,
         )
     }
 
@@ -529,6 +554,7 @@ impl OrganismMaterialState {
         resources: OrganismResourceState,
         acquired_material: AcquiredMaterialInventory,
         product_inventory: OrganismProductInventory,
+        cytosolic_solutes: OrganismCytosolicSoluteInventory,
     ) -> Result<Self, ResourcePoolError> {
         let mut owners = HashSet::new();
         for pool in resources.pools() {
@@ -557,7 +583,13 @@ impl OrganismMaterialState {
                 }
             }
         }
-        Ok(Self { resources, acquired_material, product_inventory })
+        if let OrganismProductInventoryContents::Present(entries) = cytosolic_solutes.contents() {
+            for entry in entries {
+                let key = (entry.material_id().clone(), entry.material_version());
+                if !owners.insert(key) { return Err(ResourcePoolError::DuplicateMaterialOwnership); }
+            }
+        }
+        Ok(Self { resources, acquired_material, product_inventory, cytosolic_solutes })
     }
 
     pub fn resources(&self) -> &OrganismResourceState {
@@ -580,7 +612,14 @@ impl OrganismMaterialState {
             self.resources.clone(),
             self.acquired_material.clone(),
             product_inventory,
+            self.cytosolic_solutes.clone(),
         )
+    }
+
+    pub fn cytosolic_solutes(&self) -> &OrganismCytosolicSoluteInventory { &self.cytosolic_solutes }
+
+    pub fn with_cytosolic_solutes(&self, cytosolic_solutes: OrganismCytosolicSoluteInventory) -> Result<Self, ResourcePoolError> {
+        Self::with_all_inventories(self.resources.clone(), self.acquired_material.clone(), self.product_inventory.clone(), cytosolic_solutes)
     }
 
     /// Rebuild the complete material-ownership aggregate with replacement
@@ -594,6 +633,7 @@ impl OrganismMaterialState {
             self.resources.clone(),
             acquired_material,
             self.product_inventory.clone(),
+            self.cytosolic_solutes.clone(),
         )
     }
 
@@ -605,6 +645,7 @@ impl OrganismMaterialState {
             resources,
             self.acquired_material.clone(),
             self.product_inventory.clone(),
+            self.cytosolic_solutes.clone(),
         )
     }
 }
