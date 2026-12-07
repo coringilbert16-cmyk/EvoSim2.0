@@ -67,3 +67,10 @@ The public SimulationState::commit_transformation path now has both a successful
 CI #2168 passed formatting, Clippy with warnings denied, all **276 workspace tests**, and GUI typecheck/build on commit `4af64301cc55df7504ec0177ffed2ac985249566`.
 
 The paired public commit and single-patch capacity rollback are now verified. Still open: multi-patch all-or-none and phase-transition acceptance; exact per-patch effect-to-state-change reference mapping; durable causal records preserving physical basis/provenance and exact effect values; retry/idempotency coverage for phase-volume effects; explicit structure/environment occupancy non-overlap; and definition-specific physical support. No D1–D8 volume delta or biological phase is selected.
+
+
+## BCC85 exact state-change linkage and expanded public regressions — 2026-12-07
+
+Supported phase-volume effects now carry an exact AUD-089 PhaseVolume state-change reference. The public commit boundary requires that exact reference to be present in the transaction, not merely any PhaseVolume-domain record. A regression deliberately supplies a mismatched reference and confirms rejection before any owner, volume, request outcome or revision is published. CI #2178 passed formatting, Clippy with warnings denied, all **277 workspace tests**, and GUI typecheck/build on commit `eb51dccf1460be9250f9751a52c09b1d5ab36ca8`.
+
+The public paired success path, over-capacity rollback, and exact state-change-reference mismatch are now covered. Remaining: multi-patch/phase-transition/retry acceptance, durable causal records retaining physical basis/provenance and exact effect values, and structure/environment occupancy non-overlap. No biological D1–D8 phase-volume effect is selected.
