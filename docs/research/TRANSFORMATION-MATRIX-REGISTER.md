@@ -5149,3 +5149,8 @@ Added profile-scoped evidence fields and a fail-closed readiness gate for the pr
 
 
 BCC124 follow-up: added snapshot-pinned proton electrochemical driving-force evidence (inside minus external, J/mol). The export gate rejects stale snapshots, mismatched proton material/profile, provisional evidence, zero driving force and inward-favourable gradients. Actual Δμ derivation and inventory-changing D3 commit remain open.
+
+
+### BCC125 — Cytosolic solute accounting
+
+The shared organism material state now has a distinct cytosolic solute inventory, validated for unique material ID/version ownership against R1–R10, acquired material and products. The transformation accounting enum and runtime staging path can resolve and adjust this account through the explicit `organism:<id>/cytosol` owner reference. This is not R11 and does not classify dissolved species as functional resources. It enables the proton debit side of the approved D3 candidate; lactate remains in the organism product/intermediate inventory. No D3 transaction, proton:lactate transfer, pH response, kinetics or energy coupling is yet implemented. CI run 47916511968 passed formatting, Clippy, 334 workspace tests and GUI typecheck/build. See [BCC125](BALANCED-CLOSURE-CYCLE-125-CYTOSOLIC-SOLUTE-ACCOUNTING.md).
