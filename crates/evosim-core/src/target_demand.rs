@@ -28,6 +28,8 @@ pub enum TargetDemandParameterKind {
     CompositionFraction,
     TargetCoefficient,
     ConstituentMaterial,
+    /// Independently evidenced required quantity for the matching constituent subject.
+    ConstituentRequiredAmount,
     CompositionBasis,
     RenewalMode,
     MachineryClass,
@@ -121,7 +123,8 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::MachineryClass
-                | TargetDemandParameterKind::ConstituentMaterial),
+                | TargetDemandParameterKind::ConstituentMaterial
+                | TargetDemandParameterKind::ConstituentRequiredAmount),
         TargetDemandDomain::PeptidoglycanSupport => matches!(kind,
             TargetDemandParameterKind::TargetAmount
                 | TargetDemandParameterKind::CompositionFraction
@@ -130,14 +133,16 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::PeptidoglycanChemotype
                 | TargetDemandParameterKind::BridgeDescriptor
-                | TargetDemandParameterKind::ConstituentMaterial),
+                | TargetDemandParameterKind::ConstituentMaterial
+                | TargetDemandParameterKind::ConstituentRequiredAmount),
         TargetDemandDomain::Membrane => matches!(kind,
             TargetDemandParameterKind::TargetAmount
                 | TargetDemandParameterKind::CompositionFraction
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::LipidClass
-                | TargetDemandParameterKind::ConstituentMaterial),
+                | TargetDemandParameterKind::ConstituentMaterial
+                | TargetDemandParameterKind::ConstituentRequiredAmount),
     }
 }
 
@@ -154,7 +159,8 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::TargetCoefficient
         | TargetDemandParameterKind::MachineryClass
         | TargetDemandParameterKind::LipidClass
-        | TargetDemandParameterKind::ConstituentMaterial => has_subject,
+        | TargetDemandParameterKind::ConstituentMaterial
+        | TargetDemandParameterKind::ConstituentRequiredAmount => has_subject,
         TargetDemandParameterKind::CompositionBasis
         | TargetDemandParameterKind::RenewalMode
         | TargetDemandParameterKind::PeptidoglycanChemotype
@@ -170,7 +176,7 @@ fn validate_payload(
     unit: &str,
 ) -> Result<(), TargetDemandError> {
     let valid = match (kind, value) {
-        (TargetDemandParameterKind::TargetAmount, TargetDemandValue::MaterialQuantity(quantity)) => {
+        (TargetDemandParameterKind::TargetAmount | TargetDemandParameterKind::ConstituentRequiredAmount, TargetDemandValue::MaterialQuantity(quantity)) => {
             let expected = match quantity.basis() {
                 MaterialQuantityBasis::AmountOfSubstance => "mol",
                 MaterialQuantityBasis::Mass => "kg",
