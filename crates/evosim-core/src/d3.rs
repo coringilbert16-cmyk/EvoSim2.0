@@ -6,7 +6,7 @@
 //! required fields are approved/derived and identify the same profile.
 
 use crate::capability::{CapabilitySubstrateReference, EvidenceValue, TransportResponseLawReference};
-use crate::configuration::{ParameterProvenance, ParameterStatus};
+use crate::configuration::ParameterStatus;
 use crate::identity::{CapabilityId, ProfileId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -131,7 +131,7 @@ impl std::error::Error for D3ContractError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::configuration::ParameterProvenance;
+    use crate::configuration::{ParameterProvenance, ParameterStatus};
     use crate::identity::{MaterialDefinitionId, ProfileId};
 
     fn provenance(profile: &ProfileId, unit: &str, label: &str) -> ParameterProvenance {
@@ -139,20 +139,22 @@ mod tests {
             format!("profile-specific D3 evidence: {label}"), profile.clone()).unwrap()
     }
 
+    fn evidence<T>(profile: &ProfileId, status: ParameterStatus, value: Option<T>, unit: &str, label: &str) -> EvidenceValue<T> {
+        EvidenceValue::new(status, value, provenance(profile, unit, label), profile).unwrap()
+    }
+
     fn contract(status: ParameterStatus, gradient: D3ProtonGradientDirection) -> D3ProtonCoupledExportContract {
         let profile = ProfileId::new("profile:m1-d3-test").unwrap();
-        let evidence = |value, unit, label| EvidenceValue::new(status, value,
-            provenance(&profile, unit, label), &profile).unwrap();
         D3ProtonCoupledExportContract::new(
             profile.clone(),
             CapabilityId::new("capability:d3-lactate-export").unwrap(),
             1,
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1).unwrap(),
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
-            evidence(Some("profile-defined-transporter".to_owned()), "1", "transporter"),
-            evidence(Some(D3ProtonLactateRatio::new(1, 1).unwrap()), "mol/mol", "coupling-ratio"),
-            evidence(Some(gradient), "direction", "proton-gradient"),
-            evidence(Some(TransportResponseLawReference::new("law:d3-proton-coupled-export", 1,
+            evidence(&profile, status, Some("profile-defined-transporter".to_owned()), "1", "transporter"),
+            evidence(&profile, status, Some(D3ProtonLactateRatio::new(1, 1).unwrap()), "mol/mol", "coupling-ratio"),
+            evidence(&profile, status, Some(gradient), "direction", "proton-gradient"),
+            evidence(&profile, status, Some(TransportResponseLawReference::new("law:d3-proton-coupled-export", 1,
                 "profile-defined supported gradient and concentration domain").unwrap()), "1", "response-law"),
         ).unwrap()
     }
