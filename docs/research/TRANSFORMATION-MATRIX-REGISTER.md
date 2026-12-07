@@ -4801,3 +4801,15 @@ The independent-port validator checks each effect against its exact definition p
 
 
 **BCC79 rejection coverage follow-up:** the multi-port regression now also verifies rejection of an output quantity that disagrees with coefficient × extent, duplicate use of one output port, and omission of a required coproduct port. Commit `a8091b8d5271db217917c573355712301597097c`; CI [#47706407327](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47706407327) passed formatting, Clippy, all 258 workspace tests and GUI typecheck/build.
+
+### BCC80 — Typed transformation effect-owner resolution — 2026-12-07
+
+**Purpose:** Implement the missing binding between BCC79's independent proposal effects and the exact authoritative owner declared by each transformation port. This does not alter the D1–D10 matrix, resource destinations, chemistry or transaction granularity.
+
+`SimulationRuntimeState::resolve_transformation_effect_owners` now matches every independent input/output effect to its declared definition port, verifies definition identity/version, material identity/version and quantity basis, then resolves the owner reference against the candidate runtime. Owner classes include environmental patches, organism-owned acquired material, R1–R10 pools, product inventories and uniquely owned assembled structures. Canonical organism sublocations are `/acquired`, `/R1`–`/R10` and `/products`. Unknown, blank, wrong-location, unsupported-sublocation and ambiguous structure references fail closed.
+
+**Tests and verification:** Focused runtime tests cover valid and invalid owner references plus a two-input/two-output proposal. Identical source content passed [CI #2084](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47814159773), including Rust engine checks and GUI typecheck/build. The code is on `implementation/step-0-foundation` at commit `8710194ad2a36ad13d78c06a06a673d1c92c6fb0`; the base-branch commit still requires its own CI run.
+
+**Open boundary:** this is resolution, not staging or application. All affected owner replacements must still be built in one isolated candidate; environmental phase partitions, acquired material, R-pools, product inventories, structures and ATP must be updated together; owner-specific capacities and cross-owner/cytosol/conservation invariants must be revalidated; and the complete candidate, request outcome, execution history and transaction must publish through the existing AUD-089 boundary. D1 and R6-to-product specialized staging remain unchanged. D2–D8 are not implemented by this slice. No scientific parameter or pathway effect is newly approved.
+
+Canonical implementation status: [BCC80](BALANCED-CLOSURE-CYCLE-80-TYPED-TRANSFORMATION-OWNER-RESOLUTION.md). The Development Roadmap remains the sole implementation checklist; no milestone or viability status changes.
