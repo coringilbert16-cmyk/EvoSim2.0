@@ -12,6 +12,7 @@ use crate::identity::{
 };
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
+use crate::transformation::{TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect};
 
 /// Authoritative state domain included in one atomic transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -79,6 +80,56 @@ impl CommitScopeReference {
     pub fn reference(&self) -> &str { &self.reference }
 }
 
+/// Immutable phase-volume state-change payload retained with its AUD-089 transaction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhaseVolumeEffectRecord {
+    patch_owner_ref: String,
+    category: TransformationPhaseVolumeCategory,
+    disposition: PhaseVolumeEffectRecordDisposition,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PhaseVolumeEffectRecordDisposition {
+    Supported {
+        direction: TransformationPhaseVolumeDirection,
+        magnitude_m3_bits: u64,
+        state_change_reference: String,
+        physical_basis: String,
+        provenance: String,
+    },
+    ExplicitNoEffect { evidence: String },
+    Unresolved { reason: String },
+}
+
+impl PhaseVolumeEffectRecord {
+    pub fn from_effect(effect: &TransformationPhaseVolumeEffect) -> Self {
+        let disposition = match effect.disposition() {
+            TransformationPhaseVolumeDisposition::Supported {
+                direction, magnitude, state_change_reference, physical_basis, provenance,
+            } => PhaseVolumeEffectRecordDisposition::Supported {
+                direction: *direction,
+                magnitude_m3_bits: magnitude.value().to_bits(),
+                state_change_reference: state_change_reference.clone(),
+                physical_basis: physical_basis.clone(),
+                provenance: provenance.clone(),
+            },
+            TransformationPhaseVolumeDisposition::ExplicitNoEffect { evidence } =>
+                PhaseVolumeEffectRecordDisposition::ExplicitNoEffect { evidence: evidence.clone() },
+            TransformationPhaseVolumeDisposition::Unresolved { reason } =>
+                PhaseVolumeEffectRecordDisposition::Unresolved { reason: reason.clone() },
+        };
+        Self {
+            patch_owner_ref: effect.patch_owner_ref().to_owned(),
+            category: effect.category(),
+            disposition,
+        }
+    }
+
+    pub fn patch_owner_ref(&self) -> &str { &self.patch_owner_ref }
+    pub const fn category(&self) -> TransformationPhaseVolumeCategory { self.category }
+    pub fn disposition(&self) -> &PhaseVolumeEffectRecordDisposition { &self.disposition }
+}
+
 /// Complete record of one successful underlying operation commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Transaction {
@@ -94,6 +145,7 @@ pub struct Transaction {
     resulting_state_reference: String,
     commit_evidence_reference: String,
     commit_order_reference: String,
+    phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
 }
 
 impl Transaction {
@@ -140,6 +192,7 @@ impl Transaction {
             resulting_state_reference,
             commit_evidence_reference,
             commit_order_reference,
+            phase_volume_effects: Vec::new(),
         })
     }
 
@@ -159,6 +212,17 @@ impl Transaction {
     pub fn resulting_state_reference(&self) -> &str { &self.resulting_state_reference }
     pub fn commit_evidence_reference(&self) -> &str { &self.commit_evidence_reference }
     pub fn commit_order_reference(&self) -> &str { &self.commit_order_reference }
+    pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
+    pub fn with_phase_volume_effects(
+        mut self,
+        effects: &[TransformationPhaseVolumeEffect],
+    ) -> Self {
+        self.phase_volume_effects = effects.iter().map(PhaseVolumeEffectRecord::from_effect).collect();
+        self
+    }
+    pub fn matches_phase_volume_effects(&self, effects: &[TransformationPhaseVolumeEffect]) -> bool {
+        self.phase_volume_effects == effects.iter().map(PhaseVolumeEffectRecord::from_effect).collect::<Vec<_>>()
+    }
 }
 
 /// In-memory uniqueness index for accepted Transaction records.
