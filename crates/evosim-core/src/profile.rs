@@ -194,6 +194,10 @@ impl ProfileDefinition {
                 });
             }
         }
+        for dependency in &self.required_transformation_dependencies {
+            Self::validate_transformation_dependency(&transformations, &self.required_transformations, dependency)
+                .map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
+        }
         self.transformations = transformations;
         Ok(self)
     }
@@ -216,6 +220,10 @@ impl ProfileDefinition {
                     definition_version: requirement.definition_version(),
                 });
             }
+        }
+        for dependency in &self.required_transformation_dependencies {
+            Self::validate_transformation_dependency(&self.transformations, &required, dependency)
+                .map_err(ProfileCatalogError::InvalidRequiredTransformationDependency)?;
         }
         self.required_transformations = required;
         Ok(self)
@@ -316,6 +324,8 @@ pub enum ProfileCatalogError {
     ZeroTransformationVersion,
     DuplicateRequiredTransformation { definition_id: TransformationDefinitionId, definition_version: u32 },
     RequiredTransformationDefinitionNotFound { definition_id: TransformationDefinitionId, definition_version: u32 },
+    DuplicateRequiredTransformationDependency(TransformationDependency),
+    InvalidRequiredTransformationDependency(TransformationDependencyError),
     TargetDemandProfileMismatch,
     DuplicateTargetDemandDeclaration,
     DuplicateRequiredTargetDemandSlot(TargetDemandSlot),
@@ -347,6 +357,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::ZeroTransformationVersion => f.write_str("required transformation version must be greater than zero"),
             Self::DuplicateRequiredTransformation { definition_id, definition_version } => write!(f, "required transformation {definition_id} version {definition_version} is duplicated"),
             Self::RequiredTransformationDefinitionNotFound { definition_id, definition_version } => write!(f, "required transformation {definition_id} version {definition_version} is absent from profile definitions"),
+            Self::DuplicateRequiredTransformationDependency(dependency) => write!(f, "required transformation dependency {}:{}:{} -> {}:{}:{} is duplicated", dependency.producer_id(), dependency.producer_version(), dependency.output_port_id(), dependency.consumer_id(), dependency.consumer_version(), dependency.input_port_id()),
+            Self::InvalidRequiredTransformationDependency(error) => write!(f, "required transformation dependency is invalid: {error:?}"),
             Self::TargetDemandProfileMismatch => f.write_str("target-demand declaration must match the exact profile ID and version"),
             Self::DuplicateTargetDemandDeclaration => f.write_str("profile version may contain only one target-demand declaration"),
             Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
