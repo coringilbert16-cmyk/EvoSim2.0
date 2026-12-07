@@ -4882,3 +4882,8 @@ The specialized D1 commit path now rejects any transaction carrying phase-volume
 ### BCC89 D1 transport-extent audit — 2026-12-07
 
 D1's current evaluator is an evidence/prerequisite gate, not a quantitative flux calculation. The run-pinned response-law reference contains law ID/version/domain metadata but no executable function; proposal construction accepts a separately supplied derived molar extent and checks positivity/profile/unit/external-pool bounds, without proving derivation from response law, activity gradient, membrane area, time interval or transporter capacity. D1 therefore remains a bounded proposal/atomic-accounting pathway, not a predictive transport model. Do not invent kinetics or parameters; define the approved response-law contract and evaluated extent record first. See BCC89.
+
+
+### BCC90 specialized D2 volume boundary — 2026-12-07
+
+The specialized intracellular R6-to-product adapter now rejects phase-volume effects supplied on either the proposal or transaction, rather than silently ignoring environmental patch volume state it does not stage. The regression verifies side-effect-free rejection and then exercises the valid conversion. CI #2248 passed **282 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `376cbce8861e50971f45209870a1add0fd5809ca`. This is not a claim of zero intracellular volume effect; any such model needs its own physical basis and owner. See BCC90.
