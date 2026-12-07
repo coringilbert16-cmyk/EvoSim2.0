@@ -34,7 +34,7 @@ The same shared Transformation Engine contract is used. No D5-specific ledger or
 
 - Valid complete elemental mass compositions are accepted and retain source/context.
 - Duplicate elements, incomplete totals, empty source and empty context are rejected.
-- A mass-basis conversion between different material identities is accepted when C/H/O mass totals are conserved.
+- A mass-basis conversion between different material identities is accepted when C/H/O mass totals are conserved, both through the validator and the public Transformation Engine path.
 - A product with a different elemental mass distribution is rejected as imbalanced.
 - Existing heterogeneous identity-preserving mass accounting and molar elemental accounting remain covered.
 
@@ -49,9 +49,9 @@ The same shared Transformation Engine contract is used. No D5-specific ledger or
 
 ## Verification
 
-Final code commit: `a87d2b6057f8695a8843222c2f3e358fde90f17b`.
+Final verified code/test commit: `6d731b5991cf1270e2c4d8c3b976496a088da283`.
 
-CI #2362 / run #47860376211 passed:
+CI #2371 / run #47860964980 passed:
 - `cargo fmt --all`
 - `cargo clippy --workspace --all-targets -- -D warnings`
 - `cargo test --workspace`: **301 passed, 0 failed**
