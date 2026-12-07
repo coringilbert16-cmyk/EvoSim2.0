@@ -204,6 +204,28 @@ impl D3GradientEnergyReserve {
         Ok(Self { organism_id, profile_id, proton, snapshot_id, amount })
     }
 
+    /// Initialize the finite reserve only from approved/derived,
+    /// profile-scoped joule evidence. No default or inferred amount exists.
+    pub fn from_evidence(
+        organism_id: OrganismId,
+        profile_id: ProfileId,
+        proton: CapabilitySubstrateReference,
+        snapshot_id: SnapshotId,
+        evidence: &EvidenceValue<EnergyJoule>,
+    ) -> Result<Self, D3ContractError> {
+        if !evidence.is_execution_ready() {
+            return Err(D3ContractError::GradientReserveEvidenceNotReady);
+        }
+        if evidence.provenance().profile_scope() != &profile_id
+            || evidence.provenance().unit_symbol() != "J"
+        {
+            return Err(D3ContractError::GradientReserveEvidenceMismatch);
+        }
+        let amount = evidence.value().copied()
+            .ok_or(D3ContractError::GradientReserveEvidenceNotReady)?;
+        Self::new(organism_id, profile_id, proton, snapshot_id, amount)
+    }
+
     pub fn supports(
         &self,
         organism_id: &OrganismId,
@@ -258,6 +280,8 @@ pub enum D3ContractError {
     DrivingForceNotExecutionReady,
     NonPositiveProtonAmount,
     NonPositiveGradientEnergyReserve,
+    GradientReserveEvidenceNotReady,
+    GradientReserveEvidenceMismatch,
     GradientEnergyReserveInsufficient,
     Quantity(QuantityError),
 }
@@ -274,6 +298,8 @@ impl std::fmt::Display for D3ContractError {
             Self::DrivingForceNotExecutionReady => f.write_str("D3 electrochemical work requires current approved outward-favourable driving-force evidence"),
             Self::NonPositiveProtonAmount => f.write_str("D3 proton export amount must be positive"),
             Self::NonPositiveGradientEnergyReserve => f.write_str("D3 gradient-energy reserve must be explicitly positive"),
+            Self::GradientReserveEvidenceNotReady => f.write_str("D3 gradient-energy reserve requires approved/derived evidence with an explicit value"),
+            Self::GradientReserveEvidenceMismatch => f.write_str("D3 gradient-energy reserve evidence must use joules and match the selected profile"),
             Self::GradientEnergyReserveInsufficient => f.write_str("D3 gradient-energy reserve cannot cover the export work while retaining a positive balance"),
             Self::Quantity(error) => write!(f, "D3 electrochemical work quantity is invalid: {error}"),
         }
