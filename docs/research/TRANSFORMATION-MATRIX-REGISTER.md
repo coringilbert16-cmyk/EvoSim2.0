@@ -4892,3 +4892,8 @@ The specialized intracellular R6-to-product adapter now rejects phase-volume eff
 ### BCC91 phase-explicit acquired-material source — 2026-12-07
 
 The public generic environment-to-acquired-material transfer definition now pins its source to `EnvironmentalMaterialInPhase(Aqueous)`, rather than unqualified aggregate environmental stock. The existing integration test verifies the aggregate material debit and matching aqueous allocation debit alongside the identity-preserving credit to the single acquired-material inventory; insufficient source remains rejected. CI #2255 passed Rust engine checks and GUI typecheck/build on `052e5a6ff545999f69787001d3328c391fd3e9d2`. This is a synthetic generic transfer regression, not a completed biological D4 route or a selection of N/P/S source forms, transport capability, bioavailability, kinetics or energy coupling. See BCC91.
+
+
+### BCC92 D5 constituent-ledger resolution boundary — 2026-12-07
+
+Source audit confirms the shared constituent-balanced conversion engine derives elemental totals from run-pinned material definitions and verifies explicit per-element balance records across all input/output ports. It currently supports only molar quantities with chemically defined elemental stoichiometry; mass/count quantities, heterogeneous mass-fraction composition and unresolved/non-elemental composition fail closed. This limits executable D5 source families and must not be bypassed with invented molecular weights or implicit conversions. Cofactor/redox, ATP/energy, kinetics, residual disposition and D5→D6 compatibility remain route-level requirements. Preserve one shared accounting rule; extend basis semantics only when explicitly specified. See BCC92.
