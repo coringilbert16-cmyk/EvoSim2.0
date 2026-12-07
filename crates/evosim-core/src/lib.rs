@@ -766,7 +766,7 @@ impl<P: Clone> SimulationState<P> {
 
         let material_catalog = self.material_catalog.as_ref()
             .ok_or(TransformationExecutionCommitError::MaterialCatalogNotRetained)?;
-        let mut validate_material = |material_id: &MaterialDefinitionId, material_version: u32| {
+        let validate_material = |material_id: &MaterialDefinitionId, material_version: u32| {
             if material_catalog.resolve_definition(material_id, material_version).is_none() {
                 Err(TransformationExecutionCommitError::MaterialDefinitionNotInRunCatalog {
                     material_id: material_id.clone(), material_version,
