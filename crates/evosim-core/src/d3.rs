@@ -6,7 +6,7 @@
 //! required fields are approved/derived and identify the same profile.
 
 use crate::capability::{CapabilitySubstrateReference, EvidenceValue, TransportResponseLawReference};
-use crate::identity::{CapabilityId, ProfileId, SnapshotId};
+use crate::identity::{CapabilityId, OrganismId, ProfileId, SnapshotId};
 use crate::quantity::{AmountOfSubstanceMol, EnergyJoule, QuantityError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -177,6 +177,72 @@ impl D3ProtonElectrochemicalGradientState {
     }
 }
 
+
+/// Finite, organism-owned electrochemical-gradient energy. This is deliberately
+/// separate from ATP and material inventories. The owner and exact proton
+/// material/profile/snapshot pins prevent reuse across organisms or state revisions.
+#[derive(Debug, Clone, PartialEq)]
+pub struct D3GradientEnergyReserve {
+    organism_id: OrganismId,
+    profile_id: ProfileId,
+    proton: CapabilitySubstrateReference,
+    snapshot_id: SnapshotId,
+    amount: EnergyJoule,
+}
+
+impl D3GradientEnergyReserve {
+    pub fn new(
+        organism_id: OrganismId,
+        profile_id: ProfileId,
+        proton: CapabilitySubstrateReference,
+        snapshot_id: SnapshotId,
+        amount: EnergyJoule,
+    ) -> Result<Self, D3ContractError> {
+        if amount.value() <= 0.0 {
+            return Err(D3ContractError::NonPositiveGradientEnergyReserve);
+        }
+        Ok(Self { organism_id, profile_id, proton, snapshot_id, amount })
+    }
+
+    pub fn supports(
+        &self,
+        organism_id: &OrganismId,
+        contract: &D3ProtonCoupledExportContract,
+        snapshot_id: &SnapshotId,
+    ) -> bool {
+        &self.organism_id == organism_id
+            && &self.profile_id == contract.profile_id()
+            && &self.proton == contract.proton()
+            && &self.snapshot_id == snapshot_id
+    }
+
+    /// Debit the finite reserve for a proposed export and bind the remaining
+    /// balance to the resulting state revision. No replenishment is implied.
+    pub fn debit_for_export(
+        &self,
+        work: EnergyJoule,
+        resulting_snapshot: SnapshotId,
+    ) -> Result<Self, D3ContractError> {
+        let remaining = self.amount.checked_sub(work).map_err(D3ContractError::Quantity)?;
+        if remaining.value() <= 0.0 {
+            return Err(D3ContractError::GradientEnergyReserveInsufficient);
+        }
+        Ok(Self {
+            organism_id: self.organism_id.clone(),
+            profile_id: self.profile_id.clone(),
+            proton: self.proton.clone(),
+            snapshot_id: resulting_snapshot,
+            amount: remaining,
+        })
+    }
+
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn proton(&self) -> &CapabilitySubstrateReference { &self.proton }
+    pub fn snapshot_id(&self) -> &SnapshotId { &self.snapshot_id }
+    pub const fn amount(&self) -> EnergyJoule { self.amount }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum D3ContractError {
     InvalidCapabilityVersion,
@@ -188,6 +254,8 @@ pub enum D3ContractError {
     InvalidElectrochemicalPotentialDifference,
     DrivingForceNotExecutionReady,
     NonPositiveProtonAmount,
+    NonPositiveGradientEnergyReserve,
+    GradientEnergyReserveInsufficient,
     Quantity(QuantityError),
 }
 impl std::fmt::Display for D3ContractError {
@@ -202,6 +270,8 @@ impl std::fmt::Display for D3ContractError {
             Self::InvalidElectrochemicalPotentialDifference => f.write_str("D3 electrochemical potential difference must be finite"),
             Self::DrivingForceNotExecutionReady => f.write_str("D3 electrochemical work requires current approved outward-favourable driving-force evidence"),
             Self::NonPositiveProtonAmount => f.write_str("D3 proton export amount must be positive"),
+            Self::NonPositiveGradientEnergyReserve => f.write_str("D3 gradient-energy reserve must be explicitly positive"),
+            Self::GradientEnergyReserveInsufficient => f.write_str("D3 gradient-energy reserve cannot cover the export work while retaining a positive balance"),
             Self::Quantity(error) => write!(f, "D3 electrochemical work quantity is invalid: {error}"),
         }
     }
