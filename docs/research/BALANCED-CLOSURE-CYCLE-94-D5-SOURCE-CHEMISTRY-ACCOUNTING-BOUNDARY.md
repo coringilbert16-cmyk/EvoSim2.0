@@ -28,10 +28,11 @@ Mass quantities for chemically defined species cannot be converted to molar elem
 
 ## 4. Shared-engine boundary verified by regression guards
 
-Two negative-path regression assertions now protect the boundary:
+Three negative-path regression assertions now protect the boundary:
 
-1. A chemically defined candidate source represented with a mass quantity is rejected as `MaterialCompositionUnresolved` by the heterogeneous mass-fraction validator. Chemical composition is not silently reinterpreted as a heterogeneous mixture.
+1. A mass-fraction ledger cannot change a chemically defined leaf identity (for example, a cysteine source into a different derived-product identity); it is rejected as `ConstituentImbalance` rather than inventing a chemical reaction.
 2. A single constituent ledger mixing mass and molar quantities is rejected as `MaterialCompositionUnresolved`.
+3. A material with no declared composition cannot be assumed to be a characterized leaf and is rejected as `MaterialCompositionUnresolved`.
 
 The existing BCC93 positive-path regression continues to cover complete heterogeneous mass-fraction partitioning, declared-ledger mismatch rejection and partial-composition rejection. The existing molar elemental accounting path remains unchanged.
 
@@ -68,3 +69,8 @@ Only then decide whether the shared contract needs a typed mass-to-mole composit
 ## 8. Explicitly open
 
 Exact nitrogen source membership and ammonium-assimilation capability; orthophosphate transporter/coupling; cysteine transporter/coupling; external amino-acid subset; founder R3/PG/membrane target-demand declarations; exact T0 composite recipe; source chemical definitions; molecular masses; D5 reactions and coproducts; ATP/redox; capacities/kinetics; and executable D5→D6 pathways remain open. M1 remains unproven.
+
+
+## Hierarchical composition clarification — BCC95
+
+The shared mass-fraction validator now recursively expands nested complete heterogeneous definitions to chemically defined leaf identities. A chemical leaf may be balanced by exact ID/version and mass when it remains the same material; it cannot be converted to a different chemical identity through this basis. This is physical constituent partitioning, not chemical reaction balancing or elemental mass inference. See [BCC95](BALANCED-CLOSURE-CYCLE-95-HIERARCHICAL-MASS-FRACTION-ACCOUNTING.md).

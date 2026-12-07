@@ -9,7 +9,7 @@
 The shared TransformationEngine constituent-accounting rule now supports a second explicit accounting basis alongside the existing molar elemental-stoichiometry basis:
 
 - **Molar elemental basis:** Amount quantities with chemically defined material composition and explicit elemental stoichiometry. Existing behavior is unchanged.
-- **Heterogeneous mass-fraction basis:** Mass quantities with complete heterogeneous material compositions. For each input/output material, the validator multiplies its mass quantity by each declared constituent mass fraction, aggregates by the constituent material's exact ID and version, and checks equality across the full input/output set. The proposal's declared constituent-balance records must use mass quantities and match those derived totals.
+- **Heterogeneous mass-fraction basis:** Mass quantities with complete heterogeneous material compositions. For each input/output material, the validator recursively expands complete nested heterogeneous compositions, multiplying mass by each declared fraction until it reaches chemically defined leaf materials. It aggregates leaf mass by exact material ID/version and checks equality across the full input/output set. A chemically defined leaf is tracked only as that unchanged material identity; no elemental chemistry is inferred from its mass. The proposal's declared constituent-balance records must use mass quantities and match those derived totals.
 
 The rule is shared by legacy paired material transfers and the independent multi-input/multi-output port-effect path. It remains part of the existing shared conversion validator and does not introduce a D5-specific ledger or transaction path.
 
@@ -20,17 +20,17 @@ This is **mass-fraction constituent accounting**, not a conversion from mass to 
 The following remain unresolved and fail closed:
 
 - Partial heterogeneous composition, because uncharacterized mass cannot be silently allocated.
-- Mass quantities paired with chemically defined compositions that do not declare a mass-fraction constituent representation.
+- Materials with no declared composition, because they cannot be assumed to be characterized leaves.
 - Mixed mass/molar effects in one constituent ledger.
 - Count-based composition accounting.
 - Any implicit mass↔mole conversion, inferred molecular weight, or elemental derivation from mass.
 - Transformations that chemically change a constituent identity without an explicitly supported composition mapping.
 
-This extension therefore supports explicit partitioning/recombination of fully characterized heterogeneous material where the same pinned constituent identities remain represented. It does not by itself prove elemental conservation for arbitrary chemical reactions or close a biological D5 pathway.
+This extension therefore supports explicit partitioning/recombination of fully characterized heterogeneous material, including nested compositions whose chemically defined leaf identities are preserved in the outputs. It does not by itself prove elemental conservation for arbitrary chemical reactions or close a biological D5 pathway.
 
 ## Regression coverage
 
-The shared-engine regression exercises a complete composite source split into separately accounted product and coproduct outputs. It verifies the mass-fraction-derived constituent totals and rejects a mismatched declared ledger. The same test verifies that partial heterogeneous composition is rejected as unresolved.
+The shared-engine regression exercises a nested complete composite source split directly into its chemically defined leaf materials. It verifies recursively derived mass totals, rejects a mismatched declared ledger, and rejects partial heterogeneous composition. BCC95 adds explicit rejection tests for chemically identity-changing outputs, mixed mass/molar ledgers and uncharacterized leaves.
 
 ## Verification
 
@@ -49,3 +49,8 @@ No D5 source repertoire, biological acquisition/processing route, chemical react
 ## Candidate-source applicability audit — BCC94
 
 BCC94 confirms this extension applies to complete heterogeneous physical-mixture partition/recombination only. It is not the accounting basis for chemical reactions of the approved N/P/S/amino-acid source species and does not enable mass↔mole conversion. Regression guards reject chemically defined mass quantities and mixed mass/molar ledgers. See [BCC94](BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md).
+
+
+## Hierarchical composition follow-through — BCC95
+
+BCC95 extends the derived accounting view through nested complete heterogeneous definitions while leaving the catalog hierarchy unchanged. Chemically defined leaves are terminal identity-bearing constituents and can be mass-balanced only when the same exact ID/version is preserved. This enables physical separation of a fully characterized mixture into its declared chemical constituents; it does not enable chemical reactions or mass↔mole conversion. See [BCC95](BALANCED-CLOSURE-CYCLE-95-HIERARCHICAL-MASS-FRACTION-ACCOUNTING.md).

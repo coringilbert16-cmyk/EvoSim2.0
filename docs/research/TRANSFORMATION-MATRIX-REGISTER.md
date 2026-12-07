@@ -4912,3 +4912,9 @@ BCC93's mass-fraction extension was checked against approved M1 source direction
 
 
 BCC94 verification — CI #47848276075 passed on code commit c7b59624cd5763ead56aadb6567279525a82f6f8: 284 workspace Rust tests, formatting, Clippy with warnings denied, and GUI typecheck/build. Chemical mass quantities and mixed mass/molar ledgers now have verified fail-closed regression coverage. This does not close D5 chemistry.
+
+
+
+### BCC95 hierarchical mass-fraction constituent accounting — 2026-12-07
+
+Shared mass-fraction accounting now recursively traverses nested complete heterogeneous compositions and aggregates chemically defined leaf material identities by exact ID/version and mass. This supports physical partition of a fully characterized composite into its declared chemical constituents. It does not balance chemical reactions, infer elemental totals from mass, or permit leaf identity changes. Partial composition, uncharacterized leaves and mixed bases fail closed. CI #47849346808 passed 284 Rust tests, fmt, Clippy and GUI typecheck/build. See BCC95.

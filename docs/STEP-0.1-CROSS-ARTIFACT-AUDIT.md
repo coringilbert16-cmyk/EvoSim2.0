@@ -1418,3 +1418,9 @@ Checked BCC93 against approved source directions: staged-hybrid nitrogen (glutam
 
 
 BCC94 verification update — CI #47848276075 passed on c7b59624cd5763ead56aadb6567279525a82f6f8: `cargo fmt`, Clippy with warnings denied, 284 workspace Rust tests, GUI typecheck/build. This verifies the negative-path guards only; exact source chemistry and D5 route closure remain open.
+
+
+
+### BCC95 hierarchical heterogeneous mass-fraction accounting — 2026-12-07
+
+The shared mass-fraction validator now recursively expands nested complete heterogeneous compositions to chemically defined leaf identities, so a composite can be physically partitioned directly into exact version-pinned constituent materials. Chemical leaves are conserved by identity and mass only; no elemental mass inference or chemical identity change is permitted. Partial compositions, uncharacterized leaves and mixed mass/molar ledgers remain fail-closed. CI #47849346808 passed formatting, Clippy, 284 Rust tests and GUI typecheck/build. Chemical D5 pathways remain open. See BCC95.

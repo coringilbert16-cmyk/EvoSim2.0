@@ -1214,3 +1214,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC94 verification update (2026-12-07):** CI #47848276075 passed on c7b59624cd5763ead56aadb6567279525a82f6f8: formatting, Clippy with warnings denied, 284 workspace Rust tests, and GUI typecheck/build. Chemical mass and mixed mass/molar accounting rejection guards are verified. The D5 source chemistry gate remains open; no D5 route or M1 viability item is closed.
+
+
+**BCC95 hierarchical composition accounting (2026-12-07):** Shared mass-fraction validation now recursively expands nested complete heterogeneous definitions to chemically defined leaf identities, enabling physical mixture partition into exact leaf materials. Uncharacterized leaves, partial compositions, mixed bases and identity-changing chemical transformations fail closed. CI #47849346808 passed 284 workspace tests, fmt, Clippy and GUI typecheck/build. This does not close chemical D5 routes or M1 viability.

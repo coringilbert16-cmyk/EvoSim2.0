@@ -1917,7 +1917,7 @@ mod tests {
     }
 
     #[test]
-    fn mass_fraction_accounting_rejects_chemical_mass_and_mixed_quantity_bases() {
+    fn mass_fraction_accounting_rejects_chemical_identity_changes_and_mixed_quantity_bases() {
         let chemical_id = MaterialDefinitionId::new("material:candidate-cysteine").unwrap();
         let chemical_ref = MaterialDefinitionReference::new(chemical_id.clone(), 1).unwrap();
         let mass = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());

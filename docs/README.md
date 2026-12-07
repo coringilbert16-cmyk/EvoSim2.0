@@ -328,3 +328,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC94 verification:** CI #47848276075 passed on code commit c7b59624cd5763ead56aadb6567279525a82f6f8: 284 workspace Rust tests, formatting, Clippy with warnings denied, and GUI typecheck/build. The new negative-path guards ensure chemically defined mass quantities and mixed mass/molar ledgers fail closed. BCC94 does not select D5 chemistry or close a biological route.
+
+
+**BCC95 hierarchical mass-fraction accounting:** The shared validator now recursively expands nested complete heterogeneous compositions to chemically defined leaf identities, allowing physical partition into the exact declared constituent materials. Chemical leaves are conserved by ID/version and mass only; identity-changing reactions and mass↔mole conversion remain unsupported. CI #47849346808 passed 284 Rust tests, formatting, Clippy and GUI checks. See research/BALANCED-CLOSURE-CYCLE-95-HIERARCHICAL-MASS-FRACTION-ACCOUNTING.md.
