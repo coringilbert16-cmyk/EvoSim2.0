@@ -1919,17 +1919,7 @@ mod tests {
     #[test]
     fn mass_fraction_accounting_rejects_chemical_mass_and_mixed_quantity_bases() {
         let chemical_id = MaterialDefinitionId::new("material:candidate-cysteine").unwrap();
-        let chemical = MaterialDefinition::new(
-            chemical_id.clone(), 1, "candidate cysteine",
-        ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
-            ChemicalComposition::new("cysteine", None).unwrap(),
-        ));
-        let chemical_catalog = MaterialCatalog::new(
-            CatalogVersionId::new("catalog:chemical-mass-rejection").unwrap(),
-            vec![chemical],
-            vec![],
-        ).unwrap();
-        let chemical_ref = MaterialDefinitionReference::new(chemical_id, 1).unwrap();
+        let chemical_ref = MaterialDefinitionReference::new(chemical_id.clone(), 1).unwrap();
         let mass = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
         let product_id = MaterialDefinitionId::new("material:cysteine-derived-product").unwrap();
         let product = MaterialDefinition::new(
