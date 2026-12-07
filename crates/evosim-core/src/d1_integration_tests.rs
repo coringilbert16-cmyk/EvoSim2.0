@@ -4,8 +4,9 @@
 //! deliberately enters the runtime through the public atomic commit boundary.
 
 use crate::{
+    d3::{D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState, D3ProtonGradientDirection, D3ProtonLactateRatio},
     capability::{
-        evaluate_d1, CapabilityExpressionState, CapabilityRealizerDefinition,
+        CapabilityExpressionState, CapabilityInstanceState, evaluate_d1, CapabilityExpressionState, CapabilityRealizerDefinition,
         CapabilitySubstrateReference, ChemicalActivityGradientState,
         CompartmentFreeSubstrateState, D1AcquisitionProposal, D1EvaluationContext,
         D1EvaluationStatus, EvidenceValue, PatchBoundExternalFreeSubstrate,
@@ -34,6 +35,7 @@ use crate::{
     operation_execution::OperationExecution,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+        OrganismCytosolicSoluteInventory,
         BiologicalConditionState, CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry,
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
         FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
@@ -48,7 +50,7 @@ use crate::{
     },
     profile::{ProfileCatalog, ProfileDefinition},
     quantity::{
-        AmountOfSubstanceMol, AreaSquareMetre, LengthMetre, MassKg, MaterialQuantity,
+        AmountOfSubstanceMol, AreaSquareMetre, EnergyJoule, LengthMetre, MassKg, MaterialQuantity,
         MaterialQuantityBasis, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
     request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
@@ -426,6 +428,11 @@ fn material_catalog() -> MaterialCatalog {
             ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
         ])).unwrap(),
     ));
+    let proton_equivalent = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:proton-equivalent").unwrap(),
+        1,
+        "test proton-equivalent material",
+    ).unwrap();
     let generic_atp_product = MaterialDefinition::new(
         MaterialDefinitionId::new("material:generic-atp-product").unwrap(),
         1,
@@ -439,7 +446,7 @@ fn material_catalog() -> MaterialCatalog {
     ));
     MaterialCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![glucose, lactate, generic_atp_product],
+        vec![glucose, lactate, proton_equivalent, generic_atp_product],
         Vec::new(),
     ).unwrap()
 }
@@ -750,6 +757,151 @@ fn founder_organism_with_lactate_product(
     ).unwrap()]).unwrap();
     let materials = organism.materials().with_product_inventory(product_inventory).unwrap();
     organism.with_materials(materials).unwrap()
+}
+
+const D3_CAPABILITY: &str = "capability:d3-proton-coupled-export";
+const D3_DEFINITION: &str = "mvs.lactate.release_export";
+
+fn d3_capability_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(D3_CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm04LactateDisposition,
+        evidence(
+            profile, "material identity/version", ParameterStatus::Approved,
+            vec![
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+            ],
+        ),
+        evidence(
+            profile, "law reference", ParameterStatus::Approved,
+            TransportResponseLawReference::new(
+                "law:d3-test-proton-coupled-export", 1,
+                "synthetic test-only D3 response law",
+            ).unwrap(),
+        ),
+    ).unwrap()
+}
+
+fn d3_transformation_definition(profile: &ProfileId) -> TransformationDefinition {
+    let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proton = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D3_DEFINITION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Export lactate and the profile-configured coupled proton to the local aqueous patch.",
+        vec![
+            TransformationInputPort::new(
+                "lactate-in", TransformationAccountingLocation::OrganismProductInventory,
+                lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap(),
+            TransformationInputPort::new(
+                "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
+                proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(1, 1).unwrap()).unwrap(),
+        ],
+        vec![
+            TransformationOutputPort::new(
+                "lactate-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                lactate, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+            TransformationOutputPort::new(
+                "proton-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                proton, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+        ],
+        vec![(CapabilityId::new(D3_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
+fn d3_contract(profile: &ProfileId) -> D3ProtonCoupledExportContract {
+    D3ProtonCoupledExportContract::new(
+        profile.clone(),
+        CapabilityId::new(D3_CAPABILITY).unwrap(),
+        1,
+        CapabilitySubstrateReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+        CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+        evidence(profile, "1", ParameterStatus::Approved, "test-aggregate-Fm04-realizer".to_owned()),
+        evidence(profile, "mol/mol", ParameterStatus::Approved, D3ProtonLactateRatio::new(1, 1).unwrap()),
+        evidence(profile, "direction", ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable),
+        evidence(profile, "1", ParameterStatus::Approved, TransportResponseLawReference::new(
+            "law:d3-test-proton-coupled-export", 1, "synthetic test-only D3 response law",
+        ).unwrap()),
+    ).unwrap()
+}
+
+fn founder_organism_with_d3(
+    profile: &ProfileId,
+    d1_definition: &CapabilityRealizerDefinition,
+    d3_definition: &CapabilityRealizerDefinition,
+    reserve_snapshot: &SnapshotId,
+) -> OrganismStateAggregate {
+    let base = founder_organism_with_lactate_product(profile, d1_definition);
+    let host = StructureId::new(HOST).unwrap();
+    let d3_instance = CapabilityInstanceState::new(
+        d3_definition,
+        host.clone(),
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved, Some(1.0),
+            provenance(profile, "1", "test-only expressed D3 capability"),
+            profile,
+        ).unwrap(),
+    ).unwrap();
+    let (mut realizers, mut instances) = match base.machinery().contents() {
+        FunctionalMachineryContents::Present(realizers) => (realizers.clone(), base.machinery().capability_instances().to_vec()),
+        FunctionalMachineryContents::Unresolved => panic!("test founder machinery must be resolved"),
+    };
+    realizers.push(FunctionalRealizerState::new(
+        d3_definition.capability_id().clone(),
+        d3_definition.machinery_class(),
+        host,
+        crate::organism::FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    ));
+    instances.push(d3_instance);
+    let machinery = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(realizers),
+        base.structures(),
+    ).unwrap().with_capability_instances(instances).unwrap();
+
+    let proton_inventory = OrganismCytosolicSoluteInventory::new(
+        crate::organism::OrganismProductInventoryContents::Present(vec![inventory(
+            "material:proton-equivalent",
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )]),
+    ).unwrap();
+    let reserve_evidence = evidence(
+        profile, "J", ParameterStatus::Approved, EnergyJoule::new(100.0).unwrap(),
+    );
+    let reserve = D3GradientEnergyReserve::from_evidence(
+        base.organism_id().clone(),
+        profile.clone(),
+        CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+        reserve_snapshot.clone(),
+        &reserve_evidence,
+    ).unwrap();
+    let materials = base.materials().with_cytosolic_solutes(proton_inventory).unwrap()
+        .with_d3_gradient_energy_reserve(reserve).unwrap();
+    OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        materials,
+        base.structures().clone(),
+        machinery,
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap().with_cytosol_state(base.cytosol().unwrap().clone()).unwrap()
 }
 
 fn request(id: &str, definition: &str, input: impl Into<String>, target: impl Into<String>) -> OperationRequest {
