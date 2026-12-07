@@ -44,7 +44,7 @@ Focused tests cover:
 
 ## Explicit remaining gaps
 
-- The generic commit entry point accepts an already evaluated definition/proposal; the full public operation dispatcher still needs to call the shared Transformation Engine, enforce the run-pinned material/profile catalogs and route every D1–D8 operation through this same adapter.
+- The generic public `SimulationState::commit_transformation` entry point now evaluates proposals through the shared Transformation Engine and enforces the run-pinned profile/material catalogs and transaction coverage; see [BCC82](BALANCED-CLOSURE-CYCLE-82-RUN-PINNED-GENERIC-TRANSFORMATION-COMMIT.md). The remaining dispatcher work is route-specific proposal construction/evaluation and D1–D8 integration, not a missing generic engine-to-runtime bridge.
 - Environmental phase choice remains intentionally unresolved when a debit has multiple phase allocations or an output needs a phase destination. The current transformation port schema has no phase selector; staging fails closed.
 - Product capacity evidence is enforced for credits, but full product-capacity configuration/admission and provenance reconciliation remain part of the run-pinned profile/catalog path.
 - The runtime candidate applier does not yet create append-only material/energy ledger entries or a complete causal event record for every owner delta.
