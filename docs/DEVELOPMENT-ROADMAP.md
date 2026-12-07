@@ -1200,3 +1200,6 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC91 D4-shaped acquisition primitive (2026-12-07):** The generic public environment-to-acquired transfer now names its source phase explicitly (aqueous), and its regression verifies aggregate and phase-allocation debits plus the single acquired-inventory credit. CI #2255 passed Rust and GUI checks on `052e5a6ff545999f69787001d3328c391fd3e9d2`. This is synthetic generic accounting coverage, not a complete biological D4 route. Profile-specific source forms, N/P/S repertoire, capability/evaluator, bioavailability, kinetics and coupling remain open. See BCC91.
+
+
+**BCC92 D5 ledger boundary (2026-12-07):** The shared conversion engine derives and verifies elemental balances across all ports, but currently only for molar quantities and chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction composition fail closed. This is a genuine resolution limit for D5 source processing, not a reason to create a separate D5 ledger or invent molecular-weight conversions. Next, define supported composition/quantity basis semantics for selected source families, then close residual/cofactor/redox/ATP and D6 handoffs. See BCC92.
