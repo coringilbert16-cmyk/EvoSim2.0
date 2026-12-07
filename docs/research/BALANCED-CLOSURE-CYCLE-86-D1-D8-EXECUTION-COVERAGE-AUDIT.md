@@ -60,3 +60,6 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **Verification follow-through:** CI #2205 passed formatting, Clippy with warnings denied, all **279 workspace tests**, and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. The AUD-089 transaction now retains the typed phase-volume effect payload and verifies it against the evaluated proposal. This improves shared infrastructure but does not change the D1–D8 route-coverage conclusions.
+
+
+**Shared infrastructure follow-through:** BCC87 verifies public multi-patch material-plus-volume success and all-owner rollback through one AUD-089 transaction. CI #2223 passed formatting, Clippy with warnings denied, **281 workspace tests**, and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. This closes a shared generic-path gap only; it does not alter the D1–D8 biological route-coverage findings.
