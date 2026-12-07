@@ -239,3 +239,6 @@ A new public-entry-point regression now executes D1 glucose uptake and D2 homola
 ## 2026-12-07 — BCC124: D3 physical-realizer contract added
 
 D3 now has a profile-scoped evidence contract for proton-coupled lactate export, including a configurable positive proton:lactate ratio and fail-closed evidence readiness. It deliberately does not claim runtime execution: state-bound electrochemical-gradient assessment, proton/lactate material-catalog resolution, local phase accounting, pH/energy coupling and atomic D3 commit remain outstanding. See [BCC124](BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
+
+
+D3 follow-up: proton driving force is now represented as snapshot-bound evidence with exact proton material version and profile scope; positive inside-minus-external electrochemical potential is required. This closes the state-reference/evidence gate only, not thermodynamic derivation or export execution.
