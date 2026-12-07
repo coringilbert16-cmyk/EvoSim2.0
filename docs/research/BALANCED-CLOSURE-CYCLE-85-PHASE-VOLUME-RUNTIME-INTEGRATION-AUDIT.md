@@ -58,3 +58,12 @@ This audit does not select any D1–D8 biological phase-volume delta, material d
 Three runtime regressions cover a supported category increase, underflow/capacity-overflow rollback, and unresolved versus explicit no-effect behavior. CI #2160 passed formatting, Clippy with warnings denied, all **275 workspace tests**, and GUI typecheck/build on commit `16baf8bca9724dfc87c5900e3cb936934d1f056e`.
 
 **Remaining BCC85 work:** verify this through the public SimulationState commit path with a transaction carrying material/structure and PhaseVolume state changes together; add multi-patch and phase-transition atomicity tests; require a complete effect/state-change reference mapping for each affected patch; preserve physical-basis/provenance details in durable causal history rather than only the in-memory proposal; and add retry/idempotency and structure/environment non-overlap acceptance tests. No D1–D8 physical volume delta is selected. No density-only conversion, guessed zero, biological phase choice or M1 viability claim is introduced.
+
+
+## BCC85 public transaction verification update — 2026-12-07
+
+The public SimulationState::commit_transformation path now has both a successful paired-effect regression and a capacity-failure rollback regression. The success case debits organism product stock, credits environmental aggregate/phase material stock, and applies a synthetic supported aqueous-volume increase under the same AUD-089 transaction with a PhaseVolume state-change reference. The rollback case proposes an over-capacity volume increase and verifies that the state revision, product stock, environmental material stock and phase volume remain unchanged and the request is not committed.
+
+CI #2168 passed formatting, Clippy with warnings denied, all **276 workspace tests**, and GUI typecheck/build on commit `4af64301cc55df7504ec0177ffed2ac985249566`.
+
+The paired public commit and single-patch capacity rollback are now verified. Still open: multi-patch all-or-none and phase-transition acceptance; exact per-patch effect-to-state-change reference mapping; durable causal records preserving physical basis/provenance and exact effect values; retry/idempotency coverage for phase-volume effects; explicit structure/environment occupancy non-overlap; and definition-specific physical support. No D1–D8 volume delta or biological phase is selected.
