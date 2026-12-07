@@ -1313,6 +1313,7 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
             "test:synthetic-public-path-regression",
         ).unwrap(),
     ]);
+    let transaction = transaction.with_phase_volume_effects(proposal.phase_volume_effects());
 
     fixture.state.commit_transformation(
         &proposal, resulting.clone(), None, None,
@@ -1411,6 +1412,7 @@ fn public_generic_transformation_dispatcher_rolls_back_product_release_when_phas
             "test:synthetic-public-path-regression",
         ).unwrap(),
     ]);
+    let transaction = transaction.with_phase_volume_effects(proposal.phase_volume_effects());
 
     let result = fixture.state.commit_transformation(
         &proposal, resulting.clone(), None, None,
