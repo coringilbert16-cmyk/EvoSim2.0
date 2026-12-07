@@ -202,6 +202,39 @@ fn validate_payload(
     if valid { Ok(()) } else { Err(TargetDemandError::PayloadKindOrUnitMismatch) }
 }
 
+/// One target-demand slot required by an independently declared profile contract.
+/// Requirements come from the profile/acceptance contract, not the slots present.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TargetDemandSlot {
+    domain: TargetDemandDomain,
+    kind: TargetDemandParameterKind,
+    subject: Option<String>,
+}
+
+impl TargetDemandSlot {
+    pub fn new(domain: TargetDemandDomain, kind: TargetDemandParameterKind, subject: Option<String>) -> Result<Self, TargetDemandError> {
+        if subject.as_ref().is_some_and(|value| value.trim().is_empty()) { return Err(TargetDemandError::EmptySubject); }
+        if !role_is_valid_for_domain(domain, kind) { return Err(TargetDemandError::InvalidParameterForDomain); }
+        if !subject_is_valid_for_role(domain, kind, subject.is_some()) { return Err(TargetDemandError::SubjectScopeMismatch); }
+        Ok(Self { domain, kind, subject })
+    }
+    pub const fn domain(&self) -> TargetDemandDomain { self.domain }
+    pub const fn kind(&self) -> TargetDemandParameterKind { self.kind }
+    pub fn subject(&self) -> Option<&str> { self.subject.as_deref() }
+}
+
+/// Missing and unresolved required slots are kept distinct.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TargetDemandCompleteness {
+    missing_slots: Vec<TargetDemandSlot>,
+    unresolved_slots: Vec<TargetDemandSlot>,
+}
+impl TargetDemandCompleteness {
+    pub fn missing_slots(&self) -> &[TargetDemandSlot] { &self.missing_slots }
+    pub fn unresolved_slots(&self) -> &[TargetDemandSlot] { &self.unresolved_slots }
+    pub fn is_complete_and_execution_ready(&self) -> bool { self.missing_slots.is_empty() && self.unresolved_slots.is_empty() }
+}
+
 /// Immutable declaration pinned to one exact profile ID and version.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProfileTargetDemandDeclaration {
@@ -252,6 +285,21 @@ impl ProfileTargetDemandDeclaration {
     /// every slot required for a complete biological target.
     pub fn all_declared_parameters_execution_ready(&self) -> bool {
         self.parameters.iter().all(TargetDemandParameter::is_execution_ready)
+    }
+
+    /// Assess against an independently supplied required-slot contract.
+    /// This does not infer completeness from the declaration's own contents.
+    pub fn assess_completeness_against(&self, required_slots: &[TargetDemandSlot]) -> TargetDemandCompleteness {
+        let mut missing_slots = Vec::new();
+        let mut unresolved_slots = Vec::new();
+        for required in required_slots {
+            match self.parameters.iter().find(|parameter| parameter.domain() == required.domain && parameter.kind() == required.kind && parameter.subject() == required.subject()) {
+                None => missing_slots.push(required.clone()),
+                Some(parameter) if !parameter.is_execution_ready() => unresolved_slots.push(required.clone()),
+                Some(_) => {}
+            }
+        }
+        TargetDemandCompleteness { missing_slots, unresolved_slots }
     }
 
     /// Resolve every declared constituent material against the exact catalog
@@ -487,6 +535,44 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn completeness_uses_external_requirements_and_finds_missing_slots() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let present = TargetDemandParameter::new(
+            ParameterId::new("demand:membrane:target-amount").unwrap(),
+            TargetDemandDomain::Membrane, TargetDemandParameterKind::TargetAmount, None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialQuantity(MaterialQuantity::Mass(MassKg::new(0.5).unwrap()))),
+            provenance(&profile, "kg"), &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile, 1, vec![present]).unwrap();
+        assert!(declaration.all_declared_parameters_execution_ready());
+        let required = vec![
+            TargetDemandSlot::new(TargetDemandDomain::Membrane, TargetDemandParameterKind::TargetAmount, None).unwrap(),
+            TargetDemandSlot::new(TargetDemandDomain::Membrane, TargetDemandParameterKind::LipidClass, Some("phospholipid-class-A".to_owned())).unwrap(),
+        ];
+        let completeness = declaration.assess_completeness_against(&required);
+        assert_eq!(completeness.missing_slots(), &[required[1].clone()]);
+        assert!(completeness.unresolved_slots().is_empty());
+        assert!(!completeness.is_complete_and_execution_ready());
+    }
+
+    #[test]
+    fn completeness_distinguishes_unresolved_required_slots() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let unresolved = TargetDemandParameter::new(
+            ParameterId::new("demand:pg:chemotype").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::PeptidoglycanChemotype, None,
+            ParameterStatus::Unresolved, None, provenance(&profile, "1"), &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile, 1, vec![unresolved]).unwrap();
+        let required = TargetDemandSlot::new(TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::PeptidoglycanChemotype, None).unwrap();
+        let completeness = declaration.assess_completeness_against(&[required.clone()]);
+        assert!(completeness.missing_slots().is_empty());
+        assert_eq!(completeness.unresolved_slots(), &[required]);
+        assert!(!completeness.is_complete_and_execution_ready());
+    }
 
     #[test]
     fn constituent_materials_resolve_against_exact_material_catalog_versions() {
