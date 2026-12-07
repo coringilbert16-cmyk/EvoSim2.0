@@ -218,31 +218,34 @@ fn generic_environment_to_acquired_definition_with_atp(
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
     ).unwrap();
+    let product = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new("material:generic-atp-product").unwrap(), 1,
+    ).unwrap();
     TransformationDefinition::new(
         TransformationDefinitionId::new(id).unwrap(),
         1,
         profile.clone(),
-        TransformationFunctionalCategory::AcquisitionAndRelease,
-        "Test-only identity-preserving transfer from a patch into acquired material.",
+        TransformationFunctionalCategory::BreakdownAndConversion,
+        "Test-only constituent-balanced conversion used to verify explicit ATP ownership.",
         vec![TransformationInputPort::new(
             "environment-source",
             TransformationAccountingLocation::EnvironmentalMaterial,
-            lactate.clone(),
+            lactate,
             MaterialQuantityBasis::AmountOfSubstance,
             true,
-            TransformationInputDisposition::Transferred,
+            TransformationInputDisposition::Consumed,
         ).unwrap()],
         vec![TransformationOutputPort::new(
             "acquired-destination",
             TransformationAccountingLocation::OrganismAcquiredMaterial,
-            lactate,
+            product,
             MaterialQuantityBasis::AmountOfSubstance,
             true,
-            TransformationOutputKind::TransferredMaterial,
+            TransformationOutputKind::Product,
         ).unwrap()],
         Vec::new(),
         TransformationKineticSpecification::EvidenceBoundExtent,
-        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAccountingRule::ConstituentBalancedConversion,
         atp,
     ).unwrap()
 }
@@ -269,9 +272,20 @@ fn material_catalog() -> MaterialCatalog {
             ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
         ])).unwrap(),
     ));
+    let generic_atp_product = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:generic-atp-product").unwrap(),
+        1,
+        "generic ATP test product",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C3H6O3", Some(vec![
+            ElementalStoichiometricAmount::new("C", 3.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 6.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
+        ])).unwrap(),
+    ));
     MaterialCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![glucose, lactate],
+        vec![glucose, lactate, generic_atp_product],
         Vec::new(),
     ).unwrap()
 }
@@ -1153,9 +1167,14 @@ fn public_generic_transformation_dispatcher_binds_and_commits_explicit_atp_owner
             "environment-source", PATCH, lactate.clone(), quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "acquired-destination", format!("{ORGANISM}/acquired"), lactate, quantity,
+            "acquired-destination", format!("{ORGANISM}/acquired"),
+            MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-atp-product").unwrap(), 1).unwrap(), quantity,
         ).unwrap()],
-        Vec::new(),
+        vec![
+            TransformationConstituentBalance::new("C", quantity, quantity).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", quantity, quantity).unwrap(),
+        ],
         TransformationAtpEffect::new(
             AmountOfSubstanceMol::new(0.0).unwrap(),
             AmountOfSubstanceMol::new(1.0).unwrap(),
