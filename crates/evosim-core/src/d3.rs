@@ -6,7 +6,7 @@
 //! required fields are approved/derived and identify the same profile.
 
 use crate::capability::{CapabilitySubstrateReference, EvidenceValue, TransportResponseLawReference};
-use crate::identity::{CapabilityId, ProfileId};
+use crate::identity::{CapabilityId, ProfileId, SnapshotId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum D3ProtonGradientDirection {
@@ -104,6 +104,57 @@ impl D3ProtonCoupledExportContract {
     }
 }
 
+
+/// Snapshot-bound electrochemical driving-force evidence for outward export.
+/// The signed value is inside minus external proton electrochemical potential,
+/// in J/mol. Positive values favour outward proton movement. It is supplied
+/// as evidence; the model does not infer it from pH, concentration or voltage.
+#[derive(Debug, Clone, PartialEq)]
+pub struct D3ProtonElectrochemicalGradientState {
+    profile_id: ProfileId,
+    snapshot_id: SnapshotId,
+    proton: CapabilitySubstrateReference,
+    inside_minus_external_j_per_mol: EvidenceValue<f64>,
+}
+
+impl D3ProtonElectrochemicalGradientState {
+    pub fn new(
+        profile_id: ProfileId,
+        snapshot_id: SnapshotId,
+        proton: CapabilitySubstrateReference,
+        inside_minus_external_j_per_mol: EvidenceValue<f64>,
+    ) -> Result<Self, D3ContractError> {
+        if inside_minus_external_j_per_mol.provenance().profile_scope() != &profile_id {
+            return Err(D3ContractError::ProfileScopeMismatch);
+        }
+        if inside_minus_external_j_per_mol.provenance().unit_symbol() != "J/mol" {
+            return Err(D3ContractError::EvidenceUnitMismatch);
+        }
+        if inside_minus_external_j_per_mol.value().is_some_and(|value| !value.is_finite()) {
+            return Err(D3ContractError::InvalidElectrochemicalPotentialDifference);
+        }
+        Ok(Self { profile_id, snapshot_id, proton, inside_minus_external_j_per_mol })
+    }
+
+    pub fn supports_export(
+        &self,
+        contract: &D3ProtonCoupledExportContract,
+        expected_snapshot: &SnapshotId,
+    ) -> bool {
+        self.profile_id == *contract.profile_id()
+            && &self.snapshot_id == expected_snapshot
+            && self.proton == *contract.proton()
+            && self.inside_minus_external_j_per_mol.is_execution_ready()
+            && self.inside_minus_external_j_per_mol.value().is_some_and(|value| *value > 0.0)
+    }
+
+    pub fn snapshot_id(&self) -> &SnapshotId { &self.snapshot_id }
+    pub fn proton(&self) -> &CapabilitySubstrateReference { &self.proton }
+    pub fn inside_minus_external_j_per_mol(&self) -> &EvidenceValue<f64> {
+        &self.inside_minus_external_j_per_mol
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum D3ContractError {
     InvalidCapabilityVersion,
@@ -112,6 +163,7 @@ pub enum D3ContractError {
     EvidenceUnitMismatch,
     EmptyTransporterIdentity,
     TransportedMaterialsMustDiffer,
+    InvalidElectrochemicalPotentialDifference,
 }
 impl std::fmt::Display for D3ContractError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -122,6 +174,7 @@ impl std::fmt::Display for D3ContractError {
             Self::EvidenceUnitMismatch => f.write_str("D3 evidence has an incompatible declared unit"),
             Self::EmptyTransporterIdentity => f.write_str("resolved D3 transporter identity must not be blank"),
             Self::TransportedMaterialsMustDiffer => f.write_str("D3 lactate and proton material references must differ"),
+            Self::InvalidElectrochemicalPotentialDifference => f.write_str("D3 electrochemical potential difference must be finite"),
         }
     }
 }
@@ -131,7 +184,7 @@ impl std::error::Error for D3ContractError {}
 mod tests {
     use super::*;
     use crate::configuration::{ParameterProvenance, ParameterStatus};
-    use crate::identity::{MaterialDefinitionId, ProfileId};
+    use crate::identity::{MaterialDefinitionId, ProfileId, SnapshotId};
 
     fn provenance(profile: &ProfileId, unit: &str, label: &str) -> ParameterProvenance {
         ParameterProvenance::new(unit, format!("evidence:{label}"),
@@ -169,6 +222,36 @@ mod tests {
     fn d3_blocks_when_proton_gradient_does_not_drive_export() {
         assert!(!contract(ParameterStatus::Approved, D3ProtonGradientDirection::InwardFavourable).is_execution_ready());
         assert!(!contract(ParameterStatus::Approved, D3ProtonGradientDirection::NoNetDrivingForce).is_execution_ready());
+    }
+
+
+    fn gradient_state(status: ParameterStatus, value: Option<f64>, snapshot: &str) -> D3ProtonElectrochemicalGradientState {
+        let profile = ProfileId::new("profile:m1-d3-test").unwrap();
+        let proton = CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let evidence = EvidenceValue::new(
+            status, value, provenance(&profile, "J/mol", "electrochemical-gradient"), &profile,
+        ).unwrap();
+        D3ProtonElectrochemicalGradientState::new(
+            profile, SnapshotId::new(snapshot).unwrap(), proton, evidence,
+        ).unwrap()
+    }
+
+    #[test]
+    fn d3_requires_positive_snapshot_bound_electrochemical_driving_force() {
+        let definition = contract(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable);
+        let snapshot = SnapshotId::new("snapshot:d3-current").unwrap();
+        assert!(gradient_state(ParameterStatus::Approved, Some(1200.0), "snapshot:d3-current")
+            .supports_export(&definition, &snapshot));
+        assert!(!gradient_state(ParameterStatus::Approved, Some(-1200.0), "snapshot:d3-current")
+            .supports_export(&definition, &snapshot));
+        assert!(!gradient_state(ParameterStatus::Approved, Some(0.0), "snapshot:d3-current")
+            .supports_export(&definition, &snapshot));
+        assert!(!gradient_state(ParameterStatus::Provisional, Some(1200.0), "snapshot:d3-current")
+            .supports_export(&definition, &snapshot));
+        assert!(!gradient_state(ParameterStatus::Approved, Some(1200.0), "snapshot:d3-stale")
+            .supports_export(&definition, &snapshot));
     }
 
     #[test]
