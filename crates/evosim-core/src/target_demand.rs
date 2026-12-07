@@ -237,6 +237,67 @@ impl TargetDemandSlot {
     pub fn subject(&self) -> Option<&str> { self.subject.as_deref() }
 }
 
+/// A positive, typed source deficit derived after compatible T0 stock and
+/// enabled internal-route output have been reconciled against aggregate demand.
+/// The material reference keeps stereochemical/material identity and version
+/// explicit; callers must aggregate all compatible consumers before calling.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DerivedEnvironmentalSourceDeficit {
+    material: MaterialDefinitionReference,
+    quantity: MaterialQuantity,
+}
+
+impl DerivedEnvironmentalSourceDeficit {
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn quantity(&self) -> MaterialQuantity { self.quantity }
+}
+
+/// Derive whether an exact material identity needs environmental acquisition.
+///
+/// The required demand must already combine every compatible consumer (for
+/// example R3 and PG L-alanine demand). T0 stock and internal-route output
+/// must include only quantities that can actually become this exact material
+/// ID/version. L/D forms and distinct chemical definitions cannot satisfy
+/// one another implicitly.
+///
+/// Returns None when existing/derived supply covers demand; otherwise returns
+/// the positive deficit. This is accounting only: it does not claim that an
+/// environmental source exists, is accessible, or can be transported.
+pub fn derive_environmental_source_deficit(
+    material: MaterialDefinitionReference,
+    required_demand: MaterialQuantity,
+    compatible_t0_stock: MaterialQuantity,
+    enabled_internal_supply: MaterialQuantity,
+) -> Result<Option<DerivedEnvironmentalSourceDeficit>, TargetDemandError> {
+    let deficit = match (required_demand, compatible_t0_stock, enabled_internal_supply) {
+        (MaterialQuantity::Amount(demand), MaterialQuantity::Amount(seed), MaterialQuantity::Amount(internal)) => {
+            if [demand.value(), seed.value(), internal.value()].iter().any(|v| !v.is_finite() || *v < 0.0) {
+                return Err(TargetDemandError::InvalidSourceDeficitQuantity);
+            }
+            let available = seed.value() + internal.value();
+            if !available.is_finite() { return Err(TargetDemandError::InvalidSourceDeficitQuantity); }
+            let amount = (demand.value() - available).max(0.0);
+            (amount > 0.0).then(|| MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(amount).expect("positive finite deficit")))
+        }
+        (MaterialQuantity::Mass(demand), MaterialQuantity::Mass(seed), MaterialQuantity::Mass(internal)) => {
+            if [demand.value(), seed.value(), internal.value()].iter().any(|v| !v.is_finite() || *v < 0.0) {
+                return Err(TargetDemandError::InvalidSourceDeficitQuantity);
+            }
+            let available = seed.value() + internal.value();
+            if !available.is_finite() { return Err(TargetDemandError::InvalidSourceDeficitQuantity); }
+            let amount = (demand.value() - available).max(0.0);
+            (amount > 0.0).then(|| MaterialQuantity::Mass(crate::quantity::MassKg::new(amount).expect("positive finite deficit")))
+        }
+        (MaterialQuantity::Count(demand), MaterialQuantity::Count(seed), MaterialQuantity::Count(internal)) => {
+            let available = seed.checked_add(internal).ok_or(TargetDemandError::InvalidSourceDeficitQuantity)?;
+            let amount = demand.saturating_sub(available);
+            (amount > 0).then_some(MaterialQuantity::Count(amount))
+        }
+        _ => return Err(TargetDemandError::SourceDeficitBasisMismatch),
+    };
+    Ok(deficit.map(|quantity| DerivedEnvironmentalSourceDeficit { material, quantity }))
+}
+
 /// Missing and unresolved required slots are kept distinct.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TargetDemandCompleteness {
@@ -348,6 +409,8 @@ pub enum TargetDemandError {
     MaterialReferenceNotFound,
     DuplicateParameterId,
     DuplicateParameterSlot,
+    SourceDeficitBasisMismatch,
+    InvalidSourceDeficitQuantity,
 }
 
 impl std::fmt::Display for TargetDemandError {
@@ -365,6 +428,8 @@ impl std::fmt::Display for TargetDemandError {
             Self::MaterialReferenceNotFound => f.write_str("target-demand constituent material is absent from the exact supplied material catalog"),
             Self::DuplicateParameterId => f.write_str("target-demand parameter IDs must be unique within a declaration"),
             Self::DuplicateParameterSlot => f.write_str("target-demand domain/role/subject slots must be unique"),
+            Self::SourceDeficitBasisMismatch => f.write_str("source deficit demand and supply quantities must use one identical basis"),
+            Self::InvalidSourceDeficitQuantity => f.write_str("source deficit quantities must be finite, non-negative and arithmetically representable"),
         }
     }
 }
@@ -383,6 +448,68 @@ mod tests {
             "unresolved until selected target evidence is approved",
             profile.clone(),
         ).unwrap()
+    }
+
+    #[test]
+    fn amino_acid_source_deficit_is_derived_only_after_compatible_supply() {
+        let material = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new("material:l-alanine").unwrap(), 1,
+        ).unwrap();
+        let deficit = derive_environmental_source_deficit(
+            material.clone(),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(10.0).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(2.0).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0).unwrap()),
+        ).unwrap().unwrap();
+        assert_eq!(deficit.material(), &material);
+        assert_eq!(deficit.quantity(), MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(5.0).unwrap()));
+
+        let covered = derive_environmental_source_deficit(
+            material,
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(5.0).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(2.0).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0).unwrap()),
+        ).unwrap();
+        assert!(covered.is_none());
+    }
+
+    #[test]
+    fn source_deficit_rejects_mixed_quantity_bases_and_negative_values() {
+        let material = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new("material:d-alanine").unwrap(), 1,
+        ).unwrap();
+        assert_eq!(
+            derive_environmental_source_deficit(
+                material.clone(),
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(1.0).unwrap()),
+                MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap_err(),
+            TargetDemandError::SourceDeficitBasisMismatch,
+        );
+        assert_eq!(
+            derive_environmental_source_deficit(
+                material,
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(-1.0).unwrap()),
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap_err(),
+            TargetDemandError::InvalidSourceDeficitQuantity,
+        );
+    }
+
+    #[test]
+    fn count_basis_source_deficit_uses_checked_integer_accounting() {
+        let material = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new("material:carrier-unit").unwrap(), 1,
+        ).unwrap();
+        let deficit = derive_environmental_source_deficit(
+            material,
+            MaterialQuantity::Count(9),
+            MaterialQuantity::Count(2),
+            MaterialQuantity::Count(3),
+        ).unwrap().unwrap();
+        assert_eq!(deficit.quantity(), MaterialQuantity::Count(4));
     }
 
     #[test]
