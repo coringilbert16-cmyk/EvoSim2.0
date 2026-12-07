@@ -5033,3 +5033,5 @@ Added the profile-scoped `ConstituentRequiredAmount` parameter kind. Every requi
 ## BCC111 — Constituent target-to-producer quantity-basis compatibility
 
 Profile route validation now requires every transformation-supplied constituent target to have an independently required, execution-ready `ConstituentRequiredAmount` parameter for the exact same domain/subject, and requires its quantity basis to match the exact producer output port. This composes BCC107 route identity with BCC110 target quantity semantics and the engine's existing per-proposal port-basis/stoichiometric checks. A synthetic regression confirms a mass-vs-mole mismatch is rejected. **Boundary:** dimensional compatibility does not prove total output sufficiency, producer capacity or cumulative target fulfillment across multiple executions. See [BCC111](BALANCED-CLOSURE-CYCLE-111-CONSTITUENT-ROUTE-QUANTITY-BASIS.md).
+
+**BCC111 verification update:** CI #2441 / run ID 47882475407 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. This verifies route quantity-basis compatibility, not producer output sufficiency or cumulative target fulfillment.
