@@ -1391,3 +1391,8 @@ Specified the missing authoritative owner and fail-closed commit boundary for D3
 ### BCC128 implementation update — finite gradient reserve owner
 
 Added an optional organism-owned `D3GradientEnergyReserve` to `OrganismMaterialState`, distinct from ATP and material inventories. It is pinned to organism, genome-bound profile, exact proton material version and snapshot; organism aggregate construction rejects owner/profile mismatch. Explicit debit returns a remaining positive reserve pinned to the resulting snapshot and rejects insufficient energy. Reserve retention is preserved when material inventories are rebuilt. D3 remains non-executable: founder initialization, operation-level snapshot validation, joint material/energy candidate staging and one atomic commit are still open. No reserve amount or replenishment is inferred.
+
+
+### BCC128 implementation update — atomic D3 candidate path
+
+Added a specialized `SimulationState::commit_d3_transformation` entry point. It resolves the exact transformation and material definitions from run-pinned catalogs, checks execution-ready profile-scoped D3 capability evidence, and sends the operation through a specialized VersionedState commit path. That path requires paired lactate/proton source and destination effects, profile-evidenced proton stoichiometry, a shared local aqueous destination occupied by the organism, and declared energy/organism/environment commit scopes. It stages the reserve debit alongside the generic material/phase candidate and publishes once through AUD-089. Exact depletion to zero is represented explicitly. End-to-end success/rollback tests and approved founder reserve initialization remain open; D3 is not yet called executable.
