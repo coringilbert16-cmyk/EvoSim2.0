@@ -3187,4 +3187,43 @@ mod tests {
         .is_ok());
     }
 
+
+    #[test]
+    fn organism_material_rebuilds_preserve_the_d3_gradient_energy_reserve() {
+        let profile = ProfileId::new("profile:d3-reserve-preservation").unwrap();
+        let organism = OrganismId::new("organism:d3-reserve-preservation").unwrap();
+        let proton = crate::capability::CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let snapshot = crate::identity::SnapshotId::new("snapshot:d3-reserve-preservation").unwrap();
+        let reserve = D3GradientEnergyReserve::new(
+            organism, profile, proton, snapshot, crate::quantity::EnergyJoule::new(50.0).unwrap(),
+        ).unwrap();
+        let base = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(), AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
+        ).unwrap().with_d3_gradient_energy_reserve(reserve.clone()).unwrap();
+
+        let products = OrganismProductInventory::new(OrganismProductInventoryContents::Present(vec![
+            entry("material:lactate-equivalent", 1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap())),
+        ])).unwrap();
+        let with_products = base.with_product_inventory(products).unwrap();
+        let cytosol = OrganismCytosolicSoluteInventory::new(OrganismProductInventoryContents::Present(vec![
+            entry("material:proton-equivalent", 1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap())),
+        ])).unwrap();
+        let with_cytosol = with_products.with_cytosolic_solutes(cytosol).unwrap();
+        let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
+            entry("material:source", 1, MaterialQuantity::Mass(MassKg::new(0.1).unwrap())),
+        ])).unwrap();
+        let with_acquired = with_cytosol.with_acquired_material(acquired).unwrap();
+        let resources = with_acquired.resources().with_atp_reserve(
+            AtpReserve::new(AmountOfSubstanceMol::new(0.25).unwrap()),
+        ).unwrap();
+        let updated = with_acquired.with_resources(resources).unwrap();
+        assert_eq!(updated.d3_gradient_energy_reserve(), Some(&reserve));
+    }
 }
