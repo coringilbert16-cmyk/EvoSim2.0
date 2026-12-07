@@ -15,12 +15,12 @@ use crate::{
     organism::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
         CytosolStateError, InternalResourceType, OrganismProductInventory,
-        OrganismProductInventoryContents, OrganismStateAggregate, StructureKind,
-        StructuralFunction, StructuralIntegrity,
+        OrganismProductInventoryContents, OrganismStateAggregate, OrganismStructureContents,
+        StructureKind, StructureState, StructuralFunction, StructuralIntegrity,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
-    transformation::TransformationAtpEffect,
+    transformation::{TransformationAccountingLocation, TransformationAtpEffect},
     transaction::VersionedState,
 };
 
@@ -30,6 +30,42 @@ pub struct SimulationRuntimeState {
     organisms: Vec<OrganismStateAggregate>,
     spatial_occupancy: SpatialOccupancy,
 }
+
+/// A resolved, authoritative owner for one transformation accounting port.
+/// The reference is borrowed from the candidate runtime so callers cannot
+/// accidentally stage against a detached or stale copy of an owner.
+#[derive(Debug, Clone, Copy)]
+pub enum ResolvedTransformationOwner<'a> {
+    EnvironmentalPatch(&'a Patch),
+    Organism(&'a OrganismStateAggregate),
+    Structure {
+        organism: &'a OrganismStateAggregate,
+        structure: &'a StructureState,
+    },
+}
+
+/// A transformation owner reference must resolve unambiguously to the owner
+/// class declared by its accounting location.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationOwnerResolutionError {
+    EmptyOwnerReference,
+    OwnerNotFound,
+    OwnerLocationMismatch,
+    AmbiguousStructureOwner,
+}
+
+impl fmt::Display for TransformationOwnerResolutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::EmptyOwnerReference => f.write_str("transformation effect owner reference is empty"),
+            Self::OwnerNotFound => f.write_str("transformation effect owner does not exist in the candidate runtime"),
+            Self::OwnerLocationMismatch => f.write_str("transformation effect owner does not match its declared accounting location"),
+            Self::AmbiguousStructureOwner => f.write_str("structure reference resolves to more than one organism owner"),
+        }
+    }
+}
+
+impl std::error::Error for TransformationOwnerResolutionError {}
 
 impl SimulationRuntimeState {
     pub fn new(world: World) -> Self {
@@ -58,6 +94,52 @@ impl SimulationRuntimeState {
         ).map_err(RuntimeStateError::Environment)?;
         self.organisms.push(organism);
         Ok(())
+    }
+
+    /// Resolve the proposal's opaque owner reference against the authoritative
+    /// candidate state and enforce the owner class declared by the port. This
+    /// is intentionally read-only: effect staging must first resolve every
+    /// effect, then build all replacements before mutating the candidate.
+    pub fn resolve_transformation_owner<'a>(
+        &'a self,
+        location: TransformationAccountingLocation,
+        owner_ref: &str,
+    ) -> Result<ResolvedTransformationOwner<'a>, TransformationOwnerResolutionError> {
+        if owner_ref.trim().is_empty() {
+            return Err(TransformationOwnerResolutionError::EmptyOwnerReference);
+        }
+
+        match location {
+            TransformationAccountingLocation::EnvironmentalMaterial
+            | TransformationAccountingLocation::EnvironmentalOutput => {
+                let patch = self.world.patches().iter()
+                    .find(|patch| patch.id().as_str() == owner_ref)
+                    .ok_or(TransformationOwnerResolutionError::OwnerNotFound)?;
+                Ok(ResolvedTransformationOwner::EnvironmentalPatch(patch))
+            }
+            TransformationAccountingLocation::OrganismAcquiredMaterial
+            | TransformationAccountingLocation::OrganismResourcePool(_)
+            | TransformationAccountingLocation::OrganismProductInventory => {
+                let organism = self.organisms.iter()
+                    .find(|organism| organism.organism_id().as_str() == owner_ref)
+                    .ok_or(TransformationOwnerResolutionError::OwnerNotFound)?;
+                Ok(ResolvedTransformationOwner::Organism(organism))
+            }
+            TransformationAccountingLocation::AssembledStructure => {
+                let mut matches = self.organisms.iter().filter_map(|organism| {
+                    let OrganismStructureContents::Present(structures) =
+                        organism.structures().structures() else { return None; };
+                    structures.iter().find(|structure| structure.id().as_str() == owner_ref)
+                        .map(|structure| (organism, structure))
+                });
+                let (organism, structure) = matches.next()
+                    .ok_or(TransformationOwnerResolutionError::OwnerNotFound)?;
+                if matches.next().is_some() {
+                    return Err(TransformationOwnerResolutionError::AmbiguousStructureOwner);
+                }
+                Ok(ResolvedTransformationOwner::Structure { organism, structure })
+            }
+        }
     }
 
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
