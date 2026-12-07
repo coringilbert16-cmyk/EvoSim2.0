@@ -15,12 +15,15 @@ use crate::{
     organism::{
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
         CytosolStateError, InternalResourceType, OrganismProductInventory,
-        OrganismProductInventoryContents, OrganismStateAggregate, StructureKind,
-        StructuralFunction, StructuralIntegrity,
+        OrganismProductInventoryContents, OrganismStateAggregate, OrganismStructureContents,
+        StructureKind, StructureState, StructuralFunction, StructuralIntegrity,
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
-    transformation::TransformationAtpEffect,
+    transformation::{
+        TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
+        TransformationProposal,
+    },
     transaction::VersionedState,
 };
 
@@ -30,6 +33,78 @@ pub struct SimulationRuntimeState {
     organisms: Vec<OrganismStateAggregate>,
     spatial_occupancy: SpatialOccupancy,
 }
+
+/// A resolved, authoritative owner for one transformation accounting port.
+/// The reference is borrowed from the candidate runtime so callers cannot
+/// accidentally stage against a detached or stale copy of an owner.
+#[derive(Debug, Clone, Copy)]
+pub enum ResolvedTransformationOwner<'a> {
+    EnvironmentalPatch(&'a Patch),
+    Organism(&'a OrganismStateAggregate),
+    Structure {
+        organism: &'a OrganismStateAggregate,
+        structure: &'a StructureState,
+    },
+}
+
+/// All independently declared effects resolved to their definition-owned
+/// accounting locations. Port IDs are retained so staging can apply each
+/// quantity to the exact declared destination/source.
+#[derive(Debug, Clone)]
+pub struct ResolvedTransformationEffectOwners<'a> {
+    pub inputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+    pub outputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationEffectResolutionError {
+    DefinitionMismatch,
+    InputPortNotFound,
+    OutputPortNotFound,
+    PortEffectMismatch,
+    Owner(TransformationOwnerResolutionError),
+}
+
+impl From<TransformationOwnerResolutionError> for TransformationEffectResolutionError {
+    fn from(error: TransformationOwnerResolutionError) -> Self { Self::Owner(error) }
+}
+
+impl fmt::Display for TransformationEffectResolutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::DefinitionMismatch => f.write_str("transformation proposal does not match the supplied definition identity and version"),
+            Self::InputPortNotFound => f.write_str("transformation input effect references no declared input port"),
+            Self::OutputPortNotFound => f.write_str("transformation output effect references no declared output port"),
+            Self::PortEffectMismatch => f.write_str("transformation effect material identity or quantity basis differs from its declared port"),
+            Self::Owner(error) => write!(f, "transformation effect owner resolution failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for TransformationEffectResolutionError {}
+
+/// A transformation owner reference must resolve unambiguously to the owner
+/// class declared by its accounting location.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationOwnerResolutionError {
+    EmptyOwnerReference,
+    OwnerNotFound,
+    OwnerLocationMismatch,
+    AmbiguousStructureOwner,
+}
+
+impl fmt::Display for TransformationOwnerResolutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::EmptyOwnerReference => f.write_str("transformation effect owner reference is empty"),
+            Self::OwnerNotFound => f.write_str("transformation effect owner does not exist in the candidate runtime"),
+            Self::OwnerLocationMismatch => f.write_str("transformation effect owner does not match its declared accounting location"),
+            Self::AmbiguousStructureOwner => f.write_str("structure reference resolves to more than one organism owner"),
+        }
+    }
+}
+
+impl std::error::Error for TransformationOwnerResolutionError {}
 
 impl SimulationRuntimeState {
     pub fn new(world: World) -> Self {
@@ -58,6 +133,129 @@ impl SimulationRuntimeState {
         ).map_err(RuntimeStateError::Environment)?;
         self.organisms.push(organism);
         Ok(())
+    }
+
+    /// Resolve the proposal's opaque owner reference against the authoritative
+    /// candidate state and enforce the owner class declared by the port. This
+    /// is intentionally read-only: effect staging must first resolve every
+    /// effect, then build all replacements before mutating the candidate.
+    fn owner_reference_exists(&self, owner_ref: &str) -> bool {
+        let (owner_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
+        self.world.patches().iter().any(|patch| patch.id().as_str() == owner_id)
+            || self.organisms.iter().any(|organism| {
+                organism.organism_id().as_str() == owner_id
+                    || matches!(organism.structures().structures(),
+                        OrganismStructureContents::Present(structures)
+                            if structures.iter().any(|structure| structure.id().as_str() == owner_ref
+                                || structure.id().as_str() == owner_id))
+            })
+    }
+
+    pub fn resolve_transformation_owner<'a>(
+        &'a self,
+        location: TransformationAccountingLocation,
+        owner_ref: &str,
+    ) -> Result<ResolvedTransformationOwner<'a>, TransformationOwnerResolutionError> {
+        if owner_ref.trim().is_empty() {
+            return Err(TransformationOwnerResolutionError::EmptyOwnerReference);
+        }
+
+        let (owner_id, sublocation) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
+        match location {
+            TransformationAccountingLocation::EnvironmentalMaterial
+            | TransformationAccountingLocation::EnvironmentalOutput => {
+                if !sublocation.is_empty() {
+                    return Err(TransformationOwnerResolutionError::OwnerLocationMismatch);
+                }
+                let patch = self.world.patches().iter()
+                    .find(|patch| patch.id().as_str() == owner_id)
+                    .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
+                        TransformationOwnerResolutionError::OwnerLocationMismatch
+                    } else { TransformationOwnerResolutionError::OwnerNotFound })?;
+                Ok(ResolvedTransformationOwner::EnvironmentalPatch(patch))
+            }
+            TransformationAccountingLocation::OrganismAcquiredMaterial
+            | TransformationAccountingLocation::OrganismResourcePool(_)
+            | TransformationAccountingLocation::OrganismProductInventory => {
+                let expected_sublocation = match location {
+                    TransformationAccountingLocation::OrganismAcquiredMaterial => "acquired".to_owned(),
+                    TransformationAccountingLocation::OrganismResourcePool(resource_type) => format!("R{}", resource_type.ordinal()),
+                    TransformationAccountingLocation::OrganismProductInventory => "products".to_owned(),
+                    _ => unreachable!("matched organism-owned accounting location"),
+                };
+                if sublocation != expected_sublocation {
+                    return Err(TransformationOwnerResolutionError::OwnerLocationMismatch);
+                }
+                let organism = self.organisms.iter()
+                    .find(|organism| organism.organism_id().as_str() == owner_id)
+                    .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
+                        TransformationOwnerResolutionError::OwnerLocationMismatch
+                    } else { TransformationOwnerResolutionError::OwnerNotFound })?;
+                Ok(ResolvedTransformationOwner::Organism(organism))
+            }
+            TransformationAccountingLocation::AssembledStructure => {
+                let mut matches = self.organisms.iter().filter_map(|organism| {
+                    let OrganismStructureContents::Present(structures) =
+                        organism.structures().structures() else { return None; };
+                    structures.iter().find(|structure| structure.id().as_str() == owner_ref
+                        || (sublocation.is_empty() && structure.id().as_str() == owner_id))
+                        .map(|structure| (organism, structure))
+                });
+                let (organism, structure) = matches.next()
+                    .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
+                        TransformationOwnerResolutionError::OwnerLocationMismatch
+                    } else { TransformationOwnerResolutionError::OwnerNotFound })?;
+                if matches.next().is_some() {
+                    return Err(TransformationOwnerResolutionError::AmbiguousStructureOwner);
+                }
+                Ok(ResolvedTransformationOwner::Structure { organism, structure })
+            }
+        }
+    }
+
+    /// Resolve every independent proposal effect through its matching
+    /// definition port. This joins the proposal's opaque owner reference to
+    /// the definition's typed accounting location before any state is staged.
+    pub fn resolve_transformation_effect_owners<'a>(
+        &'a self,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+    ) -> Result<ResolvedTransformationEffectOwners<'a>, TransformationEffectResolutionError> {
+        if definition.id() != proposal.definition_id()
+            || definition.version() != proposal.definition_version()
+        {
+            return Err(TransformationEffectResolutionError::DefinitionMismatch);
+        }
+
+        let mut inputs = Vec::with_capacity(proposal.input_effects().len());
+        for effect in proposal.input_effects() {
+            let port = definition.inputs().iter()
+                .find(|port| port.id() == effect.port_id())
+                .ok_or(TransformationEffectResolutionError::InputPortNotFound)?;
+            if port.material() != effect.material()
+                || port.quantity_basis() != effect.quantity().basis()
+            {
+                return Err(TransformationEffectResolutionError::PortEffectMismatch);
+            }
+            let owner = self.resolve_transformation_owner(port.location(), effect.owner_ref())?;
+            inputs.push((effect.port_id().to_owned(), owner));
+        }
+
+        let mut outputs = Vec::with_capacity(proposal.output_effects().len());
+        for effect in proposal.output_effects() {
+            let port = definition.outputs().iter()
+                .find(|port| port.id() == effect.port_id())
+                .ok_or(TransformationEffectResolutionError::OutputPortNotFound)?;
+            if port.material() != effect.material()
+                || port.quantity_basis() != effect.quantity().basis()
+            {
+                return Err(TransformationEffectResolutionError::PortEffectMismatch);
+            }
+            let owner = self.resolve_transformation_owner(port.location(), effect.owner_ref())?;
+            outputs.push((effect.port_id().to_owned(), owner));
+        }
+
+        Ok(ResolvedTransformationEffectOwners { inputs, outputs })
     }
 
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
@@ -735,12 +933,20 @@ mod tests {
             OrganismConditionState, OrganismInformationContents, OrganismInformationState,
             OrganismMachineryState, OrganismMaterialState, OrganismResourceState,
             OrganismStructureContents, OrganismStructureState, OrganismLifecycleState,
-            PeptidoglycanCarrierContents, ResourcePoolState, StructureComposition,
-            StructureKind, StructureState, StructuralFunction, StructuralIntegrity,
+            MaterialDefinitionReference, PeptidoglycanCarrierContents, ResourcePoolState,
+            StructureComposition, StructureKind, StructureState, StructuralFunction,
+            StructuralIntegrity,
         },
         quantity::{
             AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue,
             PressurePascal, TemperatureKelvin,
+        },
+        transformation::{
+            TransformationAccountingRule,
+            TransformationFunctionalCategory, TransformationInputDisposition,
+            TransformationInputEffect, TransformationInputPort, TransformationKineticSpecification,
+            TransformationOutputEffect, TransformationOutputKind, TransformationOutputPort,
+            TransformationAtpSpecification, TransformationProposal,
         },
     };
 
@@ -865,6 +1071,155 @@ mod tests {
             information,
             condition,
         ).unwrap()
+    }
+
+    #[test]
+    fn transformation_owner_resolution_enforces_declared_location_and_identity() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::EnvironmentalMaterial,
+                "patch:0",
+            ),
+            Ok(ResolvedTransformationOwner::EnvironmentalPatch(_)),
+        ));
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+                "organism:1/R6",
+            ),
+            Ok(ResolvedTransformationOwner::Organism(_)),
+        ));
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::AssembledStructure,
+                "structure:membrane",
+            ),
+            Ok(ResolvedTransformationOwner::Structure { .. }),
+        ));
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                "organism:1/acquired",
+            ),
+            Ok(ResolvedTransformationOwner::Organism(_)),
+        ));
+        assert!(matches!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismProductInventory,
+                "organism:1/products",
+            ),
+            Ok(ResolvedTransformationOwner::Organism(_)),
+        ));
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::OrganismProductInventory,
+                "organism:1/acquired",
+            ).unwrap_err(),
+            TransformationOwnerResolutionError::OwnerLocationMismatch,
+        );
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::EnvironmentalOutput,
+                "organism:1",
+            ).unwrap_err(),
+            TransformationOwnerResolutionError::OwnerLocationMismatch,
+        );
+        assert_eq!(
+            runtime.resolve_transformation_owner(
+                TransformationAccountingLocation::EnvironmentalMaterial,
+                "  ",
+            ).unwrap_err(),
+            TransformationOwnerResolutionError::EmptyOwnerReference,
+        );
+    }
+
+    #[test]
+    fn independent_multi_port_effects_resolve_through_declared_inventory_locations() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:generic-test").unwrap(), 1,
+        ).unwrap();
+        let profile = crate::identity::ProfileId::new("profile:owner-resolution-test").unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.multi-owner-effects").unwrap(),
+            1,
+            profile,
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Exercise independent multi-input and multi-output owner resolution.",
+            vec![
+                TransformationInputPort::new(
+                    "input-a", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                    material.clone(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationInputDisposition::Consumed,
+                ).unwrap(),
+                TransformationInputPort::new(
+                    "input-b", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                    material.clone(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationInputDisposition::Consumed,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputPort::new(
+                    "output-a", TransformationAccountingLocation::OrganismProductInventory,
+                    material.clone(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationOutputKind::Product,
+                ).unwrap(),
+                TransformationOutputPort::new(
+                    "output-b", TransformationAccountingLocation::OrganismProductInventory,
+                    material, crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationOutputKind::Coproduct,
+                ).unwrap(),
+            ],
+            vec![],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:owner-resolution-test").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:owner-resolution-test").unwrap(),
+            quantity,
+            vec![
+                TransformationInputEffect::new(
+                    "input-a", "organism:1/acquired",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+                TransformationInputEffect::new(
+                    "input-b", "organism:1/acquired",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new(
+                    "output-a", "organism:1/products",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+                TransformationOutputEffect::new(
+                    "output-b", "organism:1/products",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+            ],
+            vec![],
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        let resolved = runtime.resolve_transformation_effect_owners(&definition, &proposal).unwrap();
+        assert_eq!(resolved.inputs.len(), 2);
+        assert_eq!(resolved.outputs.len(), 2);
+        assert!(resolved.inputs.iter().all(|(_, owner)| matches!(owner, ResolvedTransformationOwner::Organism(_))));
+        assert!(resolved.outputs.iter().all(|(_, owner)| matches!(owner, ResolvedTransformationOwner::Organism(_))));
     }
 
     #[test]
