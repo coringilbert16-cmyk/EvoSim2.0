@@ -5133,3 +5133,6 @@ The user approved the complete M1 scientific decision package without exceptions
 
 
 **BCC122 extension — capability execution contract:** A required capability is not founder-ready merely because its machinery instance is expressed. Its exact profile definition must also carry Approved/Derived accepted-substrate identities (at least one exact material ID/version) and an Approved/Derived versioned response-law reference. Regression coverage rejects unresolved definition evidence. Material-catalog resolution and executable response-law evaluation remain separate open integration work; CI pending. See [BCC122](BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+**BCC122 material-reference integration:** Required capability accepted-substrate IDs/versions are now resolved during integrated founder preflight against the run-pinned MaterialCatalog. This closes exact material identity/catalog linkage, not source availability, compartment placement, transport accessibility, quantity or energy sufficiency. Unknown-reference regression and CI remain pending. See [BCC122](BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
