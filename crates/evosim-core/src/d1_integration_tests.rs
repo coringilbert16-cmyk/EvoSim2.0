@@ -243,6 +243,39 @@ fn generic_multi_port_acquisition_definition(profile: &ProfileId) -> Transformat
     ).unwrap()
 }
 
+fn generic_product_to_environment_phase_definition(profile: &ProfileId) -> TransformationDefinition {
+    let lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.product_to_environment_phase").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only identity-preserving release from product inventory into an explicitly declared environmental phase.",
+        vec![TransformationInputPort::new(
+            "product-source",
+            TransformationAccountingLocation::OrganismProductInventory,
+            lactate.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "environmental-output",
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            lactate,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -603,6 +636,29 @@ fn founder_organism(
     ).unwrap().with_cytosol_state(cytosol).unwrap()
 }
 
+fn founder_organism_with_lactate_product(
+    profile: &ProfileId,
+    definition: &CapabilityRealizerDefinition,
+) -> OrganismStateAggregate {
+    let organism = founder_organism(profile, definition);
+    let product_inventory = OrganismProductInventory::new(
+        OrganismProductInventoryContents::Present(vec![inventory(
+            LACTATE,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )]),
+    ).unwrap().with_capacity_limits(vec![ProductInventoryCapacity::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(),
+        1,
+        evidence(
+            profile, "mol", ParameterStatus::Approved,
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+        ),
+        profile.clone(),
+    ).unwrap()]).unwrap();
+    let materials = organism.materials().with_product_inventory(product_inventory).unwrap();
+    organism.with_materials(materials).unwrap()
+}
+
 fn request(id: &str, definition: &str, input: impl Into<String>, target: impl Into<String>) -> OperationRequest {
     OperationRequest::new(
         OperationRequestId::new(id).unwrap(),
@@ -664,6 +720,10 @@ struct D1Fixture {
 }
 
 fn fixture() -> D1Fixture {
+    fixture_with_product_stock(false)
+}
+
+fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
@@ -674,6 +734,7 @@ fn fixture() -> D1Fixture {
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
                 generic_multi_port_acquisition_definition(&profile),
+                generic_product_to_environment_phase_definition(&profile),
                 generic_environment_to_acquired_definition_with_atp(
                     &profile,
                     "mvs.test.environment_to_acquired_atp",
@@ -704,7 +765,12 @@ fn fixture() -> D1Fixture {
     // Founder registration is itself published through the same versioned
     // state boundary; the D1 proposal is evaluated against the resulting root.
     let mut candidate = state.runtime_state().clone();
-    candidate.register_organism(founder_organism(&profile, &definition)).unwrap();
+    let founder = if include_lactate_product {
+        founder_organism_with_lactate_product(&profile, &definition)
+    } else {
+        founder_organism(&profile, &definition)
+    };
+    candidate.register_organism(founder).unwrap();
     let basis = state.state_revision().clone();
     let registered = SnapshotId::new("simulation:run:d1-public-entry:snapshot:1").unwrap();
     let mut bootstrap_request = request(
