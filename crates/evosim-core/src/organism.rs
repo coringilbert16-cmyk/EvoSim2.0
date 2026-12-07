@@ -1934,6 +1934,9 @@ pub enum OrganismStateAggregateError {
     InvalidInformationState(InformationStateError),
     InvalidCytosolState(CytosolStateError),
     CytosolRequiresProfileBinding,
+    D3GradientReserveOrganismMismatch,
+    D3GradientReserveProfileMismatch,
+    D3GradientReserveRequiresProfileBinding,
     InvalidCompartmentTopology(CompartmentTopologyError),
 }
 
@@ -1955,6 +1958,9 @@ impl std::fmt::Display for OrganismStateAggregateError {
             Self::CytosolRequiresProfileBinding => {
                 f.write_str("organism cytosol evidence requires an explicit genome/profile binding")
             }
+            Self::D3GradientReserveOrganismMismatch => f.write_str("D3 gradient-energy reserve is attached to a different organism"),
+            Self::D3GradientReserveProfileMismatch => f.write_str("D3 gradient-energy reserve is attached to a different genome-bound profile"),
+            Self::D3GradientReserveRequiresProfileBinding => f.write_str("D3 gradient-energy reserve requires an explicit genome/profile binding"),
             Self::InvalidCompartmentTopology(error) => write!(f, "organism compartment topology validation failed: {error}"),
         }
     }
@@ -1988,6 +1994,17 @@ impl OrganismStateAggregate {
         } else {
             information
         };
+        if let Some(reserve) = materials.d3_gradient_energy_reserve() {
+            if reserve.organism_id() != &organism_id {
+                return Err(OrganismStateAggregateError::D3GradientReserveOrganismMismatch);
+            }
+            let profile_id = information.profile_binding()
+                .ok_or(OrganismStateAggregateError::D3GradientReserveRequiresProfileBinding)?
+                .profile_id();
+            if reserve.profile_id() != profile_id {
+                return Err(OrganismStateAggregateError::D3GradientReserveProfileMismatch);
+            }
+        }
         let machinery = machinery.revalidate_for_profile(
             &structures,
             information.profile_binding().map(GenomeProfileBinding::profile_id),
