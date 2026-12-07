@@ -4872,3 +4872,8 @@ Transaction now retains the typed phase-volume effect payload (patch, category, 
 ### BCC87 public multi-patch material + phase-volume transaction — 2026-12-07
 
 Public generic transformation regression now transfers one organism-owned resource across two distinct environmental patch owners, updating both material inventories, phase allocations and phase-volume ledgers in one AUD-089 commit. A second public regression proves a later-patch capacity failure rolls back every owner and leaves transaction history/state revision unchanged. CI #2223 passed **281 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. See BCC87. Specialized D1 reconciliation, occupancy non-overlap and external persistence remain open; synthetic test values are not biological parameters.
+
+
+### BCC88 D1 volume boundary + occupancy audit — 2026-12-07
+
+The specialized D1 commit path now rejects any transaction carrying phase-volume effect records because its physical-volume contract is not established; it does not infer a volume delta from molar glucose uptake or silently discard supplied effects. Regression confirms state, request and execution remain unchanged on rejection. CI #2233 passed **282 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `99ec2e8a9a49be4d88cec20e653201896675fc96`. This is not a claim of zero volume effect or completed D1 feasibility. SpatialOccupancy is only a patch-membership/collision index; no authoritative organism/structure volume allocation currently maps to PatchPhaseVolumes.other_occupied. Keep that overlap/double-counting gap open pending an approved ownership/geometry contract. See BCC88.
