@@ -2036,7 +2036,7 @@ mod tests {
                 TransformationInputPort::new(
                     "lactate-in", TransformationAccountingLocation::OrganismProductInventory,
                     lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
-                    TransformationInputDisposition::Consumed,
+                    TransformationInputDisposition::Transferred,
                 ).unwrap(),
                 TransformationInputPort::new(
                     "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
