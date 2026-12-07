@@ -5198,3 +5198,8 @@ Added a runtime-level success regression through `VersionedState::commit_d3_tran
 D3's public `SimulationState` commit path now has a run-pinned integration regression; runtime and public API tests cover paired lactate/proton transfer, local aqueous destination, finite gradient-work debit, one transaction/revision, insufficient-reserve rollback and stale-gradient rejection. CI #47932189487 passed all 343 workspace tests plus Clippy, formatting and GUI typecheck/build. Actual M1 D3 configuration remains evidence-gated.
 
 D4's generic environmental → acquired-material transfer already executes through the shared transformation dispatcher and atomic commit. This is not a source-specific M1 nutrient pathway. Exact glutamine/glutamate, orthophosphate, cysteine and demand-derived amino-acid material instances and uptake energy/realizer evidence remain open.
+
+
+### D4 source-route evidence review
+
+Literature supports ATP-coupled GlnPQ uptake of glutamine/glutamate in *Lactococcus lactis* (PMIDs 15795228, 26553850) and ATP-dependent, not PMF-driven, phosphate uptake in *Streptococcus lactis* ML3 (PMID 3119562). Free cysteine remains unsafe as a persistent default: *L. lactis* MG1363 cysteine-transporter expression is conditional/uncertain (PMCID PMC7375092), and free cysteine can oxidize rapidly in oxygenated neutral-pH solutions (DOI 10.1111/mmi.14403). The generic D4 transaction already works; profile-specific source materials/realizers and energetic contracts require a reference-phenotype and cysteine-route decision. No source concentrations, speciation fractions or uptake costs are inferred.
