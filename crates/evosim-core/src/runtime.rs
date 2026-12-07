@@ -26,7 +26,9 @@ use crate::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
         TransformationProposal,
     },
-    transaction::VersionedState,
+    operation_execution::OperationExecution,
+    request::OperationRequest,
+    transaction::{AtomicCommitError, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -895,6 +897,34 @@ fn has_functional_d1_membrane_host(
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Execute the shared transformation staging path and publish its complete
+    /// candidate through the one AUD-089 transaction boundary.
+    pub fn commit_transformation_candidate(
+        &mut self,
+        expected_snapshot: &SnapshotId,
+        resulting_revision: SnapshotId,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+        atp_owner_ref: Option<&str>,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), TransformationCommitError> {
+        if request.id() != proposal.request_id()
+            || request.definition_id() != definition.id()
+            || request.definition_version() != definition.version_label()
+        {
+            return Err(TransformationCommitError::RequestDefinitionMismatch);
+        }
+        let candidate = self.stage_transformation_effects_candidate(
+            expected_snapshot, definition, proposal, atp_owner_ref,
+        ).map_err(TransformationCommitError::Candidate)?;
+        self.commit(
+            expected_snapshot, resulting_revision, candidate,
+            request, execution, transaction,
+        ).map_err(TransformationCommitError::Commit)
+    }
+
     /// Build a complete transformation candidate from the exact evaluated
     /// snapshot. The candidate is isolated until the caller publishes it with
     /// the shared AUD-089 commit coordinator.
@@ -1041,6 +1071,24 @@ impl VersionedState<SimulationRuntimeState> {
         Ok((candidate, receipt))
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationCommitError {
+    RequestDefinitionMismatch,
+    Candidate(RuntimeStateError),
+    Commit(AtomicCommitError),
+}
+
+impl fmt::Display for TransformationCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::RequestDefinitionMismatch => f.write_str("operation request, proposal and transformation definition identities do not match"),
+            Self::Candidate(error) => write!(f, "transformation candidate staging failed: {error}"),
+            Self::Commit(error) => write!(f, "transformation atomic commit failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for TransformationCommitError {}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum D1ProposalApplicationError {
@@ -1713,6 +1761,103 @@ mod tests {
             Err(RuntimeStateError::Quantity(QuantityError::Negative)),
         ));
         assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn shared_transformation_path_commits_candidate_and_request_history_together() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let snapshot = SnapshotId::new("snapshot:owner-commit").unwrap();
+        let resulting = SnapshotId::new("snapshot:owner-commit-next").unwrap();
+        let material_id = MaterialDefinitionId::new("material:composite-seed").unwrap();
+        let material = MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.shared-commit").unwrap(),
+            1,
+            crate::identity::ProfileId::new("profile:owner-commit-test").unwrap(),
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Exercise the shared stage-and-commit boundary.",
+            vec![TransformationInputPort::new(
+                "acquired-input", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "r1-output", TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::Water),
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:owner-commit").unwrap(),
+            definition.id().clone(),
+            definition.version_label(),
+            OperationRequestOrigin::External { context: "runtime integration test".to_owned() },
+            vec!["organism:1/acquired".to_owned()],
+            vec!["organism:1/R1".to_owned()],
+        ).unwrap();
+        let proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), definition.version(),
+            snapshot.clone(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            vec![TransformationInputEffect::new(
+                "acquired-input", "organism:1/acquired", material.clone(),
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "r1-output", "organism:1/R1", material.clone(),
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            ).unwrap()],
+            Vec::new(), TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let mut execution = OperationExecution::new(
+            crate::identity::OperationExecutionId::new("execution:owner-commit").unwrap(),
+            request.id().clone(), None, snapshot.as_str(),
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:owner-commit").unwrap(),
+            &request, &execution,
+            vec![CommitScopeReference::new(
+                CommitScopeDomain::Organism, "organism:1",
+            ).unwrap()],
+            snapshot.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-debit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:R1-credit").unwrap(),
+            ],
+            vec!["conservation:composite-seed-transfer".to_owned()],
+            resulting.as_str(), "evidence:owner-commit", "order:owner-commit",
+        ).unwrap();
+        let mut request = request;
+        let mut state = VersionedState::new(snapshot.clone(), runtime);
+        state.commit_transformation_candidate(
+            &snapshot, resulting.clone(), &definition, &proposal, None,
+            &mut request, &mut execution, transaction,
+        ).unwrap();
+
+        assert_eq!(state.revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        assert!(matches!(
+            execution.events().last().map(|event| event.kind()),
+            Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+                outcome: OperationRequestOutcome::Committed,
+                transaction_id: Some(_),
+            })
+        ));
+        let organism = &state.value().organisms()[0];
+        assert!(matches!(
+            organism.materials().acquired_material().contents(),
+            AcquiredMaterialContents::ExplicitlyAbsent,
+        ));
+        assert!(matches!(
+            organism.materials().resources().pool(InternalResourceType::Water).contents(),
+            ResourcePoolContents::Present(entries) if entries.len() == 1
+                && entries[0].material_id() == &material_id
+        ));
     }
 
     #[test]
