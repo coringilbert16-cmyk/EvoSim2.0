@@ -121,6 +121,7 @@ impl fmt::Display for D1AcquisitionCommitError {
             Self::InvalidTransformationMaterialReference => f.write_str("D1 proposal material identity/version cannot form a valid shared transformation reference"),
             Self::TransformationProposal(error) => write!(f, "D1 shared transformation proposal is invalid: {error}"),
             Self::TransformationEvaluationRejected(reason) => write!(f, "D1 shared transformation validation rejected the proposal: {reason:?}"),
+            Self::UnsupportedPhaseVolumeEffect => f.write_str("D1 specialized acquisition cannot commit phase-volume effects until its physical volume contract is explicitly defined"),
             Self::Staging(error) => write!(f, "D1 acquisition staging failed: {error}"),
             Self::Commit(error) => write!(f, "D1 acquisition commit failed: {error}"),
         }
