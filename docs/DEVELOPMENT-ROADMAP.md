@@ -1147,3 +1147,12 @@ The generic entry point deliberately rejects R6 effects that would bypass cytoso
 [CI #2129](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47824190920) passed formatting, Clippy with warnings denied, all **270 workspace tests**, and GUI typecheck/build on commit `b2200fbe798e62c19e9ecdd8909e91a9286f1761`.
 
 **Still open:** construct and integrate the route-specific D1–D8 proposals/evaluators; reconcile specialized R6/cytosol and PG-carrier sub-ledgers; close environmental phase and product-capacity contracts; add append-only causal material/energy ledgers; prove global/local constituent and ATP conservation; expand public-path conflict, stale-state and rollback coverage; complete founder initialization and finite-horizon M1 viability. No D-number completion or milestone exit is implied.
+
+
+## BCC83 — Explicit environmental phase-qualified transformation locations — 2026-12-07
+
+**Status: typed location and atomic phase-qualified application implemented and CI verified; D3 route remains open.** Added `EnvironmentalMaterialInPhase(PatchMaterialPhase)` so a transformation port can explicitly declare an environmental phase. Runtime staging requires a complete reconciled phase partition and updates aggregate inventory plus the exact phase allocation together. It rejects unresolved partitions, wrong versions and underflow without publishing a partial candidate. Existing unqualified environmental output into a phase-partitioned patch remains fail-closed.
+
+A runtime regression verifies an acquired-material debit and environmental phase credit in the same candidate. [CI #2136](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47824968614) passed formatting, Clippy, all **271 workspace tests**, and GUI typecheck/build on commit `f9c6630e5b0352ae471efb5b0d7b002763e5103a`.
+
+This is only the typed mechanism. It does not select D3's destination phase or implement its route. D1–D8 route-specific proposal/evaluator integration, global/local conservation, causal ledgers, specialized sub-ledger reconciliation, founder initialization and M1 viability remain open. No biological phase or pathway decision changed.
