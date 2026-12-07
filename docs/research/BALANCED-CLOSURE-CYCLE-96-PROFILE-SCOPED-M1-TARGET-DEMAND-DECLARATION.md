@@ -23,7 +23,8 @@ The contract includes:
 - target domains for R3, peptidoglycan and membrane;
 - typed parameter roles for target amount, composition fraction, PG target coefficient, composition basis, renewal mode, selected machinery class, PG chemotype, bridge descriptor and lipid class;
 - typed values for material quantities, exact material-definition references, fractions, coefficients, descriptors and explicit inclusion flags;
-- a catalog-validation method that resolves every declared constituent material by exact ID/version against the supplied material catalog; the caller must supply the run-pinned catalog version;
+- a catalog-validation method that resolves every declared constituent material by exact ID/version against the supplied material catalog;
+- integrated founder preflight validation that checks declared target constituent references against the run-pinned material catalog before the founder assessment is returned;
 - parameter status and provenance scoped to the exact profile ID;
 - a declaration pinned to both profile ID and profile version;
 - unresolved parameter slots represented with no value, never with a zero placeholder;
@@ -58,6 +59,7 @@ Focused tests cover:
 - PG coefficients remaining distinct from bounded composition fractions;
 - exact profile ID/version attachment and mismatch rejection;
 - constituent material resolution against an exact catalog version, with a mismatched material-definition version rejected;
+- integrated founder preflight rejects a target constituent reference absent from the run-pinned material catalog;
 - zero profile version and empty declaration rejection.
 
 ## 5. Verification
@@ -80,3 +82,6 @@ Verified code commit: `386eb377bc561cf2c4a1ce60c86f213ee2b11f50`. Documentation 
 
 
 **Exact material-reference follow-through:** Constituent-material slots now carry a versioned MaterialDefinitionReference and can be validated against the exact MaterialCatalog supplied by the run. This connects target components to pinned definitions without selecting any material identities in the M1 profile. CI #47854849658 passed on code commit `cc54f6f85ea7777f54956835d13b7096445f8c37`: formatting, Clippy with warnings denied, **293 workspace Rust tests**, and GUI typecheck/build.
+
+
+**Founder-preflight integration:** The integrated founder assessment now resolves the exact run-pinned profile version and validates every declared target constituent material reference against the same material catalog already checked against the run's catalog-version pin. A missing material ID/version blocks preflight instead of leaving a manually callable validation step. CI #47855354804 passed on code commit `b5f731e74a20c367cfbcf801ea017f259f0d5072`: formatting, Clippy with warnings denied, **294 workspace Rust tests**, and GUI typecheck/build.
