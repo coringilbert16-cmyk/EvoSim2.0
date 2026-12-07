@@ -629,6 +629,10 @@ impl<P: Clone> SimulationState<P> {
         if !input_reference_matches || !output_reference_matches {
             return Err(MaterialConversionCommitError::RequestReferenceMismatch);
         }
+        if !transaction.matches_phase_volume_effects(normalized_proposal.phase_volume_effects()) {
+            return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
+        }
+
         if execution.request_id() != request.id()
             || execution.evaluation_context_reference() != proposal.snapshot_id().as_str()
             || transaction.request_id() != request.id()
