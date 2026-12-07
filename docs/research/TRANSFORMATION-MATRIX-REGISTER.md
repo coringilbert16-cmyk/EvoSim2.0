@@ -5118,3 +5118,6 @@ The user approved the complete M1 scientific decision package without exceptions
 
 
 **BCC118 requiredness correction:** Fm12 ion/pH homeostasis is no longer in the unconditional M1 founder machinery set. It remains available as an explicit profile-level requirement when supported by the selected phenotype and a complete physical/energetic contract. This implements decision K without assigning arbitrary ion transport or ATP costs. CI pending; see [BCC118](BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
+
+
+**BCC119 — Founder bootstrap energy presence:** M1 founder readiness now requires a positive explicit T0 ATP reserve. This closes only the zero-reserve loophole; amount sufficiency, pathway startup, ATP demand/cost and finite-horizon bootstrap proof remain unresolved and evidence-gated. CI pending; see [BCC119](BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
