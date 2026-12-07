@@ -1373,3 +1373,8 @@ The phase-volume path now has a synthetic explicit phase-transition regression a
 ### BCC85 transaction-history payload retention — 2026-12-07
 
 The AUD-089 Transaction now retains the complete typed phase-volume effect payload and public commit requires exact equality with the evaluated proposal. Regression verifies the record in TransactionRegistry history. CI #2205 passed 279 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. This is in-memory snapshot history, not an external durable store. Remaining: public multi-patch material-plus-volume transfer, D1/specialized path reconciliation, structure/environment occupancy non-overlap and external persistence.
+
+
+### BCC87 multi-patch atomicity verification — 2026-12-07
+
+The public generic transformation path now verifies material and phase-volume changes across two distinct environmental patch owners in one AUD-089 transaction, plus rollback of all owners when the later patch exceeds capacity. CI #2223 passed 281 workspace tests, formatting, Clippy with warnings denied and GUI typecheck/build on `f5bea4e06d9d4d46a6e2bdc0f73eb16bbbbbcf66`. See BCC87. Specialized D1 volume reconciliation, occupancy non-overlap and external persistence remain open.
