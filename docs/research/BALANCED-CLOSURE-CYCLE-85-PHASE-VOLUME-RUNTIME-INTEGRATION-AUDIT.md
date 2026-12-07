@@ -1,0 +1,52 @@
+# Balanced Closure Cycle 85 — Phase-volume runtime integration audit
+
+**Record:** BCC85-PHASE-VOLUME-RUNTIME-01  
+**Date:** 2026-12-07  
+**Decision:** BCC2-VOL-DEC-01 — APPROVED; no scientific decision changed  
+**Scope:** Reconcile the approved phase-volume effect contract against the current generic transformation proposal and AUD-089 runtime staging.
+
+## Finding
+
+The current runtime supports explicit environmental material-phase allocation, but it does not yet apply physical phase-volume effects.
+
+TransformationProposal carries material input/output effects, constituent balances and ATP effects. It has no phase-volume effect collection or disposition. SimulationRuntimeState::apply_environmental_material_in_phase updates aggregate patch material inventory and the named phase-material allocation, then reconstructs the patch while copying patch.phase_volumes() unchanged. The generic environmental material path likewise preserves the prior phase-volume value.
+
+Consequently, BCC83/BCC84 establish material phase allocation and cross-owner material transfer only. They do not establish dynamic physical occupancy accounting. A transaction can change material quantity/phase allocation while the physical volume ledger remains unchanged.
+
+## Governing contract (unchanged)
+
+BCC2-VOL-DEC-01 and BCC2-VOL-MAP-01 remain controlling:
+
+- Phase volume is patch-owned authoritative geometric occupancy, distinct from material inventory.
+- Every operation that changes occupancy must include a supported aggregate signed delta in m³ in the same AUD-089 transaction as related material/structure changes.
+- Effect semantics identify the exact patch, existing phase/occupancy category, physical basis and provenance, and causal request/operation context.
+- Disposition is supported effect, explicit no-effect where the operation contract establishes it, or unresolved. Missing/unresolved is not zero.
+- Density metadata alone never authorizes conversion.
+- Candidate category values must remain nonnegative and represented totals must remain within fixed geometric patch capacity.
+- Material and volume state must publish all-or-none; no second transaction, sidecar ledger or post-commit repair.
+- Organism/structure occupancy must not be double-counted as environmental occupancy.
+- Absent phase-volume ledger remains distinct from an explicitly present zero ledger.
+
+## Source audit
+
+- crates/evosim-core/src/transformation.rs: proposal contains material effects, constituent balances and ATP; no phase-volume effects.
+- crates/evosim-core/src/runtime.rs: phase-qualified material staging updates inventory allocations but preserves the existing PatchPhaseVolumes unchanged.
+- crates/evosim-core/src/environment.rs: PatchPhaseVolumes represents aqueous, mineral-solid, organic-particle, other-occupied and optional unoccupied/non-liquid categories; it validates arithmetic at construction. World admission/replacement supplies the patch geometry needed for capacity checks.
+- docs/research/BALANCED-CLOSURE-CYCLE-02-PHASE-VOLUME-EFFECT-MAPPING.md: approved effect semantics and acceptance cases remain the detailed contract.
+
+## Required implementation sequence
+
+1. Add a typed phase-volume effect/disposition to the shared transformation proposal without changing existing constructor semantics for callers that do not affect occupancy.
+2. Bind every effect to an exact patch owner and one existing phase-volume category; require physical-basis/provenance evidence for supported deltas.
+3. Require explicit no-effect only where the operation definition establishes it; reject unresolved required effects for quantitative occupancy evaluation.
+4. Apply all effects to the isolated runtime candidate after material staging, using checked arithmetic and the existing fixed world geometry/capacity validation.
+5. Preserve absent-ledger semantics: a supported occupancy effect cannot silently create a complete ledger from an absent ledger or infer missing categories.
+6. Ensure all affected patches and related organism/material owners are covered by the same AUD-089 transaction state-change scope.
+7. Add acceptance regressions for positive/negative deltas, underflow, capacity overflow, multi-patch all-or-none, phase transition, absent/unresolved ledger, explicit no-effect, density-only rejection, structure non-overlap and retry/idempotency.
+8. Reconcile matrix, roadmap, decision register and board only after implementation and CI evidence exist.
+
+## Boundary
+
+This audit does not select any D1–D8 biological phase-volume delta, material density conversion, occupancy coefficient, or physical volume law. Existing synthetic BCC83/BCC84 material-phase fixtures are not physical volume evidence. Do not enable a route by assigning a guessed zero or guessed delta.
+
+**Status:** Gap confirmed; implementation required. No source behavior, test count, checklist completion or M1 viability claim is changed by this record.
