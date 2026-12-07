@@ -1933,7 +1933,7 @@ mod tests {
             validate_mass_fraction_constituent_ledger(
                 &mixture_catalog,
                 vec![(&mixture_ref, mass)],
-                vec![(&mixture_ref, MaterialQuantity::Amount(Mole::new(1.0).unwrap()))],
+                vec![(&mixture_ref, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()))],
                 &[],
             ),
             Err(TransformationEvaluationReason::MaterialCompositionUnresolved),
