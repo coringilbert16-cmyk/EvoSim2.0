@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(D3ProtonLactateRatio::new(0, 1), Err(D3ContractError::InvalidStoichiometricRatio));
         assert_eq!(D3ProtonLactateRatio::new(1, 0), Err(D3ContractError::InvalidStoichiometricRatio));
     }
-}
+
     #[test]
     fn d3_derives_work_from_snapshot_bound_potential_and_proton_amount() {
         let definition = contract(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable);
@@ -307,4 +307,4 @@ mod tests {
             Err(D3ContractError::DrivingForceNotExecutionReady),
         );
     }
-
+}
