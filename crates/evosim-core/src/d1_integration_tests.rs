@@ -168,7 +168,6 @@ fn d1_transformation_definition(profile: &ProfileId) -> TransformationDefinition
 }
 
 fn r6_product_conversion_definition(profile: &ProfileId) -> TransformationDefinition {
-    let glucose = MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap();
     let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
     TransformationDefinition::new(
         TransformationDefinitionId::new(R6_PRODUCT_CONVERSION).unwrap(),
@@ -1207,13 +1206,13 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
         ],
         basis.as_str(),
         vec![
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:glucose-debit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:glucose-credit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::Constituent, "change:multi-material-ledger").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit-a").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit-b").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit-a").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit-b").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:multi-port-ledger").unwrap(),
         ],
-        vec!["conservation:glucose-and-lactate-independent-port-transfer".into()],
+        vec!["conservation:two-independent-lactate-ports".into()],
         resulting.as_str(),
         "evidence:generic-multi-port",
         "order:generic-multi-port",
@@ -1259,7 +1258,7 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
     let acquired = fixture.state.runtime_state().organisms()[0]
         .materials().acquired_material().contents();
     let AcquiredMaterialContents::Present(entries) = acquired else {
-        panic!("both independent outputs are credited to acquired material");
+        panic!("both independent output ports are credited to acquired material");
     };
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].material_id().as_str(), LACTATE);
