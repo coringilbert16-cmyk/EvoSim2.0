@@ -316,3 +316,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC91 phase-explicit acquisition:** Generic public environment-to-acquired transfer now declares its aqueous source phase and verifies aggregate/phase debit plus acquired-inventory credit. CI #2255 passed Rust and GUI checks. Biological D4 remains open. See `BALANCED-CLOSURE-CYCLE-91-EXPLICIT-PHASE-ACQUISITION.md`.
+
+
+**BCC92 D5 constituent ledger:** Shared elemental balance validation exists, but currently supports molar quantities with chemically defined elemental stoichiometry only; mass/count and heterogeneous mass-fraction compositions fail closed. See `BALANCED-CLOSURE-CYCLE-92-D5-CONSTITUENT-LEDGER-BOUNDARY.md`.
