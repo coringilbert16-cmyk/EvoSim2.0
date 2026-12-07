@@ -138,3 +138,14 @@ Specified, not executed.
 ## 8. BCC25 demand-accounting cross-reference
 
 The [BCC25 aggregate amino-acid demand envelope](BALANCED-CLOSURE-CYCLE-25-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) defines how source coverage is derived from the selected R3 machinery renewal target plus separate PG precursor obligations. Source deficit is calculated only after compatible initial inventory and complete enabled internal-route output are accounted. D4 whole-source acquisition, D5 conditional processing and explicitly compatible direct D6 consumption remain distinct. This does not select source membership, source quantities or uptake routes.
+
+## 9. BCC130 approved initial-profile source strategy
+
+The first M1 organism profile now adopts the following source direction (BCC130):
+
+- L-glutamine and L-glutamate are the selected defined amino-acid source families, using ATP-coupled GlnPQ-like acquisition.
+- Inorganic orthophosphate is the selected phosphorus source family, using ATP-dependent uptake with explicit aqueous speciation. Do not substitute proton-motive-force coupling without new evidence.
+- No free-cysteine source pool is assumed. Sulfur acquisition remains blocked pending a supported free-cysteine, cystine or cysteine-containing-peptide route plus redox/persistence accounting.
+- Additional amino-acid source membership is derived from the actual aggregate R3 machinery-renewal and PG precursor demand after compatible T0 inventory and complete internal route outputs are reconciled under BCC25. This is not a universal 20-amino-acid medium.
+
+This resolves the source-strategy decision only. Exact material IDs/versions, source patch/phase and stock, profile realizer, accepted-substrate evidence, response law, phosphate speciation and ATP-per-extent coefficients remain required before source-specific D4 operations can execute. Uptake ATP must be debited in the same atomic transaction as source debit and organism credit. D5 remains a separate constituent-balanced processing step. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).
