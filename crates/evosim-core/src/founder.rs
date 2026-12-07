@@ -306,6 +306,88 @@ mod tests {
 
 
     #[test]
+    fn founder_target_demand_seed_stock_route_requires_abiotic_provenance_and_sufficient_inventory() {
+        use crate::{
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::{CatalogVersionId, MaterialDefinitionId, ParameterId, RunId},
+            material::{MaterialCatalog, MaterialDefinition},
+            organism::MaterialDefinitionReference,
+            profile::{ProfileCatalog, ProfileDefinition, TargetDemandSeedStockBinding},
+            target_demand::{
+                ProfileTargetDemandDeclaration, TargetDemandDomain, TargetDemandParameter,
+                TargetDemandParameterKind, TargetDemandSlot, TargetDemandValue,
+            },
+        };
+        let profile_id = ProfileId::new("profile:seed-stock-route").unwrap();
+        let stock_id = MaterialDefinitionId::new("material:composite-seed").unwrap();
+        let stock_reference = MaterialDefinitionReference::new(stock_id.clone(), 1).unwrap();
+        let slot = TargetDemandSlot::new(
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|seed-stock-constituent".to_owned()),
+        ).unwrap();
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:constituent:seed-stock").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("FM-02|seed-stock-constituent".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(stock_reference.clone())),
+            ParameterProvenance::new(
+                "1", "approved profile target", "exact constituent identity", profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile_id.clone(), 1, vec![parameter]).unwrap();
+        let binding = TargetDemandSeedStockBinding::new(
+            slot.clone(), stock_reference.clone(),
+            MaterialQuantity::Mass(MassKg::new(0.5).unwrap()),
+            "evidence:approved-t0-stock-composition",
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_target_demand_declaration(declaration).unwrap()
+            .with_required_target_demand_slots(vec![slot]).unwrap()
+            .with_target_demand_seed_stock_bindings(vec![binding]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:seed-stock-test").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let material_catalog = MaterialCatalog::new(
+            catalog_version,
+            vec![
+                MaterialDefinition::new(stock_id, 1, "Composite T0 stock").unwrap(),
+                MaterialDefinition::new(
+                    MaterialDefinitionId::new("material:membrane-composition").unwrap(),
+                    1, "Membrane composition",
+                ).unwrap(),
+            ],
+            Vec::new(),
+        ).unwrap();
+        let provenance = FounderSeedProvenance::new(FounderSeedProvenanceContents::Present(vec![
+            FounderMaterialProvenance::new(
+                stock_reference,
+                FounderMaterialOrigin::AbioticCompositeStock,
+            ),
+            FounderMaterialProvenance::new(
+                MaterialDefinitionReference::new(
+                    MaterialDefinitionId::new("material:membrane-composition").unwrap(), 1,
+                ).unwrap(),
+                FounderMaterialOrigin::BiologicalFounderSeed,
+            ),
+        ])).unwrap();
+        let seed = FounderSeedEnvelope::new(
+            RunId::new("run:seed-stock-route").unwrap(),
+            profile_id.clone(),
+            partial_m1_organism(),
+            provenance,
+        ).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(
+                &profile_id, 1, &profile_catalog, &material_catalog, &[seed],
+            ),
+            Ok(()),
+        );
+    }
+
+    #[test]
     fn integrated_founder_assessment_validates_target_materials_against_run_catalog() {
         use crate::{
             configuration::{ParameterProvenance, ParameterStatus},
