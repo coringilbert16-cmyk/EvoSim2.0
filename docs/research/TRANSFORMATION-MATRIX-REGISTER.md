@@ -4986,3 +4986,8 @@ The shared material model now optionally records complete, directly characterize
 
 
 **BCC102 public-engine verification — 2026-12-07:** A public Transformation Engine regression now proves that mass-basis elemental conservation is active in the shared port path: conserved C/H/O mass is accepted and an unbalanced product is rejected. CI #2371 passed 301 tests, formatting, Clippy and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
+
+
+### BCC107 — founder target-to-route coverage
+
+`ProfileDefinition` now supports exact `TargetDemandRouteBinding` edges from independently required constituent-material target slots to exact outputs of required transformation definition versions. The binding validates profile-scoped target declaration readiness, exact material ID/version equality, required producer membership and required output-port identity; target slots and producer output endpoints cannot be reused ambiguously. Bindings are revalidated when the target declaration, target-slot manifest, transformation definitions or required-transformation manifest changes. This closes identity-level target/output coverage only. It does not prove quantity, composition, kinetics, energy, source sufficiency or D4–D7 biological closure. See [BCC107](BALANCED-CLOSURE-CYCLE-107-FOUNDER-TARGET-TO-TRANSFORMATION-OUTPUT-INTEGRATION.md).
