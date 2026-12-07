@@ -375,6 +375,68 @@ mod tests {
     }
 
     #[test]
+    fn founder_target_demand_preflight_rejects_missing_required_slots() {
+        use crate::{
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::{CatalogVersionId, ParameterId},
+            material::MaterialCatalog,
+            profile::{ProfileCatalog, ProfileDefinition},
+            target_demand::{
+                ProfileTargetDemandDeclaration, TargetDemandDomain, TargetDemandParameter,
+                TargetDemandParameterKind, TargetDemandSlot,
+            },
+        };
+        let profile_id = ProfileId::new("profile:incomplete-target").unwrap();
+        let present = TargetDemandParameter::new(
+            ParameterId::new("demand:membrane:target-amount").unwrap(),
+            TargetDemandDomain::Membrane, TargetDemandParameterKind::TargetAmount, None,
+            ParameterStatus::Unresolved, None,
+            ParameterProvenance::new("kg", "profile target evidence", "unresolved", profile_id.clone()).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(profile_id.clone(), 1, vec![present]).unwrap();
+        let required = vec![
+            TargetDemandSlot::new(TargetDemandDomain::Membrane, TargetDemandParameterKind::TargetAmount, None).unwrap(),
+            TargetDemandSlot::new(TargetDemandDomain::Membrane, TargetDemandParameterKind::LipidClass, Some("phospholipid-class-A".to_owned())).unwrap(),
+        ];
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_target_demand_declaration(declaration).unwrap()
+            .with_required_target_demand_slots(required).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:target-demand").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let material_catalog = MaterialCatalog::new(catalog_version, Vec::new(), Vec::new()).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(&profile_id, 1, &profile_catalog, &material_catalog),
+            Err(FounderAssessmentError::TargetDemandIncomplete),
+        );
+    }
+
+    #[test]
+    fn founder_target_demand_preflight_rejects_requirement_manifest_without_declaration() {
+        use crate::{
+            identity::CatalogVersionId,
+            material::MaterialCatalog,
+            profile::{ProfileCatalog, ProfileDefinition},
+            target_demand::{TargetDemandDomain, TargetDemandParameterKind, TargetDemandSlot},
+        };
+        let profile_id = ProfileId::new("profile:missing-target-declaration").unwrap();
+        let required = TargetDemandSlot::new(
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::PeptidoglycanChemotype,
+            None,
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_required_target_demand_slots(vec![required]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:missing-target-declaration").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let material_catalog = MaterialCatalog::new(catalog_version, Vec::new(), Vec::new()).unwrap();
+        assert_eq!(
+            validate_profile_target_demand_material_references(&profile_id, 1, &profile_catalog, &material_catalog),
+            Err(FounderAssessmentError::TargetDemandDeclarationMissing),
+        );
+    }
+
+    #[test]
     fn integrated_profile_success_does_not_clear_unresolved_bootstrap_gate() {
         let assessment = IntegratedFounderBatchAssessment {
             baseline: FounderBatchAssessment {
