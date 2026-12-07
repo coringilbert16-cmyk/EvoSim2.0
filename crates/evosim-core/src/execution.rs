@@ -79,6 +79,65 @@ impl fmt::Display for ExecutionAttemptTransitionError {
 }
 impl std::error::Error for ExecutionAttemptTransitionError {}
 
+/// The four approved D8 maintenance workloads. This enum selects the
+/// invocation mode only; it does not infer triggers, sequences or chemistry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum D8MaintenanceMode {
+    BaselineMaintenance,
+    ConditionTriggeredRepair,
+    ComponentReplacement,
+    TurnoverDismantling,
+}
+
+impl D8MaintenanceMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::BaselineMaintenance => "baseline-maintenance",
+            Self::ConditionTriggeredRepair => "condition-triggered-repair",
+            Self::ComponentReplacement => "component-replacement",
+            Self::TurnoverDismantling => "turnover-dismantling",
+        }
+    }
+}
+
+/// Versioned D8 process configuration. Objective and genome-derived
+/// configuration remain explicit references; no operation plan is implied.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct D8ProcessDefinition {
+    id: ProcessDefinitionId,
+    version: String,
+    mode: D8MaintenanceMode,
+    configuration_reference: String,
+    objective_reference: String,
+}
+
+impl D8ProcessDefinition {
+    pub fn new(
+        id: ProcessDefinitionId,
+        version: impl Into<String>,
+        mode: D8MaintenanceMode,
+        configuration_reference: impl Into<String>,
+        objective_reference: impl Into<String>,
+    ) -> Result<Self, ProcessExecutionError> {
+        let version = version.into();
+        let configuration_reference = configuration_reference.into();
+        let objective_reference = objective_reference.into();
+        if version.trim().is_empty() {
+            return Err(ProcessExecutionError::EmptyDefinitionVersion);
+        }
+        if configuration_reference.trim().is_empty() || objective_reference.trim().is_empty() {
+            return Err(ProcessExecutionError::EmptyProcessContextReference);
+        }
+        Ok(Self { id, version, mode, configuration_reference, objective_reference })
+    }
+
+    pub fn id(&self) -> &ProcessDefinitionId { &self.id }
+    pub fn version(&self) -> &str { &self.version }
+    pub const fn mode(&self) -> D8MaintenanceMode { self.mode }
+    pub fn configuration_reference(&self) -> &str { &self.configuration_reference }
+    pub fn objective_reference(&self) -> &str { &self.objective_reference }
+}
+
 /// Immutable context pinned by one ProcessExecution invocation.
 /// References point to the selected genome-derived configuration, mode,
 /// objective contract and evaluation baseline; this record owns no state.
@@ -148,6 +207,29 @@ impl ProcessExecution {
 
     /// Append a fresh attempt. Existing attempts are never reset or replaced.
     /// Ordinals are assigned by the parent history, starting at one.
+    /// Start one bounded D8 invocation from a versioned, explicitly selected
+    /// maintenance definition and a caller-supplied authoritative baseline reference.
+    pub fn from_d8_definition(
+        id: ProcessExecutionId,
+        organism_id: OrganismId,
+        definition: &D8ProcessDefinition,
+        baseline_reference: impl Into<String>,
+    ) -> Result<Self, ProcessExecutionError> {
+        let context = ProcessExecutionContext::new(
+            definition.configuration_reference().to_owned(),
+            definition.mode().as_str(),
+            definition.objective_reference().to_owned(),
+            baseline_reference,
+        )?;
+        Self::new_with_context(
+            id,
+            definition.id().clone(),
+            definition.version().to_owned(),
+            organism_id,
+            context,
+        )
+    }
+
     /// Construct an invocation with its exact configuration/mode and
     /// objective/baseline references pinned at start.
     pub fn new_with_context(
@@ -369,6 +451,40 @@ mod tests {
         assert_eq!(process.attempts().len(), 2);
         assert_eq!(process.attempts()[0].state(), ExecutionAttemptState::Failed);
         assert_eq!(process.definition_version(), "v1");
+    }
+
+    #[test]
+    fn d8_process_definition_pins_one_of_the_approved_modes_to_its_invocation() {
+        let modes = [
+            (D8MaintenanceMode::BaselineMaintenance, "baseline-maintenance"),
+            (D8MaintenanceMode::ConditionTriggeredRepair, "condition-triggered-repair"),
+            (D8MaintenanceMode::ComponentReplacement, "component-replacement"),
+            (D8MaintenanceMode::TurnoverDismantling, "turnover-dismantling"),
+        ];
+        for (mode, expected) in modes {
+            assert_eq!(mode.as_str(), expected);
+        }
+
+        let definition = D8ProcessDefinition::new(
+            id("d8:maintenance", ProcessDefinitionId::new),
+            "v4",
+            D8MaintenanceMode::BaselineMaintenance,
+            "genome-config:d8:baseline:v4",
+            "objective:one-baseline-maintenance-episode",
+        ).expect("D8 definition");
+        let process = ProcessExecution::from_d8_definition(
+            id("d8:invocation-1", ProcessExecutionId::new),
+            id("organism-1", OrganismId::new),
+            &definition,
+            "baseline:organism-state:rev-42",
+        ).expect("bounded D8 invocation");
+        assert_eq!(process.definition_id(), definition.id());
+        assert_eq!(process.definition_version(), "v4");
+        let context = process.context().expect("pinned invocation context");
+        assert_eq!(context.mode_reference(), "baseline-maintenance");
+        assert_eq!(context.configuration_reference(), "genome-config:d8:baseline:v4");
+        assert_eq!(context.objective_reference(), "objective:one-baseline-maintenance-episode");
+        assert_eq!(context.baseline_reference(), "baseline:organism-state:rev-42");
     }
 
     #[test]
