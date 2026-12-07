@@ -337,7 +337,7 @@ mod tests {
                 ParameterId::new("demand:r3:amount").unwrap(),
                 TargetDemandDomain::R3FunctionalMachinery,
                 TargetDemandParameterKind::TargetAmount,
-                None,
+                Some("FM-02".to_owned()),
                 ParameterStatus::Approved,
                 Some(TargetDemandValue::MaterialQuantity(MaterialQuantity::Mass(
                     crate::quantity::MassKg::new(1.0).unwrap(),
