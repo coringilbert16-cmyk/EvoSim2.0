@@ -1437,3 +1437,8 @@ Added `TargetDemandSlot`, `TargetDemandCompleteness` and `assess_completeness_ag
 ### BCC101 — profile-owned target requirements and founder preflight — 2026-12-07
 
 ProfileDefinition now owns an optional required target-demand slot manifest. Integrated founder preflight validates a configured manifest against the declaration and rejects absent declarations, missing required slots or unresolved required slots. The existing exact material reference validation remains active. No concrete M1 manifest, target values, biological source recipe or pathway is inferred. CI #2342 / run #47858660209 passed formatting, Clippy with warnings denied, 299 Rust tests and GUI typecheck/build on `9236a35055100a0d028540b00f0ac9d15fd961fc`. See [BCC101](research/BALANCED-CLOSURE-CYCLE-101-PROFILE-OWNED-TARGET-REQUIREMENTS-AND-FOUNDER-GATE.md).
+
+
+### BCC102 — shared elemental mass-basis accounting — 2026-12-07
+
+Added optional complete elemental mass composition to chemically defined material records and extended the shared transformation validator to balance elemental mass across mass-basis conversions. Complete heterogeneous compositions are recursively expanded. If any chemical leaf lacks this representation, the existing identity-and-mass fallback remains and does not permit chemical identity changes. No atomic weights, molecular weights, formula-derived mass fractions or mass↔mole conversions are assumed. CI #2350 / run #47859505764 passed formatting, Clippy with warnings denied, 301 workspace tests and GUI typecheck/build on `ca4ec07b930d5b2b37b6d65dee5535798e6aa2d9`. Actual D5 source chemistry and energy accounting remain open. See [BCC102](research/BALANCED-CLOSURE-CYCLE-102-ELEMENTAL-MASS-BASIS-CONSERVATION.md).
