@@ -1680,6 +1680,7 @@ mod tests {
             FunctionalRealizerCondition, FunctionalRealizerState, OrganismConditionContents,
             OrganismConditionState, OrganismInformationContents, OrganismInformationState,
             OrganismMachineryState, OrganismMaterialState, OrganismResourceState,
+            OrganismProductInventory, OrganismProductInventoryContents, OrganismCytosolicSoluteInventory,
             OrganismStructureContents, OrganismStructureState, OrganismLifecycleState,
             GenomeProfileBinding, HeritableInformationState, InformationIntegrity,
             MaterialDefinitionReference, PeptidoglycanCarrierContents, ResourcePoolState,
@@ -1738,6 +1739,41 @@ mod tests {
             geometry,
             BoundaryCondition::Closed,
             vec![patch],
+        ).unwrap()
+    }
+
+    fn world_with_d3_aqueous_destination() -> World {
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let lactate = MaterialDefinitionId::new("material:lactate-equivalent").unwrap();
+        let proton = MaterialDefinitionId::new("material:proton-equivalent").unwrap();
+        let initial = AmountOfSubstanceMol::new(0.1).unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![
+                inventory_entry("material:lactate-equivalent", MaterialQuantity::Amount(initial)),
+                inventory_entry("material:proton-equivalent", MaterialQuantity::Amount(initial)),
+            ],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap().with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                lactate, 1, PatchMaterialPhase::Aqueous, MaterialQuantity::Amount(initial),
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                proton, 1, PatchMaterialPhase::Aqueous, MaterialQuantity::Amount(initial),
+            ).unwrap(),
+        ]).unwrap();
+        World::new(
+            WorldId::new("world:d3-test").unwrap(), geometry,
+            BoundaryCondition::Closed, vec![patch],
         ).unwrap()
     }
 
@@ -1819,6 +1855,14 @@ mod tests {
             pools, base.materials().resources().atp_reserve(),
         ).unwrap();
         let materials = base.materials().with_resources(resources).unwrap();
+        let products = OrganismProductInventory::new(OrganismProductInventoryContents::Present(vec![
+            inventory_entry("material:lactate-equivalent", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
+        ])).unwrap();
+        let materials = materials.with_product_inventory(products).unwrap();
+        let cytosol = OrganismCytosolicSoluteInventory::new(OrganismProductInventoryContents::Present(vec![
+            inventory_entry("material:proton-equivalent", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
+        ])).unwrap();
+        let materials = materials.with_cytosolic_solutes(cytosol).unwrap();
         let proton = CapabilitySubstrateReference::new(
             MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
         ).unwrap();
@@ -1963,6 +2007,132 @@ mod tests {
             information,
             condition,
         ).unwrap()
+    }
+
+    #[test]
+    fn d3_commit_moves_lactate_and_proton_and_debits_gradient_energy_atomically() {
+        let current = SnapshotId::new("snapshot:d3-atomic-current").unwrap();
+        let next = SnapshotId::new("snapshot:d3-atomic-next").unwrap();
+        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
+        let capability = CapabilityId::new("capability:d3-export").unwrap();
+        let lactate = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1,
+        ).unwrap();
+        let proton = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("mvs.lactate.release_export").unwrap(),
+            1, profile.clone(), TransformationFunctionalCategory::AcquisitionAndRelease,
+            "Move lactate and coupled proton into the organism's local aqueous environment.",
+            vec![
+                TransformationInputPort::new(
+                    "lactate-in", TransformationAccountingLocation::OrganismProductInventory,
+                    lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                    TransformationInputDisposition::Consumed,
+                ).unwrap(),
+                TransformationInputPort::new(
+                    "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
+                    proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                    TransformationInputDisposition::Consumed,
+                ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(1, 1).unwrap()).unwrap(),
+            ],
+            vec![
+                TransformationOutputPort::new(
+                    "lactate-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                    lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                    TransformationOutputKind::TransferredMaterial,
+                ).unwrap(),
+                TransformationOutputPort::new(
+                    "proton-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                    proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                    TransformationOutputKind::TransferredMaterial,
+                ).unwrap(),
+            ],
+            vec![(capability.clone(), 1)],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:d3-atomic").unwrap(),
+            definition.id().clone(), definition.version_label(),
+            OperationRequestOrigin::External { context: "D3 atomic integration test".to_owned() },
+            vec!["organism:1/products".to_owned(), "organism:1/cytosol".to_owned()],
+            vec!["patch:0".to_owned()],
+        ).unwrap();
+        let amount = AmountOfSubstanceMol::new(1.0).unwrap();
+        let quantity = MaterialQuantity::Amount(amount);
+        let proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), definition.version(),
+            current.clone(), quantity,
+            vec![
+                TransformationInputEffect::new("lactate-in", "organism:1/products", lactate.clone(), quantity).unwrap(),
+                TransformationInputEffect::new("proton-in", "organism:1/cytosol", proton.clone(), quantity).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new("lactate-out", "patch:0", lactate.clone(), quantity).unwrap(),
+                TransformationOutputEffect::new("proton-out", "patch:0", proton.clone(), quantity).unwrap(),
+            ],
+            Vec::new(), TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let contract = d3_test_contract();
+        let gradient = d3_test_gradient(&current);
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let mut runtime = SimulationRuntimeState::new(world_with_d3_aqueous_destination());
+        runtime.register_organism(organism_with_d3_gradient_reserve(100.0, &current)).unwrap();
+        let mut state = VersionedState::new(current.clone(), runtime);
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:d3-atomic").unwrap(),
+            request.id().clone(), None, current.as_str(),
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:d3-atomic").unwrap(),
+            &request, &execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
+            ],
+            current.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:proton-debit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:proton-credit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::Energy, "change:gradient-energy-debit").unwrap(),
+            ],
+            vec![
+                "conservation:d3-lactate-transfer".to_owned(),
+                "conservation:d3-proton-transfer".to_owned(),
+                "conservation:d3-gradient-work".to_owned(),
+            ],
+            next.as_str(), "evidence:d3-atomic", "order:d3-atomic",
+        ).unwrap();
+
+        let work = state.commit_d3_transformation_candidate(
+            &current, next.clone(), &definition, &proposal, None, &organism_id,
+            &contract, &gradient, amount, &mut request, &mut execution, transaction,
+        ).unwrap();
+
+        assert_eq!(work, EnergyJoule::new(20.0).unwrap());
+        assert_eq!(state.revision(), &next);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        let organism = &state.value().organisms()[0];
+        assert!(matches!(organism.materials().product_inventory().contents(), OrganismProductInventoryContents::ExplicitlyAbsent));
+        assert!(matches!(organism.materials().cytosolic_solutes().contents(), OrganismProductInventoryContents::ExplicitlyAbsent));
+        let reserve = organism.materials().d3_gradient_energy_reserve().unwrap();
+        assert_eq!(reserve.amount(), EnergyJoule::new(80.0).unwrap());
+        assert_eq!(reserve.snapshot_id(), &next);
+        let patch = &state.value().world().patches()[0];
+        for material_id in [lactate.material_id(), proton.material_id()] {
+            let inventory = patch.material_inventories().iter().find(|entry| entry.material_id() == material_id).unwrap();
+            assert_eq!(inventory.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.1).unwrap()));
+            let phase = patch.phase_material_inventories().unwrap().iter().find(|entry| entry.material_id() == material_id).unwrap();
+            assert_eq!(phase.phase(), PatchMaterialPhase::Aqueous);
+            assert_eq!(phase.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.1).unwrap()));
+        }
     }
 
     #[test]
