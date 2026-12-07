@@ -24,6 +24,7 @@ pub struct ProfileDefinition {
     required_machinery_classes: Vec<FunctionalMachineryClass>,
     transformations: Vec<TransformationDefinition>,
     required_transformations: Vec<TransformationRequirement>,
+    required_transformation_dependencies: Vec<TransformationDependency>,
     target_demand: Option<ProfileTargetDemandDeclaration>,
     required_target_demand_slots: Vec<TargetDemandSlot>,
 }
@@ -59,6 +60,53 @@ impl TransformationRequirement {
     pub const fn definition_version(&self) -> u32 { self.definition_version }
 }
 
+/// Explicit material handoff between exact required transformation definitions.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TransformationDependency {
+    producer_id: TransformationDefinitionId,
+    producer_version: u32,
+    output_port_id: String,
+    consumer_id: TransformationDefinitionId,
+    consumer_version: u32,
+    input_port_id: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationDependencyError {
+    ZeroProducerVersion,
+    ZeroConsumerVersion,
+    EmptyOutputPortId,
+    EmptyInputPortId,
+    ProducerNotRequired,
+    ConsumerNotRequired,
+    ProducerDefinitionNotFound,
+    ConsumerDefinitionNotFound,
+    OutputPortNotFound,
+    InputPortNotFound,
+    PortNotRequired,
+    MaterialMismatch,
+    QuantityBasisMismatch,
+    AccountingLocationMismatch,
+}
+
+impl TransformationDependency {
+    pub fn new(producer_id: TransformationDefinitionId, producer_version: u32, output_port_id: impl Into<String>, consumer_id: TransformationDefinitionId, consumer_version: u32, input_port_id: impl Into<String>) -> Result<Self, TransformationDependencyError> {
+        let output_port_id = output_port_id.into();
+        let input_port_id = input_port_id.into();
+        if producer_version == 0 { return Err(TransformationDependencyError::ZeroProducerVersion); }
+        if consumer_version == 0 { return Err(TransformationDependencyError::ZeroConsumerVersion); }
+        if output_port_id.trim().is_empty() { return Err(TransformationDependencyError::EmptyOutputPortId); }
+        if input_port_id.trim().is_empty() { return Err(TransformationDependencyError::EmptyInputPortId); }
+        Ok(Self { producer_id, producer_version, output_port_id, consumer_id, consumer_version, input_port_id })
+    }
+    pub fn producer_id(&self) -> &TransformationDefinitionId { &self.producer_id }
+    pub const fn producer_version(&self) -> u32 { self.producer_version }
+    pub fn output_port_id(&self) -> &str { &self.output_port_id }
+    pub fn consumer_id(&self) -> &TransformationDefinitionId { &self.consumer_id }
+    pub const fn consumer_version(&self) -> u32 { self.consumer_version }
+    pub fn input_port_id(&self) -> &str { &self.input_port_id }
+}
+
 impl ProfileDefinition {
     pub fn new(
         id: ProfileId,
@@ -83,7 +131,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
