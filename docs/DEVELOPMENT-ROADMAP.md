@@ -1386,3 +1386,8 @@ D3's snapshot-bound proton electrochemical driving-force evidence can now derive
 ### BCC128 — D3 gradient-energy ownership and atomic debit
 
 Specified the missing authoritative owner and fail-closed commit boundary for D3's BCC127-derived electrochemical work. The reserve must be finite, joule-denominated, organism/profile/proton/snapshot pinned, and explicitly initialized or derived from evidence; it is not ATP or a generic energy source. A single D3 commit must debit lactate, proton and gradient-energy reserve while crediting both exact materials to the same local aqueous phase. Stale driving-force evidence must be refreshed after every successful export. This is a contract specification only: runtime energy ownership, candidate staging, and acceptance tests remain open. See [BCC128](research/BALANCED-CLOSURE-CYCLE-128-D3-GRADIENT-ENERGY-OWNERSHIP-AND-ATOMIC-DEBIT.md).
+
+
+### BCC128 implementation update — finite gradient reserve owner
+
+Added an optional organism-owned `D3GradientEnergyReserve` to `OrganismMaterialState`, distinct from ATP and material inventories. It is pinned to organism, genome-bound profile, exact proton material version and snapshot; organism aggregate construction rejects owner/profile mismatch. Explicit debit returns a remaining positive reserve pinned to the resulting snapshot and rejects insufficient energy. Reserve retention is preserved when material inventories are rebuilt. D3 remains non-executable: founder initialization, operation-level snapshot validation, joint material/energy candidate staging and one atomic commit are still open. No reserve amount or replenishment is inferred.
