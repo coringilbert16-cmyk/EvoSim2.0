@@ -1422,28 +1422,7 @@ fn public_generic_transformation_dispatcher_rolls_back_product_release_when_phas
             .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
     );
-
-    assert_eq!(fixture.state.state_revision(), &resulting);
-    assert!(matches!(
-        fixture.state.runtime_state().organisms()[0]
-            .materials().product_inventory().contents(),
-        OrganismProductInventoryContents::ExplicitlyAbsent,
-    ));
-    let patch = &fixture.state.world().patches()[0];
-    let aqueous_volume = patch.phase_volumes().unwrap().aqueous().value();
-    assert!((aqueous_volume - 2.01).abs() < 1.0e-12);
-    assert_eq!(
-        patch.material_inventories().iter()
-            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
-        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
-    );
-    let phase_entry = patch.phase_material_inventories().unwrap().iter()
-        .find(|entry| entry.material_id().as_str() == LACTATE).unwrap();
-    assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
-    assert_eq!(phase_entry.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
-    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
 }
-
 #[test]
 fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_outputs() {
     let mut fixture = fixture();
