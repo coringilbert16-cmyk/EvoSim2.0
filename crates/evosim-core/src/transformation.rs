@@ -2187,7 +2187,7 @@ mod tests {
         let snapshot = SnapshotId::new("snapshot:multiport-elemental-mass").unwrap();
         let mass = |value| MaterialQuantity::Mass(MassKg::new(value).unwrap());
         let proposal = TransformationProposal::new_with_port_effects(
-            request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(2.0),
+            request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(1.0),
             vec![
                 TransformationInputEffect::new("source-a", "organism:1/acquired", a_ref, mass(1.0)).unwrap(),
                 TransformationInputEffect::new("source-b", "organism:1/acquired", b_ref, mass(1.0)).unwrap(),
