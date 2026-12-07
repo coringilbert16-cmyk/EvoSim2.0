@@ -20,7 +20,10 @@ use crate::{
         OrganismStateAggregateError, ResourcePoolContents, ResourcePoolError,
     },
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
-    transformation::{TransformationAccountingLocation, TransformationAtpEffect},
+    transformation::{
+        TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
+        TransformationProposal,
+    },
     transaction::VersionedState,
 };
 
@@ -43,6 +46,42 @@ pub enum ResolvedTransformationOwner<'a> {
         structure: &'a StructureState,
     },
 }
+
+/// All independently declared effects resolved to their definition-owned
+/// accounting locations. Port IDs are retained so staging can apply each
+/// quantity to the exact declared destination/source.
+#[derive(Debug, Clone)]
+pub struct ResolvedTransformationEffectOwners<'a> {
+    pub inputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+    pub outputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransformationEffectResolutionError {
+    DefinitionMismatch,
+    InputPortNotFound,
+    OutputPortNotFound,
+    PortEffectMismatch,
+    Owner(TransformationOwnerResolutionError),
+}
+
+impl From<TransformationOwnerResolutionError> for TransformationEffectResolutionError {
+    fn from(error: TransformationOwnerResolutionError) -> Self { Self::Owner(error) }
+}
+
+impl fmt::Display for TransformationEffectResolutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::DefinitionMismatch => f.write_str("transformation proposal does not match the supplied definition identity and version"),
+            Self::InputPortNotFound => f.write_str("transformation input effect references no declared input port"),
+            Self::OutputPortNotFound => f.write_str("transformation output effect references no declared output port"),
+            Self::PortEffectMismatch => f.write_str("transformation effect material identity or quantity basis differs from its declared port"),
+            Self::Owner(error) => write!(f, "transformation effect owner resolution failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for TransformationEffectResolutionError {}
 
 /// A transformation owner reference must resolve unambiguously to the owner
 /// class declared by its accounting location.
@@ -156,6 +195,51 @@ impl SimulationRuntimeState {
                 Ok(ResolvedTransformationOwner::Structure { organism, structure })
             }
         }
+    }
+
+    /// Resolve every independent proposal effect through its matching
+    /// definition port. This joins the proposal's opaque owner reference to
+    /// the definition's typed accounting location before any state is staged.
+    pub fn resolve_transformation_effect_owners<'a>(
+        &'a self,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+    ) -> Result<ResolvedTransformationEffectOwners<'a>, TransformationEffectResolutionError> {
+        if definition.id() != proposal.definition_id()
+            || definition.version() != proposal.definition_version()
+        {
+            return Err(TransformationEffectResolutionError::DefinitionMismatch);
+        }
+
+        let mut inputs = Vec::with_capacity(proposal.input_effects().len());
+        for effect in proposal.input_effects() {
+            let port = definition.inputs().iter()
+                .find(|port| port.id() == effect.port_id())
+                .ok_or(TransformationEffectResolutionError::InputPortNotFound)?;
+            if port.material() != effect.material()
+                || port.quantity_basis() != effect.quantity().basis()
+            {
+                return Err(TransformationEffectResolutionError::PortEffectMismatch);
+            }
+            let owner = self.resolve_transformation_owner(port.location(), effect.owner_ref())?;
+            inputs.push((effect.port_id().to_owned(), owner));
+        }
+
+        let mut outputs = Vec::with_capacity(proposal.output_effects().len());
+        for effect in proposal.output_effects() {
+            let port = definition.outputs().iter()
+                .find(|port| port.id() == effect.port_id())
+                .ok_or(TransformationEffectResolutionError::OutputPortNotFound)?;
+            if port.material() != effect.material()
+                || port.quantity_basis() != effect.quantity().basis()
+            {
+                return Err(TransformationEffectResolutionError::PortEffectMismatch);
+            }
+            let owner = self.resolve_transformation_owner(port.location(), effect.owner_ref())?;
+            outputs.push((effect.port_id().to_owned(), owner));
+        }
+
+        Ok(ResolvedTransformationEffectOwners { inputs, outputs })
     }
 
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
