@@ -1021,7 +1021,7 @@ impl<P: Clone> SimulationState<P> {
         {
             return Err(TransformationExecutionCommitError::RequestProposalMismatch);
         }
-        if contract.profile_id() != self.run_configuration.profile_id() {
+        if contract.profile_id() != self.run_configuration.profile_id() || !contract.is_execution_ready() {
             return Err(TransformationExecutionCommitError::D3ContractMismatch);
         }
         let profile_catalog = self.profile_catalog.as_ref()
