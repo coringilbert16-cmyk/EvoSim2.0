@@ -9,7 +9,7 @@ use std::fmt;
 
 use crate::{
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
-    environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
+    environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
     identity::{MaterialDefinitionId, OrganismId, PatchId, SnapshotId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
@@ -21,10 +21,10 @@ use crate::{
         StructureComposition, StructureKind, StructureState, StructuralFunction,
         StructuralIntegrity, OrganismStateAggregateError,
     },
-    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError},
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
-        TransformationProposal,
+        TransformationProposal, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
@@ -309,6 +309,10 @@ impl SimulationRuntimeState {
             )?;
         }
 
+        for effect in proposal.phase_volume_effects() {
+            staged.apply_transformation_phase_volume_effect(effect)?;
+        }
+
         let atp_effect = proposal.atp_effect();
         if !atp_effect.is_neutral() {
             let owner_ref = atp_owner_ref.ok_or(RuntimeStateError::AtpOwnerRequired)?;
@@ -378,6 +382,68 @@ impl SimulationRuntimeState {
         replacement = replacement.with_phase_material_inventories(allocations)?;
         self.world = self.world.replace_patch(replacement)?;
         Ok(())
+    }
+
+    fn apply_transformation_phase_volume_effect(
+        &mut self,
+        effect: &crate::transformation::TransformationPhaseVolumeEffect,
+    ) -> Result<(), RuntimeStateError> {
+        match effect.disposition() {
+            TransformationPhaseVolumeDisposition::ExplicitNoEffect { .. } => return Ok(()),
+            TransformationPhaseVolumeDisposition::Unresolved { .. } => {
+                return Err(RuntimeStateError::PhaseVolumeEffectUnresolved);
+            }
+            TransformationPhaseVolumeDisposition::Supported { direction, magnitude, .. } => {
+                let patch_index = self.world.patches().iter()
+                    .position(|patch| patch.id().as_str() == effect.patch_owner_ref())
+                    .ok_or(RuntimeStateError::SourceMaterialNotFound)?;
+                let patch = &self.world.patches()[patch_index];
+                let current = patch.phase_volumes().copied()
+                    .ok_or(RuntimeStateError::PhaseVolumeLedgerUnresolved)?;
+                let adjust = |value: VolumeCubicMetre| match direction {
+                    TransformationPhaseVolumeDirection::Increase => value.checked_add(*magnitude)
+                        .map_err(|_| RuntimeStateError::Environment(EnvironmentError::PhaseVolumeArithmeticOverflow)),
+                    TransformationPhaseVolumeDirection::Decrease => value.checked_sub(*magnitude)
+                        .map_err(|_| RuntimeStateError::PhaseVolumeUnderflow),
+                };
+                let (aqueous, mineral_solid, organic_particles, other_occupied, unoccupied_non_liquid) =
+                    match effect.category() {
+                        TransformationPhaseVolumeCategory::Aqueous => (
+                            adjust(current.aqueous())?, current.mineral_solid(), current.organic_particles(),
+                            current.other_occupied(), current.unoccupied_non_liquid(),
+                        ),
+                        TransformationPhaseVolumeCategory::MineralSolid => (
+                            current.aqueous(), adjust(current.mineral_solid())?, current.organic_particles(),
+                            current.other_occupied(), current.unoccupied_non_liquid(),
+                        ),
+                        TransformationPhaseVolumeCategory::OrganicParticles => (
+                            current.aqueous(), current.mineral_solid(), adjust(current.organic_particles())?,
+                            current.other_occupied(), current.unoccupied_non_liquid(),
+                        ),
+                        TransformationPhaseVolumeCategory::OtherOccupied => (
+                            current.aqueous(), current.mineral_solid(), current.organic_particles(),
+                            adjust(current.other_occupied())?, current.unoccupied_non_liquid(),
+                        ),
+                        TransformationPhaseVolumeCategory::UnoccupiedNonLiquid => (
+                            current.aqueous(), current.mineral_solid(), current.organic_particles(),
+                            current.other_occupied(), Some(adjust(current.unoccupied_non_liquid()
+                                .ok_or(RuntimeStateError::PhaseVolumeLedgerUnresolved)?)?),
+                        ),
+                    };
+                let volumes = PatchPhaseVolumes::new(
+                    aqueous, mineral_solid, organic_particles, other_occupied, unoccupied_non_liquid,
+                )?;
+                let mut replacement = Patch::new(
+                    patch.id().clone(), patch.coordinate(),
+                    patch.material_inventories().to_vec(), patch.conditions(),
+                )?.with_phase_volumes(volumes);
+                if let Some(allocations) = patch.phase_material_inventories() {
+                    replacement = replacement.with_phase_material_inventories(allocations.to_vec())?;
+                }
+                self.world = self.world.replace_patch(replacement)?;
+                Ok(())
+            }
+        }
     }
 
     fn apply_transformation_atp_effect(
@@ -1339,6 +1405,9 @@ pub enum RuntimeStateError {
     EnvironmentalPhaseAllocationAmbiguous,
     EnvironmentalPhaseAllocationUnresolved,
     EnvironmentalOutputPhaseUnresolved,
+    PhaseVolumeLedgerUnresolved,
+    PhaseVolumeEffectUnresolved,
+    PhaseVolumeUnderflow,
     AmbiguousStructureOwner,
     EmptyStructureComposition,
 }
