@@ -940,6 +940,14 @@ mod tests {
             AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue,
             PressurePascal, TemperatureKelvin,
         },
+        transformation::{
+            MaterialDefinitionReference, TransformationAccountingRule,
+            TransformationFunctionalCategory, TransformationInputDisposition,
+            TransformationInputEffect, TransformationInputPort, TransformationKineticSpecification,
+            TransformationOutputEffect, TransformationOutputKind, TransformationOutputPort,
+            TransformationAtpSpecification, TransformationConstituentBalance,
+            TransformationProposal,
+        },
     };
 
     fn inventory_entry(id: &str, quantity: MaterialQuantity) -> MaterialInventoryEntry {
@@ -1126,6 +1134,92 @@ mod tests {
             ).unwrap_err(),
             TransformationOwnerResolutionError::EmptyOwnerReference,
         );
+    }
+
+    #[test]
+    fn independent_multi_port_effects_resolve_through_declared_inventory_locations() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:generic-test").unwrap(), 1,
+        ).unwrap();
+        let profile = crate::identity::ProfileId::new("profile:owner-resolution-test").unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.multi-owner-effects").unwrap(),
+            1,
+            profile,
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Exercise independent multi-input and multi-output owner resolution.",
+            vec![
+                TransformationInputPort::new(
+                    "input-a", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                    material.clone(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationInputDisposition::Consumed,
+                ).unwrap(),
+                TransformationInputPort::new(
+                    "input-b", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                    material.clone(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationInputDisposition::Consumed,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputPort::new(
+                    "output-a", TransformationAccountingLocation::OrganismProductInventory,
+                    material.clone(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationOutputKind::Product,
+                ).unwrap(),
+                TransformationOutputPort::new(
+                    "output-b", TransformationAccountingLocation::OrganismProductInventory,
+                    material, crate::quantity::MaterialQuantityBasis::AmountOfSubstance,
+                    true, TransformationOutputKind::Coproduct,
+                ).unwrap(),
+            ],
+            vec![],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:owner-resolution-test").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:owner-resolution-test").unwrap(),
+            quantity,
+            vec![
+                TransformationInputEffect::new(
+                    "input-a", "organism:1/acquired",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+                TransformationInputEffect::new(
+                    "input-b", "organism:1/acquired",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new(
+                    "output-a", "organism:1/products",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+                TransformationOutputEffect::new(
+                    "output-b", "organism:1/products",
+                    MaterialDefinitionReference::new(MaterialDefinitionId::new("material:generic-test").unwrap(), 1).unwrap(),
+                    quantity,
+                ).unwrap(),
+            ],
+            vec![],
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        let resolved = runtime.resolve_transformation_effect_owners(&definition, &proposal).unwrap();
+        assert_eq!(resolved.inputs.len(), 2);
+        assert_eq!(resolved.outputs.len(), 2);
+        assert!(resolved.inputs.iter().all(|(_, owner)| matches!(owner, ResolvedTransformationOwner::Organism(_))));
+        assert!(resolved.outputs.iter().all(|(_, owner)| matches!(owner, ResolvedTransformationOwner::Organism(_))));
     }
 
     #[test]
