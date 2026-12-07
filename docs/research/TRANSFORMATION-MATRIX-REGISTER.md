@@ -5112,3 +5112,6 @@ The user approved the complete M1 scientific decision package without exceptions
 
 
 **BCC117 implementation progress:** Shared core now has a typed, architecture-neutral compartment topology with explicit parent and membrane-boundary references. M1's membrane/PG cardinality remains profile/founder acceptance logic. Compartment topology does not yet authorize transport or assign material/energy inventories; those must be explicit extensions. CI verification pending. See [BCC117](BALANCED-CLOSURE-CYCLE-117-GENERAL-BIOLOGICAL-SIMULATION-FOUNDATION.md).
+
+
+**BCC117 organism-state integration:** Validated compartment topology is now attachable to and retained by `OrganismStateAggregate`; its boundary structures must resolve against that organism's structure collection. This does not yet attach separate inventories or transport contracts to compartments. CI pending.
