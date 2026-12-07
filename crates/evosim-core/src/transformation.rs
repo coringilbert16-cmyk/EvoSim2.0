@@ -1843,12 +1843,43 @@ mod tests {
         );
         assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
 
-        let mut incorrect_ledger = proposal;
+        let mut incorrect_ledger = proposal.clone();
         incorrect_ledger.constituent_balances[0].output_quantity = mass(0.70);
         let rejected = TransformationEngine::evaluate(
             &definition, &request, &context, TransformationRuleResult::proposed(incorrect_ledger),
         );
         assert_eq!(rejected.reason(), Some(TransformationEvaluationReason::ConstituentLedgerMismatch));
+
+        let partial_source = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:composite-source").unwrap(), 1, "partial composite source",
+        ).unwrap().with_composition(MaterialComposition::Heterogeneous(
+            HeterogeneousComposition::new(CompositionCharacterization::Partial, vec![
+                constituent(a_id.clone(), 0.5), constituent(b_id.clone(), 0.25),
+            ]).unwrap(),
+        ));
+        let partial_product_a = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:product-a").unwrap(), 1, "constituent A product",
+        ).unwrap().with_composition(heterogeneous(vec![constituent(a_id.clone(), 1.0)]));
+        let partial_product_b = MaterialDefinition::new(
+            MaterialDefinitionId::new("material:product-b").unwrap(), 1, "constituent B coproduct",
+        ).unwrap().with_composition(heterogeneous(vec![constituent(b_id.clone(), 1.0)]));
+        let partial_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:partial-mass-fraction-test").unwrap(),
+            vec![
+                partial_source, partial_product_a, partial_product_b,
+                MaterialDefinition::new(a_id, 1, "constituent A").unwrap(),
+                MaterialDefinition::new(b_id, 1, "constituent B").unwrap(),
+            ],
+            vec![],
+        ).unwrap();
+        let partial_context = TransformationEvaluationContext::new(&profile, &snapshot, Some(&partial_catalog));
+        let partial_rejected = TransformationEngine::evaluate(
+            &definition, &request, &partial_context, TransformationRuleResult::proposed(proposal),
+        );
+        assert_eq!(
+            partial_rejected.reason(),
+            Some(TransformationEvaluationReason::MaterialCompositionUnresolved),
+        );
     }
 
     #[test]
