@@ -854,8 +854,8 @@ fn public_simulation_state_commits_balanced_r6_to_product_conversion_atomically(
     let mut request = request(
         "request:r6-product-conversion",
         R6_PRODUCT_CONVERSION,
-        &format!("{ORGANISM}/R6/{GLUCOSE}"),
-        &format!("{ORGANISM}/product-inventory/{LACTATE}"),
+        format!("{ORGANISM}/R6/{GLUCOSE}"),
+        format!("{ORGANISM}/product-inventory/{LACTATE}"),
     );
     let mut execution = execution("execution:r6-product-conversion", &request, &basis);
     let transfer = TransformationMaterialTransfer::new_conversion(
@@ -984,7 +984,7 @@ fn public_generic_transformation_dispatcher_evaluates_and_commits_multi_owner_ef
             "environment-source", PATCH, material.clone(), quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "acquired-destination", &format!("{ORGANISM}/acquired"), material, quantity,
+            "acquired-destination", format!("{ORGANISM}/acquired"), material, quantity,
         ).unwrap()],
         Vec::new(), TransformationAtpEffect::neutral(),
     ).unwrap();
@@ -1032,7 +1032,7 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
         "request:generic-insufficient-source",
         "mvs.test.environment_to_acquired",
         PATCH,
-        &format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/acquired"),
     );
     let mut execution = execution("execution:generic-insufficient-source", &request, &basis);
     let transaction = transaction(
@@ -1050,7 +1050,7 @@ fn public_generic_transformation_dispatcher_rejects_insufficient_source_without_
             "environment-source", PATCH, material.clone(), quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "acquired-destination", &format!("{ORGANISM}/acquired"), material, quantity,
+            "acquired-destination", format!("{ORGANISM}/acquired"), material, quantity,
         ).unwrap()],
         Vec::new(), TransformationAtpEffect::neutral(),
     ).unwrap();
