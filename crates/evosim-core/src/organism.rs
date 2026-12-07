@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 
 use crate::{
+    compartment::{CompartmentTopology, CompartmentTopologyError},
     configuration::{ParameterProvenance, ParameterStatus},
     capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
@@ -1870,6 +1871,7 @@ pub struct OrganismStateAggregate {
     information: OrganismInformationState,
     condition: OrganismConditionState,
     cytosol: Option<OrganismCytosolState>,
+    compartment_topology: Option<CompartmentTopology>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1879,6 +1881,7 @@ pub enum OrganismStateAggregateError {
     InvalidInformationState(InformationStateError),
     InvalidCytosolState(CytosolStateError),
     CytosolRequiresProfileBinding,
+    InvalidCompartmentTopology(CompartmentTopologyError),
 }
 
 impl std::fmt::Display for OrganismStateAggregateError {
@@ -1899,6 +1902,7 @@ impl std::fmt::Display for OrganismStateAggregateError {
             Self::CytosolRequiresProfileBinding => {
                 f.write_str("organism cytosol evidence requires an explicit genome/profile binding")
             }
+            Self::InvalidCompartmentTopology(error) => write!(f, "organism compartment topology validation failed: {error}"),
         }
     }
 }
@@ -1944,6 +1948,7 @@ impl OrganismStateAggregate {
             information,
             condition,
             cytosol: None,
+            compartment_topology: None,
         })
     }
 
@@ -1977,6 +1982,25 @@ impl OrganismStateAggregate {
 
     pub fn cytosol(&self) -> Option<&OrganismCytosolState> {
         self.cytosol.as_ref()
+    }
+
+    /// Explicit compartment topology is optional at the aggregate level; a
+    /// selected organism profile decides whether it is required. Boundaries
+    /// must resolve to structures owned by this organism.
+    pub fn compartment_topology(&self) -> Option<&CompartmentTopology> {
+        self.compartment_topology.as_ref()
+    }
+
+    pub fn with_compartment_topology(
+        mut self,
+        topology: CompartmentTopology,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let validated = CompartmentTopology::new(
+            topology.compartments().to_vec(),
+            self.structures.structures(),
+        ).map_err(OrganismStateAggregateError::InvalidCompartmentTopology)?;
+        self.compartment_topology = Some(validated);
+        Ok(self)
     }
 
     /// Attach explicitly owned cytosol evidence to this organism. The selected
@@ -2051,6 +2075,11 @@ impl OrganismStateAggregate {
             self.information.clone(),
             self.condition.clone(),
         )?;
+        let rebuilt = if let Some(topology) = &self.compartment_topology {
+            rebuilt.with_compartment_topology(topology.clone())?
+        } else {
+            rebuilt
+        };
         if let Some(cytosol) = &self.cytosol {
             rebuilt.with_cytosol_state(cytosol.clone())
         } else {
