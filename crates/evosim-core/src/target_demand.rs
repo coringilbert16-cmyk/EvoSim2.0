@@ -236,7 +236,10 @@ impl ProfileTargetDemandDeclaration {
     pub fn unresolved_parameters(&self) -> impl Iterator<Item = &TargetDemandParameter> {
         self.parameters.iter().filter(|parameter| parameter.status() == ParameterStatus::Unresolved)
     }
-    pub fn is_execution_ready(&self) -> bool {
+    /// True only when every parameter slot currently present in this declaration
+    /// is approved or derived. This does not prove that the declaration contains
+    /// every slot required for a complete biological target.
+    pub fn all_declared_parameters_execution_ready(&self) -> bool {
         self.parameters.iter().all(TargetDemandParameter::is_execution_ready)
     }
 }
@@ -309,7 +312,7 @@ mod tests {
         assert_eq!(declaration.profile_id(), &profile);
         assert_eq!(declaration.profile_version(), 1);
         assert_eq!(declaration.unresolved_parameters().count(), 1);
-        assert!(!declaration.is_execution_ready());
+        assert!(!declaration.all_declared_parameters_execution_ready());
     }
 
     #[test]
