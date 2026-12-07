@@ -4862,3 +4862,8 @@ A two-patch runtime regression now confirms a valid first patch effect is not pu
 ### BCC85 phase-transition and replay coverage — 2026-12-07
 
 A synthetic explicitly volume-preserving aqueous-to-organic-particle category transition now updates both categories in one candidate and preserves occupied volume for that declared fixture. The public paired material/volume commit is also retried with the same proposal/transaction; the stale/replayed attempt is rejected and does not apply the effect twice. CI #2193 passed **279 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `528898a39138632ab95d8a7e0e2990d6e6dd5fc8`. Remaining: public multi-patch material-plus-volume transfer, durable causal effect records and structure/environment occupancy non-overlap. This does not establish a universal equal-volume rule or biological D1–D8 volume delta.
+
+
+### BCC85 complete effect payload in AUD-089 transaction history — 2026-12-07
+
+Transaction now retains the typed phase-volume effect payload (patch, category, disposition, signed delta magnitude, exact state-change reference, physical basis and provenance). Public commit requires exact equality between the evaluated proposal and the transaction record; a regression reads the committed payload from TransactionRegistry. CI #2205 passed **279 workspace tests**, formatting, Clippy with warnings denied and GUI typecheck/build on `184650e1b4b7ef0fb31a9b3dbc96a5445008cb75`. This is in-memory transaction/snapshot history, not an external durable persistence layer. Remaining: public multi-patch material-plus-volume transfer, specialized D1 path reconciliation, structure/environment occupancy non-overlap and persistence beyond snapshots.
