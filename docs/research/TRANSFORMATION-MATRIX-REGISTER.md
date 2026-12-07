@@ -5203,3 +5203,8 @@ D4's generic environmental → acquired-material transfer already executes throu
 ### D4 source-route evidence review
 
 Literature supports ATP-coupled GlnPQ uptake of glutamine/glutamate in *Lactococcus lactis* (PMIDs 15795228, 26553850) and ATP-dependent, not PMF-driven, phosphate uptake in *Streptococcus lactis* ML3 (PMID 3119562). Free cysteine remains unsafe as a persistent default: *L. lactis* MG1363 cysteine-transporter expression is conditional/uncertain (PMCID PMC7375092), and free cysteine can oxidize rapidly in oxygenated neutral-pH solutions (DOI 10.1111/mmi.14403). The generic D4 transaction already works; profile-specific source materials/realizers and energetic contracts require a reference-phenotype and cysteine-route decision. No source concentrations, speciation fractions or uptake costs are inferred.
+
+
+### BCC130 — Approved M1 source strategy / D4 execution gate
+
+Approved first-profile direction: L-glutamine and L-glutamate via ATP-coupled GlnPQ-like uptake; orthophosphate via ATP-dependent uptake with explicit aqueous speciation; no default free-cysteine pool until supported cysteine/cystine/peptide transport and redox/persistence accounting; remaining amino-acid source identities/amounts derived from reconciled R3/PG/T0/internal-route deficits. Generic D4 source-to-acquired transfer already uses the shared atomic transaction path. Profile-specific routes must add ATP debit in that same commit and pin exact source/material/capability/response-law versions. This approval does not supply ATP coefficients, concentrations, transporter identities or phosphate speciation. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).
