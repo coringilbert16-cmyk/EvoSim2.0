@@ -17,7 +17,7 @@ use crate::{
         FunctionalMachineryContents, FunctionalRealizerCondition, CytosolStateError,
         InternalResourceType, OrganismProductInventory, OrganismProductInventoryContents,
         OrganismStateAggregate, OrganismStructureContents, OrganismStructureState,
-        PeptidoglycanCarrierContents, ResourcePoolContents, ResourcePoolError,
+        ResourcePoolContents, ResourcePoolError,
         StructureComposition, StructureKind, StructureState, StructuralFunction,
         StructuralIntegrity, OrganismStateAggregateError,
     },
@@ -870,6 +870,24 @@ fn has_functional_d1_membrane_host(
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Build a complete transformation candidate from the exact evaluated
+    /// snapshot. The candidate is isolated until the caller publishes it with
+    /// the shared AUD-089 commit coordinator.
+    pub fn stage_transformation_effects_candidate(
+        &self,
+        expected_snapshot: &SnapshotId,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+        atp_owner_ref: Option<&str>,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_snapshot || proposal.snapshot_id() != expected_snapshot {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        candidate.stage_transformation_effects(definition, proposal, atp_owner_ref)?;
+        Ok(candidate)
+    }
+
     /// Stage one snapshot-pinned R6-to-product conversion. The candidate is
     /// isolated from authoritative state and must still be published through
     /// the shared AUD-089 commit coordinator.
@@ -1266,7 +1284,7 @@ mod tests {
         },
         quantity::{
             AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue,
-            PressurePascal, TemperatureKelvin,
+            PressurePascal, TemperatureKelvin, MaterialQuantityBasis,
         },
         transformation::{
             TransformationAccountingRule,
@@ -1547,6 +1565,129 @@ mod tests {
         assert_eq!(resolved.outputs.len(), 2);
         assert!(resolved.inputs.iter().all(|(_, owner)| matches!(owner, ResolvedTransformationOwner::Organism(_))));
         assert!(resolved.outputs.iter().all(|(_, owner)| matches!(owner, ResolvedTransformationOwner::Organism(_))));
+    }
+
+    #[test]
+    fn independent_effect_staging_moves_material_across_organism_owners_atomically() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let material_id = MaterialDefinitionId::new("material:composite-seed").unwrap();
+        let material = MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.acquired-to-r1").unwrap(),
+            1,
+            crate::identity::ProfileId::new("profile:owner-staging-test").unwrap(),
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Move an explicitly accounted material between two organism-owned locations.",
+            vec![TransformationInputPort::new(
+                "acquired-input",
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "r1-output",
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::Water),
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:owner-staging-success").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:owner-staging").unwrap(),
+            quantity,
+            vec![TransformationInputEffect::new(
+                "acquired-input", "organism:1/acquired", material.clone(), quantity,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "r1-output", "organism:1/R1", material.clone(), quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(&definition, &proposal, None).unwrap();
+        let organism = &runtime.organisms()[0];
+        assert!(matches!(
+            organism.materials().acquired_material().contents(),
+            AcquiredMaterialContents::ExplicitlyAbsent,
+        ));
+        let ResourcePoolContents::Present(r1) = organism.materials().resources()
+            .pool(InternalResourceType::Water).contents() else {
+            panic!("R1 is credited by the staged transformation");
+        };
+        assert_eq!(r1.len(), 1);
+        assert_eq!(r1[0].material_id(), &material_id);
+        assert_eq!(r1[0].quantity(), quantity);
+    }
+
+    #[test]
+    fn failed_independent_effect_staging_leaves_every_candidate_owner_unchanged() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:composite-seed").unwrap(), 1,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.insufficient-acquired").unwrap(),
+            1,
+            crate::identity::ProfileId::new("profile:owner-staging-test").unwrap(),
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Reject an input debit that exceeds the authoritative inventory.",
+            vec![TransformationInputPort::new(
+                "acquired-input",
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "r1-output",
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::Water),
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(2.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:owner-staging-failure").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:owner-staging").unwrap(),
+            quantity,
+            vec![TransformationInputEffect::new(
+                "acquired-input", "organism:1/acquired", material.clone(), quantity,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "r1-output", "organism:1/R1", material, quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let before = runtime.clone();
+        assert!(matches!(
+            runtime.stage_transformation_effects(&definition, &proposal, None),
+            Err(RuntimeStateError::Quantity(QuantityError::Negative)),
+        ));
+        assert_eq!(runtime, before);
     }
 
     #[test]
