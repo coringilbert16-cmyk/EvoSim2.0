@@ -2052,6 +2052,56 @@ mod tests {
             ),
             Err(TransformationEvaluationReason::ConstituentImbalance),
         );
+
+        // Exercise the same mass-basis conservation through the public shared engine path.
+        let profile = ProfileId::new("profile:elemental-mass-engine").unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.elemental-mass-conversion").unwrap(),
+            1, profile.clone(), TransformationFunctionalCategory::BreakdownAndConversion,
+            "Convert a mass-basis source while conserving its directly characterized elemental masses.",
+            vec![TransformationInputPort::new(
+                "source", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                source_ref.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "product", TransformationAccountingLocation::OrganismProductInventory,
+                product_ref.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationOutputKind::Product,
+            ).unwrap()],
+            vec![], TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:elemental-mass-engine").unwrap(),
+            definition.id().clone(), definition.version_label(),
+            OperationRequestOrigin::External { context: "elemental mass-basis regression".into() },
+            vec!["organism:1/acquired".into()], vec!["organism:1/products".into()],
+        ).unwrap();
+        let snapshot = SnapshotId::new("snapshot:elemental-mass-engine").unwrap();
+        let proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(1.0),
+            vec![TransformationInputEffect::new("source", "organism:1/acquired", source_ref, mass(1.0)).unwrap()],
+            vec![TransformationOutputEffect::new("product", "organism:1/products", product_ref, mass(1.0)).unwrap()],
+            declared.clone(), TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let context = TransformationEvaluationContext::new(&profile, &snapshot, Some(&catalog));
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context, TransformationRuleResult::proposed(proposal),
+        );
+        assert!(evaluation.is_proposed(), "{:?}", evaluation.reason());
+
+        let mut unbalanced_proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), 1, snapshot.clone(), mass(1.0),
+            vec![TransformationInputEffect::new("source", "organism:1/acquired", MaterialDefinitionReference::new(MaterialDefinitionId::new("material:mass-element-source").unwrap(), 1).unwrap(), mass(1.0)).unwrap()],
+            vec![TransformationOutputEffect::new("product", "organism:1/products", unbalanced_ref, mass(1.0)).unwrap()],
+            declared, TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let rejected = TransformationEngine::evaluate(
+            &definition, &request, &context, TransformationRuleResult::proposed(unbalanced_proposal),
+        );
+        assert_eq!(rejected.reason(), Some(TransformationEvaluationReason::ConstituentImbalance));
     }
 
     #[test]
