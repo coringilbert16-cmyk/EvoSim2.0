@@ -1153,6 +1153,15 @@ The generic entry point deliberately rejects R6 effects that would bypass cytoso
 
 **Status: typed location and atomic phase-qualified application implemented and CI verified; D3 route remains open.** Added `EnvironmentalMaterialInPhase(PatchMaterialPhase)` so a transformation port can explicitly declare an environmental phase. Runtime staging requires a complete reconciled phase partition and updates aggregate inventory plus the exact phase allocation together. It rejects unresolved partitions, wrong versions and underflow without publishing a partial candidate. Existing unqualified environmental output into a phase-partitioned patch remains fail-closed.
 
-A runtime regression verifies an acquired-material debit and environmental phase credit in the same candidate. [CI #2136](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47824968614) passed formatting, Clippy, all **271 workspace tests**, and GUI typecheck/build on commit `f9c6630e5b0352ae471efb5b0d7b002763e5103a`.
+Regressions cover phase-qualified source debits in public multi-port commits, runtime phase credits, and a D3-shaped public product-to-environmental-phase transfer. [CI #2142](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47825825189) passed formatting, Clippy, all **272 workspace tests**, and GUI typecheck/build on commit `0dc093f60c61963cd3b2a3b48fdb03de17a032e8`.
 
 This is only the typed mechanism. It does not select D3's destination phase or implement its route. D1–D8 route-specific proposal/evaluator integration, global/local conservation, causal ledgers, specialized sub-ledger reconciliation, founder initialization and M1 viability remain open. No biological phase or pathway decision changed.
+
+
+## BCC84 — Public product-to-environmental phase release regression — 2026-12-07
+
+**Status: D3-shaped generic public owner transfer verified; D3 pathway remains open.** The public `SimulationState::commit_transformation` path now has an integration regression that debits an organism product inventory and credits an environmental patch's aggregate inventory plus an explicitly declared phase allocation in one AUD-089 commit. It checks both owner scopes, request publication and preservation of product capacity metadata.
+
+The operation definition and aqueous phase are synthetic test fixtures only. They do not choose D3's real destination phase, material route, evaluator or biological feasibility. See [BCC84](research/BALANCED-CLOSURE-CYCLE-84-PUBLIC-PRODUCT-TO-ENVIRONMENT-RELEASE.md). CI #2142 passed all **272 workspace tests**, formatting, Clippy and GUI typecheck/build.
+
+**Still open:** D3 route-specific proposal/evaluator and destination-phase decision; full D1–D8 route integration; append-only causal ledgers; global/local constituent and ATP conservation; specialized sub-ledger reconciliation; founder initialization and finite-horizon M1 viability. No D3–D8 completion or M1 exit follows.
