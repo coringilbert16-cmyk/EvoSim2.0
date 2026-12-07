@@ -1398,3 +1398,8 @@ The specialized intracellular D2 adapter rejects environmental phase-volume effe
 ### BCC91 phase-explicit acquired-material source — 2026-12-07
 
 Generic public environment-to-acquired transfer now declares the aqueous source phase explicitly and verifies both aggregate and phase allocation debit with identity-preserving acquired-inventory credit. CI #2255 passed Rust engine and GUI checks. The synthetic regression does not close biological D4 source selection or capability evaluation. See BCC91.
+
+
+### BCC92 D5 constituent accounting audit — 2026-12-07
+
+Shared elemental constituent validation is implemented across input/output ports, but current executable basis is limited to molar quantities with chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction material compositions fail closed. This boundary must be resolved for selected D5 material families without implicit conversions or a duplicate ledger. See BCC92.
