@@ -468,3 +468,6 @@ AUD-113 is the governing M1/M2 design direction: a scientifically constrained sy
 
 
 **BCC102 final verification update — 2026-12-07:** Elemental mass compositions also require retained source and evidence-context metadata. CI #2362 passed formatting, Clippy, 301 Rust tests and GUI build on `a87d2b6057f8695a8843222c2f3e358fde90f17b`. This metadata improves traceability but does not replace scientific source-quality or uncertainty review.
+
+
+**BCC102 public-path verification update — 2026-12-07:** Added a regression through the public shared Transformation Engine proving that the mass-basis elemental ledger accepts conserved C/H/O mass and rejects a mismatched elemental distribution after exact port identity validation. CI #2371 passed formatting, Clippy, 301 Rust tests and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
