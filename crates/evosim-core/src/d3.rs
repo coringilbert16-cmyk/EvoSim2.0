@@ -223,10 +223,13 @@ impl D3GradientEnergyReserve {
         work: EnergyJoule,
         resulting_snapshot: SnapshotId,
     ) -> Result<Self, D3ContractError> {
-        let remaining = self.amount.checked_sub(work).map_err(D3ContractError::Quantity)?;
-        if remaining.value() <= 0.0 {
-            return Err(D3ContractError::GradientEnergyReserveInsufficient);
-        }
+        let remaining = self.amount.checked_sub(work).map_err(|error| {
+            if error == QuantityError::Negative {
+                D3ContractError::GradientEnergyReserveInsufficient
+            } else {
+                D3ContractError::Quantity(error)
+            }
+        })?;
         Ok(Self {
             organism_id: self.organism_id.clone(),
             profile_id: self.profile_id.clone(),
@@ -400,8 +403,12 @@ mod tests {
         ).unwrap();
         assert_eq!(remaining.amount(), EnergyJoule::new(60.0).unwrap());
         assert_eq!(remaining.snapshot_id(), &next_snapshot);
+        let exhausted = reserve.debit_for_export(
+            EnergyJoule::new(100.0).unwrap(), next_snapshot.clone(),
+        ).unwrap();
+        assert_eq!(exhausted.amount(), EnergyJoule::new(0.0).unwrap());
         assert_eq!(
-            reserve.debit_for_export(EnergyJoule::new(100.0).unwrap(), next_snapshot.clone()),
+            exhausted.debit_for_export(EnergyJoule::new(1.0).unwrap(), next_snapshot.clone()),
             Err(D3ContractError::GradientEnergyReserveInsufficient),
         );
         assert_eq!(
