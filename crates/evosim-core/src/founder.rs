@@ -992,6 +992,8 @@ pub enum FounderAssessmentError {
     },
     FounderProvenance(FounderProvenanceError),
     TargetDemandMaterialReferenceNotFound,
+    TargetDemandDeclarationMissing,
+    TargetDemandIncomplete,
     InvalidSpatialState(EnvironmentError),
 }
 
@@ -1010,6 +1012,8 @@ impl std::fmt::Display for FounderAssessmentError {
             ),
             Self::FounderProvenance(error) => write!(f, "founder provenance validation failed: {error}"),
             Self::TargetDemandMaterialReferenceNotFound => f.write_str("profile target-demand constituent material is absent from the run-pinned material catalog"),
+            Self::TargetDemandDeclarationMissing => f.write_str("profile requires target-demand slots but has no target-demand declaration"),
+            Self::TargetDemandIncomplete => f.write_str("profile target-demand declaration is missing required slots or contains unresolved required slots"),
             Self::InvalidSpatialState(error) => write!(f, "founder spatial staging failed: {error}"),
         }
     }
@@ -1114,6 +1118,14 @@ fn validate_profile_target_demand_material_references(
     if let Some(declaration) = profile.target_demand_declaration() {
         declaration.validate_against_material_catalog(material_catalog)
             .map_err(|_| FounderAssessmentError::TargetDemandMaterialReferenceNotFound)?;
+        let completeness = declaration.assess_completeness_against(
+            profile.required_target_demand_slots(),
+        );
+        if !completeness.is_complete_and_execution_ready() {
+            return Err(FounderAssessmentError::TargetDemandIncomplete);
+        }
+    } else if !profile.required_target_demand_slots().is_empty() {
+        return Err(FounderAssessmentError::TargetDemandDeclarationMissing);
     }
     Ok(())
 }
