@@ -339,4 +339,48 @@ mod tests {
             ProfileCatalogError::ZeroProfileVersion,
         );
     }
+
+    #[test]
+    fn profile_accepts_only_matching_versioned_target_demand_declaration() {
+        use crate::{
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::ParameterId,
+            target_demand::{
+                ProfileTargetDemandDeclaration, TargetDemandDomain,
+                TargetDemandParameter, TargetDemandParameterKind,
+            },
+        };
+
+        let profile_id = ProfileId::new("profile:m1").unwrap();
+        let parameter = TargetDemandParameter::new(
+            ParameterId::new("demand:r3:amount:fm-02").unwrap(),
+            TargetDemandDomain::R3FunctionalMachinery,
+            TargetDemandParameterKind::TargetAmount,
+            Some("FM-02".to_owned()),
+            ParameterStatus::Unresolved,
+            None,
+            ParameterProvenance::new(
+                "mol",
+                "unresolved target evidence",
+                "awaiting selected profile-specific target evidence",
+                profile_id.clone(),
+            ).unwrap(),
+            &profile_id,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile_id.clone(), 1, vec![parameter],
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new())
+            .unwrap()
+            .with_target_demand_declaration(declaration.clone())
+            .unwrap();
+        assert_eq!(profile.target_demand_declaration(), Some(&declaration));
+
+        let wrong_version = ProfileDefinition::new(profile_id, 2, Vec::new()).unwrap();
+        assert_eq!(
+            wrong_version.with_target_demand_declaration(declaration).unwrap_err(),
+            ProfileCatalogError::TargetDemandProfileMismatch,
+        );
+    }
+
 }
