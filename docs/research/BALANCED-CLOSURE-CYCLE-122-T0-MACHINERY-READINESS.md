@@ -31,6 +31,8 @@ This validates the founder's declared T0 state against the pinned profile. It do
 - [x] Required capability realizer must match exact identity, class and host.
 - [x] Regression test rejects zero expression abundance and accepts positive execution-ready expression.
 - [x] Regression test rejects unresolved accepted-substrate/response-law definition evidence.
+- [x] Integrated preflight resolves accepted-substrate identities against the run-pinned material catalog.
+- [ ] Regression test for unknown accepted-substrate material identity/version.
 - [ ] Regression tests for impaired realizers and invalid host structures.
 - [ ] CI verification for the new T0 rejection cases.
 - [ ] Quantitative operational/bootstrap feasibility.
