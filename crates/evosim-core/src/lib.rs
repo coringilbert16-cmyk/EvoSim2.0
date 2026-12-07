@@ -182,6 +182,7 @@ pub enum TransformationExecutionCommitError {
     CapabilityOwnerRequired,
     CapabilityOwnerNotFound,
     UnexpectedCapabilityOwner,
+    SpecializedR6AdapterRequired,
     Proposal(TransformationProposalError),
     OwnerResolution(TransformationEffectResolutionError),
     EvaluationRejected(TransformationEvaluationReason),
@@ -205,6 +206,7 @@ impl fmt::Display for TransformationExecutionCommitError {
             Self::CapabilityOwnerRequired => f.write_str("a definition with required capabilities needs an explicit capability-owner organism"),
             Self::CapabilityOwnerNotFound => f.write_str("explicit capability-owner organism is not present in the authoritative runtime"),
             Self::UnexpectedCapabilityOwner => f.write_str("a capability-owner organism was supplied for a definition with no capability requirements"),
+            Self::SpecializedR6AdapterRequired => f.write_str("R6 material effects require a route-specific adapter to preserve cytosol-backed substrate state; use the established specialized entry point"),
             Self::Proposal(error) => write!(f, "legacy paired effects could not be normalized into the shared port-effect form: {error}"),
             Self::OwnerResolution(error) => write!(f, "transformation owner resolution failed: {error}"),
             Self::EvaluationRejected(reason) => write!(f, "shared Transformation Engine rejected the proposal: {reason:?}"),
@@ -763,6 +765,31 @@ impl<P: Clone> SimulationState<P> {
                 proposal.constituent_balances().to_vec(), proposal.atp_effect(),
             ).map_err(TransformationExecutionCommitError::Proposal)?
         };
+
+        // R6 is the cytosol-backed usable-substrate pool. Its biological
+        // operations must update the derived cytosolic free-substrate view in
+        // the same transaction, so they cannot bypass their route-specific
+        // adapters through the generic material-owner path.
+        let r6_input_effect = normalized_proposal.input_effects().iter().any(|effect| {
+            definition.inputs().iter().find(|port| port.id() == effect.port_id()).is_some_and(|port| {
+                port.location() == TransformationAccountingLocation::OrganismResourcePool(
+                    organism::InternalResourceType::UsableCarbohydrates,
+                ) && matches!(
+                    port.disposition(),
+                    TransformationInputDisposition::Consumed | TransformationInputDisposition::Transferred
+                )
+            })
+        });
+        let r6_output_effect = normalized_proposal.output_effects().iter().any(|effect| {
+            definition.outputs().iter().find(|port| port.id() == effect.port_id()).is_some_and(|port| {
+                port.location() == TransformationAccountingLocation::OrganismResourcePool(
+                    organism::InternalResourceType::UsableCarbohydrates,
+                )
+            })
+        });
+        if r6_input_effect || r6_output_effect {
+            return Err(TransformationExecutionCommitError::SpecializedR6AdapterRequired);
+        }
 
         let material_catalog = self.material_catalog.as_ref()
             .ok_or(TransformationExecutionCommitError::MaterialCatalogNotRetained)?;
