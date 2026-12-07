@@ -144,7 +144,7 @@ mod tests {
         let evidence = |value, unit, label| EvidenceValue::new(status, value,
             provenance(&profile, unit, label), &profile).unwrap();
         D3ProtonCoupledExportContract::new(
-            profile,
+            profile.clone(),
             CapabilityId::new("capability:d3-lactate-export").unwrap(),
             1,
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1).unwrap(),
