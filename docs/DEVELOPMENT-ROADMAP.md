@@ -1136,3 +1136,14 @@ Environmental phase boundaries are deliberately fail-closed: a debit split acros
 Regression coverage includes acquired-to-R1 transfer, insufficient-source rollback, environmental phase debit plus R6/ATP credit, structure incorporation and shared stage-and-commit publication. [CI #2101](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47817040020) passed formatting, Clippy, all 265 workspace tests and GUI typecheck/build on commit `70577c0beb3e77efb2b4e99bb36f9f642f610428`.
 
 **Still open:** connect every D1–D8 public operation to the shared Transformation Engine and this adapter; enforce run-pinned catalog/profile admission at the public boundary; add append-only causal material/energy ledger records; prove complete global/local constituent and ATP conservation; reconcile specialized cytosol/R6, PG-carrier and other sub-ledgers; and add public-path success/conflict/insufficiency/capacity/phase-ambiguity/all-or-none regressions. D2–D8 pathways are not thereby implemented, and no M1 viability claim follows. No scientific pathway, coefficient, quantity, ATP rule, rate or destination was newly approved.
+
+
+## BCC82 — Run-pinned generic transformation evaluation and commit — 2026-12-07
+
+**Status: generic public proposal evaluation/commit entry point implemented and CI verified; D1–D8 route integration remains open.** `SimulationState::commit_transformation` now resolves the exact run-pinned profile and transformation definition, normalizes paired effects into independent port effects, validates material definitions against the run-pinned material catalog, requires explicit capability ownership where declared, evaluates through the shared TransformationEngine, checks transaction scope/state-change coverage, and commits staged owner effects through AUD-089.
+
+The generic entry point deliberately rejects R6 effects that would bypass cytosol-backed substrate reconciliation; those continue through specialized adapters. Public-path regressions cover successful multi-owner transfer, source underflow rollback, explicit ATP-owner credit and ATP underflow rollback. The ATP tests use synthetic test-only material definitions and do not establish a biological ATP-yield rule.
+
+[CI #2121](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/47822697094) passed formatting, Clippy with warnings denied, all **269 workspace tests**, and GUI typecheck/build on commit `0b9e26d62d835f8bce15096a4a1ba547bc2424b`.
+
+**Still open:** construct and integrate the route-specific D1–D8 proposals/evaluators; reconcile specialized R6/cytosol and PG-carrier sub-ledgers; close environmental phase and product-capacity contracts; add append-only causal material/energy ledgers; prove global/local constituent and ATP conservation; expand public-path conflict, stale-state and rollback coverage; complete founder initialization and finite-horizon M1 viability. No D-number completion or milestone exit is implied.
