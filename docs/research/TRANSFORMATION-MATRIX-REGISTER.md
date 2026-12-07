@@ -5010,3 +5010,6 @@ Integrated founder preflight now treats a required constituent slot as covered o
 **Boundary:** This is finite-stock identity, provenance-class, and allocated-quantity availability validation. The evidence reference is required but its external scientific content is not adjudicated by this contract. The target declaration still does not carry a required numeric amount for constituent-material slots, so this does not prove that the allocated stock meets total biological target demand, nor does it prove chemical usability, accessibility, residual disposition, conversion, energy/redox coupling, or D4–D7 closure. No material identities or biological quantities have been invented.
 
 Regression added for a constituent target supplied by a finite abiotic stock allocation backed by matching acquired inventory and provenance. CI is pending for the BCC109 implementation commit.
+
+
+**BCC109 CI correction:** Initial CI #2411 failed because the new founder-preflight helper gained a seed-envelope argument and five older unit-test call sites had not yet been updated. Those call sites now explicitly pass an empty seed slice; the new seed-stock regression supplies its candidate envelope. This was a test-call integration error, not a biological route or inventory validation failure. A fresh CI run for the corrected code is pending.
