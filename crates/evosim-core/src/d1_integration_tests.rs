@@ -1283,6 +1283,7 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
         "evidence:generic-product-release",
         "order:generic-product-release",
     ).unwrap();
+    let duplicate_transaction = transaction.clone();
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -1337,6 +1338,13 @@ fn public_generic_transformation_dispatcher_commits_product_release_to_declared_
     assert_eq!(phase_entry.phase(), PatchMaterialPhase::Aqueous);
     assert_eq!(phase_entry.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let duplicate_result = fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, None,
+        &mut request, &mut execution, duplicate_transaction,
+    );
+    assert!(duplicate_result.is_err());
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert!((fixture.state.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 2.01).abs() < 1.0e-12);
 }
 
 
