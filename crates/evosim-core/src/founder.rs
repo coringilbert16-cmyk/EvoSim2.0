@@ -54,6 +54,10 @@ mod tests {
     }
 
     fn partial_m1_organism() -> OrganismStateAggregate {
+        partial_m1_organism_with_atp(0.0)
+    }
+
+    fn partial_m1_organism_with_atp(atp_mol: f64) -> OrganismStateAggregate {
         let pools = InternalResourceType::ALL
             .into_iter()
             .map(|kind| {
@@ -63,7 +67,7 @@ mod tests {
         let materials = OrganismMaterialState::new(
             OrganismResourceState::new(
                 pools,
-                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+                AtpReserve::new(AmountOfSubstanceMol::new(atp_mol).unwrap()),
             )
             .unwrap(),
             AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
@@ -152,6 +156,14 @@ mod tests {
             .evaluate(&partial_m1_organism());
         assert!(blockers.contains(&FounderRequirementBlocker::AtpReserveNotPositive));
         assert_eq!(FounderRequirementBlocker::AtpReserveNotPositive.domain(), FounderStateDomain::EnergyReserve);
+    }
+
+    #[test]
+    fn positive_t0_atp_reserve_satisfies_the_energy_presence_gate() {
+        let organism = partial_m1_organism_with_atp(0.25);
+        let blockers = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap())
+            .evaluate(&organism);
+        assert!(!blockers.contains(&FounderRequirementBlocker::AtpReserveNotPositive));
     }
 
     #[test]
