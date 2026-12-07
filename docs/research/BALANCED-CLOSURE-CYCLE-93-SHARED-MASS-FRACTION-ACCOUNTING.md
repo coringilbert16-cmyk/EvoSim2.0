@@ -44,3 +44,8 @@ CI run [#47846843802](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/r
 ## Still open
 
 No D5 source repertoire, biological acquisition/processing route, chemical reaction, molecular-weight model, cofactor/redox mapping, ATP coupling, kinetics, capacities, residual disposition beyond explicit proposal outputs, product-usability rule, or D5→D6 handoff is established by BCC93. M1 remains open and no viability claim follows.
+
+
+## Candidate-source applicability audit — BCC94
+
+BCC94 confirms this extension applies to complete heterogeneous physical-mixture partition/recombination only. It is not the accounting basis for chemical reactions of the approved N/P/S/amino-acid source species and does not enable mass↔mole conversion. Regression guards reject chemically defined mass quantities and mixed mass/molar ledgers. See [BCC94](BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md).

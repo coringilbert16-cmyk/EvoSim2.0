@@ -1207,3 +1207,7 @@ The operation definition and aqueous phase are synthetic test fixtures only. The
 
 
 **BCC93 shared composition-accounting extension (2026-12-07):** The shared conversion validator now supports complete heterogeneous mass-fraction compositions paired with mass quantities, balancing exact version-pinned constituent identities and mass quantities across all input/output ports. The molar elemental path remains unchanged. Partial composition, mixed bases, count-based composition and implicit mass↔mole conversion remain unresolved and fail closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is shared accounting infrastructure, not a D5 source route or M1 viability closure. See BCC93.
+
+
+
+**BCC94 source-chemistry gate (2026-12-07):** Checked BCC93 against the approved staged-hybrid nitrogen, orthophosphate-primary, cysteine-primary, selective amino-acid and T0-composite source directions. BCC93 covers complete heterogeneous mass-fraction constituent accounting only; it does not balance chemical reactions or convert chemically defined mass quantities to molar elemental totals. Regression guards reject chemically defined mass quantities and mixed mass/molar ledgers. Next: pin exact material identities/forms, compositions, sourced molar-mass basis where required, founder target demands and complete route effects before extending the shared contract. No D5 biological route or M1 viability is claimed. See BCC94.

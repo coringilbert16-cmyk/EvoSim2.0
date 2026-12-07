@@ -322,3 +322,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC93 shared heterogeneous mass-fraction accounting:** The shared conversion validator now supports complete heterogeneous compositions on a mass basis by balancing version-pinned constituent identities and mass quantities across all ports. Partial composition, mixed bases, count quantities and implicit mass↔mole conversion remain fail-closed. CI #47846843802 passed 283 workspace tests, Clippy, formatting and GUI checks. This is generic accounting support, not a completed D5 route. See research/BALANCED-CLOSURE-CYCLE-93-SHARED-MASS-FRACTION-ACCOUNTING.md.
+
+
+**BCC94 D5 source-chemistry boundary:** Audit of the approved nitrogen, orthophosphate, cysteine, selective amino-acid and T0-composite directions confirms BCC93 only covers complete heterogeneous mass-fraction constituent accounting. It does not provide chemical reaction balancing or mass↔mole conversion for chemically defined sources. Regression guards now reject chemical mass quantities and mixed mass/molar ledgers rather than infer missing chemistry. Exact material definitions and sourced composition/molar-mass bases must precede any broader shared-contract change. See research/BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md.

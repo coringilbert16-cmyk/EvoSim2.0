@@ -4903,3 +4903,9 @@ Source audit confirms the shared constituent-balanced conversion engine derives 
 ### BCC93 shared heterogeneous mass-fraction accounting — 2026-12-07
 
 The shared Transformation Engine now supports complete heterogeneous material compositions on an explicit mass basis. It derives constituent mass quantities from declared mass fractions and exact constituent material ID/version references, aggregates those constituents across all input/output ports, and validates the proposal's explicit constituent-balance records. The existing molar elemental-stoichiometry path is unchanged. Partial composition, mixed mass/molar effects, count quantities, chemically defined mass quantities without a mass-fraction representation and implicit mass↔mole conversion remain fail-closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is shared mass-fraction constituent accounting only; it does not prove elemental balance for arbitrary chemistry or close biological D5 routes. See BCC93.
+
+
+
+### BCC94 D5 source chemistry versus shared accounting — 2026-12-07
+
+BCC93's mass-fraction extension was checked against approved M1 source directions. It covers complete heterogeneous physical mixtures only; it does not balance chemical transformations of glutamine/glutamate, ammonium, orthophosphate, cysteine or amino acids, nor convert their mass quantities to molar elemental totals. The shared engine now has negative-path regression guards rejecting chemically defined mass quantities through the heterogeneous path and mixed mass/molar ledgers. No molecular weights, species forms or reaction equations were invented. Further shared-contract changes are gated on exact pinned source material definitions, composition, sourced molar-mass basis where needed, selected target demands and complete route effects. See BCC94.

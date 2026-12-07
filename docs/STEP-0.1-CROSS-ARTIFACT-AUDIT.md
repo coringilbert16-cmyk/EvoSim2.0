@@ -1409,3 +1409,9 @@ Shared elemental constituent validation is implemented across input/output ports
 ### BCC93 shared heterogeneous mass-fraction accounting — 2026-12-07
 
 The shared conversion validator now supports complete heterogeneous compositions represented by mass fractions and mass quantities. It derives constituent masses from the version-pinned constituent material IDs/versions, balances them across all input/output ports, and checks the declared constituent ledger. Molar elemental accounting remains unchanged. Partial composition, mixed quantity bases, count quantities and implicit mass↔mole conversion remain fail-closed. CI #47846843802 passed formatting, Clippy, 283 workspace tests and GUI typecheck/build on cb876bae5380bc8a8b20fbff35aeb993475f8038. This is mass-fraction constituent accounting, not proof of elemental balance for arbitrary chemistry and not a completed biological D5 route. See BCC93.
+
+
+
+### BCC94 D5 source-chemistry/accounting boundary — 2026-12-07
+
+Checked BCC93 against approved source directions: staged-hybrid nitrogen (glutamine/glutamate candidates, optional ammonium assimilation), orthophosphate-primary phosphorus, cysteine-primary reduced sulfur, selective amino-acid supply, and finite T0 composite stock. BCC93 supports complete heterogeneous mass-fraction constituent accounting only. It does not provide elemental reaction balancing or mass↔mole conversion for chemically defined source species. Added fail-closed regression guards for chemical mass quantities and mixed mass/molar ledgers. Exact source material definitions/forms, elemental composition, sourced molar-mass basis where required, selected founder demand and complete route effects are still prerequisites. No D5 route/M1 viability claim. See BCC94.

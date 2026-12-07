@@ -215,3 +215,9 @@ Adopt a selective hybrid amino-acid strategy for M1:
 **Open closure work:** the exact amino-acid source species and amounts depend on the minimum founder machinery composition, PG precursor demand, selected biosynthesis routes and source transport realizers. Uptake energy, route stoichiometry, carbon/nitrogen/sulfur constituent balance, cofactors, provenance and AUD-089 transaction effects remain to be closed. T0 composite material may contain amino-acid-bearing constituents, but only valid enabled D5/D6 routes make a fraction usable; this does not create a founder-only post-T0 rule.
 
 This approval does not claim an exact recipe, complete synthesis network, runtime implementation, executed tests or M1 viability.
+
+
+
+### BCC94 shared-accounting applicability clarification — 2026-12-07
+
+The approved staged-hybrid nitrogen, orthophosphate-primary phosphorus, cysteine-primary reduced-sulfur, selective amino-acid and T0-composite directions were checked against the BCC93 shared mass-fraction extension. BCC93 is applicable to complete heterogeneous physical mixtures, not chemical reaction balancing for the chemically defined source species. Exact chemical identities/forms, compositions and sourced molar-mass bases where needed remain unselected; no chemical mass↔mole conversion is inferred. See BCC94.

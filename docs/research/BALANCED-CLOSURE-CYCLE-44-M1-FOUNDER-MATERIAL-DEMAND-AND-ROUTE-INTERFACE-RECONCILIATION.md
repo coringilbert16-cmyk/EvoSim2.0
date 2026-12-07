@@ -81,3 +81,9 @@ Only then can finite T0 and environmental amounts, ATP reserve and the first-act
 ## 7. Non-claims
 
 This reconciliation does not choose the 20-source external recipe, N/P/S assimilation routes, D-form PG sources/conversions, lipid recipe, R9/R10 chemistry, material quantities, ATP costs, kinetics, founder reserve, or viability horizon. No route is executable and no M1 organism is claimed to run.
+
+
+
+### BCC94 source accounting applicability — 2026-12-07
+
+The approved source directions do not yet constitute exact material-definition or route instances. BCC93's heterogeneous mass-fraction accounting applies only to fully characterized physical mixtures; it does not provide elemental reaction balancing or mass↔mole conversion for chemically defined source materials. Founder target-demand selection and exact pinned source definitions/forms remain prerequisites to route-specific D5 work. See BCC94.
