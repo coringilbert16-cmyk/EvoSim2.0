@@ -1381,3 +1381,8 @@ The shared transformation contract now supports two or more distinct material id
 ### BCC127 — D3 electrochemical work derivation
 
 D3's snapshot-bound proton electrochemical driving-force evidence can now derive the work released by a proposed outward proton amount as `W = Δμ × n(H⁺)`, returned in joules. Stale snapshot, provisional/unfavourable evidence and non-positive amounts fail closed. This is a derived quantity only; it is not yet an authoritative energy reserve or a committed state debit. D3 execution remains blocked until a quantity-bearing gradient-energy reserve is represented and atomically debited with both material transfers. CI run 47918247695 passed formatting, Clippy, 337 workspace tests and GUI typecheck/build. See [BCC127](research/BALANCED-CLOSURE-CYCLE-127-D3-ELECTROCHEMICAL-WORK-DERIVATION.md).
+
+
+### BCC128 — D3 gradient-energy ownership and atomic debit
+
+Specified the missing authoritative owner and fail-closed commit boundary for D3's BCC127-derived electrochemical work. The reserve must be finite, joule-denominated, organism/profile/proton/snapshot pinned, and explicitly initialized or derived from evidence; it is not ATP or a generic energy source. A single D3 commit must debit lactate, proton and gradient-energy reserve while crediting both exact materials to the same local aqueous phase. Stale driving-force evidence must be refreshed after every successful export. This is a contract specification only: runtime energy ownership, candidate staging, and acceptance tests remain open. See [BCC128](research/BALANCED-CLOSURE-CYCLE-128-D3-GRADIENT-ENERGY-OWNERSHIP-AND-ATOMIC-DEBIT.md).
