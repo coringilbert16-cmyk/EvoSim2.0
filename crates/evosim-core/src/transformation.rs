@@ -2011,7 +2011,7 @@ mod tests {
                 ElementalMassFraction::new("C", MaterialMassFraction::new(carbon).unwrap()).unwrap(),
                 ElementalMassFraction::new("H", MaterialMassFraction::new(hydrogen).unwrap()).unwrap(),
                 ElementalMassFraction::new("O", MaterialMassFraction::new(oxygen).unwrap()).unwrap(),
-            ]).unwrap()
+            ], "source:elemental-mass-regression", "directly declared synthetic regression composition").unwrap()
         };
         let chemical = |id: &str, name: &str, composition: ElementalMassComposition| {
             MaterialDefinition::new(MaterialDefinitionId::new(id).unwrap(), 1, name).unwrap()
