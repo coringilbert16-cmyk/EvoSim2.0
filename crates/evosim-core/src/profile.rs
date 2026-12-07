@@ -403,7 +403,7 @@ mod tests {
         let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
             .with_transformations(vec![definition]).unwrap()
             .with_required_transformations(vec![requirement.clone()]).unwrap();
-        assert_eq!(profile.required_transformations(), &[requirement.clone()]);
+        assert_eq!(profile.required_transformations(), std::slice::from_ref(&requirement));
         assert_eq!(
             TransformationRequirement::new(requirement.definition_id().clone(), 0).unwrap_err(),
             ProfileCatalogError::ZeroTransformationVersion,
