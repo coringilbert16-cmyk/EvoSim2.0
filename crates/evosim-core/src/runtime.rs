@@ -1463,6 +1463,9 @@ impl fmt::Display for RuntimeStateError {
             Self::EnvironmentalPhaseAllocationAmbiguous => f.write_str("environmental material effect cannot select one explicit phase allocation for this material"),
             Self::EnvironmentalPhaseAllocationUnresolved => f.write_str("phase-qualified environmental effect requires a complete reconciled patch phase partition"),
             Self::EnvironmentalOutputPhaseUnresolved => f.write_str("environmental output cannot be assigned to a phase because no phase destination is declared"),
+            Self::PhaseVolumeLedgerUnresolved => f.write_str("a supported phase-volume effect requires an explicitly resolved patch phase-volume ledger and category"),
+            Self::PhaseVolumeEffectUnresolved => f.write_str("an unresolved required phase-volume effect blocks quantitative occupancy evaluation"),
+            Self::PhaseVolumeUnderflow => f.write_str("phase-volume effect would make a represented occupancy category negative"),
             Self::AmbiguousStructureOwner => f.write_str("structure effect resolves to more than one organism owner"),
             Self::EmptyStructureComposition => f.write_str("a structure composition cannot become empty without an explicit absent-composition state"),
         }
