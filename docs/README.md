@@ -307,3 +307,6 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC88 D1 volume/occupancy boundary:** Specialized D1 rejects unsupported phase-volume effect records rather than silently dropping them or inferring volume from molar uptake. The occupancy audit confirms organism patch membership is not volumetric occupancy. CI #2233 passed 282 tests and GUI checks. See `BALANCED-CLOSURE-CYCLE-88-D1-VOLUME-OCCUPANCY-AUDIT.md`.
+
+
+**BCC89 D1 transport extent:** D1's current evaluator checks prerequisites but does not calculate quantitative flux from its response-law reference. The proposal amount is externally supplied derived evidence, bounded by free substrate. Predictive transport remains open pending an approved executable law. See `BALANCED-CLOSURE-CYCLE-89-D1-TRANSPORT-EXTENT-AUDIT.md`.
