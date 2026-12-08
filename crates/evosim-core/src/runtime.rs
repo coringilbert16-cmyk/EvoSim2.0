@@ -2742,6 +2742,17 @@ mod tests {
         assert_eq!(versioned.value(), &before);
         assert!(versioned.transactions().transactions().is_empty());
         let valid_transaction = make_transaction(&request, &execution, true);
+        let mut bypass_state = versioned.clone();
+        let mut bypass_request = request.clone();
+        let mut bypass_execution = execution.clone();
+        let bypass_transaction = make_transaction(&bypass_request, &bypass_execution, true);
+        assert_eq!(
+            bypass_state.commit(
+                &basis, resulting.clone(), before.clone(), &mut bypass_request,
+                &mut bypass_execution, bypass_transaction,
+            ),
+            Err(AtomicCommitError::SpecializedCommitRequired),
+        );
         versioned.commit_bounded_resource_pool_transfer_candidate(
             &basis, resulting, &organism_id,
             InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
