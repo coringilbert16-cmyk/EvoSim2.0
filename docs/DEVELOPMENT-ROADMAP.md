@@ -1785,3 +1785,8 @@ Restricted low-level adaptive refinement/coarsening mutation and candidate-build
 ## Adaptive-resolution checkpoint — basis-explicit bounded compositions (2026-12-08)
 
 Added a non-operational `BoundedQuantityComposition` representation with explicit amount/mass/count basis, joint simplex fraction bounds, exact material identity/version, complete/partial characterization and unresolved remainder. Tests cover amount/count representation and validation. It deliberately does not convert between bases or enter the existing mass-only feasible-set verifier. Exact code head `d04e390efe5d8f3d76e5c2ca703875101a7eee7e` passed CI [48184790073](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184790073), Rust fmt/Clippy/workspace tests and GUI typecheck/build. Next: add basis-specific conservation evidence and wire only the proven basis into refinement/coarsening transactions.
+
+
+## Adaptive-resolution checkpoint — amount/count composition retained by pools (2026-12-08)
+
+Added an evidence-backed basis-explicit composition slot to AdaptiveMaterialPool. Its amount/mass/count basis must match the pool's absolute total. Existing mass refinement explicitly rejects the generic composition until a basis-specific proof exists; no silent conversion occurs. Tests cover amount/count retention, basis mismatch and rejection by mass refinement. Exact code head `4e8d4fd5b6833b8e8df18247dd1746d1ba70b167` passed CI [48185218024](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185218024). Next: basis-specific conservation/refinement proof and transaction integration.
