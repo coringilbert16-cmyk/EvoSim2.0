@@ -2208,6 +2208,84 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
 }
 
 #[test]
+fn public_generic_identity_preserving_acquisition_debits_atp_in_the_same_commit() {
+    let mut fixture = fixture_with_product_stock_and_atp(false, 1.0);
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_environment_to_acquired_identity_with_atp(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:identity-atp").unwrap();
+    let mut request = request(
+        "request:identity-atp-acquisition",
+        "mvs.test.environment_to_acquired_identity_atp",
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:identity-atp-acquisition", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:identity-atp-acquisition").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-source-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-material-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-uptake-debit").unwrap(),
+        ],
+        vec!["conservation:identity-preserving-atp-coupled-acquisition".to_owned()],
+        resulting.as_str(),
+        "evidence:identity-atp-acquisition",
+        "order:identity-atp-acquisition",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let material = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis, quantity,
+        vec![TransformationInputEffect::new(
+            "environment-source", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-destination", format!("{ORGANISM}/acquired"), material, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), Some(&format!("{ORGANISM}/atp")), None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    assert_eq!(
+        fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.9).unwrap(),
+    );
+    let AcquiredMaterialContents::Present(acquired) = fixture.state.runtime_state().organisms()[0]
+        .materials().acquired_material().contents() else {
+        panic!("D4 uptake credits one authoritative acquired-material inventory");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), LACTATE);
+    assert_eq!(acquired[0].quantity(), quantity);
+    let patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        patch.phase_material_inventories().unwrap().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+    );
+}
+
+#[test]
 fn public_generic_transformation_dispatcher_binds_and_commits_explicit_atp_owner() {
     let mut fixture = fixture();
     let profile = ProfileId::new(PROFILE).unwrap();
