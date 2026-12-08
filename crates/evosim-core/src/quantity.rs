@@ -17,6 +17,7 @@ pub enum QuantityError {
     IncompatibleBasis,
     InvalidFraction,
     InvertedInterval,
+    AvailabilityExceedsCapacity,
 }
 
 impl fmt::Display for QuantityError {
@@ -29,6 +30,7 @@ impl fmt::Display for QuantityError {
             Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
             Self::InvalidFraction => f.write_str("quantity allocation fraction must be finite and within [0, 1]"),
             Self::InvertedInterval => f.write_str("quantity interval minimum must not exceed its maximum"),
+            Self::AvailabilityExceedsCapacity => f.write_str("minimum available quantity exceeds maximum capacity"),
         }
     }
 }
@@ -188,6 +190,132 @@ impl ConcentrationMolPerCubicMetre {
     }
 }
 
+/// Closed interval for molar concentration. Bounds use the canonical mol/m^3
+/// basis and are not interchangeable with mass concentration or activity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ConcentrationInterval {
+    minimum: ConcentrationMolPerCubicMetre,
+    maximum: ConcentrationMolPerCubicMetre,
+}
+
+impl ConcentrationInterval {
+    pub fn new(
+        minimum: ConcentrationMolPerCubicMetre,
+        maximum: ConcentrationMolPerCubicMetre,
+    ) -> Result<Self, QuantityError> {
+        if minimum.value() > maximum.value() {
+            return Err(QuantityError::InvertedInterval);
+        }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> ConcentrationMolPerCubicMetre { self.minimum }
+    pub const fn maximum(self) -> ConcentrationMolPerCubicMetre { self.maximum }
+
+    /// Derive an enclosing concentration interval from amount and volume
+    /// intervals. The lower concentration uses minimum amount / maximum
+    /// volume; the upper uses maximum amount / minimum volume. Volume must be
+    /// strictly positive throughout the interval. No free fraction or
+    /// chemical activity is inferred from total amount.
+    pub fn from_amount_and_volume_bounds(
+        amount: MaterialQuantityInterval,
+        minimum_volume: VolumeCubicMetre,
+        maximum_volume: VolumeCubicMetre,
+    ) -> Result<Self, QuantityError> {
+        let (MaterialQuantity::Amount(minimum_amount), MaterialQuantity::Amount(maximum_amount)) =
+            (amount.minimum(), amount.maximum()) else {
+                return Err(QuantityError::IncompatibleBasis);
+            };
+        if minimum_volume.value() <= 0.0 || maximum_volume.value() <= 0.0 {
+            return Err(QuantityError::NonPositive);
+        }
+        if minimum_volume.value() > maximum_volume.value() {
+            return Err(QuantityError::InvertedInterval);
+        }
+        let minimum = minimum_amount.value() / maximum_volume.value();
+        let maximum = maximum_amount.value() / minimum_volume.value();
+        Self::new(
+            ConcentrationMolPerCubicMetre::new(minimum)?,
+            ConcentrationMolPerCubicMetre::new(maximum)?,
+        )
+    }
+}
+
+/// Positive dimensionless chemical activity relative to an explicitly
+/// selected standard state. It is not a concentration and is never derived
+/// from concentration without a profile-owned activity model.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct ChemicalActivity(f64);
+
+impl ChemicalActivity {
+    pub fn new(value: f64) -> Result<Self, QuantityError> {
+        if !value.is_finite() { return Err(QuantityError::NonFinite); }
+        if value <= 0.0 { return Err(QuantityError::NonPositive); }
+        Ok(Self(value))
+    }
+
+    pub const fn value(self) -> f64 { self.0 }
+}
+
+/// Closed positive interval for a dimensionless chemical activity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ChemicalActivityInterval {
+    minimum: ChemicalActivity,
+    maximum: ChemicalActivity,
+}
+
+impl ChemicalActivityInterval {
+    pub fn new(minimum: ChemicalActivity, maximum: ChemicalActivity) -> Result<Self, QuantityError> {
+        if minimum.value() > maximum.value() { return Err(QuantityError::InvertedInterval); }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> ChemicalActivity { self.minimum }
+    pub const fn maximum(self) -> ChemicalActivity { self.maximum }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActivityGradientDirection {
+    DefinitelyInward,
+    DefinitelyOutward,
+    NoGradient,
+    Indeterminate,
+}
+
+/// Interval-valued external/internal activity gradient. Direction is only
+/// asserted when the two intervals are strictly ordered; overlapping bounds
+/// remain indeterminate rather than being collapsed to their midpoints.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ChemicalActivityGradientInterval {
+    external: ChemicalActivityInterval,
+    internal: ChemicalActivityInterval,
+}
+
+impl ChemicalActivityGradientInterval {
+    pub const fn new(
+        external: ChemicalActivityInterval,
+        internal: ChemicalActivityInterval,
+    ) -> Self { Self { external, internal } }
+
+    pub const fn external(self) -> ChemicalActivityInterval { self.external }
+    pub const fn internal(self) -> ChemicalActivityInterval { self.internal }
+
+    pub fn direction(self) -> ActivityGradientDirection {
+        if self.external.minimum().value() > self.internal.maximum().value() {
+            ActivityGradientDirection::DefinitelyInward
+        } else if self.external.maximum().value() < self.internal.minimum().value() {
+            ActivityGradientDirection::DefinitelyOutward
+        } else if self.external.minimum().value() == self.external.maximum().value()
+            && self.internal.minimum().value() == self.internal.maximum().value()
+            && self.external.minimum().value() == self.internal.minimum().value()
+        {
+            ActivityGradientDirection::NoGradient
+        } else {
+            ActivityGradientDirection::Indeterminate
+        }
+    }
+}
+
 /// Explicit basis for a material inventory quantity.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum MaterialQuantity {
@@ -285,6 +413,55 @@ pub enum MaterialQuantityBasis {
 pub struct MaterialQuantityInterval {
     minimum: MaterialQuantity,
     maximum: MaterialQuantity,
+}
+
+/// Relationship between an interval-valued available quantity and an
+/// interval-valued storage/supply capacity. Bounds are treated as enclosing
+/// possibilities; no correlation is inferred between the two intervals.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AvailabilityCapacityStatus {
+    GuaranteedWithinCapacity,
+    PotentiallyWithinCapacity,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MaterialAvailabilityCapacity {
+    available: MaterialQuantityInterval,
+    capacity: MaterialQuantityInterval,
+    status: AvailabilityCapacityStatus,
+}
+
+impl MaterialAvailabilityCapacity {
+    pub fn new(
+        available: MaterialQuantityInterval,
+        capacity: MaterialQuantityInterval,
+    ) -> Result<Self, QuantityError> {
+        if available.minimum().basis() != capacity.minimum().basis() {
+            return Err(QuantityError::IncompatibleBasis);
+        }
+        if !material_quantity_leq(available.minimum(), capacity.maximum())? {
+            return Err(QuantityError::AvailabilityExceedsCapacity);
+        }
+        let status = if material_quantity_leq(available.maximum(), capacity.minimum())? {
+            AvailabilityCapacityStatus::GuaranteedWithinCapacity
+        } else {
+            AvailabilityCapacityStatus::PotentiallyWithinCapacity
+        };
+        Ok(Self { available, capacity, status })
+    }
+
+    pub const fn available(self) -> MaterialQuantityInterval { self.available }
+    pub const fn capacity(self) -> MaterialQuantityInterval { self.capacity }
+    pub const fn status(self) -> AvailabilityCapacityStatus { self.status }
+}
+
+fn material_quantity_leq(left: MaterialQuantity, right: MaterialQuantity) -> Result<bool, QuantityError> {
+    match (left, right) {
+        (MaterialQuantity::Amount(a), MaterialQuantity::Amount(b)) => Ok(a.value() <= b.value()),
+        (MaterialQuantity::Mass(a), MaterialQuantity::Mass(b)) => Ok(a.value() <= b.value()),
+        (MaterialQuantity::Count(a), MaterialQuantity::Count(b)) => Ok(a <= b),
+        _ => Err(QuantityError::IncompatibleBasis),
+    }
 }
 
 impl MaterialQuantityInterval {
@@ -475,6 +652,100 @@ mod tests {
             ConcentrationMolPerCubicMetre::from_mol_per_litre(f64::MAX),
             Err(QuantityError::Overflow)
         );
+    }
+
+    #[test]
+    fn concentration_interval_propagates_amount_and_volume_bounds_monotonically() {
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+        ).unwrap();
+        let interval = ConcentrationInterval::from_amount_and_volume_bounds(
+            amount, VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ).unwrap();
+        assert_eq!(interval.minimum().value(), 1.0);
+        assert_eq!(interval.maximum().value(), 4.0);
+    }
+
+    #[test]
+    fn concentration_interval_rejects_wrong_basis_and_nonpositive_volume() {
+        let mass = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(ConcentrationInterval::from_amount_and_volume_bounds(
+            mass, VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ), Err(QuantityError::IncompatibleBasis));
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(ConcentrationInterval::from_amount_and_volume_bounds(
+            amount, VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(1.0).unwrap(),
+        ), Err(QuantityError::NonPositive));
+    }
+
+    #[test]
+    fn activity_gradient_requires_separated_bounds_for_directional_certainty() {
+        let activity = |value| ChemicalActivity::new(value).unwrap();
+        let interval = |minimum, maximum| ChemicalActivityInterval::new(activity(minimum), activity(maximum)).unwrap();
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.8, 0.9), interval(0.2, 0.4)).direction(),
+            ActivityGradientDirection::DefinitelyInward,
+        );
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.1, 0.2), interval(0.5, 0.8)).direction(),
+            ActivityGradientDirection::DefinitelyOutward,
+        );
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.4, 0.4), interval(0.4, 0.4)).direction(),
+            ActivityGradientDirection::NoGradient,
+        );
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.3, 0.7), interval(0.5, 0.8)).direction(),
+            ActivityGradientDirection::Indeterminate,
+        );
+    }
+
+    #[test]
+    fn availability_capacity_distinguishes_guaranteed_and_uncertain_bounds() {
+        let interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap();
+        let guaranteed = MaterialAvailabilityCapacity::new(interval(2.0, 3.0), interval(4.0, 5.0)).unwrap();
+        assert_eq!(guaranteed.status(), AvailabilityCapacityStatus::GuaranteedWithinCapacity);
+        let uncertain = MaterialAvailabilityCapacity::new(interval(2.0, 4.0), interval(3.0, 5.0)).unwrap();
+        assert_eq!(uncertain.status(), AvailabilityCapacityStatus::PotentiallyWithinCapacity);
+        assert_eq!(uncertain.available(), interval(2.0, 4.0));
+        assert_eq!(uncertain.capacity(), interval(3.0, 5.0));
+    }
+
+    #[test]
+    fn availability_capacity_rejects_impossible_and_incompatible_bounds() {
+        let amount_interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            MaterialAvailabilityCapacity::new(amount_interval(6.0, 7.0), amount_interval(3.0, 5.0)),
+            Err(QuantityError::AvailabilityExceedsCapacity),
+        );
+        let mass_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            MaterialAvailabilityCapacity::new(amount_interval(1.0, 2.0), mass_interval),
+            Err(QuantityError::IncompatibleBasis),
+        );
+        let count_interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Count(minimum), MaterialQuantity::Count(maximum),
+        ).unwrap();
+        let count_capacity = MaterialAvailabilityCapacity::new(
+            count_interval(2, 4), count_interval(4, 8),
+        ).unwrap();
+        assert_eq!(count_capacity.status(), AvailabilityCapacityStatus::GuaranteedWithinCapacity);
     }
 
     #[test]

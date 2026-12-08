@@ -18,7 +18,10 @@ use crate::{
     },
     material::MaterialInventoryEntry,
     resolution::{AdaptiveMaterialPool, BoundedMixedResolutionPool, MixedResolutionPool},
-    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
+    quantity::{
+        AmountOfSubstanceMol, AvailabilityCapacityStatus, MaterialAvailabilityCapacity,
+        MaterialQuantity, MaterialQuantityInterval, QuantityError, VolumeCubicMetre,
+    },
 };
 
 fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
@@ -321,6 +324,33 @@ impl ProductInventoryCapacity {
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
     pub fn maximum_amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.maximum_amount }
+
+    /// Compare an interval-valued available product stock against this
+    /// profile-pinned capacity. Unresolved capacity evidence remains unresolved;
+    /// a range that only partly fits is reported as potentially compatible,
+    /// not silently treated as guaranteed safe.
+    pub fn assess_available_amount(
+        &self,
+        available: MaterialQuantityInterval,
+    ) -> Result<Option<MaterialAvailabilityCapacity>, ResourcePoolError> {
+        let (MaterialQuantity::Amount(_), MaterialQuantity::Amount(_)) =
+            (available.minimum(), available.maximum()) else {
+                return Err(ResourcePoolError::ProductCapacityQuantityBasisMismatch);
+            };
+        let Some(maximum) = self.maximum_amount.value().copied() else {
+            return Ok(None);
+        };
+        let capacity = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(maximum), MaterialQuantity::Amount(maximum),
+        ).map_err(|_| ResourcePoolError::ProductCapacityQuantityBasisMismatch)?;
+        MaterialAvailabilityCapacity::new(available, capacity)
+            .map(Some)
+            .map_err(|error| match error {
+                QuantityError::AvailabilityExceedsCapacity => ResourcePoolError::ProductStockExceedsCapacity,
+                QuantityError::IncompatibleBasis => ResourcePoolError::ProductCapacityQuantityBasisMismatch,
+                _ => ResourcePoolError::ProductCapacityQuantityBasisMismatch,
+            })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -373,8 +403,11 @@ impl OrganismProductInventory {
                 let MaterialQuantity::Amount(stock) = entry.quantity() else {
                     return Err(ResourcePoolError::ProductCapacityQuantityBasisMismatch);
                 };
-                if let Some(maximum) = limit.maximum_amount().value() {
-                    if stock.value() > maximum.value() {
+                let stock_interval = MaterialQuantityInterval::new(
+                    MaterialQuantity::Amount(stock), MaterialQuantity::Amount(stock),
+                ).map_err(|_| ResourcePoolError::ProductCapacityQuantityBasisMismatch)?;
+                if let Some(assessment) = limit.assess_available_amount(stock_interval)? {
+                    if assessment.status() != AvailabilityCapacityStatus::GuaranteedWithinCapacity {
                         return Err(ResourcePoolError::ProductStockExceedsCapacity);
                     }
                 }
@@ -3350,6 +3383,33 @@ mod tests {
         .is_ok());
     }
 
+
+    #[test]
+    fn product_capacity_assesses_interval_stock_as_guaranteed_or_uncertain() {
+        let profile = ProfileId::new("profile:interval-product-capacity").unwrap();
+        let material = MaterialDefinitionId::new("material:bounded-product").unwrap();
+        let capacity = ProductInventoryCapacity::new(
+            material, 1,
+            evidence(&profile, "mol", ParameterStatus::Approved, AmountOfSubstanceMol::new(1.0).unwrap()),
+            &profile,
+        ).unwrap();
+        let interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            capacity.assess_available_amount(interval(0.5, 0.8)).unwrap().unwrap().status(),
+            AvailabilityCapacityStatus::GuaranteedWithinCapacity,
+        );
+        assert_eq!(
+            capacity.assess_available_amount(interval(0.5, 1.2)).unwrap().unwrap().status(),
+            AvailabilityCapacityStatus::PotentiallyWithinCapacity,
+        );
+        assert_eq!(
+            capacity.assess_available_amount(interval(1.1, 1.2)),
+            Err(ResourcePoolError::ProductStockExceedsCapacity),
+        );
+    }
 
     #[test]
     fn organism_material_rebuilds_preserve_the_d3_gradient_energy_reserve() {
