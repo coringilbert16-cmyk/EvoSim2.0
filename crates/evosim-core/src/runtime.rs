@@ -2832,6 +2832,37 @@ mod tests {
         assert!(bad_conservation_execution.events().is_empty());
 
         let valid_transaction = make_transaction(&request, &execution, true, organism_id.as_str(), state_change, conservation);
+
+        let source_organism = versioned.value().organisms()[0].clone();
+        let occupied_resources = source_organism.materials().resources().with_pool_contents(
+            InternalResourceType::AminoAcidBuildingBlocks,
+            ResourcePoolContents::Present(vec![inventory_entry(
+                "material:occupied-destination",
+                MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+            )]),
+        ).unwrap();
+        let occupied_materials = source_organism.materials().with_resources(occupied_resources).unwrap();
+        let occupied_organism = source_organism.with_materials(occupied_materials).unwrap();
+        let mut occupied_runtime = SimulationRuntimeState::new(world());
+        occupied_runtime.register_organism(occupied_organism).unwrap();
+        let mut occupied_state = VersionedState::new(basis.clone(), occupied_runtime);
+        let mut occupied_request = request.clone();
+        let mut occupied_execution = execution.clone();
+        let occupied_transaction = make_transaction(
+            &occupied_request, &occupied_execution, true, organism_id.as_str(), state_change, conservation,
+        );
+        assert_eq!(
+            occupied_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut occupied_request, &mut occupied_execution, occupied_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::Candidate(RuntimeStateError::OwnerInventoryUnresolved)),
+        );
+        assert!(occupied_state.transactions().transactions().is_empty());
+        assert!(occupied_request.outcome_history().is_empty());
+        assert!(occupied_execution.events().is_empty());
+
         let mut wrong_source_state = versioned.clone();
         let mut wrong_source_request = request.clone();
         let mut wrong_source_execution = execution.clone();
