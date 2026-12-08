@@ -22,6 +22,7 @@ pub mod profile;
 pub mod operation_execution;
 pub mod orthophosphate;
 pub mod pg_chemistry;
+pub mod pg_pathway;
 pub mod quantity;
 pub mod runtime;
 pub mod transaction;
