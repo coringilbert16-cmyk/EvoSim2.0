@@ -3603,7 +3603,7 @@ fn public_d1_acquisition_updates_identified_material_inside_mixed_r6_and_preserv
         mixed.identified()[0].quantity(),
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.625).unwrap()),
     );
-    assert_eq!(mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
     assert_eq!(mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
     assert_eq!(mixed.characterization(), crate::material::CompositionCharacterization::Partial);
 
@@ -4192,7 +4192,7 @@ fn integrated_d1_d2_d3_pathway_preserves_unknown_mixed_r6_remainder() {
         .find(|entry| entry.material_id().as_str() == GLUCOSE)
         .expect("remaining identified glucose stays represented");
     assert_eq!(remaining_glucose.quantity(), mol(0.375));
-    assert_eq!(mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
     assert_eq!(mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
     assert_eq!(mixed.characterization(), crate::material::CompositionCharacterization::Partial);
     assert_eq!(
@@ -4335,7 +4335,7 @@ fn integrated_d1_d2_d3_pathway_preserves_unknown_mixed_r6_remainder() {
     let ResourcePoolContents::Mixed(final_mixed) = final_r6.contents() else {
         panic!("D3 export must preserve mixed R6");
     };
-    assert_eq!(final_mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(final_mixed.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
     assert_eq!(final_mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
     assert_eq!(final_mixed.characterization(), crate::material::CompositionCharacterization::Partial);
     assert_eq!(
