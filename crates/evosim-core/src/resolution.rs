@@ -14,7 +14,7 @@ use crate::{
     },
     quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
 };
-use std::collections::HashSet;
+use std::{collections::HashSet, sync::Arc};
 
 /// Extensible representation granularity, ordered from coarse to fine.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -376,6 +376,36 @@ pub struct BoundedMixedResolutionPool {
     joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
     information: ResolutionInformationRecord,
+    partition_lineage: Option<Arc<BoundedPoolPartitionLineage>>,
+}
+
+/// Shared lineage carried by both materialized destination pools after a split.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedPoolPartitionLineage {
+    partition_id: String,
+    source_total: MaterialQuantityInterval,
+    source_unresolved_remainder: MaterialQuantityInterval,
+    first_fraction_bits: u64,
+    second_fraction_bits: u64,
+}
+
+impl BoundedPoolPartitionLineage {
+    pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub const fn source_unresolved_remainder(&self) -> MaterialQuantityInterval { self.source_unresolved_remainder }
+    pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
+    pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundedPoolPartitionError {
+    InvalidPartitionId,
+    InvalidFraction,
+    Quantity(QuantityError),
+}
+
+impl From<QuantityError> for BoundedPoolPartitionError {
+    fn from(error: QuantityError) -> Self { Self::Quantity(error) }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -415,6 +445,7 @@ impl BoundedMixedResolutionPool {
             joint_composition: proposal.joint_composition,
             evidence: proposal.evidence,
             information: proposal.information,
+            partition_lineage: None,
         })
     }
 
@@ -425,6 +456,95 @@ impl BoundedMixedResolutionPool {
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+
+    /// Split this persistent bounded mixed pool into two destination pools.
+    /// Every absolute constituent interval and the unresolved remainder use the
+    /// same exact fraction/complement. Both outputs retain the same joint
+    /// composition and share one Arc-backed lineage record.
+    pub fn partition(
+        &self,
+        partition_id: impl Into<String>,
+        first_fraction: f64,
+    ) -> Result<(Self, Self), BoundedPoolPartitionError> {
+        let partition_id = partition_id.into();
+        if partition_id.trim().is_empty() {
+            return Err(BoundedPoolPartitionError::InvalidPartitionId);
+        }
+        if !first_fraction.is_finite()
+            || !(0.0..=1.0).contains(&first_fraction)
+            || first_fraction == 0.0
+            || first_fraction == 1.0
+        {
+            return Err(BoundedPoolPartitionError::InvalidFraction);
+        }
+        let second_fraction = 1.0 - first_fraction;
+        let scale = |quantity: MaterialQuantityInterval, fraction: f64| {
+            quantity.checked_scale_fraction_interval(fraction, fraction)
+                .map_err(BoundedPoolPartitionError::Quantity)
+        };
+        let first_total = scale(self.source_total, first_fraction)?;
+        let second_total = scale(self.source_total, second_fraction)?;
+        let first_remainder = scale(self.unresolved_remainder, first_fraction)?;
+        let second_remainder = scale(self.unresolved_remainder, second_fraction)?;
+        let first_allocations = self.allocations.iter().map(|allocation| {
+            Ok(BoundedMaterialAllocation {
+                material_id: allocation.material_id.clone(),
+                material_version: allocation.material_version,
+                quantity: scale(allocation.quantity, first_fraction)?,
+            })
+        }).collect::<Result<Vec<_>, BoundedPoolPartitionError>>()?;
+        let second_allocations = self.allocations.iter().map(|allocation| {
+            Ok(BoundedMaterialAllocation {
+                material_id: allocation.material_id.clone(),
+                material_version: allocation.material_version,
+                quantity: scale(allocation.quantity, second_fraction)?,
+            })
+        }).collect::<Result<Vec<_>, BoundedPoolPartitionError>>()?;
+        let lineage = Arc::new(BoundedPoolPartitionLineage {
+            partition_id,
+            source_total: self.source_total,
+            source_unresolved_remainder: self.unresolved_remainder,
+            first_fraction_bits: first_fraction.to_bits(),
+            second_fraction_bits: second_fraction.to_bits(),
+        });
+        let information_for = |remainder| {
+            ResolutionInformationRecord::new(
+                self.information.source_resolution(),
+                self.information.target_resolution(),
+                self.allocations.len(),
+                remainder,
+                self.characterization,
+                self.information.identity_availability(),
+                self.information.effect(),
+                self.evidence.clone(),
+            ).with_previous(Some(self.information.clone()))
+        };
+        let first = Self {
+            source_total: first_total,
+            allocations: first_allocations,
+            unresolved_remainder: first_remainder,
+            characterization: self.characterization,
+            joint_composition: self.joint_composition.clone(),
+            evidence: self.evidence.clone(),
+            information: information_for(first_remainder),
+            partition_lineage: Some(Arc::clone(&lineage)),
+        };
+        let second = Self {
+            source_total: second_total,
+            allocations: second_allocations,
+            unresolved_remainder: second_remainder,
+            characterization: self.characterization,
+            joint_composition: self.joint_composition.clone(),
+            evidence: self.evidence.clone(),
+            information: information_for(second_remainder),
+            partition_lineage: Some(lineage),
+        };
+        Ok((first, second))
+    }
+
+    pub fn partition_lineage(&self) -> Option<&BoundedPoolPartitionLineage> {
+        self.partition_lineage.as_deref()
+    }
 
     /// Coarsening is lossless with respect to the retained uncertainty model:
     /// it returns the same total, composition bounds, remainder and evidence.
@@ -445,6 +565,7 @@ impl BoundedMixedResolutionPool {
             unresolved_remainder: self.unresolved_remainder,
             joint_composition: self.joint_composition.clone(),
             information,
+            partition_lineage: self.partition_lineage.clone(),
         }
     }
 }
@@ -459,6 +580,7 @@ pub struct BoundedAggregatePool {
     unresolved_remainder: MaterialQuantityInterval,
     joint_composition: BoundedComposition,
     information: ResolutionInformationRecord,
+    partition_lineage: Option<Arc<BoundedPoolPartitionLineage>>,
 }
 impl BoundedAggregatePool {
     pub const fn total(&self) -> MaterialQuantityInterval { self.total }
@@ -468,6 +590,7 @@ impl BoundedAggregatePool {
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+    pub fn partition_lineage(&self) -> Option<&BoundedPoolPartitionLineage> { self.partition_lineage.as_deref() }
 }
 
 /// A resource pool with identified material entries plus a separately
