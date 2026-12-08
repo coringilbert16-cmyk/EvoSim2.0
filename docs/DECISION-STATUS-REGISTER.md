@@ -1793,3 +1793,8 @@ Proof-bound aggregate chemistry ports now declare typed `TransformationAccountin
 ## BCC162 status update — candidate-runtime owner resolution (2026-12-08)
 
 Proof-bound aggregate input/output ports now resolve read-only to authoritative runtime owners using typed accounting locations. A mismatched owner class is rejected, with tests for success and rejection. Exact commit `62ed47db4981614fdb88b51aab24f7170a95a6e3` passed push CI run 48168755254 (Rust engine and GUI typecheck/build). This does not stage or publish effects. Exact inventory stock/quantity validation, run-pinned profile/catalog authorization, derived joint-feasible-set representation, energy/cofactor/phase-volume validation, candidate mutation and atomic rollback remain unresolved. M1 remains paused.
+
+
+## BCC162 status update — exact derived-composition class (2026-12-08)
+
+A proof-carrying exact derived-composition path now exists for one-to-one, bijective mappings with exact unit mass yield and unique output identities. It preserves the original bounded simplex and correlations by relabeling constituent identities; it preserves partial unknown remainder unchanged. Non-bijective/split/colliding mappings fail closed with `NotExactlyRepresentable`. Exact commit `64b6bd841fb48f98accfc6b167b7085997f8a68d` passed push and pull-request CI runs 48169309031 and 48169324335 (Rust engine and GUI typecheck/build). This does not yet materialize a runtime pool or enable execution. M1 remains paused.
