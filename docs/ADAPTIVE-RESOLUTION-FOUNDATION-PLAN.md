@@ -889,3 +889,12 @@ A read-only resolver now accepts only a proof-bound `VerifiedAggregateChemicalEf
 Exact commit `62ed47db4981614fdb88b51aab24f7170a95a6e3` passed push CI run [48168755254](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48168755254): Rust engine and GUI typecheck/build both succeeded.
 
 **Boundary remains non-executable:** owner resolution does not yet verify exact material stock/quantity against each inventory, authorize the definition against the run-pinned profile/catalog, validate energy/cofactor/phase-volume ledgers, stage aggregate inventory mutations, or atomically publish them. Exact derived joint-feasible-set representation remains unresolved; independent marginal reconstruction is prohibited.
+
+
+## BCC162 exact derived-composition checkpoint — 2026-12-08
+
+The feasible-set proof now exposes `derive_exact_output_composition`, which returns a proof-carrying derived composition only for a bijective mapping with exactly one output per identified source constituent, exact unit mass yield, and unique output material identities. It relabels the source constituent fractions without changing any bounds, so the same composition simplex and all shared correlations are preserved exactly; the partial unknown remainder remains unchanged. Non-bijective, split-output, non-unit-yield, or output-collision mappings fail with `NotExactlyRepresentable` rather than being rebuilt from marginal intervals.
+
+Tests prove the exact one-to-one case preserves source fractions, characterization, unresolved remainder and proof lineage, and that two source constituents coalescing into one output are rejected by this narrow representation path. Exact commit `64b6bd841fb48f98accfc6b167b7085997f8a68d` passed both push and pull-request CI: [48169309031](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48169309031) and [48169324335](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48169324335); Rust engine and GUI typecheck/build succeeded.
+
+**Limit:** this establishes an exact representability class, not runtime pool materialization or a general derived-polytope representation. It does not authorize operations or stage effects. The runtime adapter must consume this proof-carrying representation directly; it must not discard lineage.
