@@ -1203,6 +1203,64 @@ impl AdaptiveMaterialPool {
     }
     pub fn information(&self) -> Option<&ResolutionInformationRecord> { self.information.as_ref() }
 
+    /// Propose amount-of-substance refinement from a basis-matched joint
+    /// composition. Count-basis refinement remains unavailable until discrete
+    /// integer-lattice feasibility is implemented.
+    pub fn propose_amount_refinement(
+        &self,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &MaterialCatalog,
+    ) -> Result<BoundedQuantityRefinementProposal, BoundedRefinementError> {
+        if !policy.permits_level(self.resolution) {
+            return Err(BoundedRefinementError::CurrentResolutionOutsidePolicy);
+        }
+        if !policy.permits_refinement_from(self.resolution, ResolutionLevel::IdentifiedMaterial) {
+            return Err(BoundedRefinementError::RefinementNotPermitted);
+        }
+        let composition = self.quantity_composition.as_ref()
+            .ok_or(BoundedRefinementError::MissingQuantityComposition)?;
+        if composition.composition().basis() != MaterialQuantityBasis::AmountOfSubstance {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        }
+        let MaterialQuantity::Amount(total) = self.total_quantity else {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        };
+        let source_total = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(total),
+            MaterialQuantity::Amount(total),
+        ).map_err(BoundedRefinementError::Quantity)?;
+        let mut allocations = Vec::with_capacity(composition.composition().constituents().len());
+        for constituent in composition.composition().constituents() {
+            catalog.resolve_definition(constituent.material_id(), constituent.material_version())
+                .ok_or_else(|| BoundedRefinementError::UnknownMaterial {
+                    material_id: constituent.material_id().clone(),
+                    material_version: constituent.material_version(),
+                })?;
+            let fraction = constituent.fraction();
+            let quantity = source_total.checked_scale_fraction_interval(
+                fraction.minimum(), fraction.maximum(),
+            ).map_err(BoundedRefinementError::Quantity)?;
+            allocations.push(BoundedMaterialAllocation {
+                material_id: constituent.material_id().clone(),
+                material_version: constituent.material_version(),
+                quantity,
+            });
+        }
+        let remainder_fraction = composition.composition()
+            .unresolved_remainder_fraction()
+            .map_err(BoundedRefinementError::Composition)?;
+        let unresolved_remainder = source_total.checked_scale_fraction_interval(
+            remainder_fraction.minimum(), remainder_fraction.maximum(),
+        ).map_err(BoundedRefinementError::Quantity)?;
+        Ok(BoundedQuantityRefinementProposal {
+            source_total,
+            allocations,
+            unresolved_remainder,
+            composition: composition.composition().clone(),
+            evidence: composition.evidence().clone(),
+        })
+    }
+
     /// Propose uncertainty-aware refinement from jointly feasible fraction
     /// bounds. This is a pure proposal: no inventory is mutated. Constituent
     /// intervals are coupled and must not be summed as independent maxima.
@@ -1383,6 +1441,27 @@ pub enum BoundedRefinementError {
     UnknownMaterial { material_id: crate::identity::MaterialDefinitionId, material_version: u32 },
     Quantity(QuantityError),
     Composition(BoundedCompositionError),
+    MissingQuantityComposition,
+}
+
+/// Pure, amount-of-substance refinement proposal. Constituent and remainder
+/// intervals share one joint composition simplex and are not independently
+/// spendable without a downstream allocation proof.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedQuantityRefinementProposal {
+    source_total: MaterialQuantityInterval,
+    allocations: Vec<BoundedMaterialAllocation>,
+    unresolved_remainder: MaterialQuantityInterval,
+    composition: BoundedQuantityComposition,
+    evidence: CompositionEvidence,
+}
+
+impl BoundedQuantityRefinementProposal {
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub fn allocations(&self) -> &[BoundedMaterialAllocation] { &self.allocations }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub fn composition(&self) -> &BoundedQuantityComposition { &self.composition }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1972,6 +2051,87 @@ mod tests {
         assert_eq!(
             count.unresolved_remainder_fraction().unwrap(),
             BoundedQuantityFraction::new(0.0, 0.0).unwrap(),
+        );
+    }
+
+    #[test]
+    fn amount_basis_refinement_proposal_preserves_joint_allocations_and_remainder() {
+        let (catalog, a, b) = catalog();
+        let composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::AmountOfSubstance,
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    a,
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.5).unwrap(),
+                ).unwrap(),
+                BoundedQuantityConstituentFraction::new(
+                    b,
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.5).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+            EvidencedQuantityComposition::new(
+                composition,
+                CompositionEvidence::new("fixture:amount-refinement", "amount basis refinement").unwrap(),
+            ),
+        ).unwrap();
+
+        let proposal = pool.propose_amount_refinement(policy(), &catalog).unwrap();
+        assert_eq!(
+            proposal.source_total().minimum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+        );
+        assert_eq!(proposal.allocations().len(), 2);
+        assert_eq!(
+            proposal.allocations()[0].quantity().minimum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap()),
+        );
+        assert_eq!(
+            proposal.allocations()[0].quantity().maximum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        );
+        assert_eq!(
+            proposal.unresolved_remainder().minimum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        );
+        assert_eq!(
+            proposal.unresolved_remainder().maximum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        );
+        assert_eq!(proposal.composition().basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(proposal.evidence().source_reference(), "fixture:amount-refinement");
+    }
+
+    #[test]
+    fn count_basis_refinement_remains_fail_closed_without_integer_lattice_solver() {
+        let composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:count-refinement").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Count(10),
+            EvidencedQuantityComposition::new(
+                composition,
+                CompositionEvidence::new("fixture:count-refinement", "discrete count").unwrap(),
+            ),
+        ).unwrap();
+        assert_eq!(
+            pool.propose_amount_refinement(policy(), &catalog().0),
+            Err(BoundedRefinementError::UnsupportedQuantityBasis),
         );
     }
 
