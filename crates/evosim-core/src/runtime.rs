@@ -1509,8 +1509,9 @@ impl VersionedState<SimulationRuntimeState> {
             return Err(BoundedPoolPartitionCommitError::StateChangeReferenceMismatch);
         }
         let conservation_reference = format!("conservation:aggregate-partition:{}", record.partition_id());
-        if transaction.conservation_accounting_references().as_slice()
-            != [conservation_reference.as_str()]
+        if transaction.conservation_accounting_references().len() != 1
+            || transaction.conservation_accounting_references().first().map(String::as_str)
+                != Some(conservation_reference.as_str())
             || !transaction.phase_volume_effects().is_empty()
         {
             return Err(BoundedPoolPartitionCommitError::ConservationReferenceMismatch);
