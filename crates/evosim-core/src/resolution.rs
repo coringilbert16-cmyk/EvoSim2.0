@@ -188,8 +188,10 @@ impl AdaptiveMaterialPool {
         policy: AdaptiveResolutionPolicy,
         catalog: &MaterialCatalog,
     ) -> Result<MassRefinementProposal, RefinementError> {
-        if !policy.permits_refinement_from(self.resolution, ResolutionLevel::IdentifiedMaterial)
-        {
+        if !policy.permits_level(self.resolution) {
+            return Err(RefinementError::CurrentResolutionOutsidePolicy);
+        }
+        if !policy.permits_refinement_from(self.resolution, ResolutionLevel::IdentifiedMaterial) {
             return Err(RefinementError::RefinementNotPermitted);
         }
         let evidenced = self.composition.as_ref()
