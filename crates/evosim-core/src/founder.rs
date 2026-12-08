@@ -1271,7 +1271,7 @@ impl FounderSeedProvenance {
                     }
                 }
                 crate::organism::ResourcePoolContents::Mixed(mixed) => {
-                    if mixed.unresolved_remainder().value() > 0.0 {
+                    if mixed.unresolved_remainder().is_positive() {
                         return Err(FounderProvenanceError::OwnerStateUnresolved);
                     }
                     for entry in mixed.identified() {
