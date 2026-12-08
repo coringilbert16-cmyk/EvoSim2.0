@@ -5223,3 +5223,8 @@ The profile target-demand declaration now pairs each constituent material with i
 ### BCC133 — D4 demand-to-source-deficit binding primitive
 
 Profile target demand now flows through exact-form cross-domain aggregation into positive environmental source deficits using explicit compatible T0 and enabled internal-route supply records. Missing supply is unresolved rather than zero; exact material ID/version and L/D distinctions are retained. CI #47950259883 passed 348 workspace tests, Clippy, formatting and GUI typecheck/build. Live M1 profile/inventory binding and exact D4 source routes remain open.
+
+
+### BCC134 — ATP-coupled identity-preserving acquisition
+
+The shared transformation validator now allows identity-preserving material transfer to carry an explicit ATP effect when the definition declares a per-extent ATP specification; neutral definitions still reject non-neutral effects and unresolved ATP specifications remain deferred. This is required to model ATP-coupled D4 uptake without pretending the acquired molecule changes identity. A public SimulationState regression exercises source debit, acquired-material credit and ATP debit in one transaction. CI verification is pending. Test coefficients are synthetic only; M1 source-specific ATP costs remain unresolved. See [BCC134](research/BALANCED-CLOSURE-CYCLE-134-ATP-COUPLED-IDENTITY-TRANSFER.md).
