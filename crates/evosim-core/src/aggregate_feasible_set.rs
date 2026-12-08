@@ -236,7 +236,9 @@ pub fn verify_aggregate_feasible_set(
         }).collect();
         let (minimum, maximum) = optimize_joint_fraction(composition, &coefficients, 0.0)?;
         let quantity = pool.total().checked_scale_fraction_interval(minimum, maximum)?;
-        input_bounds.push((source, quantity));
+        if quantity.maximum().is_positive() {
+            input_bounds.push((source, quantity));
+        }
     }
 
     let mut output_keys: Vec<(MaterialDefinitionReference, super::aggregate_chemistry::AggregateOutputDisposition)> = Vec::new();
@@ -263,7 +265,9 @@ pub fn verify_aggregate_feasible_set(
         }).collect();
         let (minimum, maximum) = optimize_joint_fraction(composition, &coefficients, 0.0)?;
         let quantity = pool.total().checked_scale_fraction_interval(minimum, maximum)?;
-        output_bounds.push(AggregateChemicalOutputBound { material, disposition, quantity });
+        if quantity.maximum().is_positive() {
+            output_bounds.push(AggregateChemicalOutputBound { material, disposition, quantity });
+        }
     }
 
     Ok(AggregateFeasibleSetProof {
