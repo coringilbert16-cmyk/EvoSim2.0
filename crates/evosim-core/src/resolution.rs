@@ -268,6 +268,82 @@ impl BoundedMaterialAllocation {
     pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
 }
 
+/// Explicit operational identity state after a resolution transition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResolutionIdentityAvailability {
+    /// Exact identities and quantities are represented; operation-specific
+    /// eligibility, ownership and conservation checks still apply.
+    IdentifiedConstituentsAddressable,
+    /// Identities are jointly bounded; individual marginal maxima are not spendable.
+    JointlyBoundedConstituentsNonOperational,
+    /// Identities survive only as aggregate composition evidence, not as transaction inputs.
+    AggregateCompositionOnly,
+}
+
+/// What the transition did to information. This is not a probability or
+/// quality score: it states which identity/uncertainty semantics survive.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResolutionInformationEffect {
+    UnresolvedRemainderPreserved,
+    JointCompositionConstraintsPreserved,
+    OperationalIdentitySuppressed,
+    OperationalIdentitySuppressedJointConstraintsPreserved,
+}
+
+/// Durable, dimensioned account of information retained or made unavailable
+/// by a refinement/coarsening transition. The unresolved remainder is always
+/// an interval, including degenerate intervals for exact proposals.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ResolutionInformationRecord {
+    source_resolution: ResolutionLevel,
+    target_resolution: ResolutionLevel,
+    identified_constituent_count: usize,
+    unresolved_remainder: MaterialQuantityInterval,
+    characterization: CompositionCharacterization,
+    identity_availability: ResolutionIdentityAvailability,
+    effect: ResolutionInformationEffect,
+    evidence: CompositionEvidence,
+    previous: Option<Box<ResolutionInformationRecord>>,
+}
+
+impl ResolutionInformationRecord {
+    #[allow(clippy::too_many_arguments)]
+    fn new(
+        source_resolution: ResolutionLevel,
+        target_resolution: ResolutionLevel,
+        identified_constituent_count: usize,
+        unresolved_remainder: MaterialQuantityInterval,
+        characterization: CompositionCharacterization,
+        identity_availability: ResolutionIdentityAvailability,
+        effect: ResolutionInformationEffect,
+        evidence: CompositionEvidence,
+    ) -> Self {
+        Self { source_resolution, target_resolution, identified_constituent_count, unresolved_remainder, characterization, identity_availability, effect, evidence, previous: None }
+    }
+    pub const fn source_resolution(&self) -> ResolutionLevel { self.source_resolution }
+    pub const fn target_resolution(&self) -> ResolutionLevel { self.target_resolution }
+    pub const fn identified_constituent_count(&self) -> usize { self.identified_constituent_count }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub const fn identity_availability(&self) -> ResolutionIdentityAvailability { self.identity_availability }
+    pub const fn effect(&self) -> ResolutionInformationEffect { self.effect }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn previous(&self) -> Option<&ResolutionInformationRecord> { self.previous.as_deref() }
+
+    fn with_previous(mut self, previous: Option<ResolutionInformationRecord>) -> Self {
+        self.previous = previous.map(Box::new);
+        self
+    }
+
+    fn with_identified_constituent_count(&self, count: usize) -> Self {
+        Self::new(
+            self.source_resolution, self.target_resolution, count,
+            self.unresolved_remainder, self.characterization,
+            self.identity_availability, self.effect, self.evidence.clone(),
+        ).with_previous(self.previous.as_deref().cloned())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundedMassRefinementProposal {
     source_total: MaterialQuantityInterval,
@@ -276,6 +352,7 @@ pub struct BoundedMassRefinementProposal {
     characterization: CompositionCharacterization,
     joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 impl BoundedMassRefinementProposal {
     pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
@@ -284,6 +361,7 @@ impl BoundedMassRefinementProposal {
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 /// Persistent interval-valued mixed-resolution pool state. The constituent
@@ -297,6 +375,7 @@ pub struct BoundedMixedResolutionPool {
     characterization: CompositionCharacterization,
     joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -335,6 +414,7 @@ impl BoundedMixedResolutionPool {
             characterization: proposal.characterization,
             joint_composition: proposal.joint_composition,
             evidence: proposal.evidence,
+            information: proposal.information,
         })
     }
 
@@ -344,11 +424,19 @@ impl BoundedMixedResolutionPool {
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 
     /// Coarsening is lossless with respect to the retained uncertainty model:
     /// it returns the same total, composition bounds, remainder and evidence.
     /// No point estimate or invented constituent is produced.
     pub fn coarsen_to_aggregate(&self) -> BoundedAggregatePool {
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::IdentifiedMaterial, ResolutionLevel::AggregatePool,
+            self.allocations.len(), self.unresolved_remainder, self.characterization,
+            ResolutionIdentityAvailability::AggregateCompositionOnly,
+            ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved,
+            self.evidence.clone(),
+        ).with_previous(Some(self.information.clone()));
         BoundedAggregatePool {
             total: self.source_total,
             characterization: self.characterization,
@@ -356,6 +444,7 @@ impl BoundedMixedResolutionPool {
             identified_constituent_count: self.allocations.len(),
             unresolved_remainder: self.unresolved_remainder,
             joint_composition: self.joint_composition.clone(),
+            information,
         }
     }
 }
@@ -369,6 +458,7 @@ pub struct BoundedAggregatePool {
     identified_constituent_count: usize,
     unresolved_remainder: MaterialQuantityInterval,
     joint_composition: BoundedComposition,
+    information: ResolutionInformationRecord,
 }
 impl BoundedAggregatePool {
     pub const fn total(&self) -> MaterialQuantityInterval { self.total }
@@ -377,6 +467,7 @@ impl BoundedAggregatePool {
     pub const fn identified_constituent_count(&self) -> usize { self.identified_constituent_count }
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 /// A resource pool with identified material entries plus a separately
@@ -388,6 +479,7 @@ pub struct MixedResolutionPool {
     unresolved_remainder: MaterialQuantity,
     evidence: CompositionEvidence,
     characterization: CompositionCharacterization,
+    information: ResolutionInformationRecord,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -468,7 +560,16 @@ impl MixedResolutionPool {
         // assigned a molecular identity. In that case total_quantity()
         // correctly remains unavailable, while exact identified entries can
         // still be transacted without converting the unresolved remainder.
-        Ok(Self { identified, unresolved_remainder, evidence, characterization })
+        let remainder_interval = MaterialQuantityInterval::new(
+            unresolved_remainder, unresolved_remainder,
+        ).map_err(MixedResolutionPoolError::Quantity)?;
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::IdentifiedMaterial, ResolutionLevel::IdentifiedMaterial,
+            identified.len(), remainder_interval, characterization,
+            ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
+            ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
+        );
+        Ok(Self { identified, unresolved_remainder, evidence, characterization, information })
     }
 
     pub fn identified(&self) -> &[MaterialInventoryEntry] { &self.identified }
@@ -476,6 +577,31 @@ impl MixedResolutionPool {
     pub const fn has_unresolved_remainder(&self) -> bool { self.unresolved_remainder.is_positive() }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+
+    /// Replace identified entries while retaining the pool's original
+    /// refinement/coarsening information record and unresolved remainder.
+    pub fn with_identified_entries(
+        &self,
+        identified: Vec<MaterialInventoryEntry>,
+    ) -> Result<Self, MixedResolutionPoolError> {
+        let mut pool = Self::new_with_quantity_remainder_and_characterization(
+            identified, self.unresolved_remainder, self.evidence.clone(), self.characterization,
+        )?;
+        pool.information = self.information.with_identified_constituent_count(pool.identified.len());
+        Ok(pool)
+    }
+
+    /// Build a persistent mixed pool from a validated exact refinement proposal.
+    /// The proposal's source/target transition record is preserved verbatim.
+    pub fn from_refinement_proposal(proposal: MassRefinementProposal) -> Result<Self, MixedResolutionPoolError> {
+        let mut pool = Self::new_with_quantity_remainder_and_characterization(
+            proposal.allocations, MaterialQuantity::Mass(proposal.unresolved_remainder),
+            proposal.evidence, proposal.characterization,
+        )?;
+        pool.information = proposal.information;
+        Ok(pool)
+    }
 
     pub fn total_quantity(&self) -> Result<MaterialQuantity, MixedResolutionPoolError> {
         let mut total = self.unresolved_remainder;
@@ -553,12 +679,22 @@ impl MixedResolutionPool {
         };
         let composition = HeterogeneousComposition::new(characterization, fractions)
             .map_err(CoarseningError::MaterialDefinition)?;
-        let aggregate = AdaptiveMaterialPool::new(
+        let unresolved_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(remainder_mass), MaterialQuantity::Mass(remainder_mass),
+        ).map_err(CoarseningError::Quantity)?;
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::IdentifiedMaterial, ResolutionLevel::AggregatePool,
+            self.identified.len(), unresolved_interval, characterization,
+            ResolutionIdentityAvailability::AggregateCompositionOnly,
+            ResolutionInformationEffect::OperationalIdentitySuppressed, self.evidence.clone(),
+        ).with_previous(Some(self.information.clone()));
+        let aggregate = AdaptiveMaterialPool::new_with_information(
             ResolutionLevel::AggregatePool,
             source_total,
             Some(EvidencedComposition::new(composition, self.evidence.clone())),
+            information.clone(),
         ).map_err(|_| CoarseningError::UnsupportedQuantityBasis)?;
-        Ok(CoarseningProposal { source_total, aggregate, evidence: self.evidence.clone() })
+        Ok(CoarseningProposal { source_total, aggregate, evidence: self.evidence.clone(), information })
     }
 }
 
@@ -567,12 +703,14 @@ pub struct CoarseningProposal {
     source_total: MaterialQuantity,
     aggregate: AdaptiveMaterialPool,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 
 impl CoarseningProposal {
     pub const fn source_total(&self) -> MaterialQuantity { self.source_total }
     pub fn aggregate(&self) -> &AdaptiveMaterialPool { &self.aggregate }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -592,11 +730,14 @@ pub struct AdaptiveMaterialPool {
     resolution: ResolutionLevel,
     total_quantity: MaterialQuantity,
     composition: Option<EvidencedComposition>,
+    information: Option<ResolutionInformationRecord>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AdaptivePoolError {
     CompositionRequiresMassQuantity,
+    InformationResolutionMismatch,
+    InformationQuantityBasisMismatch,
 }
 
 impl AdaptiveMaterialPool {
@@ -608,12 +749,31 @@ impl AdaptiveMaterialPool {
         if composition.is_some() && total_quantity.basis() != MaterialQuantityBasis::Mass {
             return Err(AdaptivePoolError::CompositionRequiresMassQuantity);
         }
-        Ok(Self { resolution, total_quantity, composition })
+        Ok(Self { resolution, total_quantity, composition, information: None })
+    }
+
+    pub fn new_with_information(
+        resolution: ResolutionLevel,
+        total_quantity: MaterialQuantity,
+        composition: Option<EvidencedComposition>,
+        information: ResolutionInformationRecord,
+    ) -> Result<Self, AdaptivePoolError> {
+        if information.target_resolution() != resolution {
+            return Err(AdaptivePoolError::InformationResolutionMismatch);
+        }
+        if information.unresolved_remainder().minimum().basis() != total_quantity.basis()
+            || information.unresolved_remainder().maximum().basis() != total_quantity.basis() {
+            return Err(AdaptivePoolError::InformationQuantityBasisMismatch);
+        }
+        let mut pool = Self::new(resolution, total_quantity, composition)?;
+        pool.information = Some(information);
+        Ok(pool)
     }
 
     pub const fn resolution(&self) -> ResolutionLevel { self.resolution }
     pub const fn total_quantity(&self) -> MaterialQuantity { self.total_quantity }
     pub fn composition(&self) -> Option<&EvidencedComposition> { self.composition.as_ref() }
+    pub fn information(&self) -> Option<&ResolutionInformationRecord> { self.information.as_ref() }
 
     /// Propose uncertainty-aware refinement from jointly feasible fraction
     /// bounds. This is a pure proposal: no inventory is mutated. Constituent
@@ -659,6 +819,13 @@ impl AdaptiveMaterialPool {
         let unresolved_remainder = source_total.checked_scale_fraction_interval(
             remainder_fraction.minimum, remainder_fraction.maximum,
         ).map_err(BoundedRefinementError::Quantity)?;
+        let information = ResolutionInformationRecord::new(
+            self.resolution, ResolutionLevel::IdentifiedMaterial, allocations.len(),
+            unresolved_remainder, composition.characterization,
+            ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
+            ResolutionInformationEffect::JointCompositionConstraintsPreserved,
+            evidence.clone(),
+        ).with_previous(self.information.clone());
         Ok(BoundedMassRefinementProposal {
             source_total,
             allocations,
@@ -666,6 +833,7 @@ impl AdaptiveMaterialPool {
             characterization: composition.characterization,
             joint_composition: composition.clone(),
             evidence,
+            information,
         })
     }
 
@@ -731,12 +899,23 @@ impl AdaptiveMaterialPool {
 
         let unresolved_remainder = total.checked_sub(allocated_so_far)
             .map_err(RefinementError::Quantity)?;
+        let unresolved_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(unresolved_remainder), MaterialQuantity::Mass(unresolved_remainder),
+        ).map_err(RefinementError::Quantity)?;
+        let evidence = evidenced.evidence().clone();
+        let information = ResolutionInformationRecord::new(
+            self.resolution, ResolutionLevel::IdentifiedMaterial, allocations.len(),
+            unresolved_interval, composition.characterization(),
+            ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
+            ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
+        ).with_previous(self.information.clone());
         Ok(MassRefinementProposal {
             source_total: self.total_quantity,
             allocations,
             unresolved_remainder,
             characterization: composition.characterization(),
-            evidence: evidenced.evidence().clone(),
+            evidence,
+            information,
         })
     }
 }
@@ -750,6 +929,7 @@ pub struct MassRefinementProposal {
     unresolved_remainder: MassKg,
     characterization: CompositionCharacterization,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 
 impl MassRefinementProposal {
@@ -758,6 +938,7 @@ impl MassRefinementProposal {
     pub const fn unresolved_remainder(&self) -> MassKg { self.unresolved_remainder }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -903,6 +1084,11 @@ mod tests {
         assert!((remainder_min.value() - 1.0).abs() < 1e-12);
         assert!((remainder_max.value() - 5.0).abs() < 1e-12);
         assert_eq!(proposal.characterization(), CompositionCharacterization::Partial);
+        assert_eq!(proposal.information().source_resolution(), ResolutionLevel::AggregatePool);
+        assert_eq!(proposal.information().target_resolution(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(proposal.information().identity_availability(), ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational);
+        assert_eq!(proposal.information().effect(), ResolutionInformationEffect::JointCompositionConstraintsPreserved);
+        assert_eq!(proposal.information().unresolved_remainder(), proposal.unresolved_remainder());
     }
 
     #[test]
@@ -928,6 +1114,13 @@ mod tests {
         assert_eq!(coarse.joint_composition(), mixed.joint_composition());
         assert_eq!(coarse.identified_constituent_count(), 2);
         assert_eq!(mixed.allocations().len(), 2);
+        assert_eq!(mixed.information().identity_availability(), ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational);
+        assert_eq!(coarse.information().source_resolution(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(coarse.information().target_resolution(), ResolutionLevel::AggregatePool);
+        assert_eq!(coarse.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
+        assert_eq!(coarse.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved);
+        assert_eq!(coarse.information().unresolved_remainder(), coarse.unresolved_remainder());
+        assert_eq!(coarse.information().previous(), Some(mixed.information()));
     }
 
     #[test]
@@ -953,7 +1146,13 @@ mod tests {
                     BoundedMassFraction::new(1.0, 1.0).unwrap(),
                 ).unwrap()],
             ).unwrap(),
-            evidence,
+            evidence: evidence.clone(),
+            information: ResolutionInformationRecord::new(
+                ResolutionLevel::AggregatePool, ResolutionLevel::IdentifiedMaterial, 1,
+                zero, CompositionCharacterization::Complete,
+                ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
+                ResolutionInformationEffect::JointCompositionConstraintsPreserved, evidence,
+            ),
         };
         assert_eq!(
             BoundedMixedResolutionPool::from_refinement_proposal(proposal),
@@ -978,6 +1177,10 @@ mod tests {
         assert_eq!(proposal.allocations()[1].quantity(), MaterialQuantity::Mass(MassKg::new(6.0).unwrap()));
         assert_eq!(proposal.unresolved_remainder(), MassKg::new(0.0).unwrap());
         assert_eq!(proposal.source_total(), MaterialQuantity::Mass(MassKg::new(8.0).unwrap()));
+        assert_eq!(proposal.information().identity_availability(), ResolutionIdentityAvailability::IdentifiedConstituentsAddressable);
+        assert_eq!(proposal.information().effect(), ResolutionInformationEffect::UnresolvedRemainderPreserved);
+        assert_eq!(proposal.information().source_resolution(), ResolutionLevel::AggregatePool);
+        assert_eq!(proposal.information().target_resolution(), ResolutionLevel::IdentifiedMaterial);
     }
 
     #[test]
@@ -1132,11 +1335,17 @@ mod tests {
             Some(composition(&a, &b, CompositionCharacterization::Partial)),
         ).unwrap();
         let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
-        let mixed = MixedResolutionPool::new(
-            refined.allocations().to_vec(),
-            refined.unresolved_remainder(),
-            refined.evidence().clone(),
-        ).unwrap();
+        let mixed = MixedResolutionPool::from_refinement_proposal(refined.clone()).unwrap();
+        assert_eq!(mixed.information(), refined.information());
+        let updated_mixed = mixed.with_identified_entries(mixed.identified()[..1].to_vec()).unwrap();
+        assert_eq!(updated_mixed.information().identified_constituent_count(), 1);
+        assert_eq!(updated_mixed.information().source_resolution(), mixed.information().source_resolution());
+        assert_eq!(updated_mixed.information().effect(), mixed.information().effect());
+        assert_eq!(updated_mixed.information().previous(), mixed.information().previous());
+        let unresolved_only = mixed.with_identified_entries(Vec::new()).unwrap();
+        assert!(unresolved_only.identified().is_empty());
+        assert_eq!(unresolved_only.unresolved_remainder(), mixed.unresolved_remainder());
+        assert_eq!(unresolved_only.information().identified_constituent_count(), 0);
         assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
 
         let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
@@ -1146,10 +1355,30 @@ mod tests {
         assert_eq!(evidenced.composition().characterization(), CompositionCharacterization::Partial);
         assert_eq!(evidenced.composition().constituents().len(), 2);
         assert_eq!(evidenced.evidence().source_reference(), "fixture:composition-01");
+        assert_eq!(coarsened.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
+        assert_eq!(coarsened.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressed);
+        assert_eq!(coarsened.information().previous(), Some(mixed.information()));
+        assert_eq!(coarsened.aggregate().information(), Some(coarsened.information()));
+        assert_eq!(
+            AdaptiveMaterialPool::new_with_information(
+                ResolutionLevel::IdentifiedMaterial, coarsened.source_total(),
+                coarsened.aggregate().composition().cloned(), coarsened.information().clone(),
+            ),
+            Err(AdaptivePoolError::InformationResolutionMismatch),
+        );
+        assert_eq!(
+            AdaptiveMaterialPool::new_with_information(
+                ResolutionLevel::AggregatePool,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+                None, coarsened.information().clone(),
+            ),
+            Err(AdaptivePoolError::InformationQuantityBasisMismatch),
+        );
 
         let refined_again = coarsened.aggregate().propose_mass_refinement(policy(), &catalog).unwrap();
         assert_eq!(refined_again.allocations(), refined.allocations());
         assert_eq!(refined_again.unresolved_remainder(), MassKg::new(2.5).unwrap());
+        assert_eq!(refined_again.information().previous(), Some(coarsened.information()));
     }
 
     #[test]
