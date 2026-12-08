@@ -441,6 +441,25 @@ impl<P: Clone> SimulationState<P> {
         )
     }
 
+    /// Commit an indivisible whole aggregate-pool ownership transfer through
+    /// the shared transaction coordinator. No partial aggregate debit is allowed.
+    pub fn commit_adaptive_resource_pool_transfer(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), runtime::AdaptivePoolTransferCommitError> {
+        self.runtime_state.commit_adaptive_resource_pool_transfer_candidate(
+            expected_basis, resulting_revision, organism_id, source, destination,
+            request, execution, transaction,
+        )
+    }
+
     /// Stage and atomically commit one D1 uptake against this simulation's
     /// authoritative versioned runtime state. Evidence is revalidated during
     /// staging; request, execution and transaction records are published only
