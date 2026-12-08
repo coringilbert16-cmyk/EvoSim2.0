@@ -2365,6 +2365,77 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
 }
 
 #[test]
+fn public_d5_murI_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomically() {
+    let mut fixture = fixture_with_d5_glutamate();
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-murI").unwrap();
+    let mut request = request(
+        "request:d5-murI-glutamate",
+        D5_GLUTAMATE_TRANSFORMATION,
+        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/products"),
+    );
+    let mut execution = execution("execution:d5-murI-glutamate", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:d5-murI-glutamate").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:l-glutamate-acquired-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-glutamate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:glutamate-enantiomerization-balance").unwrap(),
+        ],
+        vec!["conservation:l-glutamate-to-d-glutamate:C5H9NO4".to_owned()],
+        resulting.as_str(),
+        "evidence:d5-murI-glutamate",
+        "order:d5-murI-glutamate",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+    let d_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        TransformationDefinitionId::new(D5_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "l-glutamate-in", format!("{ORGANISM}/acquired"), l_glutamate, quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "d-glutamate-out", format!("{ORGANISM}/products"), d_glutamate, quantity,
+        ).unwrap()],
+        vec![
+            TransformationConstituentBalance::new("C", quantity, MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, Some(ORGANISM),
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
+    let products = organism.materials().product_inventory().contents();
+    let OrganismProductInventoryContents::Present(products) = products else {
+        panic!("D5 racemization credits one D-glutamate product inventory");
+    };
+    assert_eq!(products.len(), 1);
+    assert_eq!(products[0].material_id().as_str(), D_GLUTAMATE);
+    assert_eq!(products[0].quantity(), quantity);
+}
+
+#[test]
 fn public_generic_identity_preserving_acquisition_debits_atp_in_the_same_commit() {
     let mut fixture = fixture_with_product_stock_and_atp(false, 1.0);
     let profile = ProfileId::new(PROFILE).unwrap();
