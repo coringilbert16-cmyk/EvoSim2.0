@@ -647,3 +647,21 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 PR #28 was squash-merged as `79c6a524d41253491ca0c79231d22bb2bb832f38`. Exact PR-head CI #3214 passed, and post-merge CI #3215 passed on the foundation branch (Rust engine and GUI typecheck/build). BCC158 closes the first end-to-end slice of uncertain free-substrate amount/volume bounds through patch-bound external and organism cytosol snapshots, while keeping interval evidence non-executable and enforcing exact-version R6 backing.
 
 **Next:** close uncertain environmental phase-volume/source ledgers and explicit uncertainty/information-loss semantics at refinement/coarsening. Then complete aggregate-native transaction effects and conservation ledgers before the connected Glm stress test.
+
+
+## BCC159 — uncertain environmental phase-volume source ledgers (2026-12-08)
+
+**Implementation checkpoint:** exact code commit `d26306867d24f0c9b3826624780be9f098a352cf` passed CI run #3228 (Rust engine and GUI typecheck/build).
+
+### Implemented
+- Added nonnegative volume intervals for physical phases; zero-volume phases remain representable, unlike concentration denominators which require strictly positive volume.
+- Added `PatchPhaseVolumeBounds` for aqueous, mineral-solid, organic-particle, other-occupied and optional unoccupied-non-liquid categories. No phase is inferred from another.
+- Required `PatchPhaseVolumeEvidence` with a nonempty source reference and context. Patch snapshots retain this source ledger and preserve it across inventory replacement.
+- Added enclosing total-volume interval arithmetic and capacity classification: guaranteed within capacity, potentially exceeds capacity, or definitely exceeds capacity.
+- `World::new` rejects only definitely over-capacity uncertain ledgers; possible-but-not-guaranteed capacity is retained explicitly rather than silently accepted as exact or rounded to a point. Exact phase-volume behavior is unchanged.
+- Extended external free-substrate interval binding to use either exact aqueous phase volume (the observation interval must enclose that exact value) or an uncertain aqueous phase-volume interval (the intervals must overlap). Disjoint source/observation bounds fail closed; uncertain overlap is marked `PotentiallyCompatibleWithUncertainPhaseVolume` and does not authorize uptake.
+- Tests cover zero-volume phases, mandatory source provenance, capacity uncertainty and definite over-capacity rejection, exact-volume enclosure, uncertain aqueous-volume overlap and disjoint rejection.
+
+### Remaining ARF-2/3 work
+- This adds environmental source-volume uncertainty but does not infer correlations between phase categories or convert a potentially compatible interval into an executable point volume.
+- Explicit uncertainty/information-loss semantics at refinement/coarsening and aggregate-native transaction effects/ledgers remain open. Glm remains the connected mixed-resolution stress test after those generic gates; organism-specific D6/D7/D8 chemistry remains deferred.
