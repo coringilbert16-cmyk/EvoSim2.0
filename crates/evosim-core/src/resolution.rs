@@ -613,6 +613,77 @@ mod tests {
     }
 
     #[test]
+    fn partial_refinement_and_coarsening_round_trip_preserves_known_and_unknown_mass() {
+        let (catalog, a, b) = catalog();
+        let aggregate = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Partial)),
+        ).unwrap();
+        let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
+        let mixed = MixedResolutionPool::new(
+            refined.allocations().to_vec(),
+            refined.unresolved_remainder(),
+            refined.evidence().clone(),
+        ).unwrap();
+        assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+
+        let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
+        assert_eq!(coarsened.source_total(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        assert_eq!(coarsened.aggregate().total_quantity(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        let evidenced = coarsened.aggregate().composition().unwrap();
+        assert_eq!(evidenced.composition().characterization(), CompositionCharacterization::Partial);
+        assert_eq!(evidenced.composition().constituents().len(), 2);
+        assert_eq!(evidenced.evidence().source_reference(), "fixture:composition-01");
+
+        let refined_again = coarsened.aggregate().propose_mass_refinement(policy(), &catalog).unwrap();
+        assert_eq!(refined_again.allocations(), refined.allocations());
+        assert_eq!(refined_again.unresolved_remainder(), MassKg::new(2.5).unwrap());
+    }
+
+    #[test]
+    fn complete_mixed_pool_coarsens_without_leaving_a_phantom_remainder() {
+        let (catalog, a, b) = catalog();
+        let aggregate = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(8.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Complete)),
+        ).unwrap();
+        let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
+        let mixed = MixedResolutionPool::new(
+            refined.allocations().to_vec(),
+            MassKg::new(0.0).unwrap(),
+            refined.evidence().clone(),
+        ).unwrap();
+        let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
+        assert_eq!(
+            coarsened.aggregate().composition().unwrap().composition().characterization(),
+            CompositionCharacterization::Complete,
+        );
+        assert_eq!(coarsened.aggregate().total_quantity(), MaterialQuantity::Mass(MassKg::new(8.0).unwrap()));
+    }
+
+    #[test]
+    fn mixed_pool_rejects_duplicate_material_versions_and_non_mass_entries() {
+        let id = MaterialDefinitionId::new("mixed.duplicate").unwrap();
+        let entry = MaterialInventoryEntry::new(
+            id.clone(), 1, MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+        ).unwrap();
+        let evidence = CompositionEvidence::new("fixture:mixed", "validation").unwrap();
+        assert!(matches!(
+            MixedResolutionPool::new(vec![entry.clone(), entry], MassKg::new(1.0).unwrap(), evidence.clone()),
+            Err(MixedResolutionPoolError::DuplicateMaterialVersion),
+        ));
+        let non_mass = MaterialInventoryEntry::new(
+            id, 2, MaterialQuantity::Count(1),
+        ).unwrap();
+        assert!(matches!(
+            MixedResolutionPool::new(vec![non_mass], MassKg::new(1.0).unwrap(), evidence),
+            Err(MixedResolutionPoolError::NonMassIdentifiedEntry),
+        ));
+    }
+
+    #[test]
     fn policy_rejects_default_above_maximum() {
         assert_eq!(
             AdaptiveResolutionPolicy::new(
