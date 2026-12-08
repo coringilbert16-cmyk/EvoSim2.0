@@ -1855,3 +1855,8 @@ A state-level policy override can now be retained through `SimulationConfig`/`Si
 ## ARF-1 policy-enforced candidate API checkpoint — 2026-12-08
 
 SimulationState now exposes candidate-stage entry points for bounded refinement, identified refinement, mixed coarsening and identified coarsening. They require the exact ProcessExecution and resolve the pinned run policy plus retained state/process overrides before delegating to snapshot-pinned runtime candidate builders. A regression verifies missing run policy blocks adaptive candidate staging. Exact code head `a4659c5df16c0232d7807817c3db13cb3145693a` passed CI [48183221184](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183221184). This establishes the authoritative path; migration of all production call sites and durable process-history recovery remain open.
+
+
+## ARF-1 process-policy candidate integration test — 2026-12-08
+
+A real adaptive R6 refinement now verifies process-level policy enforcement end to end: a process override disabling refinement is rejected without changing authoritative runtime state; an unrestricted process produces an isolated refined candidate and leaves authoritative state untouched. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083). This validates the new SimulationState policy-enforced candidate entry point; migration of all production call sites remains outstanding.
