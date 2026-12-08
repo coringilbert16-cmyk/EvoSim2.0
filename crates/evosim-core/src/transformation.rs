@@ -235,6 +235,7 @@ impl TransformationOutputPort {
     pub const fn required(&self) -> bool { self.required }
     pub const fn kind(&self) -> TransformationOutputKind { self.kind }
     pub const fn stoichiometric_coefficient(&self) -> RationalCoefficient { self.stoichiometric_coefficient }
+    pub const fn resolution_requirement(&self) -> TransformationResolutionRequirement { self.resolution_requirement }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
