@@ -1818,3 +1818,8 @@ End-to-end candidate staging is now tested for an exact environmental source to 
 ## BCC162 status update — run-pinned candidate staging (2026-12-08)
 
 Aggregate candidate staging is now exposed through SimulationState and uses only its retained run-pinned profile catalog, profile version and material catalog. It rejects profile mismatch and missing pins and stages against the exact proof snapshot. CI passed on `a578483afacbde8fe5be00d4cd5a507a1175ae74` (48173126956). This remains a candidate, not a committed state transition. Aggregate-specific transaction/proof record, commit-scope validation, AUD-089 publication, stale rejection and rollback tests remain outstanding. M1 remains paused.
+
+
+## BCC162 status update — typed transaction and commit integration (2026-12-08)
+
+Typed `AggregateChemicalEffectRecord` and transaction attachment/matching now retain proof provenance, source/derived joint composition, material ports, exact quantity intervals and side-effect ledger. `SimulationState::commit_aggregate_chemical_effect` validates request/execution/definition/snapshot, proof/method conservation references, all owner scopes and a material state-change reference per port; it stages from run-pinned catalogs and publishes through AUD-089. CI passed on 4efa621 (48174132629) and 19455c8 (48174318002). Full commit, stale-snapshot and late-failure rollback tests are still outstanding; candidate staging is the only end-to-end-proven path. M1 remains paused.
