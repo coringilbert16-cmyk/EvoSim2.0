@@ -983,3 +983,10 @@ Extended policy ownership beyond transient resolver arguments. `SimulationConfig
 Added SimulationState-level candidate APIs for bounded mass refinement, identified-material refinement, mixed-pool coarsening and identified-pool coarsening. Each accepts the exact `ProcessExecution`, resolves run → state → process policy through `resolve_adaptive_resolution_policy_for_process`, and only then delegates to the existing snapshot-pinned `VersionedState` candidate builder. A new regression verifies adaptive candidate staging fails with `AdaptiveResolutionPolicyNotConfigured` when the run has no policy pin. Exact code head `a4659c5df16c0232d7807817c3db13cb3145693a` passed CI [48183221184](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183221184), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
 
 **Remaining ARF-1/ARF-2 integration:** lower-level runtime methods still accept a policy argument directly for internal composition/testing; production call sites must migrate to the SimulationState entry points. State/process overrides are retained, but process execution history is not yet included in durable SimulationSnapshot recovery. Semantic qualifiers and broader quantity/composition bases remain open.
+
+
+## ARF-1 process-policy enforcement on a real refinement candidate — 2026-12-08
+
+Added an integration test using a real organism adaptive R6 pool. A process override that disables refinement causes the SimulationState candidate API to reject staging with `AdaptiveRefinement(RefinementNotPermitted)` and proves the authoritative runtime remains unchanged. A second process with no additional override successfully stages the same refinement candidate; the candidate contains the refined identified pool while the authoritative state remains unchanged. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
+
+This demonstrates that process-level policy affects actual candidate staging, not just policy calculation. Production call-site migration remains open.
