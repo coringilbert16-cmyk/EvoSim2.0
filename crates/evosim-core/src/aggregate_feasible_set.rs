@@ -680,6 +680,10 @@ mod tests {
         ).unwrap();
 
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule_a, rule_b]).unwrap();
+        assert_eq!(
+            proof.derive_exact_output_composition(),
+            Err(AggregateFeasibleSetError::NotExactlyRepresentable),
+        );
         assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 10.0).abs() < 1.0e-9);
         assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 10.0).abs() < 1.0e-9);
 
@@ -692,6 +696,59 @@ mod tests {
         let proposal = proposal_from_proof(&proof, false, true, "owner:aggregate-source", TransformationAccountingLocation::OrganismAcquiredMaterial, "owner:aggregate-product", TransformationAccountingLocation::OrganismProductInventory);
         let bound = proposal.bind_feasible_set_proof(proof).unwrap();
         assert!(!bound.is_runtime_executable());
+    }
+
+    #[test]
+    fn bijective_unit_yield_mapping_preserves_the_exact_joint_composition() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("product-a", "element-e"),
+            material_definition("product-b", "element-e"),
+        ]);
+        let pool = aggregate_pool(complete_two_material_composition(), &catalog, 10.0);
+        let rules = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("product-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("product-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &rules).unwrap();
+        let derived = proof.derive_exact_output_composition().unwrap();
+
+        assert_eq!(derived.proof(), &proof);
+        assert_eq!(
+            derived.composition().characterization(),
+            proof.source_composition().characterization(),
+        );
+        assert_eq!(derived.composition().constituents().len(), 2);
+        assert_eq!(
+            derived.composition().constituents()[0].material_id(),
+            &MaterialDefinitionId::new("product-a").unwrap(),
+        );
+        assert_eq!(
+            derived.composition().constituents()[1].material_id(),
+            &MaterialDefinitionId::new("product-b").unwrap(),
+        );
+        for (source, output) in proof.source_composition().constituents()
+            .iter().zip(derived.composition().constituents())
+        {
+            assert_eq!(source.fraction(), output.fraction());
+        }
+        assert_eq!(
+            derived.composition().unresolved_remainder_fraction().unwrap(),
+            proof.source_composition().unresolved_remainder_fraction().unwrap(),
+        );
     }
 
     #[test]
