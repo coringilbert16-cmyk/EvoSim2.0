@@ -333,6 +333,42 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
     ).unwrap()
 }
 
+fn generic_environment_to_acquired_identity_with_atp(
+    profile: &ProfileId,
+) -> TransformationDefinition {
+    let material = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.environment_to_acquired_identity_atp").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only identity-preserving environmental uptake with an explicit ATP debit.",
+        vec![TransformationInputPort::new(
+            "environment-source",
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            material.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-destination",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            material,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        },
+    ).unwrap()
+}
+
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -736,6 +772,19 @@ fn founder_organism(
     ).unwrap().with_cytosol_state(cytosol).unwrap()
 }
 
+fn founder_organism_with_atp(
+    profile: &ProfileId,
+    definition: &CapabilityRealizerDefinition,
+    atp_amount: f64,
+) -> OrganismStateAggregate {
+    let organism = founder_organism(profile, definition);
+    let resources = organism.materials().resources().with_atp_reserve(
+        AtpReserve::new(AmountOfSubstanceMol::new(atp_amount).unwrap()),
+    ).unwrap();
+    let materials = organism.materials().with_resources(resources).unwrap();
+    organism.with_materials(materials).unwrap()
+}
+
 fn founder_organism_with_lactate_product(
     profile: &ProfileId,
     definition: &CapabilityRealizerDefinition,
@@ -969,6 +1018,10 @@ fn fixture() -> D1Fixture {
 }
 
 fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
+    fixture_with_product_stock_and_atp(include_lactate_product, 0.0)
+}
+
+fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
@@ -978,6 +1031,7 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
                 d1_transformation_definition(&profile),
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
+                generic_environment_to_acquired_identity_with_atp(&profile),
                 generic_multi_port_acquisition_definition(&profile),
                 generic_product_to_environment_phase_definition(&profile),
                 generic_product_to_two_environment_phases_definition(&profile),
@@ -1014,7 +1068,7 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
     let founder = if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
     } else {
-        founder_organism(&profile, &definition)
+        founder_organism_with_atp(&profile, &definition, atp_amount)
     };
     candidate.register_organism(founder).unwrap();
     let basis = state.state_revision().clone();
