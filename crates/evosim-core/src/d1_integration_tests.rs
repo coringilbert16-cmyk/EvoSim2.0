@@ -49,6 +49,7 @@ use crate::{
         StructuralFunction, StructuralIntegrity, OrganismCytosolState, OrganismLifecycleState,
     },
     profile::{ProfileCatalog, ProfileDefinition},
+    resolution::{CompositionEvidence, MixedResolutionPool},
     quantity::{
         AmountOfSubstanceMol, AreaSquareMetre, EnergyJoule, LengthMetre, MassKg, MaterialQuantity,
         MaterialQuantityBasis, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
@@ -1047,6 +1048,44 @@ fn founder_organism(
     ).unwrap().with_cytosol_state(cytosol).unwrap()
 }
 
+fn founder_organism_with_mixed_r6(
+    profile: &ProfileId,
+    definition: &CapabilityRealizerDefinition,
+) -> OrganismStateAggregate {
+    let base = founder_organism(profile, definition);
+    let mut pools = base.materials().resources().pools().to_vec();
+    let ResourcePoolContents::Present(identified) = pools[InternalResourceType::UsableCarbohydrates.ordinal() as usize - 1].contents() else {
+        panic!("base founder fixture has identified glucose in R6");
+    };
+    let mixed = MixedResolutionPool::new(
+        identified.clone(),
+        MassKg::new(1.0).unwrap(),
+        CompositionEvidence::new(
+            "evidence:d1-mixed-r6-fixture",
+            "test fixture retains an explicitly quantified unidentified aggregate remainder",
+        ).unwrap(),
+    ).unwrap();
+    pools[InternalResourceType::UsableCarbohydrates.ordinal() as usize - 1] =
+        ResourcePoolState::new(
+            InternalResourceType::UsableCarbohydrates,
+            ResourcePoolContents::Mixed(mixed),
+        ).unwrap();
+    let resources = OrganismResourceState::new(
+        pools,
+        base.materials().resources().atp_reserve(),
+    ).unwrap();
+    let materials = base.materials().with_resources(resources).unwrap();
+    OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        materials,
+        base.structures().clone(),
+        base.machinery().clone(),
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap().with_cytosol_state(base.cytosol().unwrap().clone()).unwrap()
+}
+
 fn founder_organism_with_d5_precursors(
     profile: &ProfileId,
     d1_definition: &CapabilityRealizerDefinition,
@@ -1429,15 +1468,19 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
 }
 
 fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false)
+    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false)
 }
 
 fn fixture_with_d5_precursors() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false)
 }
 
 fn fixture_with_d4_d5_glutamate() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false)
+}
+
+fn fixture_with_mixed_r6() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true)
 }
 
 fn fixture_with_product_stock_and_atp_and_d5(
@@ -1445,6 +1488,7 @@ fn fixture_with_product_stock_and_atp_and_d5(
     atp_amount: f64,
     include_d5_glutamate: bool,
     seed_d5_precursors: bool,
+    mixed_r6: bool,
 ) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
@@ -1494,7 +1538,9 @@ fn fixture_with_product_stock_and_atp_and_d5(
     // Founder registration is itself published through the same versioned
     // state boundary; the D1 proposal is evaluated against the resulting root.
     let mut candidate = state.runtime_state().clone();
-    let founder = if include_lactate_product {
+    let founder = if mixed_r6 {
+        founder_organism_with_mixed_r6(&profile, &definition)
+    } else if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
     } else if include_d5_glutamate {
         founder_organism_with_d5_precursors(&profile, &definition, &d4_glutamate_capability_definition(&profile), &d5_definition, &d5_aspartate_capability_definition(&profile), seed_d5_precursors, atp_amount)
@@ -3508,6 +3554,41 @@ fn public_simulation_state_d1_commit_publishes_equal_source_and_r6_deltas() {
     assert_eq!(fixture.execution.events().len(), 1);
     assert_eq!(fixture.state.transactions().transactions().len(), 2);
     assert!(fixture.state.transactions().for_request(fixture.request.id()).is_some());
+}
+
+#[test]
+fn public_d1_acquisition_updates_identified_material_inside_mixed_r6_and_preserves_unknown_remainder() {
+    let mut fixture = fixture_with_mixed_r6();
+    let receipt = fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision.clone(),
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    ).unwrap();
+    assert_eq!(receipt.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.125).unwrap()));
+
+    let r6 = fixture.state.runtime_state().organisms()[0].materials().resources()
+        .pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Mixed(mixed) = r6.contents() else {
+        panic!("D1 must preserve the mixed-resolution R6 owner");
+    };
+    assert_eq!(mixed.identified().len(), 1);
+    assert_eq!(mixed.identified()[0].material_id().as_str(), GLUCOSE);
+    assert_eq!(
+        mixed.identified()[0].quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.625).unwrap()),
+    );
+    assert_eq!(mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
+    assert_eq!(mixed.characterization(), crate::material::CompositionCharacterization::Partial);
+
+    let source = fixture.state.world().patch_at(fixture.source_coordinate).unwrap();
+    let glucose = source.material_inventories().iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap();
+    assert_eq!(glucose.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()));
+    assert_eq!(fixture.state.state_revision(), &fixture.resulting_revision);
 }
 
 #[test]
