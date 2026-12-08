@@ -204,7 +204,7 @@ mod tests {
     }
 
     #[test]
-    fn pH_seven_splits_total_orthophosphate_between_dihydrogen_and_hydrogen_phosphate() {
+    fn ph_seven_splits_total_orthophosphate_between_dihydrogen_and_hydrogen_phosphate() {
         let profile = ProfileId::new("profile:phosphate-test").unwrap();
         let state = OrthophosphateSpeciationState::derive(
             profile.clone(),
