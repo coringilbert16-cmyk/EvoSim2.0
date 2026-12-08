@@ -737,7 +737,7 @@ fn environment_configuration(
     let second_patch = Patch::new(
         PatchId::new(PATCH_2).unwrap(),
         PatchCoordinate::new(1, 0),
-        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity), inventory(L_GLUTAMATE, l_glutamate_quantity)],
+        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity), inventory(L_GLUTAMATE, l_glutamate_quantity), inventory(L_GLUTAMINE, l_glutamine_quantity)],
         EnvironmentalConditions::new(
             TemperatureKelvin::new(298.15).unwrap(),
             PhValue::new(7.0).unwrap(),
@@ -754,6 +754,9 @@ fn environment_configuration(
             ).unwrap(),
             PhaseMaterialInventoryEntry::new(
                 l_glutamate_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamate_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                l_glutamine_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamine_quantity,
             ).unwrap(),
         ]).unwrap();
     let world = World::new(
