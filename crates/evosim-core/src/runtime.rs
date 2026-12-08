@@ -2422,7 +2422,7 @@ impl std::error::Error for RuntimeStateError {}
 
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{
         d3::{D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState, D3ProtonGradientDirection, D3ProtonLactateRatio},
@@ -2700,7 +2700,7 @@ mod tests {
         ).unwrap()
     }
 
-    fn organism(r6_contents: ResourcePoolContents) -> OrganismStateAggregate {
+    pub(crate) fn organism(r6_contents: ResourcePoolContents) -> OrganismStateAggregate {
         organism_with_membrane_state(
             r6_contents,
             StructureKind::CytoplasmicMembrane,
@@ -2777,7 +2777,7 @@ mod tests {
         ).unwrap()
     }
 
-    fn adaptive_pool_fixture(
+    pub(crate) fn adaptive_pool_fixture(
         characterization: crate::material::CompositionCharacterization,
     ) -> (crate::resolution::AdaptiveMaterialPool, crate::material::MaterialCatalog, MaterialDefinitionId, MaterialDefinitionId) {
         use crate::{
@@ -2824,7 +2824,7 @@ mod tests {
         (pool, catalog, a, b)
     }
 
-    fn adaptive_policy() -> AdaptiveResolutionPolicy {
+    pub(crate) fn adaptive_policy() -> AdaptiveResolutionPolicy {
         AdaptiveResolutionPolicy::new(
             1,
             crate::resolution::ResolutionLevel::AggregatePool,
