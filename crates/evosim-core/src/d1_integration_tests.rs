@@ -1342,7 +1342,18 @@ fn founder_organism_with_d3(
     d3_definition: &CapabilityRealizerDefinition,
     reserve_snapshot: &SnapshotId,
 ) -> OrganismStateAggregate {
-    let base = founder_organism_with_lactate_product(profile, d1_definition);
+    founder_organism_with_d3_base(
+        founder_organism_with_lactate_product(profile, d1_definition),
+        profile, d3_definition, reserve_snapshot,
+    )
+}
+
+fn founder_organism_with_d3_base(
+    base: OrganismStateAggregate,
+    profile: &ProfileId,
+    d3_definition: &CapabilityRealizerDefinition,
+    reserve_snapshot: &SnapshotId,
+) -> OrganismStateAggregate {
     let host = StructureId::new(HOST).unwrap();
     let d3_instance = CapabilityInstanceState::new(
         d3_definition,
@@ -1468,19 +1479,23 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
 }
 
 fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false)
+    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false, false)
 }
 
 fn fixture_with_d5_precursors() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false, false)
 }
 
 fn fixture_with_d4_d5_glutamate() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false, false)
 }
 
 fn fixture_with_mixed_r6() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, false)
+}
+
+fn fixture_with_mixed_r6_and_d3() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, true)
 }
 
 fn fixture_with_product_stock_and_atp_and_d5(
@@ -1489,15 +1504,18 @@ fn fixture_with_product_stock_and_atp_and_d5(
     include_d5_glutamate: bool,
     seed_d5_precursors: bool,
     mixed_r6: bool,
+    include_d3: bool,
 ) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
+    let d3_definition = d3_capability_definition(&profile);
     let d5_definition = d5_glutamate_capability_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d4_glutamate_capability_definition(&profile), d5_definition.clone(), d5_aspartate_capability_definition(&profile)]).unwrap()
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d3_definition.clone(), d4_glutamate_capability_definition(&profile), d5_definition.clone(), d5_aspartate_capability_definition(&profile)]).unwrap()
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
+                d3_transformation_definition(&profile),
                 d4_glutamate_uptake_definition(&profile),
                 d4_glutamine_uptake_definition(&profile),
                 r6_product_conversion_definition(&profile),
@@ -1537,8 +1555,14 @@ fn fixture_with_product_stock_and_atp_and_d5(
 
     // Founder registration is itself published through the same versioned
     // state boundary; the D1 proposal is evaluated against the resulting root.
+    let registered = SnapshotId::new("simulation:run:d1-public-entry:snapshot:1").unwrap();
     let mut candidate = state.runtime_state().clone();
-    let founder = if mixed_r6 {
+    let founder = if mixed_r6 && include_d3 {
+        founder_organism_with_d3_base(
+            founder_organism_with_mixed_r6(&profile, &definition),
+            &profile, &d3_definition, &registered,
+        )
+    } else if mixed_r6 {
         founder_organism_with_mixed_r6(&profile, &definition)
     } else if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
@@ -1549,7 +1573,6 @@ fn fixture_with_product_stock_and_atp_and_d5(
     };
     candidate.register_organism(founder).unwrap();
     let basis = state.state_revision().clone();
-    let registered = SnapshotId::new("simulation:run:d1-public-entry:snapshot:1").unwrap();
     let mut bootstrap_request = request(
         "request:d1-founder-registration",
         "mvs.founder.initial_registration",
