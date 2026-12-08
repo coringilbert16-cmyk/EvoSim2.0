@@ -1502,10 +1502,10 @@ impl VersionedState<SimulationRuntimeState> {
             .ok_or(BoundedPoolPartitionCommitError::ProfileVersionNotPinned)?;
         let definition_id = crate::identity::TransformationDefinitionId::new(record.definition_id())
             .map_err(|_| BoundedPoolPartitionCommitError::DefinitionMismatch)?;
-        let definition = profile.resolve_transformation(&definition_id, record.definition_version())
+        let definition = profile.resolve_aggregate_partition(&definition_id, record.definition_version())
             .ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
-        if definition.id() != transaction.definition_id()
-            || definition.version_label() != transaction.definition_version()
+        if definition.definition_id() != transaction.definition_id()
+            || definition.definition_version() != transaction.definition_version()
             || definition.profile_id() != &profile_id
         {
             return Err(BoundedPoolPartitionCommitError::TransformationDefinitionNotInRunProfile);
