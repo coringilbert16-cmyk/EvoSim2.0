@@ -21,7 +21,7 @@ pub enum OrthophosphateSpecies {
     PhosphatePo4,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct OrthophosphateDissociationConstants {
     profile_id: ProfileId,
     pka1: f64,
