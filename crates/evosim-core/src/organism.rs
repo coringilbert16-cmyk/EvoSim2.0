@@ -18,7 +18,10 @@ use crate::{
     },
     material::MaterialInventoryEntry,
     resolution::{AdaptiveMaterialPool, BoundedMixedResolutionPool, MixedResolutionPool},
-    quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
+    quantity::{
+        AmountOfSubstanceMol, AvailabilityCapacityStatus, MaterialAvailabilityCapacity,
+        MaterialQuantity, MaterialQuantityInterval, QuantityError, VolumeCubicMetre,
+    },
 };
 
 fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
@@ -321,6 +324,33 @@ impl ProductInventoryCapacity {
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
     pub fn maximum_amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.maximum_amount }
+
+    /// Compare an interval-valued available product stock against this
+    /// profile-pinned capacity. Unresolved capacity evidence remains unresolved;
+    /// a range that only partly fits is reported as potentially compatible,
+    /// not silently treated as guaranteed safe.
+    pub fn assess_available_amount(
+        &self,
+        available: MaterialQuantityInterval,
+    ) -> Result<Option<MaterialAvailabilityCapacity>, ResourcePoolError> {
+        let (MaterialQuantity::Amount(_), MaterialQuantity::Amount(_)) =
+            (available.minimum(), available.maximum()) else {
+                return Err(ResourcePoolError::ProductCapacityQuantityBasisMismatch);
+            };
+        let Some(maximum) = self.maximum_amount.value().copied() else {
+            return Ok(None);
+        };
+        let capacity = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(maximum), MaterialQuantity::Amount(maximum),
+        ).map_err(|_| ResourcePoolError::ProductCapacityQuantityBasisMismatch)?;
+        MaterialAvailabilityCapacity::new(available, capacity)
+            .map(Some)
+            .map_err(|error| match error {
+                QuantityError::AvailabilityExceedsCapacity => ResourcePoolError::ProductStockExceedsCapacity,
+                QuantityError::IncompatibleBasis => ResourcePoolError::ProductCapacityQuantityBasisMismatch,
+                _ => ResourcePoolError::ProductCapacityQuantityBasisMismatch,
+            })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -373,8 +403,11 @@ impl OrganismProductInventory {
                 let MaterialQuantity::Amount(stock) = entry.quantity() else {
                     return Err(ResourcePoolError::ProductCapacityQuantityBasisMismatch);
                 };
-                if let Some(maximum) = limit.maximum_amount().value() {
-                    if stock.value() > maximum.value() {
+                let stock_interval = MaterialQuantityInterval::new(
+                    MaterialQuantity::Amount(stock), MaterialQuantity::Amount(stock),
+                ).map_err(|_| ResourcePoolError::ProductCapacityQuantityBasisMismatch)?;
+                if let Some(assessment) = limit.assess_available_amount(stock_interval)? {
+                    if assessment.status() != AvailabilityCapacityStatus::GuaranteedWithinCapacity {
                         return Err(ResourcePoolError::ProductStockExceedsCapacity);
                     }
                 }
