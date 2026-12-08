@@ -343,3 +343,20 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 
 
 **Post-merge verification correction (2026-12-08):** the push-triggered CI run for PR #21 merge commit `6eedd807b0f70a01360823e643f8411377a5f7cc` is [48099875929](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099875929), completed with conclusion **success**. Both PR CI (48099664649) and post-merge CI are now confirmed green for the D1→D2 increment.
+
+
+## D1→D2→D3 integration increment — PR #23 (2026-12-08)
+
+**Open implementation PR:** [#23 — Connect D1-D2-D3 through mixed-resolution resource state](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/23).
+
+This increment extends the existing public D1→D2 regression into one connected D1→D2→D3 simulation history:
+- D1 acquires identified glucose into mixed R6.
+- D2 consumes only the identified glucose, credits lactate and ATP, and preserves the unresolved 1 kg remainder and its evidence.
+- D3 exports the exact lactate produced by D2 together with the profile-configured proton, debiting finite gradient work.
+- The final assertions check the mixed R6 remainder/evidence, cytosolic glucose backing, ATP, environmental lactate/proton inventories, energy reserve and transaction/revision progression.
+
+**D3 reserve semantic correction:** the electrochemical gradient remains an approved, snapshot-bound observation and is re-evidenced at the D2 result revision. The finite gradient-energy reserve is persistent organism-owned state, not a measurement. Its balance survives unrelated committed transactions; the enclosing versioned simulation state protects concurrency. Its stored snapshot records the last reserve initialization/debit revision. Cross-organism, profile and proton identity checks remain mandatory. This distinction was necessary to make D1/D2 commits interoperable with D3 without replenishing or silently invalidating stored energy.
+
+**Validation state:** PR #23 is open. Rust and GUI CI are running; do not mark D1→D3 acceptance complete or merge until both pass and the connected regression is green.
+
+**Next after PR #23 passes:** proceed to D4, then D5–D8 with connected mixed-resolution resource-path tests. Aggregate-native transformation semantics, Glm stress testing and population scaling remain separate open gates.
