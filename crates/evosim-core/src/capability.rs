@@ -1505,7 +1505,7 @@ mod tests {
 
     #[test]
     fn uncertain_internal_free_substrate_is_bound_to_organism_snapshot_revision() {
-        use crate::organism::{CytosolStateError, CytosolicFreeSubstrateBoundsEntry, CytosolicFreeSubstrateContents, OrganismCytosolState};
+        use crate::organism::{CytosolicFreeSubstrateBoundsEntry, CytosolicFreeSubstrateContents, OrganismCytosolState};
         use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
         let profile = ProfileId::new("profile:internal-interval").unwrap();
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
@@ -1529,7 +1529,6 @@ mod tests {
         assert_eq!(binding.state().amount(), amount);
         assert_eq!(binding.state().concentration_interval().unwrap().minimum().value(), 0.1);
         assert!(matches!(cytosol.free_substrates(), CytosolicFreeSubstrateContents::Unresolved));
-        let _ = CytosolStateError::InvalidVolumeEvidence;
     }
 
     #[test]
