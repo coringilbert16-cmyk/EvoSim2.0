@@ -108,6 +108,18 @@ pub fn glm_material_catalog() -> Result<MaterialCatalog, MaterialCatalogError> {
     )
 }
 
+/// Extend an existing production catalog without mutating it or silently
+/// replacing an existing identity. The caller supplies a new catalog version
+/// so the combined catalog is explicitly pinned by the run configuration.
+pub fn extend_material_catalog_with_glm_species(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.extend(glm_chemical_species().into_iter().map(|species| species.material));
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,5 +162,41 @@ mod tests {
         assert_eq!(by_chebi("58725").formal_charge(), -1);
         assert_eq!(by_chebi("15378").formal_charge(), 1);
         assert_eq!(by_chebi("33019").formal_charge(), -3);
+    }
+
+    #[test]
+    fn glm_species_extend_a_pinned_production_catalog_without_replacing_existing_entries() {
+        let base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:base").unwrap(),
+            vec![MaterialDefinition::new(
+                MaterialDefinitionId::new("material:existing").unwrap(), 1, "existing material",
+            ).unwrap()],
+            Vec::new(),
+        ).unwrap();
+        let combined = extend_material_catalog_with_glm_species(
+            &base, CatalogVersionId::new("catalog:combined").unwrap(),
+        ).unwrap();
+        assert_eq!(base.definitions().len(), 1);
+        assert_eq!(combined.definitions().len(), 13);
+        assert!(combined.resolve_definition(
+            &MaterialDefinitionId::new("material:existing").unwrap(), 1,
+        ).is_some());
+        assert!(combined.resolve_definition(
+            &MaterialDefinitionId::new("material:chebi-57705-udp-n-acetyl-alpha-d-glucosamine").unwrap(), 1,
+        ).is_some());
+    }
+
+    #[test]
+    fn glm_catalog_extension_rejects_conflicting_material_identity() {
+        let conflict = glm_chemical_species().into_iter().next().unwrap().material;
+        let base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:base-with-conflict").unwrap(),
+            vec![conflict],
+            Vec::new(),
+        ).unwrap();
+        let error = extend_material_catalog_with_glm_species(
+            &base, CatalogVersionId::new("catalog:combined-conflict").unwrap(),
+        ).unwrap_err();
+        assert!(matches!(error, MaterialCatalogError::DuplicateDefinition { .. }));
     }
 }
