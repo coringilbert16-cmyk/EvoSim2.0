@@ -5213,3 +5213,8 @@ Approved first-profile direction: L-glutamine and L-glutamate via ATP-coupled Gl
 ### BCC131 — Demand-derived D4 source deficit
 
 The shared target-demand module now derives an exact-form environmental source deficit as aggregate compatible demand minus compatible T0 stock and enabled internal-route supply, floored at zero. Material identity/version and quantity basis are retained; amount/mass/count bases are supported and mixed bases/overflow fail closed. This prevents universal amino-acid lists and L/D cross-satisfaction. Complete R3+PG aggregation, T0/internal-route binding, exact source identity and D4 transporter/ATP route integration remain open. See [BCC131](BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
+
+
+### BCC132 — R3/PG exact-form demand aggregation
+
+The profile target-demand declaration now pairs each constituent material with its same-domain/same-subject required amount and sums identical material ID/version references across R3, PG and membrane demand. Mixed bases, missing/unresolved pairs and overflow fail closed; distinct L/D forms remain separate. CI #47950031659 passed all 347 workspace tests, Clippy, formatting and GUI build/typecheck. Complete profile required-slot binding, T0/internal-route supply reconciliation and D4 source route execution remain open. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
