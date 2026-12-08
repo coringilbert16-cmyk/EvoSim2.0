@@ -1788,3 +1788,8 @@ This is still a **non-executable** proposal wrapper. It does not yet validate en
 ## BCC162 status update — typed accounting locations (2026-12-08)
 
 Proof-bound aggregate chemistry ports now declare typed `TransformationAccountingLocation` values; proof binding fails closed when any input/output location is absent. CI passed on exact commit `a5eb4dd3c06eb37ffee2118a7da03d9df1da7501` (Rust and GUI jobs, push run 48167802211 and pull-request run 48167818176). This does not authorize or execute a transformation. Runtime owner resolution, run-pinned profile/catalog checks, exact derived feasible-set retention, energy/cofactor/phase-volume staging, atomic publication and rollback remain unresolved. M1 remains paused.
+
+
+## BCC162 status update — candidate-runtime owner resolution (2026-12-08)
+
+Proof-bound aggregate input/output ports now resolve read-only to authoritative runtime owners using typed accounting locations. A mismatched owner class is rejected, with tests for success and rejection. Exact commit `62ed47db4981614fdb88b51aab24f7170a95a6e3` passed push CI run 48168755254 (Rust engine and GUI typecheck/build). This does not stage or publish effects. Exact inventory stock/quantity validation, run-pinned profile/catalog authorization, derived joint-feasible-set representation, energy/cofactor/phase-volume validation, candidate mutation and atomic rollback remain unresolved. M1 remains paused.
