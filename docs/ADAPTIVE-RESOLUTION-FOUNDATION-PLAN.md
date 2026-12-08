@@ -347,7 +347,7 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 
 ## D1→D2→D3 integration increment — PR #23 (2026-12-08)
 
-**Open implementation PR:** [#23 — Connect D1-D2-D3 through mixed-resolution resource state](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/23).
+**Merged implementation PR:** [#23 — Connect D1-D2-D3 through mixed-resolution resource state](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/23), squash merge `e6851f5b8d8b9be2dc2084a6954f4c55a35c06f5`.
 
 This increment extends the existing public D1→D2 regression into one connected D1→D2→D3 simulation history:
 - D1 acquires identified glucose into mixed R6.
@@ -357,6 +357,9 @@ This increment extends the existing public D1→D2 regression into one connected
 
 **D3 reserve semantic correction:** the electrochemical gradient remains an approved, snapshot-bound observation and is re-evidenced at the D2 result revision. The finite gradient-energy reserve is persistent organism-owned state, not a measurement. Its balance survives unrelated committed transactions; the enclosing versioned simulation state protects concurrency. Its stored snapshot records the last reserve initialization/debit revision. Cross-organism, profile and proton identity checks remain mandatory. This distinction was necessary to make D1/D2 commits interoperable with D3 without replenishing or silently invalidating stored energy.
 
-**Validation state:** PR #23 is open. Rust and GUI CI are running; do not mark D1→D3 acceptance complete or merge until both pass and the connected regression is green.
+**Validation state:** PR CI and branch push CI both passed Rust and GUI. Post-merge CI is running; record its final result separately before calling the increment fully verified.
 
 **Next after PR #23 passes:** proceed to D4, then D5–D8 with connected mixed-resolution resource-path tests. Aggregate-native transformation semantics, Glm stress testing and population scaling remain separate open gates.
+
+
+**Post-merge record for PR #23:** squash merge `e6851f5b8d8b9be2dc2084a6954f4c55a35c06f5`. PR CI run [48103848797](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48103848797) and branch push CI run [48103828701](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48103828701) both completed successfully (Rust + GUI). Post-merge push CI run [48104090833](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48104090833) was queued at documentation update time.
