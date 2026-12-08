@@ -721,8 +721,8 @@ impl SimulationRuntimeState {
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = match mixed_remainder {
-                            Some((remainder, evidence, characterization)) if !entries.is_empty() && (remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial) =>
-                                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(entries, remainder, evidence, characterization)
+                            Some((remainder, evidence, characterization)) if !entries.is_empty() && (remainder.is_positive() || characterization == crate::material::CompositionCharacterization::Partial) =>
+                                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(entries, remainder, evidence, characterization)
                                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
                             _ if entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
                             _ => ResourcePoolContents::Present(entries),
@@ -1169,8 +1169,8 @@ impl SimulationRuntimeState {
         }
 
         let destination_contents = match mixed_remainder {
-            Some((remainder, evidence, characterization)) if remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(destination_entries, remainder, evidence, characterization)
+            Some((remainder, evidence, characterization)) if remainder.is_positive() || characterization == crate::material::CompositionCharacterization::Partial =>
+                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(destination_entries, remainder, evidence, characterization)
                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if destination_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
             _ => ResourcePoolContents::Present(destination_entries),
@@ -1268,9 +1268,9 @@ impl SimulationRuntimeState {
 
         let r6_contents = match mixed_remainder {
             Some((remainder, evidence, characterization))
-                if !r6_entries.is_empty() && (remainder.value() > 0.0
+                if !r6_entries.is_empty() && (remainder.is_positive()
                     || characterization == crate::material::CompositionCharacterization::Partial) =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(
+                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(
                     r6_entries, remainder, evidence, characterization,
                 ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if r6_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
@@ -2914,6 +2914,103 @@ mod tests {
     }
 
     #[test]
+    fn d5_style_conversion_consumes_identified_molar_substrate_from_mixed_r2_and_preserves_molar_remainder() {
+        use crate::{
+            identity::{OperationRequestId, ProfileId, TransformationDefinitionId},
+            organism::MaterialDefinitionReference,
+            quantity::MaterialQuantityBasis,
+            resolution::{CompositionEvidence, MixedResolutionPool},
+            transformation::{
+                TransformationAccountingLocation, TransformationAccountingRule,
+                TransformationAtpEffect, TransformationAtpSpecification,
+                TransformationConstituentBalance, TransformationDefinition,
+                TransformationFunctionalCategory, TransformationInputDisposition,
+                TransformationInputEffect, TransformationInputPort,
+                TransformationKineticSpecification, TransformationOutputEffect,
+                TransformationOutputKind, TransformationOutputPort, TransformationProposal,
+            },
+        };
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let l_glutamate_id = MaterialDefinitionId::new("material:l-glutamate").unwrap();
+        let d_glutamate_id = MaterialDefinitionId::new("material:d-glutamate").unwrap();
+        let l_glutamate = MaterialDefinitionReference::new(l_glutamate_id.clone(), 1).unwrap();
+        let d_glutamate = MaterialDefinitionReference::new(d_glutamate_id.clone(), 1).unwrap();
+        let amount = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
+        let mixed = MixedResolutionPool::new_with_quantity_remainder(
+            vec![inventory_entry("material:l-glutamate", amount(2.0))],
+            amount(3.0),
+            CompositionEvidence::new("evidence:mixed-r2", "unresolved molar amino-acid pool remainder").unwrap(),
+        ).unwrap();
+        let base_organism = organism(ResourcePoolContents::ExplicitlyAbsent);
+        let resources = base_organism.materials().resources().with_pool_contents(
+            InternalResourceType::AminoAcidBuildingBlocks,
+            ResourcePoolContents::Mixed(mixed),
+        ).unwrap();
+        let materials = base_organism.materials().with_resources(resources).unwrap();
+        let organism = base_organism.with_materials(materials).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism).unwrap();
+
+        let definition_id = TransformationDefinitionId::new("d5.murI.mixed-r2").unwrap();
+        let profile_id = ProfileId::new("profile:d5-mixed-r2-test").unwrap();
+        let input = TransformationInputPort::new(
+            "l-glutamate-in",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
+            l_glutamate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap();
+        let output = TransformationOutputPort::new(
+            "d-glutamate-out",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
+            d_glutamate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::Intermediate,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            definition_id.clone(), 1, profile_id,
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "L-glutamate to D-glutamate conversion from a mixed-resolution R2 pool",
+            vec![input], vec![output], Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let basis = SnapshotId::new("snapshot:d5-mixed-r2-before").unwrap();
+        let extent = AmountOfSubstanceMol::new(1.0).unwrap();
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:d5-mixed-r2").unwrap(),
+            definition_id, 1, basis, MaterialQuantity::Amount(extent),
+            vec![TransformationInputEffect::new(
+                "l-glutamate-in", format!("{}/R2", organism_id.as_str()),
+                l_glutamate, MaterialQuantity::Amount(extent),
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "d-glutamate-out", format!("{}/R2", organism_id.as_str()),
+                d_glutamate, MaterialQuantity::Amount(extent),
+            ).unwrap()],
+            vec![
+                TransformationConstituentBalance::new("C", amount(5.0), amount(5.0)).unwrap(),
+                TransformationConstituentBalance::new("H", amount(9.0), amount(9.0)).unwrap(),
+                TransformationConstituentBalance::new("N", amount(1.0), amount(1.0)).unwrap(),
+                TransformationConstituentBalance::new("O", amount(4.0), amount(4.0)).unwrap(),
+            ],
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(&definition, &proposal, None).unwrap();
+        let organism = &runtime.organisms()[0];
+        let pool = organism.materials().resources()
+            .pool(InternalResourceType::AminoAcidBuildingBlocks);
+        let ResourcePoolContents::Mixed(mixed_after) = pool.contents() else {
+            panic!("D5 substrate consumption must preserve the mixed R2 owner");
+        };
+        assert_eq!(mixed_after.identified().len(), 2);
+        assert_eq!(mixed_after.identified().iter().find(|entry| entry.material_id() == &l_glutamate_id).unwrap().quantity(), amount(1.0));
+        assert_eq!(mixed_after.identified().iter().find(|entry| entry.material_id() == &d_glutamate_id).unwrap().quantity(), amount(1.0));
+        assert_eq!(mixed_after.unresolved_remainder(), amount(3.0));
+        assert_eq!(mixed_after.total_quantity().unwrap(), amount(5.0));
+    }
+
+    #[test]
     fn runtime_refinement_replaces_complete_aggregate_pool_with_conserved_material_entries() {
         let (adaptive, catalog, a, b) = adaptive_pool_fixture(
             crate::material::CompositionCharacterization::Complete,
@@ -2962,7 +3059,7 @@ mod tests {
             panic!("partial refinement must retain an explicit mixed-resolution owner");
         };
         assert_eq!(mixed.identified(), proposal.allocations());
-        assert_eq!(mixed.unresolved_remainder(), proposal.unresolved_remainder());
+        assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(proposal.unresolved_remainder()));
         assert_eq!(mixed.total_quantity().unwrap(), proposal.source_total());
         assert_eq!(
             mixed.characterization(),
@@ -3097,7 +3194,7 @@ mod tests {
         assert_eq!(mixed.identified().len(), 2);
         assert_eq!(mixed.identified()[0].material_id(), &a);
         assert_eq!(mixed.identified()[1].material_id(), &b);
-        assert_eq!(mixed.unresolved_remainder(), MassKg::new(2.5).unwrap());
+        assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(2.5).unwrap()));
         assert_eq!(mixed.total_quantity().unwrap(), refined.source_total());
 
         let coarsened = runtime.stage_mixed_resource_pool_coarsening(

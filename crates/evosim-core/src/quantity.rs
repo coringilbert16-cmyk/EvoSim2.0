@@ -197,6 +197,16 @@ pub enum MaterialQuantity {
 }
 
 impl MaterialQuantity {
+    pub const fn is_zero(self) -> bool {
+        match self {
+            Self::Amount(value) => value.value() == 0.0,
+            Self::Mass(value) => value.value() == 0.0,
+            Self::Count(value) => value == 0,
+        }
+    }
+
+    pub const fn is_positive(self) -> bool { !self.is_zero() }
+
     pub const fn basis(self) -> MaterialQuantityBasis {
         match self {
             Self::Amount(_) => MaterialQuantityBasis::AmountOfSubstance,

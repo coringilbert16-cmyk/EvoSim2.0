@@ -1299,7 +1299,7 @@ fn validate_resource_pool_resolution(
         }
         ResourcePoolContents::Mixed(mixed) => {
             if identified(mixed.identified()) { Ok(()) }
-            else if mixed.unresolved_remainder().value() > 0.0 {
+            else if mixed.unresolved_remainder().is_positive() {
                 Err(ResolutionValidationFailure::Deferred(
                     TransformationEvaluationReason::InputMaterialUnidentified,
                 ))

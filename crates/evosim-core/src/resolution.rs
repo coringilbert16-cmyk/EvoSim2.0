@@ -385,7 +385,7 @@ impl BoundedAggregatePool {
 #[derive(Debug, Clone, PartialEq)]
 pub struct MixedResolutionPool {
     identified: Vec<MaterialInventoryEntry>,
-    unresolved_remainder: MassKg,
+    unresolved_remainder: MaterialQuantity,
     evidence: CompositionEvidence,
     characterization: CompositionCharacterization,
 }
@@ -398,30 +398,60 @@ pub enum MixedResolutionPoolError {
 }
 
 impl MixedResolutionPool {
+    /// Backwards-compatible mass-basis constructor.
     pub fn new(
         identified: Vec<MaterialInventoryEntry>,
         unresolved_remainder: MassKg,
         evidence: CompositionEvidence,
     ) -> Result<Self, MixedResolutionPoolError> {
-        let characterization = if unresolved_remainder.value() > 0.0 {
+        Self::new_with_quantity_remainder(
+            identified, MaterialQuantity::Mass(unresolved_remainder), evidence,
+        )
+    }
+
+    /// Construct a mixed pool with an explicitly dimensioned unresolved
+    /// remainder. Its basis may differ from identified constituents when the
+    /// unknown material cannot be assigned a common unit; total_quantity then
+    /// remains unavailable rather than inventing a conversion.
+    pub fn new_with_quantity_remainder(
+        identified: Vec<MaterialInventoryEntry>,
+        unresolved_remainder: MaterialQuantity,
+        evidence: CompositionEvidence,
+    ) -> Result<Self, MixedResolutionPoolError> {
+        let characterization = if unresolved_remainder.is_positive() {
             CompositionCharacterization::Partial
         } else {
             CompositionCharacterization::Complete
         };
-        Self::new_with_characterization(identified, unresolved_remainder, evidence, characterization)
+        Self::new_with_quantity_remainder_and_characterization(
+            identified, unresolved_remainder, evidence, characterization,
+        )
     }
 
+    /// Backwards-compatible mass-basis constructor with explicit
+    /// characterization.
     pub fn new_with_characterization(
         identified: Vec<MaterialInventoryEntry>,
         unresolved_remainder: MassKg,
         evidence: CompositionEvidence,
         characterization: CompositionCharacterization,
     ) -> Result<Self, MixedResolutionPoolError> {
-        if identified.is_empty() && unresolved_remainder.value() == 0.0 {
+        Self::new_with_quantity_remainder_and_characterization(
+            identified, MaterialQuantity::Mass(unresolved_remainder), evidence, characterization,
+        )
+    }
+
+    pub fn new_with_quantity_remainder_and_characterization(
+        identified: Vec<MaterialInventoryEntry>,
+        unresolved_remainder: MaterialQuantity,
+        evidence: CompositionEvidence,
+        characterization: CompositionCharacterization,
+    ) -> Result<Self, MixedResolutionPoolError> {
+        if identified.is_empty() && unresolved_remainder.is_zero() {
             return Err(MixedResolutionPoolError::EmptyPool);
         }
         if characterization == CompositionCharacterization::Complete
-            && unresolved_remainder.value() > 0.0
+            && unresolved_remainder.is_positive()
         {
             return Err(MixedResolutionPoolError::EmptyPool);
         }
@@ -433,16 +463,22 @@ impl MixedResolutionPool {
                 return Err(MixedResolutionPoolError::DuplicateMaterialVersion);
             }
         }
+        // Identified constituents and the unresolved remainder may use
+        // different physical bases when the unknown fraction cannot be
+        // assigned a molecular identity. In that case total_quantity()
+        // correctly remains unavailable, while exact identified entries can
+        // still be transacted without converting the unresolved remainder.
         Ok(Self { identified, unresolved_remainder, evidence, characterization })
     }
 
     pub fn identified(&self) -> &[MaterialInventoryEntry] { &self.identified }
-    pub const fn unresolved_remainder(&self) -> MassKg { self.unresolved_remainder }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantity { self.unresolved_remainder }
+    pub const fn has_unresolved_remainder(&self) -> bool { self.unresolved_remainder.is_positive() }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
 
     pub fn total_quantity(&self) -> Result<MaterialQuantity, MixedResolutionPoolError> {
-        let mut total = MaterialQuantity::Mass(self.unresolved_remainder);
+        let mut total = self.unresolved_remainder;
         for entry in &self.identified {
             total = total.checked_add(entry.quantity())
                 .map_err(MixedResolutionPoolError::Quantity)?;
@@ -450,9 +486,10 @@ impl MixedResolutionPool {
         Ok(total)
     }
 
-    /// Coarsen without discarding known constituents or assigning identities
-    /// to the unresolved remainder. The resulting aggregate carries a partial
-    /// composition when unknown mass remains and a complete one otherwise.
+    /// Coarsening remains deliberately mass-specific because composition
+    /// fractions in this representation are mass fractions. Molar/count pools
+    /// can remain mixed and transact at their native basis, but are not
+    /// converted into mass-fraction composition without additional evidence.
     pub fn propose_mass_coarsening(
         &self,
         policy: AdaptiveResolutionPolicy,
@@ -463,7 +500,9 @@ impl MixedResolutionPool {
         ) {
             return Err(CoarseningError::CoarseningNotPermitted);
         }
-        if self.identified.iter().any(|entry| !matches!(entry.quantity(), MaterialQuantity::Mass(_))) {
+        if !matches!(self.unresolved_remainder, MaterialQuantity::Mass(_))
+            || self.identified.iter().any(|entry| !matches!(entry.quantity(), MaterialQuantity::Mass(_)))
+        {
             return Err(CoarseningError::UnsupportedQuantityBasis);
         }
         let source_total = self.total_quantity()
@@ -504,7 +543,10 @@ impl MixedResolutionPool {
                     .map_err(CoarseningError::MaterialDefinition)?,
             ).map_err(CoarseningError::MaterialDefinition)?);
         }
-        let characterization = if self.unresolved_remainder.value() > 0.0 {
+        let MaterialQuantity::Mass(remainder_mass) = self.unresolved_remainder else {
+            return Err(CoarseningError::UnsupportedQuantityBasis);
+        };
+        let characterization = if remainder_mass.value() > 0.0 {
             CompositionCharacterization::Partial
         } else {
             self.characterization
@@ -750,9 +792,9 @@ mod tests {
         identity::{CatalogVersionId, MaterialDefinitionId},
         material::{
             CompositionCharacterization, MaterialConstituentFraction,
-            MaterialDefinition, MaterialMassFraction,
+            MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction,
         },
-        quantity::MassKg,
+        quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity},
     };
 
     fn policy() -> AdaptiveResolutionPolicy {
@@ -1046,6 +1088,39 @@ mod tests {
             pool.propose_mass_refinement(policy, &catalog),
             Err(RefinementError::CurrentResolutionOutsidePolicy),
         );
+    }
+
+    #[test]
+    fn mixed_pool_retains_native_molar_remainder_without_mass_conversion() {
+        let glutamate = MaterialDefinitionId::new("material:l-glutamate").unwrap();
+        let identified = MaterialInventoryEntry::new(
+            glutamate, 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        ).unwrap();
+        let evidence = CompositionEvidence::new(
+            "evidence:molar-mixed-pool", "molar-basis unresolved substrate remainder",
+        ).unwrap();
+        let mixed = MixedResolutionPool::new_with_quantity_remainder(
+            vec![identified],
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            evidence,
+        ).unwrap();
+        assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
+        assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()));
+        assert!(mixed.has_unresolved_remainder());
+        assert_eq!(mixed.propose_mass_coarsening(policy()), Err(CoarseningError::UnsupportedQuantityBasis));
+
+        let counted = MaterialInventoryEntry::new(
+            MaterialDefinitionId::new("material:counted-constituent").unwrap(),
+            1,
+            MaterialQuantity::Count(4),
+        ).unwrap();
+        let count_pool = MixedResolutionPool::new_with_quantity_remainder(
+            vec![counted],
+            MaterialQuantity::Count(6),
+            CompositionEvidence::new("evidence:count-mixed-pool", "unresolved discrete count remainder").unwrap(),
+        ).unwrap();
+        assert_eq!(count_pool.total_quantity().unwrap(), MaterialQuantity::Count(10));
+        assert_eq!(count_pool.unresolved_remainder(), MaterialQuantity::Count(6));
     }
 
     #[test]

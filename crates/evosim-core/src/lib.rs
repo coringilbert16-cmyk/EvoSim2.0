@@ -807,12 +807,21 @@ impl<P: Clone> SimulationState<P> {
                 _ => return Err(TransformationExecutionCommitError::D4ProposalMismatch),
             },
         ).map_err(TransformationExecutionCommitError::D4SourceAuthorization)?;
+        let (output_organism, output_sublocation) = output_owner.split_once('/')
+            .ok_or(TransformationExecutionCommitError::D4ProposalMismatch)?;
+        let output_location = match output_sublocation {
+            "acquired" => crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "R2" => crate::transformation::TransformationAccountingLocation::OrganismResourcePool(
+                crate::organism::InternalResourceType::AminoAcidBuildingBlocks,
+            ),
+            _ => return Err(TransformationExecutionCommitError::D4ProposalMismatch),
+        };
         if input_owner != source_match.patch_id().as_str()
             || input_material.material_id() != source_match.material_id()
             || input_material.material_version() != source_match.material_version()
             || output_material != input_material
             || output_quantity != MaterialQuantity::Amount(authorized)
-            || !output_owner.ends_with("/acquired")
+            || capability_owner_ref != Some(output_organism)
         {
             return Err(TransformationExecutionCommitError::D4ProposalMismatch);
         }
@@ -836,8 +845,7 @@ impl<P: Clone> SimulationState<P> {
                 != crate::transformation::TransformationAccountingLocation::EnvironmentalMaterialInPhase(
                     crate::environment::PatchMaterialPhase::Aqueous,
                 )
-            || definition.outputs()[0].location()
-                != crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial
+            || definition.outputs()[0].location() != output_location
             || definition.inputs()[0].disposition()
                 != crate::transformation::TransformationInputDisposition::Transferred
             || definition.outputs()[0].kind()

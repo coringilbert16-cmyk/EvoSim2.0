@@ -575,3 +575,27 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 **Exact-head validation:** commit `36c55ed6e5c24065cff1616fbb2eb1cd87300308`, CI run `48122930102` (#3138) completed successfully. `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, all 412 Rust tests, and GUI typecheck/build passed. This validates the exact PR head before the documentation synchronization commit.
 
 **Next:** merge PR #25 after required PR checks are green; then proceed to D4/D5 mixed-resolution migration. Keep D6–D8 and Glm chemistry evidence-gated; do not resume organism-specific M1 chemistry ahead of the adaptive foundation sequence.
+
+
+## BCC156 — native-basis mixed-pool remainder and D4/D5 R2 migration (2026-12-08)
+
+**Implementation checkpoint:** exact source commit `7e52ac10ecf1fc0c1fe4f78b4f12551a7a376c3b` passed CI run `48125896072` (#3168): `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, all 414 Rust tests, and GUI typecheck/build.
+
+### Generalized mixed-resolution pool representation
+- `MixedResolutionPool` now stores its unresolved remainder as a dimensioned `MaterialQuantity`, not only `MassKg`.
+- Existing mass constructors remain as backwards-compatible wrappers; new constructors accept amount, mass, or count remainder explicitly.
+- Identified constituents and unresolved remainder may use different bases when the unresolved material identity cannot be established. No mass↔mole or other conversion is inferred. `total_quantity()` returns an incompatible-basis error when a single total cannot be expressed; exact identified constituents remain independently addressable.
+- Basis-independent zero/positive checks support the generalized representation.
+- Mass-fraction coarsening remains explicitly mass-only. Molar/count mixed pools are not converted to mass-fraction compositions without molecular-weight or other evidence.
+
+### D4/D5 migration to mixed R2
+- D4 aqueous L-glutamate and L-glutamine acquisition now credits the R2 amino-acid building-block pool, preserving its identified constituents, evidence and unresolved molar remainder. The specialized D4 commit validates the profile-declared destination as either acquired inventory (legacy supported route) or the explicit R2 owner; the migrated profile definitions use R2.
+- D5 glutamate racemization and the profile-scoped L-aspartate→D-aspartate fixture now consume/produce exact identified constituents within R2. Both retain the mixed owner and unrelated identified constituents and preserve the unresolved remainder exactly.
+- The D4→D5 glutamate integration now proves the connected path: finite aqueous source debit + ATP debit → mixed R2 credit → identified L-glutamate consumption and D-glutamate credit in the same mixed R2 owner.
+- The aspartate fixture remains only an aspartate racemization proof; D-aspartate is not reclassified as meso-DAP or as a universal PG precursor.
+
+### Scope and next gate
+- This closes the native-basis mixed-remainder blocker for amount-based D4/D5 pathways and demonstrates mixed R2 transaction effects.
+- Bounded pools remain fail-closed for material-specific chemistry; this change does not turn bounded intervals into spendable point quantities.
+- No molecular-weight conversion, inferred species identity, or D6 MurC–MurF chemistry is added.
+- Next: merge BCC156 after PR checks pass, then assess D6 precursor and D7 carrier/translocation dependencies using the established mixed-resolution and transaction boundaries. Keep the selected profile/evidence boundary explicit.
