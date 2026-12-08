@@ -355,6 +355,7 @@ pub struct BoundedMixedResolutionPool {
     characterization: CompositionCharacterization,
     joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -393,6 +394,7 @@ impl BoundedMixedResolutionPool {
             characterization: proposal.characterization,
             joint_composition: proposal.joint_composition,
             evidence: proposal.evidence,
+            information: proposal.information,
         })
     }
 
@@ -402,11 +404,19 @@ impl BoundedMixedResolutionPool {
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 
     /// Coarsening is lossless with respect to the retained uncertainty model:
     /// it returns the same total, composition bounds, remainder and evidence.
     /// No point estimate or invented constituent is produced.
     pub fn coarsen_to_aggregate(&self) -> BoundedAggregatePool {
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::IdentifiedMaterial, ResolutionLevel::AggregatePool,
+            self.allocations.len(), self.unresolved_remainder, self.characterization,
+            ResolutionIdentityAvailability::AggregateCompositionOnly,
+            ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved,
+            self.evidence.clone(),
+        );
         BoundedAggregatePool {
             total: self.source_total,
             characterization: self.characterization,
@@ -414,6 +424,7 @@ impl BoundedMixedResolutionPool {
             identified_constituent_count: self.allocations.len(),
             unresolved_remainder: self.unresolved_remainder,
             joint_composition: self.joint_composition.clone(),
+            information,
         }
     }
 }
@@ -427,6 +438,7 @@ pub struct BoundedAggregatePool {
     identified_constituent_count: usize,
     unresolved_remainder: MaterialQuantityInterval,
     joint_composition: BoundedComposition,
+    information: ResolutionInformationRecord,
 }
 impl BoundedAggregatePool {
     pub const fn total(&self) -> MaterialQuantityInterval { self.total }
@@ -435,6 +447,7 @@ impl BoundedAggregatePool {
     pub const fn identified_constituent_count(&self) -> usize { self.identified_constituent_count }
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 /// A resource pool with identified material entries plus a separately
