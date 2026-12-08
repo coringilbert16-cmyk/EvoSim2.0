@@ -5289,3 +5289,7 @@ The D6 chemistry boundary was reconciled against the actual code substrate. The 
 ### BCC142 — PG candidate chemical identity register (2026-12-08)
 
 Added a source-backed candidate identity ledger for fructose-6-phosphate, glucosamine-phosphate intermediates, UDP-GlcNAc, PEP, UDP-MurNAc, meso-DAP, D-Ala-D-Ala and a specific mDAP-containing lipid-II structure. Explicitly distinguishes PubChem parent formulas from physiological ionic species; e.g. parent acid versus phosphate dianion and meso-DAP zwitterionic/dianionic forms. The profile must select its mDAP or L-lysine branch and exact ionic convention. This is a research identity register, not a runtime catalog or executable reaction set. See [M1-PG-CHEMICAL-IDENTITY-REGISTER.md](M1-PG-CHEMICAL-IDENTITY-REGISTER.md).
+
+### BCC143 — Glm reaction identity and balance closure (2026-12-08)
+
+The PG identity register now pins Rhea/CHEBI participant identities, formulae and formal charges for GlmS (RHEA:13238), GlmM (RHEA:23424), GlmU acetyltransferase (RHEA:13725) and GlmU uridyltransferase (RHEA:13509). Formula and charge balances reconcile for each net reaction. This is a chemistry evidence closure only: no runtime material definitions, transformations, finite-source route, kinetics or executed flux were added. GlmM active-state priming remains an explicit blocker because the enzyme's phosphorylated state is required and its in-vivo initial phosphorylation mechanism remains unresolved. Refer to [M1-PG-CHEMICAL-IDENTITY-REGISTER.md](M1-PG-CHEMICAL-IDENTITY-REGISTER.md).
