@@ -4120,7 +4120,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
         format!("{ORGANISM}/R6/{GLUCOSE}"),
         format!("{ORGANISM}/product-inventory/{LACTATE}"),
     );
-    let mut execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
+    let mut d2_execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
     let extent = AmountOfSubstanceMol::new(0.25).unwrap();
     let input_quantity = MaterialQuantity::Amount(extent);
     let output_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
@@ -4155,7 +4155,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
     let transaction = Transaction::new(
         TransactionId::new("transaction:integrated-d1-d2-fermentation").unwrap(),
         &request,
-        &execution,
+        &d2_execution,
         vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
         basis.as_str(),
         vec![
@@ -4179,7 +4179,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
         &proposal,
         resulting.clone(),
         &mut request,
-        &mut execution,
+        &mut d2_execution,
         transaction,
     ).unwrap();
 
