@@ -859,3 +859,15 @@ The aggregate chemistry proposal can now be bound to a verifier-created `Aggrega
 The result is a `VerifiedAggregateChemicalEffect` wrapper retaining both proposal and proof. It remains explicitly non-executable. This does not yet validate energy/cofactor/phase-volume effects against the selected operation, authorize the proof against the run-pinned profile/catalog, resolve authoritative owners, stage candidate state, or publish an atomic transaction.
 
 Exact-head CI [run 48166132154](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48166132154) passed formatting, Clippy, all workspace tests, and GUI checks on the code checkpoint before the documentation-only clarification commit. PR #38 remains draft and unmerged.
+
+
+## Runtime representation gate identified — BCC162 audit, 2026-12-08
+
+The current `ResourcePoolContents` supports exact, adaptive, mixed and bounded pools. `BoundedComposition` stores constituent marginal intervals coupled by the composition simplex. A general aggregate conversion is a linear mapping of the source feasible set; its image can contain additional correlations that are not necessarily expressible by the current bounded-simplex representation.
+
+Rebuilding each output from marginal intervals alone would create an outer approximation and discard the exact shared transformation lineage. That may be conservative for some future operations, but it is not an acceptable silent substitution for the approved correlated-feasible-set contract. The runtime adapter must either:
+
+1. introduce a proof-carrying derived aggregate representation that retains the shared source proof/mapping across sibling outputs; or
+2. explicitly constrain the first executable operation class to mappings proven exactly representable by the current bounded-simplex pool.
+
+No runtime mutation or transaction integration has been implemented. The design choice is open; do not commit aggregate chemistry until this representation boundary is resolved.
