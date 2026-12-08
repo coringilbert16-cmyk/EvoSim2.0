@@ -599,3 +599,24 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 - Bounded pools remain fail-closed for material-specific chemistry; this change does not turn bounded intervals into spendable point quantities.
 - No molecular-weight conversion, inferred species identity, or D6 MurC–MurF chemistry is added.
 - Next: merge BCC156 after PR checks pass, then assess D6 precursor and D7 carrier/translocation dependencies using the established mixed-resolution and transaction boundaries. Keep the selected profile/evidence boundary explicit.
+
+
+## BCC157 — concentration/activity intervals and availability-capacity semantics (2026-12-08)
+
+**Implementation checkpoint:** exact code commit `f429a48ce6d10c124b496701f8fe4a7576f8601d` passed CI run `48128111796` (#3186): `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, all 420 Rust tests, and GUI typecheck/build.
+
+### Concentration and activity
+- Added closed molar-concentration intervals derived monotonically from amount and strictly-positive volume bounds: lower concentration = minimum amount / maximum volume; upper = maximum amount / minimum volume. Non-molar amount bases, nonpositive volume and inverted bounds fail closed.
+- Added positive dimensionless chemical-activity values and intervals. Activity is explicitly distinct from concentration; no concentration-to-activity conversion is performed without a profile-owned activity model.
+- Added interval gradient direction classification: definitely inward, definitely outward, exact no-gradient, or indeterminate when intervals overlap.
+- D1 evaluation accepts profile/material/version-pinned interval activity evidence. Only a definitely inward gradient is eligible; outward/no-gradient is blocked; overlapping bounds remain unresolved. Point activity evidence remains supported, and simultaneous point + interval evidence is rejected to prevent contradictory representations.
+- Compartment free-substrate state now exposes a point concentration interval derived from its exact amount/volume. General interval propagation is available for uncertain amount/volume bounds; those uncertain observations are not yet substituted for the legacy point-valued compartment state.
+
+### Availability and capacity
+- Added a generic dimensioned interval assessment for available quantity against capacity, distinguishing guaranteed fit from possible-but-not-guaranteed fit and rejecting impossible or incompatible bounds.
+- Integrated the assessment into profile-pinned product inventory capacity validation. Existing exact stock checks retain their behavior; interval callers can distinguish uncertainty rather than collapsing it to a midpoint.
+
+### Remaining ARF-2/3 work
+- This is a partial closure of generic concentration/activity and availability/capacity semantics, not completion of all uncertainty/information-loss semantics.
+- Next: carry interval-valued concentration/free availability through source and compartment snapshots where evidence supports it; then implement explicit uncertainty/information-loss and aggregate-native transaction effect/ledger semantics. Do not infer free fraction from total stock or activity from concentration.
+- Glm remains the connected mixed-resolution stress test after those generic gates; organism-specific D6/D7/D8 chemistry remains deferred until then.
