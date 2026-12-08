@@ -1533,3 +1533,8 @@ PR #19 adds per-output minimum-resolution requirements and runtime/evaluator che
 ### D1 mixed-resolution pathway integration — 2026-12-08
 
 [PR #20](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/20) proves end-to-end D1 acquisition into mixed R6 through the public atomic SimulationState commit. The exact glucose source debit equals the R6 identified-entry credit; unknown remainder/evidence are preserved. Cytosolic free-substrate reconciliation now accepts identified entries inside mixed R6 without treating the unknown remainder as substrate. PR CI [48099036304](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099036304) passed; post-merge CI pending. Next migrate D2–D8 with operation-specific substrate-resolution requirements.
+
+
+### D1→D2 mixed-resolution pathway — 2026-12-08
+
+[PR #21](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/21) extends D1 acquisition into D2 fermentation using the same mixed R6 state. D2 consumes only 0.25 mol identified glucose, credits 0.5 mol lactate and ATP, preserves the 1 kg unknown remainder/evidence, and updates cytosolic glucose to the remaining 0.375 mol. PR CI [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust and GUI; post-merge CI pending. This is an end-to-end D1→D2 proof, not aggregate-substrate fermentation.
