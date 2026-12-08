@@ -1911,10 +1911,6 @@ mod tests {
         ).unwrap()
     }
 
-    fn d3_test_evidence<T>(profile: &ProfileId, value: T, unit: &str, label: &str) -> EvidenceValue<T> {
-        d3_test_evidence_with_status(profile, value, unit, label, ParameterStatus::Approved)
-    }
-
     fn d3_test_evidence_with_status<T>(
         profile: &ProfileId, value: T, unit: &str, label: &str, status: ParameterStatus,
     ) -> EvidenceValue<T> {
