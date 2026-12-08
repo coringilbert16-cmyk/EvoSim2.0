@@ -2991,7 +2991,21 @@ fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
         ),
     ).unwrap();
 
-    fixture.state.commit_transformation(
+    let source_patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let source_deficit = crate::target_demand::derive_environmental_source_deficit(
+        material.clone(),
+        quantity,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+    ).unwrap().unwrap();
+    let source_match = crate::d4_source::D4AqueousSourceMatch::derive(
+        source_patch, &source_deficit,
+    ).unwrap();
+    assert_eq!(source_match.matched_amount(), AmountOfSubstanceMol::new(1.0).unwrap());
+    assert_eq!(source_match.unmet_amount(), AmountOfSubstanceMol::new(0.0).unwrap());
+
+    fixture.state.commit_d4_aqueous_acquisition(
+        &source_match,
         &proposal,
         resulting.clone(),
         Some(&format!("{ORGANISM}/atp")),
