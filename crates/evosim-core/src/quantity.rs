@@ -17,6 +17,7 @@ pub enum QuantityError {
     IncompatibleBasis,
     InvalidFraction,
     InvertedInterval,
+    AvailabilityExceedsCapacity,
 }
 
 impl fmt::Display for QuantityError {
@@ -29,6 +30,7 @@ impl fmt::Display for QuantityError {
             Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
             Self::InvalidFraction => f.write_str("quantity allocation fraction must be finite and within [0, 1]"),
             Self::InvertedInterval => f.write_str("quantity interval minimum must not exceed its maximum"),
+            Self::AvailabilityExceedsCapacity => f.write_str("minimum available quantity exceeds maximum capacity"),
         }
     }
 }
@@ -411,6 +413,55 @@ pub enum MaterialQuantityBasis {
 pub struct MaterialQuantityInterval {
     minimum: MaterialQuantity,
     maximum: MaterialQuantity,
+}
+
+/// Relationship between an interval-valued available quantity and an
+/// interval-valued storage/supply capacity. Bounds are treated as enclosing
+/// possibilities; no correlation is inferred between the two intervals.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AvailabilityCapacityStatus {
+    GuaranteedWithinCapacity,
+    PotentiallyWithinCapacity,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MaterialAvailabilityCapacity {
+    available: MaterialQuantityInterval,
+    capacity: MaterialQuantityInterval,
+    status: AvailabilityCapacityStatus,
+}
+
+impl MaterialAvailabilityCapacity {
+    pub fn new(
+        available: MaterialQuantityInterval,
+        capacity: MaterialQuantityInterval,
+    ) -> Result<Self, QuantityError> {
+        if available.minimum().basis() != capacity.minimum().basis() {
+            return Err(QuantityError::IncompatibleBasis);
+        }
+        if !material_quantity_leq(available.minimum(), capacity.maximum())? {
+            return Err(QuantityError::AvailabilityExceedsCapacity);
+        }
+        let status = if material_quantity_leq(available.maximum(), capacity.minimum())? {
+            AvailabilityCapacityStatus::GuaranteedWithinCapacity
+        } else {
+            AvailabilityCapacityStatus::PotentiallyWithinCapacity
+        };
+        Ok(Self { available, capacity, status })
+    }
+
+    pub const fn available(self) -> MaterialQuantityInterval { self.available }
+    pub const fn capacity(self) -> MaterialQuantityInterval { self.capacity }
+    pub const fn status(self) -> AvailabilityCapacityStatus { self.status }
+}
+
+fn material_quantity_leq(left: MaterialQuantity, right: MaterialQuantity) -> Result<bool, QuantityError> {
+    match (left, right) {
+        (MaterialQuantity::Amount(a), MaterialQuantity::Amount(b)) => Ok(a.value() <= b.value()),
+        (MaterialQuantity::Mass(a), MaterialQuantity::Mass(b)) => Ok(a.value() <= b.value()),
+        (MaterialQuantity::Count(a), MaterialQuantity::Count(b)) => Ok(a <= b),
+        _ => Err(QuantityError::IncompatibleBasis),
+    }
 }
 
 impl MaterialQuantityInterval {
