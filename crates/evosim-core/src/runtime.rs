@@ -1567,6 +1567,11 @@ impl VersionedState<SimulationRuntimeState> {
         let organism = candidate.organisms().iter()
             .find(|organism| organism.organism_id() == organism_id)
             .ok_or(BoundedPoolPartitionCommitError::Candidate(RuntimeStateError::OrganismNotFound))?;
+        if organism.information().profile_binding()
+            .is_some_and(|binding| binding.profile_id() != &profile_id)
+        {
+            return Err(BoundedPoolPartitionCommitError::ProfileMismatch);
+        }
         let resources = organism.materials().resources();
         if !matches!(resources.pool(source).contents(), ResourcePoolContents::ExplicitlyAbsent) {
             return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
