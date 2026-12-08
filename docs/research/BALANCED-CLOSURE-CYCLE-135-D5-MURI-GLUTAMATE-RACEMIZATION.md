@@ -27,3 +27,8 @@ The public `SimulationState::commit_transformation` regression verifies the sour
 ## Explicit boundaries
 
 This is a D5 mechanism-level vertical slice, not closure of the complete M1 PG route. The test material formula/quantity, host-structure mass and expression abundance are synthetic fixtures. The actual aqueous glutamate protonation/speciation form, exact M1 material catalog version, selected organism profile, MurI realizer expression/renewal, response capacity and source acquisition cost remain to be configured from evidence. D-Glu incorporation into UDP-MurNAc precursor (MurD, ATP-dependent) remains a separate D6 precursor-synthesis operation. D-Ala and D-Asp racemization routes remain open.
+
+
+## BCC136 companion route
+
+The selected PG chemistry also requires D-aspartate for its L-Lys bridge. BCC136 implements the cofactor-independent RacD L-Asp→D-Asp processing step; the downstream ATP-dependent AslA ligation is separate D6 work. See [BCC136](BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
