@@ -474,7 +474,7 @@ mod tests {
     }
 
     #[test]
-    fn source_deficit_rejects_mixed_quantity_bases_and_negative_values() {
+    fn source_deficit_rejects_mixed_quantity_bases() {
         let material = MaterialDefinitionReference::new(
             crate::identity::MaterialDefinitionId::new("material:d-alanine").unwrap(), 1,
         ).unwrap();
@@ -487,7 +487,6 @@ mod tests {
             ).unwrap_err(),
             TargetDemandError::SourceDeficitBasisMismatch,
         );
-        let _ = material;
     }
 
     #[test]
