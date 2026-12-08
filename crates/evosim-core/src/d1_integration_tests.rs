@@ -4350,7 +4350,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
     ));
     assert!(matches!(
         final_organism.materials().cytosolic_solutes().contents(),
-        crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent,
+        crate::organism::OrganismProductInventoryContents::Present(entries) if entries.is_empty(),
     ));
     assert_eq!(
         final_organism.materials().resources().atp_reserve().amount(),
