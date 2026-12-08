@@ -1496,3 +1496,12 @@ The D3 atomic commit now requires an execution-ready profile-scoped contract, ma
 **Canonical plan and acceptance checklist:** [Adaptive-Resolution Foundation Plan](ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md). **Execution tracker:** [GitHub Issue #14](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/14).
 
 **Status:** planning/documentation established; adaptive-resolution runtime contract, refinement/coarsening implementation, transformation compatibility, migration and performance gates remain NOT STARTED / NOT VERIFIED. Begin at ARF-1 and the smallest ARF-2 vertical slice. Do not mark tasks complete without source, test and CI evidence.
+
+
+### Implementation progress — 2026-12-08
+
+**ARF first slice merged and verified:** [PR #15](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/15), merge commit `a3201e5411e674bc44a11ee60d975877b7172be3`; post-merge CI [48089225672](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48089225672) passed (Rust engine + GUI).
+
+The core now has an organism-independent, versioned resolution policy (minimum/default/maximum levels), per-pool resolution, absolute `MaterialQuantity`, provenance-backed composition, and pure exact-version mass-refinement proposals. Partial compositions retain unresolved remainder; missing evidence, unknown material versions and incompatible quantity bases fail closed.
+
+**Still open:** runtime owner-state integration and atomic replacement; richer availability/uncertainty/concentration/capacity semantics; general composition bases; coarsening; transformation minimum-resolution contracts; R1–R10/D1–D8 migration; Glm mixed-resolution stress test; population benchmarks. Continue at ARF-1/ARF-2, not biochemical inventory expansion.
