@@ -24,6 +24,7 @@ use crate::{
         StructuralIntegrity, OrganismStateAggregateError,
     },
     quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, QuantityError, VolumeCubicMetre},
+    resolution::{AdaptiveResolutionPolicy, MassRefinementProposal},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
         TransformationProposal, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
@@ -623,7 +624,7 @@ impl SimulationRuntimeState {
                             ResourcePoolContents::Present(entries) => entries.clone(),
                             ResourcePoolContents::ExplicitlyAbsent if credit => Vec::new(),
                             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
-                            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
+                            ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = if entries.is_empty() {
@@ -756,6 +757,47 @@ impl SimulationRuntimeState {
         }
     }
 
+    /// Refine one organism-owned aggregate R-pool against the run's pinned
+    /// material catalog. This is a candidate-state operation: it constructs
+    /// every replacement first and publishes only after organism ownership
+    /// invariants pass. Partial/unknown composition remains aggregate and is
+    /// rejected for replacement rather than silently discarded.
+    pub fn stage_adaptive_resource_pool_refinement(
+        &mut self,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<MassRefinementProposal, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let adaptive = match organism.materials().resources().pool(resource_type).contents() {
+            ResourcePoolContents::Adaptive(pool) => pool,
+            _ => return Err(RuntimeStateError::AdaptivePoolNotPresent),
+        };
+        let proposal = adaptive.propose_mass_refinement(policy, catalog)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        if proposal.characterization() != crate::material::CompositionCharacterization::Complete
+            || proposal.unresolved_remainder().value() != 0.0
+        {
+            return Err(RuntimeStateError::AdaptiveRefinementRequiresCompleteComposition);
+        }
+
+        let resources = organism.materials().resources().with_pool_contents(
+            resource_type,
+            ResourcePoolContents::Present(proposal.allocations().to_vec()),
+        )?;
+        let materials = organism.materials().with_resources(resources)?;
+        let replacement = organism.with_materials(materials)?;
+        staged.organisms[organism_index] = replacement;
+
+        *self = staged;
+        Ok(proposal)
+    }
+
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
     /// allocation into the organism's R6 pool. The organism must occupy the
     /// source patch, the complete phase partition must be present, and the
@@ -859,7 +901,7 @@ impl SimulationRuntimeState {
         let mut destination_entries = match r6.contents() {
             ResourcePoolContents::Present(entries) => entries.clone(),
             ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
-            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
+            ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let destination_index = destination_entries.iter()
             .position(|entry| entry.material_id() == material_id);
@@ -952,7 +994,7 @@ impl SimulationRuntimeState {
         let mut r6_entries = match r6.contents() {
             ResourcePoolContents::Present(entries) => entries.clone(),
             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
-            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
+            ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let input_index = r6_entries.iter().position(|entry| {
             entry.material_id() == input_material_id
@@ -1611,6 +1653,10 @@ pub enum RuntimeStateError {
     PhaseVolumeUnderflow,
     AmbiguousStructureOwner,
     EmptyStructureComposition,
+    AdaptivePoolNotPresent,
+    AdaptivePoolRequiresRefinement,
+    AdaptiveRefinementRequiresCompleteComposition,
+    AdaptiveRefinement(String),
 }
 
 impl From<EnvironmentError> for RuntimeStateError {
@@ -1671,6 +1717,10 @@ impl fmt::Display for RuntimeStateError {
             Self::PhaseVolumeUnderflow => f.write_str("phase-volume effect would make a represented occupancy category negative"),
             Self::AmbiguousStructureOwner => f.write_str("structure effect resolves to more than one organism owner"),
             Self::EmptyStructureComposition => f.write_str("a structure composition cannot become empty without an explicit absent-composition state"),
+            Self::AdaptivePoolNotPresent => f.write_str("the selected R-pool does not contain an adaptive aggregate pool"),
+            Self::AdaptivePoolRequiresRefinement => f.write_str("the selected R-pool is represented adaptively and must be refined before material-specific effects"),
+            Self::AdaptiveRefinementRequiresCompleteComposition => f.write_str("runtime replacement requires complete composition; a partial aggregate must retain its unresolved remainder"),
+            Self::AdaptiveRefinement(error) => write!(f, "adaptive resource-pool refinement failed: {error}"),
         }
     }
 }
