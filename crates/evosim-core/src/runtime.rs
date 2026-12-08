@@ -27,7 +27,7 @@ use crate::{
     resolution::{AdaptiveResolutionPolicy, CoarseningProposal, MassRefinementProposal, MixedResolutionPool},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
-        TransformationProposal, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
+        TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
@@ -282,6 +282,7 @@ impl SimulationRuntimeState {
     ) -> Result<(), RuntimeStateError> {
         self.resolve_transformation_effect_owners(definition, proposal)
             .map_err(RuntimeStateError::TransformationEffectResolution)?;
+        self.validate_transformation_input_resolution(definition, proposal)?;
 
         let mut staged = self.clone();
         for effect in proposal.input_effects() {
@@ -324,6 +325,49 @@ impl SimulationRuntimeState {
 
         *self = staged;
         Ok(())
+    }
+
+    fn validate_transformation_input_resolution(
+        &self,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+    ) -> Result<(), RuntimeStateError> {
+        for effect in proposal.input_effects() {
+            let port = definition.inputs().iter().find(|port| port.id() == effect.port_id())
+                .ok_or(RuntimeStateError::TransformationEffectResolution(
+                    TransformationEffectResolutionError::InputPortNotFound,
+                ))?;
+            self.validate_one_input_resolution(port, effect.owner_ref(), effect.material())?;
+        }
+        for transfer in proposal.material_transfers() {
+            let port = definition.inputs().iter().find(|port| port.id() == transfer.input_port_id())
+                .ok_or(RuntimeStateError::TransformationEffectResolution(
+                    TransformationEffectResolutionError::InputPortNotFound,
+                ))?;
+            self.validate_one_input_resolution(port, transfer.source_owner_ref(), transfer.input_material())?;
+        }
+        Ok(())
+    }
+
+    fn validate_one_input_resolution(
+        &self,
+        port: &crate::transformation::TransformationInputPort,
+        owner_ref: &str,
+        material: &crate::organism::MaterialDefinitionReference,
+    ) -> Result<(), RuntimeStateError> {
+        let crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else {
+            return Ok(());
+        };
+        let organism = self.organisms.iter()
+            .find(|organism| organism.organism_id().as_str() == owner_ref)
+            .ok_or(RuntimeStateError::TransformationResolutionRequirement(
+                TransformationEvaluationReason::OrganismStateNotRetained,
+            ))?;
+        validate_runtime_resource_pool_resolution(
+            organism.materials().resources().pool(resource_type).contents(),
+            material,
+            port.resolution_requirement(),
+        ).map_err(RuntimeStateError::TransformationResolutionRequirement)
     }
 
     fn apply_environmental_material_in_phase(
@@ -1799,6 +1843,7 @@ pub enum RuntimeStateError {
     ResourcePool(ResourcePoolError),
     OrganismState(OrganismStateAggregateError),
     TransformationEffectResolution(TransformationEffectResolutionError),
+    TransformationResolutionRequirement(TransformationEvaluationReason),
     InvalidOwnerReference,
     InvalidAtpOwner,
     AtpOwnerRequired,
@@ -1865,6 +1910,7 @@ impl fmt::Display for RuntimeStateError {
             Self::ResourcePool(error) => write!(f, "organism resource pool validation failed: {error}"),
             Self::OrganismState(error) => write!(f, "organism aggregate validation failed: {error}"),
             Self::TransformationEffectResolution(error) => write!(f, "transformation effect owner resolution failed: {error}"),
+            Self::TransformationResolutionRequirement(reason) => write!(f, "transformation input resolution requirement not met: {reason:?}"),
             Self::InvalidOwnerReference => f.write_str("transformation effect owner reference is not canonical for its declared location"),
             Self::InvalidAtpOwner => f.write_str("ATP owner reference must use the canonical organism:<id>/atp path"),
             Self::AtpOwnerRequired => f.write_str("a non-neutral ATP effect requires an explicit organism ATP owner reference"),
