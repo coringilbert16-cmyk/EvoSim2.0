@@ -303,6 +303,7 @@ pub struct ResolutionInformationRecord {
     identity_availability: ResolutionIdentityAvailability,
     effect: ResolutionInformationEffect,
     evidence: CompositionEvidence,
+    previous: Option<Box<ResolutionInformationRecord>>,
 }
 
 impl ResolutionInformationRecord {
@@ -317,7 +318,7 @@ impl ResolutionInformationRecord {
         effect: ResolutionInformationEffect,
         evidence: CompositionEvidence,
     ) -> Self {
-        Self { source_resolution, target_resolution, identified_constituent_count, unresolved_remainder, characterization, identity_availability, effect, evidence }
+        Self { source_resolution, target_resolution, identified_constituent_count, unresolved_remainder, characterization, identity_availability, effect, evidence, previous: None }
     }
     pub const fn source_resolution(&self) -> ResolutionLevel { self.source_resolution }
     pub const fn target_resolution(&self) -> ResolutionLevel { self.target_resolution }
@@ -327,6 +328,12 @@ impl ResolutionInformationRecord {
     pub const fn identity_availability(&self) -> ResolutionIdentityAvailability { self.identity_availability }
     pub const fn effect(&self) -> ResolutionInformationEffect { self.effect }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn previous(&self) -> Option<&ResolutionInformationRecord> { self.previous.as_deref() }
+
+    fn with_previous(mut self, previous: Option<ResolutionInformationRecord>) -> Self {
+        self.previous = previous.map(Box::new);
+        self
+    }
 
     fn with_identified_constituent_count(&self, count: usize) -> Self {
         Self::new(
