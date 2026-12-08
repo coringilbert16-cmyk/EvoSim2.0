@@ -5228,3 +5228,8 @@ Profile target demand now flows through exact-form cross-domain aggregation into
 ### BCC134 — ATP-coupled identity-preserving acquisition
 
 The shared transformation validator now allows identity-preserving material transfer to carry an explicit ATP effect when the definition declares a per-extent ATP specification; neutral definitions still reject non-neutral effects and unresolved ATP specifications remain deferred. This is required to model ATP-coupled D4 uptake without pretending the acquired molecule changes identity. A public SimulationState regression exercises source debit, acquired-material credit and ATP debit in one transaction. CI verification is pending. Test coefficients are synthetic only; M1 source-specific ATP costs remain unresolved. See [BCC134](research/BALANCED-CLOSURE-CYCLE-134-ATP-COUPLED-IDENTITY-TRANSFER.md).
+
+
+### BCC134 CI verification
+
+CI #47950983539 passed formatting, Clippy, all 350 workspace tests and GUI typecheck/build. The public atomic acquisition regression verifies exact source debit, acquired-material credit and ATP reserve debit in one transaction/revision. The coefficients and material are synthetic test fixtures; no M1 uptake coefficient is selected.
