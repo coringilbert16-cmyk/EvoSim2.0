@@ -1708,3 +1708,8 @@ BCC162 now requires typed accounting locations on every proof-bound aggregate ma
 ## Adaptive-resolution checkpoint — BCC162 runtime owner resolution (2026-12-08)
 
 A read-only resolver now maps every proof-bound aggregate input/output port to an authoritative runtime owner using its typed accounting location. Wrong owner classes are rejected; tests cover successful resolution and mismatch rejection. Exact commit `62ed47db4981614fdb88b51aab24f7170a95a6e3` passed push CI run 48168755254 (Rust and GUI jobs). Inventory stock/quantity validation, run-pinned authorization, derived joint-feasible-set retention, side-effect staging and atomic commit remain open. Glm and M1 remain gated.
+
+
+## Adaptive-resolution checkpoint — BCC162 exact representation class (2026-12-08)
+
+The verifier can now derive a proof-carrying output composition for bijective one-to-one, exact unit-mass-yield mappings only. Source simplex fractions, correlations, characterization and unknown remainder are preserved exactly. Non-bijective or split mappings are rejected rather than approximated from marginals. Exact commit `64b6bd841fb48f98accfc6b167b7085997f8a68d` passed push and pull-request CI (runs 48169309031 and 48169324335; Rust and GUI jobs). Runtime pool materialization, general derived-set representation, operation authorization, side-effect staging and atomic commit remain open. Glm and M1 remain gated.
