@@ -16,7 +16,7 @@ use crate::{
         CapabilityId, MaterialDefinitionId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
-    material::{CompositionCharacterization, MaterialCatalog, MaterialComposition, MaterialInventoryEntry},
+    material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
     organism::{
         FunctionalMachineryContents, FunctionalRealizerCondition, InternalResourceType,
         MaterialDefinitionReference, OrganismStateAggregate, OrganismStructureContents, ResourcePoolContents,
@@ -25,7 +25,6 @@ use crate::{
     profile::ProfileDefinition,
     resolution::ResolutionLevel,
     quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity, MaterialQuantityBasis, VolumeCubicMetre},
-    resolution::{CompositionEvidence, MixedResolutionPool},
     request::OperationRequest,
 };
 
@@ -1894,7 +1893,8 @@ mod tests {
     use super::*;
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId, OperationRequestId},
-        material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialMassFraction},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
+        resolution::{CompositionEvidence, MixedResolutionPool},
         request::OperationRequestOrigin,
     };
 
@@ -1979,12 +1979,9 @@ mod tests {
             CompositionEvidence::new("evidence:mixed-resolution-test", "identified substrate remains exact").unwrap(),
         ).unwrap();
         let requirement = TransformationResolutionRequirement::identified_material();
-        assert_eq!(
-            validate_resource_pool_resolution(
-                &ResourcePoolContents::Mixed(mixed.clone()), &material, requirement,
-            ),
-            Ok(()),
-        );
+        assert!(validate_resource_pool_resolution(
+            &ResourcePoolContents::Mixed(mixed.clone()), &material, requirement,
+        ).is_ok());
         let unknown = MaterialDefinitionReference::new(
             MaterialDefinitionId::new("material:unknown").unwrap(), 1,
         ).unwrap();
