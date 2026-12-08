@@ -7,8 +7,9 @@
 //! information history, and source-linked lineage. No constituent identity is
 //! inferred and no marginal composition bound becomes independently spendable.
 //!
-//! Transaction attachment, owner staging, and material disposition ledgers
-//! are separate BCC161 stages and are not implied by constructing this value.
+//! The definition-bound proposal can emit typed transaction evidence, but it
+//! does not validate profile-catalog membership, stage owner state, publish a
+//! transaction, or create material disposition/energy ledgers.
 
 use std::sync::Arc;
 
@@ -111,8 +112,10 @@ pub struct AggregatePartitionProposal {
     operation: Option<AggregatePartitionOperation>,
 }
 
-/// Versioned, profile-scoped authorization context for one aggregate-native
-/// partition. Owner references are explicit and must be pairwise distinct.
+/// Versioned, profile-scoped provenance for one aggregate-native partition.
+/// This identity tuple is not proof that the profile catalog authorizes the
+/// operation; catalog validation remains a runtime coordinator responsibility.
+/// Owner references are explicit and must be pairwise distinct.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregatePartitionDefinition {
     definition_id: TransformationDefinitionId,
