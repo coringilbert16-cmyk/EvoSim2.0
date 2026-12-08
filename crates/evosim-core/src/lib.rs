@@ -69,7 +69,7 @@ pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION: u32 = 1;
 /// Supported schema for persisted simulation-state snapshots. This version is independent
 /// of the environment-configuration schema retained inside a snapshot.
-pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 2;
+pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SimulationError {
@@ -1568,6 +1568,7 @@ impl<P: Clone> SimulationState<P> {
             environment_configuration: self.environment_configuration.clone(),
             profile_catalog: self.profile_catalog.clone(),
             material_catalog: self.material_catalog.clone(),
+            adaptive_resolution_policy: self.adaptive_resolution_policy,
             runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
@@ -1617,6 +1618,7 @@ impl<P: Clone> SimulationState<P> {
             environment_configuration: snapshot.environment_configuration,
             profile_catalog: snapshot.profile_catalog,
             material_catalog: snapshot.material_catalog,
+            adaptive_resolution_policy: snapshot.adaptive_resolution_policy,
             runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
@@ -1631,6 +1633,7 @@ pub struct SimulationSnapshot<P> {
     environment_configuration: EnvironmentConfiguration<P>,
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
+    adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -1651,6 +1654,10 @@ impl<P> SimulationSnapshot<P> {
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
+
+    pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
+        self.adaptive_resolution_policy
+    }
 
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
@@ -2376,6 +2383,12 @@ mod tests {
         let state = SimulationState::initialize(config);
 
         assert_eq!(state.adaptive_resolution_policy(), Some(run_policy));
+        let restored = SimulationState::restore(state.snapshot()).unwrap();
+        assert_eq!(restored.adaptive_resolution_policy(), Some(run_policy));
+        assert_eq!(
+            restored.resolve_adaptive_resolution_policy(None, None),
+            Ok(run_policy),
+        );
         assert_eq!(
             state.resolve_adaptive_resolution_policy(None, None),
             Ok(run_policy),
