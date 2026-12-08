@@ -2206,7 +2206,7 @@ impl OrganismStateAggregate {
                         CytosolStateError::SubstrateNotBackedByR6,
                     ));
                 }
-                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => {
+                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => {
                     return Err(OrganismStateAggregateError::InvalidCytosolState(
                         CytosolStateError::R6Unresolved,
                     ));
