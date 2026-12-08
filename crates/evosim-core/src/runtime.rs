@@ -2775,6 +2775,62 @@ mod tests {
         assert!(stale_request.outcome_history().is_empty());
         assert!(stale_execution.events().is_empty());
 
+        let mut bad_scope_state = versioned.clone();
+        let mut bad_scope_request = request.clone();
+        let mut bad_scope_execution = execution.clone();
+        let bad_scope_transaction = make_transaction(
+            &bad_scope_request, &bad_scope_execution, true, "organism:other", state_change, conservation,
+        );
+        assert_eq!(
+            bad_scope_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut bad_scope_request, &mut bad_scope_execution, bad_scope_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::CommitScopeMismatch),
+        );
+        assert_eq!(bad_scope_state.value(), &before);
+        assert!(bad_scope_request.outcome_history().is_empty());
+        assert!(bad_scope_execution.events().is_empty());
+
+        let mut bad_state_change_state = versioned.clone();
+        let mut bad_state_change_request = request.clone();
+        let mut bad_state_change_execution = execution.clone();
+        let bad_state_change_transaction = make_transaction(
+            &bad_state_change_request, &bad_state_change_execution, true,
+            organism_id.as_str(), "ownership:incorrect", conservation,
+        );
+        assert_eq!(
+            bad_state_change_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut bad_state_change_request, &mut bad_state_change_execution, bad_state_change_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::StateChangeReferenceMismatch),
+        );
+        assert_eq!(bad_state_change_state.value(), &before);
+        assert!(bad_state_change_request.outcome_history().is_empty());
+        assert!(bad_state_change_execution.events().is_empty());
+
+        let mut bad_conservation_state = versioned.clone();
+        let mut bad_conservation_request = request.clone();
+        let mut bad_conservation_execution = execution.clone();
+        let bad_conservation_transaction = make_transaction(
+            &bad_conservation_request, &bad_conservation_execution, true,
+            organism_id.as_str(), state_change, "conservation:incorrect",
+        );
+        assert_eq!(
+            bad_conservation_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut bad_conservation_request, &mut bad_conservation_execution, bad_conservation_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::ConservationReferenceMismatch),
+        );
+        assert_eq!(bad_conservation_state.value(), &before);
+        assert!(bad_conservation_request.outcome_history().is_empty());
+        assert!(bad_conservation_execution.events().is_empty());
+
         let valid_transaction = make_transaction(&request, &execution, true, organism_id.as_str(), state_change, conservation);
         let mut wrong_source_state = versioned.clone();
         let mut wrong_source_request = request.clone();
