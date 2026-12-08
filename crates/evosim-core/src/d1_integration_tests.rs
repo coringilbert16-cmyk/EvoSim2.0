@@ -404,14 +404,14 @@ fn d4_glutamine_uptake_definition(profile: &ProfileId) -> TransformationDefiniti
         1,
         profile.clone(),
         TransformationFunctionalCategory::AcquisitionAndRelease,
-        "Acquire the exact L-glutamine material from the local aqueous phase into organism acquired-material inventory.",
+        "Acquire exact aqueous L-glutamine into the R2 amino-acid building-block pool while preserving any unresolved pool remainder.",
         vec![TransformationInputPort::new(
             "environment-l-glutamine", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
             l_glutamine.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
             TransformationInputDisposition::Transferred,
         ).unwrap()],
         vec![TransformationOutputPort::new(
-            "acquired-l-glutamine", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "r2-l-glutamine", TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
             l_glutamine, MaterialQuantityBasis::AmountOfSubstance, true,
             TransformationOutputKind::TransferredMaterial,
         ).unwrap()],
