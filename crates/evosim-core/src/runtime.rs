@@ -24,7 +24,7 @@ use crate::{
         StructuralIntegrity, OrganismStateAggregateError,
     },
     quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, QuantityError, VolumeCubicMetre},
-    resolution::{AdaptiveResolutionPolicy, MassRefinementProposal},
+    resolution::{AdaptiveResolutionPolicy, CoarseningProposal, MassRefinementProposal, MixedResolutionPool},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
         TransformationProposal, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
@@ -620,18 +620,24 @@ impl SimulationRuntimeState {
                             return Err(RuntimeStateError::InvalidOwnerReference);
                         }
                         let pool = materials.resources().pool(resource_type);
-                        let mut entries = match pool.contents() {
-                            ResourcePoolContents::Present(entries) => entries.clone(),
-                            ResourcePoolContents::ExplicitlyAbsent if credit => Vec::new(),
+                        let (mut entries, mixed_remainder) = match pool.contents() {
+                            ResourcePoolContents::Present(entries) => (entries.clone(), None),
+                            ResourcePoolContents::Mixed(mixed) => (
+                                mixed.identified().to_vec(),
+                                Some((mixed.unresolved_remainder(), mixed.evidence().clone())),
+                            ),
+                            ResourcePoolContents::ExplicitlyAbsent if credit => (Vec::new(), None),
                             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
                             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
                             ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
-                        let contents = if entries.is_empty() {
-                            ResourcePoolContents::ExplicitlyAbsent
-                        } else {
-                            ResourcePoolContents::Present(entries)
+                        let contents = match mixed_remainder {
+                            Some((remainder, evidence)) if remainder.value() > 0.0 =>
+                                ResourcePoolContents::Mixed(MixedResolutionPool::new(entries, remainder, evidence)
+                                    .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
+                            _ if entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
+                            _ => ResourcePoolContents::Present(entries),
                         };
                         let resources = materials.resources().with_pool_contents(resource_type, contents)?;
                         materials.with_resources(resources)?
@@ -781,20 +787,52 @@ impl SimulationRuntimeState {
         };
         let proposal = adaptive.propose_mass_refinement(policy, catalog)
             .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
-        if proposal.characterization() != crate::material::CompositionCharacterization::Complete
-            || proposal.unresolved_remainder().value() != 0.0
-        {
-            return Err(RuntimeStateError::AdaptiveRefinementRequiresCompleteComposition);
-        }
-
+        let replacement_contents = if proposal.unresolved_remainder().value() > 0.0 {
+            ResourcePoolContents::Mixed(MixedResolutionPool::new(
+                proposal.allocations().to_vec(),
+                proposal.unresolved_remainder(),
+                proposal.evidence().clone(),
+            ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?)
+        } else {
+            ResourcePoolContents::Present(proposal.allocations().to_vec())
+        };
         let resources = organism.materials().resources().with_pool_contents(
             resource_type,
-            ResourcePoolContents::Present(proposal.allocations().to_vec()),
+            replacement_contents,
         )?;
         let materials = organism.materials().with_resources(resources)?;
         let replacement = organism.with_materials(materials)?;
         staged.organisms[organism_index] = replacement;
 
+        *self = staged;
+        Ok(proposal)
+    }
+
+    /// Coarsen a mixed identified-plus-unresolved pool without losing its
+    /// known constituents, unknown remainder, or composition evidence.
+    pub fn stage_mixed_resource_pool_coarsening(
+        &mut self,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Result<CoarseningProposal, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let mixed = match organism.materials().resources().pool(resource_type).contents() {
+            ResourcePoolContents::Mixed(pool) => pool,
+            _ => return Err(RuntimeStateError::MixedPoolNotPresent),
+        };
+        let proposal = mixed.propose_mass_coarsening(policy)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let resources = organism.materials().resources().with_pool_contents(
+            resource_type,
+            ResourcePoolContents::Adaptive(proposal.aggregate().clone()),
+        )?;
+        let materials = organism.materials().with_resources(resources)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
         *self = staged;
         Ok(proposal)
     }
@@ -1678,6 +1716,7 @@ pub enum RuntimeStateError {
     AmbiguousStructureOwner,
     EmptyStructureComposition,
     AdaptivePoolNotPresent,
+    MixedPoolNotPresent,
     AdaptivePoolRequiresRefinement,
     AdaptiveRefinementRequiresCompleteComposition,
     AdaptiveRefinement(String),
@@ -1742,6 +1781,7 @@ impl fmt::Display for RuntimeStateError {
             Self::AmbiguousStructureOwner => f.write_str("structure effect resolves to more than one organism owner"),
             Self::EmptyStructureComposition => f.write_str("a structure composition cannot become empty without an explicit absent-composition state"),
             Self::AdaptivePoolNotPresent => f.write_str("the selected R-pool does not contain an adaptive aggregate pool"),
+            Self::MixedPoolNotPresent => f.write_str("the selected R-pool does not contain a mixed-resolution pool"),
             Self::AdaptivePoolRequiresRefinement => f.write_str("the selected R-pool is represented adaptively and must be refined before material-specific effects"),
             Self::AdaptiveRefinementRequiresCompleteComposition => f.write_str("runtime replacement requires complete composition; a partial aggregate must retain its unresolved remainder"),
             Self::AdaptiveRefinement(error) => write!(f, "adaptive resource-pool refinement failed: {error}"),
