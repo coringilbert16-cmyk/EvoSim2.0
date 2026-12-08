@@ -2970,7 +2970,7 @@ mod tests {
         ).unwrap();
         let basis = SnapshotId::new("snapshot:bcc161-partition-before").unwrap();
         let resulting = SnapshotId::new("snapshot:bcc161-partition-after").unwrap();
-        let versioned = VersionedState::new(basis.clone(), runtime);
+        let mut versioned = VersionedState::new(basis.clone(), runtime);
         let (candidate, first, second) = versioned.stage_bounded_resource_pool_partition_candidate(
             &basis, &organism_id,
             InternalResourceType::UsableCarbohydrates,
