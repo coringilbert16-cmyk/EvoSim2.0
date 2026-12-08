@@ -1289,19 +1289,20 @@ impl<P: Clone> SimulationState<P> {
         ).ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
         let definition_id = TransformationDefinitionId::new(record.definition_id())
             .map_err(|_| BoundedPoolPartitionCommitError::TypedRecordMismatch)?;
-        let definition = profile.resolve_transformation(
+        let definition = profile.resolve_aggregate_partition(
             &definition_id, record.definition_version(),
-        ).ok_or(BoundedPoolPartitionCommitError::TransformationDefinitionNotInRunProfile)?;
+        ).ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
         if definition.profile_id() != self.run_configuration.profile_id()
-            || definition.id().as_str() != record.definition_id()
-            || definition.version_label() != record.definition_version()
+            || definition.definition_id().as_str() != record.definition_id()
+            || definition.definition_version() != record.definition_version()
         {
             return Err(BoundedPoolPartitionCommitError::DefinitionMismatch);
         }
         self.runtime_state.commit_bounded_resource_pool_partition_candidate(
             expected_basis, resulting_revision, candidate, organism_id,
             source, first_destination, second_destination,
-            self.run_configuration.profile_id(), request, execution, transaction,
+            profile_catalog, self.run_configuration.catalog_version_id(),
+            profile_version, request, execution, transaction,
         )
     }
 
