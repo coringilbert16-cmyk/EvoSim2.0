@@ -1572,3 +1572,21 @@ The first M1 prokaryotic profile now selects **meso-diaminopimelate (mDAP)-based
 The mDAP product choice does not select its biosynthetic route. BCC146 records the common LysC→Asd→DapA→DapB upstream spine and four lineage-dependent THDPA-to-mDAP variants (succinylase, acetylase, DapL aminotransferase, DapDH dehydrogenase). The first profile has not selected a named organism/phenotype or supplied enzyme-presence evidence, so no variant is silently chosen and no route is executable. See [BCC146](research/BALANCED-CLOSURE-CYCLE-146-MDAP-BIOSYNTHESIS-DEPENDENCY-MANIFEST.md).
 
 **Next work:** profile-owned mDAP target and pathway-variant declaration (including unresolved/blocked state), then establish organism/phenotype enzyme evidence or an explicitly finite environmental mDAP acquisition route. Pin exact ionic species and balanced reactions before implementation. D-aspartate is not mDAP. MurE remains blocked pending complete UDP-MurNAc-tripeptide context, mDAP supply, ATP/ADP/Pi and divalent-cation accounting. Adaptive-resolution migration and D7/D8 remain open.
+
+
+## BCC147 — sequencing correction: adaptive/general foundation precedes M1 completion (2026-12-08)
+
+**Authoritative execution order, reaffirmed:**
+
+1. Generalize the simulation architecture so organism-specific biology is supplied by profiles rather than hardcoded into core engine behavior.
+2. Complete adaptive resolution across aggregate pools, functional subpools, identified materials and detailed molecular species, including refinement/coarsening, mixed-resolution accounting and uncertainty/information-loss semantics.
+3. Generalize transaction execution and ledgers across D1–D8: resolution-aware inputs/outputs, conservation, energy/cofactor accounting, atomic commit, stale-state rejection and rollback.
+4. Stress-test the generalized foundation using Glm and connected mixed-resolution resource flows, including aggregate-native effects and finite energy/coproduct accounting.
+5. Resume M1 biological pathway completion (including the approved mDAP profile, D6, D7 and D8) on top of that foundation.
+6. Scale to populations of hundreds/thousands of cells and validate performance/correctness.
+
+**Scope correction:** mDAP approval (BCC145) is a preserved profile decision for the later M1 pathway phase. mDAP supply-route research (BCC146) is background/dependency knowledge, not authorization to divert the current implementation sprint into completing M1 biology. Do not implement additional organism-specific pathway chemistry now unless it directly closes a prerequisite for the general adaptive-resolution foundation or a deliberately chosen foundation stress test.
+
+**Immediate work priority:** resume the adaptive-resolution/generalization backlog. In particular close generic amount/count and concentration/activity semantics, availability/capacity and uncertainty/information-loss semantics; aggregate-native transformation effects and ledgers; migrate D4/D5 and then D6–D8 as resolution-aware transaction proofs; complete Glm stress test; then population scaling. Preserve all existing exact-material pathways as test fixtures while avoiding organism-specific expansion.
+
+This sequencing supersedes any BCC145/BCC146 wording that could be read as making mDAP biosynthesis the next implementation priority. The tldraw planning board, issue #14 checklist and GitHub roadmap must all reflect this same order.
