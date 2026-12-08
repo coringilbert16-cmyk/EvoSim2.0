@@ -2866,11 +2866,13 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.transactions().transactions().len(), 2);
     let organism = &fixture.state.runtime_state().organisms()[0];
-    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
-        panic!("D5 aspartate racemization leaves the other acquired amino-acid source intact");
+    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
+    let ResourcePoolContents::Mixed(r2) = organism.materials().resources()
+        .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
+        panic!("D5 aspartate racemization must leave the separate mixed glutamate pool intact");
     };
-    assert_eq!(acquired.len(), 1);
-    assert_eq!(acquired[0].material_id().as_str(), L_GLUTAMATE);
+    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()));
     let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
         panic!("D5 racemization credits product inventory");
     };
