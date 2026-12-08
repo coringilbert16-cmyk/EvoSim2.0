@@ -1840,3 +1840,8 @@ This closes the immediate full-commit/stale/rollback test gap for the supported 
 ## BCC162 unsupported energy-effect rejection test — 2026-12-08
 
 A proof-bound aggregate conversion proposal with a non-zero energy debit is now explicitly tested at candidate staging. The runtime returns `UnsupportedSideEffects` and leaves the candidate runtime unchanged. Exact commit `e3abc49862e429fedf316e3e86713b0efb8f3049` passed CI [48181295805](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48181295805). This verifies fail-closed behavior; energy-coupled execution remains unsupported until its owner, evidence and atomic commit ledger are implemented.
+
+
+## ARF-1 adaptive policy ownership checkpoint — 2026-12-08
+
+The active run may now retain an explicit `AdaptiveResolutionPolicy` through `SimulationConfig` and `SimulationState`; snapshots persist it under schema version 3. State/process override resolution inherits unspecified fields, permits narrowing only, and rejects any attempt to widen run bounds or re-enable disabled refinement/coarsening. Tests cover nested overlays and snapshot round-trip. Exact commit `48decf6ed4829e58882368792b69ada5ea9a96b2` passed CI [48182073445](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182073445). This is a partial ARF-1 closure only: persistent override ownership at individual states/process definitions and routing all adaptive operations through the run resolver remain open.
