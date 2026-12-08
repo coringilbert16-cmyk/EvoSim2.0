@@ -8,7 +8,7 @@ use std::collections::HashSet;
 
 use crate::{
     aggregate_effect::AggregatePartitionDefinition,
-    aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalOperationKind},
+    aggregate_chemistry::AggregateChemicalEffectDefinition,
     capability::CapabilityRealizerDefinition,
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
