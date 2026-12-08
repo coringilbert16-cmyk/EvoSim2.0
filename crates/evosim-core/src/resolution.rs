@@ -1,0 +1,443 @@
+//! Adaptive, mixed-resolution material representation.
+//!
+//! Resolution is selected by run/state/process policy, not by organism type.
+//! This first vertical slice deliberately handles conservative mass-basis
+//! refinement from evidence-backed heterogeneous compositions. It does not
+//! infer missing constituents, convert mass to moles, or mutate runtime state.
+//! Traceability: docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md (ARF-1/ARF-2).
+
+use crate::{
+    material::{
+        CompositionCharacterization, HeterogeneousComposition, MaterialCatalog,
+        MaterialCatalogError, MaterialInventoryEntry,
+    },
+    quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, QuantityError},
+};
+
+/// Extensible representation granularity, ordered from coarse to fine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ResolutionLevel {
+    AggregatePool,
+    FunctionalSubpool,
+    IdentifiedMaterial,
+    DetailedChemicalSpecies,
+}
+
+/// Run-level defaults and bounds. A state or process may request a finer level
+/// only within these limits. The policy is independent of organism identity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AdaptiveResolutionPolicy {
+    schema_version: u32,
+    default_level: ResolutionLevel,
+    maximum_level: ResolutionLevel,
+    refinement_enabled: bool,
+    coarsening_enabled: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResolutionPolicyError {
+    ZeroSchemaVersion,
+    DefaultExceedsMaximum,
+}
+
+impl AdaptiveResolutionPolicy {
+    pub fn new(
+        schema_version: u32,
+        default_level: ResolutionLevel,
+        maximum_level: ResolutionLevel,
+        refinement_enabled: bool,
+        coarsening_enabled: bool,
+    ) -> Result<Self, ResolutionPolicyError> {
+        if schema_version == 0 {
+            return Err(ResolutionPolicyError::ZeroSchemaVersion);
+        }
+        if default_level > maximum_level {
+            return Err(ResolutionPolicyError::DefaultExceedsMaximum);
+        }
+        Ok(Self {
+            schema_version,
+            default_level,
+            maximum_level,
+            refinement_enabled,
+            coarsening_enabled,
+        })
+    }
+
+    pub const fn schema_version(self) -> u32 { self.schema_version }
+    pub const fn default_level(self) -> ResolutionLevel { self.default_level }
+    pub const fn maximum_level(self) -> ResolutionLevel { self.maximum_level }
+    pub const fn refinement_enabled(self) -> bool { self.refinement_enabled }
+    pub const fn coarsening_enabled(self) -> bool { self.coarsening_enabled }
+
+    pub const fn permits_refinement_to(self, target: ResolutionLevel) -> bool {
+        self.refinement_enabled
+            && target > self.default_level
+            && target <= self.maximum_level
+    }
+
+    pub const fn permits_coarsening_to(self, target: ResolutionLevel) -> bool {
+        self.coarsening_enabled && target < self.default_level
+    }
+}
+
+/// Provenance for a characterized composition. Fractions without a source and
+/// context are not sufficient evidence for an adaptive refinement operation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompositionEvidence {
+    source_reference: String,
+    context: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CompositionEvidenceError {
+    EmptySourceReference,
+    EmptyContext,
+}
+
+impl CompositionEvidence {
+    pub fn new(
+        source_reference: impl Into<String>,
+        context: impl Into<String>,
+    ) -> Result<Self, CompositionEvidenceError> {
+        let source_reference = source_reference.into();
+        let context = context.into();
+        if source_reference.trim().is_empty() {
+            return Err(CompositionEvidenceError::EmptySourceReference);
+        }
+        if context.trim().is_empty() {
+            return Err(CompositionEvidenceError::EmptyContext);
+        }
+        Ok(Self { source_reference, context })
+    }
+
+    pub fn source_reference(&self) -> &str { &self.source_reference }
+    pub fn context(&self) -> &str { &self.context }
+}
+
+/// Composition and its provenance travel together. Existing composition
+/// fractions are mass fractions; no other quantity basis is implied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EvidencedComposition {
+    composition: HeterogeneousComposition,
+    evidence: CompositionEvidence,
+}
+
+impl EvidencedComposition {
+    pub fn new(
+        composition: HeterogeneousComposition,
+        evidence: CompositionEvidence,
+    ) -> Self {
+        Self { composition, evidence }
+    }
+
+    pub fn composition(&self) -> &HeterogeneousComposition { &self.composition }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
+/// One aggregate or sub-pool with an absolute, dimensioned total quantity.
+/// Optional composition never replaces this conserved total.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AdaptiveMaterialPool {
+    resolution: ResolutionLevel,
+    total_quantity: MaterialQuantity,
+    composition: Option<EvidencedComposition>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AdaptivePoolError {
+    CompositionRequiresMassQuantity,
+}
+
+impl AdaptiveMaterialPool {
+    pub fn new(
+        resolution: ResolutionLevel,
+        total_quantity: MaterialQuantity,
+        composition: Option<EvidencedComposition>,
+    ) -> Result<Self, AdaptivePoolError> {
+        if composition.is_some() && total_quantity.basis() != MaterialQuantityBasis::Mass {
+            return Err(AdaptivePoolError::CompositionRequiresMassQuantity);
+        }
+        Ok(Self { resolution, total_quantity, composition })
+    }
+
+    pub const fn resolution(&self) -> ResolutionLevel { self.resolution }
+    pub const fn total_quantity(&self) -> MaterialQuantity { self.total_quantity }
+    pub fn composition(&self) -> Option<&EvidencedComposition> { self.composition.as_ref() }
+
+    /// Propose an exact-ID material refinement without mutating this pool.
+    /// Partial composition leaves an explicit uncharacterized remainder.
+    /// A complete composition must allocate the entire total quantity.
+    pub fn propose_mass_refinement(
+        &self,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &MaterialCatalog,
+    ) -> Result<MassRefinementProposal, RefinementError> {
+        if !policy.permits_refinement_to(ResolutionLevel::IdentifiedMaterial)
+            || self.resolution >= ResolutionLevel::IdentifiedMaterial
+        {
+            return Err(RefinementError::RefinementNotPermitted);
+        }
+        let evidenced = self.composition.as_ref()
+            .ok_or(RefinementError::CompositionEvidenceRequired)?;
+        let total = match self.total_quantity {
+            MaterialQuantity::Mass(value) => value,
+            _ => return Err(RefinementError::UnsupportedQuantityBasis),
+        };
+
+        let composition = evidenced.composition();
+        let constituents = composition.constituents();
+        let mut allocations = Vec::with_capacity(constituents.len());
+        let mut allocated_so_far = MassKg::new(0.0).map_err(RefinementError::Quantity)?;
+        for (index, constituent) in constituents.iter().enumerate() {
+            catalog.resolve_definition(
+                constituent.material_id(),
+                constituent.material_version(),
+            ).ok_or_else(|| RefinementError::UnknownMaterial {
+                material_id: constituent.material_id().clone(),
+                material_version: constituent.material_version(),
+            })?;
+
+            // Allocate the final characterized constituent by subtraction to
+            // make complete compositions reconcile exactly to the source total.
+            let quantity = if index + 1 == constituents.len()
+                && composition.characterization() == CompositionCharacterization::Complete
+            {
+                total.checked_sub(allocated_so_far).map_err(RefinementError::Quantity)?
+            } else {
+                let amount = total.value() * constituent.mass_fraction().value();
+                let mass = MassKg::new(amount).map_err(RefinementError::Quantity)?;
+                allocated_so_far = allocated_so_far.checked_add(mass)
+                    .map_err(RefinementError::Quantity)?;
+                mass
+            };
+            if index + 1 == constituents.len()
+                && composition.characterization() == CompositionCharacterization::Complete
+            {
+                allocated_so_far = allocated_so_far.checked_add(quantity)
+                    .map_err(RefinementError::Quantity)?;
+            }
+            allocations.push(MaterialInventoryEntry::new(
+                constituent.material_id().clone(),
+                constituent.material_version(),
+                MaterialQuantity::Mass(quantity),
+            ).map_err(|_| RefinementError::InvalidMaterialEntry)?);
+        }
+
+        let unresolved_remainder = total.checked_sub(allocated_so_far)
+            .map_err(RefinementError::Quantity)?;
+        Ok(MassRefinementProposal {
+            source_total: self.total_quantity,
+            allocations,
+            unresolved_remainder,
+            characterization: composition.characterization(),
+            evidence: evidenced.evidence().clone(),
+        })
+    }
+}
+
+/// Pure proposal only. The runtime/transaction coordinator must validate and
+/// commit any state replacement; this module never changes owner state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MassRefinementProposal {
+    source_total: MaterialQuantity,
+    allocations: Vec<MaterialInventoryEntry>,
+    unresolved_remainder: MassKg,
+    characterization: CompositionCharacterization,
+    evidence: CompositionEvidence,
+}
+
+impl MassRefinementProposal {
+    pub const fn source_total(&self) -> MaterialQuantity { self.source_total }
+    pub fn allocations(&self) -> &[MaterialInventoryEntry] { &self.allocations }
+    pub const fn unresolved_remainder(&self) -> MassKg { self.unresolved_remainder }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum RefinementError {
+    RefinementNotPermitted,
+    CompositionEvidenceRequired,
+    UnsupportedQuantityBasis,
+    UnknownMaterial {
+        material_id: crate::identity::MaterialDefinitionId,
+        material_version: u32,
+    },
+    InvalidMaterialEntry,
+    Quantity(QuantityError),
+    Catalog(MaterialCatalogError),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        identity::{CatalogVersionId, MaterialDefinitionId},
+        material::{
+            CompositionCharacterization, MaterialConstituentFraction,
+            MaterialDefinition, MaterialMassFraction,
+        },
+        quantity::MassKg,
+    };
+
+    fn policy() -> AdaptiveResolutionPolicy {
+        AdaptiveResolutionPolicy::new(
+            1, ResolutionLevel::AggregatePool, ResolutionLevel::DetailedChemicalSpecies,
+            true, true,
+        ).unwrap()
+    }
+
+    fn catalog() -> (MaterialCatalog, MaterialDefinitionId, MaterialDefinitionId) {
+        let a = MaterialDefinitionId::new("test.constituent.a").unwrap();
+        let b = MaterialDefinitionId::new("test.constituent.b").unwrap();
+        let definitions = vec![
+            MaterialDefinition::new(a.clone(), 1, "Constituent A").unwrap(),
+            MaterialDefinition::new(b.clone(), 1, "Constituent B").unwrap(),
+        ];
+        (MaterialCatalog::new(
+            CatalogVersionId::new("test.catalog.v1").unwrap(), definitions, vec![],
+        ).unwrap(), a, b)
+    }
+
+    fn composition(
+        a: &MaterialDefinitionId,
+        b: &MaterialDefinitionId,
+        characterization: CompositionCharacterization,
+    ) -> EvidencedComposition {
+        let fractions = vec![
+            MaterialConstituentFraction::new(
+                a.clone(), 1, MaterialMassFraction::new(0.25).unwrap(),
+            ).unwrap(),
+            MaterialConstituentFraction::new(
+                b.clone(), 1, MaterialMassFraction::new(
+                    if characterization == CompositionCharacterization::Complete { 0.75 } else { 0.50 }
+                ).unwrap(),
+            ).unwrap(),
+        ];
+        EvidencedComposition::new(
+            HeterogeneousComposition::new(characterization, fractions).unwrap(),
+            CompositionEvidence::new("fixture:composition-01", "unit test mixture").unwrap(),
+        )
+    }
+
+    #[test]
+    fn complete_mass_composition_refines_to_exact_versioned_materials() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(8.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Complete)),
+        ).unwrap();
+
+        let proposal = pool.propose_mass_refinement(policy(), &catalog).unwrap();
+        assert_eq!(proposal.allocations().len(), 2);
+        assert_eq!(proposal.allocations()[0].material_id(), &a);
+        assert_eq!(proposal.allocations()[0].quantity(), MaterialQuantity::Mass(MassKg::new(2.0).unwrap()));
+        assert_eq!(proposal.allocations()[1].material_id(), &b);
+        assert_eq!(proposal.allocations()[1].quantity(), MaterialQuantity::Mass(MassKg::new(6.0).unwrap()));
+        assert_eq!(proposal.unresolved_remainder(), MassKg::new(0.0).unwrap());
+        assert_eq!(proposal.source_total(), MaterialQuantity::Mass(MassKg::new(8.0).unwrap()));
+    }
+
+    #[test]
+    fn partial_composition_preserves_unknown_remainder_instead_of_inventing_species() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Partial)),
+        ).unwrap();
+
+        let proposal = pool.propose_mass_refinement(policy(), &catalog).unwrap();
+        assert_eq!(proposal.allocations()[0].quantity(), MaterialQuantity::Mass(MassKg::new(2.5).unwrap()));
+        assert_eq!(proposal.allocations()[1].quantity(), MaterialQuantity::Mass(MassKg::new(5.0).unwrap()));
+        assert_eq!(proposal.unresolved_remainder(), MassKg::new(2.5).unwrap());
+    }
+
+    #[test]
+    fn missing_composition_evidence_blocks_refinement() {
+        let (catalog, _, _) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(4.0).unwrap()),
+            None,
+        ).unwrap();
+        assert_eq!(
+            pool.propose_mass_refinement(policy(), &catalog),
+            Err(RefinementError::CompositionEvidenceRequired),
+        );
+    }
+
+    #[test]
+    fn refinement_rejects_unavailable_exact_material_version() {
+        let (catalog, a, b) = catalog();
+        let bad = MaterialDefinitionId::new("missing.material").unwrap();
+        let evidenced = EvidencedComposition::new(
+            HeterogeneousComposition::new(
+                CompositionCharacterization::Complete,
+                vec![
+                    MaterialConstituentFraction::new(
+                        a, 1, MaterialMassFraction::new(0.5).unwrap(),
+                    ).unwrap(),
+                    MaterialConstituentFraction::new(
+                        bad, 9, MaterialMassFraction::new(0.5).unwrap(),
+                    ).unwrap(),
+                ],
+            ).unwrap(),
+            CompositionEvidence::new("fixture:bad", "missing exact catalog version").unwrap(),
+        );
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+            Some(evidenced),
+        ).unwrap();
+        assert!(matches!(
+            pool.propose_mass_refinement(policy(), &catalog),
+            Err(RefinementError::UnknownMaterial { .. })
+        ));
+        let _ = b;
+    }
+
+    #[test]
+    fn refinement_is_disabled_or_bounded_by_policy() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Complete)),
+        ).unwrap();
+        let disabled = AdaptiveResolutionPolicy::new(
+            1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool, false, false,
+        ).unwrap();
+        assert_eq!(
+            pool.propose_mass_refinement(disabled, &catalog),
+            Err(RefinementError::RefinementNotPermitted),
+        );
+    }
+
+    #[test]
+    fn composition_is_not_silently_applied_to_molar_or_count_quantities() {
+        let (catalog, a, b) = catalog();
+        let evidenced = composition(&a, &b, CompositionCharacterization::Complete);
+        assert_eq!(
+            AdaptiveMaterialPool::new(
+                ResolutionLevel::AggregatePool,
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(1.0).unwrap()),
+                Some(evidenced),
+            ),
+            Err(AdaptivePoolError::CompositionRequiresMassQuantity),
+        );
+        let _ = catalog;
+    }
+
+    #[test]
+    fn policy_rejects_default_above_maximum() {
+        assert_eq!(
+            AdaptiveResolutionPolicy::new(
+                1, ResolutionLevel::DetailedChemicalSpecies, ResolutionLevel::IdentifiedMaterial,
+                true, true,
+            ),
+            Err(ResolutionPolicyError::DefaultExceedsMaximum),
+        );
+    }
+}
