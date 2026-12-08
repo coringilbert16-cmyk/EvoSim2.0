@@ -191,3 +191,25 @@ At the start of a future session:
 7. Update this file and the board/checklist with evidence, not recollection.
 
 **Current status at plan creation:** Decision and sequence approved; existing primitives identified; adaptive-resolution runtime contract, tests and migration are not yet implemented or verified.
+
+
+## Implementation log — first vertical slice (2026-12-08)
+
+**Branch:** `feature/adaptive-resolution-foundation`
+
+Implemented in `crates/evosim-core/src/resolution.rs` and registered from `lib.rs`:
+- Versioned `AdaptiveResolutionPolicy` with default/maximum resolution bounds and explicit refinement/coarsening switches.
+- Ordered levels: aggregate pool, functional subpool, identified material, detailed chemical species.
+- `AdaptiveMaterialPool` stores an absolute `MaterialQuantity`; evidence-backed composition is separate.
+- `CompositionEvidence` requires a source reference and context.
+- Pure mass-basis refinement proposal resolves exact material ID/version against the pinned `MaterialCatalog`.
+- Partial composition retains an explicit unresolved mass remainder. Complete composition reconciles the entire mass total.
+- Molar/count pools cannot silently use mass fractions. Unknown material versions and missing composition evidence fail closed.
+- Refinement is a proposal only; this module does not mutate runtime state or bypass atomic commit.
+
+**Initial tests added:** complete mass allocation; partial composition remainder; missing evidence rejection; unknown exact material rejection; policy disable/bounds; incompatible quantity basis rejection; invalid policy bounds.
+
+**Status correction:** this is an initial ARF-1/ARF-2 vertical slice, not completion of ARF-1 or ARF-2. Functional availability, concentration/volume semantics, policy inheritance/overrides, coarsening, generic amount/count composition bases, transaction integration, D1–D8 migration and population benchmarks remain open. CI must pass before this slice is treated as verified.
+
+
+**Verification update:** PR #15 CI run [48088586075](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48088586075) passed on head commit `63790731d7d7aa7f231eb4ab634614f44c5743c0` (Rust engine and GUI jobs). An earlier run on the preceding commit failed on const comparisons in the transition predicates; those predicates were corrected and the latest head passed. The vertical slice is now CI-verified, but runtime integration and the broader ARF gates remain open.
