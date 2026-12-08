@@ -296,3 +296,17 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 **PR CI:** [48099036304](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099036304) passed Rust and GUI. Post-merge CI pending.
 
 **Next:** apply the same evidence-backed mixed-resolution integration method to D2–D8, respecting each operation's exact substrate/constituent requirements; do not infer aggregate-safe chemistry.
+
+
+## ARF-4 — D1→D2 mixed-resolution chain (2026-12-08)
+
+**Merged:** [PR #21](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/21), merge commit `6eedd807b0f70a01360823e643f8411377a5f7cc`.
+
+- Extends the D1 mixed-R6 integration proof through the public run-pinned D2 fermentation conversion and ATP commit.
+- D2 consumes 0.25 mol of exact identified glucose from the mixed R6 owner, credits 0.5 mol lactate and 0.5 mol ATP, and leaves the 1 kg unresolved mass remainder, partial characterization and source evidence unchanged.
+- Cytosolic free glucose is reconciled to the remaining 0.375 mol identified R6 glucose. The unknown remainder is not treated as substrate.
+- This demonstrates a connected D1→D2 pathway operating on identified constituents inside a mixed-resolution pool. It does not permit fermentation of unidentified aggregate material.
+
+**PR CI:** [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust and GUI. Post-merge CI pending.
+
+**Next:** extend the same end-to-end method to D3–D8 owners/flows where representation and conservation permit; identify which processes genuinely need exact material identity versus a future aggregate-native contract.
