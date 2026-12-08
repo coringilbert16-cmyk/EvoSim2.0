@@ -2532,6 +2532,40 @@ mod tests {
     }
 
     #[test]
+    fn adaptive_candidate_entry_point_requires_the_run_pinned_policy() {
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-candidate-policy-required").unwrap(),
+            9,
+            &environment,
+        ).unwrap();
+        let state = SimulationState::initialize(config);
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-candidate-process").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-candidate").unwrap(),
+            "v1",
+            OrganismId::new("organism:adaptive-candidate").unwrap(),
+        ).unwrap();
+        let catalog = MaterialCatalog::new(
+            identity::CatalogVersionId::new("adaptive-candidate-catalog").unwrap(),
+            Vec::new(),
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(
+            state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+                state.state_revision(),
+                &OrganismId::new("organism:adaptive-candidate").unwrap(),
+                InternalResourceType::UsableCarbohydrates,
+                &catalog,
+                &process,
+            ),
+            Err(AdaptiveResolutionCandidateError::Policy(
+                SimulationError::AdaptiveResolutionPolicyNotConfigured,
+            )),
+        );
+    }
+
+    #[test]
     fn simulation_requires_a_run_resolution_policy_before_resolving_overrides() {
         let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
         let config = SimulationConfig::new(
