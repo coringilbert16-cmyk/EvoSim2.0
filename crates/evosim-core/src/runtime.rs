@@ -1406,6 +1406,7 @@ pub enum BoundedPoolTransferCommitError {
 /// A bounded transfer is accepted only when its typed transaction payload
 /// matches the exact pool moved by the revision-pinned candidate builder.
 impl VersionedState<SimulationRuntimeState> {
+    #[allow(clippy::too_many_arguments)]
     pub fn commit_bounded_resource_pool_transfer_candidate(
         &mut self,
         expected_basis: &SnapshotId,
