@@ -405,6 +405,36 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+    }
+
+    /// Internal coordinator entry point reserved for the domain-specific bounded
+    /// transfer validator. Ordinary callers cannot bypass candidate verification.
+    pub(crate) fn commit_bounded_pool_transfer(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+    }
+
+    fn commit_inner(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+        allow_bounded_pool_transfer: bool,
+    ) -> Result<(), AtomicCommitError> {
+        if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
+            return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
         if expected_basis != &self.revision {
             return Err(AtomicCommitError::StaleStateBasis);
         }
@@ -459,6 +489,7 @@ pub enum AtomicCommitError {
     TransactionStateReferenceMismatch,
     RequestLinkMismatch,
     ExecutionLinkMismatch,
+    SpecializedCommitRequired,
     Transaction(TransactionError),
     RequestOutcome(OperationRequestError),
     ExecutionHistory(OperationExecutionError),
@@ -482,6 +513,7 @@ impl fmt::Display for AtomicCommitError {
             Self::TransactionStateReferenceMismatch => f.write_str("transaction basis/result references do not match the commit revisions"),
             Self::RequestLinkMismatch => f.write_str("transaction does not belong to the supplied OperationRequest"),
             Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
+            Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers must use the specialized candidate validator"),
             Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
             Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
             Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
