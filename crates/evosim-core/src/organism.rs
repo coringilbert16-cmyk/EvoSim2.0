@@ -3385,6 +3385,33 @@ mod tests {
 
 
     #[test]
+    fn product_capacity_assesses_interval_stock_as_guaranteed_or_uncertain() {
+        let profile = ProfileId::new("profile:interval-product-capacity").unwrap();
+        let material = MaterialDefinitionId::new("material:bounded-product").unwrap();
+        let capacity = ProductInventoryCapacity::new(
+            material, 1,
+            evidence(&profile, "mol", ParameterStatus::Approved, AmountOfSubstanceMol::new(1.0).unwrap()),
+            &profile,
+        ).unwrap();
+        let interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            capacity.assess_available_amount(interval(0.5, 0.8)).unwrap().unwrap().status(),
+            AvailabilityCapacityStatus::GuaranteedWithinCapacity,
+        );
+        assert_eq!(
+            capacity.assess_available_amount(interval(0.5, 1.2)).unwrap().unwrap().status(),
+            AvailabilityCapacityStatus::PotentiallyWithinCapacity,
+        );
+        assert_eq!(
+            capacity.assess_available_amount(interval(1.1, 1.2)),
+            Err(ResourcePoolError::ProductStockExceedsCapacity),
+        );
+    }
+
+    #[test]
     fn organism_material_rebuilds_preserve_the_d3_gradient_energy_reserve() {
         let profile = ProfileId::new("profile:d3-reserve-preservation").unwrap();
         let organism = OrganismId::new("organism:d3-reserve-preservation").unwrap();
