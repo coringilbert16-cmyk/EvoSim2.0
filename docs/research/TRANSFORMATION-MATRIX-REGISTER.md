@@ -5248,3 +5248,8 @@ Public runtime vertical slice now converts acquired L-aspartate to D-aspartate t
 ### BCC137 — Connected D4 L-glutamate acquisition → D5 D-glutamate processing
 
 A public end-to-end test now connects finite local aqueous L-glutamate source debit + acquired-material credit + ATP debit in D4 to exact acquired L-glutamate consumption and D-glutamate product credit in D5. Both operations execute sequentially in one run against successive authoritative revisions. CI #47952666370 passed 353 workspace tests, Clippy, formatting and GUI build/typecheck. Synthetic fixture values are not M1 parameters. Actual profile/source calibration, target-demand binding and D6/D7 assembly remain open. See [BCC137](BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
+
+
+### BCC138 — D4 L-glutamine acquisition
+
+Public runtime integration now verifies finite environmental L-glutamine debit, exact acquired-material credit and ATP debit in one atomic SimulationState transaction through a profile-scoped GlnPQ-like Fm05 capability. CI #47953026456 passed 354 workspace tests, Clippy, formatting and GUI build/typecheck. Synthetic quantities/costs are not M1 parameters. Actual source form/speciation, transporter response/ATP coefficient and initial stock remain open. See [BCC138](BALANCED-CLOSURE-CYCLE-138-D4-GLUTAMINE-ACQUISITION.md).
