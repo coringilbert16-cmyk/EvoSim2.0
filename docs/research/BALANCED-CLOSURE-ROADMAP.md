@@ -514,3 +514,6 @@ Close a real, finite source → D4 → D5 (where required) → D6 functional-mat
 
 
 **BCC141 — D6 precursor material/dependency closure audit (2026-12-08):** Audited the material-definition, transformation, profile and D1 integration fixture substrate. The inspected catalog is explicitly test-only (including synthetic glucose/lactate-equivalent chemistry); it does not provide the production, exact-version PG species catalog needed for D6. The next blocker is therefore Gate 1 material identity and evidence, plus explicit profile chemotype/route choices—not another generic transaction primitive. BCC141 defines exact material, route, energy/cofactor and D7/D8 acceptance gates. It is an audit/dependency closure artifact, not executable D6. See [BCC141](BALANCED-CLOSURE-CYCLE-141-D6-PRECURSOR-MATERIAL-AND-DEPENDENCY-CLOSURE-AUDIT.md).
+
+
+**BCC142 — PG candidate chemical identity register (2026-12-08):** Added source-backed candidate identities for core Glm/Mur species, meso-DAP, D-Ala-D-Ala and a specific mDAP-containing lipid-II record. Parent molecular formulas are explicitly distinguished from physiological ionic forms; exact protonation, species identity and profile chemotype remain gates. No production material definitions or reaction coefficients were added. See [M1-PG-CHEMICAL-IDENTITY-REGISTER.md](M1-PG-CHEMICAL-IDENTITY-REGISTER.md).
