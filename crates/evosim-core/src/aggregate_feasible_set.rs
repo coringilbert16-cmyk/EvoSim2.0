@@ -727,7 +727,16 @@ mod tests {
         ];
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &rules).unwrap();
         let derived = proof.derive_exact_output_composition().unwrap();
+        let materialized = crate::resolution::BoundedMixedResolutionPool::from_exact_derived_composition(&derived).unwrap();
 
+        assert_eq!(materialized.source_total(), proof.source_total());
+        assert_eq!(materialized.characterization(), proof.source_composition().characterization());
+        assert_eq!(materialized.joint_composition(), derived.composition());
+        assert_eq!(materialized.allocations().len(), 2);
+        assert_eq!(
+            materialized.unresolved_remainder(),
+            proof.unresolved_remainder(),
+        );
         assert_eq!(derived.proof(), &proof);
         assert_eq!(
             derived.composition().characterization(),
@@ -784,6 +793,39 @@ mod tests {
             proposal.bind_feasible_set_proof(proof),
             Err(crate::aggregate_chemistry::AggregateChemicalEffectError::MissingAccountingLocation),
         );
+    }
+
+    #[test]
+    fn exact_partial_output_pool_materialization_preserves_unknown_remainder() {
+        let catalog = catalog(vec![
+            material_definition("source", "element-e"),
+            material_definition("product", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1, BoundedMassFraction::new(0.2, 0.6).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let rule = AggregateConstituentTransformation::new(
+            reference("source"),
+            vec![AggregateChemicalYield::new(
+                reference("product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
+        let derived = proof.derive_exact_output_composition().unwrap();
+        let materialized = crate::resolution::BoundedMixedResolutionPool::from_exact_derived_composition(&derived).unwrap();
+
+        assert_eq!(materialized.allocations().len(), 1);
+        assert!((mass_value(materialized.allocations()[0].quantity().minimum()) - 2.0).abs() < 1.0e-9);
+        assert!((mass_value(materialized.allocations()[0].quantity().maximum()) - 6.0).abs() < 1.0e-9);
+        assert!((mass_value(materialized.unresolved_remainder().minimum()) - 4.0).abs() < 1.0e-9);
+        assert!((mass_value(materialized.unresolved_remainder().maximum()) - 8.0).abs() < 1.0e-9);
+        assert_eq!(materialized.joint_composition(), derived.composition());
     }
 
     #[test]
