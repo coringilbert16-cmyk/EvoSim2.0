@@ -520,12 +520,14 @@ mod tests {
     fn proposal_from_proof(
         proof: &AggregateFeasibleSetProof,
         corrupt_output_quantity: bool,
+        declare_locations: bool,
     ) -> AggregateChemicalEffectProposal {
         let inputs = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
-            AggregateChemicalInput::new(
+            let input = AggregateChemicalInput::new(
                 format!("input-{index}"), "owner:aggregate-source",
                 material.clone(), *quantity, AggregateInputDisposition::Consumed,
-            ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismAcquiredMaterial)
+            ).unwrap();
+            if declare_locations { input.with_accounting_location(TransformationAccountingLocation::OrganismAcquiredMaterial) } else { input }
         }).collect();
         let outputs = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
             let quantity = if corrupt_output_quantity && index == 0 {
@@ -536,10 +538,11 @@ mod tests {
             } else {
                 bound.quantity()
             };
-            AggregateChemicalOutput::new(
+            let output = AggregateChemicalOutput::new(
                 format!("output-{index}"), "owner:aggregate-product",
                 bound.material().clone(), quantity, bound.disposition(),
-            ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismProductInventory)
+            ).unwrap();
+            if declare_locations { output.with_accounting_location(TransformationAccountingLocation::OrganismProductInventory) } else { output }
         }).collect();
         let definition = AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
@@ -604,15 +607,48 @@ mod tests {
         assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 10.0).abs() < 1.0e-9);
         assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 10.0).abs() < 1.0e-9);
 
-        let mismatched = proposal_from_proof(&proof, true);
+        let mismatched = proposal_from_proof(&proof, true, true);
         assert_eq!(
             mismatched.bind_feasible_set_proof(proof.clone()),
             Err(crate::aggregate_chemistry::AggregateChemicalEffectError::FeasibleSetProofOutputMismatch),
         );
 
-        let proposal = proposal_from_proof(&proof, false);
+        let proposal = proposal_from_proof(&proof, false, true);
         let bound = proposal.bind_feasible_set_proof(proof).unwrap();
         assert!(!bound.is_runtime_executable());
+    }
+
+    #[test]
+    fn proof_binding_rejects_ports_without_typed_accounting_locations() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("product", "element-e"),
+        ]);
+        let pool = aggregate_pool(complete_two_material_composition(), &catalog, 10.0);
+        let rules = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("product"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("product"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &rules).unwrap();
+        let proposal = proposal_from_proof(&proof, false, false);
+
+        assert_eq!(
+            proposal.bind_feasible_set_proof(proof),
+            Err(crate::aggregate_chemistry::AggregateChemicalEffectError::MissingAccountingLocation),
+        );
     }
 
     #[test]
