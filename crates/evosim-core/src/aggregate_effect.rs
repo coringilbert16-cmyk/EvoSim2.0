@@ -202,7 +202,7 @@ fn scale_interval(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::quantity::{AmountOfSubstanceMol, MassKg};
+    use crate::quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity};
 
     fn interval(minimum: MaterialQuantity, maximum: MaterialQuantity) -> MaterialQuantityInterval {
         MaterialQuantityInterval::new(minimum, maximum).unwrap()
