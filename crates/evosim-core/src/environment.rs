@@ -2100,6 +2100,18 @@ mod tests {
     }
 
     #[test]
+    fn uncertain_phase_volume_ledger_requires_nonempty_source_provenance() {
+        assert_eq!(
+            PatchPhaseVolumeEvidence::new("", "bounded phase observation"),
+            Err(EnvironmentError::InvalidPhaseVolumeEvidence),
+        );
+        assert_eq!(
+            PatchPhaseVolumeEvidence::new("source:phase-volume", "  "),
+            Err(EnvironmentError::InvalidPhaseVolumeEvidence),
+        );
+    }
+
+    #[test]
     fn world_retains_uncertain_phase_volume_bounds_and_rejects_only_definite_overcapacity() {
         let interval = |minimum, maximum| NonNegativeVolumeInterval::new(
             VolumeCubicMetre::new(minimum).unwrap(), VolumeCubicMetre::new(maximum).unwrap(),
