@@ -1,0 +1,29 @@
+# BCC131 — Demand-derived exact-form environmental source deficits
+
+**Date:** 2026-12-07  
+**Status:** Implemented accounting primitive; integrated profile demand/source-set binding remains open.  
+**Authority:** BCC25 aggregate amino-acid demand envelope; BCC130 approved M1 D4 source strategy.
+
+## Implementation
+
+Added `derive_environmental_source_deficit` to the shared target-demand module. For one exact, version-pinned material identity, it computes:
+
+`environmental deficit = max(0, aggregate compatible demand - compatible T0 stock - enabled internal-route supply)`
+
+The function preserves the material reference and quantity basis. It supports amount, mass and count arithmetic, rejects mixed bases and arithmetic overflow, and returns no source requirement when existing/derived supply fully covers demand. Callers must aggregate all compatible consumers before invoking it (for example, R3 and PG L-alanine obligations) and must include only T0/internal quantities that can actually become the exact material ID/version.
+
+## Why this matters for D4
+
+This provides the accounting step needed to derive amino-acid source membership from actual configured demand rather than a hardcoded 20-amino-acid list. L/D forms and distinct chemical definitions remain separate because the deficit is keyed by the exact material reference. The primitive does not infer biological compatibility, environmental source presence, transport, ATP cost, chemical speciation, or source accessibility.
+
+## Verification
+
+Added regressions for positive deficit, fully covered demand, mixed quantity-basis rejection, and count-basis arithmetic. These are unit-level tests; the primitive is not yet wired to a complete M1 R3+PG demand declaration or to a source-specific D4 profile route.
+
+## Remaining work
+
+1. Bind the selected R3 and PG target-demand declarations to one shared per-material demand ledger.
+2. Reconcile exact compatible T0 inventory and complete D5/D6 internal route outputs.
+3. Use positive deficits to select only approved environmental source material identities.
+4. Resolve exact material/catalog versions, patch phase/stock, transporter evidence, response law and ATP-per-extent cost.
+5. Commit each source debit, organism acquired-material credit and ATP debit atomically through the existing generic transformation dispatcher.
