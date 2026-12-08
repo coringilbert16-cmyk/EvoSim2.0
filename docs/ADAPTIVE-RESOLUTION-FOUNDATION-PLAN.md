@@ -1011,3 +1011,10 @@ Added `BoundedQuantityComposition`, `BoundedQuantityConstituentFraction` and `Bo
 `AdaptiveMaterialPool` can now retain an `EvidencedQuantityComposition` whose declared `MaterialQuantityBasis` must exactly match the pool's absolute total basis. Amount- and count-based pools can therefore retain bounded joint composition without converting it into mass fractions. The existing mass-refinement entry points explicitly reject this generic composition as `UnsupportedQuantityBasis`; no amount/count refinement is inferred. Tests verify amount/count pool retention, basis mismatch rejection and fail-closed mass refinement. Exact code head `4e8d4fd5b6833b8e8df18247dd1746d1ba70b167` passed CI [48185218024](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185218024), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
 
 **ARF-2 remains partial:** basis-specific refinement/coarsening, conservation proofs, catalog semantics and transaction integration remain required before amount/count compositions are operational.
+
+
+## ARF-2 amount-basis bounded refinement proposal — 2026-12-08
+
+Added `AdaptiveMaterialPool::propose_amount_refinement` for evidence-backed amount-of-substance compositions. It requires an amount-basis pool total and amount-basis joint composition, resolves exact material ID/version definitions from the catalog, derives constituent amount intervals from the shared simplex, and computes the coupled unresolved-remainder interval. The pure `BoundedQuantityRefinementProposal` retains the source total, every bounded allocation, remainder, composition and evidence. Tests verify interval calculations and prove count-basis refinement still fails closed pending a discrete integer-lattice solver. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
+
+This is a pure proposal, not a runtime mutation or transaction. Amount-basis runtime staging/commit, count-lattice feasibility and stoichiometric chemical transformation proofs remain open.
