@@ -43,6 +43,7 @@ pub enum ResolutionPolicyError {
     ZeroSchemaVersion,
     DefaultExceedsMaximum,
     MinimumExceedsDefault,
+    OverrideWidensParent,
 }
 
 impl AdaptiveResolutionPolicy {
@@ -96,6 +97,82 @@ impl AdaptiveResolutionPolicy {
             && self.permits_level(current)
             && target < current
             && target >= self.minimum_level
+    }
+}
+
+/// Optional state- or process-scoped changes to an inherited run policy.
+/// Overrides may narrow the run's allowed resolution envelope, never widen it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct AdaptiveResolutionPolicyOverride {
+    minimum_level: Option<ResolutionLevel>,
+    default_level: Option<ResolutionLevel>,
+    maximum_level: Option<ResolutionLevel>,
+    refinement_enabled: Option<bool>,
+    coarsening_enabled: Option<bool>,
+}
+
+impl AdaptiveResolutionPolicyOverride {
+    pub const fn new() -> Self {
+        Self {
+            minimum_level: None,
+            default_level: None,
+            maximum_level: None,
+            refinement_enabled: None,
+            coarsening_enabled: None,
+        }
+    }
+
+    pub const fn with_minimum_level(mut self, level: ResolutionLevel) -> Self {
+        self.minimum_level = Some(level);
+        self
+    }
+
+    pub const fn with_default_level(mut self, level: ResolutionLevel) -> Self {
+        self.default_level = Some(level);
+        self
+    }
+
+    pub const fn with_maximum_level(mut self, level: ResolutionLevel) -> Self {
+        self.maximum_level = Some(level);
+        self
+    }
+
+    pub const fn with_refinement_enabled(mut self, enabled: bool) -> Self {
+        self.refinement_enabled = Some(enabled);
+        self
+    }
+
+    pub const fn with_coarsening_enabled(mut self, enabled: bool) -> Self {
+        self.coarsening_enabled = Some(enabled);
+        self
+    }
+
+    /// Resolve this override over an inherited policy. A child scope cannot
+    /// re-enable a disabled transition or escape the parent's level bounds.
+    pub fn apply_to(
+        self,
+        inherited: AdaptiveResolutionPolicy,
+    ) -> Result<AdaptiveResolutionPolicy, ResolutionPolicyError> {
+        let minimum = self.minimum_level.unwrap_or(inherited.minimum_level);
+        let maximum = self.maximum_level.unwrap_or(inherited.maximum_level);
+        let refinement = self.refinement_enabled.unwrap_or(inherited.refinement_enabled);
+        let coarsening = self.coarsening_enabled.unwrap_or(inherited.coarsening_enabled);
+
+        if minimum < inherited.minimum_level || maximum > inherited.maximum_level
+            || (refinement && !inherited.refinement_enabled)
+            || (coarsening && !inherited.coarsening_enabled)
+        {
+            return Err(ResolutionPolicyError::OverrideWidensParent);
+        }
+
+        AdaptiveResolutionPolicy::new(
+            inherited.schema_version,
+            minimum,
+            self.default_level.unwrap_or(inherited.default_level),
+            maximum,
+            refinement,
+            coarsening,
+        )
     }
 }
 
@@ -1719,4 +1796,65 @@ mod tests {
             Err(ResolutionPolicyError::DefaultExceedsMaximum),
         );
     }
+    #[test]
+    fn policy_override_inherits_unspecified_values_and_can_narrow_child_scope() {
+        let parent = policy();
+        let child = AdaptiveResolutionPolicyOverride::new()
+            .with_minimum_level(ResolutionLevel::FunctionalSubpool)
+            .with_default_level(ResolutionLevel::IdentifiedMaterial)
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial)
+            .with_coarsening_enabled(false)
+            .apply_to(parent)
+            .unwrap();
+        assert_eq!(child.schema_version(), parent.schema_version());
+        assert_eq!(child.minimum_level(), ResolutionLevel::FunctionalSubpool);
+        assert_eq!(child.default_level(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(child.maximum_level(), ResolutionLevel::IdentifiedMaterial);
+        assert!(child.refinement_enabled());
+        assert!(!child.coarsening_enabled());
+    }
+
+    #[test]
+    fn policy_override_cannot_widen_parent_bounds_or_reenable_disabled_transitions() {
+        let parent = AdaptiveResolutionPolicy::new(
+            3,
+            ResolutionLevel::FunctionalSubpool,
+            ResolutionLevel::IdentifiedMaterial,
+            ResolutionLevel::DetailedChemicalSpecies,
+            false,
+            false,
+        ).unwrap();
+        for override_policy in [
+            AdaptiveResolutionPolicyOverride::new()
+                .with_minimum_level(ResolutionLevel::AggregatePool),
+            AdaptiveResolutionPolicyOverride::new()
+                .with_maximum_level(ResolutionLevel::DetailedChemicalSpecies)
+                .with_refinement_enabled(true),
+            AdaptiveResolutionPolicyOverride::new()
+                .with_coarsening_enabled(true),
+        ] {
+            assert_eq!(
+                override_policy.apply_to(parent),
+                Err(ResolutionPolicyError::OverrideWidensParent),
+            );
+        }
+    }
+
+    #[test]
+    fn nested_state_then_process_overrides_cannot_escape_run_policy() {
+        let run = policy();
+        let state = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial)
+            .apply_to(run)
+            .unwrap();
+        let process = AdaptiveResolutionPolicyOverride::new()
+            .with_default_level(ResolutionLevel::FunctionalSubpool)
+            .with_refinement_enabled(false)
+            .apply_to(state)
+            .unwrap();
+        assert_eq!(process.maximum_level(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(process.default_level(), ResolutionLevel::FunctionalSubpool);
+        assert!(!process.refinement_enabled());
+    }
+
 }
