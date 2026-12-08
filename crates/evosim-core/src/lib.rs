@@ -2355,4 +2355,68 @@ mod tests {
         assert!(matches!(output, ResourcePoolContents::Bounded(_)));
     }
 
+    #[test]
+    fn simulation_pins_run_resolution_policy_and_applies_state_then_process_overrides() {
+        use resolution::ResolutionLevel;
+
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let run_policy = AdaptiveResolutionPolicy::new(
+            1,
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::FunctionalSubpool,
+            ResolutionLevel::DetailedChemicalSpecies,
+            true,
+            true,
+        ).unwrap();
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-policy-override-test").unwrap(),
+            7,
+            &environment,
+        ).unwrap().with_adaptive_resolution_policy(run_policy);
+        let state = SimulationState::initialize(config);
+
+        assert_eq!(state.adaptive_resolution_policy(), Some(run_policy));
+        assert_eq!(
+            state.resolve_adaptive_resolution_policy(None, None),
+            Ok(run_policy),
+        );
+
+        let state_override = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial);
+        let process_override = AdaptiveResolutionPolicyOverride::new()
+            .with_default_level(ResolutionLevel::FunctionalSubpool)
+            .with_refinement_enabled(false);
+        let effective = state.resolve_adaptive_resolution_policy(
+            Some(state_override),
+            Some(process_override),
+        ).unwrap();
+        assert_eq!(effective.maximum_level(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(effective.default_level(), ResolutionLevel::FunctionalSubpool);
+        assert!(!effective.refinement_enabled());
+
+        let widening = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::DetailedChemicalSpecies);
+        assert_eq!(
+            state.resolve_adaptive_resolution_policy(Some(state_override), Some(widening)),
+            Err(SimulationError::InvalidAdaptiveResolutionPolicy(
+                ResolutionPolicyError::OverrideWidensParent,
+            )),
+        );
+    }
+
+    #[test]
+    fn simulation_requires_a_run_resolution_policy_before_resolving_overrides() {
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-policy-missing-test").unwrap(),
+            8,
+            &environment,
+        ).unwrap();
+        let state = SimulationState::initialize(config);
+        assert_eq!(
+            state.resolve_adaptive_resolution_policy(None, None),
+            Err(SimulationError::AdaptiveResolutionPolicyNotConfigured),
+        );
+    }
+
 }
