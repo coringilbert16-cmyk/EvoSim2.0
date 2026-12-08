@@ -1435,8 +1435,8 @@ impl VersionedState<SimulationRuntimeState> {
             || transaction.state_changes().len() != 1
             || transaction.conservation_accounting_references().len() != 1
             || !transaction.phase_volume_effects().is_empty()
-            || request.input_references() != [source_owner.as_str()]
-            || request.target_references() != [destination_owner.as_str()]
+            || request.input_references().first().map(String::as_str) != Some(source_owner.as_str())
+            || request.target_references().first().map(String::as_str) != Some(destination_owner.as_str())
         {
             return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
         }
