@@ -530,7 +530,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -544,7 +544,22 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
+    }
+
+    /// Publish an aggregate partition only after the runtime-specific
+    /// coordinator has validated all source and destination owners against the
+    /// same candidate snapshot.
+    pub(crate) fn commit_aggregate_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -557,6 +572,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
+        allow_aggregate_partition: bool,
     ) -> Result<(), AtomicCommitError> {
         if let Some(record) = transaction.aggregate_partition() {
             if record.definition_id() != transaction.definition_id().as_str()
@@ -564,9 +580,9 @@ impl<S> VersionedState<S> {
             {
                 return Err(AtomicCommitError::TransactionStateReferenceMismatch);
             }
-            // Aggregate partitions remain blocked until the runtime coordinator
-            // proves all three owner references against one candidate snapshot.
-            return Err(AtomicCommitError::SpecializedCommitRequired);
+            if !allow_aggregate_partition {
+                return Err(AtomicCommitError::SpecializedCommitRequired);
+            }
         }
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
             return Err(AtomicCommitError::SpecializedCommitRequired);
