@@ -2429,9 +2429,14 @@ mod tests {
         let process_override = AdaptiveResolutionPolicyOverride::new()
             .with_default_level(ResolutionLevel::FunctionalSubpool)
             .with_refinement_enabled(false);
-        let effective = state.resolve_adaptive_resolution_policy(
-            Some(process_override),
-        ).unwrap();
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-policy-process").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-policy").unwrap(),
+            "v1",
+            OrganismId::new("organism:adaptive-policy").unwrap(),
+        ).unwrap().with_adaptive_resolution_policy_override(process_override);
+        assert_eq!(process.adaptive_resolution_policy_override(), Some(process_override));
+        let effective = state.resolve_adaptive_resolution_policy_for_process(&process).unwrap();
         assert_eq!(effective.maximum_level(), ResolutionLevel::IdentifiedMaterial);
         assert_eq!(effective.default_level(), ResolutionLevel::FunctionalSubpool);
         assert!(!effective.refinement_enabled());
