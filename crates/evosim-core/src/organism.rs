@@ -11,7 +11,7 @@ use crate::{
     d3::D3GradientEnergyReserve,
     compartment::{CompartmentTopology, CompartmentTopologyError},
     configuration::{ParameterProvenance, ParameterStatus},
-    capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
+    capability::{CapabilityInstanceState, CompartmentFreeSubstrateIntervalState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
         StructureId, ProfileId,
@@ -20,7 +20,7 @@ use crate::{
     resolution::{AdaptiveMaterialPool, BoundedMixedResolutionPool, MixedResolutionPool},
     quantity::{
         AmountOfSubstanceMol, AvailabilityCapacityStatus, MaterialAvailabilityCapacity,
-        MaterialQuantity, MaterialQuantityInterval, QuantityError, VolumeCubicMetre,
+        MaterialQuantity, MaterialQuantityInterval, QuantityError, VolumeCubicMetre, VolumeInterval,
     },
 };
 
@@ -1697,6 +1697,39 @@ impl CytosolicFreeSubstrateEntry {
     pub fn amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.amount }
 }
 
+/// Interval-valued free-substrate observation retained in the cytosol
+/// snapshot. It is evidence about free amount, not a duplicate inventory.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CytosolicFreeSubstrateBoundsEntry {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    amount: MaterialQuantityInterval,
+    provenance: ParameterProvenance,
+}
+
+impl CytosolicFreeSubstrateBoundsEntry {
+    pub fn new(
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        amount: MaterialQuantityInterval,
+        provenance: ParameterProvenance,
+        profile_id: &ProfileId,
+    ) -> Result<Self, CytosolStateError> {
+        if material_version == 0 { return Err(CytosolStateError::InvalidMaterialVersion); }
+        if provenance.profile_scope() != profile_id { return Err(CytosolStateError::ProfileScopeMismatch); }
+        if provenance.unit_symbol() != "mol" { return Err(CytosolStateError::AmountUnitMismatch); }
+        if !matches!(amount.minimum(), MaterialQuantity::Amount(_))
+            || !matches!(amount.maximum(), MaterialQuantity::Amount(_)) {
+            return Err(CytosolStateError::AmountUnitMismatch);
+        }
+        Ok(Self { material_id, material_version, amount, provenance })
+    }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn amount(&self) -> MaterialQuantityInterval { self.amount }
+    pub fn provenance(&self) -> &ParameterProvenance { &self.provenance }
+}
+
 /// Authoritative organism-owned cytosol evidence. One shared volume is used
 /// for every substrate concentration; no volume is inferred from cell shape,
 /// membrane area, or R6 quantity.
@@ -1705,6 +1738,8 @@ pub struct OrganismCytosolState {
     profile_id: ProfileId,
     volume: EvidenceValue<VolumeCubicMetre>,
     free_substrates: CytosolicFreeSubstrateContents,
+    volume_interval: Option<VolumeInterval>,
+    free_substrate_bounds: Vec<CytosolicFreeSubstrateBoundsEntry>,
 }
 
 impl OrganismCytosolState {
@@ -1741,12 +1776,86 @@ impl OrganismCytosolState {
                 }
             }
         }
-        Ok(Self { profile_id, volume, free_substrates })
+        Ok(Self { profile_id, volume, free_substrates, volume_interval: None, free_substrate_bounds: Vec::new() })
     }
 
     pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
     pub fn volume(&self) -> &EvidenceValue<VolumeCubicMetre> { &self.volume }
     pub fn free_substrates(&self) -> &CytosolicFreeSubstrateContents { &self.free_substrates }
+
+    /// Construct a cytosol snapshot whose free-substrate amount and volume
+    /// are known only as enclosing intervals. Point-valued legacy fields stay
+    /// explicitly unresolved; uncertain bounds are retained separately.
+    pub fn new_with_interval_bounds(
+        profile_id: ProfileId,
+        volume: VolumeInterval,
+        volume_provenance: ParameterProvenance,
+        free_substrate_bounds: Vec<CytosolicFreeSubstrateBoundsEntry>,
+    ) -> Result<Self, CytosolStateError> {
+        if volume_provenance.profile_scope() != &profile_id {
+            return Err(CytosolStateError::ProfileScopeMismatch);
+        }
+        if volume_provenance.unit_symbol() != "m^3" {
+            return Err(CytosolStateError::VolumeUnitMismatch);
+        }
+        if free_substrate_bounds.is_empty() {
+            return Err(CytosolStateError::EmptyPresentSubstrateSet);
+        }
+        for (index, entry) in free_substrate_bounds.iter().enumerate() {
+            if entry.provenance().profile_scope() != &profile_id {
+                return Err(CytosolStateError::ProfileScopeMismatch);
+            }
+            if free_substrate_bounds[..index].iter().any(|prior| {
+                prior.material_id() == entry.material_id()
+                    && prior.material_version() == entry.material_version()
+            }) {
+                return Err(CytosolStateError::DuplicateSubstrate);
+            }
+        }
+        let unresolved_volume = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, volume_provenance, &profile_id,
+        ).map_err(|_| CytosolStateError::InvalidVolumeEvidence)?;
+        let mut state = Self::new(
+            profile_id, unresolved_volume, CytosolicFreeSubstrateContents::Unresolved,
+        )?;
+        state.volume_interval = Some(volume);
+        state.free_substrate_bounds = free_substrate_bounds;
+        Ok(state)
+    }
+
+    /// Resolve an interval snapshot for one exact material identity/version.
+    /// Exact legacy observations are exposed as degenerate intervals; uncertain
+    /// observations retain their original bounds and provenance.
+    pub fn free_substrate_interval_state(
+        &self,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Option<CompartmentFreeSubstrateIntervalState> {
+        if let (Some(volume), Some(entry)) = (
+            self.volume_interval,
+            self.free_substrate_bounds.iter().find(|entry| {
+                entry.material_id() == material_id && entry.material_version() == material_version
+            }),
+        ) {
+            return CompartmentFreeSubstrateIntervalState::new(
+                SubstrateCompartment::InternalCytosol, self.profile_id.clone(),
+                material_id.clone(), material_version, entry.amount(), volume,
+                entry.provenance().clone(), self.volume.provenance().clone(),
+            ).ok();
+        }
+        let exact = self.free_substrate_state(material_id, material_version)?;
+        let amount = exact.amount()?;
+        let volume = exact.phase_volume()?;
+        let amount_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(amount), MaterialQuantity::Amount(amount),
+        ).ok()?;
+        let volume_interval = VolumeInterval::new(volume, volume).ok()?;
+        CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::InternalCytosol, self.profile_id.clone(),
+            material_id.clone(), material_version, amount_interval, volume_interval,
+            exact.amount_provenance().clone(), exact.volume_provenance().clone(),
+        ).ok()
+    }
 
     /// Build the common compartment evidence value only when both the shared
     /// cytosol volume and exact substrate amount are execution-ready.
@@ -1944,6 +2053,7 @@ pub enum CytosolStateError {
     InsufficientFreeSubstrate,
     DecrementAmountUnderflow,
     InvalidDecrementEvidence,
+    InvalidVolumeEvidence,
 }
 
 impl std::fmt::Display for CytosolStateError {
