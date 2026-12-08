@@ -758,6 +758,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
             Self::InvalidTargetDemandRouteBinding(error) => write!(f, "target-demand route binding is invalid: {error:?}"),
             Self::InvalidTargetDemandSeedStockBinding(error) => write!(f, "target-demand seed-stock binding is invalid: {error:?}"),
+            Self::AggregatePartitionProfileMismatch { definition_id } => write!(f, "aggregate partition definition {definition_id} is scoped to a different profile"),
+            Self::DuplicateAggregatePartitionDefinition { definition_id, definition_version } => write!(f, "profile contains duplicate aggregate partition definition {definition_id} version {definition_version}"),
         }
     }
 }
