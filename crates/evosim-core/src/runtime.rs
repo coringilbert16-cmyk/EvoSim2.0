@@ -3003,10 +3003,30 @@ mod tests {
         ).unwrap();
         let evidence = CompositionEvidence::new("fixture:bcc161-commit", "atomic three-owner partition").unwrap();
         let mut runtime = SimulationRuntimeState::new(world());
-        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive.clone()))).unwrap();
         let organism_id = OrganismId::new("organism:1").unwrap();
         runtime.stage_bounded_resource_pool_refinement(
             &organism_id, InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(), &composition, evidence.clone(), &catalog,
+        ).unwrap();
+
+        // A second independent organism supplies a separate valid partition
+        // so the duplicate-transaction test reaches the final registry stage
+        // without creating overlapping nested partitions of the first source.
+        let second_base = organism(ResourcePoolContents::Adaptive(adaptive));
+        let second_organism_id = OrganismId::new("organism:2").unwrap();
+        let second_organism = OrganismStateAggregate::new(
+            second_organism_id.clone(),
+            second_base.spatial_state().clone(),
+            second_base.materials().clone(),
+            second_base.structures().clone(),
+            second_base.machinery().clone(),
+            second_base.information().clone(),
+            second_base.condition().clone(),
+        ).unwrap();
+        runtime.register_organism(second_organism).unwrap();
+        runtime.stage_bounded_resource_pool_refinement(
+            &second_organism_id, InternalResourceType::UsableCarbohydrates,
             adaptive_policy(), &composition, evidence, &catalog,
         ).unwrap();
         let basis = SnapshotId::new("snapshot:bcc161-partition-before").unwrap();
@@ -3169,8 +3189,8 @@ mod tests {
         let second_resulting = SnapshotId::new("snapshot:bcc161-partition-after-second").unwrap();
         let (second_candidate, second_first, second_second) =
             versioned.stage_bounded_resource_pool_partition_candidate(
-                &second_basis, &organism_id,
-                InternalResourceType::AminoAcidBuildingBlocks,
+                &second_basis, &second_organism_id,
+                InternalResourceType::UsableCarbohydrates,
                 InternalResourceType::LipidPrecursors,
                 InternalResourceType::FunctionalLipids,
                 duplicate_partition_id, 0.25,
@@ -3178,7 +3198,7 @@ mod tests {
         let second_lineage = second_first.partition_lineage().unwrap();
         let second_record = AggregatePartitionRecord::new(
             duplicate_partition_id, definition_id.as_str(), "v1", profile_id.as_str(),
-            "organism:1/R2", "organism:1/R4", "organism:1/R5",
+            "organism:2/R6", "organism:2/R4", "organism:2/R5",
             second_lineage.source_total(), second_first.source_total(), second_second.source_total(),
             second_lineage.source_unresolved_remainder(), second_first.unresolved_remainder(),
             second_second.unresolved_remainder(), second_lineage.first_fraction(), second_lineage.second_fraction(),
@@ -3187,8 +3207,8 @@ mod tests {
             OperationRequestId::new("request:bcc161-partition-duplicate").unwrap(),
             definition_id.clone(), "v1",
             OperationRequestOrigin::External { context: "atomic rollback duplicate transaction test".to_owned() },
-            vec!["organism:1/R2".to_owned()],
-            vec!["organism:1/R4".to_owned(), "organism:1/R5".to_owned()],
+            vec!["organism:2/R6".to_owned()],
+            vec!["organism:2/R4".to_owned(), "organism:2/R5".to_owned()],
         ).unwrap();
         let mut second_request = second_request;
         let mut second_execution = OperationExecution::new(
