@@ -2722,6 +2722,155 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
 }
 
 #[test]
+fn public_d4_glutamate_acquisition_flows_into_d5_murI_processing_in_one_run() {
+    let mut fixture = fixture_with_d4_d5_glutamate();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+
+    // D4: finite local aqueous source → acquired-material inventory + ATP debit.
+    let d4_basis = fixture.state.state_revision().clone();
+    let d4_revision = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d4-glutamate").unwrap();
+    let mut d4_request = request(
+        "request:d4-glnpq-glutamate",
+        D4_GLUTAMATE_TRANSFORMATION,
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut d4_execution = execution("execution:d4-glnpq-glutamate", &d4_request, &d4_basis);
+    let d4_transaction = Transaction::new(
+        TransactionId::new("transaction:d4-glnpq-glutamate").unwrap(),
+        &d4_request,
+        &d4_execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        d4_basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-l-glutamate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:glnpq-atp-debit").unwrap(),
+        ],
+        vec!["conservation:identity-preserving-l-glutamate-uptake".to_owned()],
+        d4_revision.as_str(),
+        "evidence:d4-glnpq-glutamate",
+        "order:d4-glnpq-glutamate",
+    ).unwrap();
+    let d4_proposal = TransformationProposal::new_with_port_effects(
+        d4_request.id().clone(),
+        TransformationDefinitionId::new(D4_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        d4_basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "environment-l-glutamate", PATCH, l_glutamate.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-l-glutamate", format!("{ORGANISM}/acquired"), l_glutamate.clone(), quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+    fixture.state.commit_transformation(
+        &d4_proposal,
+        d4_revision.clone(),
+        Some(&format!("{ORGANISM}/atp")),
+        Some(ORGANISM),
+        &mut d4_request,
+        &mut d4_execution,
+        d4_transaction,
+    ).unwrap();
+    assert_eq!(d4_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(
+        fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.9).unwrap(),
+    );
+    let AcquiredMaterialContents::Present(acquired_after_d4) = fixture.state.runtime_state()
+        .organisms()[0].materials().acquired_material().contents() else {
+        panic!("D4 acquisition credits acquired-material inventory");
+    };
+    assert_eq!(acquired_after_d4.len(), 1);
+    assert_eq!(acquired_after_d4[0].material_id().as_str(), L_GLUTAMATE);
+    let patch_after_d4 = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        patch_after_d4.phase_material_inventories().unwrap().iter()
+            .find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+    );
+
+    // D5: the exact acquired L-form is consumed and D-glutamate is produced.
+    let d5_basis = fixture.state.state_revision().clone();
+    let d5_revision = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-glutamate").unwrap();
+    let mut d5_request = request(
+        "request:d5-murI-after-d4",
+        D5_GLUTAMATE_TRANSFORMATION,
+        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/products"),
+    );
+    let mut d5_execution = execution("execution:d5-murI-after-d4", &d5_request, &d5_basis);
+    let d5_transaction = Transaction::new(
+        TransactionId::new("transaction:d5-murI-after-d4").unwrap(),
+        &d5_request,
+        &d5_execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        d5_basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-glutamate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:glutamate-racemization-balance").unwrap(),
+        ],
+        vec!["conservation:l-glutamate-to-d-glutamate:C5H9NO4".to_owned()],
+        d5_revision.as_str(),
+        "evidence:d5-murI-after-d4",
+        "order:d5-murI-after-d4",
+    ).unwrap();
+    let d_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1).unwrap();
+    let d5_proposal = TransformationProposal::new_with_port_effects(
+        d5_request.id().clone(),
+        TransformationDefinitionId::new(D5_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        d5_basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "l-glutamate-in", format!("{ORGANISM}/acquired"), l_glutamate, quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "d-glutamate-out", format!("{ORGANISM}/products"), d_glutamate, quantity,
+        ).unwrap()],
+        vec![
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+    fixture.state.commit_transformation(
+        &d5_proposal,
+        d5_revision.clone(),
+        None,
+        Some(ORGANISM),
+        &mut d5_request,
+        &mut d5_execution,
+        d5_transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &d5_revision);
+    assert_eq!(d5_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 3);
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
+    let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
+        panic!("D5 processing credits D-glutamate product inventory");
+    };
+    assert_eq!(products.iter().find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap().quantity(), quantity);
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
+}
+
+#[test]
 fn public_generic_identity_preserving_acquisition_debits_atp_in_the_same_commit() {
     let mut fixture = fixture_with_product_stock_and_atp(false, 1.0);
     let profile = ProfileId::new(PROFILE).unwrap();
