@@ -7,7 +7,7 @@
 
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
-    environment::Patch,
+    environment::{Patch, PatchPhaseVolumeBounds},
     identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval},
@@ -372,6 +372,14 @@ impl CompartmentFreeSubstrateIntervalState {
     }
 }
 
+/// Compatibility classification between a free-substrate represented
+/// volume interval and its patch's aqueous phase-volume source ledger.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AqueousVolumeCompatibility {
+    EnclosedByExactPhaseVolume,
+    PotentiallyCompatibleWithUncertainPhaseVolume,
+}
+
 /// Interval-valued external free-substrate observation bound to an exact
 /// patch snapshot. The upper free amount cannot exceed aqueous stock, and the
 /// represented volume cannot exceed the patch's aqueous phase volume.
@@ -380,6 +388,7 @@ pub struct PatchBoundExternalFreeSubstrateInterval {
     patch_id: PatchId,
     snapshot_revision: SnapshotId,
     state: CompartmentFreeSubstrateIntervalState,
+    volume_compatibility: AqueousVolumeCompatibility,
 }
 
 impl PatchBoundExternalFreeSubstrateInterval {
@@ -391,11 +400,27 @@ impl PatchBoundExternalFreeSubstrateInterval {
         if state.compartment() != SubstrateCompartment::ExternalAqueous {
             return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
         }
-        let phase_volumes = patch.phase_volumes()
-            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)?;
-        if state.volume().maximum().value() > phase_volumes.aqueous().value() {
-            return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
-        }
+        let volume_compatibility = if let Some(phase_volumes) = patch.phase_volumes() {
+            let actual = phase_volumes.aqueous().value();
+            if state.volume().minimum().value() <= actual
+                && actual <= state.volume().maximum().value() {
+                AqueousVolumeCompatibility::EnclosedByExactPhaseVolume
+            } else {
+                return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+            }
+        } else if let Some(PatchPhaseVolumeBounds { .. }) = patch.phase_volume_bounds() {
+            let aqueous = patch.phase_volume_bounds().unwrap().aqueous();
+            let source_min = aqueous.minimum().value();
+            let source_max = aqueous.maximum().value();
+            let observed_min = state.volume().minimum().value();
+            let observed_max = state.volume().maximum().value();
+            if observed_max < source_min || source_max < observed_min {
+                return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+            }
+            AqueousVolumeCompatibility::PotentiallyCompatibleWithUncertainPhaseVolume
+        } else {
+            return Err(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved);
+        };
         let mut allocations = patch.aqueous_material_inventory()
             .ok_or(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)?;
         let allocation = allocations.find(|entry| {
@@ -411,12 +436,13 @@ impl PatchBoundExternalFreeSubstrateInterval {
         if maximum_free.value() > stock.value() {
             return Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory);
         }
-        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state })
+        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state, volume_compatibility })
     }
 
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
     pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateIntervalState { &self.state }
+    pub const fn volume_compatibility(&self) -> AqueousVolumeCompatibility { self.volume_compatibility }
 }
 
 /// External free-substrate evidence bound to one authoritative patch.
