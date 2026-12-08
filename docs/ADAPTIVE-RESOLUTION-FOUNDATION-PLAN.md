@@ -835,3 +835,18 @@ This increment defines profile/version-scoped operation identity; explicit input
 
 
 Exact PR-head validation for [PR #38](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/38) passed in CI run [48161234656](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48161234656) on commit `06eaac42a189629313e77058aac50620b61d0e25`: formatting, Clippy, workspace tests, and GUI typecheck/build all passed. The earlier pre-plan-update run 48161081565 also passed.
+
+
+## BCC162 complete-feasible-set verifier checkpoint — 2026-12-08
+
+Implementation in `crates/evosim-core/src/aggregate_feasible_set.rs` now provides a pure, non-executable verifier for aggregate material conversions.
+
+- Optimizes each input/output material's quantity bounds over the **joint bounded composition simplex**, not by treating marginal constituent intervals as independently spendable. The simplex LP uses the bounded-box-plus-sum constraint and an explicit slack variable for a partial composition's unknown remainder.
+- Requires one explicit, version-pinned transformation rule for every identified source constituent. Per-source output mass yields must account for the full source mass.
+- Verifies elemental mass conservation for each source constituent using directly characterized elemental mass composition, or recursively expanded **complete** heterogeneous material composition from the pinned material catalog. Missing or partial composition evidence fails closed. No molecular weights or stoichiometric-to-mass conversions are inferred.
+- Pins the resulting proof record to the material catalog version, retains the source joint composition and mapping, and preserves the unknown remainder unchanged without assigning it a material identity.
+- Quantity basis is mass-only in this increment. Output intervals are projections over the retained joint proof and are not independent spendable allocations.
+
+Exact-head CI [run 48164766360](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48164766360) passed Rust formatting, Clippy, all workspace tests, and GUI typecheck/build on `9f5ec6f3f1327a989acc8610863349a5123c495f`.
+
+**Still not executable:** the proof is not yet attached to `AggregateChemicalEffectProposal`, reconciled against its declared port ledgers, authorized against the run-pinned profile/catalog, or staged/published through the atomic transaction coordinator. Energy/cofactor/phase-volume proof integration and stale-state/rollback tests remain next. No reaction or stoichiometry was selected. Glm and M1 remain gated.
