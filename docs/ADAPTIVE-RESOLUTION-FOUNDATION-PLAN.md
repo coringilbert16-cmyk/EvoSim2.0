@@ -624,7 +624,7 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 
 ## BCC158 — uncertain free-substrate bounds through compartment snapshots (2026-12-08)
 
-**Implementation checkpoint:** exact PR-head commit `927d1cb9cc3cf9c3510e3b1fef48b2e403c11822` passed CI run #3212 (Rust engine and GUI typecheck/build).
+**Merged:** PR #28, merge commit `79c6a524d41253491ca0c79231d22bb2bb832f38`. Exact merged PR head `8ad4011cfb54141dd2e07923482189f1cf7ab143` passed CI runs #3213 and #3214 (Rust engine and GUI typecheck/build).
 
 ### Implemented
 - Added strictly-positive `VolumeInterval` bounds. A compartment volume interval cannot include zero or be inverted.
