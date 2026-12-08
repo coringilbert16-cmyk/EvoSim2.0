@@ -526,13 +526,15 @@ mod tests {
     use crate::{
         aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
-        material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialCatalog, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
         quantity::{EnergyJoule, MassKg, MaterialQuantity},
         transformation::TransformationAccountingLocation,
         environment::{BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World, WorldGeometry, WorldOrigin},
         identity::{PatchId, WorldId},
         quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin},
         runtime::{AggregateChemicalEffectResolutionError, SimulationRuntimeState, TransformationOwnerResolutionError},
+        profile::{ProfileCatalog, ProfileDefinition},
+        organism::InternalResourceType,
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
             BoundedMassFraction, BoundedMixedResolutionPool, BoundedComposition,
@@ -898,6 +900,94 @@ mod tests {
                 TransformationOwnerResolutionError::OwnerLocationMismatch,
             )),
         ));
+    }
+
+    #[test]
+    fn exact_profile_authorized_aggregate_effect_stages_to_bounded_r_pool_without_publishing_source() {
+        let catalog = catalog(vec![
+            material_definition("source", "element-e"),
+            material_definition("product", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1, BoundedMassFraction::new(1.0, 1.0).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 1.0);
+        let rule = AggregateConstituentTransformation::new(
+            reference("source"),
+            vec![AggregateChemicalYield::new(
+                reference("product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
+        let proposal = proposal_from_proof(
+            &proof, false, true, "patch:0",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            "organism:1/R6",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+        );
+        let verified = proposal.bind_feasible_set_proof(proof).unwrap();
+
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let profile_definition = AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1, profile_id.clone(),
+            super::super::aggregate_chemistry::AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let profile_catalog = ProfileCatalog::new(
+            CatalogVersionId::new("test-profile-catalog").unwrap(),
+            vec![ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_aggregate_chemical_effect_definitions(vec![profile_definition]).unwrap()],
+        ).unwrap();
+
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1, MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let world = World::new(
+            WorldId::new("world:aggregate-stage-test").unwrap(),
+            WorldGeometry::new(
+                LengthMetre::new(1.0).unwrap(),
+                LengthMetre::new(2.0).unwrap(),
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+            ).unwrap(),
+            BoundaryCondition::Closed,
+            vec![patch],
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(crate::runtime::tests::organism(
+            crate::organism::ResourcePoolContents::ExplicitlyAbsent,
+        )).unwrap();
+        let original_source_stock = runtime.world().patches()[0].material_inventories()[0].quantity();
+
+        let mut candidate = runtime.clone();
+        candidate.stage_verified_aggregate_chemical_effect(
+            &verified, &profile_catalog, 1, &catalog,
+        ).unwrap();
+
+        assert_eq!(runtime.world().patches()[0].material_inventories()[0].quantity(), original_source_stock);
+        assert!(candidate.world().patches()[0].material_inventories().is_empty());
+        let output_pool = candidate.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents();
+        let crate::organism::ResourcePoolContents::Bounded(output_pool) = output_pool else {
+            panic!("aggregate output must retain its bounded composition");
+        };
+        assert_eq!(output_pool.joint_composition().constituents()[0].material_id().as_str(), "product");
+        assert_eq!(mass_value(output_pool.source_total().minimum()), 1.0);
+        assert_eq!(mass_value(output_pool.unresolved_remainder().maximum()), 0.0);
     }
 
     #[test]
