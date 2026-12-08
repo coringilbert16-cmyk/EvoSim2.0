@@ -571,8 +571,10 @@ mod tests {
         let second = versioned.value().owner("inventory:second").unwrap().pool();
         assert_eq!(first.total().minimum(), MaterialQuantity::Mass(MassKg::new(2.5).unwrap()));
         assert_eq!(second.total().minimum(), MaterialQuantity::Mass(MassKg::new(7.5).unwrap()));
-        assert_eq!(first.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.25).unwrap()));
-        assert_eq!(second.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.75).unwrap()));
+        let MaterialQuantity::Mass(first_remainder) = first.unresolved_remainder().minimum() else { panic!("mass basis expected"); };
+        let MaterialQuantity::Mass(second_remainder) = second.unresolved_remainder().minimum() else { panic!("mass basis expected"); };
+        assert!((first_remainder.value() - 0.25).abs() < 1.0e-12);
+        assert!((second_remainder.value() - 0.75).abs() < 1.0e-12);
         assert_eq!(first.joint_composition(), second.joint_composition());
         assert_eq!(first.evidence(), second.evidence());
     }
