@@ -2467,6 +2467,84 @@ mod tests {
     }
 
     #[test]
+    fn bounded_refinement_is_owned_by_r_pool_and_whole_pool_transfer_preserves_joint_state() {
+        use crate::{
+            material::CompositionCharacterization,
+            resolution::{
+                BoundedComposition, BoundedConstituentFraction, BoundedMassFraction,
+                CompositionEvidence,
+            },
+        };
+        let (adaptive, catalog, a, b) =
+            adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(
+                    a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new(
+            "fixture:bounded-runtime",
+            "bounded runtime ownership and transfer regression",
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+
+        let bounded = runtime.stage_bounded_resource_pool_refinement(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &composition,
+            evidence,
+            &catalog,
+        ).unwrap();
+        let before_transfer = runtime.clone();
+        assert!(matches!(
+            runtime.organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+
+        let transferred = runtime.stage_bounded_resource_pool_transfer(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+        ).unwrap();
+        assert_eq!(transferred, bounded);
+        let resources = runtime.organisms()[0].materials().resources();
+        assert!(matches!(
+            resources.pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ));
+        let ResourcePoolContents::Bounded(destination) =
+            resources.pool(InternalResourceType::AminoAcidBuildingBlocks).contents()
+        else {
+            panic!("whole bounded pool must move to the destination R-pool");
+        };
+        assert_eq!(destination, &bounded);
+        assert_eq!(destination.source_total(), bounded.source_total());
+        assert_eq!(destination.unresolved_remainder(), bounded.unresolved_remainder());
+        assert_eq!(destination.joint_composition(), bounded.joint_composition());
+        assert_eq!(destination.evidence(), bounded.evidence());
+
+        let after_success = runtime.clone();
+        let failed = runtime.stage_bounded_resource_pool_transfer(
+            &organism_id,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::AminoAcidBuildingBlocks,
+        );
+        assert_eq!(failed, Err(RuntimeStateError::InvalidOwnerReference));
+        assert_eq!(runtime, after_success);
+        assert_ne!(before_transfer, runtime);
+    }
+
+    #[test]
     fn runtime_refinement_replaces_complete_aggregate_pool_with_conserved_material_entries() {
         let (adaptive, catalog, a, b) = adaptive_pool_fixture(
             crate::material::CompositionCharacterization::Complete,
