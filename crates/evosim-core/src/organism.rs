@@ -203,6 +203,8 @@ impl ResourcePoolState {
 #[derive(Debug, Clone, PartialEq)]
 pub enum AcquiredMaterialContents {
     Present(Vec<MaterialInventoryEntry>),
+    Adaptive(AdaptiveMaterialPool),
+    Mixed(MixedResolutionPool),
     ExplicitlyAbsent,
     Unresolved,
 }
@@ -268,6 +270,15 @@ impl AcquiredMaterialInventory {
             AcquiredMaterialContents::Present(entries) => entries
                 .iter()
                 .any(|entry| material_quantity_is_positive(entry.quantity())),
+            AcquiredMaterialContents::Adaptive(adaptive) => match adaptive.total_quantity() {
+                MaterialQuantity::Amount(amount) => amount.value() > 0.0,
+                MaterialQuantity::Mass(mass) => mass.value() > 0.0,
+                MaterialQuantity::Count(count) => count > 0,
+            },
+            AcquiredMaterialContents::Mixed(mixed) => {
+                mixed.unresolved_remainder().value() > 0.0
+                    || mixed.identified().iter().any(|entry| material_quantity_is_positive(entry.quantity()))
+            }
             AcquiredMaterialContents::ExplicitlyAbsent
             | AcquiredMaterialContents::Unresolved => false,
         }
@@ -619,13 +630,28 @@ impl OrganismMaterialState {
                 ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
             }
         }
-        if let AcquiredMaterialContents::Present(entries) = acquired_material.contents() {
-            for entry in entries {
-                let key = (entry.material_id().clone(), entry.material_version());
-                if !owners.insert(key) {
-                    return Err(ResourcePoolError::DuplicateMaterialOwnership);
+        match acquired_material.contents() {
+            AcquiredMaterialContents::Present(entries) => {
+                for entry in entries {
+                    let key = (entry.material_id().clone(), entry.material_version());
+                    if !owners.insert(key) { return Err(ResourcePoolError::DuplicateMaterialOwnership); }
                 }
             }
+            AcquiredMaterialContents::Adaptive(adaptive) => {
+                if let Some(composition) = adaptive.composition() {
+                    for constituent in composition.composition().constituents() {
+                        let key = (constituent.material_id().clone(), constituent.material_version());
+                        if !owners.insert(key) { return Err(ResourcePoolError::DuplicateMaterialOwnership); }
+                    }
+                }
+            }
+            AcquiredMaterialContents::Mixed(mixed) => {
+                for entry in mixed.identified() {
+                    let key = (entry.material_id().clone(), entry.material_version());
+                    if !owners.insert(key) { return Err(ResourcePoolError::DuplicateMaterialOwnership); }
+                }
+            }
+            AcquiredMaterialContents::ExplicitlyAbsent | AcquiredMaterialContents::Unresolved => {}
         }
         if let OrganismProductInventoryContents::Present(entries) = product_inventory.contents() {
             for entry in entries {
@@ -1002,12 +1028,25 @@ impl OrganismStructureState {
                 ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
             }
         }
-        if let AcquiredMaterialContents::Present(entries) =
-            materials.acquired_material().contents()
-        {
-            for entry in entries {
-                owners.insert((entry.material_id().clone(), entry.material_version()));
+        match materials.acquired_material().contents() {
+            AcquiredMaterialContents::Present(entries) => {
+                for entry in entries {
+                    owners.insert((entry.material_id().clone(), entry.material_version()));
+                }
             }
+            AcquiredMaterialContents::Adaptive(adaptive) => {
+                if let Some(composition) = adaptive.composition() {
+                    for constituent in composition.composition().constituents() {
+                        owners.insert((constituent.material_id().clone(), constituent.material_version()));
+                    }
+                }
+            }
+            AcquiredMaterialContents::Mixed(mixed) => {
+                for entry in mixed.identified() {
+                    owners.insert((entry.material_id().clone(), entry.material_version()));
+                }
+            }
+            AcquiredMaterialContents::ExplicitlyAbsent | AcquiredMaterialContents::Unresolved => {}
         }
         if let OrganismProductInventoryContents::Present(entries) =
             materials.product_inventory().contents()
