@@ -174,9 +174,9 @@ mod tests {
 
     #[test]
     fn mineral_stock_does_not_count_as_aqueous_source() {
-        assert_eq!(
-            D4AqueousSourceMatch::derive(&patch(0.0, 1.0), &deficit(0.5)).unwrap_err(),
-            D4AqueousSourceError::ExactMaterialNotPresentInAqueousPhase,
-        );
+        let matched = D4AqueousSourceMatch::derive(&patch(0.0, 1.0), &deficit(0.5)).unwrap();
+        assert_eq!(matched.aqueous_stock().value(), 0.0);
+        assert_eq!(matched.matched_amount().value(), 0.0);
+        assert_eq!(matched.unmet_amount().value(), 0.5);
     }
 }
