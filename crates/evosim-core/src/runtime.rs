@@ -1395,6 +1395,47 @@ fn has_functional_d1_membrane_host(
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Build a bounded refinement candidate against the exact authoritative
+    /// revision. The authoritative state remains untouched until normal commit.
+    pub fn stage_bounded_resource_pool_refinement_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        composition: &BoundedComposition,
+        evidence: CompositionEvidence,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<(SimulationRuntimeState, BoundedMixedResolutionPool), RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let bounded = candidate.stage_bounded_resource_pool_refinement(
+            organism_id, resource_type, policy, composition, evidence, catalog,
+        )?;
+        Ok((candidate, bounded))
+    }
+
+    /// Build an indivisible whole-pool ownership-transfer candidate. No
+    /// constituent allocation can be withdrawn through this operation.
+    pub fn stage_bounded_resource_pool_transfer_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+    ) -> Result<(SimulationRuntimeState, BoundedMixedResolutionPool), RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let bounded = candidate.stage_bounded_resource_pool_transfer(
+            organism_id, source, destination,
+        )?;
+        Ok((candidate, bounded))
+    }
+
     /// Build a refinement candidate against the exact authoritative revision.
     /// The caller supplies the normal transaction metadata to VersionedState::commit;
     /// this method never publishes or mutates the authoritative value.
