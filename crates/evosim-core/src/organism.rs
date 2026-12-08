@@ -13,7 +13,7 @@ use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
-        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
+        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, MaterialDefinitionReference, OrganismId,
         StructureId, ProfileId,
     },
     material::MaterialInventoryEntry,
@@ -1039,6 +1039,8 @@ pub enum FunctionalRealizerCondition {
 pub enum RealizerDependency {
     Capability(CapabilityId),
     Structure(StructureId),
+    /// Exact material version incorporated into the host machinery as a bound cofactor.
+    Cofactor(MaterialDefinitionReference),
 }
 
 /// One aggregate physical realizer. Its incorporated material remains owned
@@ -1101,6 +1103,7 @@ pub enum FunctionalMachineryError {
     MissingHostStructure,
     MissingDependencyCapability,
     MissingDependencyStructure,
+    MissingCofactorMaterial,
     DuplicateCapabilityInstance,
     CapabilityInstanceWithoutRealizer,
     CapabilityInstanceClassMismatch,
@@ -1135,6 +1138,9 @@ impl std::fmt::Display for FunctionalMachineryError {
             }
             Self::MissingDependencyStructure => {
                 f.write_str("functional realizer references a missing structure dependency")
+            }
+            Self::MissingCofactorMaterial => {
+                f.write_str("functional realizer host structure does not contain the exact required cofactor material version")
             }
             Self::DuplicateCapabilityInstance => f.write_str("machinery contains duplicate capability instances"),
             Self::CapabilityInstanceWithoutRealizer => f.write_str("capability instance has no matching functional realizer"),
@@ -1206,6 +1212,22 @@ impl OrganismMachineryState {
                         RealizerDependency::Structure(id) => {
                             if !structure_ids.contains(id) {
                                 return Err(FunctionalMachineryError::MissingDependencyStructure);
+                            }
+                        }
+                        RealizerDependency::Cofactor(reference) => {
+                            let host = structure_records.iter()
+                                .find(|structure| structure.id() == realizer.host_structure())
+                                .ok_or(FunctionalMachineryError::MissingHostStructure)?;
+                            let cofactor_is_bound = match host.composition() {
+                                StructureComposition::Present(entries) => entries.iter().any(|entry| {
+                                    entry.material_id() == reference.material_id()
+                                        && entry.material_version() == reference.version()
+                                        && material_quantity_is_positive(entry.quantity())
+                                }),
+                                StructureComposition::Unresolved => false,
+                            };
+                            if !cofactor_is_bound {
+                                return Err(FunctionalMachineryError::MissingCofactorMaterial);
                             }
                         }
                     }
