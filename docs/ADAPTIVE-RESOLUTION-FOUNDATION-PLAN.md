@@ -701,3 +701,42 @@ PR #29 was squash-merged as `c0a00e72dcd9c061f3305b558dd04c15fc89f4ee`. Exact PR
 PR #30 was squash-merged as `8f11b6e3c04b26a991add4a222aef08d0fe1f557`. Exact PR-head CI #3261 and post-merge CI #3262 passed (Rust engine and GUI typecheck/build). BCC160 now makes the information state of exact and bounded resolution transitions explicit, preserves previous-transition lineage, and keeps runtime mixed-pool mutations from discarding unresolved remainder or transition semantics.
 
 **Next:** implement aggregate-native transaction effects and conservation ledgers with typed ownership/effect proofs. Once that ARF-3 gate is closed, run Glm as the connected mixed-resolution stress test; then resume D6–D8 organism-specific pathway completion.
+
+
+
+## BCC161 — aggregate-native transformation effects and conservation ledger contract (OPEN)
+
+Tracking issue: [#31 — BCC161](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/31).
+
+### Verified starting boundary
+
+- `SimulationRuntimeState::stage_transformation_effects` resolves definition-owned ports, validates input/output resolution requirements, stages exact material effects against an isolated clone, and applies explicitly owned ATP and phase-volume effects before replacing the candidate state.
+- Mixed pools permit operations against identified entries when the material/version is exact. The unresolved remainder is not a named substrate and is not available to an identity-dependent transformation.
+- `BoundedPoolTransferRecord` already covers typed whole-pool transfer evidence, including quantity bounds, identified allocations, unresolved remainder, joint composition, ownership/state-change and conservation references. BCC161 must reuse it rather than duplicate whole-pool transfer.
+- BCC160's `ResolutionInformationRecord` records resolution transition effects and lineage and is preserved through relevant mixed-pool runtime mutations.
+- The remaining gap is a general aggregate-native transformation effect and conservation-ledger contract, not another pool representation or a general relaxation of resolution guards.
+
+### Scope
+
+1. Define a typed, definition/profile-owned aggregate-effect contract with quantity basis, source/destination owners, composition evidence, supported resolution states and a defined effect over the complete represented joint feasible composition.
+2. Execute only when the operation is valid for every feasible represented composition, or when resulting joint bounds/correlations can be conservatively retained. Defer or reject when hidden identity affects validity or the result cannot be represented conservatively.
+3. Account explicitly for consumed inputs, products, coproducts, recoverable outputs and residual/waste, plus separately owned energy/cofactor effects. Preserve dimensional bases; do not use midpoint estimates or infer conversions.
+4. Bind the candidate/transaction to exact definition version, source-state revision, owners, state changes, conservation evidence and material/energy ledger entries.
+5. Commit all affected owners and ledgers atomically through the existing coordinator. Stale revisions, invalid accounting or failed validation leave state, registry and operation history unchanged.
+6. Preserve `ResolutionInformationRecord`, unresolved remainders and joint composition constraints through successful effects.
+7. Prove one small generic aggregate-native vertical slice and test identity-dependent rejection, infeasible/ambiguous bounds, missing coproduct/residual accounting, incompatible bases, stale revisions and rollback.
+
+### Acceptance gate
+
+- Aggregate-native execution is possible without materializing constituent identities, but only under an explicit operation-specific proof.
+- Material and energy/cofactor accounting reconcile across all affected owners; no input disappears and no output is fabricated.
+- Joint constraints remain joint; marginal maxima are never independently spendable.
+- The typed transaction and its effect/ledger evidence publish exactly once, or nothing publishes.
+- Existing exact-material pathways, BCC155 whole-pool transfer, BCC160 information records and current resolution guards remain compatible.
+- Exact PR-head and post-merge CI pass: formatting, Clippy with warnings denied, full Rust tests, and GUI typecheck/build.
+
+### Exclusions and order
+
+Glm's connected mixed-resolution stress test follows this gate. D6–D8 organism-specific chemistry, mDAP pathway work and population scaling remain deferred. Do not guess missing species, stoichiometry, phase allocation, conversion factors or reaction outcomes. Do not partially spend unresolved remainder without a separately proven conservative allocation contract.
+
+First audit the current evaluator/runtime/transaction boundary; then implement the smallest reusable contract and generic vertical slice.
