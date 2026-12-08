@@ -48,6 +48,9 @@ use request::OperationRequest;
 use runtime::{AggregateChemicalEffectStageError, D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
 use material::MaterialCatalog;
 use organism::{InternalResourceType, MaterialDefinitionReference};
+use resolution::{
+    AdaptiveResolutionPolicy, AdaptiveResolutionPolicyOverride, ResolutionPolicyError,
+};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
 use transformation::{
     TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
@@ -75,6 +78,8 @@ pub enum SimulationError {
     InvalidConfiguration(ConfigurationError),
     InvalidSnapshot(String),
     AtomicCommit(String),
+    AdaptiveResolutionPolicyNotConfigured,
+    InvalidAdaptiveResolutionPolicy(ResolutionPolicyError),
 }
 
 impl fmt::Display for SimulationError {
@@ -90,6 +95,12 @@ impl fmt::Display for SimulationError {
             }
             Self::InvalidSnapshot(message) => write!(f, "invalid snapshot: {message}"),
             Self::AtomicCommit(message) => write!(f, "simulation atomic commit failed: {message}"),
+            Self::AdaptiveResolutionPolicyNotConfigured => {
+                f.write_str("run has no adaptive-resolution policy pin")
+            }
+            Self::InvalidAdaptiveResolutionPolicy(error) => {
+                write!(f, "adaptive-resolution policy override is invalid: {error:?}")
+            }
         }
     }
 }
@@ -282,6 +293,7 @@ pub struct SimulationConfig<P> {
     initial_world: World,
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
+    adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
 }
 
 impl<P: RunParameterSet + Clone> SimulationConfig<P> {
@@ -304,6 +316,7 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
             initial_world: environment.initial_world().clone(),
             profile_catalog: None,
             material_catalog: None,
+            adaptive_resolution_policy: None,
         })
     }
 
@@ -336,6 +349,20 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
         self.material_catalog = Some(catalog);
         Ok(self)
     }
+    
+    /// Pin the run-level adaptive-resolution policy. State and process
+    /// overrides are resolved against this immutable upper/lower envelope.
+    pub fn with_adaptive_resolution_policy(
+        mut self,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Self {
+        self.adaptive_resolution_policy = Some(policy);
+        self
+    }
+
+    pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
+        self.adaptive_resolution_policy
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -346,6 +373,7 @@ pub struct SimulationState<P> {
     environment_configuration: EnvironmentConfiguration<P>,
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
+    adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -361,6 +389,7 @@ impl<P: Clone> SimulationState<P> {
             environment_configuration: config.environment_configuration,
             profile_catalog: config.profile_catalog,
             material_catalog: config.material_catalog,
+            adaptive_resolution_policy: config.adaptive_resolution_policy,
             runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
@@ -395,6 +424,31 @@ impl<P: Clone> SimulationState<P> {
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
+
+    pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
+        self.adaptive_resolution_policy
+    }
+
+    /// Resolve state then process overrides against the immutable run policy.
+    /// Each layer may narrow the parent's level envelope or disable transitions,
+    /// but cannot widen the run's bounds or re-enable a disabled transition.
+    pub fn resolve_adaptive_resolution_policy(
+        &self,
+        state_override: Option<AdaptiveResolutionPolicyOverride>,
+        process_override: Option<AdaptiveResolutionPolicyOverride>,
+    ) -> Result<AdaptiveResolutionPolicy, SimulationError> {
+        let mut effective = self.adaptive_resolution_policy
+            .ok_or(SimulationError::AdaptiveResolutionPolicyNotConfigured)?;
+        if let Some(state_override) = state_override {
+            effective = state_override.apply_to(effective)
+                .map_err(SimulationError::InvalidAdaptiveResolutionPolicy)?;
+        }
+        if let Some(process_override) = process_override {
+            effective = process_override.apply_to(effective)
+                .map_err(SimulationError::InvalidAdaptiveResolutionPolicy)?;
+        }
+        Ok(effective)
+    }
 
     /// Stage an aggregate chemical effect using only this run's retained
     /// profile and material catalogs. Callers cannot substitute a different
