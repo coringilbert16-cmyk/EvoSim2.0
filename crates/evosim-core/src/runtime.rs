@@ -1207,6 +1207,25 @@ impl VersionedState<SimulationRuntimeState> {
         Ok(candidate)
     }
 
+    /// Build a coarsening candidate against the exact authoritative revision.
+    /// Publication remains the responsibility of the existing transaction commit.
+    pub fn stage_mixed_resource_pool_coarsening_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        candidate.stage_mixed_resource_pool_coarsening(
+            organism_id, resource_type, policy,
+        )?;
+        Ok(candidate)
+    }
+
     /// Execute the shared transformation staging path and publish its complete
     /// candidate through the one AUD-089 transaction boundary.
     #[allow(clippy::too_many_arguments)]
@@ -2369,6 +2388,82 @@ mod tests {
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].material_id(), &a);
         assert_eq!(entries[1].material_id(), &b);
+    }
+
+    #[test]
+    fn runtime_refines_partial_aggregate_into_mixed_owner_and_coarsens_back_losslessly() {
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Partial,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let refined = runtime.stage_adaptive_resource_pool_refinement(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &catalog,
+        ).unwrap();
+        let pool = runtime.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Mixed(mixed) = pool.contents() else {
+            panic!("partial composition must retain a mixed owner");
+        };
+        assert_eq!(mixed.identified().len(), 2);
+        assert_eq!(mixed.identified()[0].material_id(), &a);
+        assert_eq!(mixed.identified()[1].material_id(), &b);
+        assert_eq!(mixed.unresolved_remainder(), MassKg::new(2.5).unwrap());
+        assert_eq!(mixed.total_quantity().unwrap(), refined.source_total());
+
+        let coarsened = runtime.stage_mixed_resource_pool_coarsening(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+        ).unwrap();
+        let pool = runtime.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Adaptive(aggregate) = pool.contents() else {
+            panic!("coarsened owner should be aggregate");
+        };
+        assert_eq!(aggregate.total_quantity(), refined.source_total());
+        assert_eq!(
+            aggregate.composition().unwrap().composition().characterization(),
+            crate::material::CompositionCharacterization::Partial,
+        );
+        assert_eq!(coarsened.source_total(), refined.source_total());
+        let refined_again = aggregate.propose_mass_refinement(adaptive_policy(), &catalog).unwrap();
+        assert_eq!(refined_again.allocations(), refined.allocations());
+        assert_eq!(refined_again.unresolved_remainder(), refined.unresolved_remainder());
+    }
+
+    #[test]
+    fn versioned_mixed_pool_coarsening_candidate_is_revision_bound_and_non_mutating() {
+        let (adaptive, catalog, _, _) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Partial,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        runtime.stage_adaptive_resource_pool_refinement(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &catalog,
+        ).unwrap();
+        let basis = SnapshotId::new("snapshot:mixed-coarsen-basis").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime.clone());
+        let candidate = versioned.stage_mixed_resource_pool_coarsening_candidate(
+            &basis, &organism_id, InternalResourceType::UsableCarbohydrates, adaptive_policy(),
+        ).unwrap();
+        assert_eq!(versioned.value(), &runtime);
+        assert_ne!(candidate, runtime);
+        assert_eq!(
+            versioned.stage_mixed_resource_pool_coarsening_candidate(
+                &SnapshotId::new("snapshot:stale-mixed-coarsen").unwrap(),
+                &organism_id, InternalResourceType::UsableCarbohydrates, adaptive_policy(),
+            ),
+            Err(RuntimeStateError::StaleSnapshot),
+        );
     }
 
     #[test]
