@@ -32,3 +32,8 @@ Added regressions for positive deficit, fully covered demand, mixed quantity-bas
 ## CI verification
 
 CI run #47949747428 passed `cargo fmt`, Clippy, all 346 workspace tests and GUI typecheck/build. The new unit regressions cover positive/zero source deficits, exact material reference retention, mixed-basis rejection and count arithmetic.
+
+
+## BCC132 follow-through — source deficit input demand aggregation
+
+The profile target-demand declaration now aggregates exact material ID/version requirements across R3, PG and membrane consumers before BCC131's source-deficit calculation. It pairs same-domain/same-subject material and quantity slots, rejects unresolved or incomplete pairs and mixed quantity bases, and keeps stereochemical forms distinct. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md). CI #47950031659 passed 347 workspace tests, Clippy, formatting and GUI typecheck/build.
