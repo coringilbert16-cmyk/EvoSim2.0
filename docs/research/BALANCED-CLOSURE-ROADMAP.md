@@ -471,3 +471,43 @@ AUD-113 is the governing M1/M2 design direction: a scientifically constrained sy
 
 
 **BCC102 public-path verification update — 2026-12-07:** Added a regression through the public shared Transformation Engine proving that the mass-basis elemental ledger accepts conserved C/H/O mass and rejects a mismatched elemental distribution after exact port identity validation. CI #2371 passed formatting, Clippy, 301 Rust tests and GUI build on `6d731b5991cf1270e2c4d8c3b976496a088da283`.
+
+
+## CURRENT SYNCHRONIZED EXECUTION BASELINE — 2026-12-08
+
+This section supersedes the older implementation-status snapshots above where they conflict. Historical entries remain intact. The tldraw Development Checklist is the sole project roadmap; this document is its repository-side status mirror. The Transformation Matrix Register is the detailed technical evidence index. GitHub source, tests and CI are authoritative for implementation/verification; board decisions and approvals remain authoritative for project direction. Every balanced pass must reconcile all three in place. Do not create a parallel checklist.
+
+### Evidence and status rules
+
+Track each item separately as: decision approved; specification closed; dependency/route closed; implemented; tests authored; tests executed/passed; exact-commit CI passed; finite-horizon organism behavior demonstrated. A later state never follows automatically from an earlier one. Unknown is not zero. Synthetic fixtures validate software behavior, not biological calibration. M1 remains **not demonstrated**.
+
+### Current nine-workstream position
+
+1. **Environment & world — foundations implemented; biological sufficiency open.** Finite patch inventories and phase-aware aqueous source accounting exist. D4 source matching now requires a complete phase ledger and exact material version. The configured environment is not yet proven sufficient for the founder's aggregate demands; source accessibility, placement and dynamic environmental/volume coupling remain route-specific gates.
+2. **Material / constituent economy — shared accounting and demand primitives implemented; full source-to-function closure open.** Exact-form demand aggregation and demand-derived environmental deficits exist. L-glutamine and L-glutamate D4 source acquisition, phosphate speciation, and selected D5 conversions are implemented in profile-scoped test pathways. The complete configured source set, T0 stock reconciliation, all precursor routes and full constituent closure remain open. Cysteine remains blocked pending supported form, persistence and acquisition evidence.
+3. **Energy — atomic accounting support implemented; whole-founder closure open.** ATP effects can accompany identity-preserving transfer in one transaction; D1–D3 have increasingly integrated accounting paths. M1-specific uptake costs, D3 coupling parameters/reserve evidence, redox/carrier regeneration and finite-horizon energy sufficiency remain unresolved. Synthetic coefficients are not profile parameters.
+4. **Structures & interfaces — ownership primitives and target declarations implemented; biological construction/renewal open.** Aggregate structure ownership, PG carrier accounting concepts and profile-scoped target-demand declarations exist. D6 has no complete PG or membrane recipe; D7 has no complete biological incorporation/assembly route; D8 repair/renewal remains open.
+5. **Information & genetics — abstraction and provenance boundaries specified; operational expression/renewal open.** Opaque heritable information remains distinct from R9 precursor material and physical carrier. Minimum expression realizer, its complete input/energy dependencies, and post-T0 machinery/information renewal are not closed.
+6. **Transformations & processes — shared engine substantially implemented; biological network partial.** D1→D2 sequential handoff is tested; D3 atomic export has a profile-evidence gate; D4 glutamine/glutamate acquisition and D5 glutamate/aspartate racemization examples execute through public transactions. D-aspartate is not mDAP and cannot satisfy MurE. D6 PG precursor synthesis, D7 target assembly and D8 target-specific maintenance coordination remain incomplete. These examples do not constitute a complete D1–D8 network.
+7. **Evolution, lifecycle & reproduction — T0/post-T0 boundary specified; M1 continuity open.** T0 may seed a complete founder, but every post-T0 change must use ordinary operations. Damage/loss disposition and sustained membrane/PG/machinery repair are not closed. Reproduction/offspring establishment remains M2, not an M1 prerequisite.
+8. **Spatial representation — finite horizontal world and occupancy foundations implemented; full physical coupling open.** Single-layer M1 remains valid. Dynamic occupancy/volume consequences and physical access constraints must be represented only where supported by a concrete route; molar transfer alone does not imply volume change.
+9. **Executable architecture & validation — shared transaction/runtime foundations implemented; integrated viability proof open.** The shared Transformation Engine, run-pinned definitions, typed ports/constituent/ATP validation and AUD-089 atomic commits are in place. D4 authorization now binds exact environmental source evidence to that commit path. Regression coverage and CI are substantial, but the newest source changes must be verified on their exact commit; no end-to-end finite-horizon founder viability demonstration exists.
+
+### Recent verified pathway/evidence milestones
+
+- **BCC130:** approved profile source strategy: L-glutamine/L-glutamate via ATP-coupled uptake and orthophosphate with explicit speciation; no default free-cysteine pool absent route/persistence evidence.
+- **BCC131–133:** exact-form demand aggregation and source-deficit derivation; missing supply evidence fails closed.
+- **BCC134:** ATP-coupled identity-preserving acquisition supported by the shared validator and public transaction path.
+- **BCC135–136:** profile-scoped L-glutamate→D-glutamate and L-aspartate→D-aspartate D5 conversions.
+- **BCC137:** sequential finite-source D4 glutamate acquisition → D5 D-glutamate conversion.
+- **BCC138:** D4 L-glutamine acquisition.
+- **BCC139:** evidence-gated orthophosphate speciation and proton-equivalent reporting; not yet a complete phosphate uptake route.
+- **BCC140:** D3 atomic export evidence gate and local aqueous lactate/proton transfer with finite snapshot-bound gradient-work accounting.
+- **D4 follow-through after BCC140:** exact-source authorization and public atomic D4 acquisition adapter now require source patch/material/version/quantity and execution-ready profile capability/response-law evidence. Existing glutamine and glutamate integration tests route through it. Additional regressions reject unpartitioned source stock and wrong catalog versions. The newest D4 regression commit is not counted CI-passed until exact-commit workflow evidence is available.
+- **D6 boundary:** M1-D6-PEPTIDOGLYCAN-PRECURSOR-IMPLEMENTATION-BOUNDARY.md records the chemistry and evidence needed before any PG recipe is executable. This is a specification boundary, not D6 implementation.
+
+### Immediate integrated priority
+
+Close a real, finite source → D4 → D5 (where required) → D6 functional-material → D7 structure → D8 maintenance chain for one selected M1 target, while reconciling shared material/constituent/ATP/redox budgets, founder stock, information/machinery availability, spatial access and causal loss. Do not add disconnected infrastructure or mark a pathway closed because a generic primitive exists. The next D6 step requires exact versioned materials, chemically supported reaction balances, explicit coproducts/cofactors and evidence-backed energy effects; unresolved chemistry blocks execution.
+
+**Latest known verification boundary:** BCC140 CI run 47955340305 passed formatting, Clippy, 359 workspace tests and GUI typecheck/build. Later D4-source adapter/integration changes and the D6 boundary document are subsequent work; do not inherit that pass as verification for them. Confirm CI against the exact current branch head before reporting them as passed.
