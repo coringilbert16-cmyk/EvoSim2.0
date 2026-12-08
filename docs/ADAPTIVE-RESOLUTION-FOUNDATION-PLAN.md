@@ -640,3 +640,10 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 - External interval binding currently uses exact patch phase volume as an upper envelope; uncertain phase-volume source ledgers still need an end-to-end representation.
 - Interval observations are retained and queryable but do not authorize partial uptake or material transformation. Execution remains fail-closed unless an operation has a proven conservative allocation/availability contract.
 - Explicit uncertainty/information-loss semantics at refinement/coarsening and aggregate-native transaction effects/ledgers remain open. Glm remains the connected mixed-resolution stress test after those generic gates; D6/D7/D8 organism-specific chemistry remains deferred.
+
+
+### BCC158 merged
+
+PR #28 was squash-merged as `79c6a524d41253491ca0c79231d22bb2bb832f38`. Exact PR-head CI #3214 passed, and post-merge CI #3215 passed on the foundation branch (Rust engine and GUI typecheck/build). BCC158 closes the first end-to-end slice of uncertain free-substrate amount/volume bounds through patch-bound external and organism cytosol snapshots, while keeping interval evidence non-executable and enforcing exact-version R6 backing.
+
+**Next:** close uncertain environmental phase-volume/source ledgers and explicit uncertainty/information-loss semantics at refinement/coarsening. Then complete aggregate-native transaction effects and conservation ledgers before the connected Glm stress test.
