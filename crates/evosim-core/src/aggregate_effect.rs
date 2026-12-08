@@ -17,6 +17,7 @@ use crate::{
     material::CompositionCharacterization,
     quantity::{MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
+    transaction::{AggregatePartitionRecord, TransactionError},
 };
 
 /// Caller-assigned identity for one partition event. Identity allocation is
@@ -158,6 +159,8 @@ pub enum AggregatePartitionError {
     InvalidDefinitionVersion,
     InvalidOwnerReference,
     DuplicateOwnerReference,
+    OperationDefinitionRequired,
+    Transaction(TransactionError),
     IncompatibleTotalAndRemainderBasis,
     Quantity(QuantityError),
 }
@@ -263,6 +266,25 @@ impl AggregatePartitionProposal {
     }
 
     pub fn operation(&self) -> Option<&AggregatePartitionOperation> { self.operation.as_ref() }
+
+    /// Convert the definition-bound proposal into typed transaction evidence.
+    /// Unbound mathematical proposals cannot be attached to an authoritative
+    /// transaction because their owner routing is absent.
+    pub fn transaction_record(&self) -> Result<AggregatePartitionRecord, AggregatePartitionError> {
+        let operation = self.operation.as_ref()
+            .ok_or(AggregatePartitionError::OperationDefinitionRequired)?;
+        AggregatePartitionRecord::new(
+            self.first.lineage.partition_id.as_str(),
+            operation.source_owner_ref(),
+            operation.first_destination_owner_ref(),
+            operation.second_destination_owner_ref(),
+            self.first.lineage.source_total,
+            self.first.total,
+            self.second.total,
+            self.first.lineage.first_fraction,
+            self.first.lineage.second_fraction,
+        ).map_err(AggregatePartitionError::Transaction)
+    }
 
     pub fn first(&self) -> &AggregatePartitionDestination { &self.first }
     pub fn second(&self) -> &AggregatePartitionDestination { &self.second }
