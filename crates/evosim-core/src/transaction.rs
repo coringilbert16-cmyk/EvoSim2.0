@@ -893,6 +893,7 @@ impl fmt::Display for TransactionError {
             Self::RequestAlreadyCommitted => f.write_str("OperationRequest already has a successful transaction in this registry"),
             Self::InvalidBoundedPoolTransferRecord => f.write_str("bounded-pool transfer record has invalid owner, resource, or accounting references"),
             Self::InvalidAggregatePartitionRecord => f.write_str("aggregate partition record has invalid owners, fractions, or non-conservative destination intervals"),
+            Self::InvalidAggregateChemicalEffectRecord => f.write_str("aggregate chemical effect record is missing verified proof, typed ports, or exact provenance"),
         }
     }
 }
