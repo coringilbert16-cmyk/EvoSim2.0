@@ -1526,6 +1526,7 @@ mod tests {
                 NonNegativeVolumeInterval::new(VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(0.0).unwrap()).unwrap(),
                 NonNegativeVolumeInterval::new(VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(0.0).unwrap()).unwrap(),
                 None,
+                crate::environment::PatchPhaseVolumeEvidence::new("evidence:aqueous-volume-bounds", "uncertain aqueous phase volume observation").unwrap(),
             ).unwrap());
         let amount = MaterialQuantityInterval::new(
             MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
