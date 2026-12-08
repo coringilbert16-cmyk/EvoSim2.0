@@ -3045,6 +3045,7 @@ mod tests {
             panic!("partial refinement must retain an explicit mixed-resolution owner");
         };
         assert_eq!(mixed.identified(), proposal.allocations());
+        assert_eq!(mixed.information(), proposal.information());
         assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(proposal.unresolved_remainder()));
         assert_eq!(mixed.total_quantity().unwrap(), proposal.source_total());
         assert_eq!(
