@@ -2595,7 +2595,7 @@ mod tests {
             "v1",
             organism_id.clone(),
         ).unwrap();
-        let (candidate, _) = state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+        let candidate = state.stage_adaptive_resource_pool_refinement_candidate_for_process(
             &basis,
             &organism_id,
             InternalResourceType::UsableCarbohydrates,
