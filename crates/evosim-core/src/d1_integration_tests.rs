@@ -1676,6 +1676,7 @@ fn fixture_with_product_stock_and_atp_and_d5(
         external_source: Some(&external_source),
         internal_source: Some(&internal_source),
         chemical_activity: Some(&activity),
+            chemical_activity_interval: None,
         membrane_area: Some(&membrane_area),
         realizer,
     };
