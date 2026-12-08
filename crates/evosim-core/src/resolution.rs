@@ -1336,6 +1336,11 @@ mod tests {
         let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
         let mixed = MixedResolutionPool::from_refinement_proposal(refined.clone()).unwrap();
         assert_eq!(mixed.information(), refined.information());
+        let updated_mixed = mixed.with_identified_entries(mixed.identified()[..1].to_vec()).unwrap();
+        assert_eq!(updated_mixed.information().identified_constituent_count(), 1);
+        assert_eq!(updated_mixed.information().source_resolution(), mixed.information().source_resolution());
+        assert_eq!(updated_mixed.information().effect(), mixed.information().effect());
+        assert_eq!(updated_mixed.information().previous(), mixed.information().previous());
         assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
 
         let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
@@ -1347,6 +1352,7 @@ mod tests {
         assert_eq!(evidenced.evidence().source_reference(), "fixture:composition-01");
         assert_eq!(coarsened.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
         assert_eq!(coarsened.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressed);
+        assert_eq!(coarsened.information().previous(), Some(mixed.information()));
         assert_eq!(coarsened.aggregate().information(), Some(coarsened.information()));
         assert_eq!(
             AdaptiveMaterialPool::new_with_information(
@@ -1367,6 +1373,7 @@ mod tests {
         let refined_again = coarsened.aggregate().propose_mass_refinement(policy(), &catalog).unwrap();
         assert_eq!(refined_again.allocations(), refined.allocations());
         assert_eq!(refined_again.unresolved_remainder(), MassKg::new(2.5).unwrap());
+        assert_eq!(refined_again.information().previous(), Some(coarsened.information()));
     }
 
     #[test]
