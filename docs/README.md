@@ -29,6 +29,10 @@ When documents differ, use the board for scientific authority, the Decision Stat
 | Software ownership and architecture boundaries | [Software Architecture](ARCHITECTURE.md) |
 | How specifications map to software responsibilities | [Specification-to-Implementation Map](SPECIFICATION-IMPLEMENTATION-MAP.md) |
 
+## Adaptive-resolution foundation
+
+- [Adaptive-Resolution Foundation Plan](ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md) — approved direction, implementation sequence, architecture invariants, staged acceptance checklist, performance gates and session-resume instructions. This is the durable engineering handoff; implementation status must be verified against source and CI.
+
 ## Scientific foundations and environmental model
 
 - [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md) — conceptual identity, scope, environmental domains and approved material/recipe framework for the lake-like reference.
