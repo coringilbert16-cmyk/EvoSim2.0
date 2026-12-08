@@ -353,7 +353,10 @@ fn d4_glutamate_capability_definition(profile: &ProfileId) -> CapabilityRealizer
         FunctionalMachineryClass::Fm05DefinedSourceAcquisition,
         evidence(
             profile, "material identity/version", ParameterStatus::Approved,
-            vec![CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap()],
+            vec![
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap(),
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1).unwrap(),
+            ],
         ),
         evidence(
             profile, "law reference", ParameterStatus::Approved,
@@ -381,6 +384,34 @@ fn d4_glutamate_uptake_definition(profile: &ProfileId) -> TransformationDefiniti
         vec![TransformationOutputPort::new(
             "acquired-l-glutamate", TransformationAccountingLocation::OrganismAcquiredMaterial,
             l_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        vec![(CapabilityId::new(D4_GLUTAMATE_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        },
+    ).unwrap()
+}
+
+fn d4_glutamine_uptake_definition(profile: &ProfileId) -> TransformationDefinition {
+    let l_glutamine = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D4_GLUTAMINE_TRANSFORMATION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Acquire the exact L-glutamine material from the local aqueous phase into organism acquired-material inventory.",
+        vec![TransformationInputPort::new(
+            "environment-l-glutamine", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            l_glutamine.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-l-glutamine", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            l_glutamine, MaterialQuantityBasis::AmountOfSubstance, true,
             TransformationOutputKind::TransferredMaterial,
         ).unwrap()],
         vec![(CapabilityId::new(D4_GLUTAMATE_CAPABILITY).unwrap(), 1)],
@@ -1424,6 +1455,7 @@ fn fixture_with_product_stock_and_atp_and_d5(
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
                 d4_glutamate_uptake_definition(&profile),
+                d4_glutamine_uptake_definition(&profile),
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
                 generic_environment_to_acquired_identity_with_atp(&profile),
