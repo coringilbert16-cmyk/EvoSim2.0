@@ -1,0 +1,193 @@
+# Adaptive-Resolution Foundation — M1 Implementation Plan
+
+**Status:** User-approved project direction; implementation foundation not yet complete.  
+**Active branch:** `implementation/step-0-foundation`  
+**Authority:** EvoSim2.0 tldraw planning board; this document is the durable engineering plan and acceptance checklist.  
+**Scope:** General biological simulation foundation. Prokaryotic biology remains the first organism configuration, not the universal model of life.
+
+## 1. Decision and sequencing
+
+EvoSim2.0 will use **adaptive, multi-resolution biological representation**. The simulation must not require every organism or process to instantiate dozens or hundreds of detailed chemical species. Resolution is selected according to the question, available evidence, and biological consequences that must be preserved.
+
+The implementation sequence is:
+
+1. Pause expansion of detailed biochemical inventories and pathways except where needed to test the abstraction boundary.
+2. Establish a resolution model and compatibility/refinement rules over the current material, pool, composition, transformation and transaction foundations.
+3. Prove the model against existing R1–R10 resource pathways and the Glm/UDP-GlcNAc detailed pathway as a stress-test.
+4. Migrate D1–D8 incrementally, preserving working resource pathways and transaction semantics.
+5. Resume biochemical pathway closure only after aggregate/detailed interoperability and conservation are demonstrated.
+
+This is a staged refactor, **not** a wholesale rewrite and **not** a requirement to finish the old M1 representation first.
+
+## 2. Non-negotiable representation rules
+
+### 2.1 Resolution is contextual, not organism identity
+
+- Resolution belongs to simulation/experiment configuration and individual state or process representation, not permanently to an organism type.
+- A single simulation may contain cells at different resolutions.
+- One cell may use aggregate pools for ordinary metabolism and finer detail for a selected pathway.
+- Resolution may be refined or coarsened during a run only through explicit, validated state transformations.
+- The prokaryotic M1 profile is one configuration of a general biological engine.
+
+### 2.2 Quantities and composition
+
+A resource representation must distinguish:
+- **Absolute quantity** in a canonical, dimensioned unit (the conserved accounting basis).
+- **Normalized composition fractions** when composition is known or bounded.
+- **Concentration/activity** only when compatible volume, phase and evidence support it.
+- **Functional availability/accessibility** as a distinct property from total inventory.
+- **Capacity/occupancy** where a finite pool or structure has a real capacity.
+- **Uncertainty / information loss** when the aggregate does not identify exact constituents.
+
+Percentages are useful composition descriptors, but never replace absolute quantities. Fractions must be normalized and tied to a declared composition basis. Unknown species must not be fabricated by splitting an aggregate into guessed percentages.
+
+### 2.3 R1–R10 remain universal functional accounting categories
+
+R1–R10 describe biological function, not a universal list of chemical identities. Keep the ten categories stable. Their pool contents may be represented by:
+- aggregate functional pool;
+- functional sub-pools;
+- identified material/compound inventories;
+- selected detailed chemical species.
+
+Do not force metabolites, cofactors, protons, water, or coproducts into R1–R10 merely to simplify bookkeeping. Preserve separate material/energy accounting where the current contracts require it.
+
+### 2.4 Safe aggregate transformations
+
+An aggregate is not chemically interchangeable with every possible constituent. A transformation may execute at aggregate resolution only if its required behavior and all declared conservation constraints are valid at that resolution.
+
+If a transformation requires a distinction hidden by the current aggregate, it must:
+1. request/require refinement with explicit evidence and a defined mapping, or
+2. return blocked/unresolved without changing state.
+
+Never silently assume a substrate identity, composition, stoichiometry, energy yield, or reaction direction.
+
+### 2.5 Conservation and transaction guarantees
+
+- Preserve the existing read-only evaluation and atomic commit boundary.
+- Refinement/coarsening must conserve every represented constituent and quantity, with explicit residuals and uncertainty.
+- A failed refinement, transformation, or multi-owner commit has no partial effects.
+- Aggregate and detailed ledgers must reconcile to the same canonical accounting boundary.
+- Energy/ATP remains explicit; material abundance or percentages must not imply free energy.
+- Material identity/version and provenance remain pinned where exact identity is required.
+
+## 3. Existing foundations to reuse (verify before extending)
+
+Repository inspection identified these existing concepts:
+- `InternalResourceType`: R1–R10 functional categories.
+- `ResourcePoolState`: functional pool abstraction.
+- `MaterialDefinition`: material identity, with chemical identity optional.
+- `HeterogeneousComposition`: fractional constituent composition.
+- `MaterialQuantity`: dimensioned quantity support (moles, mass, counts).
+- `MaterialInventoryEntry`: exact material identity/version and quantity.
+- `MaterialCatalog`: immutable, exact-version material resolution and composition validation.
+- `TransformationDefinition`: shared typed input/output ports and accounting.
+- `SimulationRuntimeState`: explicit owner resolution and isolated atomic effect staging/commit.
+- Existing capability/profile and D1–D8 contracts.
+
+These are reuse candidates, not proof that adaptive resolution is implemented. The first code increment must inspect actual APIs and tests on the active branch before choosing fields or introducing new types. Prefer extending the narrowest correct abstraction over duplicating catalogs, quantity types, owner references, or transaction machinery.
+
+## 4. Foundation work packages and acceptance checklist
+
+### ARF-1 — Contract and state model
+- [ ] Map current material, pool, composition, quantity, inventory, transformation and runtime types to this contract.
+- [ ] Define explicit resolution levels as a versioned, extensible model (names/levels must not hard-code only three levels if later evidence needs more).
+- [ ] Define where resolution policy is owned: run/experiment defaults plus per-state/process overrides.
+- [ ] Define aggregate, functional-subpool, identified-material and detailed-species representation semantics.
+- [ ] Define absolute quantity, composition basis/fractions, optional concentration, availability, capacity and uncertainty semantics.
+- [ ] Define legal and illegal resolution transitions and exact provenance requirements.
+- [ ] Record unresolved scientific parameters as unresolved; do not invent values.
+
+**Gate:** API/schema review demonstrates mixed-resolution state is expressible without organism-type coupling or duplicate material identity.
+
+### ARF-2 — Aggregate composition and refinement/coarsening
+- [ ] Validate fractions, units, non-negativity, completeness/partial-composition semantics and rounding tolerance.
+- [ ] Define refinement from an aggregate only when evidence or constraints determine a valid allocation.
+- [ ] Define coarsening as a conservative aggregation that retains the information needed by downstream transformations.
+- [ ] Track unresolved composition and information loss explicitly.
+- [ ] Reject impossible, ambiguous or non-conservative conversions without state mutation.
+- [ ] Add property-based and edge-case tests for zero, tiny, large, partial and fully specified inventories.
+
+**Gate:** round-trip tests reconcile all represented conserved quantities; unknown composition never becomes invented exact chemistry.
+
+### ARF-3 — Transformation compatibility
+- [ ] Declare the minimum resolution required by each transformation input/output and constraint.
+- [ ] Allow aggregate-level execution only where the transformation is valid at aggregate resolution.
+- [ ] Require refinement or fail closed when a hidden distinction affects substrate identity, stoichiometry, direction, energy or products.
+- [ ] Preserve independent coproduct/output ports and exact material versions.
+- [ ] Reconcile aggregate and detailed input/output effects through one transaction contract.
+- [ ] Test mixed-resolution transformations and rejection/rollback paths.
+
+**Gate:** same valid operation conserves material/energy across supported resolutions; unsupported aggregation is rejected explicitly.
+
+### ARF-4 — R1–R10 and D1–D8 integration
+- [ ] Map R1–R10 pools to adaptive representations without changing their functional meaning.
+- [ ] Verify environment → acquisition → acquired material → internal pools → transformations → products/structures → release/recycling pathways.
+- [ ] Migrate D1–D8 incrementally; do not replace working resource pathways with disconnected abstractions.
+- [ ] Keep process coordination separate from individual atomic transactions.
+- [ ] Ensure source inventories, accessibility, phase, quantities and ownership remain explicit.
+- [ ] Verify each D pathway has end-to-end material effects, not just a definition/catalog entry.
+
+**Gate:** an end-to-end resource can flow through the relevant D1–D8 operations with reconciled ledgers and rollback tests.
+
+### ARF-5 — Detailed pathway stress test
+- [ ] Retain the existing 12-species Glm catalog as a detailed test fixture, not the default resolution for all cells.
+- [ ] Verify aggregate R-pool representation can coexist with selected exact Glm species.
+- [ ] Define the evidence-backed refinement boundary for the Glm steps and coproducts.
+- [ ] Ensure ATP, proton, CoA, diphosphate and other non-R resource accounting is not hidden inside R1–R10.
+- [ ] Do not claim pathway flux or viability from catalog/definition presence alone.
+
+**Gate:** a mixed-resolution Glm pathway test passes composition, stoichiometry, quantity and transaction invariants.
+
+### ARF-6 — Performance and population scaling
+- [ ] Avoid per-cell instantiation of inactive detailed species/pathways.
+- [ ] Share immutable versioned definitions/catalogs across cells and runs where valid.
+- [ ] Batch homogeneous aggregate operations where deterministic semantics permit.
+- [ ] Benchmark representative workloads at hundreds and thousands of cells.
+- [ ] Measure memory, update cost and refinement overhead against a documented baseline.
+- [ ] Ensure adaptive resolution does not change deterministic outcomes except where an explicitly selected model approximation does so.
+
+**Gate:** measured scaling supports population simulation; no unsubstantiated performance claim.
+
+### ARF-7 — Documentation, traceability and release readiness
+- [ ] Keep this plan, the tldraw board, roadmap/checklist and code status synchronized.
+- [ ] Link each completed checklist item to implementation paths, tests and CI evidence.
+- [ ] Update the Decision Status Register only for actual approved decisions; do not promote implementation assumptions into scientific decisions.
+- [ ] Update the Cross-Artifact Audit when inconsistencies are found and resolved.
+- [ ] Preserve the general-biology requirement and prokaryotic-first configuration boundary.
+- [ ] Mark each gate PASS/BLOCKED/NOT STARTED with evidence.
+
+**Gate:** board, repository plan/checklist, roadmap, source and tests agree; no claimed completion without evidence.
+
+## 5. First implementation target
+
+The first implementation target is **ARF-1 plus the smallest ARF-2 vertical slice**, using existing resource-pool and heterogeneous-composition APIs. Do not start by adding more chemical species or implementing the remaining Glm reactions. The vertical slice must prove:
+- an aggregate pool with absolute quantity;
+- optional known/partial fractional composition;
+- explicit unknown/uncertainty;
+- a safe refinement when evidence is sufficient;
+- rejection when evidence is insufficient;
+- conservation and atomic rollback.
+
+Then connect this slice to one existing resource pathway before broad migration.
+
+## 6. Explicitly deferred
+
+Until the foundation gates are met:
+- expanding the universal chemical species inventory;
+- requiring molecule-by-molecule resolution for all cells;
+- detailed ODE/kinetic modeling for every reaction;
+- wholesale migration or replacement of M1;
+- claiming M1 viability, sustained flux or complete D1–D8 execution from catalog/definition infrastructure alone.
+
+## 7. Handoff / resume instructions
+
+At the start of a future session:
+1. Read this file first.
+2. Read the linked tldraw board and verify its latest state.
+3. Read the active branch head and current roadmap/checklist status.
+4. Inspect the source paths listed in Section 3; confirm they still exist and have not changed.
+5. Continue at the first unchecked item whose prerequisites are satisfied.
+6. Run focused tests, then workspace/GUI CI as applicable.
+7. Update this file and the board/checklist with evidence, not recollection.
+
+**Current status at plan creation:** Decision and sequence approved; existing primitives identified; adaptive-resolution runtime contract, tests and migration are not yet implemented or verified.
