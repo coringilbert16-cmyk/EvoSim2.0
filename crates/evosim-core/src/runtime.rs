@@ -2718,10 +2718,10 @@ mod tests {
             OperationExecutionId::new("execution:bcc155").unwrap(), request.id().clone(),
             None, basis.as_str(),
         ).unwrap();
-        let make_transaction = |with_record: bool| {
+        let make_transaction = |request: &OperationRequest, execution: &OperationExecution, with_record: bool| {
             let transaction = Transaction::new(
                 TransactionId::new(if with_record { "transaction:bcc155:success" } else { "transaction:bcc155:missing" }).unwrap(),
-                &request, &execution,
+                request, execution,
                 vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
                 basis.as_str(),
                 vec![StateChangeReference::new(StateChangeDomain::OwnershipAllocation, state_change).unwrap()],
@@ -2734,7 +2734,7 @@ mod tests {
             versioned.commit_bounded_resource_pool_transfer_candidate(
                 &basis, resulting.clone(), &organism_id,
                 InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
-                &mut request, &mut execution, make_transaction(false),
+                &mut request, &mut execution, make_transaction(&request, &execution, false),
             ),
             Err(BoundedPoolTransferCommitError::MissingTypedTransferRecord),
         );
