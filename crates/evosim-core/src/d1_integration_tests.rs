@@ -376,14 +376,14 @@ fn d4_glutamate_uptake_definition(profile: &ProfileId) -> TransformationDefiniti
         1,
         profile.clone(),
         TransformationFunctionalCategory::AcquisitionAndRelease,
-        "Acquire the exact L-glutamate material from the local aqueous phase into organism acquired-material inventory.",
+        "Acquire exact aqueous L-glutamate into the R2 amino-acid building-block pool while preserving any unresolved pool remainder.",
         vec![TransformationInputPort::new(
             "environment-l-glutamate", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
             l_glutamate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
             TransformationInputDisposition::Transferred,
         ).unwrap()],
         vec![TransformationOutputPort::new(
-            "acquired-l-glutamate", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "r2-l-glutamate", TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
             l_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
             TransformationOutputKind::TransferredMaterial,
         ).unwrap()],
@@ -453,9 +453,9 @@ fn d5_glutamate_transformation_definition(profile: &ProfileId) -> Transformation
         1,
         profile.clone(),
         TransformationFunctionalCategory::BreakdownAndConversion,
-        "Convert acquired L-glutamate to the D-glutamate precursor required by the selected PG stem chemistry.",
+        "Convert identified L-glutamate within the mixed-resolution R2 amino-acid pool to its D-form precursor.",
         vec![TransformationInputPort::new(
-            "l-glutamate-in", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "l-glutamate-in", TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
             l_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
             TransformationInputDisposition::Consumed,
         ).unwrap()],
