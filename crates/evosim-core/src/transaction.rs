@@ -256,7 +256,7 @@ impl AggregatePartitionRecord {
         }
         information_history.reverse();
         Ok(Self {
-            partition_id: lineage.partition_id().as_str().to_owned(),
+            partition_id: lineage.partition_id().to_owned(),
             source_owner_reference,
             first_owner_reference,
             second_owner_reference,
