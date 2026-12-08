@@ -461,6 +461,39 @@ pub struct BoundedAggregatePool {
     information: ResolutionInformationRecord,
 }
 impl BoundedAggregatePool {
+    /// Construct one destination aggregate after a validated partition. The
+    /// destination gets its own unresolved-remainder snapshot while retaining
+    /// the source's joint composition, evidence, and complete prior history.
+    pub(crate) fn from_partitioned_parts(
+        total: MaterialQuantityInterval,
+        unresolved_remainder: MaterialQuantityInterval,
+        characterization: CompositionCharacterization,
+        joint_composition: BoundedComposition,
+        evidence: CompositionEvidence,
+        source_information: &ResolutionInformationRecord,
+        identified_constituent_count: usize,
+    ) -> Self {
+        let information = ResolutionInformationRecord::new(
+            source_information.source_resolution(),
+            source_information.target_resolution(),
+            identified_constituent_count,
+            unresolved_remainder,
+            characterization,
+            source_information.identity_availability(),
+            source_information.effect(),
+            evidence.clone(),
+        ).with_previous(Some(source_information.clone()));
+        Self {
+            total,
+            characterization,
+            evidence,
+            identified_constituent_count,
+            unresolved_remainder,
+            joint_composition,
+            information,
+        }
+    }
+
     pub const fn total(&self) -> MaterialQuantityInterval { self.total }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
