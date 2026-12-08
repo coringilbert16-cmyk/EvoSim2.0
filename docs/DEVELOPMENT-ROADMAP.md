@@ -1770,3 +1770,8 @@ Added retained state-level overrides to `SimulationConfig`/`SimulationState` and
 ## Adaptive-resolution checkpoint — policy-enforced candidate entry points (2026-12-08)
 
 Added SimulationState candidate APIs for bounded refinement, identified refinement, mixed-pool coarsening and identified-pool coarsening. These APIs require the exact ProcessExecution and resolve run/state/process policy before calling existing snapshot-pinned candidate staging. The missing-run-policy regression rejects staging before touching runtime state. Exact code head `a4659c5df16c0232d7807817c3db13cb3145693a` passed CI [48183221184](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183221184), Rust fmt/Clippy/workspace tests and GUI typecheck/build. Remaining: migrate all production adaptive-operation call sites, persist/recover process history, and complete semantic/quantity-basis coverage.
+
+
+## Adaptive-resolution checkpoint — process policy controls real refinement (2026-12-08)
+
+Added a connected runtime regression for adaptive R6 refinement through the SimulationState entry point. A process override disabling refinement fails closed and leaves authoritative state unchanged; an unrestricted process stages an isolated refined candidate without publishing it. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083), Rust fmt/Clippy/workspace tests and GUI typecheck/build. The next remaining ARF-1 task is migrating existing production call sites to the policy-enforced entry points.
