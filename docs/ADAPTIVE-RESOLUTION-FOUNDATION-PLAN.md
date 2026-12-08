@@ -544,3 +544,21 @@ The source audit distinguishes candidate staging from transaction-complete publi
 **BCC155 implementation requirements:** embed an immutable typed record in `Transaction`; preserve exact floating-point values as bit patterns; retain source/destination owner categories, source-total interval, exact constituent IDs/versions and quantity intervals, fraction bounds and joint composition, unresolved remainder, characterization and evidence. Validate its binding to commit scope, state-change/conservation references, basis and result. Add a specialized `SimulationState` entry point that stages the revision-pinned candidate and delegates publication exclusively to `VersionedState::commit`. Test stale/duplicate/wrong-owner/occupied-destination/missing-reference failures and all-or-none history publication, plus exactly one successful record with exact joint-state preservation.
 
 D4/D5 mixed-resolution migration remains downstream of this transaction proof. Do not expand organism-specific chemistry in this phase.
+
+
+### BCC155 implementation checkpoint — draft PR #25, validation pending
+
+The current implementation is submitted in [PR #25](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/25) on `implementation/bcc155-typed-bounded-transfer`.
+
+Implemented:
+- `Transaction` can carry an immutable `BoundedPoolTransferRecord`. Quantity and fraction bounds are captured as exact IEEE-754 bit patterns; the record retains material ID/version pairs, source-total interval, constituent quantity intervals, unresolved remainder, characterization, joint composition, evidence, owner references, and state-change/conservation references.
+- `VersionedState<SimulationRuntimeState>` has a specialized transfer commit path. It builds the revision-pinned candidate, reconstructs the expected typed record from the actual moved pool, checks exact equality, validates organism scope and state-change/conservation links, then uses the shared atomic coordinator.
+- Generic `VersionedState::commit` rejects transactions carrying this typed payload. The specialized validator uses a crate-private guarded coordinator entry point, preventing callers from bypassing domain validation while preserving one publication mechanism.
+- `SimulationState` exposes the specialized commit entry point.
+- A regression test covers missing-record rollback, generic-commit bypass rejection, and exactly-one successful transfer record.
+
+Still open:
+- Additional negative-path tests for wrong source/destination, occupied destination, missing scope/state/conservation links, stale basis, duplicate request/transaction and complete request/execution rollback.
+- Exact-head `cargo fmt`, `cargo clippy`, full Rust suite and GUI CI.
+
+No CI runs/status checks are currently reported for the PR head. PR #25 remains draft and unmerged. This checkpoint is implementation progress, not BCC155 completion. Do not start D4/D5 mixed-resolution migration until the remaining tests and exact-head validation pass.
