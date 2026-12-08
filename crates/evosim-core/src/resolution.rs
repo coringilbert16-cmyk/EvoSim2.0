@@ -462,11 +462,12 @@ impl MixedResolutionPool {
                 return Err(MixedResolutionPoolError::DuplicateMaterialVersion);
             }
         }
-        let pool = Self { identified, unresolved_remainder, evidence, characterization };
-        // Validate a common quantity basis and arithmetic range at the
-        // boundary, not later when a transaction attempts to spend the pool.
-        pool.total_quantity()?;
-        Ok(pool)
+        // Identified constituents and the unresolved remainder may use
+        // different physical bases when the unknown fraction cannot be
+        // assigned a molecular identity. In that case total_quantity()
+        // correctly remains unavailable, while exact identified entries can
+        // still be transacted without converting the unresolved remainder.
+        Ok(Self { identified, unresolved_remainder, evidence, characterization })
     }
 
     pub fn identified(&self) -> &[MaterialInventoryEntry] { &self.identified }
