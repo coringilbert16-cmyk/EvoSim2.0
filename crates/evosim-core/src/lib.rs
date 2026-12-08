@@ -2025,4 +2025,234 @@ mod tests {
         assert_eq!(state.step(), Err(SimulationError::TickOverflow));
         assert_eq!(state, before);
     }
+
+    #[test]
+    fn aggregate_chemical_effect_commit_is_end_to_end_stale_safe_and_failure_atomic() {
+        use crate::{
+            aggregate_chemistry::{
+                AggregateChemicalYield, AggregateConstituentTransformation,
+                AggregateOutputDisposition,
+            },
+            aggregate_feasible_set::{
+                verify_aggregate_feasible_set, tests as aggregate_fixtures,
+            },
+            environment::{
+                BoundaryCondition, EnvironmentalConditions, Patch, World, WorldGeometry,
+                WorldOrigin,
+            },
+            identity::{
+                OperationExecutionId, OperationRequestId, SnapshotId, TransactionId,
+                TransformationDefinitionId, MaterialDefinitionId, PatchId, WorldId,
+            },
+            material::{CompositionCharacterization, MaterialInventoryEntry},
+            operation_execution::OperationExecution,
+            organism::{InternalResourceType, ResourcePoolContents},
+            profile::{ProfileCatalog, ProfileDefinition},
+            request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction},
+            runtime::SimulationRuntimeState,
+            transaction::{
+                AggregateChemicalEffectRecord, CommitScopeDomain, CommitScopeReference,
+                StateChangeDomain, StateChangeReference, Transaction, VersionedState,
+            },
+            transformation::TransformationAccountingLocation,
+            quantity::{LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin},
+        };
+
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let catalog = aggregate_fixtures::catalog(vec![
+            aggregate_fixtures::material_definition("source", "element-e"),
+            aggregate_fixtures::material_definition("product", "element-e"),
+        ]);
+        let profile_definition = crate::aggregate_chemistry::AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1,
+            profile_id.clone(),
+            crate::aggregate_chemistry::AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let profile_catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:v1").unwrap(),
+            vec![ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_aggregate_chemical_effect_definitions(vec![profile_definition]).unwrap()],
+        ).unwrap();
+
+        let base_environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let pinned_metadata = base_environment.metadata().clone().with_profile_version(1).unwrap();
+        let environment = EnvironmentConfiguration::new(
+            pinned_metadata,
+            base_environment.parameters().clone(),
+            base_environment.initial_world().clone(),
+        )
+        .with_patch_condition_metadata(base_environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(base_environment.patch_phase_volume_metadata().to_vec())
+        .with_patch_material_inventory_metadata(base_environment.patch_material_inventory_metadata().to_vec());
+        let config = SimulationConfig::new(
+            RunId::new("aggregate-chemical-commit-test").unwrap(),
+            41,
+            &environment,
+        ).unwrap()
+            .with_profile_catalog(profile_catalog).unwrap()
+            .with_material_catalog(catalog.clone()).unwrap();
+        let mut state = SimulationState::initialize(config);
+        let basis = state.state_revision().clone();
+
+        let patch = Patch::new(
+            PatchId::new("patch-0-0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.2).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let world = World::new(
+            WorldId::new("world:aggregate-chemical-commit-test").unwrap(),
+            WorldGeometry::new(
+                LengthMetre::new(0.5e-6).unwrap(),
+                LengthMetre::new(5.0e-6).unwrap(),
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+            ).unwrap(),
+            BoundaryCondition::Closed,
+            vec![patch],
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(crate::runtime::tests::organism(
+            ResourcePoolContents::ExplicitlyAbsent,
+        )).unwrap();
+        state.runtime_state = VersionedState::new(basis.clone(), runtime);
+
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1,
+                BoundedMassFraction::new(1.0, 1.0).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_fixtures::aggregate_pool_with_source(
+            composition, &catalog, 1.0, basis.as_str(),
+        );
+        let rule = AggregateConstituentTransformation::new(
+            aggregate_fixtures::reference("source"),
+            vec![AggregateChemicalYield::new(
+                aggregate_fixtures::reference("product"),
+                1.0,
+                AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
+        let proposal = aggregate_fixtures::proposal_from_proof(
+            &proof,
+            false,
+            true,
+            "patch-0-0",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            "organism:1/R6",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+        );
+        let effect = proposal.bind_feasible_set_proof(proof).unwrap();
+        let resulting = SnapshotId::new("aggregate-chemical-commit-test:result:1").unwrap();
+
+        let make_commit = |request_id: &str, execution_id: &str, transaction_id: &str| {
+            let request = OperationRequest::new(
+                OperationRequestId::new(request_id).unwrap(),
+                TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+                "v1",
+                OperationRequestOrigin::External {
+                    context: "BCC162 full commit integration test".to_owned(),
+                },
+                vec!["patch-0-0".to_owned()],
+                vec!["organism:1/R6".to_owned()],
+            ).unwrap();
+            let execution = OperationExecution::new(
+                OperationExecutionId::new(execution_id).unwrap(),
+                request.id().clone(),
+                None,
+                basis.as_str(),
+            ).unwrap();
+            let record = AggregateChemicalEffectRecord::from_verified_effect(&effect, 1).unwrap();
+            let transaction = Transaction::new(
+                TransactionId::new(transaction_id).unwrap(),
+                &request,
+                &execution,
+                vec![
+                    CommitScopeReference::new(CommitScopeDomain::Environment, "patch-0-0").unwrap(),
+                    CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+                ],
+                basis.as_str(),
+                vec![
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "input-0").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-0").unwrap(),
+                ],
+                vec![
+                    "proof:test".to_owned(),
+                    effect.proof().method().to_owned(),
+                ],
+                resulting.as_str(),
+                "evidence:bcc162-commit-integration",
+                "order:bcc162-commit-integration",
+            ).unwrap().with_aggregate_chemical_effect(record);
+            (request, execution, transaction)
+        };
+
+        // A late failure in AUD-089 must leave every authoritative record untouched.
+        let (mut rejected_request, mut rejected_execution, rejected_transaction) =
+            make_commit("request:late-failure", "execution:late-failure", "transaction:late-failure");
+        rejected_request.record_outcome(OperationRequestOutcome::Committed).unwrap();
+        let before_failure = state.clone();
+        let execution_before_failure = rejected_execution.clone();
+        assert!(matches!(
+            state.commit_aggregate_chemical_effect(
+                &effect, resulting.clone(), &mut rejected_request,
+                &mut rejected_execution, rejected_transaction,
+            ),
+            Err(AggregateChemicalEffectCommitError::AtomicCommit(
+                AtomicCommitError::RequestOutcome(_),
+            )),
+        ));
+        assert_eq!(state, before_failure);
+        assert_eq!(rejected_execution, execution_before_failure);
+        assert_eq!(rejected_request.outcome_history(), &[OperationRequestOutcome::Committed]);
+
+        // A source proof from an older snapshot is rejected without publishing.
+        let (mut stale_request, mut stale_execution, stale_transaction) =
+            make_commit("request:stale", "execution:stale", "transaction:stale");
+        let current_runtime = state.runtime_state.value().clone();
+        let stale_revision = SnapshotId::new("aggregate-chemical-commit-test:stale-revision").unwrap();
+        state.runtime_state = VersionedState::new(stale_revision, current_runtime);
+        let before_stale = state.clone();
+        assert_eq!(
+            state.commit_aggregate_chemical_effect(
+                &effect, resulting.clone(), &mut stale_request,
+                &mut stale_execution, stale_transaction,
+            ),
+            Err(AggregateChemicalEffectCommitError::ExecutionContextMismatch),
+        );
+        assert_eq!(state, before_stale);
+        assert!(stale_request.outcome_history().is_empty());
+        assert!(stale_execution.events().is_empty());
+
+        // Restore the exact proof basis and verify a complete successful publication.
+        state.runtime_state = before_failure.runtime_state.clone();
+        let (mut request, mut execution, transaction) =
+            make_commit("request:success", "execution:success", "transaction:success");
+        state.commit_aggregate_chemical_effect(
+            &effect, resulting.clone(), &mut request, &mut execution, transaction,
+        ).unwrap();
+
+        assert_eq!(state.state_revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.outcome_history(), &[OperationRequestOutcome::Committed]);
+        assert_eq!(execution.events().len(), 1);
+        assert!(state.world().patches()[0].material_inventories().is_empty());
+        let output = state.runtime_state().organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents();
+        assert!(matches!(output, ResourcePoolContents::Bounded(_)));
+    }
+
 }
