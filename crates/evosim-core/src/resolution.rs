@@ -268,6 +268,62 @@ impl BoundedMaterialAllocation {
     pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
 }
 
+/// Explicit operational identity state after a resolution transition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResolutionIdentityAvailability {
+    IdentifiedConstituentsOperational,
+    JointlyBoundedConstituentsNonOperational,
+    AggregateCompositionOnly,
+}
+
+/// What the transition did to information. This is not a probability or
+/// quality score: it states which identity/uncertainty semantics survive.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResolutionInformationEffect {
+    UnresolvedRemainderPreserved,
+    JointCompositionConstraintsPreserved,
+    OperationalIdentitySuppressed,
+    OperationalIdentitySuppressedJointConstraintsPreserved,
+}
+
+/// Durable, dimensioned account of information retained or made unavailable
+/// by a refinement/coarsening transition. The unresolved remainder is always
+/// an interval, including degenerate intervals for exact proposals.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ResolutionInformationRecord {
+    source_resolution: ResolutionLevel,
+    target_resolution: ResolutionLevel,
+    identified_constituent_count: usize,
+    unresolved_remainder: MaterialQuantityInterval,
+    characterization: CompositionCharacterization,
+    identity_availability: ResolutionIdentityAvailability,
+    effect: ResolutionInformationEffect,
+    evidence: CompositionEvidence,
+}
+
+impl ResolutionInformationRecord {
+    fn new(
+        source_resolution: ResolutionLevel,
+        target_resolution: ResolutionLevel,
+        identified_constituent_count: usize,
+        unresolved_remainder: MaterialQuantityInterval,
+        characterization: CompositionCharacterization,
+        identity_availability: ResolutionIdentityAvailability,
+        effect: ResolutionInformationEffect,
+        evidence: CompositionEvidence,
+    ) -> Self {
+        Self { source_resolution, target_resolution, identified_constituent_count, unresolved_remainder, characterization, identity_availability, effect, evidence }
+    }
+    pub const fn source_resolution(&self) -> ResolutionLevel { self.source_resolution }
+    pub const fn target_resolution(&self) -> ResolutionLevel { self.target_resolution }
+    pub const fn identified_constituent_count(&self) -> usize { self.identified_constituent_count }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub const fn identity_availability(&self) -> ResolutionIdentityAvailability { self.identity_availability }
+    pub const fn effect(&self) -> ResolutionInformationEffect { self.effect }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundedMassRefinementProposal {
     source_total: MaterialQuantityInterval,
