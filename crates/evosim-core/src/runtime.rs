@@ -1080,7 +1080,7 @@ impl SimulationRuntimeState {
     /// Refine an aggregate R-pool into a persistent bounded mixed-resolution
     /// owner. The proposal is derived from this exact candidate pool and is
     /// installed only after the complete organism owner validates.
-    pub fn stage_bounded_resource_pool_refinement(
+    pub(crate) fn stage_bounded_resource_pool_refinement(
         &mut self,
         organism_id: &OrganismId,
         resource_type: InternalResourceType,
@@ -1201,7 +1201,7 @@ impl SimulationRuntimeState {
     /// every replacement first and publishes only after organism ownership
     /// invariants pass. Partial/unknown composition remains aggregate and is
     /// rejected for replacement rather than silently discarded.
-    pub fn stage_adaptive_resource_pool_refinement(
+    pub(crate) fn stage_adaptive_resource_pool_refinement(
         &mut self,
         organism_id: &OrganismId,
         resource_type: InternalResourceType,
@@ -1239,7 +1239,7 @@ impl SimulationRuntimeState {
 
     /// Coarsen a mixed identified-plus-unresolved pool without losing its
     /// known constituents, unknown remainder, or composition evidence.
-    pub fn stage_mixed_resource_pool_coarsening(
+    pub(crate) fn stage_mixed_resource_pool_coarsening(
         &mut self,
         organism_id: &OrganismId,
         resource_type: InternalResourceType,
@@ -1268,7 +1268,7 @@ impl SimulationRuntimeState {
 
     /// Coarsen a fully identified mass inventory. The caller must provide
     /// provenance for the composition assertion; the runtime does not invent it.
-    pub fn stage_identified_resource_pool_coarsening(
+    pub(crate) fn stage_identified_resource_pool_coarsening(
         &mut self,
         organism_id: &OrganismId,
         resource_type: InternalResourceType,
@@ -1957,7 +1957,7 @@ impl VersionedState<SimulationRuntimeState> {
     /// Build a bounded refinement candidate against the exact authoritative
     /// revision. The authoritative state remains untouched until normal commit.
     #[allow(clippy::too_many_arguments)]
-    pub fn stage_bounded_resource_pool_refinement_candidate(
+    pub(crate) fn stage_bounded_resource_pool_refinement_candidate(
         &self,
         expected_basis: &SnapshotId,
         organism_id: &OrganismId,
@@ -2024,7 +2024,7 @@ impl VersionedState<SimulationRuntimeState> {
     /// Build a refinement candidate against the exact authoritative revision.
     /// The caller supplies the normal transaction metadata to VersionedState::commit;
     /// this method never publishes or mutates the authoritative value.
-    pub fn stage_adaptive_resource_pool_refinement_candidate(
+    pub(crate) fn stage_adaptive_resource_pool_refinement_candidate(
         &self,
         expected_basis: &SnapshotId,
         organism_id: &OrganismId,
@@ -2044,7 +2044,7 @@ impl VersionedState<SimulationRuntimeState> {
 
     /// Build a coarsening candidate against the exact authoritative revision.
     /// Publication remains the responsibility of the existing transaction commit.
-    pub fn stage_mixed_resource_pool_coarsening_candidate(
+    pub(crate) fn stage_mixed_resource_pool_coarsening_candidate(
         &self,
         expected_basis: &SnapshotId,
         organism_id: &OrganismId,
@@ -2061,7 +2061,7 @@ impl VersionedState<SimulationRuntimeState> {
         Ok(candidate)
     }
 
-    pub fn stage_identified_resource_pool_coarsening_candidate(
+    pub(crate) fn stage_identified_resource_pool_coarsening_candidate(
         &self,
         expected_basis: &SnapshotId,
         organism_id: &OrganismId,
