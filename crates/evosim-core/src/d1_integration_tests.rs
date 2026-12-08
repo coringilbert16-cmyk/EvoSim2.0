@@ -2993,7 +2993,9 @@ fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
 
     let source_patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
     let source_deficit = crate::target_demand::derive_environmental_source_deficit(
-        material.clone(),
+        MaterialDefinitionReference::new(
+            MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1,
+        ).unwrap(),
         quantity,
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
