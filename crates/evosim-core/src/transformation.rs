@@ -178,6 +178,7 @@ pub struct TransformationOutputPort {
     required: bool,
     kind: TransformationOutputKind,
     stoichiometric_coefficient: RationalCoefficient,
+    resolution_requirement: TransformationResolutionRequirement,
 }
 
 impl TransformationOutputPort {
@@ -201,7 +202,19 @@ impl TransformationOutputPort {
             required,
             kind,
             stoichiometric_coefficient: RationalCoefficient { numerator: 1, denominator: 1 },
+            resolution_requirement: TransformationResolutionRequirement::identified_material(),
         })
+    }
+
+    pub fn with_resolution_requirement(
+        mut self,
+        requirement: TransformationResolutionRequirement,
+    ) -> Result<Self, TransformationDefinitionError> {
+        if requirement.minimum_level() < ResolutionLevel::IdentifiedMaterial {
+            return Err(TransformationDefinitionError::InvalidResolutionRequirement);
+        }
+        self.resolution_requirement = requirement;
+        Ok(self)
     }
 
     pub fn with_stoichiometric_coefficient(
@@ -222,6 +235,7 @@ impl TransformationOutputPort {
     pub const fn required(&self) -> bool { self.required }
     pub const fn kind(&self) -> TransformationOutputKind { self.kind }
     pub const fn stoichiometric_coefficient(&self) -> RationalCoefficient { self.stoichiometric_coefficient }
+    pub const fn resolution_requirement(&self) -> TransformationResolutionRequirement { self.resolution_requirement }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -879,6 +893,8 @@ pub enum TransformationEvaluationReason {
     InputRefinementRequired,
     InputMaterialUnidentified,
     InputMaterialUnavailable,
+    OutputRefinementRequired,
+    OutputResolutionBelowMinimum,
     DetailedChemicalResolutionUnavailable,
     ConstituentLedgerMismatch,
     InvalidRuleResult,
@@ -1098,6 +1114,24 @@ impl TransformationEngine {
                 return TransformationEvaluation::invalid(request, definition, snapshot, reason);
             }
         }
+        match validate_output_resolution_requirements(definition, &proposal, context.organism()) {
+            Ok(()) => {}
+            Err(ResolutionValidationFailure::Deferred(reason)) => {
+                return TransformationEvaluation::valid(
+                    request, definition, snapshot,
+                    TransformationEvaluationOutcome::Deferred, Some(reason), None,
+                );
+            }
+            Err(ResolutionValidationFailure::Infeasible(reason)) => {
+                return TransformationEvaluation::valid(
+                    request, definition, snapshot,
+                    TransformationEvaluationOutcome::Infeasible, Some(reason), None,
+                );
+            }
+            Err(ResolutionValidationFailure::Invalid(reason)) => {
+                return TransformationEvaluation::invalid(request, definition, snapshot, reason);
+            }
+        }
         if definition.kinetics() == TransformationKineticSpecification::Unresolved {
             return TransformationEvaluation::valid(
                 request, definition, snapshot,
@@ -1161,6 +1195,70 @@ fn validate_input_resolution_requirements(
         validate_resource_pool_resolution(contents, port.material(), port.resolution_requirement())?;
     }
     Ok(())
+}
+
+fn validate_output_resolution_requirements(
+    definition: &TransformationDefinition,
+    proposal: &TransformationProposal,
+    organism: Option<&OrganismStateAggregate>,
+) -> Result<(), ResolutionValidationFailure> {
+    let Some(organism) = organism else { return Ok(()); };
+    for port in definition.outputs() {
+        let TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else {
+            continue;
+        };
+        let is_used = proposal.output_effects().iter().any(|effect| effect.port_id() == port.id())
+            || proposal.material_transfers().iter().any(|transfer| transfer.output_port_id() == port.id());
+        if !is_used { continue; }
+        validate_resource_pool_output_resolution(
+            organism.materials().resources().pool(resource_type).contents(),
+            port.resolution_requirement(),
+        )?;
+    }
+    Ok(())
+}
+
+fn validate_resource_pool_output_resolution(
+    contents: &ResourcePoolContents,
+    requirement: TransformationResolutionRequirement,
+) -> Result<(), ResolutionValidationFailure> {
+    if requirement.minimum_level() == ResolutionLevel::DetailedChemicalSpecies {
+        return Err(ResolutionValidationFailure::Deferred(
+            TransformationEvaluationReason::DetailedChemicalResolutionUnavailable,
+        ));
+    }
+    match contents {
+        ResourcePoolContents::Present(_) | ResourcePoolContents::Mixed(_)
+        | ResourcePoolContents::ExplicitlyAbsent => Ok(()),
+        ResourcePoolContents::Adaptive(_) => match requirement.insufficient_action() {
+            InsufficientResolutionAction::RequireRefinement =>
+                Err(ResolutionValidationFailure::Deferred(
+                    TransformationEvaluationReason::OutputRefinementRequired,
+                )),
+            InsufficientResolutionAction::Defer =>
+                Err(ResolutionValidationFailure::Deferred(
+                    TransformationEvaluationReason::OutputResolutionBelowMinimum,
+                )),
+            InsufficientResolutionAction::Reject =>
+                Err(ResolutionValidationFailure::Invalid(
+                    TransformationEvaluationReason::OutputResolutionBelowMinimum,
+                )),
+        },
+        ResourcePoolContents::Unresolved => Err(ResolutionValidationFailure::Deferred(
+            TransformationEvaluationReason::OutputResolutionBelowMinimum,
+        )),
+    }
+}
+
+pub(crate) fn validate_runtime_resource_pool_output_resolution(
+    contents: &ResourcePoolContents,
+    requirement: TransformationResolutionRequirement,
+) -> Result<(), TransformationEvaluationReason> {
+    validate_resource_pool_output_resolution(contents, requirement).map_err(|failure| match failure {
+        ResolutionValidationFailure::Deferred(reason)
+        | ResolutionValidationFailure::Infeasible(reason)
+        | ResolutionValidationFailure::Invalid(reason) => reason,
+    })
 }
 
 pub(crate) fn validate_runtime_resource_pool_resolution(
@@ -1895,7 +1993,7 @@ mod tests {
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId, OperationRequestId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
-        resolution::{CompositionEvidence, MixedResolutionPool},
+        resolution::{AdaptiveMaterialPool, CompositionEvidence, MixedResolutionPool},
         request::OperationRequestOrigin,
     };
 
@@ -1990,6 +2088,41 @@ mod tests {
             validate_resource_pool_resolution(&ResourcePoolContents::Mixed(mixed), &unknown, requirement),
             Err(ResolutionValidationFailure::Deferred(
                 TransformationEvaluationReason::InputMaterialUnidentified,
+            )),
+        ));
+    }
+
+    #[test]
+    fn output_resolution_contract_allows_empty_and_mixed_identified_destinations() {
+        let requirement = TransformationResolutionRequirement::identified_material();
+        assert!(validate_resource_pool_output_resolution(
+            &ResourcePoolContents::ExplicitlyAbsent, requirement,
+        ).is_ok());
+        let material = MaterialDefinitionId::new("material:output-identified").unwrap();
+        let entry = MaterialInventoryEntry::new(
+            material, 1, MaterialQuantity::Mass(MassKg::new(0.5).unwrap()),
+        ).unwrap();
+        let mixed = MixedResolutionPool::new(
+            vec![entry], MassKg::new(0.5).unwrap(),
+            CompositionEvidence::new("evidence:output-resolution-test", "known destination plus unknown remainder").unwrap(),
+        ).unwrap();
+        assert!(validate_resource_pool_output_resolution(
+            &ResourcePoolContents::Mixed(mixed), requirement,
+        ).is_ok());
+    }
+
+    #[test]
+    fn output_resolution_contract_requests_refinement_for_aggregate_destination() {
+        let requirement = TransformationResolutionRequirement::identified_material();
+        let adaptive = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            None,
+        ).unwrap();
+        assert!(matches!(
+            validate_resource_pool_output_resolution(&ResourcePoolContents::Adaptive(adaptive), requirement),
+            Err(ResolutionValidationFailure::Deferred(
+                TransformationEvaluationReason::OutputRefinementRequired,
             )),
         ));
     }

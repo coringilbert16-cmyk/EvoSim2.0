@@ -27,7 +27,7 @@ use crate::{
     resolution::{AdaptiveResolutionPolicy, CoarseningProposal, MassRefinementProposal, MixedResolutionPool},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
-        TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
+        TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, validate_runtime_resource_pool_output_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
@@ -283,6 +283,7 @@ impl SimulationRuntimeState {
         self.resolve_transformation_effect_owners(definition, proposal)
             .map_err(RuntimeStateError::TransformationEffectResolution)?;
         self.validate_transformation_input_resolution(definition, proposal)?;
+        self.validate_transformation_output_resolution(definition, proposal)?;
 
         let mut staged = self.clone();
         for effect in proposal.input_effects() {
@@ -347,6 +348,48 @@ impl SimulationRuntimeState {
             self.validate_one_input_resolution(port, transfer.source_owner_ref(), transfer.input_material())?;
         }
         Ok(())
+    }
+
+    fn validate_transformation_output_resolution(
+        &self,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+    ) -> Result<(), RuntimeStateError> {
+        for effect in proposal.output_effects() {
+            let port = definition.outputs().iter().find(|port| port.id() == effect.port_id())
+                .ok_or(RuntimeStateError::TransformationEffectResolution(
+                    TransformationEffectResolutionError::OutputPortNotFound,
+                ))?;
+            self.validate_one_output_resolution(port, effect.owner_ref())?;
+        }
+        for transfer in proposal.material_transfers() {
+            let port = definition.outputs().iter().find(|port| port.id() == transfer.output_port_id())
+                .ok_or(RuntimeStateError::TransformationEffectResolution(
+                    TransformationEffectResolutionError::OutputPortNotFound,
+                ))?;
+            self.validate_one_output_resolution(port, transfer.destination_owner_ref())?;
+        }
+        Ok(())
+    }
+
+    fn validate_one_output_resolution(
+        &self,
+        port: &crate::transformation::TransformationOutputPort,
+        owner_ref: &str,
+    ) -> Result<(), RuntimeStateError> {
+        let crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else {
+            return Ok(());
+        };
+        let (organism_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
+        let organism = self.organisms.iter()
+            .find(|organism| organism.organism_id().as_str() == organism_id)
+            .ok_or(RuntimeStateError::TransformationResolutionRequirement(
+                TransformationEvaluationReason::OrganismStateNotRetained,
+            ))?;
+        validate_runtime_resource_pool_output_resolution(
+            organism.materials().resources().pool(resource_type).contents(),
+            port.resolution_requirement(),
+        ).map_err(RuntimeStateError::TransformationResolutionRequirement)
     }
 
     fn validate_one_input_resolution(
@@ -3003,6 +3046,67 @@ mod tests {
             runtime.stage_transformation_effects(&definition, &proposal, None),
             Err(RuntimeStateError::TransformationResolutionRequirement(
                 crate::transformation::TransformationEvaluationReason::InputRefinementRequired,
+            )),
+        );
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn transformation_staging_requires_refinement_for_adaptive_r_pool_output() {
+        let (adaptive, _, _, _) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:composite-seed").unwrap(), 1,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.adaptive-output-resolution").unwrap(),
+            1,
+            ProfileId::new("profile:adaptive-output-resolution").unwrap(),
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "A material-specific output cannot be credited into an unresolved aggregate owner.",
+            vec![TransformationInputPort::new(
+                "acquired-input",
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "r6-output",
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::IdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(0.25).unwrap());
+        let proposal = TransformationProposal::new(
+            OperationRequestId::new("request:adaptive-output-resolution").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:adaptive-output-resolution").unwrap(),
+            quantity,
+            vec![TransformationMaterialTransfer::new(
+                "acquired-input", "r6-output",
+                "organism:1/acquired", "organism:1/R6", material, quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let before = runtime.clone();
+        assert_eq!(
+            runtime.stage_transformation_effects(&definition, &proposal, None),
+            Err(RuntimeStateError::TransformationResolutionRequirement(
+                crate::transformation::TransformationEvaluationReason::OutputRefinementRequired,
             )),
         );
         assert_eq!(runtime, before);

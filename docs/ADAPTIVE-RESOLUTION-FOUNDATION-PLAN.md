@@ -271,3 +271,14 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 - Current port effects remain material-specific. This increment does **not** claim aggregate-native transformation execution; that requires a distinct aggregate effect/ledger representation and proven conservation semantics.
 
 **Remaining ARF-3:** aggregate-native effect/ledger contract for operations proven safe at aggregate resolution; output-side resolution requirements; process-level resolution declarations across all D1–D8 routes; transaction tests across mixed and aggregate owners. Do not label ARF-3 complete until those behaviors are implemented and verified.
+
+
+## Output-side resolution contract — ARF-3 second slice (2026-12-08)
+
+**Implementation:** PR #19, pending CI.
+
+- Material-specific output ports now declare the same minimum-resolution requirement contract as inputs.
+- An identified or mixed destination can receive a specific material while preserving any unknown remainder. An explicitly absent destination can be initialized with an identified entry.
+- An adaptive aggregate destination defers and requests refinement before a material-specific credit; unresolved destination state defers. Detailed-chemical output requirements remain deferred until a validated detailed-species ledger exists.
+- Runtime staging independently checks output resolution before candidate mutation, including direct staging paths.
+- This is still material-specific execution only. Aggregate-native effects/ledgers remain an explicit future contract, not an inferred behavior.
