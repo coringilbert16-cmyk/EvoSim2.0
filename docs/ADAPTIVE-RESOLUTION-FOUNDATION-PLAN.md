@@ -562,3 +562,16 @@ Still open:
 - Exact-head `cargo fmt`, `cargo clippy`, full Rust suite and GUI CI.
 
 No CI runs/status checks are currently reported for the PR head. PR #25 remains draft and unmerged. This checkpoint is implementation progress, not BCC155 completion. Do not start D4/D5 mixed-resolution migration until the remaining tests and exact-head validation pass.
+
+
+### BCC155 — typed bounded-transfer commit: implementation and validation checkpoint
+
+**Implementation is complete for the current same-organism whole-pool transfer scope.** PR #25 is open and ready for review: https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/25
+
+The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains exact float bit patterns for quantity/fraction bounds, exact material IDs/versions, source-total interval, constituent quantity intervals, unresolved remainder, characterization, joint composition and evidence. The specialized revision-pinned path stages the actual transfer, reconstructs and compares the full typed record, validates the single-organism scope plus ownership-change and conservation references, and delegates publication to the existing atomic coordinator. Generic commit rejects a transaction carrying this payload; only the crate-private guarded coordinator entry point used by the specialized validator can publish it.
+
+**Verified regression coverage:** missing typed payload; generic-commit bypass; wrong source and destination; occupied destination; wrong organism scope; wrong ownership state-change reference; wrong conservation reference; stale basis; no request/execution history mutation on validation failures; and exactly one successful typed transaction registration with the complete bounded pool transferred. Existing transaction-registry uniqueness checks cover duplicate request registration. Durable/global idempotency remains outside this in-memory registry's scope.
+
+**Exact-head validation:** commit `36c55ed6e5c24065cff1616fbb2eb1cd87300308`, CI run `48122930102` (#3138) completed successfully. `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, all 412 Rust tests, and GUI typecheck/build passed. This validates the exact PR head before the documentation synchronization commit.
+
+**Next:** merge PR #25 after required PR checks are green; then proceed to D4/D5 mixed-resolution migration. Keep D6–D8 and Glm chemistry evidence-gated; do not resume organism-specific M1 chemistry ahead of the adaptive foundation sequence.
