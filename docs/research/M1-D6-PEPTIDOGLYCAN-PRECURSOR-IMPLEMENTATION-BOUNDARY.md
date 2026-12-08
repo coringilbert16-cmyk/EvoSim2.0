@@ -63,3 +63,9 @@ A D6-to-D7 pathway is accepted only when a single run can execute the declared s
 ## BCC142 — source-backed chemical identity register
 
 See [M1-PG-CHEMICAL-IDENTITY-REGISTER.md](M1-PG-CHEMICAL-IDENTITY-REGISTER.md) for source-backed candidate identities and parent formula checks. These are not yet execution-ready material definitions: the profile must pin the ionic/protonation convention, exact stereochemical form, chemotype branch and production source provenance before they enter a runtime catalog. No reaction coefficients are inferred from parent formulas alone.
+
+## BCC143 — Glm reaction identity and balance closure
+
+The source-backed [PG chemical identity register](M1-PG-CHEMICAL-IDENTITY-REGISTER.md) now records exact Rhea/CHEBI participant identities, elemental formulae and formal charges for GlmS, GlmM, GlmU acetyltransferase and GlmU uridyltransferase. All four net reactions pass formula and formal-charge balance checks under the cited participant convention. This removes the earlier ambiguity from mixing PubChem parent formulae with physiological ionic species for these four steps.
+
+This does not make the route executable. Exact production material IDs/versions and profile pH mapping are still absent; F6P, glutamine, acetyl-CoA and UTP finite supply paths are not closed; coproduct inventories/sinks and kinetic/capacity evidence are absent. Most importantly, GlmM requires a phosphorylated active state and the cited E. coli work leaves its in-vivo initial phosphorylation mechanism unresolved. The simulation must represent this machinery state and fail closed until its provenance/renewal route is supported. No Glm code or production catalog is claimed.
