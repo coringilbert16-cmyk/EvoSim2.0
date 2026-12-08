@@ -521,7 +521,7 @@ fn optimize_simplex(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{
         aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
@@ -549,11 +549,11 @@ mod tests {
         }
     }
 
-    fn reference(id: &str) -> MaterialDefinitionReference {
+    pub(crate) fn reference(id: &str) -> MaterialDefinitionReference {
         MaterialDefinitionReference::new(MaterialDefinitionId::new(id).unwrap(), 1).unwrap()
     }
 
-    fn material_definition(id: &str, element: &str) -> MaterialDefinition {
+    pub(crate) fn material_definition(id: &str, element: &str) -> MaterialDefinition {
         let elemental = ElementalMassComposition::new(
             vec![ElementalMassFraction::new(
                 element, MaterialMassFraction::new(1.0).unwrap(),
@@ -567,11 +567,11 @@ mod tests {
             .with_composition(MaterialComposition::ChemicallyDefined(chemical))
     }
 
-    fn catalog(definitions: Vec<MaterialDefinition>) -> MaterialCatalog {
-        MaterialCatalog::new(CatalogVersionId::new("test-catalog").unwrap(), definitions, Vec::new()).unwrap()
+    pub(crate) fn catalog(definitions: Vec<MaterialDefinition>) -> MaterialCatalog {
+        MaterialCatalog::new(CatalogVersionId::new("catalog:v1").unwrap(), definitions, Vec::new()).unwrap()
     }
 
-    fn aggregate_pool(
+    pub(crate) fn aggregate_pool(
         composition: BoundedComposition,
         catalog: &MaterialCatalog,
         total_kg: f64,
@@ -593,7 +593,7 @@ mod tests {
             .coarsen_to_aggregate()
     }
 
-    fn proposal_from_proof(
+    pub(crate) fn proposal_from_proof(
         proof: &AggregateFeasibleSetProof,
         corrupt_output_quantity: bool,
         declare_locations: bool,
