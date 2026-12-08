@@ -576,6 +576,15 @@ pub(crate) mod tests {
         catalog: &MaterialCatalog,
         total_kg: f64,
     ) -> BoundedAggregatePool {
+        aggregate_pool_with_source(composition, catalog, total_kg, "test:composition")
+    }
+
+    pub(crate) fn aggregate_pool_with_source(
+        composition: BoundedComposition,
+        catalog: &MaterialCatalog,
+        total_kg: f64,
+        source_reference: &str,
+    ) -> BoundedAggregatePool {
         let pool = AdaptiveMaterialPool::new(
             ResolutionLevel::AggregatePool,
             MaterialQuantity::Mass(MassKg::new(total_kg).unwrap()),
@@ -585,7 +594,7 @@ pub(crate) mod tests {
             1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool,
             ResolutionLevel::IdentifiedMaterial, true, true,
         ).unwrap();
-        let evidence = CompositionEvidence::new("test:composition", "synthetic fixture").unwrap();
+        let evidence = CompositionEvidence::new(source_reference, "synthetic fixture").unwrap();
         let proposal = pool.propose_bounded_mass_refinement(
             policy, &composition, evidence, catalog,
         ).unwrap();
