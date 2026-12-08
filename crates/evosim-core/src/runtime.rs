@@ -1973,7 +1973,7 @@ mod tests {
             TransformationFunctionalCategory, TransformationInputDisposition,
             TransformationInputEffect, TransformationInputPort, TransformationKineticSpecification,
             TransformationOutputEffect, TransformationOutputKind, TransformationOutputPort,
-            TransformationAtpSpecification, TransformationProposal, RationalCoefficient,
+            TransformationAtpSpecification, TransformationProposal, TransformationMaterialTransfer, RationalCoefficient,
         },
     };
 
