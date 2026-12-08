@@ -2544,6 +2544,80 @@ fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomical
 }
 
 #[test]
+fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomically() {
+    let mut fixture = fixture_with_d5_precursors();
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-racD").unwrap();
+    let mut request = request(
+        "request:d5-racD-aspartate",
+        D5_ASPARTATE_TRANSFORMATION,
+        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/products"),
+    );
+    let mut execution = execution("execution:d5-racD-aspartate", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:d5-racD-aspartate").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:l-aspartate-acquired-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-aspartate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:aspartate-enantiomerization-balance").unwrap(),
+        ],
+        vec!["conservation:l-aspartate-to-d-aspartate:C4H7NO4".to_owned()],
+        resulting.as_str(),
+        "evidence:d5-racD-aspartate",
+        "order:d5-racD-aspartate",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_aspartate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_ASPARTATE).unwrap(), 1).unwrap();
+    let d_aspartate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_ASPARTATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        TransformationDefinitionId::new(D5_ASPARTATE_TRANSFORMATION).unwrap(),
+        1,
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "l-aspartate-in", format!("{ORGANISM}/acquired"), l_aspartate, quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "d-aspartate-out", format!("{ORGANISM}/products"), d_aspartate, quantity,
+        ).unwrap()],
+        vec![
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(7.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(7.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, Some(ORGANISM),
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
+        panic!("D5 aspartate racemization leaves the other acquired amino-acid source intact");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), L_GLUTAMATE);
+    let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
+        panic!("D5 racemization credits product inventory");
+    };
+    assert_eq!(products.len(), 1);
+    assert_eq!(products[0].material_id().as_str(), D_ASPARTATE);
+    assert_eq!(products[0].quantity(), quantity);
+}
+
+#[test]
 fn public_generic_identity_preserving_acquisition_debits_atp_in_the_same_commit() {
     let mut fixture = fixture_with_product_stock_and_atp(false, 1.0);
     let profile = ProfileId::new(PROFILE).unwrap();
