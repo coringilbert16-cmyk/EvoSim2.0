@@ -1518,3 +1518,8 @@ The core now has an organism-independent, versioned resolution policy (minimum/d
 
 
 **Post-merge verification:** [CI 48095003622](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48095003622) passed on merge commit `a40d7e641a42b0ec18b38a53ccac0f3be7ea7325` (Rust engine + GUI).
+
+
+### Adaptive-resolution transformation contracts — 2026-12-08
+
+[PR #18](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/18) adds per-input minimum-resolution requirements and enforcement in both transformation evaluation and runtime staging. Exact identified entries in mixed pools remain executable; aggregate inputs request refinement; unknown constituents and unsupported detailed chemistry defer. Aggregate-native transformation effects/ledgers and output-side requirements remain open. CI pending.
