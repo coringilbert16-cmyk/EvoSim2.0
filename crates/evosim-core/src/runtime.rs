@@ -1418,6 +1418,90 @@ pub enum BoundedPoolTransferCommitError {
     AtomicCommit(AtomicCommitError),
 }
 
+/// Domain-specific failure while validating and committing one aggregate-pool transfer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdaptivePoolTransferCommitError {
+    Candidate(RuntimeStateError),
+    MissingTypedTransferRecord,
+    TypedRecordMismatch,
+    CommitScopeMismatch,
+    StateChangeReferenceMismatch,
+    ConservationReferenceMismatch,
+    AtomicCommit(AtomicCommitError),
+}
+
+/// Commit an indivisible aggregate-pool transfer only when its typed snapshot
+/// exactly matches the pool moved by the revision-pinned candidate builder.
+impl VersionedState<SimulationRuntimeState> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_adaptive_resource_pool_transfer_candidate(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AdaptivePoolTransferCommitError> {
+        let record = transaction.aggregate_pool_transfer()
+            .ok_or(AdaptivePoolTransferCommitError::MissingTypedTransferRecord)?;
+        let (source_owner, destination_owner) = (
+            format!("{}/R{}", organism_id.as_str(), source.ordinal()),
+            format!("{}/R{}", organism_id.as_str(), destination.ordinal()),
+        );
+        if record.organism_id() != organism_id.as_str()
+            || record.source_resource_ordinal() != source.ordinal()
+            || record.destination_resource_ordinal() != destination.ordinal()
+            || record.source_owner_reference() != source_owner
+            || record.destination_owner_reference() != destination_owner
+        {
+            return Err(AdaptivePoolTransferCommitError::TypedRecordMismatch);
+        }
+        if transaction.commit_scope().len() != 1
+            || transaction.state_changes().len() != 1
+            || transaction.conservation_accounting_references().len() != 1
+            || !transaction.phase_volume_effects().is_empty()
+            || request.input_references().len() != 1
+            || request.target_references().len() != 1
+            || request.input_references().first().map(String::as_str) != Some(source_owner.as_str())
+            || request.target_references().first().map(String::as_str) != Some(destination_owner.as_str())
+        {
+            return Err(AdaptivePoolTransferCommitError::TypedRecordMismatch);
+        }
+        if !transaction.commit_scope().iter().any(|scope| {
+            scope.domain() == CommitScopeDomain::Organism && scope.reference() == organism_id.as_str()
+        }) {
+            return Err(AdaptivePoolTransferCommitError::CommitScopeMismatch);
+        }
+        if !transaction.state_changes().iter().any(|change| {
+            change.domain() == StateChangeDomain::OwnershipAllocation
+                && change.reference() == record.state_change_reference()
+        }) {
+            return Err(AdaptivePoolTransferCommitError::StateChangeReferenceMismatch);
+        }
+        if !transaction.conservation_accounting_references().iter().any(|reference| {
+            reference == record.conservation_reference()
+        }) {
+            return Err(AdaptivePoolTransferCommitError::ConservationReferenceMismatch);
+        }
+        let (candidate, moved_pool) = self.stage_adaptive_resource_pool_transfer_candidate(
+            expected_basis, organism_id, source, destination,
+        ).map_err(AdaptivePoolTransferCommitError::Candidate)?;
+        let expected_record = AggregatePoolTransferRecord::new(
+            organism_id.as_str(), source.ordinal(), destination.ordinal(),
+            source_owner, destination_owner, record.state_change_reference(),
+            record.conservation_reference(), &moved_pool,
+        ).map_err(|_| AdaptivePoolTransferCommitError::TypedRecordMismatch)?;
+        if !transaction.matches_aggregate_pool_transfer(&expected_record) {
+            return Err(AdaptivePoolTransferCommitError::TypedRecordMismatch);
+        }
+        self.commit(expected_basis, resulting_revision, candidate, request, execution, transaction)
+            .map_err(AdaptivePoolTransferCommitError::AtomicCommit)
+    }
+}
+
 /// A bounded transfer is accepted only when its typed transaction payload
 /// matches the exact pool moved by the revision-pinned candidate builder.
 impl VersionedState<SimulationRuntimeState> {
