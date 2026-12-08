@@ -44,7 +44,7 @@ use operation_execution::OperationExecution;
 use request::OperationRequest;
 use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError};
 use material::MaterialCatalog;
-use organism::MaterialDefinitionReference;
+use organism::{InternalResourceType, MaterialDefinitionReference};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
 use transformation::{
     TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
@@ -418,6 +418,26 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn transactions(&self) -> &TransactionRegistry {
         self.runtime_state.transactions()
+    }
+
+    /// Commit one whole bounded R-pool ownership transfer. The typed transaction
+    /// payload is checked against the exact candidate pool before the shared
+    /// versioned coordinator publishes state and history together.
+    pub fn commit_bounded_resource_pool_transfer(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), runtime::BoundedPoolTransferCommitError> {
+        self.runtime_state.commit_bounded_resource_pool_transfer_candidate(
+            expected_basis, resulting_revision, organism_id, source, destination,
+            request, execution, transaction,
+        )
     }
 
     /// Stage and atomically commit one D1 uptake against this simulation's
