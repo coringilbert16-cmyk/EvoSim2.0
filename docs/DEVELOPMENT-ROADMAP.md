@@ -1755,3 +1755,8 @@ Hardened the aggregate-chemical transaction record to preserve typed accounting-
 ## Adaptive-resolution checkpoint — BCC162 side-effect rejection (2026-12-08)
 
 Added a negative regression using a valid proof-bound material conversion with a declared non-zero energy debit. The current narrow runtime adapter rejects the operation as `UnsupportedSideEffects` and proves candidate state remains unchanged. Exact commit `e3abc49862e429fedf316e3e86713b0efb8f3049` passed CI [48181295805](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48181295805), Rust fmt/Clippy/workspace tests and GUI typecheck/build. This confirms unsupported energy effects fail closed; it does not implement energy-coupled chemistry.
+
+
+## Adaptive-resolution checkpoint — run-pinned policy and inheritance (2026-12-08)
+
+Added an optional run-level adaptive policy pin to `SimulationConfig`/`SimulationState` and persisted it in `SimulationSnapshot` (schema v3). Added state/process override resolution with monotonic narrowing: children inherit unspecified fields, can narrow bounds/disable transitions, and cannot widen the parent envelope or re-enable disabled transitions. Tests cover run policy retention, nested overrides, rejection of widening, missing policy and snapshot restoration. Exact commit `48decf6ed4829e58882368792b69ada5ea9a96b2` passed CI [48182073445](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182073445), Rust fmt/Clippy/workspace tests and GUI typecheck/build. Remaining ARF-1 work: persist overrides with actual state/process owners and route adaptive operations through this authoritative resolver.
