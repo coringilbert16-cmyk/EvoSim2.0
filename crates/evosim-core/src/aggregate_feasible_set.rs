@@ -458,6 +458,7 @@ mod tests {
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
         quantity::{EnergyJoule, MassKg, MaterialQuantity},
+        transformation::TransformationAccountingLocation,
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
             BoundedMassFraction, BoundedMixedResolutionPool, BoundedComposition,
@@ -524,7 +525,7 @@ mod tests {
             AggregateChemicalInput::new(
                 format!("input-{index}"), "owner:aggregate-source",
                 material.clone(), *quantity, AggregateInputDisposition::Consumed,
-            ).unwrap()
+            ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismAcquiredMaterial)
         }).collect();
         let outputs = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
             let quantity = if corrupt_output_quantity && index == 0 {
@@ -538,7 +539,7 @@ mod tests {
             AggregateChemicalOutput::new(
                 format!("output-{index}"), "owner:aggregate-product",
                 bound.material().clone(), quantity, bound.disposition(),
-            ).unwrap()
+            ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismProductInventory)
         }).collect();
         let definition = AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
