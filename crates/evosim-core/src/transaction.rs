@@ -154,6 +154,138 @@ impl BoundedQuantitySnapshot {
     }
 }
 
+/// Exact snapshot of an aggregate pool's optional composition evidence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePoolCompositionSnapshot {
+    characterization: crate::material::CompositionCharacterization,
+    constituents: Vec<(String, u32, u64)>,
+    evidence_source_reference: String,
+    evidence_context: String,
+}
+
+/// Equality-safe snapshot of a resolution information record and its history.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolutionInformationSnapshot {
+    source_resolution: crate::resolution::ResolutionLevel,
+    target_resolution: crate::resolution::ResolutionLevel,
+    identified_constituent_count: usize,
+    unresolved_remainder: BoundedQuantitySnapshot,
+    characterization: crate::material::CompositionCharacterization,
+    identity_availability: crate::resolution::ResolutionIdentityAvailability,
+    effect: crate::resolution::ResolutionInformationEffect,
+    evidence_source_reference: String,
+    evidence_context: String,
+    previous: Option<Box<ResolutionInformationSnapshot>>,
+}
+
+impl ResolutionInformationSnapshot {
+    fn from_record(record: &crate::resolution::ResolutionInformationRecord) -> Result<Self, TransactionError> {
+        Ok(Self {
+            source_resolution: record.source_resolution(),
+            target_resolution: record.target_resolution(),
+            identified_constituent_count: record.identified_constituent_count(),
+            unresolved_remainder: BoundedQuantitySnapshot::from_interval(record.unresolved_remainder()),
+            characterization: record.characterization(),
+            identity_availability: record.identity_availability(),
+            effect: record.effect(),
+            evidence_source_reference: record.evidence().source_reference().to_owned(),
+            evidence_context: record.evidence().context().to_owned(),
+            previous: record.previous().map(Self::from_record).transpose()?.map(Box::new),
+        })
+    }
+}
+
+/// Exact Eq-compatible snapshot of an AdaptiveMaterialPool. Every floating
+/// value is stored by its IEEE-754 bits; composition and transition history
+/// are included so a typed transfer record proves the whole pool, not only its total.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdaptivePoolSnapshot {
+    resolution: crate::resolution::ResolutionLevel,
+    total_quantity: BoundedQuantitySnapshot,
+    composition: Option<AggregatePoolCompositionSnapshot>,
+    information: Option<ResolutionInformationSnapshot>,
+}
+
+impl AdaptivePoolSnapshot {
+    pub fn from_pool(pool: &crate::resolution::AdaptiveMaterialPool) -> Result<Self, TransactionError> {
+        let total_interval = crate::quantity::MaterialQuantityInterval::new(
+            pool.total_quantity(), pool.total_quantity(),
+        ).map_err(|_| TransactionError::InvalidAggregatePoolTransferRecord)?;
+        let composition = pool.composition().map(|evidenced| {
+            AggregatePoolCompositionSnapshot {
+                characterization: evidenced.composition().characterization(),
+                constituents: evidenced.composition().constituents().iter().map(|constituent| (
+                    constituent.material_id().as_str().to_owned(),
+                    constituent.material_version(),
+                    constituent.mass_fraction().value().to_bits(),
+                )).collect(),
+                evidence_source_reference: evidenced.evidence().source_reference().to_owned(),
+                evidence_context: evidenced.evidence().context().to_owned(),
+            }
+        });
+        let information = pool.information().map(ResolutionInformationSnapshot::from_record).transpose()?;
+        Ok(Self {
+            resolution: pool.resolution(),
+            total_quantity: BoundedQuantitySnapshot::from_interval(total_interval),
+            composition,
+            information,
+        })
+    }
+}
+
+/// Immutable typed proof of a whole aggregate-pool ownership transfer.
+/// Partial aggregate withdrawals are not represented by this record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePoolTransferRecord {
+    organism_id: String,
+    source_resource_ordinal: u8,
+    destination_resource_ordinal: u8,
+    source_owner_reference: String,
+    destination_owner_reference: String,
+    pool: AdaptivePoolSnapshot,
+    state_change_reference: String,
+    conservation_reference: String,
+}
+
+impl AggregatePoolTransferRecord {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        organism_id: impl Into<String>,
+        source_resource_ordinal: u8,
+        destination_resource_ordinal: u8,
+        source_owner_reference: impl Into<String>,
+        destination_owner_reference: impl Into<String>,
+        state_change_reference: impl Into<String>,
+        conservation_reference: impl Into<String>,
+        pool: &crate::resolution::AdaptiveMaterialPool,
+    ) -> Result<Self, TransactionError> {
+        let organism_id = organism_id.into();
+        let source_owner_reference = source_owner_reference.into();
+        let destination_owner_reference = destination_owner_reference.into();
+        let state_change_reference = state_change_reference.into();
+        let conservation_reference = conservation_reference.into();
+        if organism_id.trim().is_empty() || source_owner_reference.trim().is_empty()
+            || destination_owner_reference.trim().is_empty() || state_change_reference.trim().is_empty()
+            || conservation_reference.trim().is_empty() || source_resource_ordinal == 0
+            || source_resource_ordinal > 10 || destination_resource_ordinal == 0
+            || destination_resource_ordinal > 10 || source_resource_ordinal == destination_resource_ordinal
+        { return Err(TransactionError::InvalidAggregatePoolTransferRecord); }
+        Ok(Self {
+            organism_id, source_resource_ordinal, destination_resource_ordinal,
+            source_owner_reference, destination_owner_reference,
+            pool: AdaptivePoolSnapshot::from_pool(pool)?,
+            state_change_reference, conservation_reference,
+        })
+    }
+    pub fn organism_id(&self) -> &str { &self.organism_id }
+    pub const fn source_resource_ordinal(&self) -> u8 { self.source_resource_ordinal }
+    pub const fn destination_resource_ordinal(&self) -> u8 { self.destination_resource_ordinal }
+    pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
+    pub fn destination_owner_reference(&self) -> &str { &self.destination_owner_reference }
+    pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
+    pub fn conservation_reference(&self) -> &str { &self.conservation_reference }
+}
+
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
 /// Floating values are retained by their exact IEEE-754 bit patterns so the
 /// transaction registry can continue to provide Eq semantics without rounding.
