@@ -492,3 +492,8 @@ Implemented `BoundedMixedResolutionPool` as an interval-valued representation th
 Added `coarsen_to_aggregate`, which preserves the total interval, unresolved remainder, characterization, evidence, and count of identified constituents without selecting point estimates or discarding uncertainty. Round-trip and basis-rejection tests cover this representation.
 
 **Execution boundary:** this is a persistent state value suitable for the existing generic versioned-state owner, but it is not yet wired into `SimulationRuntimeState` resource inventories or a quantitative transaction ledger. Existing transaction records currently carry references, not bounded material-effect equations. Do not claim interval-aware atomic resource commits until those ledger and conservation contracts exist.
+
+
+### BCC153 — preserve the joint feasible set (2026-12-08)
+
+A follow-up correctness audit found that BCC152 retained each constituent's quantity interval but not the original fraction-simplex constraints themselves. That made the prior claim that the persistent pool retained joint coupling too strong. Corrected the representation: `BoundedMassRefinementProposal`, `BoundedMixedResolutionPool`, and `BoundedAggregatePool` now carry the original `BoundedComposition` as well as derived quantity bounds. The joint feasible set therefore survives refinement, persistence, and coarsening; consumers can inspect the exact versioned constituent fraction bounds rather than reconstructing or assuming independence. Round-trip coverage now asserts equality of the retained joint composition.
