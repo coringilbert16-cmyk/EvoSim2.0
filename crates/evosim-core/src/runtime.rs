@@ -1435,6 +1435,8 @@ impl VersionedState<SimulationRuntimeState> {
             || transaction.state_changes().len() != 1
             || transaction.conservation_accounting_references().len() != 1
             || !transaction.phase_volume_effects().is_empty()
+            || request.input_references().len() != 1
+            || request.target_references().len() != 1
             || request.input_references().first().map(String::as_str) != Some(source_owner.as_str())
             || request.target_references().first().map(String::as_str) != Some(destination_owner.as_str())
         {
@@ -2791,7 +2793,7 @@ mod tests {
         versioned.commit_bounded_resource_pool_transfer_candidate(
             &basis, resulting, &organism_id,
             InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
-            &mut request, &mut execution, make_transaction(true),
+            &mut request, &mut execution, valid_transaction,
         ).unwrap();
         let resources = versioned.value().organisms()[0].materials().resources();
         assert!(matches!(resources.pool(InternalResourceType::UsableCarbohydrates).contents(), ResourcePoolContents::ExplicitlyAbsent));
