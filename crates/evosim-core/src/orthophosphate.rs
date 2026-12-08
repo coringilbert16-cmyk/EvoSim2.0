@@ -291,7 +291,10 @@ mod tests {
     use super::*;
     use crate::{
         configuration::{ParameterProvenance, ParameterStatus},
-        quantity::AmountOfSubstanceMol,
+        environment::{EnvironmentalConditions, Patch, PatchCoordinate},
+        identity::MaterialDefinitionId,
+        organism::MaterialDefinitionReference,
+        quantity::{AmountOfSubstanceMol, TemperatureKelvin},
     };
 
     fn evidence(profile: &ProfileId, id: &str, value: Option<f64>, status: ParameterStatus) -> EvidenceValue<f64> {
@@ -315,6 +318,61 @@ mod tests {
             &evidence(profile, "parameter:pka2", Some(7.20), ParameterStatus::Approved),
             &evidence(profile, "parameter:pka3", Some(12.35), ParameterStatus::Approved),
         ).unwrap()
+    }
+
+    fn material_ref(name: &str) -> MaterialDefinitionReference {
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(name).unwrap(), 1).unwrap()
+    }
+
+    #[test]
+    fn phosphate_mapping_requires_four_distinct_exact_material_references() {
+        let mapping = OrthophosphateMaterialMapping::new(
+            material_ref("material:h3po4"),
+            material_ref("material:h2po4"),
+            material_ref("material:hpo4"),
+            material_ref("material:po4"),
+        );
+        assert!(mapping.is_ok());
+        assert_eq!(
+            OrthophosphateMaterialMapping::new(
+                material_ref("material:duplicate"),
+                material_ref("material:duplicate"),
+                material_ref("material:hpo4"),
+                material_ref("material:po4"),
+            ).unwrap_err(),
+            OrthophosphateSpeciationError::DuplicateMaterialMapping,
+        );
+    }
+
+    #[test]
+    fn patch_without_complete_phase_inventory_cannot_supply_phosphate_speciation() {
+        let profile = ProfileId::new("profile:phosphate-no-phase-ledger").unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:no-phase-ledger").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                None,
+            ),
+        ).unwrap();
+        let mapping = OrthophosphateMaterialMapping::new(
+            material_ref("material:h3po4"),
+            material_ref("material:h2po4"),
+            material_ref("material:hpo4"),
+            material_ref("material:po4"),
+        ).unwrap();
+        assert_eq!(
+            OrthophosphateSpeciationState::derive_from_patch_aqueous_inventory(
+                profile.clone(),
+                SnapshotId::new("snapshot:no-phase-ledger").unwrap(),
+                &patch,
+                &mapping,
+                &constants(&profile),
+            ).unwrap_err(),
+            OrthophosphateSpeciationError::AqueousPhaseInventoryUnavailable,
+        );
     }
 
     #[test]
