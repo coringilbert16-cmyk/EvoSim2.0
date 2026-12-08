@@ -1538,6 +1538,7 @@ impl VersionedState<SimulationRuntimeState> {
             || transaction.conservation_accounting_references().first().map(String::as_str)
                 != Some(conservation_reference.as_str())
             || !transaction.phase_volume_effects().is_empty()
+            || !record.side_effect_ledger().is_energy_neutral_and_cofactor_free()
         {
             return Err(BoundedPoolPartitionCommitError::ConservationReferenceMismatch);
         }
@@ -3008,6 +3009,12 @@ mod tests {
             .with_aggregate_partition_definitions(vec![partition_definition]).unwrap();
         let catalog_version = CatalogVersionId::new("catalog:bcc161-test").unwrap();
         let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let definition_id = TransformationDefinitionId::new("transform:aggregate-partition").unwrap();
+        let partition_definition = AggregatePartitionDefinition::new(definition_id.clone(), "v1", profile_id.clone()).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, vec![]).unwrap()
+            .with_aggregate_partition_definitions(vec![partition_definition]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:bcc161-test").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
         let record = AggregatePartitionRecord::new(
             "partition:bcc161-commit-01", definition_id.as_str(), "v1",
             profile_id.as_str(),
@@ -3042,6 +3049,44 @@ mod tests {
             vec![format!("conservation:aggregate-partition:{partition_id}")],
             resulting.as_str(), "evidence:bcc161-partition", "order:bcc161-partition",
         ).unwrap().with_aggregate_partition(record);
+        assert!(record.side_effect_ledger().is_energy_neutral_and_cofactor_free());
+        assert_eq!(record.side_effect_ledger().energy_delta().value(), 0.0);
+        assert!(record.side_effect_ledger().cofactor_effect_references().is_empty());
+
+        let stale_basis = SnapshotId::new("snapshot:bcc161-partition-stale").unwrap();
+        let mut rejected_request = request.clone();
+        let mut rejected_execution = execution.clone();
+        assert!(matches!(
+            versioned.commit_bounded_resource_pool_partition_candidate(
+                &stale_basis, resulting.clone(), candidate.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::FunctionalProteins,
+                &profile_catalog, &catalog_version, 1,
+                &mut rejected_request, &mut rejected_execution, transaction.clone(),
+            ),
+            Err(BoundedPoolPartitionCommitError::Candidate(RuntimeStateError::StaleSnapshot))
+        ));
+        assert_eq!(versioned.revision(), &basis);
+        assert!(versioned.transactions().transactions().is_empty());
+        assert!(rejected_request.outcome_history().is_empty());
+        assert!(rejected_execution.events().is_empty());
+
+        let wrong_catalog_version = CatalogVersionId::new("catalog:wrong").unwrap();
+        assert!(matches!(
+            versioned.commit_bounded_resource_pool_partition_candidate(
+                &basis, resulting.clone(), candidate.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::FunctionalProteins,
+                &profile_catalog, &wrong_catalog_version, 1,
+                &mut rejected_request, &mut rejected_execution, transaction.clone(),
+            ),
+            Err(BoundedPoolPartitionCommitError::ProfileCatalogNotRetained)
+        ));
+        assert_eq!(versioned.revision(), &basis);
+        assert!(versioned.transactions().transactions().is_empty());
+
         versioned.commit_bounded_resource_pool_partition_candidate(
             &basis, resulting.clone(), candidate, &organism_id,
             InternalResourceType::UsableCarbohydrates,
