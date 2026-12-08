@@ -230,6 +230,26 @@ impl EvidencedComposition {
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
+/// Evidence-backed basis-explicit composition. Its basis must match the
+/// aggregate pool's absolute total quantity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EvidencedQuantityComposition {
+    composition: BoundedQuantityComposition,
+    evidence: CompositionEvidence,
+}
+
+impl EvidencedQuantityComposition {
+    pub fn new(
+        composition: BoundedQuantityComposition,
+        evidence: CompositionEvidence,
+    ) -> Self {
+        Self { composition, evidence }
+    }
+
+    pub fn composition(&self) -> &BoundedQuantityComposition { &self.composition }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
 /// A bounded, dimensionless mass-fraction interval for one constituent.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BoundedMassFraction {
@@ -1111,6 +1131,7 @@ pub struct AdaptiveMaterialPool {
     resolution: ResolutionLevel,
     total_quantity: MaterialQuantity,
     composition: Option<EvidencedComposition>,
+    quantity_composition: Option<EvidencedQuantityComposition>,
     information: Option<ResolutionInformationRecord>,
 }
 
@@ -1119,6 +1140,7 @@ pub enum AdaptivePoolError {
     CompositionRequiresMassQuantity,
     InformationResolutionMismatch,
     InformationQuantityBasisMismatch,
+    QuantityCompositionBasisMismatch,
 }
 
 impl AdaptiveMaterialPool {
@@ -1130,7 +1152,29 @@ impl AdaptiveMaterialPool {
         if composition.is_some() && total_quantity.basis() != MaterialQuantityBasis::Mass {
             return Err(AdaptivePoolError::CompositionRequiresMassQuantity);
         }
-        Ok(Self { resolution, total_quantity, composition, information: None })
+        Ok(Self {
+            resolution, total_quantity, composition,
+            quantity_composition: None, information: None,
+        })
+    }
+
+    /// Construct an aggregate pool with amount-, mass- or count-basis
+    /// composition. No conversion is inferred from the selected basis.
+    pub fn new_with_quantity_composition(
+        resolution: ResolutionLevel,
+        total_quantity: MaterialQuantity,
+        composition: EvidencedQuantityComposition,
+    ) -> Result<Self, AdaptivePoolError> {
+        if composition.composition().basis() != total_quantity.basis() {
+            return Err(AdaptivePoolError::QuantityCompositionBasisMismatch);
+        }
+        Ok(Self {
+            resolution,
+            total_quantity,
+            composition: None,
+            quantity_composition: Some(composition),
+            information: None,
+        })
     }
 
     pub fn new_with_information(
@@ -1154,6 +1198,9 @@ impl AdaptiveMaterialPool {
     pub const fn resolution(&self) -> ResolutionLevel { self.resolution }
     pub const fn total_quantity(&self) -> MaterialQuantity { self.total_quantity }
     pub fn composition(&self) -> Option<&EvidencedComposition> { self.composition.as_ref() }
+    pub fn quantity_composition(&self) -> Option<&EvidencedQuantityComposition> {
+        self.quantity_composition.as_ref()
+    }
     pub fn information(&self) -> Option<&ResolutionInformationRecord> { self.information.as_ref() }
 
     /// Propose uncertainty-aware refinement from jointly feasible fraction
@@ -1166,6 +1213,9 @@ impl AdaptiveMaterialPool {
         evidence: CompositionEvidence,
         catalog: &MaterialCatalog,
     ) -> Result<BoundedMassRefinementProposal, BoundedRefinementError> {
+        if self.quantity_composition.is_some() {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        }
         if !policy.permits_level(self.resolution) {
             return Err(BoundedRefinementError::CurrentResolutionOutsidePolicy);
         }
@@ -1226,6 +1276,9 @@ impl AdaptiveMaterialPool {
         policy: AdaptiveResolutionPolicy,
         catalog: &MaterialCatalog,
     ) -> Result<MassRefinementProposal, RefinementError> {
+        if self.quantity_composition.is_some() {
+            return Err(RefinementError::UnsupportedQuantityBasis);
+        }
         if !policy.permits_level(self.resolution) {
             return Err(RefinementError::CurrentResolutionOutsidePolicy);
         }
@@ -1919,6 +1972,89 @@ mod tests {
         assert_eq!(
             count.unresolved_remainder_fraction().unwrap(),
             BoundedQuantityFraction::new(0.0, 0.0).unwrap(),
+        );
+    }
+
+    #[test]
+    fn adaptive_pool_retains_basis_explicit_composition_without_cross_basis_conversion() {
+        let amount_composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::AmountOfSubstance,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("molecule:pool-a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let amount_pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            EvidencedQuantityComposition::new(
+                amount_composition,
+                CompositionEvidence::new("fixture:amount-pool", "amount-basis composition").unwrap(),
+            ),
+        ).unwrap();
+        assert_eq!(amount_pool.total_quantity().basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(
+            amount_pool.quantity_composition().unwrap().composition().basis(),
+            MaterialQuantityBasis::AmountOfSubstance,
+        );
+        assert_eq!(
+            amount_pool.propose_mass_refinement(policy(), &catalog().0),
+            Err(RefinementError::UnsupportedQuantityBasis),
+        );
+
+        let count_composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:pool-a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let count_pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Count(12),
+            EvidencedQuantityComposition::new(
+                count_composition,
+                CompositionEvidence::new("fixture:count-pool", "count-basis composition").unwrap(),
+            ),
+        ).unwrap();
+        assert_eq!(count_pool.total_quantity(), MaterialQuantity::Count(12));
+        assert_eq!(
+            count_pool.quantity_composition().unwrap().composition().basis(),
+            MaterialQuantityBasis::Count,
+        );
+    }
+
+    #[test]
+    fn adaptive_pool_rejects_quantity_composition_basis_mismatch() {
+        let composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:mismatch").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        assert_eq!(
+            AdaptiveMaterialPool::new_with_quantity_composition(
+                ResolutionLevel::AggregatePool,
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+                EvidencedQuantityComposition::new(
+                    composition,
+                    CompositionEvidence::new("fixture:basis-mismatch", "basis mismatch").unwrap(),
+                ),
+            ),
+            Err(AdaptivePoolError::QuantityCompositionBasisMismatch),
         );
     }
 
