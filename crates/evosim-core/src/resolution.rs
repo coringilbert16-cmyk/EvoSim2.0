@@ -240,6 +240,18 @@ impl BoundedComposition {
         Ok(Self { characterization, constituents })
     }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+
+    /// Build a persistent mixed pool from a validated exact refinement proposal.
+    /// The proposal's source/target transition record is preserved verbatim.
+    pub fn from_refinement_proposal(proposal: MassRefinementProposal) -> Result<Self, MixedResolutionPoolError> {
+        let mut pool = Self::new_with_quantity_remainder_and_characterization(
+            proposal.allocations, MaterialQuantity::Mass(proposal.unresolved_remainder),
+            proposal.evidence, proposal.characterization,
+        )?;
+        pool.information = proposal.information;
+        Ok(pool)
+    }
     pub fn constituents(&self) -> &[BoundedConstituentFraction] { &self.constituents }
 
     /// Fraction bounds for the unidentified remainder. Bounds are coupled to
@@ -460,6 +472,7 @@ pub struct MixedResolutionPool {
     unresolved_remainder: MaterialQuantity,
     evidence: CompositionEvidence,
     characterization: CompositionCharacterization,
+    information: ResolutionInformationRecord,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -540,7 +553,16 @@ impl MixedResolutionPool {
         // assigned a molecular identity. In that case total_quantity()
         // correctly remains unavailable, while exact identified entries can
         // still be transacted without converting the unresolved remainder.
-        Ok(Self { identified, unresolved_remainder, evidence, characterization })
+        let remainder_interval = MaterialQuantityInterval::new(
+            unresolved_remainder, unresolved_remainder,
+        ).map_err(MixedResolutionPoolError::Quantity)?;
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::IdentifiedMaterial, ResolutionLevel::IdentifiedMaterial,
+            identified.len(), remainder_interval, characterization,
+            ResolutionIdentityAvailability::IdentifiedConstituentsOperational,
+            ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
+        );
+        Ok(Self { identified, unresolved_remainder, evidence, characterization, information })
     }
 
     pub fn identified(&self) -> &[MaterialInventoryEntry] { &self.identified }
