@@ -601,6 +601,8 @@ impl<S> VersionedState<S> {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
         if let Some(record) = transaction.aggregate_partition() {
+            let has_source_owner = transaction.commit_scope().iter()
+                .any(|scope| scope.reference() == record.source_owner_reference());
             let has_first_owner = transaction.commit_scope().iter()
                 .any(|scope| scope.reference() == record.first_owner_reference());
             let has_second_owner = transaction.commit_scope().iter()
@@ -609,7 +611,7 @@ impl<S> VersionedState<S> {
                 .any(|change| change.reference() == record.state_change_reference());
             let has_conservation = transaction.conservation_accounting_references().iter()
                 .any(|reference| reference == record.conservation_reference());
-            if !has_first_owner || !has_second_owner || !has_state_change || !has_conservation {
+            if !has_source_owner || !has_first_owner || !has_second_owner || !has_state_change || !has_conservation {
                 return Err(AtomicCommitError::AggregatePartitionEvidenceMismatch);
             }
         }
@@ -693,7 +695,7 @@ impl fmt::Display for AtomicCommitError {
             Self::RequestLinkMismatch => f.write_str("transaction does not belong to the supplied OperationRequest"),
             Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
             Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers and aggregate partitions must use their specialized candidate validators"),
-            Self::AggregatePartitionEvidenceMismatch => f.write_str("aggregate partition transaction must include both destination owners, its state-change reference, and its conservation reference"),
+            Self::AggregatePartitionEvidenceMismatch => f.write_str("aggregate partition transaction must include the source and both destination owners, its state-change reference, and its conservation reference"),
             Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
             Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
             Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
