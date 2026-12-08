@@ -353,8 +353,8 @@ impl AggregateChemicalEffectProposal {
     pub fn phase_volume_effects(&self) -> &[TransformationPhaseVolumeEffect] { &self.phase_volume_effects }
     pub fn feasible_set_evidence(&self) -> &AggregateFeasibleSetEvidence { &self.feasible_set_evidence }
 
-    /// This increment has no feasible-set verifier or commit adapter.
-    /// Returning false is intentional: structural validity is not proof.
+    /// A structural proposal is never executable, even after proof binding.
+    /// Runtime authorization and atomic candidate publication are separate gates.
     pub const fn is_runtime_executable(&self) -> bool { false }
 }
 
