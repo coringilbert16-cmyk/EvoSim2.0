@@ -810,12 +810,23 @@ impl AdaptiveMaterialPool {
 
         let unresolved_remainder = total.checked_sub(allocated_so_far)
             .map_err(RefinementError::Quantity)?;
+        let unresolved_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(unresolved_remainder), MaterialQuantity::Mass(unresolved_remainder),
+        ).map_err(RefinementError::Quantity)?;
+        let evidence = evidenced.evidence().clone();
+        let information = ResolutionInformationRecord::new(
+            self.resolution, ResolutionLevel::IdentifiedMaterial, allocations.len(),
+            unresolved_interval, composition.characterization(),
+            ResolutionIdentityAvailability::IdentifiedConstituentsOperational,
+            ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
+        );
         Ok(MassRefinementProposal {
             source_total: self.total_quantity,
             allocations,
             unresolved_remainder,
             characterization: composition.characterization(),
-            evidence: evidenced.evidence().clone(),
+            evidence,
+            information,
         })
     }
 }
@@ -829,6 +840,7 @@ pub struct MassRefinementProposal {
     unresolved_remainder: MassKg,
     characterization: CompositionCharacterization,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 
 impl MassRefinementProposal {
@@ -837,6 +849,7 @@ impl MassRefinementProposal {
     pub const fn unresolved_remainder(&self) -> MassKg { self.unresolved_remainder }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 #[derive(Debug, Clone, PartialEq)]
