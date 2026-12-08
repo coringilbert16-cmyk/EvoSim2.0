@@ -1908,13 +1908,23 @@ mod tests {
     }
 
     fn d3_test_evidence<T>(profile: &ProfileId, value: T, unit: &str, label: &str) -> EvidenceValue<T> {
+        d3_test_evidence_with_status(profile, value, unit, label, ParameterStatus::Approved)
+    }
+
+    fn d3_test_evidence_with_status<T>(
+        profile: &ProfileId, value: T, unit: &str, label: &str, status: ParameterStatus,
+    ) -> EvidenceValue<T> {
         let provenance = ParameterProvenance::new(
             unit, format!("evidence:{label}"), format!("D3 runtime test evidence: {label}"), profile.clone(),
         ).unwrap();
-        EvidenceValue::new(ParameterStatus::Approved, Some(value), provenance, profile).unwrap()
+        EvidenceValue::new(status, Some(value), provenance, profile).unwrap()
     }
 
     fn d3_test_contract() -> D3ProtonCoupledExportContract {
+        d3_test_contract_with_status(ParameterStatus::Approved)
+    }
+
+    fn d3_test_contract_with_status(status: ParameterStatus) -> D3ProtonCoupledExportContract {
         let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
         D3ProtonCoupledExportContract::new(
             profile.clone(),
@@ -1922,12 +1932,12 @@ mod tests {
             1,
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:lactate-equivalent").unwrap(), 1).unwrap(),
             CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
-            d3_test_evidence(&profile, "profile-d3-transporter".to_owned(), "1", "transporter"),
-            d3_test_evidence(&profile, D3ProtonLactateRatio::new(1, 1).unwrap(), "mol/mol", "ratio"),
-            d3_test_evidence(&profile, D3ProtonGradientDirection::OutwardFavourable, "direction", "direction"),
-            d3_test_evidence(&profile, TransportResponseLawReference::new(
+            d3_test_evidence_with_status(&profile, "profile-d3-transporter".to_owned(), "1", "transporter", status),
+            d3_test_evidence_with_status(&profile, D3ProtonLactateRatio::new(1, 1).unwrap(), "mol/mol", "ratio", status),
+            d3_test_evidence_with_status(&profile, D3ProtonGradientDirection::OutwardFavourable, "direction", "direction", status),
+            d3_test_evidence_with_status(&profile, TransportResponseLawReference::new(
                 "law:d3-runtime-test", 1, "profile-supported D3 runtime test response law",
-            ).unwrap(), "1", "response-law"),
+            ).unwrap(), "1", "response-law", status),
         ).unwrap()
     }
 
@@ -2021,6 +2031,60 @@ mod tests {
             information,
             condition,
         ).unwrap()
+    }
+
+    #[test]
+    fn d3_commit_rejects_unapproved_contract_before_staging_any_effect() {
+        let current = SnapshotId::new("snapshot:d3-unapproved-current").unwrap();
+        let next = SnapshotId::new("snapshot:d3-unapproved-next").unwrap();
+        let contract = d3_test_contract_with_status(ParameterStatus::Provisional);
+        assert!(!contract.is_execution_ready());
+        let gradient = d3_test_gradient(&current);
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("mvs.lactate.release_export").unwrap(),
+            1, ProfileId::new("profile:d3-runtime-test").unwrap(),
+            TransformationFunctionalCategory::AcquisitionAndRelease,
+            "D3 fail-closed evidence guard test",
+            vec![], vec![], vec![],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let mut state = VersionedState::new(
+            current.clone(),
+            SimulationRuntimeState::new(world()),
+        );
+        let before = state.clone();
+        let mut request = OperationRequest::new(
+            OperationRequestId::new("request:d3-unapproved").unwrap(),
+            definition.id().clone(), definition.version_label(),
+            OperationRequestOrigin::External { context: "unapproved D3 guard".to_owned() },
+            vec![], vec![],
+        ).unwrap();
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:d3-unapproved").unwrap(),
+            request.id().clone(), None, current.as_str(),
+        ).unwrap();
+        let proposal = TransformationProposal::new_with_port_effects(
+            request.id().clone(), definition.id().clone(), definition.version(),
+            current.clone(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            vec![], vec![], Vec::new(), TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:d3-unapproved").unwrap(),
+            &request, &execution, vec![], current.as_str(), vec![], vec![],
+            next.as_str(), "evidence:d3-unapproved", "order:d3-unapproved",
+        ).unwrap();
+        assert_eq!(
+            state.commit_d3_transformation_candidate(
+                &current, next, &definition, &proposal, None, &organism_id,
+                &contract, &gradient, AmountOfSubstanceMol::new(1.0).unwrap(),
+                &mut request, &mut execution, transaction,
+            ),
+            Err(TransformationCommitError::D3ContractNotExecutionReady),
+        );
+        assert_eq!(state, before);
     }
 
     #[test]
