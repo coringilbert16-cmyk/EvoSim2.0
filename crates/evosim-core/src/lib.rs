@@ -423,6 +423,7 @@ impl<P: Clone> SimulationState<P> {
     /// Commit one whole bounded R-pool ownership transfer. The typed transaction
     /// payload is checked against the exact candidate pool before the shared
     /// versioned coordinator publishes state and history together.
+    #[allow(clippy::too_many_arguments)]
     pub fn commit_bounded_resource_pool_transfer(
         &mut self,
         expected_basis: &SnapshotId,
