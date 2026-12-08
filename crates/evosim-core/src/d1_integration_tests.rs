@@ -2840,7 +2840,22 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
             AmountOfSubstanceMol::new(0.0).unwrap(),
         ),
     ).unwrap();
-    fixture.state.commit_transformation(
+    let d4_source_patch = fixture.state.world()
+        .patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let d4_source_deficit = crate::target_demand::derive_environmental_source_deficit(
+        MaterialDefinitionReference::new(
+            MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1,
+        ).unwrap(),
+        quantity,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+    ).unwrap().unwrap();
+    let d4_source_match = crate::d4_source::D4AqueousSourceMatch::derive(
+        d4_source_patch, &d4_source_deficit,
+    ).unwrap();
+    assert_eq!(d4_source_match.matched_amount(), AmountOfSubstanceMol::new(1.0).unwrap());
+    fixture.state.commit_d4_aqueous_acquisition(
+        &d4_source_match,
         &d4_proposal,
         d4_revision.clone(),
         Some(&format!("{ORGANISM}/atp")),
