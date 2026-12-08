@@ -5238,3 +5238,8 @@ CI #47950983539 passed formatting, Clippy, all 350 workspace tests and GUI typec
 ### BCC135 — D5 L-glutamate → D-glutamate processing
 
 Public runtime vertical slice now processes acquired L-glutamate to D-glutamate through a profile-scoped MurI-like Fm06 capability, with explicit elemental conservation and atomic acquired/product inventory movement. The cofactor-independent racemization is separated from ATP-dependent MurD incorporation into UDP-MurNAc precursor. CI #47951534629 passed 351 workspace tests, Clippy, formatting and GUI build/typecheck. Exact M1 aqueous material form, source acquisition, realizer expression/renewal and D6 MurD route remain open. See [BCC135](BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
+
+
+### BCC136 — D5 L-aspartate → D-aspartate processing
+
+Public runtime vertical slice now converts acquired L-aspartate to D-aspartate through a profile-scoped RacD-like Fm06 capability, preserving elemental constituents and committing acquired debit/product credit atomically. RacD is PLP-independent. D-Asp incorporation into the L-Lys PG bridge via ATP-dependent AslA is a separate D6 operation and remains open. CI #47951985054 passed 352 workspace tests, Clippy, formatting and GUI build/typecheck. See [BCC136](BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
