@@ -1739,3 +1739,40 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **ARF-4 D1→D2 mixed-resolution proof (2026-12-08):** PR #21 merged as `6eedd807b0f70a01360823e643f8411377a5f7cc`. D1 acquisition feeds D2 fermentation through mixed R6. D2 consumes only identified glucose, preserves unknown remainder/evidence, updates cytosolic free glucose, and retains lactate/ATP accounting. PR CI [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust + GUI; post-merge CI pending. D3–D8 integration remains open.
+
+
+## Adaptive-resolution status reconciliation — 2026-12-08 (PR #38 exact head)
+
+This section supersedes earlier adaptive-resolution status snapshots in this roadmap. The current source of truth for implementation detail is `docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md` on branch `implementation/bcc162-aggregate-chemical-effects` (blob `aa83ead9ddc23415cac396d34af2755c70613983`). Do not use older status snapshots below to infer current completion.
+
+### Verified current state
+
+- **BCC156 / D4–D5:** merged and CI-verified. D4 glutamate/glutamine acquisition and D5 glutamate/aspartate racemization operate on identified constituents within mixed R2; the connected D4→D5 glutamate path preserves the unresolved molar remainder and accounts for source/ATP debits. This closes the old claim that D4/D5 mixed-resolution migration is wholly outstanding. It does not close D6–D8.
+- **BCC157–160:** merged foundation increments for concentration/activity and availability/capacity intervals, uncertain compartment/source snapshots, phase-volume ledgers, and explicit resolution information retention/loss. ARF-2 remains partial; end-to-end uncertainty/free-substrate execution semantics and broader edge/property coverage remain.
+- **BCC161:** narrow aggregate ownership-partition operation merged and post-merge CI-verified. It is not chemical conversion and does not close ARF-3.
+- **BCC162 / PR #37:** typed aggregate chemical-effect contract approved and merged as design/typed records. **PR #38 remains open and draft**; its pure feasible-set verifier is implemented but non-executable.
+- **PR #38 exact head:** `93ac71b0ca849451b073ab4a60d75f7b7fde3d92`. Exact-head PR CI run [48165007861](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48165007861) and push CI run [48164993497](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48164993497) both passed Rust engine and GUI typecheck/build.
+- **Verifier limits:** mass-basis joint-simplex proof only; requires explicit version-pinned constituent rules; checks elemental mass conservation from directly characterized or complete catalog-expanded composition; preserves unknown remainder. It is not bound to executable proposals or port ledgers, is not yet authorized against the run-pinned profile/catalog at runtime, and does not stage/publish through the atomic transaction coordinator. Energy/cofactor/phase-volume proof integration and stale-state/rollback tests remain.
+- **D1–D3:** connected mixed-R6 chain proven. **D4–D5:** mixed-R2 migration proven as above. **D6–D8:** not complete. D6 precursor identity/source/energy closure, D7 carrier/translocation, and D8 actual maintenance/repair cycle remain deferred until adaptive foundation gates close.
+- **Glm:** aggregate/detailed interoperability stress test not yet proven; remains gated.
+- **Population scaling:** hundreds/thousands-of-cells benchmark not yet completed.
+
+### Current gate disposition
+
+- ARF-1: partial — policy/levels/mixed owner exist; inheritance/overrides and complete transition/provenance contract remain.
+- ARF-2: partial — substantial mass-basis and interval semantics exist; generic end-to-end uncertainty/information-loss and broader quantity-basis/property coverage remain.
+- ARF-3: partial — resolution guards, partition slice and pure feasible-set verifier exist; executable aggregate chemical effects, complete port/side-effect ledgers and atomic runtime integration remain.
+- ARF-4: partial — D1→D2→D3 mixed R6 and D4→D5 mixed R2 proofs exist; D6–D8 remain.
+- ARF-5: not started — Glm aggregate/detailed stress test.
+- ARF-6: not started — population scaling benchmarks.
+- ARF-7: in progress — this roadmap/register/Issue #14 reconciliation is being applied; tldraw board still requires a fresh read/write verification.
+
+### Next implementation order
+
+1. Bind the PR #38 feasible-set proof to aggregate effect proposals and reconcile it with declared input/output ports and correlated joint material ledgers.
+2. Integrate energy, cofactors and phase-volume effects with the same proof boundary; enforce run-pinned profile/catalog authorization.
+3. Stage and publish through the existing atomic transaction coordinator; test stale revision, failure rollback, and no partial state/history mutation.
+4. Only after that executable boundary is proven, run the connected Glm aggregate/detailed stress test.
+5. Close remaining ARF-1/2 semantics and then D6–D8 migration; complete population-scale benchmarks before returning to broad M1 work.
+
+**Sequencing decision BCC147 remains controlling: adaptive/general foundation first; M1 pathway expansion remains paused.**
