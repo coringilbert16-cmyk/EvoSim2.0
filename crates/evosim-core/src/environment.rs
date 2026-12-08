@@ -390,7 +390,7 @@ pub enum PhaseVolumeCapacityStatus {
 
 /// Enclosing bounds for every mutually exclusive patch phase/space category.
 /// Zero-volume phases are allowed; no phase volume is inferred from another.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct PatchPhaseVolumeBounds {
     aqueous: NonNegativeVolumeInterval,
     mineral_solid: NonNegativeVolumeInterval,
@@ -414,21 +414,21 @@ impl PatchPhaseVolumeBounds {
         Ok(bounds)
     }
 
-    pub const fn aqueous(self) -> NonNegativeVolumeInterval { self.aqueous }
-    pub const fn mineral_solid(self) -> NonNegativeVolumeInterval { self.mineral_solid }
-    pub const fn organic_particles(self) -> NonNegativeVolumeInterval { self.organic_particles }
-    pub const fn other_occupied(self) -> NonNegativeVolumeInterval { self.other_occupied }
-    pub const fn unoccupied_non_liquid(self) -> Option<NonNegativeVolumeInterval> { self.unoccupied_non_liquid }
+    pub const fn aqueous(&self) -> NonNegativeVolumeInterval { self.aqueous }
+    pub const fn mineral_solid(&self) -> NonNegativeVolumeInterval { self.mineral_solid }
+    pub const fn organic_particles(&self) -> NonNegativeVolumeInterval { self.organic_particles }
+    pub const fn other_occupied(&self) -> NonNegativeVolumeInterval { self.other_occupied }
+    pub const fn unoccupied_non_liquid(&self) -> Option<NonNegativeVolumeInterval> { self.unoccupied_non_liquid }
     pub fn evidence(&self) -> &PatchPhaseVolumeEvidence { &self.evidence }
 
-    pub fn occupied_volume(self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
+    pub fn occupied_volume(&self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
         self.aqueous.checked_add(self.mineral_solid)
             .and_then(|sum| sum.checked_add(self.organic_particles))
             .and_then(|sum| sum.checked_add(self.other_occupied))
             .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow)
     }
 
-    pub fn represented_volume(self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
+    pub fn represented_volume(&self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
         let occupied = self.occupied_volume()?;
         match self.unoccupied_non_liquid {
             Some(unoccupied) => occupied.checked_add(unoccupied)
@@ -437,7 +437,7 @@ impl PatchPhaseVolumeBounds {
         }
     }
 
-    pub fn capacity_status(self, capacity: VolumeCubicMetre) -> Result<PhaseVolumeCapacityStatus, EnvironmentError> {
+    pub fn capacity_status(&self, capacity: VolumeCubicMetre) -> Result<PhaseVolumeCapacityStatus, EnvironmentError> {
         let total = self.represented_volume()?;
         Ok(if total.minimum().value() > capacity.value() {
             PhaseVolumeCapacityStatus::DefinitelyExceedsCapacity
@@ -1095,6 +1095,9 @@ impl fmt::Display for EnvironmentError {
             }
             Self::PhaseVolumeExceedsCapacity => {
                 f.write_str("represented patch phase volumes exceed geometric capacity")
+            },
+            Self::InvalidPhaseVolumeEvidence => {
+                f.write_str("uncertain patch phase-volume ledger requires a source reference and context")
             }
         }
     }
