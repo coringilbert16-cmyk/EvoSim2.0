@@ -2092,7 +2092,7 @@ mod tests {
             41,
             &environment,
         ).unwrap()
-            .with_profile_catalog(profile_catalog).unwrap()
+            .with_profile_catalog(profile_catalog.clone()).unwrap()
             .with_material_catalog(catalog.clone()).unwrap();
         let mut state = SimulationState::initialize(config);
         let basis = state.state_revision().clone();
