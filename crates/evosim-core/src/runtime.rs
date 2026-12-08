@@ -8,12 +8,13 @@
 use std::fmt;
 
 use crate::{
-    aggregate_chemistry::VerifiedAggregateChemicalEffect,
+    aggregate_chemistry::{AggregateChemicalOperationKind, VerifiedAggregateChemicalEffect},
+    aggregate_feasible_set::AggregateFeasibleSetError,
     d3::{D3ContractError, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
     identity::{CatalogVersionId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId},
-    material::{MaterialDefinitionError, MaterialInventoryEntry},
+    material::{MaterialCatalog, MaterialDefinitionError, MaterialInventoryEntry},
     profile::ProfileCatalog,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, FunctionalMachineryClass,
@@ -83,6 +84,42 @@ pub enum AggregateChemicalEffectResolutionError {
 impl From<TransformationOwnerResolutionError> for AggregateChemicalEffectResolutionError {
     fn from(error: TransformationOwnerResolutionError) -> Self {
         Self::Owner(error)
+    }
+}
+
+/// Fail-closed reasons why a proof-bound aggregate chemical effect cannot be
+/// staged into an isolated candidate runtime.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AggregateChemicalEffectStageError {
+    UnauthorizedDefinition,
+    MaterialCatalogVersionMismatch,
+    UnsupportedOperationKind,
+    UnsupportedSideEffects,
+    NonPointMaterialQuantity,
+    UnsupportedOutputTopology,
+    UnsupportedOutputLocation,
+    NotExactlyRepresentable,
+    OwnerResolution(AggregateChemicalEffectResolutionError),
+    Runtime(RuntimeStateError),
+}
+
+impl From<AggregateChemicalEffectResolutionError> for AggregateChemicalEffectStageError {
+    fn from(error: AggregateChemicalEffectResolutionError) -> Self {
+        Self::OwnerResolution(error)
+    }
+}
+
+impl From<RuntimeStateError> for AggregateChemicalEffectStageError {
+    fn from(error: RuntimeStateError) -> Self { Self::Runtime(error) }
+}
+
+impl From<AggregateFeasibleSetError> for AggregateChemicalEffectStageError {
+    fn from(error: AggregateFeasibleSetError) -> Self {
+        match error {
+            AggregateFeasibleSetError::NotExactlyRepresentable =>
+                Self::NotExactlyRepresentable,
+            _ => Self::NotExactlyRepresentable,
+        }
     }
 }
 
@@ -244,6 +281,113 @@ impl SimulationRuntimeState {
                 Ok(ResolvedTransformationOwner::Structure { organism, structure })
             }
         }
+    }
+
+    /// Stage a proof-bound aggregate chemical conversion into an isolated
+    /// candidate runtime. This first executable slice is deliberately narrow:
+    /// exact profile/definition and material-catalog versions, a bijective
+    /// unit-yield proof, point-valued mass ports, neutral energy, no cofactor
+    /// or phase-volume effects, and one organism R-pool destination. Outputs
+    /// remain in a bounded pool with their joint proof-derived composition.
+    pub fn stage_verified_aggregate_chemical_effect(
+        &mut self,
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_catalog: &ProfileCatalog,
+        profile_version: u32,
+        material_catalog: &MaterialCatalog,
+    ) -> Result<(), AggregateChemicalEffectStageError> {
+        let proposal = effect.proposal();
+        let definition = proposal.definition();
+
+        let authorized = profile_catalog.resolve_aggregate_chemical_effect(
+            definition.profile_id(),
+            profile_version,
+            definition.definition_id(),
+            definition.definition_version(),
+        ).is_some_and(|registered| registered == definition);
+        if !authorized {
+            return Err(AggregateChemicalEffectStageError::UnauthorizedDefinition);
+        }
+        if material_catalog.version_id() != effect.proof().catalog_version() {
+            return Err(AggregateChemicalEffectStageError::MaterialCatalogVersionMismatch);
+        }
+        if definition.operation_kind() != AggregateChemicalOperationKind::ChemicalConversion {
+            return Err(AggregateChemicalEffectStageError::UnsupportedOperationKind);
+        }
+        if proposal.energy().consumed_joules().value() != 0.0
+            || proposal.energy().produced_joules().value() != 0.0
+            || !proposal.cofactors().is_empty()
+            || !proposal.phase_volume_effects().is_empty()
+        {
+            return Err(AggregateChemicalEffectStageError::UnsupportedSideEffects);
+        }
+
+        self.resolve_aggregate_chemical_effect_owners(effect)?;
+        let derived = effect.proof().derive_exact_output_composition()?;
+        let output_pool = BoundedMixedResolutionPool::from_exact_derived_composition(&derived)
+            .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+
+        for input in proposal.inputs() {
+            if input.quantity().minimum() != input.quantity().maximum()
+                || input.quantity().minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
+            {
+                return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
+            }
+        }
+        for output in proposal.outputs() {
+            if output.quantity().minimum() != output.quantity().maximum()
+                || output.quantity().minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
+            {
+                return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
+            }
+        }
+
+        let first_output = proposal.outputs().first()
+            .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputTopology)?;
+        let output_location = first_output.accounting_location()
+            .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+        let TransformationAccountingLocation::OrganismResourcePool(resource_type) = output_location else {
+            return Err(AggregateChemicalEffectStageError::UnsupportedOutputLocation);
+        };
+        if proposal.outputs().iter().any(|output| {
+            output.accounting_location() != Some(output_location)
+                || output.owner_ref() != first_output.owner_ref()
+        }) {
+            return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
+        }
+
+        let mut candidate = self.clone();
+        for input in proposal.inputs() {
+            let location = input.accounting_location()
+                .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            candidate.apply_transformation_material_effect(
+                location,
+                input.owner_ref(),
+                input.material().material_id(),
+                input.material().material_version(),
+                input.quantity().minimum(),
+                false,
+            )?;
+        }
+
+        let (organism_id, sublocation) = first_output.owner_ref().split_once('/')
+            .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+        if sublocation != format!("R{}", resource_type.ordinal()) {
+            return Err(AggregateChemicalEffectStageError::UnsupportedOutputLocation);
+        }
+        let organism_index = candidate.organisms.iter().position(|organism|
+            organism.organism_id().as_str() == organism_id
+        ).ok_or(AggregateChemicalEffectStageError::Runtime(RuntimeStateError::OrganismNotFound))?;
+        let organism = &candidate.organisms[organism_index];
+        let next_resources = organism.materials().resources().with_pool_contents(
+            resource_type,
+            ResourcePoolContents::Bounded(output_pool),
+        )?;
+        let next_materials = organism.materials().with_resources(next_resources)?;
+        candidate.organisms[organism_index] = organism.with_materials(next_materials)?;
+
+        *self = candidate;
+        Ok(())
     }
 
     /// Resolve every proof-bound aggregate material port to its declared
