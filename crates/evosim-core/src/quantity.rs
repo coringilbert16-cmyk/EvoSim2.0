@@ -188,6 +188,132 @@ impl ConcentrationMolPerCubicMetre {
     }
 }
 
+/// Closed interval for molar concentration. Bounds use the canonical mol/m^3
+/// basis and are not interchangeable with mass concentration or activity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ConcentrationInterval {
+    minimum: ConcentrationMolPerCubicMetre,
+    maximum: ConcentrationMolPerCubicMetre,
+}
+
+impl ConcentrationInterval {
+    pub fn new(
+        minimum: ConcentrationMolPerCubicMetre,
+        maximum: ConcentrationMolPerCubicMetre,
+    ) -> Result<Self, QuantityError> {
+        if minimum.value() > maximum.value() {
+            return Err(QuantityError::InvertedInterval);
+        }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> ConcentrationMolPerCubicMetre { self.minimum }
+    pub const fn maximum(self) -> ConcentrationMolPerCubicMetre { self.maximum }
+
+    /// Derive an enclosing concentration interval from amount and volume
+    /// intervals. The lower concentration uses minimum amount / maximum
+    /// volume; the upper uses maximum amount / minimum volume. Volume must be
+    /// strictly positive throughout the interval. No free fraction or
+    /// chemical activity is inferred from total amount.
+    pub fn from_amount_and_volume_bounds(
+        amount: MaterialQuantityInterval,
+        minimum_volume: VolumeCubicMetre,
+        maximum_volume: VolumeCubicMetre,
+    ) -> Result<Self, QuantityError> {
+        let (MaterialQuantity::Amount(minimum_amount), MaterialQuantity::Amount(maximum_amount)) =
+            (amount.minimum(), amount.maximum()) else {
+                return Err(QuantityError::IncompatibleBasis);
+            };
+        if minimum_volume.value() <= 0.0
+            || maximum_volume.value() <= 0.0
+            || minimum_volume.value() > maximum_volume.value()
+        {
+            return Err(QuantityError::InvalidInterval);
+        }
+        let minimum = minimum_amount.value() / maximum_volume.value();
+        let maximum = maximum_amount.value() / minimum_volume.value();
+        Self::new(
+            ConcentrationMolPerCubicMetre::new(minimum)?,
+            ConcentrationMolPerCubicMetre::new(maximum)?,
+        )
+    }
+}
+
+/// Positive dimensionless chemical activity relative to an explicitly
+/// selected standard state. It is not a concentration and is never derived
+/// from concentration without a profile-owned activity model.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct ChemicalActivity(f64);
+
+impl ChemicalActivity {
+    pub fn new(value: f64) -> Result<Self, QuantityError> {
+        if !value.is_finite() { return Err(QuantityError::NonFinite); }
+        if value <= 0.0 { return Err(QuantityError::NonPositive); }
+        Ok(Self(value))
+    }
+
+    pub const fn value(self) -> f64 { self.0 }
+}
+
+/// Closed positive interval for a dimensionless chemical activity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ChemicalActivityInterval {
+    minimum: ChemicalActivity,
+    maximum: ChemicalActivity,
+}
+
+impl ChemicalActivityInterval {
+    pub fn new(minimum: ChemicalActivity, maximum: ChemicalActivity) -> Result<Self, QuantityError> {
+        if minimum.value() > maximum.value() { return Err(QuantityError::InvertedInterval); }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> ChemicalActivity { self.minimum }
+    pub const fn maximum(self) -> ChemicalActivity { self.maximum }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActivityGradientDirection {
+    DefinitelyInward,
+    DefinitelyOutward,
+    NoGradient,
+    Indeterminate,
+}
+
+/// Interval-valued external/internal activity gradient. Direction is only
+/// asserted when the two intervals are strictly ordered; overlapping bounds
+/// remain indeterminate rather than being collapsed to their midpoints.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ChemicalActivityGradientInterval {
+    external: ChemicalActivityInterval,
+    internal: ChemicalActivityInterval,
+}
+
+impl ChemicalActivityGradientInterval {
+    pub const fn new(
+        external: ChemicalActivityInterval,
+        internal: ChemicalActivityInterval,
+    ) -> Self { Self { external, internal } }
+
+    pub const fn external(self) -> ChemicalActivityInterval { self.external }
+    pub const fn internal(self) -> ChemicalActivityInterval { self.internal }
+
+    pub fn direction(self) -> ActivityGradientDirection {
+        if self.external.minimum().value() > self.internal.maximum().value() {
+            ActivityGradientDirection::DefinitelyInward
+        } else if self.external.maximum().value() < self.internal.minimum().value() {
+            ActivityGradientDirection::DefinitelyOutward
+        } else if self.external.minimum().value() == self.external.maximum().value()
+            && self.internal.minimum().value() == self.internal.maximum().value()
+            && self.external.minimum().value() == self.internal.minimum().value()
+        {
+            ActivityGradientDirection::NoGradient
+        } else {
+            ActivityGradientDirection::Indeterminate
+        }
+    }
+}
+
 /// Explicit basis for a material inventory quantity.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum MaterialQuantity {
