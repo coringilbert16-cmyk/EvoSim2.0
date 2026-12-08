@@ -14,7 +14,7 @@ use crate::{
     },
     quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
 };
-use std::collections::HashSet;
+use std::{collections::HashSet, sync::Arc};
 
 /// Extensible representation granularity, ordered from coarse to fine.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -362,6 +362,14 @@ impl BoundedMassRefinementProposal {
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+    pub fn partition_lineage(&self) -> Option<&BoundedAggregatePartitionLineage> { self.partition_lineage.as_deref() }
+    pub const fn partition_side(&self) -> Option<BoundedAggregatePartitionSide> { self.partition_side }
+    pub fn shares_partition_lineage_with(&self, other: &Self) -> bool {
+        match (&self.partition_lineage, &other.partition_lineage) {
+            (Some(first), Some(second)) => Arc::ptr_eq(first, second),
+            _ => false,
+        }
+    }
 }
 
 /// Persistent interval-valued mixed-resolution pool state. The constituent
@@ -449,6 +457,44 @@ impl BoundedMixedResolutionPool {
     }
 }
 
+/// Shared lineage for the two persistent aggregate destinations created by
+/// one partition. The side is stored on each destination pool, while this
+/// record pins the common source and exact complementary coefficients.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedAggregatePartitionLineage {
+    partition_id: String,
+    source_total: MaterialQuantityInterval,
+    source_unresolved_remainder: MaterialQuantityInterval,
+    first_fraction_bits: u64,
+    second_fraction_bits: u64,
+}
+
+impl BoundedAggregatePartitionLineage {
+    pub(crate) fn new(
+        partition_id: impl Into<String>,
+        source_total: MaterialQuantityInterval,
+        source_unresolved_remainder: MaterialQuantityInterval,
+        first_fraction: f64,
+        second_fraction: f64,
+    ) -> Self {
+        Self {
+            partition_id: partition_id.into(),
+            source_total,
+            source_unresolved_remainder,
+            first_fraction_bits: first_fraction.to_bits(),
+            second_fraction_bits: second_fraction.to_bits(),
+        }
+    }
+    pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub const fn source_unresolved_remainder(&self) -> MaterialQuantityInterval { self.source_unresolved_remainder }
+    pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
+    pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundedAggregatePartitionSide { First, Second }
+
 /// Coarse view retaining interval total and composition uncertainty metadata.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundedAggregatePool {
@@ -459,6 +505,8 @@ pub struct BoundedAggregatePool {
     unresolved_remainder: MaterialQuantityInterval,
     joint_composition: BoundedComposition,
     information: ResolutionInformationRecord,
+    partition_lineage: Option<Arc<BoundedAggregatePartitionLineage>>,
+    partition_side: Option<BoundedAggregatePartitionSide>,
 }
 impl BoundedAggregatePool {
     /// Construct one destination aggregate after a validated partition. The
@@ -470,19 +518,11 @@ impl BoundedAggregatePool {
         characterization: CompositionCharacterization,
         joint_composition: BoundedComposition,
         evidence: CompositionEvidence,
-        source_information: &ResolutionInformationRecord,
+        information: ResolutionInformationRecord,
         identified_constituent_count: usize,
+        partition_lineage: Arc<BoundedAggregatePartitionLineage>,
+        partition_side: BoundedAggregatePartitionSide,
     ) -> Self {
-        let information = ResolutionInformationRecord::new(
-            source_information.source_resolution(),
-            source_information.target_resolution(),
-            identified_constituent_count,
-            unresolved_remainder,
-            characterization,
-            source_information.identity_availability(),
-            source_information.effect(),
-            evidence.clone(),
-        ).with_previous(Some(source_information.clone()));
         Self {
             total,
             characterization,
@@ -491,6 +531,8 @@ impl BoundedAggregatePool {
             unresolved_remainder,
             joint_composition,
             information,
+            partition_lineage: Some(partition_lineage),
+            partition_side: Some(partition_side),
         }
     }
 
