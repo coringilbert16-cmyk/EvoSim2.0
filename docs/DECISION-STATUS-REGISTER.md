@@ -1850,3 +1850,8 @@ The active run may now retain an explicit `AdaptiveResolutionPolicy` through `Si
 ## ARF-1 state/process policy ownership follow-through — 2026-12-08
 
 A state-level policy override can now be retained through `SimulationConfig`/`SimulationState` and survives SimulationSnapshot schema v3. A process-level override is retained directly on `ProcessExecution`. The new process resolver applies run → state → process in order and preserves the no-widening/no-reenable rule. Exact code head `87a89803e5a866d807d0507c716184c944f03bb9` passed CI [48182669278](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182669278). Remaining: route every adaptive operation through the resolver and integrate process execution history into durable snapshot/recovery semantics.
+
+
+## ARF-1 policy-enforced candidate API checkpoint — 2026-12-08
+
+SimulationState now exposes candidate-stage entry points for bounded refinement, identified refinement, mixed coarsening and identified coarsening. They require the exact ProcessExecution and resolve the pinned run policy plus retained state/process overrides before delegating to snapshot-pinned runtime candidate builders. A regression verifies missing run policy blocks adaptive candidate staging. Exact code head `a4659c5df16c0232d7807817c3db13cb3145693a` passed CI [48183221184](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183221184). This establishes the authoritative path; migration of all production call sites and durable process-history recovery remain open.
