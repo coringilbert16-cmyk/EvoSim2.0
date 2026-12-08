@@ -9,7 +9,7 @@ use crate::{
     identity::{BoundaryDefinitionId, OrganismId, PatchId, WorldId},
     material::MaterialInventoryEntry,
     quantity::{
-        AreaSquareMetre, LengthMetre, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
+        AreaSquareMetre, LengthMetre, MaterialQuantity, NonNegativeVolumeInterval, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
 };
 use std::collections::{HashMap, HashSet};
@@ -356,6 +356,73 @@ impl PatchPhaseVolumes {
     }
 }
 
+/// Whether an interval-valued phase-volume ledger is guaranteed to fit
+/// the geometric patch capacity or remains possible but not guaranteed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseVolumeCapacityStatus {
+    GuaranteedWithinCapacity,
+    PotentiallyExceedsCapacity,
+    DefinitelyExceedsCapacity,
+}
+
+/// Enclosing bounds for every mutually exclusive patch phase/space category.
+/// Zero-volume phases are allowed; no phase volume is inferred from another.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PatchPhaseVolumeBounds {
+    aqueous: NonNegativeVolumeInterval,
+    mineral_solid: NonNegativeVolumeInterval,
+    organic_particles: NonNegativeVolumeInterval,
+    other_occupied: NonNegativeVolumeInterval,
+    unoccupied_non_liquid: Option<NonNegativeVolumeInterval>,
+}
+
+impl PatchPhaseVolumeBounds {
+    pub fn new(
+        aqueous: NonNegativeVolumeInterval,
+        mineral_solid: NonNegativeVolumeInterval,
+        organic_particles: NonNegativeVolumeInterval,
+        other_occupied: NonNegativeVolumeInterval,
+        unoccupied_non_liquid: Option<NonNegativeVolumeInterval>,
+    ) -> Result<Self, EnvironmentError> {
+        let bounds = Self { aqueous, mineral_solid, organic_particles, other_occupied, unoccupied_non_liquid };
+        bounds.represented_volume()?;
+        Ok(bounds)
+    }
+
+    pub const fn aqueous(self) -> NonNegativeVolumeInterval { self.aqueous }
+    pub const fn mineral_solid(self) -> NonNegativeVolumeInterval { self.mineral_solid }
+    pub const fn organic_particles(self) -> NonNegativeVolumeInterval { self.organic_particles }
+    pub const fn other_occupied(self) -> NonNegativeVolumeInterval { self.other_occupied }
+    pub const fn unoccupied_non_liquid(self) -> Option<NonNegativeVolumeInterval> { self.unoccupied_non_liquid }
+
+    pub fn occupied_volume(self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
+        self.aqueous.checked_add(self.mineral_solid)
+            .and_then(|sum| sum.checked_add(self.organic_particles))
+            .and_then(|sum| sum.checked_add(self.other_occupied))
+            .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow)
+    }
+
+    pub fn represented_volume(self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
+        let occupied = self.occupied_volume()?;
+        match self.unoccupied_non_liquid {
+            Some(unoccupied) => occupied.checked_add(unoccupied)
+                .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow),
+            None => Ok(occupied),
+        }
+    }
+
+    pub fn capacity_status(self, capacity: VolumeCubicMetre) -> Result<PhaseVolumeCapacityStatus, EnvironmentError> {
+        let total = self.represented_volume()?;
+        Ok(if total.minimum().value() > capacity.value() {
+            PhaseVolumeCapacityStatus::DefinitelyExceedsCapacity
+        } else if total.maximum().value() <= capacity.value() {
+            PhaseVolumeCapacityStatus::GuaranteedWithinCapacity
+        } else {
+            PhaseVolumeCapacityStatus::PotentiallyExceedsCapacity
+        })
+    }
+}
+
 fn validate_phase_material_partition(
     aggregate: &[MaterialInventoryEntry],
     allocations: &[PhaseMaterialInventoryEntry],
@@ -401,6 +468,7 @@ pub struct Patch {
     material_inventories: Vec<MaterialInventoryEntry>,
     conditions: EnvironmentalConditions,
     phase_volumes: Option<PatchPhaseVolumes>,
+    phase_volume_bounds: Option<PatchPhaseVolumeBounds>,
     phase_material_inventories: Option<Vec<PhaseMaterialInventoryEntry>>,
 }
 
@@ -423,6 +491,7 @@ impl Patch {
             material_inventories,
             conditions,
             phase_volumes: None,
+            phase_volume_bounds: None,
             phase_material_inventories: None,
         })
     }
@@ -442,10 +511,22 @@ impl Patch {
     /// the patch is admitted to a World with known geometry.
     pub fn with_phase_volumes(mut self, phase_volumes: PatchPhaseVolumes) -> Self {
         self.phase_volumes = Some(phase_volumes);
+        self.phase_volume_bounds = None;
+        self
+    }
+
+    /// Attach interval-valued phase-volume source evidence. Exact point-valued
+    /// phase volumes are cleared so the two representations cannot conflict.
+    pub fn with_phase_volume_bounds(mut self, bounds: PatchPhaseVolumeBounds) -> Self {
+        self.phase_volumes = None;
+        self.phase_volume_bounds = Some(bounds);
         self
     }
     pub const fn phase_volumes(&self) -> Option<&PatchPhaseVolumes> {
         self.phase_volumes.as_ref()
+    }
+    pub const fn phase_volume_bounds(&self) -> Option<&PatchPhaseVolumeBounds> {
+        self.phase_volume_bounds.as_ref()
     }
 
     /// Attach a complete, explicit partition of every aggregate material
@@ -484,6 +565,7 @@ impl Patch {
             self.conditions,
         )?;
         replacement.phase_volumes = self.phase_volumes;
+        replacement.phase_volume_bounds = self.phase_volume_bounds;
         if let Some(allocations) = self.phase_material_inventories {
             replacement = replacement.with_phase_material_inventories(allocations)?;
         }
@@ -806,6 +888,12 @@ impl World {
             geometry.patch_center(patch.coordinate())?;
             if let Some(phase_volumes) = patch.phase_volumes() {
                 if phase_volumes.represented_volume()?.value() > geometry.patch_volume().value() {
+                    return Err(EnvironmentError::PhaseVolumeExceedsCapacity);
+                }
+            }
+            if let Some(bounds) = patch.phase_volume_bounds() {
+                if bounds.capacity_status(geometry.patch_volume())?
+                    == PhaseVolumeCapacityStatus::DefinitelyExceedsCapacity {
                     return Err(EnvironmentError::PhaseVolumeExceedsCapacity);
                 }
             }
