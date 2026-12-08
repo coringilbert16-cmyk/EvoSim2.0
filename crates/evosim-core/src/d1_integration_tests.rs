@@ -2408,7 +2408,7 @@ fn public_d5_murI_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomicall
             "d-glutamate-out", format!("{ORGANISM}/products"), d_glutamate, quantity,
         ).unwrap()],
         vec![
-            TransformationConstituentBalance::new("C", quantity, MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
             TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap())).unwrap(),
             TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
             TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
