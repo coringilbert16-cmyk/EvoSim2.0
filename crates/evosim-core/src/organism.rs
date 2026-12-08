@@ -2514,6 +2514,43 @@ mod tests {
     }
 
     #[test]
+    fn uncertain_cytosol_free_amount_must_be_backed_by_exact_r6_version_and_upper_bound() {
+        let profile = ProfileId::new("profile:cytosol-r6-bounds").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let make_cytosol = |maximum| {
+            let amount = MaterialQuantityInterval::new(
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+            ).unwrap();
+            let entry = CytosolicFreeSubstrateBoundsEntry::new(
+                glucose.clone(), 1, amount, cytosol_provenance(&profile, "mol"), &profile,
+            ).unwrap();
+            OrganismCytosolState::new_with_interval_bounds(
+                profile.clone(),
+                VolumeInterval::new(VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap()).unwrap(),
+                cytosol_provenance(&profile, "m^3"), vec![entry],
+            ).unwrap()
+        };
+        let r6 = ResourcePoolContents::Present(vec![entry(
+            "material:glucose", 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        )]);
+        assert_eq!(make_cytosol(2.0).validate_interval_bounds_against_r6(&r6), Ok(()));
+        assert_eq!(
+            make_cytosol(2.01).validate_interval_bounds_against_r6(&r6),
+            Err(CytosolStateError::FreeSubstrateExceedsR6),
+        );
+        let wrong_version = ResourcePoolContents::Present(vec![entry(
+            "material:glucose", 2,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+        )]);
+        assert_eq!(
+            make_cytosol(1.5).validate_interval_bounds_against_r6(&wrong_version),
+            Err(CytosolStateError::SubstrateNotBackedByR6),
+        );
+    }
+
+    #[test]
     fn cytosol_decrement_updates_exact_material_version_without_underflow() {
         let profile = ProfileId::new("profile:cytosol-decrement").unwrap();
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
