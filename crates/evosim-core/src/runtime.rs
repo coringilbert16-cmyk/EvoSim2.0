@@ -570,7 +570,7 @@ impl SimulationRuntimeState {
         let organism = self.organisms[index].clone();
         let reserve = organism.materials().d3_gradient_energy_reserve()
             .ok_or(RuntimeStateError::D3GradientReserveMissing)?;
-        if !reserve.supports(organism_id, contract, expected_snapshot) {
+        if !reserve.supports(organism_id, contract) {
             return Err(RuntimeStateError::D3GradientReserve(D3ContractError::DrivingForceNotExecutionReady));
         }
         let work = gradient.available_work_for_export(contract, expected_snapshot, proton_amount)
