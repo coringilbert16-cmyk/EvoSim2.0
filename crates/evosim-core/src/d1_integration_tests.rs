@@ -2533,7 +2533,11 @@ fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomical
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.transactions().transactions().len(), 2);
     let organism = &fixture.state.runtime_state().organisms()[0];
-    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
+    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
+        panic!("D5 glutamate racemization preserves the other acquired amino-acid source");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), L_ASPARTATE);
     let products = organism.materials().product_inventory().contents();
     let OrganismProductInventoryContents::Present(products) = products else {
         panic!("D5 racemization credits one D-glutamate product inventory");
