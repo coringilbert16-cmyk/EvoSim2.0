@@ -3100,6 +3100,40 @@ mod tests {
         assert_eq!(versioned.revision(), &basis);
         assert!(versioned.transactions().transactions().is_empty());
 
+        assert!(matches!(
+            versioned.commit_bounded_resource_pool_partition_candidate(
+                &basis, resulting.clone(), candidate.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::FunctionalProteins,
+                &profile_catalog, &catalog_version, 2,
+                &mut rejected_request, &mut rejected_execution, transaction.clone(),
+            ),
+            Err(BoundedPoolPartitionCommitError::ProfileVersionNotPinned)
+        ));
+        let (forged_candidate, _, _) = versioned.stage_bounded_resource_pool_partition_candidate(
+            &basis, &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            "partition:bcc161-commit-01", 0.4,
+        ).unwrap();
+        assert!(matches!(
+            versioned.commit_bounded_resource_pool_partition_candidate(
+                &basis, resulting.clone(), forged_candidate, &organism_id,
+                InternalResourceType::UsableCarbohydrates,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::FunctionalProteins,
+                &profile_catalog, &catalog_version, 1,
+                &mut rejected_request, &mut rejected_execution, transaction.clone(),
+            ),
+            Err(BoundedPoolPartitionCommitError::TypedRecordMismatch)
+        ));
+        assert_eq!(versioned.revision(), &basis);
+        assert!(versioned.transactions().transactions().is_empty());
+        assert!(rejected_request.outcome_history().is_empty());
+        assert!(rejected_execution.events().is_empty());
+
         versioned.commit_bounded_resource_pool_partition_candidate(
             &basis, resulting.clone(), candidate, &organism_id,
             InternalResourceType::UsableCarbohydrates,
