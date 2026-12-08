@@ -271,8 +271,12 @@ impl BoundedMaterialAllocation {
 /// Explicit operational identity state after a resolution transition.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResolutionIdentityAvailability {
+    /// Exact identities and quantities are represented; operation-specific
+    /// eligibility, ownership and conservation checks still apply.
     IdentifiedConstituentsAddressable,
+    /// Identities are jointly bounded; individual marginal maxima are not spendable.
     JointlyBoundedConstituentsNonOperational,
+    /// Identities survive only as aggregate composition evidence, not as transaction inputs.
     AggregateCompositionOnly,
 }
 
