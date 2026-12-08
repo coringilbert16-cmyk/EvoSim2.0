@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::fmt;
 
 use crate::identity::{
-    OperationRequestId, ProfileId, SnapshotId, TransactionId, TransformationDefinitionId,
+    OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
