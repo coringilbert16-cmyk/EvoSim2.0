@@ -340,7 +340,7 @@ impl ResolutionInformationRecord {
             self.source_resolution, self.target_resolution, count,
             self.unresolved_remainder, self.characterization,
             self.identity_availability, self.effect, self.evidence.clone(),
-        )
+        ).with_previous(self.previous.as_deref().cloned())
     }
 }
 
