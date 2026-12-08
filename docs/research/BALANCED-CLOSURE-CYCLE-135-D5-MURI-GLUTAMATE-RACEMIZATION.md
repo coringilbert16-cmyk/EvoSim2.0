@@ -32,3 +32,8 @@ This is a D5 mechanism-level vertical slice, not closure of the complete M1 PG r
 ## BCC136 companion route
 
 The selected PG chemistry also requires D-aspartate for its L-Lys bridge. BCC136 implements the cofactor-independent RacD L-Asp→D-Asp processing step; the downstream ATP-dependent AslA ligation is separate D6 work. See [BCC136](BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
+
+
+## BCC137 connected-source regression
+
+BCC137 connects this D5 MurI processing operation to a preceding D4 environmental L-glutamate acquisition in one public SimulationState run. The exact L-form credited by D4 is consumed by D5 in the next state revision; D-glutamate product and elemental balance are verified. See [BCC137](BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
