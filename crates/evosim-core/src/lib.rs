@@ -24,6 +24,7 @@ pub mod orthophosphate;
 pub mod pg_chemistry;
 pub mod pg_pathway;
 pub mod quantity;
+pub mod resolution;
 pub mod runtime;
 pub mod transaction;
 pub mod target_demand;
