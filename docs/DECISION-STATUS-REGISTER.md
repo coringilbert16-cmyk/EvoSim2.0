@@ -1845,3 +1845,8 @@ A proof-bound aggregate conversion proposal with a non-zero energy debit is now 
 ## ARF-1 adaptive policy ownership checkpoint — 2026-12-08
 
 The active run may now retain an explicit `AdaptiveResolutionPolicy` through `SimulationConfig` and `SimulationState`; snapshots persist it under schema version 3. State/process override resolution inherits unspecified fields, permits narrowing only, and rejects any attempt to widen run bounds or re-enable disabled refinement/coarsening. Tests cover nested overlays and snapshot round-trip. Exact commit `48decf6ed4829e58882368792b69ada5ea9a96b2` passed CI [48182073445](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182073445). This is a partial ARF-1 closure only: persistent override ownership at individual states/process definitions and routing all adaptive operations through the run resolver remain open.
+
+
+## ARF-1 state/process policy ownership follow-through — 2026-12-08
+
+A state-level policy override can now be retained through `SimulationConfig`/`SimulationState` and survives SimulationSnapshot schema v3. A process-level override is retained directly on `ProcessExecution`. The new process resolver applies run → state → process in order and preserves the no-widening/no-reenable rule. Exact code head `87a89803e5a866d807d0507c716184c944f03bb9` passed CI [48182669278](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182669278). Remaining: route every adaptive operation through the resolver and integrate process execution history into durable snapshot/recovery semantics.
