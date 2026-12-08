@@ -209,11 +209,12 @@ mod tests {
     fn bounded_aggregate_fixture() -> BoundedAggregatePool {
         use crate::{
             identity::{CatalogVersionId, MaterialDefinitionId},
-            material::{BoundedConstituentFraction, BoundedMassFraction, MaterialCatalog, MaterialDefinition},
+            material::{MaterialCatalog, MaterialDefinition},
             quantity::MassKg,
             resolution::{
                 AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedComposition,
-                BoundedMixedResolutionPool, CompositionEvidence, ResolutionLevel,
+                BoundedConstituentFraction, BoundedMassFraction, BoundedMixedResolutionPool,
+                CompositionEvidence, ResolutionLevel,
             },
         };
         let a = MaterialDefinitionId::new("test.partition.a").unwrap();
