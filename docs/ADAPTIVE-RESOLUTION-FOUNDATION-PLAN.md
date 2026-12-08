@@ -258,3 +258,16 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 
 
 **Post-merge confirmation:** `implementation/step-0-foundation` is green on merge commit `a40d7e641a42b0ec18b38a53ccac0f3be7ea7325` ([CI 48095003622](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48095003622), Rust engine + GUI).
+
+
+## Transformation minimum-resolution contract — ARF-3 first slice (2026-12-08)
+
+**Implementation:** [PR #18](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/18), pending CI.
+
+- Every material-specific input port now declares a `TransformationResolutionRequirement`: minimum resolution level plus behavior when the state is too coarse. Existing constructors conservatively default to `IdentifiedMaterial` with `RequireRefinement`.
+- The shared transformation evaluator checks the exact input material ID/version against the organism's authoritative R-pool state. An identified entry in a mixed pool is usable while the unknown remainder remains untouched. An aggregate with a known constituent defers and requests refinement; an unknown constituent defers without guessing; an explicitly absent substrate is infeasible.
+- Detailed-chemical requirements defer because this implementation does not yet expose a validated detailed-species inventory/ledger contract.
+- Runtime staging independently enforces the same input resolution requirement before applying effects, so direct staging cannot bypass the evaluator. Rejected staging leaves candidate state unchanged.
+- Current port effects remain material-specific. This increment does **not** claim aggregate-native transformation execution; that requires a distinct aggregate effect/ledger representation and proven conservation semantics.
+
+**Remaining ARF-3:** aggregate-native effect/ledger contract for operations proven safe at aggregate resolution; output-side resolution requirements; process-level resolution declarations across all D1–D8 routes; transaction tests across mixed and aggregate owners. Do not label ARF-3 complete until those behaviors are implemented and verified.
