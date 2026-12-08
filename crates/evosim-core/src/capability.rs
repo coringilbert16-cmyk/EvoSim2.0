@@ -510,6 +510,33 @@ impl SnapshotBoundInternalFreeSubstrate {
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
+/// Internal interval-valued free-substrate evidence pinned to one runtime
+/// snapshot and derived from the organism-owned cytosol interval state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SnapshotBoundInternalFreeSubstrateInterval {
+    organism_id: OrganismId,
+    snapshot_revision: SnapshotId,
+    state: CompartmentFreeSubstrateIntervalState,
+}
+
+impl SnapshotBoundInternalFreeSubstrateInterval {
+    pub fn new(
+        organism_id: OrganismId,
+        cytosol: &OrganismCytosolState,
+        snapshot_revision: SnapshotId,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        let state = cytosol.free_substrate_interval_state(material_id, material_version)
+            .ok_or(CapabilityDefinitionError::InternalSubstrateUnresolved)?;
+        Ok(Self { organism_id, snapshot_revision, state })
+    }
+
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
+    pub fn state(&self) -> &CompartmentFreeSubstrateIntervalState { &self.state }
+}
+
 /// Paired external/internal free-substrate observations for one material
 /// identity/version and profile. A concentration difference is not by itself
 /// a complete chemical-activity or transporter response law.
