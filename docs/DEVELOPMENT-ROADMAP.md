@@ -1487,3 +1487,12 @@ BCC139 verification: CI #47953783142 passed formatting, Clippy, 358 workspace te
 ### BCC140 — D3 atomic export evidence gate
 
 The D3 atomic commit now requires an execution-ready profile-scoped contract, matching transformation profile, and exact required capability ID/version. Provisional/unresolved transporter, coupling ratio, outward gradient direction or response-law evidence is rejected before staging; regression verifies no state or request-history mutation. Existing runtime integration verifies lactate + proton transfer to one local aqueous patch and finite snapshot-bound gradient-energy debit in one atomic transaction. CI #47955340305 passed formatting, Clippy, 359 workspace tests and GUI typecheck/build. Synthetic test evidence/quantities only; M1 transporter, ratio, response law, gradient potential, reserve initialization/quantity and sustainable capacity remain open. See [BCC140](research/BALANCED-CLOSURE-CYCLE-140-D3-ATOMIC-EXPORT-EVIDENCE-GATE.md).
+
+
+## Adaptive-resolution foundation — 2026-12-08
+
+**Approved direction:** adaptive, mixed-resolution representation; pause broad chemical-species expansion; establish conservative aggregate/refinement compatibility; integrate R1–R10 and migrate D1–D8 incrementally; stress-test with detailed Glm chemistry; benchmark population scale. This is a staged refactor, not a wholesale M1 rewrite.
+
+**Canonical plan and acceptance checklist:** [Adaptive-Resolution Foundation Plan](ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md). **Execution tracker:** [GitHub Issue #14](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/14).
+
+**Status:** planning/documentation established; adaptive-resolution runtime contract, refinement/coarsening implementation, transformation compatibility, migration and performance gates remain NOT STARTED / NOT VERIFIED. Begin at ARF-1 and the smallest ARF-2 vertical slice. Do not mark tasks complete without source, test and CI evidence.
