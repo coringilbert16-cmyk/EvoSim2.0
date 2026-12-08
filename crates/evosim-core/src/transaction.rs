@@ -176,6 +176,7 @@ pub struct BoundedPoolTransferRecord {
 }
 
 impl BoundedPoolTransferRecord {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         organism_id: impl Into<String>,
         source_resource_ordinal: u8,
