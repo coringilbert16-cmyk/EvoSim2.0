@@ -1437,3 +1437,8 @@ Added a shared target-demand accounting function that computes the positive envi
 ### BCC132 — Cross-domain exact-form demand aggregation
 
 Added aggregation of approved/derived constituent material + required-amount slots across R3, PG and membrane domains. Identical material ID/version demand is summed with checked arithmetic; L/D forms and distinct versions remain separate. Missing/unresolved pairs, mixed bases and overflow fail closed. Regression confirms shared L-alanine demand combines across R3+PG while D-alanine remains separate. CI #47950031659 passed formatting, Clippy, 347 workspace tests and GUI typecheck/build. This is not yet bound to a complete M1 profile or source-set/runtime D4 route. See [BCC132](research/BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
+
+
+### BCC133 — Demand-to-source-deficit integration
+
+Connected cross-domain target-demand aggregation to exact-form environmental source deficit derivation. The profile declaration now computes positive deficits only after every demanded material has an explicit compatible T0/internal-supply record; missing records, duplicates, mixed bases and overflow fail closed. Regression exercises distinct L- and D-alanine deficits. CI #47950259883 passed 348 workspace tests, Clippy, formatting and GUI typecheck/build. Actual M1 demand and organism inventory bindings plus D4 source-specific routes remain open.
