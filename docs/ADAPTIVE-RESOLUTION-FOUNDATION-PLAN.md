@@ -871,3 +871,12 @@ Rebuilding each output from marginal intervals alone would create an outer appro
 2. explicitly constrain the first executable operation class to mappings proven exactly representable by the current bounded-simplex pool.
 
 No runtime mutation or transaction integration has been implemented. The design choice is open; do not commit aggregate chemistry until this representation boundary is resolved.
+
+
+## BCC162 typed owner-location checkpoint — 2026-12-08
+
+The BCC162 material ports now carry an optional typed `TransformationAccountingLocation` in addition to the opaque owner reference. Proof binding fails closed with `MissingAccountingLocation` unless every nonzero input and output port declares its inventory domain. This prevents a proof-bound proposal from reaching a later runtime stage with an owner string but no authoritative owner class/location contract.
+
+Tests cover the successful typed-location binding path and rejection when any port omits its accounting location. Exact commit `a5eb4dd3c06eb37ffee2118a7da03d9df1da7501` passed both push and pull-request CI: Rust engine and GUI typecheck/build (runs [48167802211](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48167802211) and [48167818176](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48167818176)).
+
+**Still not executable:** typed locations are not yet resolved against a candidate runtime, and no aggregate material/cofactor/energy/phase-volume effects are staged. Run-pinned profile/catalog authorization, exact derived-joint-feasible-set representation, complete side-effect validation, atomic publication, stale-state rejection and rollback remain open. The runtime representation gate remains hard: do not reconstruct outputs from independent marginal intervals.
