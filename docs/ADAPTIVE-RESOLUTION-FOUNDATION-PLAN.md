@@ -748,3 +748,12 @@ Source audit is recorded in [docs/design/BCC161-AGGREGATE-NATIVE-TRANSACTION-DES
 The first vertical slice is deliberately restricted to a composition-preserving aggregate partition: one source aggregate is divided between two explicit destinations using an operation-owned exact partition coefficient and complement, applied uniformly to every represented constituent and unresolved remainder. Both outputs must share a source/partition lineage so their intervals remain correlated; their marginal bounds cannot be spent independently. This is an accounting/transaction primitive, not a biological reaction or metabolism claim. Count-basis splits that cannot remain integral reject. The first slice has an explicit neutral ATP effect.
 
 **Implementation status:** design checkpoint committed on `implementation/bcc161-aggregate-native-effects` as `9c71617cc2046240fa8eda65b36dc29f97feb665`. Rust implementation and CI are not yet complete. Next: implement the typed pure proposal and shared lineage first, then candidate staging, transaction attachment, and positive/negative tests. Glm remains blocked until BCC161 passes exact-head and post-merge validation.
+
+
+### BCC161 branch reconciliation audit — 2026-12-08
+
+The separate `implementation/bcc161-aggregate-native-effects-ledgers` branch was inspected. It is seven commits ahead of common ancestor `12b7d18937292f4ee1b8716c1a71e073612c82ef`, while the current foundation has advanced two commits beyond that ancestor. The branch is diverged and must not be merged as-is.
+
+Its unique implementation adds a typed indivisible aggregate-pool transfer snapshot and specialized commit validator. This is not the required BCC161 two-destination aggregate-native effect/partition: it does not supply shared partition lineage or aggregate material disposition/conservation ledgers. The current foundation already has BCC155 bounded whole-pool transfer evidence. Therefore retain the branch for reference, avoid duplicating whole-pool transfer infrastructure, and selectively port only independently justified invariants if later tests show a gap.
+
+**Current BCC161 status remains OPEN — design complete, aggregate partition implementation not yet present.** Next implementation must start from the current foundation head and add the pure typed partition proposal/shared lineage, candidate staging, transaction attachment, and fail-closed tests. Glm remains gated on exact-head and post-merge CI. The tldraw connection was unavailable during this audit; no board synchronization is claimed.
