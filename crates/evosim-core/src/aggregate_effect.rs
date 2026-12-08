@@ -16,7 +16,7 @@ use crate::{
     identity::{InvalidId, SnapshotId},
     material::CompositionCharacterization,
     quantity::{MaterialQuantityInterval, QuantityError},
-    resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
+    resolution::{BoundedAggregatePartitionLineage, BoundedAggregatePartitionSide, BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
     transaction::{
         AggregatePartitionRecord, AtomicCommitError, Transaction, VersionedState,
     },
@@ -46,24 +46,7 @@ impl AggregatePartitionId {
 /// Stable statement of the common source and complementary split. Both
 /// outputs carry the same shared lineage object, not independently generated
 /// records that could drift apart.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AggregatePartitionLineage {
-    partition_id: AggregatePartitionId,
-    source_total: MaterialQuantityInterval,
-    source_unresolved_remainder: MaterialQuantityInterval,
-    first_fraction: f64,
-    second_fraction: f64,
-}
-
-impl AggregatePartitionLineage {
-    pub fn partition_id(&self) -> &AggregatePartitionId { &self.partition_id }
-    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
-    pub const fn source_unresolved_remainder(&self) -> MaterialQuantityInterval {
-        self.source_unresolved_remainder
-    }
-    pub const fn first_fraction(&self) -> f64 { self.first_fraction }
-    pub const fn second_fraction(&self) -> f64 { self.second_fraction }
-}
+pub use crate::resolution::BoundedAggregatePartitionLineage as AggregatePartitionLineage;
 
 /// Which side of the same partition a destination represents.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -156,13 +139,10 @@ impl AggregatePartitionProposal {
         let first_remainder = scale_interval(source_remainder, first_fraction)?;
         let second_remainder = scale_interval(source_remainder, second_fraction)?;
 
-        let lineage = Arc::new(AggregatePartitionLineage {
-            partition_id,
-            source_total,
-            source_unresolved_remainder: source_remainder,
-            first_fraction,
-            second_fraction,
-        });
+        let lineage = Arc::new(BoundedAggregatePartitionLineage::new(
+            partition_id.as_str(), source_total, source_remainder,
+            first_fraction, second_fraction,
+        ));
 
         let make_destination = |side, total, unresolved_remainder| {
             AggregatePartitionDestination {
@@ -172,7 +152,9 @@ impl AggregatePartitionProposal {
                 characterization: source.characterization(),
                 joint_composition: source.joint_composition().clone(),
                 evidence: source.evidence().clone(),
-                information: source.information().clone(),
+                information: source.information().partitioned_with_remainder(
+                    unresolved_remainder, source.identified_constituent_count(),
+                ),
                 lineage: Arc::clone(&lineage),
             }
         };
@@ -323,8 +305,10 @@ impl AggregatePoolOwnerRegistry {
             proposal.first.characterization(),
             proposal.first.joint_composition().clone(),
             proposal.first.evidence().clone(),
-            proposal.first.information(),
+            proposal.first.information().clone(),
             proposal.source.identified_constituent_count(),
+            Arc::clone(&proposal.first.lineage),
+            BoundedAggregatePartitionSide::First,
         );
         let second_pool = BoundedAggregatePool::from_partitioned_parts(
             proposal.second.total(),
@@ -332,8 +316,10 @@ impl AggregatePoolOwnerRegistry {
             proposal.second.characterization(),
             proposal.second.joint_composition().clone(),
             proposal.second.evidence().clone(),
-            proposal.second.information(),
+            proposal.second.information().clone(),
             proposal.source.identified_constituent_count(),
+            Arc::clone(&proposal.second.lineage),
+            BoundedAggregatePartitionSide::Second,
         );
         let record = AggregatePartitionRecord::new(
             source_owner_reference,
@@ -577,6 +563,11 @@ mod tests {
         assert!((second_remainder.value() - 0.75).abs() < 1.0e-12);
         assert_eq!(first.joint_composition(), second.joint_composition());
         assert_eq!(first.evidence(), second.evidence());
+        assert!(first.shares_partition_lineage_with(second));
+        assert_eq!(first.partition_side(), Some(BoundedAggregatePartitionSide::First));
+        assert_eq!(second.partition_side(), Some(BoundedAggregatePartitionSide::Second));
+        assert_eq!(first.information().unresolved_remainder(), first.unresolved_remainder());
+        assert_eq!(second.information().unresolved_remainder(), second.unresolved_remainder());
     }
 
     #[test]
