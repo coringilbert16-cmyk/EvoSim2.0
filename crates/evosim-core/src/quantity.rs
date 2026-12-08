@@ -294,6 +294,39 @@ impl MaterialQuantityInterval {
 
     pub const fn minimum(self) -> MaterialQuantity { self.minimum }
     pub const fn maximum(self) -> MaterialQuantity { self.maximum }
+
+    /// Propagate a nonnegative dimensionless allocation interval through an
+    /// absolute quantity interval. Since all supported quantities are
+    /// nonnegative, the extrema are monotonic and require no sign branching.
+    /// This does not assert that the allocation fractions across constituents
+    /// sum to one; that is a separate composition-level constraint.
+    pub fn checked_scale_fraction_interval(
+        self,
+        minimum_fraction: f64,
+        maximum_fraction: f64,
+    ) -> Result<Self, QuantityError> {
+        if !minimum_fraction.is_finite()
+            || !maximum_fraction.is_finite()
+            || minimum_fraction < 0.0
+            || maximum_fraction > 1.0
+            || minimum_fraction > maximum_fraction
+        {
+            return Err(QuantityError::InvalidFraction);
+        }
+        let minimum = self.minimum.checked_scale_fraction(minimum_fraction)?;
+        let maximum = self.maximum.checked_scale_fraction(maximum_fraction)?;
+        Self::new(minimum, maximum)
+    }
+
+    /// Conservative interval addition for independent or correlated
+    /// nonnegative quantities when no covariance information is available.
+    /// The result is the enclosing sum interval, not a probability statement.
+    pub fn checked_add(self, other: Self) -> Result<Self, QuantityError> {
+        Self::new(
+            self.minimum.checked_add(other.minimum)?,
+            self.maximum.checked_add(other.maximum)?,
+        )
+    }
 }
 
 #[cfg(test)]
@@ -514,6 +547,56 @@ mod tests {
             MaterialQuantityInterval::new(MaterialQuantity::Count(2), MaterialQuantity::Count(3)).unwrap().maximum(),
             MaterialQuantity::Count(3)
         );
+    }
+
+    #[test]
+    fn quantity_interval_allocation_propagates_bounds_conservatively() {
+        let interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(8.0).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+        ).unwrap();
+        let allocated = interval.checked_scale_fraction_interval(0.2, 0.4).unwrap();
+        assert_eq!(allocated.minimum(), MaterialQuantity::Mass(MassKg::new(1.6).unwrap()));
+        assert_eq!(allocated.maximum(), MaterialQuantity::Mass(MassKg::new(4.0).unwrap()));
+
+        let counts = MaterialQuantityInterval::new(
+            MaterialQuantity::Count(4), MaterialQuantity::Count(8),
+        ).unwrap();
+        assert_eq!(
+            counts.checked_scale_fraction_interval(0.25, 0.5).unwrap(),
+            MaterialQuantityInterval::new(MaterialQuantity::Count(1), MaterialQuantity::Count(4)).unwrap()
+        );
+    }
+
+    #[test]
+    fn quantity_interval_allocation_rejects_invalid_or_non_integral_bounds() {
+        let interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Count(1), MaterialQuantity::Count(3),
+        ).unwrap();
+        assert_eq!(interval.checked_scale_fraction_interval(0.0, 1.1), Err(QuantityError::InvalidFraction));
+        assert_eq!(interval.checked_scale_fraction_interval(0.8, 0.2), Err(QuantityError::InvalidFraction));
+        assert_eq!(interval.checked_scale_fraction_interval(f64::NAN, 1.0), Err(QuantityError::InvalidFraction));
+        assert_eq!(interval.checked_scale_fraction_interval(0.5, 0.5), Err(QuantityError::InvalidFraction));
+    }
+
+    #[test]
+    fn quantity_interval_addition_encloses_endpoint_sums_and_rejects_basis_mismatch() {
+        let a = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        ).unwrap();
+        let b = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        ).unwrap();
+        let sum = a.checked_add(b).unwrap();
+        assert_eq!(sum.minimum(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()));
+        assert_eq!(sum.maximum(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(7.0).unwrap()));
+        let mass = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(a.checked_add(mass), Err(QuantityError::IncompatibleBasis));
     }
 
     #[test]
