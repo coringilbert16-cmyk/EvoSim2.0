@@ -26,3 +26,8 @@ The test pKa values (2.15, 7.20, 12.35) are illustrative conditional inputs, not
 - Exact material-definition IDs/versions for each species and integration with D4 environmental debit/acquired-material credit remain open.
 
 This implements the speciation calculation needed for the approved orthophosphate strategy without silently choosing environmental conditions or uptake chemistry.
+
+
+## Proton-equivalent boundary
+
+The speciation state also reports the phosphate-bound proton equivalents relative to fully deprotonated PO4³-. This makes the protonation burden explicit for downstream environmental accounting. The helper does not silently debit or replenish a buffer/proton pool; the finite local buffer inventory and pH response must be reconciled by the environment model before claiming closed phosphate chemistry.
