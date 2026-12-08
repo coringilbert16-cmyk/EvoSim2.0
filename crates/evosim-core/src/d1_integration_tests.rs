@@ -4097,7 +4097,7 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
 
 
 #[test]
-fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_unknown_remainder() {
+fn integrated_d1_d2_d3_pathway_preserves_unknown_mixed_r6_remainder() {
     // One run, one founder, one environment: D1 commits identified glucose into mixed R6,
     // then D2 consumes that exact identified substrate and leaves the unknown remainder untouched.
     let mut fixture = fixture_with_mixed_r6_and_d3();
@@ -4369,7 +4369,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
     assert_eq!(
         final_patch.material_inventories().iter()
             .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
-        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap()),
     );
     assert_eq!(
         final_patch.material_inventories().iter()
