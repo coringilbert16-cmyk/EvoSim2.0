@@ -568,7 +568,7 @@ impl MixedResolutionPool {
             identified.len(), remainder_interval, characterization,
             ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
             ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
-        ).with_previous(self.information.clone());
+        );
         Ok(Self { identified, unresolved_remainder, evidence, characterization, information })
     }
 
@@ -908,7 +908,7 @@ impl AdaptiveMaterialPool {
             unresolved_interval, composition.characterization(),
             ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
             ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
-        );
+        ).with_previous(self.information.clone());
         Ok(MassRefinementProposal {
             source_total: self.total_quantity,
             allocations,
