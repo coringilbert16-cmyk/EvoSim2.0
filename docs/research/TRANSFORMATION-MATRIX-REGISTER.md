@@ -5297,3 +5297,5 @@ The PG identity register now pins Rhea/CHEBI participant identities, formulae an
 ### BCC144 — production Glm species catalog
 
 Added `crates/evosim-core/src/pg_chemistry.rs`: 12 production chemical material definitions for the GlmS/GlmM/GlmU participant set, each with exact ChEBI identity, formula, formal charge and elemental stoichiometry. A catalog-extension function composes them into an existing material catalog using a caller-pinned new catalog version and rejects duplicates. Tests are authored for metadata, exact version resolution and catalog extension; CI is pending. This is production identity representation, not executable D6 flux. No selected run profile, pH/speciation mapping, transformation definitions, source/coproduct routes or kinetic laws have been connected.
+
+**Verification:** implementation commit `0e0129cd9b4f68a0cec663061af57657eab10940` passed exact-commit CI run `48075553361` (workflow #2953); both Rust engine and GUI typecheck/build jobs succeeded. This verifies the new catalog code/tests under repository CI only.
