@@ -232,10 +232,15 @@ impl D3GradientEnergyReserve {
         contract: &D3ProtonCoupledExportContract,
         snapshot_id: &SnapshotId,
     ) -> bool {
+        // The reserve is persistent organism-owned energy state. Its balance
+        // survives unrelated committed transactions; the enclosing versioned
+        // SimulationState provides concurrency protection. Unlike the
+        // electrochemical gradient measurement, the reserve is not a
+        // snapshot-specific observation and must not become unusable after D1/D2.
+        let _ = snapshot_id;
         &self.organism_id == organism_id
             && &self.profile_id == contract.profile_id()
             && &self.proton == contract.proton()
-            && &self.snapshot_id == snapshot_id
     }
 
     /// Debit the finite reserve for a proposed export and bind the remaining
@@ -423,7 +428,9 @@ mod tests {
         let definition = contract(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable);
         assert!(reserve.supports(&organism, &definition, &snapshot));
         assert!(!reserve.supports(&OrganismId::new("organism:other").unwrap(), &definition, &snapshot));
-        assert!(!reserve.supports(&organism, &definition, &next_snapshot));
+        // The finite reserve persists across unrelated simulation revisions;
+        // the gradient evidence itself remains snapshot-bound.
+        assert!(reserve.supports(&organism, &definition, &next_snapshot));
         let remaining = reserve.debit_for_export(
             EnergyJoule::new(40.0).unwrap(), next_snapshot.clone(),
         ).unwrap();
