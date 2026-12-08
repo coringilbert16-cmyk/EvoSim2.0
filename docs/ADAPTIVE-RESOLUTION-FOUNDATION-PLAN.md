@@ -282,3 +282,17 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 - An adaptive aggregate destination defers and requests refinement before a material-specific credit; unresolved destination state defers. Detailed-chemical output requirements remain deferred until a validated detailed-species ledger exists.
 - Runtime staging independently checks output resolution before candidate mutation, including direct staging paths.
 - This is still material-specific execution only. Aggregate-native effects/ledgers remain an explicit future contract, not an inferred behavior.
+
+
+## ARF-4 — first end-to-end mixed-resolution pathway: D1 (2026-12-08)
+
+**Merged:** [PR #20](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/20), merge commit `d730cd1638c7ef35c8a58cdcb1feb16565bdd165`.
+
+- The public `SimulationState::commit_d1_acquisition` path now has an integration regression with R6 represented as a mixed pool: exact glucose inventory plus a separate unknown mass remainder.
+- D1 debits the environmental glucose inventory and credits the exact identified glucose entry in mixed R6 by equal amounts. The unknown remainder, partial characterization and composition evidence are preserved.
+- Cytosolic free-substrate validation now reconciles against the identified entries of mixed R6. It does not treat the unknown remainder as substrate; unresolved or aggregate-only R6 still cannot back an identified cytosolic substrate.
+- This proves one real D1 route through evaluator, runtime staging, cytosol backing and the existing atomic transaction boundary. It does not establish that D2–D8 can execute on unknown aggregate material; chemical conversions continue to require identified substrates.
+
+**PR CI:** [48099036304](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099036304) passed Rust and GUI. Post-merge CI pending.
+
+**Next:** apply the same evidence-backed mixed-resolution integration method to D2–D8, respecting each operation's exact substrate/constituent requirements; do not infer aggregate-safe chemistry.
