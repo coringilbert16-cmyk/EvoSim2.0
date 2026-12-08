@@ -1634,3 +1634,8 @@ Implemented on `implementation/step-0-foundation`:
 - Focused unit tests cover all supported bases, invalid fractions, count integrality and interval ordering.
 
 This closes a small generic quantity primitive gap, not the adaptive-composition gate. Heterogeneous composition and refinement/coarsening remain mass-basis; uncertainty propagation/information-loss semantics and transaction-ledger integration remain open. Continue with those semantics before broadening organism-specific M1 chemistry. Existing D1–D5 implementations remain preserved regression fixtures; the next pathway migration must consume the generalized contracts rather than bypass them.
+
+
+## BCC150 — bounded quantity uncertainty propagation (2026-12-08)
+
+Added deterministic interval scaling and interval addition for absolute material quantities across amount, mass and count bases. Bounds remain basis-safe; discrete count endpoints must remain integral. These primitives do not yet authorize uncertain composition refinement: constituent fraction intervals still need joint composition constraints and unresolved-remainder propagation. This is a generic foundation increment; M1 organism-specific pathway expansion remains sequenced after the adaptive-resolution gates.
