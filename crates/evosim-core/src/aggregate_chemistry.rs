@@ -12,7 +12,8 @@ use crate::{
     organism::MaterialDefinitionReference,
     quantity::{EnergyJoule, MaterialQuantityInterval},
     transformation::{
-        TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect,
+        TransformationAccountingLocation, TransformationPhaseVolumeDisposition,
+        TransformationPhaseVolumeEffect,
     },
 };
 
@@ -80,6 +81,7 @@ pub struct AggregateChemicalInput {
     material: MaterialDefinitionReference,
     quantity: MaterialQuantityInterval,
     disposition: AggregateInputDisposition,
+    accounting_location: Option<TransformationAccountingLocation>,
 }
 
 impl AggregateChemicalInput {
@@ -98,9 +100,17 @@ impl AggregateChemicalInput {
         if !quantity.maximum().is_positive() {
             return Err(AggregateChemicalEffectError::NonPositiveQuantity);
         }
-        Ok(Self { port_id, owner_ref, material, quantity, disposition })
+        Ok(Self { port_id, owner_ref, material, quantity, disposition, accounting_location: None })
     }
 
+    /// Attach the typed inventory domain used to resolve this owner at runtime.
+    /// Proof binding rejects ports that have not declared an accounting location.
+    pub fn with_accounting_location(mut self, location: TransformationAccountingLocation) -> Self {
+        self.accounting_location = Some(location);
+        self
+    }
+
+    pub fn accounting_location(&self) -> Option<TransformationAccountingLocation> { self.accounting_location }
     pub fn port_id(&self) -> &str { &self.port_id }
     pub fn owner_ref(&self) -> &str { &self.owner_ref }
     pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
@@ -116,6 +126,7 @@ pub struct AggregateChemicalOutput {
     material: MaterialDefinitionReference,
     quantity: MaterialQuantityInterval,
     disposition: AggregateOutputDisposition,
+    accounting_location: Option<TransformationAccountingLocation>,
 }
 
 impl AggregateChemicalOutput {
@@ -134,9 +145,17 @@ impl AggregateChemicalOutput {
         if !quantity.maximum().is_positive() {
             return Err(AggregateChemicalEffectError::NonPositiveQuantity);
         }
-        Ok(Self { port_id, owner_ref, material, quantity, disposition })
+        Ok(Self { port_id, owner_ref, material, quantity, disposition, accounting_location: None })
     }
 
+    /// Attach the typed inventory domain used to resolve this owner at runtime.
+    /// Proof binding rejects ports that have not declared an accounting location.
+    pub fn with_accounting_location(mut self, location: TransformationAccountingLocation) -> Self {
+        self.accounting_location = Some(location);
+        self
+    }
+
+    pub fn accounting_location(&self) -> Option<TransformationAccountingLocation> { self.accounting_location }
     pub fn port_id(&self) -> &str { &self.port_id }
     pub fn owner_ref(&self) -> &str { &self.owner_ref }
     pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
@@ -272,6 +291,12 @@ impl AggregateChemicalEffectProposal {
         self,
         proof: AggregateFeasibleSetProof,
     ) -> Result<VerifiedAggregateChemicalEffect, AggregateChemicalEffectError> {
+        if self.inputs.iter().any(|input| input.accounting_location().is_none())
+            || self.outputs.iter().any(|output| output.accounting_location().is_none())
+        {
+            return Err(AggregateChemicalEffectError::MissingAccountingLocation);
+        }
+
         if self.feasible_set_evidence.source_snapshot_ref()
             != proof.source_evidence().source_reference()
             || self.feasible_set_evidence.method_reference() != proof.method()
@@ -385,6 +410,7 @@ pub enum AggregateChemicalEffectError {
     DuplicateOutputPort,
     IncompatibleCofactorQuantityBasis,
     UnresolvedPhaseVolumeEffect,
+    MissingAccountingLocation,
     UnsupportedEnergyBasis,
     FeasibleSetProofEvidenceMismatch,
     FeasibleSetProofPortMismatch,
@@ -399,6 +425,7 @@ mod tests {
         identity::{MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         organism::MaterialDefinitionReference,
         quantity::{AmountOfSubstanceMol, MaterialQuantity},
+        transformation::TransformationAccountingLocation,
     };
 
     fn amount_interval(minimum: f64, maximum: f64) -> MaterialQuantityInterval {
@@ -423,11 +450,11 @@ mod tests {
         let input = AggregateChemicalInput::new(
             "substrate", "owner:source", material("material:substrate"),
             amount_interval(1.0, 2.0), AggregateInputDisposition::Consumed,
-        ).unwrap();
+        ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismAcquiredMaterial);
         let output = AggregateChemicalOutput::new(
             "product", "owner:product", material("material:product"),
             amount_interval(0.5, 1.0), AggregateOutputDisposition::Product,
-        ).unwrap();
+        ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismProductInventory);
         let energy = AggregateEnergyEffect::new(
             EnergyJoule::new(0.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
             "evidence:neutral-energy",
