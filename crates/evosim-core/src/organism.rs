@@ -198,6 +198,72 @@ impl ResourcePoolState {
     }
 }
 
+/// Collect the material identities represented by R1-R10, allowing exactly
+/// one pair of complementary bounded partition destinations to share the
+/// same catalog identities. Every other cross-owner duplicate is rejected.
+fn resource_pool_material_owners(
+    pools: &[ResourcePoolState],
+) -> Result<HashSet<(MaterialDefinitionId, u32)>, ResourcePoolError> {
+    let mut owners: HashMap<(MaterialDefinitionId, u32), (usize, Option<BoundedPoolPartitionSide>, bool)> = HashMap::new();
+    let mut register_owner = |key: (MaterialDefinitionId, u32),
+                              partition: Option<(usize, BoundedPoolPartitionSide)>|
+     -> Result<(), ResourcePoolError> {
+        match owners.get_mut(&key) {
+            None => {
+                let (lineage, side) = partition.unwrap_or((0, BoundedPoolPartitionSide::First));
+                owners.insert(key, (lineage, partition.map(|_| side), false));
+                Ok(())
+            }
+            Some((prior_lineage, prior_side, already_paired)) => {
+                if *already_paired {
+                    return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                }
+                match (partition, *prior_side) {
+                    (Some((lineage, side)), Some(existing_side))
+                        if lineage == *prior_lineage && side != existing_side => {
+                            *already_paired = true;
+                            Ok(())
+                        }
+                    _ => Err(ResourcePoolError::DuplicateMaterialOwnership),
+                }
+            }
+        }
+    };
+    for pool in pools {
+        match pool.contents() {
+            ResourcePoolContents::Present(entries) => {
+                for entry in entries {
+                    register_owner((entry.material_id().clone(), entry.material_version()), None)?;
+                }
+            }
+            ResourcePoolContents::Adaptive(adaptive) => {
+                if let Some(composition) = adaptive.composition() {
+                    for constituent in composition.composition().constituents() {
+                        register_owner((constituent.material_id().clone(), constituent.material_version()), None)?;
+                    }
+                }
+            }
+            ResourcePoolContents::Mixed(mixed) => {
+                for entry in mixed.identified() {
+                    register_owner((entry.material_id().clone(), entry.material_version()), None)?;
+                }
+            }
+            ResourcePoolContents::Bounded(bounded) => {
+                let partition = bounded.partition_lineage().zip(bounded.partition_side())
+                    .map(|(lineage, side)| (lineage as *const _ as usize, side));
+                for constituent in bounded.joint_composition().constituents() {
+                    register_owner(
+                        (constituent.material_id().clone(), constituent.material_version()),
+                        partition,
+                    )?;
+                }
+            }
+            ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
+        }
+    }
+    Ok(owners.into_keys().collect())
+}
+
 /// Contents of the one organism-owned acquired-material inventory.
 ///
 /// This inventory is distinct from R1–R10 and from structure-owned
@@ -495,67 +561,7 @@ impl OrganismResourceState {
             }
         }
 
-        // Identified material has one owner. Bounded composition identities
-        // are only feasible-set members, not independently spendable stocks.
-        // The sole exception is the two complementary outputs of one shared
-        // partition lineage; those are correlated slices of one source owner.
-        let mut owners: HashMap<(MaterialDefinitionId, u32), (usize, Option<BoundedPoolPartitionSide>, bool)> = HashMap::new();
-        let mut register_owner = |key: (MaterialDefinitionId, u32),
-                                  partition: Option<(usize, BoundedPoolPartitionSide)>|
-         -> Result<(), ResourcePoolError> {
-            match owners.get_mut(&key) {
-                None => {
-                    let (lineage, side) = partition.unwrap_or((0, BoundedPoolPartitionSide::First));
-                    owners.insert(key, (lineage, partition.map(|_| side), false));
-                    Ok(())
-                }
-                Some((prior_lineage, prior_side, already_paired)) => {
-                    if *already_paired {
-                        return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                    }
-                    match (partition, *prior_side) {
-                        (Some((lineage, side)), Some(existing_side))
-                            if lineage == *prior_lineage && side != existing_side => {
-                                *already_paired = true;
-                                Ok(())
-                            }
-                        _ => Err(ResourcePoolError::DuplicateMaterialOwnership),
-                    }
-                }
-            }
-        };
-        for pool in &pools {
-            match pool.contents() {
-                ResourcePoolContents::Present(entries) => {
-                    for entry in entries {
-                        register_owner((entry.material_id().clone(), entry.material_version()), None)?;
-                    }
-                }
-                ResourcePoolContents::Adaptive(adaptive) => {
-                    if let Some(composition) = adaptive.composition() {
-                        for constituent in composition.composition().constituents() {
-                            register_owner((constituent.material_id().clone(), constituent.material_version()), None)?;
-                        }
-                    }
-                }
-                ResourcePoolContents::Mixed(mixed) => {
-                    for entry in mixed.identified() {
-                        register_owner((entry.material_id().clone(), entry.material_version()), None)?;
-                    }
-                }
-                ResourcePoolContents::Bounded(bounded) => {
-                    let partition = bounded.partition_lineage().zip(bounded.partition_side())
-                        .map(|(lineage, side)| (lineage as *const _ as usize, side));
-                    for constituent in bounded.joint_composition().constituents() {
-                        register_owner(
-                            (constituent.material_id().clone(), constituent.material_version()),
-                            partition,
-                        )?;
-                    }
-                }
-                ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
-            }
-        }
+        let _ = resource_pool_material_owners(&pools)?;
 
         let pools = pools
             .try_into()
@@ -649,46 +655,7 @@ impl OrganismMaterialState {
         cytosolic_solutes: OrganismCytosolicSoluteInventory,
         d3_gradient_energy_reserve: Option<D3GradientEnergyReserve>,
     ) -> Result<Self, ResourcePoolError> {
-        let mut owners = HashSet::new();
-        for pool in resources.pools() {
-            match pool.contents() {
-                ResourcePoolContents::Present(entries) => {
-                    for entry in entries {
-                        let key = (entry.material_id().clone(), entry.material_version());
-                        if !owners.insert(key) {
-                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                        }
-                    }
-                }
-                ResourcePoolContents::Adaptive(adaptive) => {
-                    if let Some(composition) = adaptive.composition() {
-                        for constituent in composition.composition().constituents() {
-                            let key = (constituent.material_id().clone(), constituent.material_version());
-                            if !owners.insert(key) {
-                                return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                            }
-                        }
-                    }
-                }
-                ResourcePoolContents::Mixed(mixed) => {
-                    for entry in mixed.identified() {
-                        let key = (entry.material_id().clone(), entry.material_version());
-                        if !owners.insert(key) {
-                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                        }
-                    }
-                }
-                ResourcePoolContents::Bounded(bounded) => {
-                    for constituent in bounded.joint_composition().constituents() {
-                        let key = (constituent.material_id().clone(), constituent.material_version());
-                        if !owners.insert(key) {
-                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
-                        }
-                    }
-                }
-                ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
-            }
-        }
+        let mut owners = resource_pool_material_owners(resources.pools())?;
         if let AcquiredMaterialContents::Present(entries) = acquired_material.contents() {
             for entry in entries {
                 let key = (entry.material_id().clone(), entry.material_version());
