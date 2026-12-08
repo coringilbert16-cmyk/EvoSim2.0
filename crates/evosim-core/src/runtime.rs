@@ -787,7 +787,7 @@ impl SimulationRuntimeState {
         };
         let proposal = adaptive.propose_mass_refinement(policy, catalog)
             .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
-        let replacement_contents = if proposal.unresolved_remainder().value() > 0.0 {
+        let replacement_contents = if proposal.unresolved_remainder().value() > 0.0 || proposal.characterization() == crate::material::CompositionCharacterization::Partial {
             ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(
                 proposal.allocations().to_vec(),
                 proposal.unresolved_remainder(),
