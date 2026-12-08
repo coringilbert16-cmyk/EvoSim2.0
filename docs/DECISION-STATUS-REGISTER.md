@@ -1798,3 +1798,8 @@ Proof-bound aggregate input/output ports now resolve read-only to authoritative 
 ## BCC162 status update — exact derived-composition class (2026-12-08)
 
 A proof-carrying exact derived-composition path now exists for one-to-one, bijective mappings with exact unit mass yield and unique output identities. It preserves the original bounded simplex and correlations by relabeling constituent identities; it preserves partial unknown remainder unchanged. Non-bijective/split/colliding mappings fail closed with `NotExactlyRepresentable`. Exact commit `64b6bd841fb48f98accfc6b167b7085997f8a68d` passed push and pull-request CI runs 48169309031 and 48169324335 (Rust engine and GUI typecheck/build). This does not yet materialize a runtime pool or enable execution. M1 remains paused.
+
+
+## BCC162 status update — exact output-pool materialization (2026-12-08)
+
+An exact proof-derived output composition can now be materialized as a persistent bounded mixed-resolution pool. The constructor accepts only the verifier-created exact-derived type and preserves total, fractions, joint constraints, characterization, unknown remainder and provenance. Complete and partial cases are tested. Exact commit `02e85213a682da8417f3f36d283b8e215a5485e1` passed push and pull-request CI 48170212877 and 48170230332. No authoritative runtime inventory has yet been mutated; operation authorization, stock validation, complete side-effect staging and atomic rollback remain unresolved. M1 remains paused.
