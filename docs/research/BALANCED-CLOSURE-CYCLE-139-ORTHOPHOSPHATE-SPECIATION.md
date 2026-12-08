@@ -31,3 +31,8 @@ This implements the speciation calculation needed for the approved orthophosphat
 ## Proton-equivalent boundary
 
 The speciation state also reports the phosphate-bound proton equivalents relative to fully deprotonated PO4³-. This makes the protonation burden explicit for downstream environmental accounting. The helper does not silently debit or replenish a buffer/proton pool; the finite local buffer inventory and pH response must be reconciled by the environment model before claiming closed phosphate chemistry.
+
+
+## CI verification
+
+The initial speciation helper and proton-equivalent reporting passed CI run #47953783142: formatting, Clippy, all 358 workspace tests and GUI typecheck/build. Tests cover pH-dependent species distribution, total-phosphate conservation, bound-proton reporting, unresolved evidence, profile mismatch, invalid pKa ordering and zero total.
