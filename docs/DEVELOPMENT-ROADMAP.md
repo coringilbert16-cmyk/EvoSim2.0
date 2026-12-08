@@ -1775,3 +1775,8 @@ Added SimulationState candidate APIs for bounded refinement, identified refineme
 ## Adaptive-resolution checkpoint — process policy controls real refinement (2026-12-08)
 
 Added a connected runtime regression for adaptive R6 refinement through the SimulationState entry point. A process override disabling refinement fails closed and leaves authoritative state unchanged; an unrestricted process stages an isolated refined candidate without publishing it. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083), Rust fmt/Clippy/workspace tests and GUI typecheck/build. The next remaining ARF-1 task is migrating existing production call sites to the policy-enforced entry points.
+
+
+## Adaptive-resolution checkpoint — public policy bypass closed (2026-12-08)
+
+Restricted low-level adaptive refinement/coarsening mutation and candidate-builder methods to crate visibility. Public consumers now have to enter through SimulationState APIs, which resolve run → state → process policy before staging. Exact code head `5becb26e7245340363a6204e653a6df2c6ae18ea` passed CI [48184339055](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184339055), Rust fmt/Clippy/workspace tests and GUI typecheck/build. This closes the public bypass for those four operations; internal call sites remain subject to review.
