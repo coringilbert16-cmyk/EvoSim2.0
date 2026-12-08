@@ -1523,3 +1523,8 @@ The core now has an organism-independent, versioned resolution policy (minimum/d
 ### Adaptive-resolution transformation contracts — 2026-12-08
 
 [PR #18](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/18) adds per-input minimum-resolution requirements and enforcement in both transformation evaluation and runtime staging. Exact identified entries in mixed pools remain executable; aggregate inputs request refinement; unknown constituents and unsupported detailed chemistry defer. Aggregate-native transformation effects/ledgers and output-side requirements remain open. CI pending.
+
+
+### Output-side transformation resolution — 2026-12-08
+
+PR #19 adds per-output minimum-resolution requirements and runtime/evaluator checks. Material-specific credits may target identified, mixed, or explicitly absent pools; adaptive aggregate destinations request refinement and unresolved destinations defer. Aggregate-native transformation effects remain open. CI pending.
