@@ -721,8 +721,8 @@ impl SimulationRuntimeState {
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = match mixed_remainder {
-                            Some((remainder, evidence, characterization)) if !entries.is_empty() && (remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial) =>
-                                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(entries, remainder, evidence, characterization)
+                            Some((remainder, evidence, characterization)) if !entries.is_empty() && (remainder.is_positive() || characterization == crate::material::CompositionCharacterization::Partial) =>
+                                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(entries, remainder, evidence, characterization)
                                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
                             _ if entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
                             _ => ResourcePoolContents::Present(entries),
@@ -1169,8 +1169,8 @@ impl SimulationRuntimeState {
         }
 
         let destination_contents = match mixed_remainder {
-            Some((remainder, evidence, characterization)) if remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(destination_entries, remainder, evidence, characterization)
+            Some((remainder, evidence, characterization)) if remainder.is_positive() || characterization == crate::material::CompositionCharacterization::Partial =>
+                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(destination_entries, remainder, evidence, characterization)
                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if destination_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
             _ => ResourcePoolContents::Present(destination_entries),
@@ -1268,9 +1268,9 @@ impl SimulationRuntimeState {
 
         let r6_contents = match mixed_remainder {
             Some((remainder, evidence, characterization))
-                if !r6_entries.is_empty() && (remainder.value() > 0.0
+                if !r6_entries.is_empty() && (remainder.is_positive()
                     || characterization == crate::material::CompositionCharacterization::Partial) =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(
+                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(
                     r6_entries, remainder, evidence, characterization,
                 ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if r6_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
@@ -2962,7 +2962,7 @@ mod tests {
             panic!("partial refinement must retain an explicit mixed-resolution owner");
         };
         assert_eq!(mixed.identified(), proposal.allocations());
-        assert_eq!(mixed.unresolved_remainder(), proposal.unresolved_remainder());
+        assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(proposal.unresolved_remainder()));
         assert_eq!(mixed.total_quantity().unwrap(), proposal.source_total());
         assert_eq!(
             mixed.characterization(),
@@ -3097,7 +3097,7 @@ mod tests {
         assert_eq!(mixed.identified().len(), 2);
         assert_eq!(mixed.identified()[0].material_id(), &a);
         assert_eq!(mixed.identified()[1].material_id(), &b);
-        assert_eq!(mixed.unresolved_remainder(), MassKg::new(2.5).unwrap());
+        assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(2.5).unwrap()));
         assert_eq!(mixed.total_quantity().unwrap(), refined.source_total());
 
         let coarsened = runtime.stage_mixed_resource_pool_coarsening(
