@@ -688,11 +688,37 @@ mod tests {
             &proposal,
         ).unwrap();
         assert_eq!(record.partition_id(), "partition:test-01");
+        assert_eq!(record.definition_id(), "transform:aggregate-partition");
+        assert_eq!(record.definition_version(), "v1");
+        assert_eq!(record.profile_id(), "profile:aggregate-test");
         assert_eq!(record.source_owner_reference(), "inventory:source");
         assert_eq!(record.first_owner_reference(), "inventory:destination-a");
         assert_eq!(record.second_owner_reference(), "inventory:destination-b");
         assert_eq!(record.state_change_reference(), "change:aggregate-partition");
         assert_eq!(record.conservation_reference(), "conservation:aggregate-partition");
+    }
+
+    #[test]
+    fn aggregate_partition_owner_staging_rejects_unbound_proposals() {
+        let source = bounded_aggregate_fixture();
+        let proposal = AggregatePartitionProposal::from_aggregate(
+            &source,
+            AggregatePartitionId::new("partition:unbound").unwrap(),
+            0.5,
+        ).unwrap();
+        let owners = AggregatePoolOwnerRegistry::new(vec![
+            AggregatePoolOwner::new("inventory:source", source).unwrap(),
+        ]).unwrap();
+        let basis = SnapshotId::new("state:unbound-before").unwrap();
+        let versioned = VersionedState::new(basis.clone(), owners);
+        let references = AggregatePartitionOwnerReferences::new(
+            "inventory:source", "inventory:first", "inventory:second",
+            "change:partition", "conservation:partition",
+        ).unwrap();
+        assert_eq!(
+            versioned.stage_aggregate_partition(&basis, &references, &proposal),
+            Err(AggregatePartitionStageError::DefinitionRequired),
+        );
     }
 
     #[test]
