@@ -165,7 +165,6 @@ pub struct MixedResolutionPool {
 #[derive(Debug, Clone, PartialEq)]
 pub enum MixedResolutionPoolError {
     EmptyPool,
-    NonMassIdentifiedEntry,
     DuplicateMaterialVersion,
     Quantity(QuantityError),
 }
@@ -199,9 +198,6 @@ impl MixedResolutionPool {
             return Err(MixedResolutionPoolError::EmptyPool);
         }
         for (index, entry) in identified.iter().enumerate() {
-            if !matches!(entry.quantity(), MaterialQuantity::Mass(_)) {
-                return Err(MixedResolutionPoolError::NonMassIdentifiedEntry);
-            }
             if identified[..index].iter().any(|prior| {
                 prior.material_id() == entry.material_id()
                     && prior.material_version() == entry.material_version()
@@ -238,6 +234,9 @@ impl MixedResolutionPool {
             ResolutionLevel::AggregatePool,
         ) {
             return Err(CoarseningError::CoarseningNotPermitted);
+        }
+        if self.identified.iter().any(|entry| !matches!(entry.quantity(), MaterialQuantity::Mass(_))) {
+            return Err(CoarseningError::UnsupportedQuantityBasis);
         }
         let source_total = self.total_quantity()
             .map_err(|error| CoarseningError::MixedPool(format!("{error:?}")))?;
@@ -698,10 +697,13 @@ mod tests {
         let non_mass = MaterialInventoryEntry::new(
             id, 2, MaterialQuantity::Count(1),
         ).unwrap();
-        assert!(matches!(
-            MixedResolutionPool::new(vec![non_mass], MassKg::new(1.0).unwrap(), evidence),
-            Err(MixedResolutionPoolError::NonMassIdentifiedEntry),
-        ));
+        let mixed = MixedResolutionPool::new(
+            vec![non_mass], MassKg::new(1.0).unwrap(), evidence,
+        ).unwrap();
+        assert_eq!(
+            mixed.propose_mass_coarsening(policy()),
+            Err(CoarseningError::UnsupportedQuantityBasis),
+        );
     }
 
     #[test]
