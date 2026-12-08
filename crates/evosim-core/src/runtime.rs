@@ -2110,7 +2110,7 @@ mod tests {
         use crate::{
             identity::CatalogVersionId,
             material::{
-                CompositionCharacterization, CompositionEvidence as _,
+                CompositionCharacterization,
                 HeterogeneousComposition, MaterialConstituentFraction, MaterialDefinition,
                 MaterialMassFraction,
             },
