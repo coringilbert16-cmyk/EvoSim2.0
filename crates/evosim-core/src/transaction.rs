@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::fmt;
 
 use crate::identity::{
-    OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
+    OperationRequestId, ProfileId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
@@ -193,6 +193,9 @@ impl ResolutionInformationSnapshot {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregatePartitionRecord {
     partition_id: String,
+    definition_id: String,
+    definition_version: String,
+    profile_id: String,
     source_owner_reference: String,
     first_owner_reference: String,
     second_owner_reference: String,
@@ -235,6 +238,7 @@ impl AggregatePartitionRecord {
             || first_owner_reference == second_owner_reference
             || state_change_reference.trim().is_empty()
             || conservation_reference.trim().is_empty()
+            || proposal.definition().is_none()
             || !proposal.shares_lineage()
             || proposal.first().side() != AggregatePartitionSide::First
             || proposal.second().side() != AggregatePartitionSide::Second
@@ -242,6 +246,7 @@ impl AggregatePartitionRecord {
             return Err(TransactionError::InvalidAggregatePartitionRecord);
         }
         let lineage = proposal.first().lineage();
+        let definition = proposal.definition().ok_or(TransactionError::InvalidAggregatePartitionRecord)?;
         let joint_composition = proposal.first().joint_composition().constituents().iter().map(|item| (
             item.material_id().as_str().to_owned(),
             item.material_version(),
@@ -257,6 +262,9 @@ impl AggregatePartitionRecord {
         information_history.reverse();
         Ok(Self {
             partition_id: lineage.partition_id().to_owned(),
+            definition_id: definition.definition_id().as_str().to_owned(),
+            definition_version: definition.definition_version().to_owned(),
+            profile_id: definition.profile_id().as_str().to_owned(),
             source_owner_reference,
             first_owner_reference,
             second_owner_reference,
@@ -279,6 +287,9 @@ impl AggregatePartitionRecord {
     }
 
     pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub fn definition_id(&self) -> &str { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
+    pub fn profile_id(&self) -> &str { &self.profile_id }
     pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
     pub fn first_owner_reference(&self) -> &str { &self.first_owner_reference }
     pub fn second_owner_reference(&self) -> &str { &self.second_owner_reference }
@@ -601,6 +612,11 @@ impl<S> VersionedState<S> {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
         if let Some(record) = transaction.aggregate_partition() {
+            if record.definition_id() != transaction.definition_id().as_str()
+                || record.definition_version() != transaction.definition_version()
+            {
+                return Err(AtomicCommitError::AggregatePartitionEvidenceMismatch);
+            }
             let has_source_owner = transaction.commit_scope().iter()
                 .any(|scope| scope.reference() == record.source_owner_reference());
             let has_first_owner = transaction.commit_scope().iter()
