@@ -708,6 +708,8 @@ pub struct AdaptiveMaterialPool {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AdaptivePoolError {
     CompositionRequiresMassQuantity,
+    InformationResolutionMismatch,
+    InformationQuantityBasisMismatch,
 }
 
 impl AdaptiveMaterialPool {
@@ -728,6 +730,13 @@ impl AdaptiveMaterialPool {
         composition: Option<EvidencedComposition>,
         information: ResolutionInformationRecord,
     ) -> Result<Self, AdaptivePoolError> {
+        if information.target_resolution() != resolution {
+            return Err(AdaptivePoolError::InformationResolutionMismatch);
+        }
+        if information.unresolved_remainder().minimum().basis() != total_quantity.basis()
+            || information.unresolved_remainder().maximum().basis() != total_quantity.basis() {
+            return Err(AdaptivePoolError::InformationQuantityBasisMismatch);
+        }
         let mut pool = Self::new(resolution, total_quantity, composition)?;
         pool.information = Some(information);
         Ok(pool)
