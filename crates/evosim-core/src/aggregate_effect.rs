@@ -228,6 +228,54 @@ impl AggregatePoolOwner {
     pub fn pool(&self) -> &BoundedAggregatePool { &self.pool }
 }
 
+/// The complete ownership and accounting endpoints for one partition.
+/// Bundling them prevents callers from omitting a destination or using
+/// inconsistent references between staging and transaction evidence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionOwnerReferences {
+    source_owner_reference: String,
+    first_owner_reference: String,
+    second_owner_reference: String,
+    state_change_reference: String,
+    conservation_reference: String,
+}
+
+impl AggregatePartitionOwnerReferences {
+    pub fn new(
+        source_owner_reference: impl Into<String>,
+        first_owner_reference: impl Into<String>,
+        second_owner_reference: impl Into<String>,
+        state_change_reference: impl Into<String>,
+        conservation_reference: impl Into<String>,
+    ) -> Result<Self, AggregatePartitionStageError> {
+        let value = Self {
+            source_owner_reference: source_owner_reference.into(),
+            first_owner_reference: first_owner_reference.into(),
+            second_owner_reference: second_owner_reference.into(),
+            state_change_reference: state_change_reference.into(),
+            conservation_reference: conservation_reference.into(),
+        };
+        if value.source_owner_reference.trim().is_empty()
+            || value.first_owner_reference.trim().is_empty()
+            || value.second_owner_reference.trim().is_empty()
+            || value.state_change_reference.trim().is_empty()
+            || value.conservation_reference.trim().is_empty()
+            || value.source_owner_reference == value.first_owner_reference
+            || value.source_owner_reference == value.second_owner_reference
+            || value.first_owner_reference == value.second_owner_reference
+        {
+            return Err(AggregatePartitionStageError::InvalidOwnerReference);
+        }
+        Ok(value)
+    }
+
+    pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
+    pub fn first_owner_reference(&self) -> &str { &self.first_owner_reference }
+    pub fn second_owner_reference(&self) -> &str { &self.second_owner_reference }
+    pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
+    pub fn conservation_reference(&self) -> &str { &self.conservation_reference }
+}
+
 /// Minimal generic owner ledger for aggregate pools. The simulation runtime
 /// can embed this registry as an owner domain without coupling partition
 /// semantics to a particular organism or environmental compartment.
@@ -253,22 +301,12 @@ impl AggregatePoolOwnerRegistry {
 
     fn stage_partition(
         &self,
-        source_owner_reference: &str,
-        first_owner_reference: &str,
-        second_owner_reference: &str,
-        state_change_reference: &str,
-        conservation_reference: &str,
+        references: &AggregatePartitionOwnerReferences,
         proposal: &AggregatePartitionProposal,
     ) -> Result<(Self, AggregatePartitionRecord), AggregatePartitionStageError> {
-        if source_owner_reference.trim().is_empty()
-            || first_owner_reference.trim().is_empty()
-            || second_owner_reference.trim().is_empty()
-            || first_owner_reference == second_owner_reference
-            || source_owner_reference == first_owner_reference
-            || source_owner_reference == second_owner_reference
-        {
-            return Err(AggregatePartitionStageError::InvalidOwnerReference);
-        }
+        let source_owner_reference = references.source_owner_reference();
+        let first_owner_reference = references.first_owner_reference();
+        let second_owner_reference = references.second_owner_reference();
         let source_index = self.owners.iter().position(|owner| owner.owner_reference == source_owner_reference)
             .ok_or(AggregatePartitionStageError::SourceOwnerNotFound)?;
         if self.owners.iter().any(|owner| owner.owner_reference == first_owner_reference
@@ -300,8 +338,8 @@ impl AggregatePoolOwnerRegistry {
         let record = AggregatePartitionRecord::new(
             first_owner_reference,
             second_owner_reference,
-            state_change_reference,
-            conservation_reference,
+            references.state_change_reference(),
+            references.conservation_reference(),
             proposal,
         )?;
         let mut owners = self.owners.clone();
@@ -347,24 +385,13 @@ impl VersionedState<AggregatePoolOwnerRegistry> {
     pub fn stage_aggregate_partition(
         &self,
         expected_basis: &SnapshotId,
-        source_owner_reference: &str,
-        first_owner_reference: &str,
-        second_owner_reference: &str,
-        state_change_reference: &str,
-        conservation_reference: &str,
+        references: &AggregatePartitionOwnerReferences,
         proposal: &AggregatePartitionProposal,
     ) -> Result<AggregatePartitionCandidate, AggregatePartitionStageError> {
         if expected_basis != self.revision() {
             return Err(AggregatePartitionStageError::StaleStateBasis);
         }
-        let (owners, record) = self.value().stage_partition(
-            source_owner_reference,
-            first_owner_reference,
-            second_owner_reference,
-            state_change_reference,
-            conservation_reference,
-            proposal,
-        )?;
+        let (owners, record) = self.value().stage_partition(references, proposal)?;
         Ok(AggregatePartitionCandidate {
             expected_basis: expected_basis.clone(),
             owners,
@@ -512,10 +539,11 @@ mod tests {
         let basis = SnapshotId::new("state:partition-before").unwrap();
         let resulting = SnapshotId::new("state:partition-after").unwrap();
         let mut versioned = VersionedState::new(basis.clone(), owners);
-        let candidate = versioned.stage_aggregate_partition(
-            &basis, "inventory:source", "inventory:first", "inventory:second",
-            "change:partition", "conservation:partition", &proposal,
+        let references = AggregatePartitionOwnerReferences::new(
+            "inventory:source", "inventory:first", "inventory:second",
+            "change:partition", "conservation:partition",
         ).unwrap();
+        let candidate = versioned.stage_aggregate_partition(&basis, &references, &proposal).unwrap();
         assert!(candidate.owners().owner("inventory:source").is_none());
         assert!(candidate.owners().owner("inventory:first").is_some());
         assert!(candidate.owners().owner("inventory:second").is_some());
@@ -560,10 +588,11 @@ mod tests {
         let basis = SnapshotId::new("state:partition-rollback-before").unwrap();
         let resulting = SnapshotId::new("state:partition-rollback-after").unwrap();
         let mut versioned = VersionedState::new(basis.clone(), owners.clone());
-        let candidate = versioned.stage_aggregate_partition(
-            &basis, "inventory:source", "inventory:first", "inventory:second",
-            "change:partition", "conservation:partition", &proposal,
+        let references = AggregatePartitionOwnerReferences::new(
+            "inventory:source", "inventory:first", "inventory:second",
+            "change:partition", "conservation:partition",
         ).unwrap();
+        let candidate = versioned.stage_aggregate_partition(&basis, &references, &proposal).unwrap();
         let mut request = partition_request();
         let mut execution = OperationExecution::new(
             OperationExecutionId::new("execution:partition-rollback").unwrap(),
