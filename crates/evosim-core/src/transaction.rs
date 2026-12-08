@@ -193,6 +193,7 @@ impl ResolutionInformationSnapshot {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregatePartitionRecord {
     partition_id: String,
+    source_owner_reference: String,
     first_owner_reference: String,
     second_owner_reference: String,
     state_change_reference: String,
@@ -214,18 +215,23 @@ pub struct AggregatePartitionRecord {
 
 impl AggregatePartitionRecord {
     pub fn new(
+        source_owner_reference: impl Into<String>,
         first_owner_reference: impl Into<String>,
         second_owner_reference: impl Into<String>,
         state_change_reference: impl Into<String>,
         conservation_reference: impl Into<String>,
         proposal: &AggregatePartitionProposal,
     ) -> Result<Self, TransactionError> {
+        let source_owner_reference = source_owner_reference.into();
         let first_owner_reference = first_owner_reference.into();
         let second_owner_reference = second_owner_reference.into();
         let state_change_reference = state_change_reference.into();
         let conservation_reference = conservation_reference.into();
-        if first_owner_reference.trim().is_empty()
+        if source_owner_reference.trim().is_empty()
+            || first_owner_reference.trim().is_empty()
             || second_owner_reference.trim().is_empty()
+            || source_owner_reference == first_owner_reference
+            || source_owner_reference == second_owner_reference
             || first_owner_reference == second_owner_reference
             || state_change_reference.trim().is_empty()
             || conservation_reference.trim().is_empty()
@@ -251,6 +257,7 @@ impl AggregatePartitionRecord {
         information_history.reverse();
         Ok(Self {
             partition_id: lineage.partition_id().as_str().to_owned(),
+            source_owner_reference,
             first_owner_reference,
             second_owner_reference,
             state_change_reference,
@@ -272,6 +279,7 @@ impl AggregatePartitionRecord {
     }
 
     pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
     pub fn first_owner_reference(&self) -> &str { &self.first_owner_reference }
     pub fn second_owner_reference(&self) -> &str { &self.second_owner_reference }
     pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
