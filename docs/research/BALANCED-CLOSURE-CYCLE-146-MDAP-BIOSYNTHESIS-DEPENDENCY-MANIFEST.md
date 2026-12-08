@@ -1,0 +1,69 @@
+# BCC146 — mDAP biosynthesis dependency manifest and pathway-variant gate
+
+Date: 2026-12-08
+Status: common precursor route established; organism-specific central branch remains unselected
+Scope: first M1 prokaryotic profile's mDAP supply
+
+## Purpose
+
+BCC145 selected meso-diaminopimelate (mDAP) as the first profile's MurE substrate. That choice does not identify the biosynthetic route that supplies it. Prokaryotes use multiple mDAP biosynthesis variants. The simulation must not infer enzyme inventory or reaction sequence from the product identity alone.
+
+This manifest separates the common upstream route from the lineage-dependent conversion of tetrahydrodipicolinate (THDPA) to mDAP.
+
+## Common upstream dependency spine
+
+The reviewed literature describes a common sequence:
+
+1. L-aspartate → L-aspartyl-phosphate (LysC; ATP-dependent phosphorylation).
+2. L-aspartyl-phosphate → L-aspartate-semialdehyde (Asd; NADPH-dependent reduction).
+3. L-aspartate-semialdehyde + pyruvate → L-2,3-dihydrodipicolinate (DapA).
+4. L-2,3-dihydrodipicolinate → L-2,3,4,5-tetrahydrodipicolinate / THDPA (DapB; NADPH-dependent reduction).
+
+Each step still needs exact ionic participant identities, formula/charge-balanced reaction equations, finite substrates/cofactors, enzyme capability/state, kinetic/capacity evidence, profile material IDs/versions, and atomic transaction tests. The commonality of the route does not make these reactions executable.
+
+## Alternative THDPA-to-mDAP branches
+
+| Variant | Core sequence | Evidence / constraint |
+|---|---|---|
+| Succinylase | DapD → DapC → DapE → DapF | Widely distributed prokaryotic route; uses succinyl-CoA, L-glutamate-dependent transamination, desuccinylation, then LL-DAP epimerization to meso-DAP |
+| Acetylase | Acetyl-protected analogue of the acyl route | Present in a narrower phylogenetic distribution; exact enzyme/material identities require profile evidence |
+| DapL aminotransferase | THDPA → LL-DAP via DapL → meso-DAP via DapF | Bypasses the acyl-protection/deprotection steps; distribution is lineage-dependent |
+| DapDH dehydrogenase | THDPA → meso-DAP via Ddh/DapDH | A shortened route in selected organisms; requires explicit NADPH/NADP+ and ammonium accounting |
+
+These are alternatives, not interchangeable reactions. The selected profile must declare which route machinery it possesses. A pathway cannot be selected solely because it has fewer steps or is easier to implement.
+
+## Evidence-backed invariants
+
+- The mDAP product is a stereochemically specific meso compound.
+- LL-DAP and meso-DAP are distinct material identities; the DapF epimerization step must not be elided where the chosen route requires it.
+- D-aspartate is not LL-DAP or mDAP and cannot satisfy the MurE substrate port.
+- The shared LysC/Asd/DapA/DapB segment has ATP, NADPH and pyruvate dependencies that must be accounted for explicitly.
+- Route-specific cofactors and coproducts (including succinyl-CoA/CoA, glutamate/2-oxoglutarate, NADPH/NADP+, ammonium, water/protons where supported) must be included from the exact curated reaction participants, not guessed from enzyme names.
+- mDAP may also be a lysine-biosynthesis intermediate, but M1 must not count a lysine-demand route as a source of peptidoglycan mDAP unless the shared inventory and ownership/availability semantics explicitly support that use.
+
+## Profile decision still required before route implementation
+
+BCC145 settles the MurE chemotype, but not the pathway variant or the named organism/phenotype. Before executable mDAP biosynthesis, the profile must provide evidence for the required enzyme machinery (or explicitly model finite environmental mDAP acquisition), including the presence/absence of DapD/DapC/DapE/DapF, DapL, Ddh and any acetyl-pathway enzymes.
+
+The current project has not selected a named bacterial species or supplied a genome/proteome-derived enzyme manifest. Therefore no one of the four THDPA-to-mDAP variants is selected by this document. Keep the branch configurable and the mDAP source route blocked until the profile evidence exists. Do not seed an unbounded mDAP pool.
+
+## Next implementation sequence
+
+1. Add a profile-owned MesoDiaminopimelate target declaration, separate from universal engine types.
+2. Add a profile-owned pathway-variant declaration with an explicit unresolved state; reject route execution while unresolved.
+3. Build a source manifest from an approved organism/phenotype evidence set, or explicitly configure finite environmental mDAP acquisition with evidence-backed transporter/availability/energy semantics.
+4. Pin exact material identities and reaction participants for the chosen route under a consistent ionic convention.
+5. Implement the earliest fully balanced reaction from finite inputs, then connect sequential transactions and adaptive-resolution contracts.
+6. Connect the resulting mDAP inventory to MurE only after UDP-MurNAc-tripeptide and MurE chemistry are independently closed.
+
+## References
+
+- Hudson et al. (2008), Biochemical and phylogenetic characterization of a novel diaminopimelate biosynthesis pathway in prokaryotes, Journal of Bacteriology. https://pmc.ncbi.nlm.nih.gov/articles/PMC2347407/
+- Hudson et al. (2008), PubMed record and abstract. https://pubmed.ncbi.nlm.nih.gov/18310350/
+- L,L-diaminopimelate aminotransferase (DapL): a putative target (2014), Frontiers in Microbiology. https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2014.00509/full
+- Otten et al. (2018), Peptidoglycan in obligate intracellular bacteria, pathway overview. https://pmc.ncbi.nlm.nih.gov/articles/PMC5814848/
+- Methanogens with pseudomurein use diaminopimelate aminotransferase in lysine biosynthesis (2008). https://pmc.ncbi.nlm.nih.gov/articles/PMC2424127/
+
+## Acceptance boundary
+
+This manifest closes the product-versus-route distinction and the common/alternative dependency map. It does not close the first profile's enzyme variant, exact material catalog, reaction stoichiometry, finite mDAP source, executable biosynthesis, MurE, D6-to-D7 transfer, or adaptive-resolution migration.
