@@ -382,9 +382,11 @@ impl SimulationRuntimeState {
         let next_resources = organism.materials().resources().with_pool_contents(
             resource_type,
             ResourcePoolContents::Bounded(output_pool),
-        )?;
-        let next_materials = organism.materials().with_resources(next_resources)?;
-        candidate.organisms[organism_index] = organism.with_materials(next_materials)?;
+        ).map_err(RuntimeStateError::from)?;
+        let next_materials = organism.materials().with_resources(next_resources)
+            .map_err(RuntimeStateError::from)?;
+        candidate.organisms[organism_index] = organism.with_materials(next_materials)
+            .map_err(RuntimeStateError::from)?;
 
         *self = candidate;
         Ok(())
