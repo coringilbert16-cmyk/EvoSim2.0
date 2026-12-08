@@ -1293,11 +1293,8 @@ mod tests {
             Some(composition(&a, &b, CompositionCharacterization::Partial)),
         ).unwrap();
         let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
-        let mixed = MixedResolutionPool::new(
-            refined.allocations().to_vec(),
-            refined.unresolved_remainder(),
-            refined.evidence().clone(),
-        ).unwrap();
+        let mixed = MixedResolutionPool::from_refinement_proposal(refined.clone()).unwrap();
+        assert_eq!(mixed.information(), refined.information());
         assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
 
         let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
