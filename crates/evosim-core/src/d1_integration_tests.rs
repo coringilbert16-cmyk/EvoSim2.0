@@ -990,8 +990,9 @@ fn founder_organism_with_d5_precursors(
     d5_glutamate_definition: &CapabilityRealizerDefinition,
     d5_aspartate_definition: &CapabilityRealizerDefinition,
     seed_d5_precursors: bool,
+    atp_amount: f64,
 ) -> OrganismStateAggregate {
-    let base = founder_organism(profile, d1_definition);
+    let base = founder_organism_with_atp(profile, d1_definition, atp_amount);
     let acquired_contents = if seed_d5_precursors {
         AcquiredMaterialContents::Present(vec![
             inventory(L_GLUTAMATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
@@ -1431,7 +1432,7 @@ fn fixture_with_product_stock_and_atp_and_d5(
     let founder = if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
     } else if include_d5_glutamate {
-        founder_organism_with_d5_precursors(&profile, &definition, &d4_glutamate_capability_definition(&profile), &d5_definition, &d5_aspartate_capability_definition(&profile), seed_d5_precursors)
+        founder_organism_with_d5_precursors(&profile, &definition, &d4_glutamate_capability_definition(&profile), &d5_definition, &d5_aspartate_capability_definition(&profile), seed_d5_precursors, atp_amount)
     } else {
         founder_organism_with_atp(&profile, &definition, atp_amount)
     };
@@ -2722,7 +2723,7 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
 }
 
 #[test]
-fn public_d4_glutamate_acquisition_flows_into_d5_murI_processing_in_one_run() {
+fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
     let mut fixture = fixture_with_d4_d5_glutamate();
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
