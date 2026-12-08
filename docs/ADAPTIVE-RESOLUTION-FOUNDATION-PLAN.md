@@ -213,3 +213,21 @@ Implemented in `crates/evosim-core/src/resolution.rs` and registered from `lib.r
 
 
 **Verification update:** PR #15 CI run [48088586075](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48088586075) passed on head commit `63790731d7d7aa7f231eb4ab634614f44c5743c0` (Rust engine and GUI jobs). An earlier run on the preceding commit failed on const comparisons in the transition predicates; those predicates were corrected and the latest head passed. The vertical slice is now CI-verified, but runtime integration and the broader ARF gates remain open.
+
+
+## Runtime integration increment — 2026-12-08
+
+**PR:** [#16 — integrate adaptive pools with organism runtime](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/16)
+
+Implemented on `feature/adaptive-resolution-runtime-integration`:
+- `ResourcePoolContents::Adaptive` is now an explicit R1–R10 owner state, distinct from Present, ExplicitlyAbsent and Unresolved.
+- Known constituents in an adaptive pool participate in organism-wide material ownership uniqueness checks alongside acquired, product, cytosolic, resource and structure owners.
+- Candidate runtime refinement selects an organism and functional resource category, resolves exact material ID/version against the supplied run catalog, and rebuilds the organism aggregate before candidate replacement.
+- Complete compositions can replace the aggregate with identified inventory entries while preserving absolute mass.
+- Partial compositions are not committed into a lossy owner representation: the candidate is rejected and the aggregate remains unchanged.
+- A revision-bound `VersionedState<SimulationRuntimeState>` candidate builder checks the exact basis and leaves authoritative state untouched. Publication remains through the existing `VersionedState::commit` API with normal request/execution/transaction metadata.
+- Material-specific runtime effects reject adaptive owners until refinement; they cannot mistake an aggregate for zero or absent stock.
+
+**Tests added:** complete pool refinement and quantity conservation; partial composition rejection with exact state rollback; stale revision rejection and non-mutating candidate preparation.
+
+**Still open:** CI verification for PR #16; transaction-record integration tests proving publication through `VersionedState::commit`; representation of mixed identified-plus-unresolved remainder in a single R-pool; coarsening; availability/activity/capacity/uncertainty qualifiers; transformation resolution contracts; D1–D8 migration.
