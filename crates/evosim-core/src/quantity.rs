@@ -190,6 +190,28 @@ impl ConcentrationMolPerCubicMetre {
     }
 }
 
+/// Closed nonnegative volume bounds for a physical phase. Unlike
+/// `VolumeInterval`, a phase may legitimately have zero volume.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NonNegativeVolumeInterval {
+    minimum: VolumeCubicMetre,
+    maximum: VolumeCubicMetre,
+}
+
+impl NonNegativeVolumeInterval {
+    pub fn new(minimum: VolumeCubicMetre, maximum: VolumeCubicMetre) -> Result<Self, QuantityError> {
+        if minimum.value() > maximum.value() {
+            return Err(QuantityError::InvertedInterval);
+        }
+        Ok(Self { minimum, maximum })
+    }
+    pub const fn minimum(self) -> VolumeCubicMetre { self.minimum }
+    pub const fn maximum(self) -> VolumeCubicMetre { self.maximum }
+    pub fn checked_add(self, other: Self) -> Result<Self, QuantityError> {
+        Self::new(self.minimum.checked_add(other.minimum)?, self.maximum.checked_add(other.maximum)?)
+    }
+}
+
 /// Closed interval for a strictly positive represented compartment volume.
 /// Zero is not a valid lower bound because concentration would be undefined.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -904,6 +926,14 @@ mod tests {
             MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
         ).unwrap();
         assert_eq!(a.checked_add(mass), Err(QuantityError::IncompatibleBasis));
+    }
+
+    #[test]
+    fn nonnegative_phase_volume_interval_allows_zero_but_rejects_inversion() {
+        let zero = VolumeCubicMetre::new(0.0).unwrap();
+        let upper = VolumeCubicMetre::new(2.0).unwrap();
+        assert_eq!(NonNegativeVolumeInterval::new(zero, upper).unwrap().minimum(), zero);
+        assert_eq!(NonNegativeVolumeInterval::new(upper, zero), Err(QuantityError::InvertedInterval));
     }
 
     #[test]

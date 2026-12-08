@@ -372,6 +372,14 @@ impl CompartmentFreeSubstrateIntervalState {
     }
 }
 
+/// Compatibility classification between a free-substrate represented
+/// volume interval and its patch's aqueous phase-volume source ledger.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AqueousVolumeCompatibility {
+    EnclosedByExactPhaseVolume,
+    PotentiallyCompatibleWithUncertainPhaseVolume,
+}
+
 /// Interval-valued external free-substrate observation bound to an exact
 /// patch snapshot. The upper free amount cannot exceed aqueous stock, and the
 /// represented volume cannot exceed the patch's aqueous phase volume.
@@ -380,6 +388,7 @@ pub struct PatchBoundExternalFreeSubstrateInterval {
     patch_id: PatchId,
     snapshot_revision: SnapshotId,
     state: CompartmentFreeSubstrateIntervalState,
+    volume_compatibility: AqueousVolumeCompatibility,
 }
 
 impl PatchBoundExternalFreeSubstrateInterval {
@@ -391,11 +400,27 @@ impl PatchBoundExternalFreeSubstrateInterval {
         if state.compartment() != SubstrateCompartment::ExternalAqueous {
             return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
         }
-        let phase_volumes = patch.phase_volumes()
-            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)?;
-        if state.volume().maximum().value() > phase_volumes.aqueous().value() {
-            return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
-        }
+        let volume_compatibility = if let Some(phase_volumes) = patch.phase_volumes() {
+            let actual = phase_volumes.aqueous().value();
+            if state.volume().minimum().value() <= actual
+                && actual <= state.volume().maximum().value() {
+                AqueousVolumeCompatibility::EnclosedByExactPhaseVolume
+            } else {
+                return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+            }
+        } else if patch.phase_volume_bounds().is_some() {
+            let aqueous = patch.phase_volume_bounds().unwrap().aqueous();
+            let source_min = aqueous.minimum().value();
+            let source_max = aqueous.maximum().value();
+            let observed_min = state.volume().minimum().value();
+            let observed_max = state.volume().maximum().value();
+            if observed_max < source_min || source_max < observed_min {
+                return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+            }
+            AqueousVolumeCompatibility::PotentiallyCompatibleWithUncertainPhaseVolume
+        } else {
+            return Err(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved);
+        };
         let mut allocations = patch.aqueous_material_inventory()
             .ok_or(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)?;
         let allocation = allocations.find(|entry| {
@@ -411,12 +436,13 @@ impl PatchBoundExternalFreeSubstrateInterval {
         if maximum_free.value() > stock.value() {
             return Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory);
         }
-        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state })
+        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state, volume_compatibility })
     }
 
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
     pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
     pub fn state(&self) -> &CompartmentFreeSubstrateIntervalState { &self.state }
+    pub const fn volume_compatibility(&self) -> AqueousVolumeCompatibility { self.volume_compatibility }
 }
 
 /// External free-substrate evidence bound to one authoritative patch.
@@ -1473,7 +1499,7 @@ mod tests {
         );
 
         let excessive_volume = VolumeInterval::new(
-            VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.01).unwrap(),
+            VolumeCubicMetre::new(2.01).unwrap(), VolumeCubicMetre::new(2.5).unwrap(),
         ).unwrap();
         let excessive_volume_state = CompartmentFreeSubstrateIntervalState::new(
             SubstrateCompartment::ExternalAqueous, profile.clone(),
@@ -1483,6 +1509,53 @@ mod tests {
         assert_eq!(
             PatchBoundExternalFreeSubstrateInterval::new(
                 &patch, SnapshotId::new("state:external-interval").unwrap(), excessive_volume_state,
+            ),
+            Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch),
+        );
+    }
+
+    #[test]
+    fn external_free_substrate_interval_uses_uncertain_aqueous_phase_volume_ledger() {
+        use crate::environment::PatchPhaseVolumeBounds;
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, NonNegativeVolumeInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:uncertain-aqueous-volume").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()))
+            .with_phase_volume_bounds(PatchPhaseVolumeBounds::new(
+                NonNegativeVolumeInterval::new(VolumeCubicMetre::new(1.5).unwrap(), VolumeCubicMetre::new(2.5).unwrap()).unwrap(),
+                NonNegativeVolumeInterval::new(VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(0.0).unwrap()).unwrap(),
+                NonNegativeVolumeInterval::new(VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(0.0).unwrap()).unwrap(),
+                NonNegativeVolumeInterval::new(VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(0.0).unwrap()).unwrap(),
+                None,
+                crate::environment::PatchPhaseVolumeEvidence::new("evidence:aqueous-volume-bounds", "uncertain aqueous phase volume observation").unwrap(),
+            ).unwrap());
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+        ).unwrap();
+        let overlapping_volume = VolumeInterval::new(
+            VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ).unwrap();
+        let state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            amount, overlapping_volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        let binding = PatchBoundExternalFreeSubstrateInterval::new(
+            &patch, SnapshotId::new("state:uncertain-phase-volume").unwrap(), state,
+        ).unwrap();
+        assert_eq!(binding.volume_compatibility(), AqueousVolumeCompatibility::PotentiallyCompatibleWithUncertainPhaseVolume);
+
+        let disjoint_volume = VolumeInterval::new(
+            VolumeCubicMetre::new(0.5).unwrap(), VolumeCubicMetre::new(1.0).unwrap(),
+        ).unwrap();
+        let disjoint_state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            amount, disjoint_volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        assert_eq!(
+            PatchBoundExternalFreeSubstrateInterval::new(
+                &patch, SnapshotId::new("state:uncertain-phase-volume").unwrap(), disjoint_state,
             ),
             Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch),
         );

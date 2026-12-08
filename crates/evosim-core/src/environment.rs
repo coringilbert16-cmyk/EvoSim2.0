@@ -9,7 +9,7 @@ use crate::{
     identity::{BoundaryDefinitionId, OrganismId, PatchId, WorldId},
     material::MaterialInventoryEntry,
     quantity::{
-        AreaSquareMetre, LengthMetre, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
+        AreaSquareMetre, LengthMetre, MaterialQuantity, NonNegativeVolumeInterval, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
 };
 use std::collections::{HashMap, HashSet};
@@ -356,6 +356,99 @@ impl PatchPhaseVolumes {
     }
 }
 
+/// Source provenance for an uncertain patch phase-volume ledger.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchPhaseVolumeEvidence {
+    source_reference: String,
+    context: String,
+}
+
+impl PatchPhaseVolumeEvidence {
+    pub fn new(
+        source_reference: impl Into<String>,
+        context: impl Into<String>,
+    ) -> Result<Self, EnvironmentError> {
+        let source_reference = source_reference.into();
+        let context = context.into();
+        if source_reference.trim().is_empty() || context.trim().is_empty() {
+            return Err(EnvironmentError::InvalidPhaseVolumeEvidence);
+        }
+        Ok(Self { source_reference, context })
+    }
+    pub fn source_reference(&self) -> &str { &self.source_reference }
+    pub fn context(&self) -> &str { &self.context }
+}
+
+/// Whether an interval-valued phase-volume ledger is guaranteed to fit
+/// the geometric patch capacity or remains possible but not guaranteed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseVolumeCapacityStatus {
+    GuaranteedWithinCapacity,
+    PotentiallyExceedsCapacity,
+    DefinitelyExceedsCapacity,
+}
+
+/// Enclosing bounds for every mutually exclusive patch phase/space category.
+/// Zero-volume phases are allowed; no phase volume is inferred from another.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PatchPhaseVolumeBounds {
+    aqueous: NonNegativeVolumeInterval,
+    mineral_solid: NonNegativeVolumeInterval,
+    organic_particles: NonNegativeVolumeInterval,
+    other_occupied: NonNegativeVolumeInterval,
+    unoccupied_non_liquid: Option<NonNegativeVolumeInterval>,
+    evidence: PatchPhaseVolumeEvidence,
+}
+
+impl PatchPhaseVolumeBounds {
+    pub fn new(
+        aqueous: NonNegativeVolumeInterval,
+        mineral_solid: NonNegativeVolumeInterval,
+        organic_particles: NonNegativeVolumeInterval,
+        other_occupied: NonNegativeVolumeInterval,
+        unoccupied_non_liquid: Option<NonNegativeVolumeInterval>,
+        evidence: PatchPhaseVolumeEvidence,
+    ) -> Result<Self, EnvironmentError> {
+        let bounds = Self { aqueous, mineral_solid, organic_particles, other_occupied, unoccupied_non_liquid, evidence };
+        bounds.represented_volume()?;
+        Ok(bounds)
+    }
+
+    pub const fn aqueous(&self) -> NonNegativeVolumeInterval { self.aqueous }
+    pub const fn mineral_solid(&self) -> NonNegativeVolumeInterval { self.mineral_solid }
+    pub const fn organic_particles(&self) -> NonNegativeVolumeInterval { self.organic_particles }
+    pub const fn other_occupied(&self) -> NonNegativeVolumeInterval { self.other_occupied }
+    pub const fn unoccupied_non_liquid(&self) -> Option<NonNegativeVolumeInterval> { self.unoccupied_non_liquid }
+    pub fn evidence(&self) -> &PatchPhaseVolumeEvidence { &self.evidence }
+
+    pub fn occupied_volume(&self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
+        self.aqueous.checked_add(self.mineral_solid)
+            .and_then(|sum| sum.checked_add(self.organic_particles))
+            .and_then(|sum| sum.checked_add(self.other_occupied))
+            .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow)
+    }
+
+    pub fn represented_volume(&self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
+        let occupied = self.occupied_volume()?;
+        match self.unoccupied_non_liquid {
+            Some(unoccupied) => occupied.checked_add(unoccupied)
+                .map_err(|_| EnvironmentError::PhaseVolumeArithmeticOverflow),
+            None => Ok(occupied),
+        }
+    }
+
+    pub fn capacity_status(&self, capacity: VolumeCubicMetre) -> Result<PhaseVolumeCapacityStatus, EnvironmentError> {
+        let total = self.represented_volume()?;
+        Ok(if total.minimum().value() > capacity.value() {
+            PhaseVolumeCapacityStatus::DefinitelyExceedsCapacity
+        } else if total.maximum().value() <= capacity.value() {
+            PhaseVolumeCapacityStatus::GuaranteedWithinCapacity
+        } else {
+            PhaseVolumeCapacityStatus::PotentiallyExceedsCapacity
+        })
+    }
+}
+
 fn validate_phase_material_partition(
     aggregate: &[MaterialInventoryEntry],
     allocations: &[PhaseMaterialInventoryEntry],
@@ -401,6 +494,7 @@ pub struct Patch {
     material_inventories: Vec<MaterialInventoryEntry>,
     conditions: EnvironmentalConditions,
     phase_volumes: Option<PatchPhaseVolumes>,
+    phase_volume_bounds: Option<PatchPhaseVolumeBounds>,
     phase_material_inventories: Option<Vec<PhaseMaterialInventoryEntry>>,
 }
 
@@ -423,6 +517,7 @@ impl Patch {
             material_inventories,
             conditions,
             phase_volumes: None,
+            phase_volume_bounds: None,
             phase_material_inventories: None,
         })
     }
@@ -442,10 +537,22 @@ impl Patch {
     /// the patch is admitted to a World with known geometry.
     pub fn with_phase_volumes(mut self, phase_volumes: PatchPhaseVolumes) -> Self {
         self.phase_volumes = Some(phase_volumes);
+        self.phase_volume_bounds = None;
+        self
+    }
+
+    /// Attach interval-valued phase-volume source evidence. Exact point-valued
+    /// phase volumes are cleared so the two representations cannot conflict.
+    pub fn with_phase_volume_bounds(mut self, bounds: PatchPhaseVolumeBounds) -> Self {
+        self.phase_volumes = None;
+        self.phase_volume_bounds = Some(bounds);
         self
     }
     pub const fn phase_volumes(&self) -> Option<&PatchPhaseVolumes> {
         self.phase_volumes.as_ref()
+    }
+    pub const fn phase_volume_bounds(&self) -> Option<&PatchPhaseVolumeBounds> {
+        self.phase_volume_bounds.as_ref()
     }
 
     /// Attach a complete, explicit partition of every aggregate material
@@ -484,6 +591,7 @@ impl Patch {
             self.conditions,
         )?;
         replacement.phase_volumes = self.phase_volumes;
+        replacement.phase_volume_bounds = self.phase_volume_bounds;
         if let Some(allocations) = self.phase_material_inventories {
             replacement = replacement.with_phase_material_inventories(allocations)?;
         }
@@ -809,6 +917,12 @@ impl World {
                     return Err(EnvironmentError::PhaseVolumeExceedsCapacity);
                 }
             }
+            if let Some(bounds) = patch.phase_volume_bounds() {
+                if bounds.capacity_status(geometry.patch_volume())?
+                    == PhaseVolumeCapacityStatus::DefinitelyExceedsCapacity {
+                    return Err(EnvironmentError::PhaseVolumeExceedsCapacity);
+                }
+            }
         }
         Ok(Self {
             id,
@@ -914,6 +1028,7 @@ pub enum EnvironmentError {
     PhaseInventoryQuantityMismatch,
     PhaseVolumeArithmeticOverflow,
     PhaseVolumeExceedsCapacity,
+    InvalidPhaseVolumeEvidence,
     InvalidPosition,
     EmptyFootprint,
     DuplicateFootprintPatch,
@@ -980,6 +1095,9 @@ impl fmt::Display for EnvironmentError {
             }
             Self::PhaseVolumeExceedsCapacity => {
                 f.write_str("represented patch phase volumes exceed geometric capacity")
+            },
+            Self::InvalidPhaseVolumeEvidence => {
+                f.write_str("uncertain patch phase-volume ledger requires a source reference and context")
             }
         }
     }
@@ -1982,6 +2100,57 @@ mod tests {
         assert_eq!(stored.unoccupied_non_liquid().unwrap().value(), 0.2);
         assert!((stored.occupied_volume().unwrap().value() - 0.95).abs() < 1e-12);
         assert!((stored.represented_volume().unwrap().value() - 1.15).abs() < 1e-12);
+    }
+
+    #[test]
+    fn uncertain_phase_volume_ledger_requires_nonempty_source_provenance() {
+        assert_eq!(
+            PatchPhaseVolumeEvidence::new("", "bounded phase observation"),
+            Err(EnvironmentError::InvalidPhaseVolumeEvidence),
+        );
+        assert_eq!(
+            PatchPhaseVolumeEvidence::new("source:phase-volume", "  "),
+            Err(EnvironmentError::InvalidPhaseVolumeEvidence),
+        );
+    }
+
+    #[test]
+    fn world_retains_uncertain_phase_volume_bounds_and_rejects_only_definite_overcapacity() {
+        let interval = |minimum, maximum| NonNegativeVolumeInterval::new(
+            VolumeCubicMetre::new(minimum).unwrap(), VolumeCubicMetre::new(maximum).unwrap(),
+        ).unwrap();
+        let uncertain = PatchPhaseVolumeBounds::new(
+            interval(0.8, 1.5), interval(0.2, 0.5), interval(0.0, 0.0),
+            interval(0.0, 0.0), None,
+            PatchPhaseVolumeEvidence::new("evidence:phase-volume-bounds", "bounded phase-volume source observation").unwrap(),
+        ).unwrap();
+        assert_eq!(
+            uncertain.capacity_status(geometry().patch_volume()).unwrap(),
+            PhaseVolumeCapacityStatus::PotentiallyExceedsCapacity,
+        );
+        let world = World::new(
+            WorldId::new("world:uncertain-phase-volume").unwrap(), geometry(),
+            BoundaryCondition::Closed,
+            vec![patch(0, 0, "patch:uncertain-volume").with_phase_volume_bounds(uncertain)],
+        ).unwrap();
+        assert_eq!(
+            world.patches()[0].phase_volume_bounds().unwrap().capacity_status(geometry().patch_volume()).unwrap(),
+            PhaseVolumeCapacityStatus::PotentiallyExceedsCapacity,
+        );
+
+        let definitely_over = PatchPhaseVolumeBounds::new(
+            interval(1.5, 1.8), interval(0.3, 0.4), interval(0.0, 0.0),
+            interval(0.0, 0.0), None,
+            PatchPhaseVolumeEvidence::new("evidence:phase-volume-overcapacity", "bounded over-capacity phase-volume observation").unwrap(),
+        ).unwrap();
+        assert_eq!(
+            World::new(
+                WorldId::new("world:definite-phase-overflow").unwrap(), geometry(),
+                BoundaryCondition::Closed,
+                vec![patch(0, 0, "patch:definite-overflow").with_phase_volume_bounds(definitely_over)],
+            ).unwrap_err(),
+            EnvironmentError::PhaseVolumeExceedsCapacity,
+        );
     }
 
     #[test]
