@@ -906,6 +906,7 @@ impl ProfileCatalog {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::aggregate_chemistry::AggregateChemicalOperationKind;
 
     fn profile_test_capability(profile_id: &ProfileId, capability_id: &str, machinery_class: FunctionalMachineryClass) -> CapabilityRealizerDefinition {
         use crate::capability::EvidenceValue;
