@@ -271,7 +271,7 @@ impl BoundedMaterialAllocation {
 /// Explicit operational identity state after a resolution transition.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResolutionIdentityAvailability {
-    IdentifiedConstituentsOperational,
+    IdentifiedConstituentsAddressable,
     JointlyBoundedConstituentsNonOperational,
     AggregateCompositionOnly,
 }
@@ -547,7 +547,7 @@ impl MixedResolutionPool {
         let information = ResolutionInformationRecord::new(
             ResolutionLevel::IdentifiedMaterial, ResolutionLevel::IdentifiedMaterial,
             identified.len(), remainder_interval, characterization,
-            ResolutionIdentityAvailability::IdentifiedConstituentsOperational,
+            ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
             ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
         );
         Ok(Self { identified, unresolved_remainder, evidence, characterization, information })
@@ -865,7 +865,7 @@ impl AdaptiveMaterialPool {
         let information = ResolutionInformationRecord::new(
             self.resolution, ResolutionLevel::IdentifiedMaterial, allocations.len(),
             unresolved_interval, composition.characterization(),
-            ResolutionIdentityAvailability::IdentifiedConstituentsOperational,
+            ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
             ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
         );
         Ok(MassRefinementProposal {
@@ -1135,7 +1135,7 @@ mod tests {
         assert_eq!(proposal.allocations()[1].quantity(), MaterialQuantity::Mass(MassKg::new(6.0).unwrap()));
         assert_eq!(proposal.unresolved_remainder(), MassKg::new(0.0).unwrap());
         assert_eq!(proposal.source_total(), MaterialQuantity::Mass(MassKg::new(8.0).unwrap()));
-        assert_eq!(proposal.information().identity_availability(), ResolutionIdentityAvailability::IdentifiedConstituentsOperational);
+        assert_eq!(proposal.information().identity_availability(), ResolutionIdentityAvailability::IdentifiedConstituentsAddressable);
         assert_eq!(proposal.information().effect(), ResolutionInformationEffect::UnresolvedRemainderPreserved);
         assert_eq!(proposal.information().source_resolution(), ResolutionLevel::AggregatePool);
         assert_eq!(proposal.information().target_resolution(), ResolutionLevel::IdentifiedMaterial);
