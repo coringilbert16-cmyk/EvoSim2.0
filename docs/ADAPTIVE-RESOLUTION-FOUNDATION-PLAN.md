@@ -210,3 +210,6 @@ Implemented in `crates/evosim-core/src/resolution.rs` and registered from `lib.r
 **Initial tests added:** complete mass allocation; partial composition remainder; missing evidence rejection; unknown exact material rejection; policy disable/bounds; incompatible quantity basis rejection; invalid policy bounds.
 
 **Status correction:** this is an initial ARF-1/ARF-2 vertical slice, not completion of ARF-1 or ARF-2. Functional availability, concentration/volume semantics, policy inheritance/overrides, coarsening, generic amount/count composition bases, transaction integration, D1–D8 migration and population benchmarks remain open. CI must pass before this slice is treated as verified.
+
+
+**Verification update:** PR #15 CI run [48088586075](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48088586075) passed on head commit `63790731d7d7aa7f231eb4ab634614f44c5743c0` (Rust engine and GUI jobs). An earlier run on the preceding commit failed on const comparisons in the transition predicates; those predicates were corrected and the latest head passed. The vertical slice is now CI-verified, but runtime integration and the broader ARF gates remain open.
