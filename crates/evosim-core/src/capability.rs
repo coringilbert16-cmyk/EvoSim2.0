@@ -1474,6 +1474,36 @@ mod tests {
     }
 
     #[test]
+    fn concentration_interval_gradient_distinguishes_definite_and_overlapping_bounds() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:interval-gradient").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let state = |compartment, amount_min, amount_max, volume_min, volume_max| {
+            CompartmentFreeSubstrateIntervalState::new(
+                compartment, profile.clone(), glucose.clone(), 1,
+                MaterialQuantityInterval::new(
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(amount_min).unwrap()),
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(amount_max).unwrap()),
+                ).unwrap(),
+                VolumeInterval::new(
+                    VolumeCubicMetre::new(volume_min).unwrap(),
+                    VolumeCubicMetre::new(volume_max).unwrap(),
+                ).unwrap(),
+                provenance(&profile, "mol"), provenance(&profile, "m^3"),
+            ).unwrap()
+        };
+        let external = state(SubstrateCompartment::ExternalAqueous, 4.0, 6.0, 1.0, 2.0);
+        let internal = state(SubstrateCompartment::InternalCytosol, 0.5, 1.0, 1.0, 2.0);
+        let gradient = FreeSubstrateConcentrationIntervalGradient::new(external, internal).unwrap();
+        assert_eq!(gradient.direction(), Some(ConcentrationGradientDirection::DefinitelyInward));
+
+        let external = state(SubstrateCompartment::ExternalAqueous, 2.0, 4.0, 1.0, 2.0);
+        let internal = state(SubstrateCompartment::InternalCytosol, 1.0, 2.0, 1.0, 2.0);
+        let overlapping = FreeSubstrateConcentrationIntervalGradient::new(external, internal).unwrap();
+        assert_eq!(overlapping.direction(), Some(ConcentrationGradientDirection::Indeterminate));
+    }
+
+    #[test]
     fn external_free_substrate_binds_to_exact_aqueous_patch_inventory_and_volume() {
         use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
         let profile = ProfileId::new("profile:m1-reference").unwrap();
