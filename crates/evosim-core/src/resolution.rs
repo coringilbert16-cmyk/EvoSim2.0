@@ -409,9 +409,10 @@ impl MixedResolutionPool {
         )
     }
 
-    /// Construct a mixed pool whose unresolved remainder uses the same
-    /// dimensioned basis as its identified constituents. No mass/mole/count
-    /// conversion is inferred.
+    /// Construct a mixed pool with an explicitly dimensioned unresolved
+    /// remainder. Its basis may differ from identified constituents when the
+    /// unknown material cannot be assigned a common unit; total_quantity then
+    /// remains unavailable rather than inventing a conversion.
     pub fn new_with_quantity_remainder(
         identified: Vec<MaterialInventoryEntry>,
         unresolved_remainder: MaterialQuantity,
