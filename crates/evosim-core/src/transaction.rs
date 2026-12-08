@@ -7,6 +7,7 @@
 use std::collections::HashSet;
 use std::fmt;
 
+use crate::aggregate_chemistry::VerifiedAggregateChemicalEffect;
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
@@ -291,6 +292,159 @@ impl AggregatePartitionRecord {
     pub fn side_effect_ledger(&self) -> &AggregatePartitionSideEffectLedger { &self.side_effect_ledger }
 }
 
+/// One proof-bound material port retained in an aggregate chemistry
+/// transaction. Quantity endpoints are bit-preserved; the port's identity,
+/// owner class and disposition remain explicit in the audit record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregateChemicalPortRecord {
+    port_id: String,
+    owner_reference: String,
+    material_id: String,
+    material_version: u32,
+    accounting_location: String,
+    disposition: String,
+    quantity: BoundedQuantitySnapshot,
+}
+
+impl AggregateChemicalPortRecord {
+    fn from_input(input: &crate::aggregate_chemistry::AggregateChemicalInput) -> Result<Self, TransactionError> {
+        let location = input.accounting_location()
+            .ok_or(TransactionError::InvalidAggregateChemicalEffectRecord)?;
+        Ok(Self {
+            port_id: input.port_id().to_owned(),
+            owner_reference: input.owner_ref().to_owned(),
+            material_id: input.material().material_id().as_str().to_owned(),
+            material_version: input.material().material_version(),
+            accounting_location: format!("{location:?}"),
+            disposition: format!("{:?}", input.disposition()),
+            quantity: BoundedQuantitySnapshot::from_interval(input.quantity()),
+        })
+    }
+
+    fn from_output(output: &crate::aggregate_chemistry::AggregateChemicalOutput) -> Result<Self, TransactionError> {
+        let location = output.accounting_location()
+            .ok_or(TransactionError::InvalidAggregateChemicalEffectRecord)?;
+        Ok(Self {
+            port_id: output.port_id().to_owned(),
+            owner_reference: output.owner_ref().to_owned(),
+            material_id: output.material().material_id().as_str().to_owned(),
+            material_version: output.material().material_version(),
+            accounting_location: format!("{location:?}"),
+            disposition: format!("{:?}", output.disposition()),
+            quantity: BoundedQuantitySnapshot::from_interval(output.quantity()),
+        })
+    }
+
+    pub fn port_id(&self) -> &str { &self.port_id }
+    pub fn owner_reference(&self) -> &str { &self.owner_reference }
+    pub fn material_id(&self) -> &str { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub fn accounting_location(&self) -> &str { &self.accounting_location }
+    pub fn disposition(&self) -> &str { &self.disposition }
+    pub const fn quantity(&self) -> BoundedQuantitySnapshot { self.quantity }
+}
+
+/// Typed provenance and complete material/uncertainty ledger for one
+/// verifier-bound aggregate chemical effect. This record is attached to the
+/// transaction so commit validation can compare it with the staged proposal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregateChemicalEffectRecord {
+    definition_id: String,
+    definition_version: u32,
+    profile_id: String,
+    profile_version: u32,
+    source_snapshot_reference: String,
+    proof_reference: String,
+    method_reference: String,
+    material_catalog_version: String,
+    source_total: BoundedQuantitySnapshot,
+    source_composition: Vec<(String, u32, u64, u64)>,
+    unresolved_remainder: BoundedQuantitySnapshot,
+    derived_output_composition: Vec<(String, u32, u64, u64)>,
+    inputs: Vec<AggregateChemicalPortRecord>,
+    outputs: Vec<AggregateChemicalPortRecord>,
+    energy_consumed_joules_bits: u64,
+    energy_produced_joules_bits: u64,
+    energy_evidence_reference: String,
+    cofactor_effect_references: Vec<String>,
+    phase_volume_effect_count: usize,
+}
+
+impl AggregateChemicalEffectRecord {
+    pub fn from_verified_effect(
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_version: u32,
+    ) -> Result<Self, TransactionError> {
+        if profile_version == 0 {
+            return Err(TransactionError::InvalidAggregateChemicalEffectRecord);
+        }
+        let proposal = effect.proposal();
+        let proof = effect.proof();
+        let derived = proof.derive_exact_output_composition()
+            .map_err(|_| TransactionError::InvalidAggregateChemicalEffectRecord)?;
+        let source_composition = proof.source_composition().constituents().iter().map(|constituent| (
+            constituent.material_id().as_str().to_owned(),
+            constituent.material_version(),
+            constituent.fraction().minimum().to_bits(),
+            constituent.fraction().maximum().to_bits(),
+        )).collect();
+        let derived_output_composition = derived.composition().constituents().iter().map(|constituent| (
+            constituent.material_id().as_str().to_owned(),
+            constituent.material_version(),
+            constituent.fraction().minimum().to_bits(),
+            constituent.fraction().maximum().to_bits(),
+        )).collect();
+        let inputs = proposal.inputs().iter()
+            .map(AggregateChemicalPortRecord::from_input)
+            .collect::<Result<Vec<_>, _>>()?;
+        let outputs = proposal.outputs().iter()
+            .map(AggregateChemicalPortRecord::from_output)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Self {
+            definition_id: proposal.definition().definition_id().as_str().to_owned(),
+            definition_version: proposal.definition().definition_version(),
+            profile_id: proposal.definition().profile_id().as_str().to_owned(),
+            profile_version,
+            source_snapshot_reference: proposal.feasible_set_evidence().source_snapshot_ref().to_owned(),
+            proof_reference: proposal.feasible_set_evidence().proof_reference().to_owned(),
+            method_reference: proof.method().to_owned(),
+            material_catalog_version: proof.catalog_version().as_str().to_owned(),
+            source_total: BoundedQuantitySnapshot::from_interval(proof.source_total()),
+            source_composition,
+            unresolved_remainder: BoundedQuantitySnapshot::from_interval(proof.unresolved_remainder()),
+            derived_output_composition,
+            inputs,
+            outputs,
+            energy_consumed_joules_bits: proposal.energy().consumed_joules().value().to_bits(),
+            energy_produced_joules_bits: proposal.energy().produced_joules().value().to_bits(),
+            energy_evidence_reference: proposal.energy().evidence_reference().to_owned(),
+            cofactor_effect_references: proposal.cofactors().iter()
+                .map(|effect| effect.evidence_reference().to_owned()).collect(),
+            phase_volume_effect_count: proposal.phase_volume_effects().len(),
+        })
+    }
+
+    pub fn definition_id(&self) -> &str { &self.definition_id }
+    pub const fn definition_version(&self) -> u32 { self.definition_version }
+    pub fn profile_id(&self) -> &str { &self.profile_id }
+    pub const fn profile_version(&self) -> u32 { self.profile_version }
+    pub fn source_snapshot_reference(&self) -> &str { &self.source_snapshot_reference }
+    pub fn proof_reference(&self) -> &str { &self.proof_reference }
+    pub fn method_reference(&self) -> &str { &self.method_reference }
+    pub fn material_catalog_version(&self) -> &str { &self.material_catalog_version }
+    pub const fn source_total(&self) -> BoundedQuantitySnapshot { self.source_total }
+    pub fn source_composition(&self) -> &[(String, u32, u64, u64)] { &self.source_composition }
+    pub const fn unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.unresolved_remainder }
+    pub fn derived_output_composition(&self) -> &[(String, u32, u64, u64)] { &self.derived_output_composition }
+    pub fn inputs(&self) -> &[AggregateChemicalPortRecord] { &self.inputs }
+    pub fn outputs(&self) -> &[AggregateChemicalPortRecord] { &self.outputs }
+    pub fn energy_consumed_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_consumed_joules_bits)).expect("stored energy is valid") }
+    pub fn energy_produced_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_produced_joules_bits)).expect("stored energy is valid") }
+    pub fn energy_evidence_reference(&self) -> &str { &self.energy_evidence_reference }
+    pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
+    pub const fn phase_volume_effect_count(&self) -> usize { self.phase_volume_effect_count }
+}
+
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
 /// Floating values are retained by their exact IEEE-754 bit patterns so the
 /// transaction registry can continue to provide Eq semantics without rounding.
@@ -383,6 +537,7 @@ pub struct Transaction {
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
     bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
     aggregate_partition: Option<AggregatePartitionRecord>,
+    aggregate_chemical_effect: Option<AggregateChemicalEffectRecord>,
 }
 
 impl Transaction {
@@ -432,6 +587,7 @@ impl Transaction {
             phase_volume_effects: Vec::new(),
             bounded_pool_transfer: None,
             aggregate_partition: None,
+            aggregate_chemical_effect: None,
         })
     }
 
@@ -454,6 +610,14 @@ impl Transaction {
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
     pub fn bounded_pool_transfer(&self) -> Option<&BoundedPoolTransferRecord> { self.bounded_pool_transfer.as_ref() }
     pub fn aggregate_partition(&self) -> Option<&AggregatePartitionRecord> { self.aggregate_partition.as_ref() }
+    pub fn aggregate_chemical_effect(&self) -> Option<&AggregateChemicalEffectRecord> { self.aggregate_chemical_effect.as_ref() }
+    pub fn with_aggregate_chemical_effect(mut self, record: AggregateChemicalEffectRecord) -> Self {
+        self.aggregate_chemical_effect = Some(record);
+        self
+    }
+    pub fn matches_aggregate_chemical_effect(&self, record: &AggregateChemicalEffectRecord) -> bool {
+        self.aggregate_chemical_effect.as_ref() == Some(record)
+    }
     pub fn with_aggregate_partition(mut self, record: AggregatePartitionRecord) -> Self {
         self.aggregate_partition = Some(record);
         self
@@ -716,6 +880,7 @@ pub enum TransactionError {
     RequestAlreadyCommitted,
     InvalidBoundedPoolTransferRecord,
     InvalidAggregatePartitionRecord,
+    InvalidAggregateChemicalEffectRecord,
 }
 
 impl fmt::Display for TransactionError {
