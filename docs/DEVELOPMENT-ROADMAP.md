@@ -1563,3 +1563,12 @@ D7 structure incorporation and D8 maintenance remain downstream of a complete, o
 **Adaptive-resolution status:** D1→D2→D3 is proven through mixed R6. D4/D5 have exact-material atomic pathways but no mixed-resolution R1–R10 migration proof. D6/D7/D8 adaptive migration remains open. Aggregate-native effects/ledgers, Glm mixed-resolution stress testing and population scaling remain open.
 
 **Next action:** close the profile decision/evidence boundary for the first D6 target and exact source/material manifest. Do not create executable chemistry, seed hidden UDP-MurNAc, infer ATP costs or choose mDAP/lysine without explicit profile evidence. Once Gate 1 closes, implement the first fully balanced D6 reaction as a connected transaction and migrate it into adaptive-resolution contracts.
+
+
+## BCC145/BCC146 — approved mDAP profile and supply-route gate (2026-12-08)
+
+The first M1 prokaryotic profile now selects **meso-diaminopimelate (mDAP)-based peptidoglycan** at MurE, by explicit user approval. This is a profile-owned choice, not a universal engine invariant. See [BCC145](research/BALANCED-CLOSURE-CYCLE-145-APPROVED-MDAP-PROKARYOTIC-PROFILE-DECISION.md).
+
+The mDAP product choice does not select its biosynthetic route. BCC146 records the common LysC→Asd→DapA→DapB upstream spine and four lineage-dependent THDPA-to-mDAP variants (succinylase, acetylase, DapL aminotransferase, DapDH dehydrogenase). The first profile has not selected a named organism/phenotype or supplied enzyme-presence evidence, so no variant is silently chosen and no route is executable. See [BCC146](research/BALANCED-CLOSURE-CYCLE-146-MDAP-BIOSYNTHESIS-DEPENDENCY-MANIFEST.md).
+
+**Next work:** profile-owned mDAP target and pathway-variant declaration (including unresolved/blocked state), then establish organism/phenotype enzyme evidence or an explicitly finite environmental mDAP acquisition route. Pin exact ionic species and balanced reactions before implementation. D-aspartate is not mDAP. MurE remains blocked pending complete UDP-MurNAc-tripeptide context, mDAP supply, ATP/ADP/Pi and divalent-cation accounting. Adaptive-resolution migration and D7/D8 remain open.
