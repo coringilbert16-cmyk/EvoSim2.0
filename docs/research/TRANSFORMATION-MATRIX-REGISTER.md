@@ -5208,3 +5208,8 @@ Literature supports ATP-coupled GlnPQ uptake of glutamine/glutamate in *Lactococ
 ### BCC130 — Approved M1 source strategy / D4 execution gate
 
 Approved first-profile direction: L-glutamine and L-glutamate via ATP-coupled GlnPQ-like uptake; orthophosphate via ATP-dependent uptake with explicit aqueous speciation; no default free-cysteine pool until supported cysteine/cystine/peptide transport and redox/persistence accounting; remaining amino-acid source identities/amounts derived from reconciled R3/PG/T0/internal-route deficits. Generic D4 source-to-acquired transfer already uses the shared atomic transaction path. Profile-specific routes must add ATP debit in that same commit and pin exact source/material/capability/response-law versions. This approval does not supply ATP coefficients, concentrations, transporter identities or phosphate speciation. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).
+
+
+### BCC131 — Demand-derived D4 source deficit
+
+The shared target-demand module now derives an exact-form environmental source deficit as aggregate compatible demand minus compatible T0 stock and enabled internal-route supply, floored at zero. Material identity/version and quantity basis are retained; amount/mass/count bases are supported and mixed bases/overflow fail closed. This prevents universal amino-acid lists and L/D cross-satisfaction. Complete R3+PG aggregation, T0/internal-route binding, exact source identity and D4 transporter/ATP route integration remain open. See [BCC131](BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
