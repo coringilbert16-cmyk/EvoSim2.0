@@ -3009,12 +3009,6 @@ mod tests {
             .with_aggregate_partition_definitions(vec![partition_definition]).unwrap();
         let catalog_version = CatalogVersionId::new("catalog:bcc161-test").unwrap();
         let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
-        let definition_id = TransformationDefinitionId::new("transform:aggregate-partition").unwrap();
-        let partition_definition = AggregatePartitionDefinition::new(definition_id.clone(), "v1", profile_id.clone()).unwrap();
-        let profile = ProfileDefinition::new(profile_id.clone(), 1, vec![]).unwrap()
-            .with_aggregate_partition_definitions(vec![partition_definition]).unwrap();
-        let catalog_version = CatalogVersionId::new("catalog:bcc161-test").unwrap();
-        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
         let record = AggregatePartitionRecord::new(
             "partition:bcc161-commit-01", definition_id.as_str(), "v1",
             profile_id.as_str(),
@@ -3049,9 +3043,10 @@ mod tests {
             vec![format!("conservation:aggregate-partition:{partition_id}")],
             resulting.as_str(), "evidence:bcc161-partition", "order:bcc161-partition",
         ).unwrap().with_aggregate_partition(record);
-        assert!(record.side_effect_ledger().is_energy_neutral_and_cofactor_free());
-        assert_eq!(record.side_effect_ledger().energy_delta().value(), 0.0);
-        assert!(record.side_effect_ledger().cofactor_effect_references().is_empty());
+        let disposition = transaction.aggregate_partition().unwrap().side_effect_ledger();
+        assert!(disposition.is_energy_neutral_and_cofactor_free());
+        assert_eq!(disposition.energy_delta().value(), 0.0);
+        assert!(disposition.cofactor_effect_references().is_empty());
 
         let stale_basis = SnapshotId::new("snapshot:bcc161-partition-stale").unwrap();
         let mut rejected_request = request.clone();
