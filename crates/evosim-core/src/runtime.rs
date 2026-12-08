@@ -1458,7 +1458,7 @@ impl VersionedState<SimulationRuntimeState> {
         if !transaction.matches_bounded_pool_transfer(&expected_record) {
             return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
         }
-        self.commit(expected_basis, resulting_revision, candidate, request, execution, transaction)
+        self.commit_bounded_pool_transfer(expected_basis, resulting_revision, candidate, request, execution, transaction)
             .map_err(BoundedPoolTransferCommitError::AtomicCommit)
     }
 }
