@@ -768,7 +768,7 @@ mod tests {
     fn aggregate_partition_record_rejects_independent_or_nonconservative_outputs() {
         assert_eq!(
             AggregatePartitionRecord::new(
-                "partition:1", "owner:source", "owner:first", "owner:second",
+                "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:second",
                 mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
                 mass_interval(6.0, 12.0), mass_interval(2.0, 4.0),
                 mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
@@ -786,7 +786,7 @@ mod tests {
         );
         assert_eq!(
             AggregatePartitionRecord::new(
-                "partition:1", "owner:source", "owner:first", "owner:first",
+                "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:first",
                 mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
                 mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
                 mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
