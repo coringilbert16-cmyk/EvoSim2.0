@@ -624,7 +624,7 @@ impl SimulationRuntimeState {
                             ResourcePoolContents::Present(entries) => (entries.clone(), None),
                             ResourcePoolContents::Mixed(mixed) => (
                                 mixed.identified().to_vec(),
-                                Some((mixed.unresolved_remainder(), mixed.evidence().clone())),
+                                Some((mixed.unresolved_remainder(), mixed.evidence().clone(), mixed.characterization())),
                             ),
                             ResourcePoolContents::ExplicitlyAbsent if credit => (Vec::new(), None),
                             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
@@ -633,8 +633,8 @@ impl SimulationRuntimeState {
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = match mixed_remainder {
-                            Some((remainder, evidence)) if remainder.value() > 0.0 =>
-                                ResourcePoolContents::Mixed(MixedResolutionPool::new(entries, remainder, evidence)
+                            Some((remainder, evidence, characterization)) if remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial =>
+                                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(entries, remainder, evidence, characterization)
                                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
                             _ if entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
                             _ => ResourcePoolContents::Present(entries),
@@ -788,10 +788,11 @@ impl SimulationRuntimeState {
         let proposal = adaptive.propose_mass_refinement(policy, catalog)
             .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
         let replacement_contents = if proposal.unresolved_remainder().value() > 0.0 {
-            ResourcePoolContents::Mixed(MixedResolutionPool::new(
+            ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(
                 proposal.allocations().to_vec(),
                 proposal.unresolved_remainder(),
                 proposal.evidence().clone(),
+                proposal.characterization(),
             ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?)
         } else {
             ResourcePoolContents::Present(proposal.allocations().to_vec())
@@ -1007,8 +1008,8 @@ impl SimulationRuntimeState {
         }
 
         let destination_contents = match mixed_remainder {
-            Some((remainder, evidence)) if remainder.value() > 0.0 =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new(destination_entries, remainder, evidence)
+            Some((remainder, evidence, characterization)) if remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial =>
+                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(destination_entries, remainder, evidence, characterization)
                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if destination_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
             _ => ResourcePoolContents::Present(destination_entries),
