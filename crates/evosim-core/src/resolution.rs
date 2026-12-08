@@ -28,6 +28,7 @@ pub enum ResolutionLevel {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AdaptiveResolutionPolicy {
     schema_version: u32,
+    minimum_level: ResolutionLevel,
     default_level: ResolutionLevel,
     maximum_level: ResolutionLevel,
     refinement_enabled: bool,
@@ -38,11 +39,13 @@ pub struct AdaptiveResolutionPolicy {
 pub enum ResolutionPolicyError {
     ZeroSchemaVersion,
     DefaultExceedsMaximum,
+    MinimumExceedsDefault,
 }
 
 impl AdaptiveResolutionPolicy {
     pub fn new(
         schema_version: u32,
+        minimum_level: ResolutionLevel,
         default_level: ResolutionLevel,
         maximum_level: ResolutionLevel,
         refinement_enabled: bool,
@@ -51,11 +54,15 @@ impl AdaptiveResolutionPolicy {
         if schema_version == 0 {
             return Err(ResolutionPolicyError::ZeroSchemaVersion);
         }
+        if minimum_level > default_level {
+            return Err(ResolutionPolicyError::MinimumExceedsDefault);
+        }
         if default_level > maximum_level {
             return Err(ResolutionPolicyError::DefaultExceedsMaximum);
         }
         Ok(Self {
             schema_version,
+            minimum_level,
             default_level,
             maximum_level,
             refinement_enabled,
@@ -64,19 +71,18 @@ impl AdaptiveResolutionPolicy {
     }
 
     pub const fn schema_version(self) -> u32 { self.schema_version }
+    pub const fn minimum_level(self) -> ResolutionLevel { self.minimum_level }
     pub const fn default_level(self) -> ResolutionLevel { self.default_level }
     pub const fn maximum_level(self) -> ResolutionLevel { self.maximum_level }
     pub const fn refinement_enabled(self) -> bool { self.refinement_enabled }
     pub const fn coarsening_enabled(self) -> bool { self.coarsening_enabled }
 
-    pub const fn permits_refinement_to(self, target: ResolutionLevel) -> bool {
-        self.refinement_enabled
-            && target > self.default_level
-            && target <= self.maximum_level
+    pub const fn permits_refinement_from(self, current: ResolutionLevel, target: ResolutionLevel) -> bool {
+        self.refinement_enabled && target > current && target <= self.maximum_level
     }
 
-    pub const fn permits_coarsening_to(self, target: ResolutionLevel) -> bool {
-        self.coarsening_enabled && target < self.default_level
+    pub const fn permits_coarsening_from(self, current: ResolutionLevel, target: ResolutionLevel) -> bool {
+        self.coarsening_enabled && target < current && target >= self.minimum_level
     }
 }
 
@@ -172,8 +178,7 @@ impl AdaptiveMaterialPool {
         policy: AdaptiveResolutionPolicy,
         catalog: &MaterialCatalog,
     ) -> Result<MassRefinementProposal, RefinementError> {
-        if !policy.permits_refinement_to(ResolutionLevel::IdentifiedMaterial)
-            || self.resolution >= ResolutionLevel::IdentifiedMaterial
+        if !policy.permits_refinement_from(self.resolution, ResolutionLevel::IdentifiedMaterial)
         {
             return Err(RefinementError::RefinementNotPermitted);
         }
@@ -282,7 +287,7 @@ mod tests {
 
     fn policy() -> AdaptiveResolutionPolicy {
         AdaptiveResolutionPolicy::new(
-            1, ResolutionLevel::AggregatePool, ResolutionLevel::DetailedChemicalSpecies,
+            1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool, ResolutionLevel::DetailedChemicalSpecies,
             true, true,
         ).unwrap()
     }
@@ -407,7 +412,7 @@ mod tests {
             Some(composition(&a, &b, CompositionCharacterization::Complete)),
         ).unwrap();
         let disabled = AdaptiveResolutionPolicy::new(
-            1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool, false, false,
+            1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool, false, false,
         ).unwrap();
         assert_eq!(
             pool.propose_mass_refinement(disabled, &catalog),
@@ -434,7 +439,7 @@ mod tests {
     fn policy_rejects_default_above_maximum() {
         assert_eq!(
             AdaptiveResolutionPolicy::new(
-                1, ResolutionLevel::DetailedChemicalSpecies, ResolutionLevel::IdentifiedMaterial,
+                1, ResolutionLevel::AggregatePool, ResolutionLevel::DetailedChemicalSpecies, ResolutionLevel::IdentifiedMaterial,
                 true, true,
             ),
             Err(ResolutionPolicyError::DefaultExceedsMaximum),
