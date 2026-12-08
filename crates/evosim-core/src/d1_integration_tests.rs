@@ -2730,15 +2730,15 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
 }
 
 #[test]
-fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomically() {
+fn public_d5_mur_i_conversion_consumes_identified_l_glutamate_from_mixed_r2_atomically() {
     let mut fixture = fixture_with_d5_precursors();
     let basis = fixture.state.state_revision().clone();
     let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-murI").unwrap();
     let mut request = request(
         "request:d5-murI-glutamate",
         D5_GLUTAMATE_TRANSFORMATION,
-        format!("{ORGANISM}/acquired"),
-        format!("{ORGANISM}/products"),
+        format!("{ORGANISM}/R2"),
+        format!("{ORGANISM}/R2"),
     );
     let mut execution = execution("execution:d5-murI-glutamate", &request, &basis);
     let transaction = Transaction::new(
@@ -2748,8 +2748,8 @@ fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomical
         vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
         basis.as_str(),
         vec![
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:l-glutamate-acquired-debit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-glutamate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:r2-l-glutamate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:r2-d-glutamate-credit").unwrap(),
             StateChangeReference::new(StateChangeDomain::Constituent, "change:glutamate-enantiomerization-balance").unwrap(),
         ],
         vec!["conservation:l-glutamate-to-d-glutamate:C5H9NO4".to_owned()],
@@ -2767,10 +2767,10 @@ fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomical
         basis,
         quantity,
         vec![TransformationInputEffect::new(
-            "l-glutamate-in", format!("{ORGANISM}/acquired"), l_glutamate, quantity,
+            "l-glutamate-in", format!("{ORGANISM}/R2"), l_glutamate, quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "d-glutamate-out", format!("{ORGANISM}/products"), d_glutamate, quantity,
+            "d-glutamate-out", format!("{ORGANISM}/R2"), d_glutamate, quantity,
         ).unwrap()],
         vec![
             TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
@@ -2791,17 +2791,17 @@ fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomical
     assert_eq!(fixture.state.transactions().transactions().len(), 2);
     let organism = &fixture.state.runtime_state().organisms()[0];
     let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
-        panic!("D5 glutamate racemization preserves the other acquired amino-acid source");
+        panic!("D5 glutamate processing must leave the separate L-aspartate inventory intact");
     };
     assert_eq!(acquired.len(), 1);
     assert_eq!(acquired[0].material_id().as_str(), L_ASPARTATE);
-    let products = organism.materials().product_inventory().contents();
-    let OrganismProductInventoryContents::Present(products) = products else {
-        panic!("D5 racemization credits one D-glutamate product inventory");
+    let ResourcePoolContents::Mixed(r2) = organism.materials().resources()
+        .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
+        panic!("D5 glutamate processing must preserve mixed R2");
     };
-    assert_eq!(products.len(), 1);
-    assert_eq!(products[0].material_id().as_str(), D_GLUTAMATE);
-    assert_eq!(products[0].quantity(), quantity);
+    assert!(r2.identified().iter().all(|entry| entry.material_id().as_str() != L_GLUTAMATE));
+    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap().quantity(), quantity);
+    assert_eq!(r2.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
 }
 
 #[test]
