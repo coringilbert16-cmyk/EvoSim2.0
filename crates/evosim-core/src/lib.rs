@@ -750,29 +750,45 @@ impl<P: Clone> SimulationState<P> {
         if request.id() != proposal.request_id()
             || request.definition_id() != proposal.definition_id()
             || request.definition_version() != format!("v{}", proposal.definition_version())
-            || proposal.input_effects().len() != 1
-            || proposal.output_effects().len() != 1
             || !proposal.phase_volume_effects().is_empty()
         {
             return Err(TransformationExecutionCommitError::D4ProposalMismatch);
         }
-        let input = &proposal.input_effects()[0];
-        let output = &proposal.output_effects()[0];
+        // Accept either the legacy paired identity-transfer representation or
+        // the general independent-port representation, then apply one set of
+        // D4 source/destination checks to the normalized view.
+        let (input_owner, input_material, input_quantity, output_owner, output_material, output_quantity) =
+            if proposal.input_effects().len() == 1 && proposal.output_effects().len() == 1
+                && proposal.material_transfers().is_empty()
+            {
+                let input = &proposal.input_effects()[0];
+                let output = &proposal.output_effects()[0];
+                (input.owner_ref(), input.material(), input.quantity(),
+                 output.owner_ref(), output.material(), output.quantity())
+            } else if proposal.input_effects().is_empty() && proposal.output_effects().is_empty()
+                && proposal.material_transfers().len() == 1
+            {
+                let transfer = &proposal.material_transfers()[0];
+                (transfer.source_owner_ref(), transfer.input_material(), transfer.input_quantity(),
+                 transfer.destination_owner_ref(), transfer.output_material(), transfer.output_quantity())
+            } else {
+                return Err(TransformationExecutionCommitError::D4ProposalMismatch);
+            };
         let authorized = source_match.authorize_acquisition(
             source_match.patch_id(),
             source_match.material_id(),
             source_match.material_version(),
-            match input.quantity() {
+            match input_quantity {
                 MaterialQuantity::Amount(amount) => amount,
                 _ => return Err(TransformationExecutionCommitError::D4ProposalMismatch),
             },
         ).map_err(TransformationExecutionCommitError::D4SourceAuthorization)?;
-        if input.owner_ref() != source_match.patch_id().as_str()
-            || input.material().material_id() != source_match.material_id()
-            || input.material().material_version() != source_match.material_version()
-            || output.material() != input.material()
-            || output.quantity() != MaterialQuantity::Amount(authorized)
-            || !output.owner_ref().ends_with("/acquired")
+        if input_owner != source_match.patch_id().as_str()
+            || input_material.material_id() != source_match.material_id()
+            || input_material.material_version() != source_match.material_version()
+            || output_material != input_material
+            || output_quantity != MaterialQuantity::Amount(authorized)
+            || !output_owner.ends_with("/acquired")
         {
             return Err(TransformationExecutionCommitError::D4ProposalMismatch);
         }
