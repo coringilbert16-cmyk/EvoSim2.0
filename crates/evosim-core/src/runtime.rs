@@ -3135,33 +3135,6 @@ mod tests {
         assert!(rejected_request.outcome_history().is_empty());
         assert!(rejected_execution.events().is_empty());
 
-        versioned.commit_bounded_resource_pool_partition_candidate(
-            &basis, resulting.clone(), candidate, &organism_id,
-            InternalResourceType::UsableCarbohydrates,
-            InternalResourceType::AminoAcidBuildingBlocks,
-            InternalResourceType::FunctionalProteins,
-            &profile_catalog, &catalog_version, 1, &mut request, &mut execution, transaction,
-        ).unwrap();
-        assert_eq!(versioned.revision(), &resulting);
-        assert!(matches!(
-            versioned.value().organisms()[0].materials().resources()
-                .pool(InternalResourceType::UsableCarbohydrates).contents(),
-            ResourcePoolContents::ExplicitlyAbsent
-        ));
-        assert!(matches!(
-            versioned.value().organisms()[0].materials().resources()
-                .pool(InternalResourceType::AminoAcidBuildingBlocks).contents(),
-            ResourcePoolContents::Bounded(_)
-        ));
-        assert!(matches!(
-            versioned.value().organisms()[0].materials().resources()
-                .pool(InternalResourceType::FunctionalProteins).contents(),
-            ResourcePoolContents::Bounded(_)
-        ));
-        assert_eq!(versioned.transactions().transactions().len(), 1);
-        assert_eq!(request.outcome_history().len(), 1);
-        assert_eq!(execution.events().len(), 1);
-
         // Seed a duplicate ID in a test-only cloned registry. Candidate and
         // profile validation succeed, so this failure occurs inside final
         // transaction-index staging, before request/execution/state publication.
@@ -3188,6 +3161,33 @@ mod tests {
         assert_eq!(duplicate_registry_state.transactions().transactions().len(), 1);
         assert!(duplicate_request.outcome_history().is_empty());
         assert!(duplicate_execution.events().is_empty());
+
+        versioned.commit_bounded_resource_pool_partition_candidate(
+            &basis, resulting.clone(), candidate, &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            &profile_catalog, &catalog_version, 1, &mut request, &mut execution, transaction,
+        ).unwrap();
+        assert_eq!(versioned.revision(), &resulting);
+        assert!(matches!(
+            versioned.value().organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ));
+        assert!(matches!(
+            versioned.value().organisms()[0].materials().resources()
+                .pool(InternalResourceType::AminoAcidBuildingBlocks).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+        assert!(matches!(
+            versioned.value().organisms()[0].materials().resources()
+                .pool(InternalResourceType::FunctionalProteins).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+        assert_eq!(request.outcome_history().len(), 1);
+        assert_eq!(execution.events().len(), 1);
 
     }
 
