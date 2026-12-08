@@ -768,3 +768,19 @@ A specialized `VersionedState<SimulationRuntimeState>` commit validator now chec
 A runtime test exercises successful atomic publication of the three owner changes and exactly-once transaction/request/execution history. Exact-head GitHub Actions run 48150697599 passed on `b24105717322ed6828f332f07db686f8a3eb5038` (Rust engine and GUI typecheck/build).
 
 **Remaining:** add negative atomicity tests for wrong profile/definition, mismatched owners/lineage, stale revision, wrong state-change/conservation references and rollback; prove operation-specific feasibility over the complete joint composition set; add explicit material/energy/cofactor disposition ledgers; then run the Glm mixed-resolution gate. BCC161 remains open until these pass.
+
+
+## BCC161 — profile-authorized atomic partition publication (2026-12-08)
+
+The next critical transaction boundary is now implemented on `implementation/bcc161-aggregate-partition-v1`:
+
+- `ProfileDefinition` retains versioned `AggregatePartitionDefinition` records separately from chemistry transformations. This is intentional: the operation partitions aggregate ownership and does not claim a chemical conversion.
+- `ProfileCatalog` resolves the exact catalog version and profile version supplied by the run configuration; the specialized commit requires the exact aggregate-partition definition ID/version/profile tuple to be present.
+- The specialized commit reconstructs the candidate from the authoritative versioned state and the record's partition ID/fraction, then compares the reconstructed state with the submitted candidate. This rejects overwritten destinations, a different source, or unrelated owner mutations smuggled into the same transaction.
+- The typed transaction record retains source and both destination total/remainder snapshots. Its explicit side-effect ledger records exactly zero energy delta and no cofactor effects. Phase-volume effects are rejected for this ownership-only operation.
+- Negative-path runtime tests cover stale basis, wrong catalog version, absent profile version, and a forged candidate using a different partition fraction. Rejected attempts leave authoritative revision, transaction index, request outcome history and execution history unchanged.
+- The underlying atomic commit path stages transaction-index registration, request outcome, and execution event on clones before publishing the candidate and new revision; no fallible step remains after publication starts.
+
+Exact-head GitHub Actions run `48153143196` passed on `7f96f1b9f4b16810d14566b02d5661417413e301`: Rust engine checks/tests and GUI typecheck/build succeeded.
+
+**Still required before BCC161 closure:** exercise failure during the final atomic-commit staging itself (e.g. transaction-index/request/execution rejection) with explicit rollback assertions; ensure the profile's organism binding is checked where the run model requires it; add a positive end-to-end coordinator test through `SimulationState` using a retained profile catalog; complete the independent feasibility/identity-dependence rejection matrix for all aggregate effect kinds. The current vertical slice authorizes only uniform, composition-preserving, mass-basis aggregate partitioning and remains energy-neutral/cofactor-free. Glm interoperability stress testing remains gated until these checks and exact-head CI pass.
