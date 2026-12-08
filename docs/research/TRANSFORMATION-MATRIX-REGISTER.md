@@ -5243,3 +5243,8 @@ Public runtime vertical slice now processes acquired L-glutamate to D-glutamate 
 ### BCC136 — D5 L-aspartate → D-aspartate processing
 
 Public runtime vertical slice now converts acquired L-aspartate to D-aspartate through a profile-scoped RacD-like Fm06 capability, preserving elemental constituents and committing acquired debit/product credit atomically. RacD is PLP-independent. D-Asp incorporation into the L-Lys PG bridge via ATP-dependent AslA is a separate D6 operation and remains open. CI #47951985054 passed 352 workspace tests, Clippy, formatting and GUI build/typecheck. See [BCC136](BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
+
+
+### BCC137 — Connected D4 L-glutamate acquisition → D5 D-glutamate processing
+
+A public end-to-end test now connects finite local aqueous L-glutamate source debit + acquired-material credit + ATP debit in D4 to exact acquired L-glutamate consumption and D-glutamate product credit in D5. Both operations execute sequentially in one run against successive authoritative revisions. CI #47952666370 passed 353 workspace tests, Clippy, formatting and GUI build/typecheck. Synthetic fixture values are not M1 parameters. Actual profile/source calibration, target-demand binding and D6/D7 assembly remain open. See [BCC137](BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
