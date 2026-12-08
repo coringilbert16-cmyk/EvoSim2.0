@@ -1736,3 +1736,6 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **ARF-4 first pathway proof (2026-12-08):** PR #20 merged as `d730cd1638c7ef35c8a58cdcb1feb16565bdd165`. Public D1 acquisition now succeeds with mixed R6, reconciles environmental debit to identified glucose credit, and preserves unknown remainder/evidence. Cytosol validation reads only identified mixed-pool entries. PR CI [48099036304](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099036304) passed; post-merge CI pending. D2–D8 pathway migration remains open.
+
+
+**ARF-4 D1→D2 mixed-resolution proof (2026-12-08):** PR #21 merged as `6eedd807b0f70a01360823e643f8411377a5f7cc`. D1 acquisition feeds D2 fermentation through mixed R6. D2 consumes only identified glucose, preserves unknown remainder/evidence, updates cytosolic free glucose, and retains lactate/ATP accounting. PR CI [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust + GUI; post-merge CI pending. D3–D8 integration remains open.
