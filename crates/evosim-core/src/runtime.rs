@@ -2754,12 +2754,13 @@ mod tests {
         let mut wrong_source_state = versioned.clone();
         let mut wrong_source_request = request.clone();
         let mut wrong_source_execution = execution.clone();
+        let wrong_source_transaction = make_transaction(&wrong_source_request, &wrong_source_execution, true);
         assert_eq!(
             wrong_source_state.commit_bounded_resource_pool_transfer_candidate(
                 &basis, resulting.clone(), &organism_id,
                 InternalResourceType::StoredCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
                 &mut wrong_source_request, &mut wrong_source_execution,
-                make_transaction(&wrong_source_request, &wrong_source_execution, true),
+                wrong_source_transaction,
             ),
             Err(BoundedPoolTransferCommitError::TypedRecordMismatch),
         );
