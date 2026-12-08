@@ -922,6 +922,37 @@ impl SimulationRuntimeState {
         Ok(bounded)
     }
 
+    /// Move a complete aggregate R-pool between functional owners. This
+    /// is an indivisible ownership transfer: the full total, composition and
+    /// resolution-information history move together; no partial debit occurs.
+    pub fn stage_adaptive_resource_pool_transfer(
+        &mut self,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+    ) -> Result<crate::resolution::AdaptiveMaterialPool, RuntimeStateError> {
+        if source == destination { return Err(RuntimeStateError::InvalidOwnerReference); }
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let aggregate = match organism.materials().resources().pool(source).contents() {
+            ResourcePoolContents::Adaptive(pool) => pool.clone(),
+            _ => return Err(RuntimeStateError::AdaptivePoolNotPresent),
+        };
+        if !matches!(organism.materials().resources().pool(destination).contents(), ResourcePoolContents::ExplicitlyAbsent) {
+            return Err(RuntimeStateError::OwnerInventoryUnresolved);
+        }
+        let resources = organism.materials().resources()
+            .with_pool_contents(source, ResourcePoolContents::ExplicitlyAbsent)?
+            .with_pool_contents(destination, ResourcePoolContents::Adaptive(aggregate.clone()))?;
+        let materials = organism.materials().with_resources(resources)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(aggregate)
+    }
+
     /// Refine one organism-owned aggregate R-pool against the run's pinned
     /// material catalog. This is a candidate-state operation: it constructs
     /// every replacement first and publishes only after organism ownership
@@ -1503,6 +1534,21 @@ impl VersionedState<SimulationRuntimeState> {
             organism_id, source, destination,
         )?;
         Ok((candidate, bounded))
+    }
+
+    /// Build a whole aggregate-pool ownership-transfer candidate against the
+    /// exact authoritative revision. The authoritative state remains untouched.
+    pub fn stage_adaptive_resource_pool_transfer_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+    ) -> Result<(SimulationRuntimeState, crate::resolution::AdaptiveMaterialPool), RuntimeStateError> {
+        if self.revision() != expected_basis { return Err(RuntimeStateError::StaleSnapshot); }
+        let mut candidate = self.value().clone();
+        let pool = candidate.stage_adaptive_resource_pool_transfer(organism_id, source, destination)?;
+        Ok((candidate, pool))
     }
 
     /// Build a refinement candidate against the exact authoritative revision.
