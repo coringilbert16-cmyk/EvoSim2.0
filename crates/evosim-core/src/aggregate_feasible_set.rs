@@ -16,7 +16,7 @@ use crate::{
     material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
     organism::MaterialDefinitionReference,
     quantity::{MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
-    resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence},
+    resolution::{BoundedAggregatePool, BoundedComposition, BoundedConstituentFraction, CompositionEvidence},
 };
 
 const CONSERVATION_TOLERANCE: f64 = 1.0e-9;
@@ -125,6 +125,59 @@ pub struct AggregateFeasibleSetProof {
 }
 
 impl AggregateFeasibleSetProof {
+    /// Derive an output composition only when the transformation is a
+    /// one-to-one, unit-mass-yield relabeling of every identified constituent.
+    /// This is an exact simplex isomorphism: all source fraction bounds and
+    /// their shared correlations are preserved, and partial unknown remainder
+    /// remains unchanged. General mappings must use a richer derived-set type.
+    pub fn derive_exact_output_composition(
+        &self,
+    ) -> Result<ExactDerivedAggregateComposition, AggregateFeasibleSetError> {
+        let mut output_constituents = Vec::with_capacity(self.source_composition.constituents().len());
+        let mut output_keys = HashSet::with_capacity(self.source_composition.constituents().len());
+
+        for source in self.source_composition.constituents() {
+            let source_reference = MaterialDefinitionReference::new(
+                source.material_id().clone(), source.material_version(),
+            ).map_err(|_| AggregateFeasibleSetError::NotExactlyRepresentable)?;
+            let rule = self.transformations.iter()
+                .find(|candidate| candidate.source() == &source_reference)
+                .ok_or(AggregateFeasibleSetError::NotExactlyRepresentable)?;
+            if rule.outputs().len() != 1
+                || rule.outputs()[0].mass_yield_per_unit_source() != 1.0
+            {
+                return Err(AggregateFeasibleSetError::NotExactlyRepresentable);
+            }
+
+            let output = &rule.outputs()[0];
+            let key = (
+                output.material().material_id().clone(),
+                output.material().material_version(),
+            );
+            if !output_keys.insert(key) {
+                return Err(AggregateFeasibleSetError::NotExactlyRepresentable);
+            }
+
+            output_constituents.push(
+                BoundedConstituentFraction::new(
+                    output.material().material_id().clone(),
+                    output.material().material_version(),
+                    source.fraction(),
+                ).map_err(|_| AggregateFeasibleSetError::NotExactlyRepresentable)?,
+            );
+        }
+
+        let composition = BoundedComposition::new(
+            self.source_composition.characterization(),
+            output_constituents,
+        ).map_err(|_| AggregateFeasibleSetError::NotExactlyRepresentable)?;
+
+        Ok(ExactDerivedAggregateComposition {
+            proof: self.clone(),
+            composition,
+        })
+    }
+
     pub fn catalog_version(&self) -> &CatalogVersionId { &self.catalog_version }
     pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
     pub fn source_composition(&self) -> &BoundedComposition { &self.source_composition }
@@ -140,6 +193,20 @@ impl AggregateFeasibleSetProof {
         &self.transformations
     }
     pub const fn method(&self) -> &'static str { self.method }
+}
+
+/// An exact output-composition projection retaining the verifier proof that
+/// links it to its source. This representation is available only for bijective
+/// one-to-one, unit-yield mappings; it never replaces general joint-set lineage.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExactDerivedAggregateComposition {
+    proof: AggregateFeasibleSetProof,
+    composition: BoundedComposition,
+}
+
+impl ExactDerivedAggregateComposition {
+    pub fn proof(&self) -> &AggregateFeasibleSetProof { &self.proof }
+    pub fn composition(&self) -> &BoundedComposition { &self.composition }
 }
 
 /// Fail-closed reasons for rejecting an aggregate mapping.
@@ -159,6 +226,7 @@ pub enum AggregateFeasibleSetError {
     MissingElementalMassComposition,
     UnsupportedMaterialComposition,
     ElementalMassNotConserved,
+    NotExactlyRepresentable,
     Quantity(QuantityError),
 }
 
