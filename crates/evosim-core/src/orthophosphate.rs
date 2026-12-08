@@ -9,8 +9,8 @@ use std::fmt;
 
 use crate::{
     capability::EvidenceValue,
-    environment::{Patch, PatchMaterialPhase},
-    identity::{MaterialDefinitionId, PatchId, ProfileId, SnapshotId},
+    environment::Patch,
+    identity::{PatchId, ProfileId, SnapshotId},
     organism::MaterialDefinitionReference,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue},
 };
