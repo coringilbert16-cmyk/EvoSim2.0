@@ -131,3 +131,10 @@ This cycle closes the **demand-accounting method**, not the numerical demand or 
 7. Carry the same demand horizon into ATP, UTP, NADPH, acetyl-CoA, PEP, phosphate and sulfur budgets.
 
 **No new source species, amino-acid membership, quantitative composition, precursor coefficient, biochemical realizer, reaction equation or energy coefficient is selected by this cycle.** No biological route, runtime implementation, executed test, D8 maintenance cycle or M1 viability is claimed complete.
+
+
+## 9. BCC130/BCC131 follow-through — approved source policy and executable deficit arithmetic
+
+BCC130 selects the first-profile direction: L-glutamine/L-glutamate via ATP-coupled GlnPQ-like uptake; orthophosphate via ATP-dependent, speciation-aware uptake; cysteine excluded as a default pending a supported source form and redox/persistence route; additional amino-acid source membership derived from actual demand rather than a universal list.
+
+BCC131 adds the exact-form deficit calculation: aggregate compatible demand minus compatible T0 stock and enabled internal-route output, floored at zero. The exact material ID/version is retained, so L- and D-forms cannot satisfy one another. This function is not yet wired to the complete M1 R3+PG demand declaration; it does not establish environmental availability or uptake feasibility. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md) and [BCC131](BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
