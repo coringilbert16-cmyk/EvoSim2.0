@@ -1528,3 +1528,8 @@ The core now has an organism-independent, versioned resolution policy (minimum/d
 ### Output-side transformation resolution — 2026-12-08
 
 PR #19 adds per-output minimum-resolution requirements and runtime/evaluator checks. Material-specific credits may target identified, mixed, or explicitly absent pools; adaptive aggregate destinations request refinement and unresolved destinations defer. Aggregate-native transformation effects remain open. CI pending.
+
+
+### D1 mixed-resolution pathway integration — 2026-12-08
+
+[PR #20](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/20) proves end-to-end D1 acquisition into mixed R6 through the public atomic SimulationState commit. The exact glucose source debit equals the R6 identified-entry credit; unknown remainder/evidence are preserved. Cytosolic free-substrate reconciliation now accepts identified entries inside mixed R6 without treating the unknown remainder as substrate. PR CI [48099036304](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099036304) passed; post-merge CI pending. Next migrate D2–D8 with operation-specific substrate-resolution requirements.
