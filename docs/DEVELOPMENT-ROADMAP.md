@@ -1644,3 +1644,8 @@ Added deterministic interval scaling and interval addition for absolute material
 ## BCC151 — joint bounded-composition refinement (2026-12-08)
 
 Added a pure adaptive refinement proposal for jointly constrained mass-fraction intervals. It validates simplex feasibility, derives the unresolved-remainder interval from the shared composition constraints, resolves exact material versions through the catalog, and carries source/constituent/remainder quantity intervals with provenance. Constituent interval extrema are correlated and must not be summed as independent simultaneous allocations. No inventory commit or transaction-ledger semantics are introduced yet.
+
+
+## BCC152 — persistent bounded mixed-resolution pool (2026-12-08)
+
+Added an interval-valued mixed-resolution pool state carrying its shared source-total interval, identified constituent bounds, unresolved remainder, characterization and evidence. A lossless coarse view retains total/remainder uncertainty and provenance; it does not invent point estimates. Tests cover round-trip preservation and rejection of non-mass bases. Runtime inventory integration and quantitative transaction-ledger conservation remain open; no interval-aware atomic resource commit is claimed.
