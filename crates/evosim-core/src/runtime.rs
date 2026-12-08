@@ -11,7 +11,7 @@ use crate::{
     d3::{D3ContractError, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
-    identity::{MaterialDefinitionId, OrganismId, PatchId, SnapshotId},
+    identity::{MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, FunctionalMachineryClass,
@@ -24,14 +24,14 @@ use crate::{
         StructuralIntegrity, OrganismStateAggregateError,
     },
     quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, QuantityError, VolumeCubicMetre},
-    resolution::{AdaptiveResolutionPolicy, BoundedComposition, BoundedMixedResolutionPool, CoarseningProposal, CompositionEvidence, MassRefinementProposal, MixedResolutionPool},
+    resolution::{AdaptiveResolutionPolicy, BoundedComposition, BoundedMixedResolutionPool, BoundedPoolPartitionSide, CoarseningProposal, CompositionEvidence, MassRefinementProposal, MixedResolutionPool},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
         TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, validate_runtime_resource_pool_output_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, BoundedQuantitySnapshot, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1433,9 +1433,151 @@ pub enum BoundedPoolTransferCommitError {
     AtomicCommit(AtomicCommitError),
 }
 
+/// Failure while validating and publishing a two-destination bounded partition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BoundedPoolPartitionCommitError {
+    Candidate(RuntimeStateError),
+    MissingTypedPartitionRecord,
+    TypedRecordMismatch,
+    CommitScopeMismatch,
+    StateChangeReferenceMismatch,
+    ConservationReferenceMismatch,
+    AtomicCommit(AtomicCommitError),
+}
+
 /// A bounded transfer is accepted only when its typed transaction payload
 /// matches the exact pool moved by the revision-pinned candidate builder.
 impl VersionedState<SimulationRuntimeState> {
+
+    /// Validate the exact three-owner partition candidate and publish it
+    /// atomically with its typed transaction record.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_bounded_resource_pool_partition_candidate(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate: SimulationRuntimeState,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        first_destination: InternalResourceType,
+        second_destination: InternalResourceType,
+        profile_id: &ProfileId,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), BoundedPoolPartitionCommitError> {
+        let record = transaction.aggregate_partition()
+            .ok_or(BoundedPoolPartitionCommitError::MissingTypedPartitionRecord)?;
+        let source_owner = format!("{}/R{}", organism_id.as_str(), source.ordinal());
+        let first_owner = format!("{}/R{}", organism_id.as_str(), first_destination.ordinal());
+        let second_owner = format!("{}/R{}", organism_id.as_str(), second_destination.ordinal());
+        if source == first_destination || source == second_destination
+            || first_destination == second_destination
+            || record.source_owner_reference() != source_owner
+            || record.first_destination_owner_reference() != first_owner
+            || record.second_destination_owner_reference() != second_owner
+            || record.definition_id() != transaction.definition_id().as_str()
+            || record.definition_version() != transaction.definition_version()
+            || record.profile_id() != profile_id.as_str()
+            || request.input_references() != [source_owner.clone()]
+            || request.target_references() != [first_owner.clone(), second_owner.clone()]
+            || !transaction.matches_aggregate_partition(record)
+        {
+            return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+        if transaction.commit_scope().len() != 1
+            || !transaction.commit_scope().iter().any(|scope| {
+                scope.domain() == CommitScopeDomain::Organism
+                    && scope.reference() == organism_id.as_str()
+            })
+        {
+            return Err(BoundedPoolPartitionCommitError::CommitScopeMismatch);
+        }
+        let expected_state_changes = [
+            format!("partition:{}:source-debit", record.partition_id()),
+            format!("partition:{}:first-credit", record.partition_id()),
+            format!("partition:{}:second-credit", record.partition_id()),
+        ];
+        if transaction.state_changes().len() != expected_state_changes.len()
+            || expected_state_changes.iter().any(|expected| {
+                !transaction.state_changes().iter().any(|change| {
+                    change.domain() == StateChangeDomain::OwnershipAllocation
+                        && change.reference() == expected
+                })
+            })
+        {
+            return Err(BoundedPoolPartitionCommitError::StateChangeReferenceMismatch);
+        }
+        let conservation_reference = format!("conservation:aggregate-partition:{}", record.partition_id());
+        if transaction.conservation_accounting_references().as_slice()
+            != [conservation_reference.as_str()]
+            || !transaction.phase_volume_effects().is_empty()
+        {
+            return Err(BoundedPoolPartitionCommitError::ConservationReferenceMismatch);
+        }
+
+        if self.revision() != expected_basis {
+            return Err(BoundedPoolPartitionCommitError::Candidate(RuntimeStateError::StaleSnapshot));
+        }
+        let organism = candidate.organisms().iter()
+            .find(|organism| organism.organism_id() == organism_id)
+            .ok_or(BoundedPoolPartitionCommitError::Candidate(RuntimeStateError::OrganismNotFound))?;
+        let resources = organism.materials().resources();
+        if !matches!(resources.pool(source).contents(), ResourcePoolContents::ExplicitlyAbsent) {
+            return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+        let first_pool = match resources.pool(first_destination).contents() {
+            ResourcePoolContents::Bounded(pool) => pool,
+            _ => return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch),
+        };
+        let second_pool = match resources.pool(second_destination).contents() {
+            ResourcePoolContents::Bounded(pool) => pool,
+            _ => return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch),
+        };
+        if first_pool.partition_side() != Some(BoundedPoolPartitionSide::First)
+            || second_pool.partition_side() != Some(BoundedPoolPartitionSide::Second)
+            || !first_pool.has_complementary_partition_lineage(second_pool)
+        {
+            return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+        let lineage = first_pool.partition_lineage()
+            .ok_or(BoundedPoolPartitionCommitError::TypedRecordMismatch)?;
+        if lineage.partition_id() != record.partition_id() {
+            return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+        let expected_record = AggregatePartitionRecord::new(
+            lineage.partition_id(),
+            record.definition_id(),
+            record.definition_version(),
+            record.profile_id(),
+            source_owner,
+            first_owner,
+            second_owner,
+            lineage.source_total(),
+            first_pool.source_total(),
+            second_pool.source_total(),
+            lineage.source_unresolved_remainder(),
+            first_pool.unresolved_remainder(),
+            second_pool.unresolved_remainder(),
+            lineage.first_fraction(),
+            lineage.second_fraction(),
+        ).map_err(|_| BoundedPoolPartitionCommitError::TypedRecordMismatch)?;
+        if !transaction.matches_aggregate_partition(&expected_record)
+            || record.source_total() != BoundedQuantitySnapshot::from_interval(lineage.source_total())
+            || record.first_total() != BoundedQuantitySnapshot::from_interval(first_pool.source_total())
+            || record.second_total() != BoundedQuantitySnapshot::from_interval(second_pool.source_total())
+            || record.source_unresolved_remainder() != BoundedQuantitySnapshot::from_interval(lineage.source_unresolved_remainder())
+            || record.first_unresolved_remainder() != BoundedQuantitySnapshot::from_interval(first_pool.unresolved_remainder())
+            || record.second_unresolved_remainder() != BoundedQuantitySnapshot::from_interval(second_pool.unresolved_remainder())
+            || record.first_fraction() != lineage.first_fraction()
+            || record.second_fraction() != lineage.second_fraction()
+        {
+            return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+        self.commit_aggregate_partition(
+            expected_basis, resulting_revision, candidate, request, execution, transaction,
+        ).map_err(BoundedPoolPartitionCommitError::AtomicCommit)
+    }
 
     #[allow(clippy::too_many_arguments)]
     pub fn commit_bounded_resource_pool_transfer_candidate(
