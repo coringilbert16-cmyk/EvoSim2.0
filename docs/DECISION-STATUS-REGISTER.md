@@ -1823,3 +1823,10 @@ Aggregate candidate staging is now exposed through SimulationState and uses only
 ## BCC162 status update — typed transaction and commit integration (2026-12-08)
 
 Typed `AggregateChemicalEffectRecord` and transaction attachment/matching now retain proof provenance, source/derived joint composition, material ports, exact quantity intervals and side-effect ledger. `SimulationState::commit_aggregate_chemical_effect` validates request/execution/definition/snapshot, proof/method conservation references, all owner scopes and a material state-change reference per port; it stages from run-pinned catalogs and publishes through AUD-089. CI passed on 4efa621 (48174132629) and 19455c8 (48174318002). Full commit, stale-snapshot and late-failure rollback tests are still outstanding; candidate staging is the only end-to-end-proven path. M1 remains paused.
+
+
+## BCC162 status update — full commit, stale rejection and rollback verified (2026-12-08)
+
+The current narrow BCC162 execution class now has a full `SimulationState::commit_aggregate_chemical_effect` integration test. It uses run-pinned profile/material catalogs and validates proof-bound source snapshot, input/output port records, material state-change references, environment/organism commit scopes and AUD-089 publication. Three cases pass: successful environmental debit plus organism bounded R6 credit with request/execution/transaction history; stale proof snapshot rejected before publication; and late request-outcome failure after candidate staging with runtime, transaction registry and execution history unchanged. Exact head `72d6dc1d334f7f7a5457a9a581fa1953084f7470` passed CI [48179722063](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48179722063) (Rust fmt, Clippy, workspace tests, GUI typecheck/build).
+
+This closes the immediate full-commit/stale/rollback test gap for the supported narrow operation class. It does not close BCC162 for general chemistry: non-bijective/split output mappings, non-neutral energy, cofactors, phase-volume effects, broader owner topologies and adaptive cross-resolution stress tests remain outstanding. M1 remains paused.
