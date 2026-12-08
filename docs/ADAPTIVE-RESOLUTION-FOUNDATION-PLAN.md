@@ -340,3 +340,6 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 4. After the resource pathways are connected, run the mixed-resolution Glm stress test, then population benchmarks.
 
 **Tracking rule:** PR merge, PR CI, and post-merge CI are separate facts. A gate remains open until all of its acceptance conditions have implementation and test evidence. The tldraw board, this plan, and Issue #14 must use the same gate states and next action.
+
+
+**Post-merge verification correction (2026-12-08):** the push-triggered CI run for PR #21 merge commit `6eedd807b0f70a01360823e643f8411377a5f7cc` is [48099875929](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099875929), completed with conclusion **success**. Both PR CI (48099664649) and post-merge CI are now confirmed green for the D1→D2 increment.
