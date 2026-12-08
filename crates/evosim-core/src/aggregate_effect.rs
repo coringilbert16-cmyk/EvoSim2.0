@@ -628,6 +628,7 @@ mod tests {
             0.25,
         ).unwrap();
         let record = crate::transaction::AggregatePartitionRecord::new(
+            "inventory:source",
             "inventory:destination-a",
             "inventory:destination-b",
             "change:aggregate-partition",
@@ -635,6 +636,7 @@ mod tests {
             &proposal,
         ).unwrap();
         assert_eq!(record.partition_id(), "partition:test-01");
+        assert_eq!(record.source_owner_reference(), "inventory:source");
         assert_eq!(record.first_owner_reference(), "inventory:destination-a");
         assert_eq!(record.second_owner_reference(), "inventory:destination-b");
         assert_eq!(record.state_change_reference(), "change:aggregate-partition");
