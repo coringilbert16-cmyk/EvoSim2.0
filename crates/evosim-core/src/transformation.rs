@@ -1311,12 +1311,9 @@ fn validate_proposal(
             if !identity_is_valid || !proposal.constituent_balances().is_empty() {
                 return Err(TransformationEvaluationReason::IdentityTransferMismatch);
             }
-            if !proposal.atp_effect().is_neutral() {
-                return Err(TransformationEvaluationReason::AtpEffectMismatch);
-            }
         }
         TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer => {
-            if !proposal.constituent_balances().is_empty() || !proposal.atp_effect().is_neutral() {
+            if !proposal.constituent_balances().is_empty() {
                 return Err(TransformationEvaluationReason::AtpEffectMismatch);
             }
             if proposal.input_effects().len() < 2 || proposal.input_effects().len() != proposal.output_effects().len() {
@@ -2370,6 +2367,30 @@ mod tests {
         assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
         assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Deferred);
         assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::KineticsUnresolved));
+    }
+
+    #[test]
+    fn shared_engine_allows_explicit_atp_debit_for_identity_preserving_acquisition() {
+        let mut definition = definition();
+        definition.atp = TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        };
+        let request = request(&definition);
+        let snapshot = SnapshotId::new("snapshot:atp-coupled-uptake").unwrap();
+        let mut proposal = proposal(&definition, &snapshot);
+        proposal.atp_effect = TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.025).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        );
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &snapshot, None);
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(proposal),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
+        assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Proposed);
+        assert!(evaluation.is_proposed());
     }
 
     #[test]
