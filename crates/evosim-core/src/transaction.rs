@@ -158,7 +158,7 @@ impl BoundedQuantitySnapshot {
 /// Typed evidence for a two-destination aggregate partition. The record
 /// captures owner references, common source interval and exact complementary
 /// fractions. It is not a substitute for candidate-state owner validation.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregatePartitionRecord {
     partition_id: String,
     source_owner_reference: String,
@@ -167,8 +167,8 @@ pub struct AggregatePartitionRecord {
     source_total: MaterialQuantityInterval,
     first_total: MaterialQuantityInterval,
     second_total: MaterialQuantityInterval,
-    first_fraction: f64,
-    second_fraction: f64,
+    first_fraction_bits: u64,
+    second_fraction_bits: u64,
 }
 
 impl AggregatePartitionRecord {
@@ -214,7 +214,8 @@ impl AggregatePartitionRecord {
         Ok(Self {
             partition_id, source_owner_reference, first_destination_owner_reference,
             second_destination_owner_reference, source_total, first_total, second_total,
-            first_fraction, second_fraction,
+            first_fraction_bits: first_fraction.to_bits(),
+            second_fraction_bits: second_fraction.to_bits(),
         })
     }
 
@@ -225,8 +226,8 @@ impl AggregatePartitionRecord {
     pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
     pub const fn first_total(&self) -> MaterialQuantityInterval { self.first_total }
     pub const fn second_total(&self) -> MaterialQuantityInterval { self.second_total }
-    pub const fn first_fraction(&self) -> f64 { self.first_fraction }
-    pub const fn second_fraction(&self) -> f64 { self.second_fraction }
+    pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
+    pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
 }
 
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
