@@ -377,6 +377,10 @@ impl SimulationRuntimeState {
         port: &crate::transformation::TransformationOutputPort,
         owner_ref: &str,
     ) -> Result<(), RuntimeStateError> {
+        if !matches!(port.location(),
+            crate::transformation::TransformationAccountingLocation::OrganismResourcePool(_)
+            | crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial
+        ) { return Ok(()); }
         let (organism_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         let organism = self.organisms.iter()
             .find(|organism| organism.organism_id().as_str() == organism_id)
@@ -404,6 +408,10 @@ impl SimulationRuntimeState {
         owner_ref: &str,
         material: &crate::organism::MaterialDefinitionReference,
     ) -> Result<(), RuntimeStateError> {
+        if !matches!(port.location(),
+            crate::transformation::TransformationAccountingLocation::OrganismResourcePool(_)
+            | crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial
+        ) { return Ok(()); }
         let (organism_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         let organism = self.organisms.iter()
             .find(|organism| organism.organism_id().as_str() == organism_id)
