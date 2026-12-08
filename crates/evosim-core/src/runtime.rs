@@ -31,7 +31,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1388,6 +1388,78 @@ fn has_functional_d1_membrane_host(
                     && structure.function() == StructuralFunction::Functional
             }),
         crate::organism::OrganismStructureContents::Unresolved => false,
+    }
+}
+
+/// Domain-specific failure while validating and committing one bounded-pool transfer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BoundedPoolTransferCommitError {
+    Candidate(RuntimeStateError),
+    MissingTypedTransferRecord,
+    TypedRecordMismatch,
+    CommitScopeMismatch,
+    StateChangeReferenceMismatch,
+    ConservationReferenceMismatch,
+    AtomicCommit(AtomicCommitError),
+}
+
+/// A bounded transfer is accepted only when its typed transaction payload
+/// matches the exact pool moved by the revision-pinned candidate builder.
+impl VersionedState<SimulationRuntimeState> {
+    pub fn commit_bounded_resource_pool_transfer_candidate(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), BoundedPoolTransferCommitError> {
+        let record = transaction.bounded_pool_transfer()
+            .ok_or(BoundedPoolTransferCommitError::MissingTypedTransferRecord)?;
+        let (source_owner, destination_owner) = (
+            format!("{}/R{}", organism_id.as_str(), source.ordinal()),
+            format!("{}/R{}", organism_id.as_str(), destination.ordinal()),
+        );
+        if record.organism_id() != organism_id.as_str()
+            || record.source_resource_ordinal() != source.ordinal()
+            || record.destination_resource_ordinal() != destination.ordinal()
+            || record.source_owner_reference() != source_owner
+            || record.destination_owner_reference() != destination_owner
+        {
+            return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
+        }
+        if !transaction.commit_scope().iter().any(|scope| {
+            scope.domain() == CommitScopeDomain::Organism && scope.reference() == organism_id.as_str()
+        }) {
+            return Err(BoundedPoolTransferCommitError::CommitScopeMismatch);
+        }
+        if !transaction.state_changes().iter().any(|change| {
+            change.domain() == StateChangeDomain::OwnershipAllocation
+                && change.reference() == record.state_change_reference()
+        }) {
+            return Err(BoundedPoolTransferCommitError::StateChangeReferenceMismatch);
+        }
+        if !transaction.conservation_accounting_references().iter().any(|reference| {
+            reference == record.conservation_reference()
+        }) {
+            return Err(BoundedPoolTransferCommitError::ConservationReferenceMismatch);
+        }
+        let (candidate, moved_pool) = self.stage_bounded_resource_pool_transfer_candidate(
+            expected_basis, organism_id, source, destination,
+        ).map_err(BoundedPoolTransferCommitError::Candidate)?;
+        let expected_record = BoundedPoolTransferRecord::new(
+            organism_id.as_str(), source.ordinal(), destination.ordinal(),
+            source_owner, destination_owner, record.state_change_reference(),
+            record.conservation_reference(), &moved_pool,
+        ).map_err(|_| BoundedPoolTransferCommitError::TypedRecordMismatch)?;
+        if !transaction.matches_bounded_pool_transfer(&expected_record) {
+            return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
+        }
+        self.commit(expected_basis, resulting_revision, candidate, request, execution, transaction)
+            .map_err(BoundedPoolTransferCommitError::AtomicCommit)
     }
 }
 
