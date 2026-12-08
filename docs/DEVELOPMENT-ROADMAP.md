@@ -1442,3 +1442,8 @@ Added aggregation of approved/derived constituent material + required-amount slo
 ### BCC133 — Demand-to-source-deficit integration
 
 Connected cross-domain target-demand aggregation to exact-form environmental source deficit derivation. The profile declaration now computes positive deficits only after every demanded material has an explicit compatible T0/internal-supply record; missing records, duplicates, mixed bases and overflow fail closed. Regression exercises distinct L- and D-alanine deficits. CI #47950259883 passed 348 workspace tests, Clippy, formatting and GUI typecheck/build. Actual M1 demand and organism inventory bindings plus D4 source-specific routes remain open.
+
+
+### BCC134 — ATP-coupled identity-preserving acquisition
+
+The shared transformation validator now allows identity-preserving material transfer to carry an explicit ATP effect when the definition declares a per-extent ATP specification; neutral definitions still reject non-neutral effects and unresolved ATP specifications remain deferred. This is required to model ATP-coupled D4 uptake without pretending the acquired molecule changes identity. A public SimulationState regression exercises source debit, acquired-material credit and ATP debit in one transaction. CI verification is pending. Test coefficients are synthetic only; M1 source-specific ATP costs remain unresolved. See [BCC134](research/BALANCED-CLOSURE-CYCLE-134-ATP-COUPLED-IDENTITY-TRANSFER.md).
