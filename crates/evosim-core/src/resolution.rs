@@ -1320,6 +1320,21 @@ mod tests {
         assert_eq!(coarsened.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
         assert_eq!(coarsened.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressed);
         assert_eq!(coarsened.aggregate().information(), Some(coarsened.information()));
+        assert_eq!(
+            AdaptiveMaterialPool::new_with_information(
+                ResolutionLevel::IdentifiedMaterial, coarsened.source_total(),
+                coarsened.aggregate().composition().cloned(), coarsened.information().clone(),
+            ),
+            Err(AdaptivePoolError::InformationResolutionMismatch),
+        );
+        assert_eq!(
+            AdaptiveMaterialPool::new_with_information(
+                ResolutionLevel::AggregatePool,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+                None, coarsened.information().clone(),
+            ),
+            Err(AdaptivePoolError::InformationQuantityBasisMismatch),
+        );
 
         let refined_again = coarsened.aggregate().propose_mass_refinement(policy(), &catalog).unwrap();
         assert_eq!(refined_again.allocations(), refined.allocations());
