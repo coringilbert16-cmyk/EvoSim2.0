@@ -335,6 +335,18 @@ impl ResolutionInformationRecord {
         self
     }
 
+    pub(crate) fn partitioned_with_remainder(
+        &self,
+        remainder: MaterialQuantityInterval,
+        count: usize,
+    ) -> Self {
+        Self::new(
+            self.source_resolution, self.target_resolution, count, remainder,
+            self.characterization, self.identity_availability, self.effect,
+            self.evidence.clone(),
+        ).with_previous(Some(self.clone()))
+    }
+
     fn with_identified_constituent_count(&self, count: usize) -> Self {
         Self::new(
             self.source_resolution, self.target_resolution, count,
@@ -453,6 +465,8 @@ impl BoundedMixedResolutionPool {
             unresolved_remainder: self.unresolved_remainder,
             joint_composition: self.joint_composition.clone(),
             information,
+            partition_lineage: None,
+            partition_side: None,
         }
     }
 }
