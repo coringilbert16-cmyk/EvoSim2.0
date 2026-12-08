@@ -34,3 +34,8 @@ This approval resolves the **source-strategy choice**, not the executable biolog
 - Rejection of unsupported/unknown material versions, wrong profile, wrong phase, stale source snapshot, insufficient source stock, insufficient ATP, or unapproved response-law evidence with no mutation to inventories, ATP, request/operation history or revision.
 - No cysteine acquisition until the selected cysteine/cystine/peptide route and redox/persistence accounting are complete.
 - Demand-derived amino-acid source set equals the reconciled per-identity source deficit; no hardcoded universal amino-acid list and no L/D stereochemical substitution.
+
+
+## BCC137 implementation proof
+
+The approved L-glutamate acquisition direction now has a connected public D4→D5 runtime regression: finite local aqueous source debit, acquired-material credit and ATP debit commit together; the next revision consumes that exact acquired L-glutamate and produces D-glutamate through a MurI-like processing capability with elemental balance. This proves the shared transaction path connects the selected source family to a downstream PG precursor form. It does not calibrate or approve the synthetic source amount, ATP coefficient, response law or aqueous speciation. See [BCC137](BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
