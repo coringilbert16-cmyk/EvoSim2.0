@@ -8,7 +8,7 @@
 use std::fmt;
 
 use crate::{
-    aggregate_chemistry::{AggregateChemicalOperationKind, VerifiedAggregateChemicalEffect},
+    aggregate_chemistry::{AggregateChemicalOperationKind, AggregateOutputDisposition, VerifiedAggregateChemicalEffect},
     aggregate_feasible_set::AggregateFeasibleSetError,
     d3::{D3ContractError, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
@@ -352,6 +352,12 @@ impl SimulationRuntimeState {
         if proposal.outputs().iter().any(|output| {
             output.accounting_location() != Some(output_location)
                 || output.owner_ref() != first_output.owner_ref()
+                || !matches!(
+                    output.disposition(),
+                    AggregateOutputDisposition::Product
+                        | AggregateOutputDisposition::Intermediate
+                        | AggregateOutputDisposition::Coproduct
+                )
         }) {
             return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
         }
