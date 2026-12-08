@@ -757,3 +757,14 @@ Exact-head GitHub Actions run 48147986326 passed on `07e163f3ccd0c3cb594a366e056
 The implementation now also includes `BoundedMixedResolutionPool::partition`. It scales every constituent interval, source total and unresolved remainder by the same exact fraction/complement, preserves the joint composition/evidence/characterization and resolution-information chain, and gives both destination pools one shared Arc-backed `BoundedPoolPartitionLineage`. Coarsening retains that lineage. Tests cover both outputs, shared lineage, interval conservation, and invalid partition IDs/fractions. This is still pool materialization only: runtime source removal, two destination owner credits, ownership-invariant integration, and specialized atomic commit are not yet implemented.
 
 Exact PR-head CI run 48148597080 passed on `84287ecbe0bb4f59f98c96c07a9afa6905cbe950` (Rust engine and GUI typecheck/build).
+
+
+### Follow-on: revision-pinned three-owner staging and specialized commit (2026-12-08)
+
+The runtime now exposes a candidate builder that stages one bounded source R-pool debit and two correlated destination R-pool credits on a cloned `SimulationRuntimeState`, requiring the exact source snapshot revision. The destination pools retain complementary sides of one shared partition lineage; organism ownership validation permits exactly that correlated pair while continuing to reject other duplicate material ownership.
+
+A specialized `VersionedState<SimulationRuntimeState>` commit validator now checks the typed partition record against the candidate's actual source/destination R-pool contents, owner references, shared lineage, source/destination totals and unresolved remainders, complementary fractions, definition/version and profile pin. It also requires one organism commit scope, the exact three ownership-allocation references, the aggregate-partition conservation reference, and matching request inputs/targets. The generic commit path remains fail-closed. A `SimulationState` wrapper resolves the transformation definition from the run's retained profile catalog and verifies the run profile/version before allowing the specialized path.
+
+A runtime test exercises successful atomic publication of the three owner changes and exactly-once transaction/request/execution history. Exact-head GitHub Actions run 48150697599 passed on `b24105717322ed6828f332f07db686f8a3eb5038` (Rust engine and GUI typecheck/build).
+
+**Remaining:** add negative atomicity tests for wrong profile/definition, mismatched owners/lineage, stale revision, wrong state-change/conservation references and rollback; prove operation-specific feasibility over the complete joint composition set; add explicit material/energy/cofactor disposition ledgers; then run the Glm mixed-resolution gate. BCC161 remains open until these pass.
