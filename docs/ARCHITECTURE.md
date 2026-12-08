@@ -84,3 +84,16 @@ The detailed contract pages remain authoritative for exact fields, algorithms, e
 ## Spatial architecture amendment — EVO-WORLD-002 (2026-12-04)
 
 Uniform patch depth is a world-geometry invariant. Three-dimensional space is built by vertically stacking uniform-depth patches, with patch identity (q,r,k) and potentially different stack counts by horizontal column. The prior continuous nonuniform per-patch bathymetric depth representation is superseded. Cross-layer movement/transport, water-level equalization in discrete columns, barriers/boundaries, persistence and computational strategy require explicit contracts before implementation. The initial single-cell MVS uses one patch depth. See the Decision Status Register and EVO-WORLD-002 decision record.
+
+
+## Adaptive-resolution architecture direction — 2026-12-08
+
+EvoSim2.0 uses adaptive, mixed-resolution biological representation. Resolution is contextual to a run, state or process; it is not a permanent property of an organism type. A simulation may mix aggregate pools, functional sub-pools, identified materials and selected detailed species, including different resolutions among cells.
+
+Absolute dimensioned quantity remains the conserved accounting basis. Optional composition fractions, concentration/activity, functional availability, capacity and uncertainty/information-loss metadata are distinct and must not be conflated. Fractions never replace absolute quantity. Unknown composition must not be split into invented chemical identities.
+
+R1–R10 remain universal functional accounting categories, not fixed chemical species. A transformation may operate on an aggregate only when its behavior and conservation constraints are valid at that resolution. If a hidden distinction matters, require evidence-backed refinement or fail closed without state change. Refinement/coarsening must conserve represented constituents and remain inside the existing read-only evaluation and atomic commit boundary.
+
+Implementation is staged: establish the resolution contract and conservative refinement/coarsening; validate transformation compatibility; integrate R1–R10 and migrate D1–D8 incrementally; stress-test mixed-resolution Glm chemistry; then benchmark hundreds/thousands of cells. Pause expansion of detailed biochemical inventories until the abstraction boundary is proven. This is not a wholesale M1 rewrite and does not relax the general-biology requirement or the prokaryotic-first configuration boundary.
+
+The durable contract and acceptance checklist are in [Adaptive-Resolution Foundation Plan](ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md). This is an approved engineering direction, not a claim that adaptive resolution is implemented or biologically validated.
