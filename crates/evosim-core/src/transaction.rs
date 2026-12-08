@@ -13,6 +13,7 @@ use crate::identity::{
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
 use crate::transformation::{TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect};
+use crate::aggregate_effect::{AggregatePartitionProposal, AggregatePartitionSide};
 
 /// Authoritative state domain included in one atomic transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -139,7 +140,7 @@ pub enum BoundedQuantitySnapshot {
 }
 
 impl BoundedQuantitySnapshot {
-    fn from_interval(interval: crate::quantity::MaterialQuantityInterval) -> Self {
+    pub(crate) fn from_interval(interval: crate::quantity::MaterialQuantityInterval) -> Self {
         use crate::quantity::MaterialQuantity;
         match (interval.minimum(), interval.maximum()) {
             (MaterialQuantity::Amount(minimum), MaterialQuantity::Amount(maximum)) => Self::AmountOfSubstance {
@@ -152,6 +153,129 @@ impl BoundedQuantitySnapshot {
             _ => unreachable!("validated quantity intervals have one basis"),
         }
     }
+}
+
+/// One immutable node in the resolution-information lineage retained by a
+/// committed aggregate partition. Previous records are flattened oldest-first
+/// so the transaction remains Eq-compatible and self-contained.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolutionInformationSnapshot {
+    source_resolution: crate::resolution::ResolutionLevel,
+    target_resolution: crate::resolution::ResolutionLevel,
+    identified_constituent_count: usize,
+    unresolved_remainder: BoundedQuantitySnapshot,
+    characterization: crate::material::CompositionCharacterization,
+    identity_availability: crate::resolution::ResolutionIdentityAvailability,
+    effect: crate::resolution::ResolutionInformationEffect,
+    evidence_source_reference: String,
+    evidence_context: String,
+}
+
+impl ResolutionInformationSnapshot {
+    fn from_record(record: &crate::resolution::ResolutionInformationRecord) -> Self {
+        Self {
+            source_resolution: record.source_resolution(),
+            target_resolution: record.target_resolution(),
+            identified_constituent_count: record.identified_constituent_count(),
+            unresolved_remainder: BoundedQuantitySnapshot::from_interval(record.unresolved_remainder()),
+            characterization: record.characterization(),
+            identity_availability: record.identity_availability(),
+            effect: record.effect(),
+            evidence_source_reference: record.evidence().source_reference().to_owned(),
+            evidence_context: record.evidence().context().to_owned(),
+        }
+    }
+}
+
+/// Immutable typed proof of a two-destination aggregate partition. Both
+/// destination snapshots share one partition ID and one exact coefficient
+/// pair; joint composition bounds remain one coupled feasible set.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionRecord {
+    partition_id: String,
+    first_owner_reference: String,
+    second_owner_reference: String,
+    state_change_reference: String,
+    conservation_reference: String,
+    source_total: BoundedQuantitySnapshot,
+    source_unresolved_remainder: BoundedQuantitySnapshot,
+    first_total: BoundedQuantitySnapshot,
+    second_total: BoundedQuantitySnapshot,
+    first_unresolved_remainder: BoundedQuantitySnapshot,
+    second_unresolved_remainder: BoundedQuantitySnapshot,
+    first_fraction_bits: u64,
+    second_fraction_bits: u64,
+    characterization: crate::material::CompositionCharacterization,
+    joint_composition: Vec<(String, u32, u64, u64)>,
+    evidence_source_reference: String,
+    evidence_context: String,
+    information_history: Vec<ResolutionInformationSnapshot>,
+}
+
+impl AggregatePartitionRecord {
+    pub fn new(
+        first_owner_reference: impl Into<String>,
+        second_owner_reference: impl Into<String>,
+        state_change_reference: impl Into<String>,
+        conservation_reference: impl Into<String>,
+        proposal: &AggregatePartitionProposal,
+    ) -> Result<Self, TransactionError> {
+        let first_owner_reference = first_owner_reference.into();
+        let second_owner_reference = second_owner_reference.into();
+        let state_change_reference = state_change_reference.into();
+        let conservation_reference = conservation_reference.into();
+        if first_owner_reference.trim().is_empty()
+            || second_owner_reference.trim().is_empty()
+            || first_owner_reference == second_owner_reference
+            || state_change_reference.trim().is_empty()
+            || conservation_reference.trim().is_empty()
+            || !proposal.shares_lineage()
+            || proposal.first().side() != AggregatePartitionSide::First
+            || proposal.second().side() != AggregatePartitionSide::Second
+        {
+            return Err(TransactionError::InvalidAggregatePartitionRecord);
+        }
+        let lineage = proposal.first().lineage();
+        let joint_composition = proposal.first().joint_composition().constituents().iter().map(|item| (
+            item.material_id().as_str().to_owned(),
+            item.material_version(),
+            item.fraction().minimum().to_bits(),
+            item.fraction().maximum().to_bits(),
+        )).collect();
+        let mut information_history = Vec::new();
+        let mut cursor = Some(proposal.first().information());
+        while let Some(record) = cursor {
+            information_history.push(ResolutionInformationSnapshot::from_record(record));
+            cursor = record.previous();
+        }
+        information_history.reverse();
+        Ok(Self {
+            partition_id: lineage.partition_id().as_str().to_owned(),
+            first_owner_reference,
+            second_owner_reference,
+            state_change_reference,
+            conservation_reference,
+            source_total: BoundedQuantitySnapshot::from_interval(lineage.source_total()),
+            source_unresolved_remainder: BoundedQuantitySnapshot::from_interval(lineage.source_unresolved_remainder()),
+            first_total: BoundedQuantitySnapshot::from_interval(proposal.first().total()),
+            second_total: BoundedQuantitySnapshot::from_interval(proposal.second().total()),
+            first_unresolved_remainder: BoundedQuantitySnapshot::from_interval(proposal.first().unresolved_remainder()),
+            second_unresolved_remainder: BoundedQuantitySnapshot::from_interval(proposal.second().unresolved_remainder()),
+            first_fraction_bits: lineage.first_fraction().to_bits(),
+            second_fraction_bits: lineage.second_fraction().to_bits(),
+            characterization: proposal.first().characterization(),
+            joint_composition,
+            evidence_source_reference: proposal.first().evidence().source_reference().to_owned(),
+            evidence_context: proposal.first().evidence().context().to_owned(),
+            information_history,
+        })
+    }
+
+    pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub fn first_owner_reference(&self) -> &str { &self.first_owner_reference }
+    pub fn second_owner_reference(&self) -> &str { &self.second_owner_reference }
+    pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
+    pub fn conservation_reference(&self) -> &str { &self.conservation_reference }
 }
 
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
@@ -245,6 +369,7 @@ pub struct Transaction {
     commit_order_reference: String,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
     bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
+    aggregate_partition: Option<AggregatePartitionRecord>,
 }
 
 impl Transaction {
@@ -293,6 +418,7 @@ impl Transaction {
             commit_order_reference,
             phase_volume_effects: Vec::new(),
             bounded_pool_transfer: None,
+            aggregate_partition: None,
         })
     }
 
@@ -314,6 +440,14 @@ impl Transaction {
     pub fn commit_order_reference(&self) -> &str { &self.commit_order_reference }
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
     pub fn bounded_pool_transfer(&self) -> Option<&BoundedPoolTransferRecord> { self.bounded_pool_transfer.as_ref() }
+    pub fn aggregate_partition(&self) -> Option<&AggregatePartitionRecord> { self.aggregate_partition.as_ref() }
+    pub fn with_aggregate_partition(mut self, record: AggregatePartitionRecord) -> Self {
+        self.aggregate_partition = Some(record);
+        self
+    }
+    pub fn matches_aggregate_partition(&self, record: &AggregatePartitionRecord) -> bool {
+        self.aggregate_partition.as_ref() == Some(record)
+    }
     pub fn with_bounded_pool_transfer(mut self, record: BoundedPoolTransferRecord) -> Self {
         self.bounded_pool_transfer = Some(record);
         self
@@ -532,6 +666,7 @@ pub enum TransactionError {
     DuplicateTransactionId,
     RequestAlreadyCommitted,
     InvalidBoundedPoolTransferRecord,
+    InvalidAggregatePartitionRecord,
 }
 
 impl fmt::Display for TransactionError {
@@ -543,6 +678,7 @@ impl fmt::Display for TransactionError {
             Self::DuplicateTransactionId => f.write_str("transaction identity already exists in this registry"),
             Self::RequestAlreadyCommitted => f.write_str("OperationRequest already has a successful transaction in this registry"),
             Self::InvalidBoundedPoolTransferRecord => f.write_str("bounded-pool transfer record has invalid owner, resource, or accounting references"),
+            Self::InvalidAggregatePartitionRecord => f.write_str("aggregate partition record requires two distinct owners, shared lineage, and complete accounting references"),
         }
     }
 }
