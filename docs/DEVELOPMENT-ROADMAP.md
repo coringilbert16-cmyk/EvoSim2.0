@@ -1452,3 +1452,8 @@ The shared transformation validator now allows identity-preserving material tran
 ### BCC134 CI verification
 
 CI #47950983539 passed formatting, Clippy, all 350 workspace tests and GUI typecheck/build. The public atomic acquisition regression verifies exact source debit, acquired-material credit and ATP reserve debit in one transaction/revision. The coefficients and material are synthetic test fixtures; no M1 uptake coefficient is selected.
+
+
+### BCC135 — D5 MurI glutamate racemization vertical slice
+
+Implemented a profile-scoped, evidence-gated D5 conversion from acquired L-glutamate to D-glutamate using a MurI-like Fm06 realizer. The public SimulationState test verifies acquired-source debit, D-form product credit, exact C/H/N/O balance and one atomic transaction/revision. MurI's L↔D glutamate reaction is cofactor-independent; D-Glu incorporation by MurD is a separate ATP-dependent downstream step. CI #47951534629 passed formatting, Clippy, 351 workspace tests and GUI typecheck/build. Test material chemistry/quantities and host abundance are synthetic; actual source speciation, M1 profile expression/capacity and downstream MurD route remain open. See [BCC135](research/BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
