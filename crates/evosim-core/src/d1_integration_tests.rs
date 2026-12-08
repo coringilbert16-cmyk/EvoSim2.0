@@ -1098,13 +1098,30 @@ fn founder_organism_with_d5_precursors(
     let base = founder_organism_with_atp(profile, d1_definition, atp_amount);
     let acquired_contents = if seed_d5_precursors {
         AcquiredMaterialContents::Present(vec![
-            inventory(L_GLUTAMATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
             inventory(L_ASPARTATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
         ])
     } else {
         AcquiredMaterialContents::ExplicitlyAbsent
     };
     let acquired = AcquiredMaterialInventory::new(acquired_contents).unwrap();
+    let mut r2_identified = vec![inventory(
+        "material:amino-acid-background",
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+    )];
+    if seed_d5_precursors {
+        r2_identified.push(inventory(
+            L_GLUTAMATE,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        ));
+    }
+    let r2_mixed = MixedResolutionPool::new_with_quantity_remainder(
+        r2_identified,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        CompositionEvidence::new(
+            "evidence:d4-d5-mixed-r2-fixture",
+            "R2 retains identified amino acids alongside an unresolved molar remainder",
+        ).unwrap(),
+    ).unwrap();
     let mut product_capacity_limits = base.materials().product_inventory()
         .capacity_limits().unwrap().to_vec();
     product_capacity_limits.push(ProductInventoryCapacity::new(
@@ -1122,7 +1139,12 @@ fn founder_organism_with_d5_precursors(
     let product_inventory = OrganismProductInventory::new(
         base.materials().product_inventory().contents().clone(),
     ).unwrap().with_capacity_limits(product_capacity_limits).unwrap();
+    let resources = base.materials().resources().with_pool_contents(
+        InternalResourceType::AminoAcidBuildingBlocks,
+        ResourcePoolContents::Mixed(r2_mixed),
+    ).unwrap();
     let materials = base.materials()
+        .with_resources(resources).unwrap()
         .with_acquired_material(acquired).unwrap()
         .with_product_inventory(product_inventory).unwrap();
 
