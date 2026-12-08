@@ -2095,7 +2095,7 @@ mod tests {
         let basis = state.state_revision().clone();
 
         let patch = Patch::new(
-            PatchId::new("patch-0-0").unwrap(),
+            PatchId::new("patch:0").unwrap(),
             PatchCoordinate::new(0, 0),
             vec![MaterialInventoryEntry::new(
                 MaterialDefinitionId::new("source").unwrap(),
@@ -2148,7 +2148,7 @@ mod tests {
             &proof,
             false,
             true,
-            "patch-0-0",
+            "patch:0",
             TransformationAccountingLocation::EnvironmentalMaterial,
             "organism:1/R6",
             TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
@@ -2164,7 +2164,7 @@ mod tests {
                 OperationRequestOrigin::External {
                     context: "BCC162 full commit integration test".to_owned(),
                 },
-                vec!["patch-0-0".to_owned()],
+                vec!["patch:0".to_owned()],
                 vec!["organism:1/R6".to_owned()],
             ).unwrap();
             let execution = OperationExecution::new(
@@ -2179,7 +2179,7 @@ mod tests {
                 &request,
                 &execution,
                 vec![
-                    CommitScopeReference::new(CommitScopeDomain::Environment, "patch-0-0").unwrap(),
+                    CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
                     CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
                 ],
                 basis.as_str(),
