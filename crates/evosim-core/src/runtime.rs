@@ -327,19 +327,17 @@ impl SimulationRuntimeState {
         let output_pool = BoundedMixedResolutionPool::from_exact_derived_composition(&derived)
             .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
 
-        for input in proposal.inputs() {
-            if input.quantity().minimum() != input.quantity().maximum()
-                || input.quantity().minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
-            {
-                return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
-            }
-        }
-        for output in proposal.outputs() {
-            if output.quantity().minimum() != output.quantity().maximum()
-                || output.quantity().minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
-            {
-                return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
-            }
+        let source_total = effect.proof().source_total();
+        if source_total.minimum() != source_total.maximum()
+            || source_total.minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
+            || effect.proof().source_composition().constituents().iter().any(|constituent| {
+                constituent.fraction().minimum() != constituent.fraction().maximum()
+            })
+            || output_pool.allocations().iter().any(|allocation| {
+                allocation.quantity().minimum() != allocation.quantity().maximum()
+            })
+        {
+            return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
         }
 
         let first_output = proposal.outputs().first()
@@ -366,12 +364,21 @@ impl SimulationRuntimeState {
         for input in proposal.inputs() {
             let location = input.accounting_location()
                 .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            let source_constituent = effect.proof().source_composition().constituents()
+                .iter().find(|constituent| {
+                    constituent.material_id() == input.material().material_id()
+                        && constituent.material_version() == input.material().material_version()
+                }).ok_or(AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            let fraction = source_constituent.fraction().minimum();
+            let exact_input_quantity = source_total.checked_scale_fraction_interval(
+                fraction, fraction,
+            ).map_err(RuntimeStateError::from)?;
             candidate.apply_transformation_material_effect(
                 location,
                 input.owner_ref(),
                 input.material().material_id(),
                 input.material().material_version(),
-                input.quantity().minimum(),
+                exact_input_quantity.minimum(),
                 false,
             )?;
         }
