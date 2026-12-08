@@ -1733,3 +1733,6 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **ARF-3 output-side slice (2026-12-08):** PR #19 adds per-output resolution requirements and checks. Mixed and absent destinations can receive identified material; adaptive aggregate destinations request refinement; unresolved destinations defer. Aggregate-native effect/ledger semantics remain open. CI pending. See PR #19.
+
+
+**ARF-4 first pathway proof (2026-12-08):** PR #20 merged as `d730cd1638c7ef35c8a58cdcb1feb16565bdd165`. Public D1 acquisition now succeeds with mixed R6, reconciles environmental debit to identified glucose credit, and preserves unknown remainder/evidence. Cytosol validation reads only identified mixed-pool entries. PR CI [48099036304](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099036304) passed; post-merge CI pending. D2–D8 pathway migration remains open.
