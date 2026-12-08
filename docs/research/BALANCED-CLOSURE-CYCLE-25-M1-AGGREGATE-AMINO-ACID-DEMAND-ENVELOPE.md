@@ -138,3 +138,8 @@ This cycle closes the **demand-accounting method**, not the numerical demand or 
 BCC130 selects the first-profile direction: L-glutamine/L-glutamate via ATP-coupled GlnPQ-like uptake; orthophosphate via ATP-dependent, speciation-aware uptake; cysteine excluded as a default pending a supported source form and redox/persistence route; additional amino-acid source membership derived from actual demand rather than a universal list.
 
 BCC131 adds the exact-form deficit calculation: aggregate compatible demand minus compatible T0 stock and enabled internal-route output, floored at zero. The exact material ID/version is retained, so L- and D-forms cannot satisfy one another. This function is not yet wired to the complete M1 R3+PG demand declaration; it does not establish environmental availability or uptake feasibility. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md) and [BCC131](BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
+
+
+## 10. BCC132 implementation — aggregate exact-form demand across consumers
+
+The profile target-demand declaration now pairs each exact constituent material reference with its same-domain/same-subject required amount, then sums matching material ID/version demand across R3, PG and membrane domains. This gives the shared-pool demand needed before BCC131 source-deficit calculation. Regression combines R3 L-alanine and PG L-alanine demand while keeping PG D-alanine separate. No composition or quantity values are inferred; the calculation uses only approved/derived parameter values. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
