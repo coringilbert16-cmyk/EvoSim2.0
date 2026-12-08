@@ -8,6 +8,8 @@
 use std::collections::HashSet;
 
 use crate::{
+    d3::D3GradientEnergyReserve,
+    compartment::{CompartmentTopology, CompartmentTopologyError},
     configuration::{ParameterProvenance, ParameterStatus},
     capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
@@ -502,6 +504,29 @@ impl OrganismResourceState {
     }
 }
 
+/// Distinct organism-owned dissolved solutes in the cytosol. This is a physical
+/// accounting domain, not an eleventh functional resource category.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismCytosolicSoluteInventory {
+    contents: OrganismProductInventoryContents,
+}
+
+impl OrganismCytosolicSoluteInventory {
+    pub fn new(contents: OrganismProductInventoryContents) -> Result<Self, ResourcePoolError> {
+        if let OrganismProductInventoryContents::Present(entries) = &contents {
+            if entries.is_empty() { return Err(ResourcePoolError::EmptyPresentProductInventory); }
+            for (index, entry) in entries.iter().enumerate() {
+                if entries[..index].iter().any(|prior| prior.material_id() == entry.material_id()
+                    && prior.material_version() == entry.material_version()) {
+                    return Err(ResourcePoolError::DuplicateProductMaterialEntry);
+                }
+            }
+        }
+        Ok(Self { contents })
+    }
+    pub fn contents(&self) -> &OrganismProductInventoryContents { &self.contents }
+}
+
 /// Material and energy ownership substate: the R1–R10 resource aggregate,
 /// acquired raw-material inventory and generated-product inventory. These
 /// are distinct owners; none duplicates material held in another location.
@@ -510,6 +535,8 @@ pub struct OrganismMaterialState {
     resources: OrganismResourceState,
     acquired_material: AcquiredMaterialInventory,
     product_inventory: OrganismProductInventory,
+    cytosolic_solutes: OrganismCytosolicSoluteInventory,
+    d3_gradient_energy_reserve: Option<D3GradientEnergyReserve>,
 }
 
 impl OrganismMaterialState {
@@ -521,6 +548,8 @@ impl OrganismMaterialState {
             resources,
             acquired_material,
             OrganismProductInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent)?,
+            OrganismCytosolicSoluteInventory::new(OrganismProductInventoryContents::ExplicitlyAbsent)?,
+            None,
         )
     }
 
@@ -528,6 +557,8 @@ impl OrganismMaterialState {
         resources: OrganismResourceState,
         acquired_material: AcquiredMaterialInventory,
         product_inventory: OrganismProductInventory,
+        cytosolic_solutes: OrganismCytosolicSoluteInventory,
+        d3_gradient_energy_reserve: Option<D3GradientEnergyReserve>,
     ) -> Result<Self, ResourcePoolError> {
         let mut owners = HashSet::new();
         for pool in resources.pools() {
@@ -556,7 +587,13 @@ impl OrganismMaterialState {
                 }
             }
         }
-        Ok(Self { resources, acquired_material, product_inventory })
+        if let OrganismProductInventoryContents::Present(entries) = cytosolic_solutes.contents() {
+            for entry in entries {
+                let key = (entry.material_id().clone(), entry.material_version());
+                if !owners.insert(key) { return Err(ResourcePoolError::DuplicateMaterialOwnership); }
+            }
+        }
+        Ok(Self { resources, acquired_material, product_inventory, cytosolic_solutes, d3_gradient_energy_reserve })
     }
 
     pub fn resources(&self) -> &OrganismResourceState {
@@ -579,7 +616,21 @@ impl OrganismMaterialState {
             self.resources.clone(),
             self.acquired_material.clone(),
             product_inventory,
+            self.cytosolic_solutes.clone(),
+            self.d3_gradient_energy_reserve.clone(),
         )
+    }
+
+    pub fn cytosolic_solutes(&self) -> &OrganismCytosolicSoluteInventory { &self.cytosolic_solutes }
+
+    pub fn d3_gradient_energy_reserve(&self) -> Option<&D3GradientEnergyReserve> { self.d3_gradient_energy_reserve.as_ref() }
+
+    pub fn with_d3_gradient_energy_reserve(&self, reserve: D3GradientEnergyReserve) -> Result<Self, ResourcePoolError> {
+        Self::with_all_inventories(self.resources.clone(), self.acquired_material.clone(), self.product_inventory.clone(), self.cytosolic_solutes.clone(), Some(reserve))
+    }
+
+    pub fn with_cytosolic_solutes(&self, cytosolic_solutes: OrganismCytosolicSoluteInventory) -> Result<Self, ResourcePoolError> {
+        Self::with_all_inventories(self.resources.clone(), self.acquired_material.clone(), self.product_inventory.clone(), cytosolic_solutes, self.d3_gradient_energy_reserve.clone())
     }
 
     /// Rebuild the complete material-ownership aggregate with replacement
@@ -593,6 +644,8 @@ impl OrganismMaterialState {
             self.resources.clone(),
             acquired_material,
             self.product_inventory.clone(),
+            self.cytosolic_solutes.clone(),
+            self.d3_gradient_energy_reserve.clone(),
         )
     }
 
@@ -604,6 +657,8 @@ impl OrganismMaterialState {
             resources,
             self.acquired_material.clone(),
             self.product_inventory.clone(),
+            self.cytosolic_solutes.clone(),
+            self.d3_gradient_energy_reserve.clone(),
         )
     }
 }
@@ -984,6 +1039,8 @@ pub enum FunctionalRealizerCondition {
 pub enum RealizerDependency {
     Capability(CapabilityId),
     Structure(StructureId),
+    /// Exact material version incorporated into the host machinery as a bound cofactor.
+    Cofactor(MaterialDefinitionReference),
 }
 
 /// One aggregate physical realizer. Its incorporated material remains owned
@@ -1046,6 +1103,7 @@ pub enum FunctionalMachineryError {
     MissingHostStructure,
     MissingDependencyCapability,
     MissingDependencyStructure,
+    MissingCofactorMaterial,
     DuplicateCapabilityInstance,
     CapabilityInstanceWithoutRealizer,
     CapabilityInstanceClassMismatch,
@@ -1080,6 +1138,9 @@ impl std::fmt::Display for FunctionalMachineryError {
             }
             Self::MissingDependencyStructure => {
                 f.write_str("functional realizer references a missing structure dependency")
+            }
+            Self::MissingCofactorMaterial => {
+                f.write_str("functional realizer host structure does not contain the exact required cofactor material version")
             }
             Self::DuplicateCapabilityInstance => f.write_str("machinery contains duplicate capability instances"),
             Self::CapabilityInstanceWithoutRealizer => f.write_str("capability instance has no matching functional realizer"),
@@ -1151,6 +1212,22 @@ impl OrganismMachineryState {
                         RealizerDependency::Structure(id) => {
                             if !structure_ids.contains(id) {
                                 return Err(FunctionalMachineryError::MissingDependencyStructure);
+                            }
+                        }
+                        RealizerDependency::Cofactor(reference) => {
+                            let host = structure_records.iter()
+                                .find(|structure| structure.id() == realizer.host_structure())
+                                .ok_or(FunctionalMachineryError::MissingHostStructure)?;
+                            let cofactor_is_bound = match host.composition() {
+                                StructureComposition::Present(entries) => entries.iter().any(|entry| {
+                                    entry.material_id() == reference.material_id()
+                                        && entry.material_version() == reference.material_version()
+                                        && material_quantity_is_positive(entry.quantity())
+                                }),
+                                StructureComposition::Unresolved => false,
+                            };
+                            if !cofactor_is_bound {
+                                return Err(FunctionalMachineryError::MissingCofactorMaterial);
                             }
                         }
                     }
@@ -1870,6 +1947,7 @@ pub struct OrganismStateAggregate {
     information: OrganismInformationState,
     condition: OrganismConditionState,
     cytosol: Option<OrganismCytosolState>,
+    compartment_topology: Option<CompartmentTopology>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1879,6 +1957,10 @@ pub enum OrganismStateAggregateError {
     InvalidInformationState(InformationStateError),
     InvalidCytosolState(CytosolStateError),
     CytosolRequiresProfileBinding,
+    D3GradientReserveOrganismMismatch,
+    D3GradientReserveProfileMismatch,
+    D3GradientReserveRequiresProfileBinding,
+    InvalidCompartmentTopology(CompartmentTopologyError),
 }
 
 impl std::fmt::Display for OrganismStateAggregateError {
@@ -1899,6 +1981,10 @@ impl std::fmt::Display for OrganismStateAggregateError {
             Self::CytosolRequiresProfileBinding => {
                 f.write_str("organism cytosol evidence requires an explicit genome/profile binding")
             }
+            Self::D3GradientReserveOrganismMismatch => f.write_str("D3 gradient-energy reserve is attached to a different organism"),
+            Self::D3GradientReserveProfileMismatch => f.write_str("D3 gradient-energy reserve is attached to a different genome-bound profile"),
+            Self::D3GradientReserveRequiresProfileBinding => f.write_str("D3 gradient-energy reserve requires an explicit genome/profile binding"),
+            Self::InvalidCompartmentTopology(error) => write!(f, "organism compartment topology validation failed: {error}"),
         }
     }
 }
@@ -1931,6 +2017,17 @@ impl OrganismStateAggregate {
         } else {
             information
         };
+        if let Some(reserve) = materials.d3_gradient_energy_reserve() {
+            if reserve.organism_id() != &organism_id {
+                return Err(OrganismStateAggregateError::D3GradientReserveOrganismMismatch);
+            }
+            let profile_id = information.profile_binding()
+                .ok_or(OrganismStateAggregateError::D3GradientReserveRequiresProfileBinding)?
+                .profile_id();
+            if reserve.profile_id() != profile_id {
+                return Err(OrganismStateAggregateError::D3GradientReserveProfileMismatch);
+            }
+        }
         let machinery = machinery.revalidate_for_profile(
             &structures,
             information.profile_binding().map(GenomeProfileBinding::profile_id),
@@ -1944,6 +2041,7 @@ impl OrganismStateAggregate {
             information,
             condition,
             cytosol: None,
+            compartment_topology: None,
         })
     }
 
@@ -1977,6 +2075,25 @@ impl OrganismStateAggregate {
 
     pub fn cytosol(&self) -> Option<&OrganismCytosolState> {
         self.cytosol.as_ref()
+    }
+
+    /// Explicit compartment topology is optional at the aggregate level; a
+    /// selected organism profile decides whether it is required. Boundaries
+    /// must resolve to structures owned by this organism.
+    pub fn compartment_topology(&self) -> Option<&CompartmentTopology> {
+        self.compartment_topology.as_ref()
+    }
+
+    pub fn with_compartment_topology(
+        mut self,
+        topology: CompartmentTopology,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let validated = CompartmentTopology::new(
+            topology.compartments().to_vec(),
+            self.structures.structures(),
+        ).map_err(OrganismStateAggregateError::InvalidCompartmentTopology)?;
+        self.compartment_topology = Some(validated);
+        Ok(self)
     }
 
     /// Attach explicitly owned cytosol evidence to this organism. The selected
@@ -2051,6 +2168,11 @@ impl OrganismStateAggregate {
             self.information.clone(),
             self.condition.clone(),
         )?;
+        let rebuilt = if let Some(topology) = &self.compartment_topology {
+            rebuilt.with_compartment_topology(topology.clone())?
+        } else {
+            rebuilt
+        };
         if let Some(cytosol) = &self.cytosol {
             rebuilt.with_cytosol_state(cytosol.clone())
         } else {
@@ -2774,6 +2896,60 @@ mod tests {
 
 
     #[test]
+    fn functional_realizer_cofactor_dependency_requires_exact_bound_material_version() {
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(),
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        ).unwrap();
+        let host_id = StructureId::new("structure:plp-bound-enzyme").unwrap();
+        let host = structure(
+            host_id.as_str(),
+            StructureKind::InternalAssembly,
+            StructureComposition::Present(vec![
+                entry("material:enzyme-complex", 1, MaterialQuantity::Mass(MassKg::new(0.01).unwrap())),
+                entry("material:plp", 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.001).unwrap())),
+            ]),
+        );
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![host]),
+            PeptidoglycanCarrierContents::Unresolved,
+            &materials,
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            CapabilityId::new("capability:alanine-racemization").unwrap(),
+            FunctionalMachineryClass::Fm06ConstituentProcessing,
+            host_id.clone(),
+            FunctionalRealizerCondition::Functional,
+            vec![RealizerDependency::Cofactor(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:plp").unwrap(), 2).unwrap(),
+            )],
+        );
+        assert_eq!(
+            OrganismMachineryState::new(
+                FunctionalMachineryContents::Present(vec![realizer.clone()]),
+                &structures,
+            ),
+            Err(FunctionalMachineryError::MissingCofactorMaterial),
+        );
+        let exact_realizer = FunctionalRealizerState::new(
+            realizer.capability_id().clone(),
+            realizer.class(),
+            host_id,
+            FunctionalRealizerCondition::Functional,
+            vec![RealizerDependency::Cofactor(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:plp").unwrap(), 1).unwrap(),
+            )],
+        );
+        assert!(OrganismMachineryState::new(
+            FunctionalMachineryContents::Present(vec![exact_realizer]),
+            &structures,
+        ).is_ok());
+    }
+
+    #[test]
     fn genome_profile_binding_must_match_the_opaque_heritable_genome_identity() {
         let mut pools = empty_pool_set();
         pools[9] = ResourcePoolState::new(
@@ -3087,4 +3263,43 @@ mod tests {
         .is_ok());
     }
 
+
+    #[test]
+    fn organism_material_rebuilds_preserve_the_d3_gradient_energy_reserve() {
+        let profile = ProfileId::new("profile:d3-reserve-preservation").unwrap();
+        let organism = OrganismId::new("organism:d3-reserve-preservation").unwrap();
+        let proton = crate::capability::CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap();
+        let snapshot = crate::identity::SnapshotId::new("snapshot:d3-reserve-preservation").unwrap();
+        let reserve = D3GradientEnergyReserve::new(
+            organism, profile, proton, snapshot, crate::quantity::EnergyJoule::new(50.0).unwrap(),
+        ).unwrap();
+        let base = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(), AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
+        ).unwrap().with_d3_gradient_energy_reserve(reserve.clone()).unwrap();
+
+        let products = OrganismProductInventory::new(OrganismProductInventoryContents::Present(vec![
+            entry("material:lactate-equivalent", 1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap())),
+        ])).unwrap();
+        let with_products = base.with_product_inventory(products).unwrap();
+        let cytosol = OrganismCytosolicSoluteInventory::new(OrganismProductInventoryContents::Present(vec![
+            entry("material:proton-equivalent", 1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap())),
+        ])).unwrap();
+        let with_cytosol = with_products.with_cytosolic_solutes(cytosol).unwrap();
+        let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
+            entry("material:source", 1, MaterialQuantity::Mass(MassKg::new(0.1).unwrap())),
+        ])).unwrap();
+        let with_acquired = with_cytosol.with_acquired_material(acquired).unwrap();
+        let resources = with_acquired.resources().with_atp_reserve(
+            AtpReserve::new(AmountOfSubstanceMol::new(0.25).unwrap()),
+        ).unwrap();
+        let updated = with_acquired.with_resources(resources).unwrap();
+        assert_eq!(updated.d3_gradient_energy_reserve(), Some(&reserve));
+    }
 }

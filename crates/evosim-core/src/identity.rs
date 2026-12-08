@@ -64,6 +64,7 @@ define_id!(GenomeId);
 define_id!(GenomeVersionId);
 define_id!(CapabilityId);
 define_id!(StructureId);
+define_id!(CompartmentId);
 define_id!(MaterialDefinitionId);
 define_id!(EnergySourceDefinitionId);
 define_id!(TransformationDefinitionId);
@@ -134,6 +135,7 @@ mod tests {
             GenomeVersionId,
             CapabilityId,
             StructureId,
+            CompartmentId,
             MaterialDefinitionId,
             EnergySourceDefinitionId,
             TransformationDefinitionId,

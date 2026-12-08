@@ -655,6 +655,9 @@ pub enum ProfileCatalogError {
     ZeroCapabilityVersion,
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
+    RequiredCapabilityMachineryClassNotDeclared { capability_id: CapabilityId, capability_version: u32, machinery_class: FunctionalMachineryClass },
+    RequiredTransformationCapabilityDefinitionNotFound { transformation_id: TransformationDefinitionId, transformation_version: u32, capability_id: CapabilityId, capability_version: u32 },
+    RequiredTransformationCapabilityNotRequired { transformation_id: TransformationDefinitionId, transformation_version: u32, capability_id: CapabilityId, capability_version: u32 },
     DuplicateRequiredMachineryClass(FunctionalMachineryClass),
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
@@ -680,6 +683,9 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
             Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
+            Self::RequiredCapabilityMachineryClassNotDeclared { capability_id, capability_version, machinery_class } => write!(f, "required capability {capability_id} version {capability_version} is realized by {machinery_class:?}, but that machinery class is not declared as required by the profile"),
+            Self::RequiredTransformationCapabilityDefinitionNotFound { transformation_id, transformation_version, capability_id, capability_version } => write!(f, "required transformation {transformation_id} version {transformation_version} refers to missing capability definition {capability_id} version {capability_version}"),
+            Self::RequiredTransformationCapabilityNotRequired { transformation_id, transformation_version, capability_id, capability_version } => write!(f, "required transformation {transformation_id} version {transformation_version} depends on capability {capability_id} version {capability_version}, which is not declared required by the profile"),
             Self::DuplicateRequiredMachineryClass(class) => write!(f, "required machinery class {class:?} is duplicated"),
             Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
                 f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
@@ -726,6 +732,50 @@ impl ProfileCatalog {
                     profile_version: key.1,
                 });
             }
+            // Every required transformation must resolve each exact capability
+            // it declares, and that capability must itself be required for founder
+            // readiness. Catalog validation is order-independent and version-exact.
+            for transformation_requirement in profile.required_transformations() {
+                let definition = profile.transformations().iter().find(|definition|
+                    definition.id() == transformation_requirement.definition_id()
+                        && definition.version() == transformation_requirement.definition_version()
+                ).expect("required transformation definitions are validated by the profile builder");
+                for (capability_id, capability_version) in definition.required_capabilities() {
+                    if profile.resolve_capability(capability_id, *capability_version).is_none() {
+                        return Err(ProfileCatalogError::RequiredTransformationCapabilityDefinitionNotFound {
+                            transformation_id: definition.id().clone(),
+                            transformation_version: definition.version(),
+                            capability_id: capability_id.clone(),
+                            capability_version: *capability_version,
+                        });
+                    }
+                    if !profile.required_capabilities().iter().any(|requirement|
+                        requirement.capability_id() == capability_id
+                            && requirement.definition_version() == *capability_version
+                    ) {
+                        return Err(ProfileCatalogError::RequiredTransformationCapabilityNotRequired {
+                            transformation_id: definition.id().clone(),
+                            transformation_version: definition.version(),
+                            capability_id: capability_id.clone(),
+                            capability_version: *capability_version,
+                        });
+                    }
+                }
+            }
+            // Dependency-presence check only: this does not prove that machinery
+            // is instantiated, activated, supplied or renewable.
+            for requirement in profile.required_capabilities() {
+                let realizer = profile.resolve_capability(
+                    requirement.capability_id(), requirement.definition_version(),
+                ).expect("required capability definitions are validated by the profile builder");
+                if !profile.required_machinery_classes().contains(&realizer.machinery_class()) {
+                    return Err(ProfileCatalogError::RequiredCapabilityMachineryClassNotDeclared {
+                        capability_id: requirement.capability_id().clone(),
+                        capability_version: requirement.definition_version(),
+                        machinery_class: realizer.machinery_class(),
+                    });
+                }
+            }
         }
         Ok(Self { catalog_version, profiles })
     }
@@ -748,6 +798,53 @@ impl ProfileCatalog {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn profile_test_capability(profile_id: &ProfileId, capability_id: &str, machinery_class: FunctionalMachineryClass) -> CapabilityRealizerDefinition {
+        use crate::capability::EvidenceValue;
+        use crate::configuration::{ParameterProvenance, ParameterStatus};
+        let provenance = |unit: &str| ParameterProvenance::new(
+            unit, "test evidence", "test-only unresolved evidence", profile_id.clone(),
+        ).unwrap();
+        let accepted = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance("material identity"), profile_id,
+        ).unwrap();
+        let law = EvidenceValue::new(
+            ParameterStatus::Unresolved, None, provenance("law reference"), profile_id,
+        ).unwrap();
+        CapabilityRealizerDefinition::new(
+            CapabilityId::new(capability_id).unwrap(), 1, profile_id.clone(),
+            machinery_class, accepted, law,
+        ).unwrap()
+    }
+
+    #[test]
+    fn required_capability_must_declare_its_realizer_machinery_class() {
+        let profile_id = ProfileId::new("profile:m1-machinery-closure").unwrap();
+        let capability_id = CapabilityId::new("capability:d1-glucose-acquisition").unwrap();
+        let capability = profile_test_capability(
+            &profile_id, "capability:d1-glucose-acquisition",
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        );
+        let requirement = CapabilityRequirement::new(capability_id.clone(), 1).unwrap();
+        let incomplete = ProfileDefinition::new(profile_id.clone(), 1, vec![capability.clone()])
+            .unwrap()
+            .with_required_capabilities(vec![requirement.clone()]).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(CatalogVersionId::new("catalog:m1-incomplete-machinery").unwrap(), vec![incomplete]),
+            Err(ProfileCatalogError::RequiredCapabilityMachineryClassNotDeclared {
+                capability_id: found, capability_version: 1,
+                machinery_class: FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            }) if found == capability_id
+        ));
+
+        let complete = ProfileDefinition::new(profile_id, 1, vec![capability])
+            .unwrap()
+            .with_required_capabilities(vec![requirement]).unwrap()
+            .with_required_machinery_classes(vec![FunctionalMachineryClass::Fm02GlucoseAcquisition]).unwrap();
+        assert!(ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-machinery-closed").unwrap(), vec![complete],
+        ).is_ok());
+    }
 
     #[test]
     fn catalog_resolves_exact_profile_version_and_never_falls_forward() {
@@ -797,6 +894,98 @@ mod tests {
             TransformationAccountingRule::ConstituentBalancedConversion,
             TransformationAtpSpecification::Neutral,
         ).unwrap()
+    }
+
+    fn profile_test_transformation_requiring(
+        profile_id: &ProfileId, id: &str, capability_id: CapabilityId, capability_version: u32,
+    ) -> TransformationDefinition {
+        use crate::{
+            identity::{MaterialDefinitionId, TransformationDefinitionId},
+            organism::MaterialDefinitionReference,
+            quantity::MaterialQuantityBasis,
+            transformation::{
+                TransformationAccountingLocation, TransformationAccountingRule,
+                TransformationAtpSpecification, TransformationFunctionalCategory,
+                TransformationInputDisposition, TransformationInputPort,
+                TransformationKineticSpecification, TransformationOutputKind,
+                TransformationOutputPort,
+            },
+        };
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:profile-required-capability-fixture").unwrap(), 1,
+        ).unwrap();
+        TransformationDefinition::new(
+            TransformationDefinitionId::new(id).unwrap(), 1, profile_id.clone(),
+            TransformationFunctionalCategory::BreakdownAndConversion, "required capability fixture",
+            vec![TransformationInputPort::new(
+                "input", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "output", TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material, MaterialQuantityBasis::Mass, true, TransformationOutputKind::Product,
+            ).unwrap()],
+            vec![(capability_id, capability_version)],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap()
+    }
+
+    #[test]
+    fn required_transformations_must_resolve_and_require_their_capabilities() {
+        let profile_id = ProfileId::new("profile:transformation-capability-closure").unwrap();
+        let capability_id = CapabilityId::new("capability:d5-processing").unwrap();
+        let transformation = profile_test_transformation_requiring(
+            &profile_id, "transformation:d5-needs-processing", capability_id.clone(), 1,
+        );
+        let transformation_requirement = TransformationRequirement::new(
+            transformation.id().clone(), 1,
+        ).unwrap();
+
+        let missing_definition = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![transformation.clone()]).unwrap()
+            .with_required_transformations(vec![transformation_requirement.clone()]).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(
+                CatalogVersionId::new("catalog:missing-transformation-capability").unwrap(),
+                vec![missing_definition],
+            ),
+            Err(ProfileCatalogError::RequiredTransformationCapabilityDefinitionNotFound {
+                capability_id: found, capability_version: 1, ..
+            }) if found == capability_id
+        ));
+
+        let realizer = profile_test_capability(
+            &profile_id, "capability:d5-processing", FunctionalMachineryClass::Fm06ConstituentProcessing,
+        );
+        let optional_capability = ProfileDefinition::new(profile_id.clone(), 1, vec![realizer.clone()]).unwrap()
+            .with_transformations(vec![transformation.clone()]).unwrap()
+            .with_required_transformations(vec![transformation_requirement.clone()]).unwrap();
+        assert!(matches!(
+            ProfileCatalog::new(
+                CatalogVersionId::new("catalog:optional-transformation-capability").unwrap(),
+                vec![optional_capability],
+            ),
+            Err(ProfileCatalogError::RequiredTransformationCapabilityNotRequired {
+                capability_id: found, capability_version: 1, ..
+            }) if found == capability_id
+        ));
+
+        let closed = ProfileDefinition::new(profile_id, 1, vec![realizer]).unwrap()
+            .with_transformations(vec![transformation]).unwrap()
+            .with_required_transformations(vec![transformation_requirement]).unwrap()
+            .with_required_capabilities(vec![
+                CapabilityRequirement::new(capability_id, 1).unwrap(),
+            ]).unwrap()
+            .with_required_machinery_classes(vec![
+                FunctionalMachineryClass::Fm06ConstituentProcessing,
+            ]).unwrap();
+        assert!(ProfileCatalog::new(
+            CatalogVersionId::new("catalog:closed-transformation-capability").unwrap(),
+            vec![closed],
+        ).is_ok());
     }
 
     #[test]

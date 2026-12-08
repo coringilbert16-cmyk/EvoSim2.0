@@ -131,3 +131,25 @@ This cycle closes the **demand-accounting method**, not the numerical demand or 
 7. Carry the same demand horizon into ATP, UTP, NADPH, acetyl-CoA, PEP, phosphate and sulfur budgets.
 
 **No new source species, amino-acid membership, quantitative composition, precursor coefficient, biochemical realizer, reaction equation or energy coefficient is selected by this cycle.** No biological route, runtime implementation, executed test, D8 maintenance cycle or M1 viability is claimed complete.
+
+
+## 9. BCC130/BCC131 follow-through — approved source policy and executable deficit arithmetic
+
+BCC130 selects the first-profile direction: L-glutamine/L-glutamate via ATP-coupled GlnPQ-like uptake; orthophosphate via ATP-dependent, speciation-aware uptake; cysteine excluded as a default pending a supported source form and redox/persistence route; additional amino-acid source membership derived from actual demand rather than a universal list.
+
+BCC131 adds the exact-form deficit calculation: aggregate compatible demand minus compatible T0 stock and enabled internal-route output, floored at zero. The exact material ID/version is retained, so L- and D-forms cannot satisfy one another. This function is not yet wired to the complete M1 R3+PG demand declaration; it does not establish environmental availability or uptake feasibility. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md) and [BCC131](BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
+
+
+## 10. BCC132 implementation — aggregate exact-form demand across consumers
+
+The profile target-demand declaration now pairs each exact constituent material reference with its same-domain/same-subject required amount, then sums matching material ID/version demand across R3, PG and membrane domains. This gives the shared-pool demand needed before BCC131 source-deficit calculation. Regression combines R3 L-alanine and PG L-alanine demand while keeping PG D-alanine separate. No composition or quantity values are inferred; the calculation uses only approved/derived parameter values. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
+
+
+## 11. BCC135 D5 route follow-through — D-glutamate
+
+A public runtime vertical slice now demonstrates acquired L-glutamate → D-glutamate processing through a profile-scoped MurI-like realizer, preserving C/H/N/O constituents and atomically moving the exact material quantity from acquired stock to product inventory. This provides the stereochemical D-Glu precursor route required by the approved PG chemotype at the mechanism level. It does not choose M1 source speciation, quantity, realizer capacity or the downstream ATP-dependent MurD ligation step. See [BCC135](BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
+
+
+## 12. BCC136 D5 route follow-through — D-aspartate PG bridge precursor
+
+A public runtime vertical slice now converts acquired L-aspartate to D-aspartate through a profile-scoped RacD-like capability with exact C/H/N/O conservation and atomic inventory movement. This supplies the D-form precursor required by the selected PG bridge at the D5 processing layer. Downstream ATP-dependent AslA ligation of D-Asp to the L-Lys residue in UDP-MurNAc precursor remains D6 work; its ATP/ADP/phosphate accounting is not yet implemented. See [BCC136](BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).

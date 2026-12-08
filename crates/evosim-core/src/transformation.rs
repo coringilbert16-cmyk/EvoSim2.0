@@ -44,6 +44,8 @@ pub enum TransformationAccountingLocation {
     OrganismAcquiredMaterial,
     OrganismResourcePool(InternalResourceType),
     OrganismProductInventory,
+    /// Organism-owned dissolved solutes in the cytosol, separate from R1-R10.
+    OrganismCytosolicSolutes,
     AssembledStructure,
     EnvironmentalOutput,
     /// Environmental inventory with an explicitly declared physical phase.
@@ -193,6 +195,9 @@ pub enum TransformationKineticSpecification {
 pub enum TransformationAccountingRule {
     /// Matter moves without changing identity or represented composition.
     IdentityPreservingTransfer,
+    /// Two or more independent material identities move unchanged in one atomic operation.
+    /// This is used for coupled co-transport without classifying it as chemical conversion.
+    MultiMaterialIdentityPreservingTransfer,
     /// Material conversion requires a balanced ledger for every represented
     /// constituent selected by the configured rule.
     ConstituentBalancedConversion,
@@ -314,12 +319,25 @@ impl TransformationDefinition {
             }
             let input = &inputs[0];
             let output = &outputs[0];
-            if input.material() != output.material()
-                || input.quantity_basis() != output.quantity_basis()
+            if input.material() != output.material() || input.quantity_basis() != output.quantity_basis()
                 || input.disposition() != TransformationInputDisposition::Transferred
                 || output.kind() != TransformationOutputKind::TransferredMaterial
-                || input.location() == output.location()
-            {
+                || input.location() == output.location() {
+                return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
+            }
+        }
+        if accounting == TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer {
+            if inputs.len() < 2 || inputs.len() != outputs.len() { return Err(TransformationDefinitionError::InvalidIdentityTransferPorts); }
+            for input in &inputs {
+                let matches: Vec<_> = outputs.iter().filter(|output| output.material() == input.material()).collect();
+                if matches.len() != 1 || input.disposition() != TransformationInputDisposition::Transferred
+                    || matches[0].kind() != TransformationOutputKind::TransferredMaterial
+                    || input.quantity_basis() != matches[0].quantity_basis()
+                    || input.location() == matches[0].location() {
+                    return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
+                }
+            }
+            if outputs.iter().any(|output| !inputs.iter().any(|input| input.material() == output.material())) {
                 return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
             }
         }
@@ -1293,8 +1311,19 @@ fn validate_proposal(
             if !identity_is_valid || !proposal.constituent_balances().is_empty() {
                 return Err(TransformationEvaluationReason::IdentityTransferMismatch);
             }
-            if !proposal.atp_effect().is_neutral() {
+        }
+        TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer => {
+            if !proposal.constituent_balances().is_empty() {
                 return Err(TransformationEvaluationReason::AtpEffectMismatch);
+            }
+            if proposal.input_effects().len() < 2 || proposal.input_effects().len() != proposal.output_effects().len() {
+                return Err(TransformationEvaluationReason::IdentityTransferMismatch);
+            }
+            for input in proposal.input_effects() {
+                let outputs: Vec<_> = proposal.output_effects().iter().filter(|output| output.material() == input.material()).collect();
+                if outputs.len() != 1 || outputs[0].quantity() != input.quantity() {
+                    return Err(TransformationEvaluationReason::IdentityTransferMismatch);
+                }
             }
         }
         TransformationAccountingRule::ConstituentBalancedConversion => {
@@ -2341,6 +2370,30 @@ mod tests {
     }
 
     #[test]
+    fn shared_engine_allows_explicit_atp_debit_for_identity_preserving_acquisition() {
+        let mut definition = definition();
+        definition.atp = TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        };
+        let request = request(&definition);
+        let snapshot = SnapshotId::new("snapshot:atp-coupled-uptake").unwrap();
+        let mut proposal = proposal(&definition, &snapshot);
+        proposal.atp_effect = TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.025).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        );
+        let context = TransformationEvaluationContext::new(definition.profile_id(), &snapshot, None);
+        let evaluation = TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(proposal),
+        );
+        assert_eq!(evaluation.validation_status(), TransformationValidationStatus::Valid);
+        assert_eq!(evaluation.outcome(), TransformationEvaluationOutcome::Proposed);
+        assert!(evaluation.is_proposed());
+    }
+
+    #[test]
     fn shared_engine_rejects_non_neutral_atp_for_neutral_transfer_definition() {
         let definition = definition();
         let request = request(&definition);
@@ -2657,5 +2710,71 @@ mod tests {
         assert_eq!(evaluation.reason(), Some(TransformationEvaluationReason::MaterialCatalogNotRetained));
     }
 
+
+    fn multi_material_transfer_fixture(proton_output: f64) -> (TransformationDefinition, TransformationProposal) {
+        let profile = ProfileId::new("profile:multi-transfer-test").unwrap();
+        let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:test-lactate").unwrap(), 1).unwrap();
+        let proton = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:test-proton").unwrap(), 1).unwrap();
+        let amount = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
+        let input_lactate = TransformationInputPort::new(
+            "lactate-in", TransformationAccountingLocation::OrganismProductInventory,
+            lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap();
+        let input_proton = TransformationInputPort::new(
+            "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
+            proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(2, 1).unwrap()).unwrap();
+        let output_lactate = TransformationOutputPort::new(
+            "lactate-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap();
+        let output_proton = TransformationOutputPort::new(
+            "proton-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(2, 1).unwrap()).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.multi-material-symport").unwrap(), 1,
+            profile, TransformationFunctionalCategory::AcquisitionAndRelease,
+            "Move two distinct material identities together without conversion.",
+            vec![input_lactate, input_proton], vec![output_lactate, output_proton], vec![],
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let request_id = OperationRequestId::new("request:multi-material-symport").unwrap();
+        let snapshot = SnapshotId::new("snapshot:multi-material-symport").unwrap();
+        let proposal = TransformationProposal::new_with_port_effects(
+            request_id, definition.id().clone(), 1, snapshot, amount(0.25),
+            vec![
+                TransformationInputEffect::new("lactate-in", "organism:test/products", lactate.clone(), amount(0.25)).unwrap(),
+                TransformationInputEffect::new("proton-in", "organism:test/cytosol", proton.clone(), amount(0.5)).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new("lactate-out", "patch:test", lactate, amount(0.25)).unwrap(),
+                TransformationOutputEffect::new("proton-out", "patch:test", proton, amount(proton_output)).unwrap(),
+            ],
+            vec![], TransformationAtpEffect::neutral(),
+        ).unwrap();
+        (definition, proposal)
+    }
+
+    #[test]
+    fn multi_material_identity_transfer_accepts_balanced_co_transport() {
+        let (definition, proposal) = multi_material_transfer_fixture(0.5);
+        assert_eq!(validate_proposal(&definition, &proposal, None), Ok(()));
+    }
+
+    #[test]
+    fn multi_material_identity_transfer_rejects_unbalanced_species_quantity() {
+        let (definition, proposal) = multi_material_transfer_fixture(0.4);
+        assert_eq!(
+            validate_proposal(&definition, &proposal, None),
+            Err(TransformationEvaluationReason::StoichiometricExtentMismatch),
+        );
+    }
 
 }

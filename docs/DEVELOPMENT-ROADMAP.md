@@ -1303,3 +1303,187 @@ Regression added for a constituent target supplied by a finite abiotic stock all
 **BCC112 profile-time seed-stock quantity sufficiency (2026-12-07):** Profile construction now rejects T0 seed allocations below the independently required constituent amount or on an incompatible quantity basis. Founder preflight still checks each candidate's actual acquired stock and abiotic provenance. Underfunded and wrong-basis profile-binding regressions added. This does not prove scientific source validity, usability, transformation output sufficiency or biological route closure. See [BCC112](research/BALANCED-CLOSURE-CYCLE-112-PROFILE-SEED-STOCK-QUANTITY-SUFFICIENCY.md).
 
 **BCC112 verification update (2026-12-07):** CI #2449 / run ID 47882919864 passed formatting, Clippy with warnings denied, **309 workspace tests**, and GUI typecheck/build. This verifies profile-time T0 allocation sufficiency and founder inventory/provenance checks, not biological route closure.
+
+
+**BCC113 D8 process-attempt operation traceability (2026-12-07):** `ExecutionAttempt` now retains request/execution/outcome/transaction references for each underlying child operation. `ProcessExecution::record_operation` verifies process and attempt origin, request/execution linkage, outcome agreement and unique execution identity. Deferred then committed reevaluation of one request is preserved as distinct execution history; no resource effects are copied into the process record. CI #47891798005 passed Rust formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This is a D8 orchestration-history primitive only; ProcessDefinition/configuration, bounded objective evaluation, child planning/sequencing and biological maintenance execution remain open. See [BCC113](research/BALANCED-CLOSURE-CYCLE-113-D8-PROCESS-ATTEMPT-OPERATION-TRACEABILITY.md).
+
+
+**BCC114 version-pinned process invocation context (2026-12-07):** Added `ProcessExecutionContext` and `ProcessExecution::new_with_context`. Each invocation can pin its selected genome-derived configuration, process mode, objective contract and evaluation baseline alongside its exact ProcessDefinition ID/version and organism identity; blank references are rejected. Existing legacy constructor remains available but does not carry complete context. CI #47892351202 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This is invocation metadata only; typed D8 ProcessDefinition/mode schemas, objective predicate evaluation, baseline-state semantics, child planning and maintenance coordination remain open. See [BCC114](research/BALANCED-CLOSURE-CYCLE-114-VERSION-PINNED-PROCESS-INVOCATION-CONTEXT.md).
+
+
+**BCC115 typed D8 maintenance modes (2026-12-07):** Added the four approved D8MaintenanceMode values and a versioned D8ProcessDefinition carrying the selected mode, genome-derived configuration reference and objective-contract reference. ProcessExecution::from_d8_definition pins the exact definition ID/version, organism, mode, configuration, objective and baseline reference. CI #47892814143 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. Operation graph, trigger logic, child sequencing and biological effects remain open. See [BCC115](research/BALANCED-CLOSURE-CYCLE-115-TYPED-D8-MAINTENANCE-MODES.md).
+
+**BCC116 evidence-gated process completion (2026-12-07):** Added evidence-linked ProcessObjectiveAssessment history to ExecutionAttempt. Completion now fails closed unless the latest retained assessment is satisfied; blank evidence and assessments outside Evaluating/InProgress are rejected. CI #47893106476 passed formatting, Clippy with warnings denied, workspace tests and GUI typecheck/build. This is a generic completion guard only; D8-specific objective evaluators, maintenance predicates and biological maintenance execution remain open. See [BCC116](research/BALANCED-CLOSURE-CYCLE-116-EVIDENCE-GATED-PROCESS-COMPLETION.md).
+
+
+## 2026-12-07 — M1 scientific baseline A–N approved
+
+The user approved the complete M1 scientific decision package (A–N; no exceptions). The approved reference direction is a monoderm, predominantly cytosolic heterotrophic founder with one selective cytoplasmic membrane and one PG sacculus; facilitated passive glucose uptake (D1); strict homolactic fermentation (D2, net +2 ATP/glucose-equivalent); gradient-driven facilitated lactate export (D3, with physical coupling and energy consequences still to be evidenced); the minimum N/P/S and demand-derived amino-acid source strategy; only founder-required D5 processing and D6/D7 material/structure routes; condition-based D8 maintenance without a universal interval; a fully declared T0 founder with finite ATP and abiotic composite stock; a finite static-initialized chemically defined low-oxygen freshwater environment without hidden replenishment; passive water exchange and only evidence-supported ion/pH regulation; a minimum capability-to-machinery graph with essential post-T0 renewal; no movement/cross-layer requirement for baseline viability; and sustained founder self-maintenance (not growth/reproduction) as the M1 exit criterion.
+
+**Milestone boundary:** M1 proves the self-maintaining founder. Reproduction and viable descendant establishment remain M2; evolution remains M3. The previously approved combined pre-evolution proof still requires M1 plus M2. No conflict or milestone expansion is implied.
+
+**Not a scientific-parameter closure:** exact source species/recipes and amounts, founder seed composition/quantities, environmental values, kinetic laws and coefficients, D3 coupling, D4 uptake energy effects, D5–D7 reaction/assembly recipes, D8 condition predicates and lifecycle effects, machinery renewal costs, water/ion/pH quantitative laws and acceptance horizon remain evidence-backed specification tasks. Unknown is not zero. See the Decision Status Register and Transformation Matrix Register M1 approval addendum.
+
+
+**2026-12-07 — General biological simulation foundation approved:** M1's shared kernel and transaction/resource contracts must be organism-architecture agnostic. The monoderm prokaryote-like founder is the first M1 reference profile, not a universal cell schema. Future organism profiles must be able to represent additional/nested membranes, compartments and organelles, distinct genetic organization, intracellular transport, symbiosis, colonies and multicellular specialization (including plant-, fungal- and animal-like forms) without replacing the core transaction engine. M1 scope remains unchanged: implement the general foundations and prevent accidental prokaryote-specific kernel invariants; do not implement eukaryotic biology or multicellular life as M1 acceptance requirements. See the 2026-12-07 addendum in [Decision Status Register](DECISION-STATUS-REGISTER.md) and [Transformation Matrix Register](research/TRANSFORMATION-MATRIX-REGISTER.md).
+
+
+**BCC117 implementation increment (2026-12-07):** Added typed compartment identity and a generic nested-compartment topology primitive with explicit boundary-structure references and validation for duplicate IDs, missing parents/boundaries, self-parenting and cycles. The M1 envelope requirements remain in the M1-specific founder acceptance contract. This topology layer does not yet model compartment-owned inventories or cross-boundary transport/energy. CI verification pending; see [BCC117](research/BALANCED-CLOSURE-CYCLE-117-GENERAL-BIOLOGICAL-SIMULATION-FOUNDATION.md).
+
+
+**BCC117 integration increment (2026-12-07):** Compartment topology is now retained by `OrganismStateAggregate` through an explicit validated attachment method, and is revalidated against the organism's owned structure collection. A founder-level regression proves a monoderm M1 organism can retain a membrane-bounded cytosol using the same generic representation. This remains topology-only; per-compartment resource ownership and cross-boundary transport are still open. CI pending.
+
+
+**BCC118 conditional homeostasis correction (2026-12-07):** Removed Fm12 ion/pH homeostasis from the unconditional M1 baseline machinery manifest. Profile-specific requirements may still include it when justified by the selected phenotype and complete mechanism/accounting evidence. This preserves passive water exchange as baseline and avoids requiring unsupported active regulation. Regression updated; CI pending. See [BCC118](research/BALANCED-CLOSURE-CYCLE-118-CONDITIONAL-ION-PH-HOMEOSTASIS.md).
+
+
+**BCC119 — Positive T0 ATP presence gate (2026-12-07):** M1 founder readiness now blocks a zero/non-positive explicit ATP reserve and reports it under the EnergyReserve domain. Positive ATP clears only the presence gate; no numeric sufficiency threshold or bootstrap-feasibility claim is inferred. Tests cover zero and positive cases. CI pending; see [BCC119](research/BALANCED-CLOSURE-CYCLE-119-T0-ATP-RESERVE-GATE.md).
+
+
+**BCC120 — Required capability-to-machinery closure (2026-12-07):** Profile catalog construction now rejects any required capability whose exact versioned realizer's machinery class is absent from the profile's required machinery manifest. Positive and negative regression cases added. This closes only the declared dependency edge; T0 machinery instantiation/activation, transformation prerequisite closure, machinery synthesis/renewal and bootstrap sufficiency remain open. CI pending. See [BCC120](research/BALANCED-CLOSURE-CYCLE-120-REQUIRED-CAPABILITY-MACHINERY-CLOSURE.md).
+
+
+**BCC121 — Required transformation-to-capability closure (2026-12-07):** Profile catalog construction now resolves every capability ID/version required by each exact required transformation and rejects missing definitions or capabilities not declared founder-required. Combined with BCC120, the static manifest chain is required transformation → exact required capability realizer → required machinery class. This does not establish T0 machinery presence/activation, material/temporal handoffs, finite synthesis/renewal supply or bootstrap feasibility. Regression coverage added; CI verification pending. See [BCC121](research/BALANCED-CLOSURE-CYCLE-121-REQUIRED-TRANSFORMATION-CAPABILITY-CLOSURE.md).
+
+
+**BCC122 — T0 functional machinery readiness (2026-12-07):** Exact-version founder/profile validation now rejects required machinery classes without a functional realizer on an intact, functional, positively composed host structure. Each required capability must also have its exact profile-scoped instance with Approved/Derived positive expression abundance and a matching functional realizer/host. This upgrades static presence to a declared T0 readiness check; it does not prove kinetic operation, material/ATP sufficiency, bootstrap order or renewal. A regression test rejects zero expression abundance and accepts positive execution-ready expression; CI verification remains pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+**BCC122 extension — executable capability-definition evidence:** T0 founder/profile validation now also requires every required capability's accepted-substrate evidence to be Approved/Derived with at least one exact material ID/version, and its versioned response-law reference to be Approved/Derived. Regression coverage rejects unresolved definition evidence, zero expression abundance and accepts positive execution-ready expression. The gate does not yet resolve substrate references against the run-pinned material catalog or execute the response law; CI remains pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+**BCC122 material-reference integration:** Integrated founder preflight now resolves every required capability's accepted-substrate ID/version against the same run-pinned MaterialCatalog used for the founder batch. Unknown exact material versions are rejected. This is identity/catalog closure only: it does not establish available amount, compartment, accessibility, transport or energetic sufficiency. Regression coverage for unknown material references remains to be added; CI pending. See [BCC122](research/BALANCED-CLOSURE-CYCLE-122-T0-MACHINERY-READINESS.md).
+
+
+## 2026-12-07 — BCC123: first integrated resource pathway
+
+The first sequential biological resource pathway is now verified through public SimulationState entry points: D1 transfers environmental glucose into R6/cytosolic free substrate; D2 consumes that same state and credits lactate plus the approved ATP yield. Both operations commit separately through the shared transaction boundary. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This is a test-fixture integration only; it does not close D3 export, D4–D7 material/structure renewal, D8 maintenance, quantitative bootstrap or M1 viability. See [BCC123](research/BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
+
+
+## 2026-12-07 — BCC124: D3 proton-coupled export contract
+
+Implemented a profile-scoped, evidence-gated D3 candidate in `crates/evosim-core/src/d3.rs`. The exact lactate/proton material versions, transporter identity, positive proton:lactate molar ratio, outward-favourable proton-gradient direction and versioned response law are represented as profile evidence. Execution readiness fails closed unless all evidence is Approved/Derived and the proton gradient is outward-favourable. This is not yet a runtime gradient evaluator or inventory-changing D3 transaction. Exact state-bound electrochemical driving force, material-catalog resolution, local aqueous proton/lactate credits, pH/energetic accounting and atomic commit remain open. See [BCC124](research/BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
+
+
+BCC124 follow-up: D3 now includes a snapshot-bound electrochemical-gradient evidence state. Export readiness checks exact profile, snapshot and proton material version, approved/derived evidence and a positive inside-minus-external Δμ_H+ in J/mol. It still does not derive Δμ from pH/concentration/voltage or commit material transfers. Runtime state integration and local chemistry/energy accounting remain open.
+
+
+### BCC125 — Cytosolic solute accounting
+
+Added a distinct organism-owned cytosolic solute inventory and connected it to the shared transformation accounting-location resolver and staging path. It is not an R11 resource category. This supplies a correct physical owner for intracellular dissolved species such as the proton input in the approved D3 candidate. CI run 47916511968 passed formatting, Clippy, 334 workspace tests and GUI typecheck/build. D3's complete two-material atomic transfer, chemistry response and end-to-end regressions remain open. See [BCC125](research/BALANCED-CLOSURE-CYCLE-125-CYTOSOLIC-SOLUTE-ACCOUNTING.md).
+
+
+### BCC126 — Multi-material identity-preserving transfer
+
+The shared transformation contract now supports two or more distinct material identities moving together as one atomic operation, with exact input/output identity pairing, independent port effects, stoichiometric extent checks and per-species quantity equality. This avoids misclassifying coupled co-transport as chemical conversion or splitting it across transactions. Synthetic tests cover balanced and unbalanced co-transport. D3 execution remains blocked on quantity-bearing electrochemical-gradient energy accounting: the current snapshot-bound J/mol value is intensive and does not specify the total gradient energy depleted by a proton flux. No ATP cost, ratio, pH response or kinetics is inferred. See [BCC126](research/BALANCED-CLOSURE-CYCLE-126-MULTI-MATERIAL-IDENTITY-TRANSFER.md).
+
+
+### BCC127 — D3 electrochemical work derivation
+
+D3's snapshot-bound proton electrochemical driving-force evidence can now derive the work released by a proposed outward proton amount as `W = Δμ × n(H⁺)`, returned in joules. Stale snapshot, provisional/unfavourable evidence and non-positive amounts fail closed. This is a derived quantity only; it is not yet an authoritative energy reserve or a committed state debit. D3 execution remains blocked until a quantity-bearing gradient-energy reserve is represented and atomically debited with both material transfers. CI run 47918247695 passed formatting, Clippy, 337 workspace tests and GUI typecheck/build. See [BCC127](research/BALANCED-CLOSURE-CYCLE-127-D3-ELECTROCHEMICAL-WORK-DERIVATION.md).
+
+
+### BCC128 — D3 gradient-energy ownership and atomic debit
+
+Specified the missing authoritative owner and fail-closed commit boundary for D3's BCC127-derived electrochemical work. The reserve must be finite, joule-denominated, organism/profile/proton/snapshot pinned, and explicitly initialized or derived from evidence; it is not ATP or a generic energy source. A single D3 commit must debit lactate, proton and gradient-energy reserve while crediting both exact materials to the same local aqueous phase. Stale driving-force evidence must be refreshed after every successful export. This is a contract specification only: runtime energy ownership, candidate staging, and acceptance tests remain open. See [BCC128](research/BALANCED-CLOSURE-CYCLE-128-D3-GRADIENT-ENERGY-OWNERSHIP-AND-ATOMIC-DEBIT.md).
+
+
+### BCC128 implementation update — finite gradient reserve owner
+
+Added an optional organism-owned `D3GradientEnergyReserve` to `OrganismMaterialState`, distinct from ATP and material inventories. It is pinned to organism, genome-bound profile, exact proton material version and snapshot; organism aggregate construction rejects owner/profile mismatch. Explicit debit returns a remaining positive reserve pinned to the resulting snapshot and rejects insufficient energy. Reserve retention is preserved when material inventories are rebuilt. D3 remains non-executable: founder initialization, operation-level snapshot validation, joint material/energy candidate staging and one atomic commit are still open. No reserve amount or replenishment is inferred.
+
+
+### BCC128 implementation update — atomic D3 candidate path
+
+Added a specialized `SimulationState::commit_d3_transformation` entry point. It resolves the exact transformation and material definitions from run-pinned catalogs, checks execution-ready profile-scoped D3 capability evidence, and sends the operation through a specialized VersionedState commit path. That path requires paired lactate/proton source and destination effects, profile-evidenced proton stoichiometry, a shared local aqueous destination occupied by the organism, and declared energy/organism/environment commit scopes. It stages the reserve debit alongside the generic material/phase candidate and publishes once through AUD-089. Exact depletion to zero is represented explicitly. End-to-end success/rollback tests and approved founder reserve initialization remain open; D3 is not yet called executable.
+
+
+### BCC128 evidence-initialization refinement
+
+Added `D3GradientEnergyReserve::from_evidence`: initialization requires an explicit joule-valued reserve with Approved/Derived status and provenance scoped to the selected profile. Provisional/unresolved evidence and incompatible units fail closed. The low-level explicit constructor remains available for controlled construction/tests, but founder/profile initialization does not yet call the evidence-gated constructor. A reserve may be exactly depleted to an explicit zero balance; subsequent positive debit fails. CI run 47929937973 passed Rust engine checks, workspace tests/Clippy and GUI typecheck/build at this code head. End-to-end D3 transaction regressions and T0 reserve initialization remain open.
+
+
+### BCC128 atomic commit regression
+
+Added a runtime-level success regression through `VersionedState::commit_d3_transformation_candidate`. It stages and commits the paired identity-preserving lactate/proton transfer into one organism-occupied aqueous patch together with the snapshot-bound gradient-energy debit. Assertions verify both organism inventories are debited, both environmental aqueous inventories receive the exact material quantities, the finite reserve decreases by the derived work and is rebound to the resulting snapshot, one transaction is recorded, and the request is committed at the new revision. Separate candidate-stage tests verify insufficient reserve and stale gradient evidence fail without mutating runtime state. CI run 47931282834 passed Rust formatting, Clippy, all 342 workspace tests and GUI typecheck/build.
+
+**Remaining D3 blockers:** the public `SimulationState::commit_d3_transformation` wrapper still needs a full run-pinned integration regression; reserve evidence is not yet wired into T0 founder initialization; destination-capacity/chemistry limits and fresh-gradient evidence after non-D3 state changes need explicit treatment. D3 is not yet closed or claimed as M1-viable.
+
+
+### BCC129 implementation cross-check — D3 public commit / D4 source boundary
+
+D3 now has a public `SimulationState::commit_d3_transformation` integration regression against run-pinned profile and material catalogs, in addition to runtime-level atomic material/energy commit tests. CI #47932189487 passed formatting, Clippy, 343 workspace tests and GUI typecheck/build. Synthetic evidence/quantities are test-only; actual M1 D3 remains profile-gated on approved transporter/response-law and T0 reserve evidence.
+
+D4's generic environmental-to-acquired-material atomic transfer path is already exercised by the public generic transformation dispatcher and insufficient-source rollback test. M1-specific D4 acquisition is not closed: exact source forms/versions, source persistence, local availability, compatible transporter/realizer and energetic effects remain unresolved. Do not add a second D4 engine or invent source identities.
+
+
+### D4 source-route evidence review
+
+Literature supports ATP-coupled GlnPQ uptake of glutamine/glutamate in *Lactococcus lactis* (PMIDs 15795228, 26553850) and ATP-dependent, not PMF-driven, phosphate uptake in *Streptococcus lactis* ML3 (PMID 3119562). Free cysteine remains unsafe as a persistent default: *L. lactis* MG1363 cysteine-transporter expression is conditional/uncertain (PMCID PMC7375092), and free cysteine can oxidize rapidly in oxygenated neutral-pH solutions (DOI 10.1111/mmi.14403). The generic D4 transaction already works; profile-specific source materials/realizers and energetic contracts require a reference-phenotype and cysteine-route decision. No source concentrations, speciation fractions or uptake costs are inferred.
+
+
+### BCC130 — Approved M1 D4 source strategy
+
+The initial organism profile source strategy is approved: L-glutamine/L-glutamate via ATP-coupled GlnPQ-like uptake; orthophosphate via ATP-dependent, speciation-aware uptake; cysteine excluded as a default source pending a supported free-cysteine/cystine/peptide route and redox/persistence ledger; remaining amino-acid sources derived from reconciled R3/PG demand deficits rather than a universal amino-acid medium. This is a profile decision, not an architecture constraint on the general engine.
+
+D4 must reuse the existing generic environmental-to-acquired atomic transfer and add the ATP debit to the same proposal/commit. Exact material IDs/versions, phase/source availability, capability/realizer, response law, phosphate speciation and ATP coefficients remain execution gates. D5 conversion and all constituent/residual accounting remain separate. See [BCC130](research/BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).
+
+
+### BCC131 — Demand-derived source deficit primitive
+
+Added a shared target-demand accounting function that computes the positive environmental source deficit for one exact material ID/version after compatible T0 stock and enabled internal-route output are subtracted from aggregate demand. It supports amount, mass and count bases, rejects mixed bases/overflow, and returns no source requirement when supply covers demand. This is the accounting foundation for BCC130's demand-derived amino-acid source membership; it does not select material sources or claim uptake feasibility. Not yet wired to the complete M1 R3+PG demand declaration or D4 source-route execution. See [BCC131](research/BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
+
+
+### BCC132 — Cross-domain exact-form demand aggregation
+
+Added aggregation of approved/derived constituent material + required-amount slots across R3, PG and membrane domains. Identical material ID/version demand is summed with checked arithmetic; L/D forms and distinct versions remain separate. Missing/unresolved pairs, mixed bases and overflow fail closed. Regression confirms shared L-alanine demand combines across R3+PG while D-alanine remains separate. CI #47950031659 passed formatting, Clippy, 347 workspace tests and GUI typecheck/build. This is not yet bound to a complete M1 profile or source-set/runtime D4 route. See [BCC132](research/BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
+
+
+### BCC133 — Demand-to-source-deficit integration
+
+Connected cross-domain target-demand aggregation to exact-form environmental source deficit derivation. The profile declaration now computes positive deficits only after every demanded material has an explicit compatible T0/internal-supply record; missing records, duplicates, mixed bases and overflow fail closed. Regression exercises distinct L- and D-alanine deficits. CI #47950259883 passed 348 workspace tests, Clippy, formatting and GUI typecheck/build. Actual M1 demand and organism inventory bindings plus D4 source-specific routes remain open.
+
+
+### BCC134 — ATP-coupled identity-preserving acquisition
+
+The shared transformation validator now allows identity-preserving material transfer to carry an explicit ATP effect when the definition declares a per-extent ATP specification; neutral definitions still reject non-neutral effects and unresolved ATP specifications remain deferred. This is required to model ATP-coupled D4 uptake without pretending the acquired molecule changes identity. A public SimulationState regression exercises source debit, acquired-material credit and ATP debit in one transaction. CI verification is pending. Test coefficients are synthetic only; M1 source-specific ATP costs remain unresolved. See [BCC134](research/BALANCED-CLOSURE-CYCLE-134-ATP-COUPLED-IDENTITY-TRANSFER.md).
+
+
+### BCC134 CI verification
+
+CI #47950983539 passed formatting, Clippy, all 350 workspace tests and GUI typecheck/build. The public atomic acquisition regression verifies exact source debit, acquired-material credit and ATP reserve debit in one transaction/revision. The coefficients and material are synthetic test fixtures; no M1 uptake coefficient is selected.
+
+
+### BCC135 — D5 MurI glutamate racemization vertical slice
+
+Implemented a profile-scoped, evidence-gated D5 conversion from acquired L-glutamate to D-glutamate using a MurI-like Fm06 realizer. The public SimulationState test verifies acquired-source debit, D-form product credit, exact C/H/N/O balance and one atomic transaction/revision. MurI's L↔D glutamate reaction is cofactor-independent; D-Glu incorporation by MurD is a separate ATP-dependent downstream step. CI #47951534629 passed formatting, Clippy, 351 workspace tests and GUI typecheck/build. Test material chemistry/quantities and host abundance are synthetic; actual source speciation, M1 profile expression/capacity and downstream MurD route remain open. See [BCC135](research/BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
+
+
+### BCC136 — D5 RacD aspartate racemization vertical slice
+
+Added a profile-scoped, evidence-gated RacD-like Fm06 conversion from acquired L-aspartate to D-aspartate, with exact C/H/N/O balance and atomic acquired/product inventory movement. RacD is PLP-independent; downstream AslA incorporation of D-Asp into the UDP-MurNAc/L-Lys precursor is ATP-dependent D6 work. CI #47951985054 passed formatting, Clippy, 352 workspace tests and GUI typecheck/build. Test values are synthetic; source availability/speciation, RacD expression/capacity and AslA ATP/ADP/phosphate accounting remain open. See [BCC136](research/BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
+
+
+### BCC137 — Sequential D4→D5 glutamate resource pathway
+
+A single public SimulationState run now executes finite aqueous L-glutamate acquisition into organism acquired-material inventory with an explicit ATP debit, followed by MurI-like L-glutamate→D-glutamate processing into product inventory with C/H/N/O balance. The second operation consumes the exact material credited by the first and commits at the next revision. CI #47952666370 passed formatting, Clippy, 353 workspace tests and GUI typecheck/build. Source stock, ATP coefficient and response-law values are synthetic fixture data, not M1 defaults. Actual source speciation, transporter evidence, target-demand binding and D6/D7 remain open. See [BCC137](research/BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
+
+
+### BCC138 — D4 ATP-coupled L-glutamine acquisition
+
+Added a profile-scoped GlnPQ-like Fm05 acquisition route for exact L-glutamine material identity. The public SimulationState regression debits finite local aqueous stock, credits organism acquired-material inventory and debits ATP in one atomic transaction. CI #47953026456 passed formatting, Clippy, 354 workspace tests and GUI typecheck/build. Source amount and ATP coefficient are synthetic fixture values; actual M1 chemical speciation, transporter response, energetic calibration and environmental stock remain open. See [BCC138](research/BALANCED-CLOSURE-CYCLE-138-D4-GLUTAMINE-ACQUISITION.md).
+
+
+### BCC139 — Evidence-gated orthophosphate speciation
+
+Added a shared phosphate equilibrium helper that distributes a finite local orthophosphate total across H3PO4, H2PO4-, HPO4²- and PO4³- using profile-scoped approved/derived conditional pKa evidence and the patch pH. The resulting state is pinned to profile, snapshot and patch; no pKa, pH, stock or replenishment is hardcoded. CI #47953486343 passed 358 workspace tests, Clippy, formatting and GUI build/typecheck. This is not yet wired to environmental species inventories or D4 transporter/ATP acquisition. See [BCC139](research/BALANCED-CLOSURE-CYCLE-139-ORTHOPHOSPHATE-SPECIATION.md).
+
+
+**BCC139 proton accounting extension:** speciation output now also reports the amount of proton equivalents bound to phosphate relative to PO4³-. This exposes the finite buffer/proton burden; it does not debit or replenish the buffer automatically. The environment model must reconcile that amount and pH response before phosphate chemistry is considered closed.
+
+BCC139 verification: CI #47953783142 passed formatting, Clippy, 358 workspace tests and GUI typecheck/build. Speciation state also reports phosphate-bound proton equivalents relative to PO4³-; the finite buffer/proton inventory remains an explicit environment-model obligation.
+
+
+### BCC140 — D3 atomic export evidence gate
+
+The D3 atomic commit now requires an execution-ready profile-scoped contract, matching transformation profile, and exact required capability ID/version. Provisional/unresolved transporter, coupling ratio, outward gradient direction or response-law evidence is rejected before staging; regression verifies no state or request-history mutation. Existing runtime integration verifies lactate + proton transfer to one local aqueous patch and finite snapshot-bound gradient-energy debit in one atomic transaction. CI #47955340305 passed formatting, Clippy, 359 workspace tests and GUI typecheck/build. Synthetic test evidence/quantities only; M1 transporter, ratio, response law, gradient potential, reserve initialization/quantity and sustainable capacity remain open. See [BCC140](research/BALANCED-CLOSURE-CYCLE-140-D3-ATOMIC-EXPORT-EVIDENCE-GATE.md).

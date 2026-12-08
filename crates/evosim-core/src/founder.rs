@@ -36,7 +36,8 @@ mod tests {
         organism::{
             AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
             BiologicalConditionState, FunctionalRealizerState, InternalResourceType,
-            OrganismConditionState, OrganismInformationState, OrganismMachineryState,
+            HeritableInformationState, InformationIntegrity, MaterialDefinitionReference,
+            OrganismConditionState, OrganismInformationContents, OrganismInformationState, OrganismMachineryState,
             OrganismMaterialState, OrganismResourceState, OrganismStructureState,
             PeptidoglycanCarrierContents, ResourcePoolContents, ResourcePoolState,
             StructureComposition, StructureState, StructuralFunction, StructuralIntegrity,
@@ -54,6 +55,10 @@ mod tests {
     }
 
     fn partial_m1_organism() -> OrganismStateAggregate {
+        partial_m1_organism_with_atp(0.0)
+    }
+
+    fn partial_m1_organism_with_atp(atp_mol: f64) -> OrganismStateAggregate {
         let pools = InternalResourceType::ALL
             .into_iter()
             .map(|kind| {
@@ -63,7 +68,7 @@ mod tests {
         let materials = OrganismMaterialState::new(
             OrganismResourceState::new(
                 pools,
-                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+                AtpReserve::new(AmountOfSubstanceMol::new(atp_mol).unwrap()),
             )
             .unwrap(),
             AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
@@ -128,6 +133,141 @@ mod tests {
         .unwrap()
     }
 
+    fn profile_bound_founder_with_expression(
+        relative_abundance: f64,
+        definition_evidence_ready: bool,
+    ) -> (FounderSeedEnvelope, crate::profile::ProfileCatalog, CatalogVersionId, u32) {
+        use crate::{
+            capability::{CapabilityExpressionState, CapabilityRealizerDefinition, CapabilitySubstrateReference, TransportResponseLawReference, EvidenceValue},
+            configuration::{ParameterProvenance, ParameterStatus},
+            identity::{GenomeId, GenomeVersionId},
+            organism::{GenomeProfileBinding, OrganismInformationContents},
+            profile::{CapabilityRequirement, ProfileCatalog, ProfileDefinition},
+        };
+        let profile_id = ProfileId::new("profile:t0-machinery-readiness").unwrap();
+        let capability_id = CapabilityId::new("capability:glucose-uptake").unwrap();
+        let provenance = |unit: &str| ParameterProvenance::new(
+            unit, "test evidence", "fixture evidence for T0 gate", profile_id.clone(),
+        ).unwrap();
+        let definition = CapabilityRealizerDefinition::new(
+            capability_id.clone(), 1, profile_id.clone(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition,
+            EvidenceValue::new(
+                if definition_evidence_ready { ParameterStatus::Approved } else { ParameterStatus::Unresolved },
+                if definition_evidence_ready {
+                    Some(vec![CapabilitySubstrateReference::new(
+                        MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+                    ).unwrap()])
+                } else { None },
+                provenance("material identity"), &profile_id,
+            ).unwrap(),
+            EvidenceValue::new(
+                if definition_evidence_ready { ParameterStatus::Approved } else { ParameterStatus::Unresolved },
+                if definition_evidence_ready {
+                    Some(TransportResponseLawReference::new("law:glucose-uptake", 1, "passive membrane transport").unwrap())
+                } else { None },
+                provenance("law reference"), &profile_id,
+            ).unwrap(),
+        ).unwrap();
+
+        let original = partial_m1_organism();
+        let carrier_reference = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:heritable-carrier").unwrap(), 1,
+        ).unwrap();
+        let resources = original.materials().resources().with_pool_contents(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![material_entry(
+                "material:heritable-carrier", MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+            )]),
+        ).unwrap();
+        let materials = OrganismMaterialState::new(
+            resources, original.materials().acquired_material().clone(),
+        ).unwrap();
+        let structures = OrganismStructureState::new(
+            original.structures().structures().clone(),
+            original.structures().pg_carrier().clone(),
+            &materials,
+        ).unwrap();
+        let instance = crate::capability::CapabilityInstanceState::new(
+            &definition,
+            StructureId::new("structure:membrane").unwrap(),
+            CapabilityExpressionState::new(
+                ParameterStatus::Approved, Some(relative_abundance), provenance("1"), &profile_id,
+            ).unwrap(),
+        ).unwrap();
+        let machinery = original.machinery().clone()
+            .with_capability_instances(vec![instance]).unwrap();
+        let genome_id = GenomeId::new("genome:t0-readiness").unwrap();
+        let genome_version = GenomeVersionId::new("genome-version:t0-readiness").unwrap();
+        let heritable = HeritableInformationState::new(
+            genome_id.clone(), genome_version.clone(), InformationIntegrity::Intact,
+            vec![carrier_reference.clone()],
+        ).unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Present(heritable), &materials,
+        ).unwrap().with_profile_binding(GenomeProfileBinding::new(
+            genome_id, genome_version, profile_id.clone(),
+        )).unwrap();
+        let organism = OrganismStateAggregate::new(
+            original.organism_id().clone(), original.spatial_state().clone(),
+            materials, structures, machinery, information, original.condition().clone(),
+        ).unwrap();
+        let provenance = FounderSeedProvenance::new(FounderSeedProvenanceContents::Present(vec![
+            FounderMaterialProvenance::new(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:composite-seed").unwrap(), 1).unwrap(),
+                FounderMaterialOrigin::AbioticCompositeStock,
+            ),
+            FounderMaterialProvenance::new(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:membrane-composition").unwrap(), 1).unwrap(),
+                FounderMaterialOrigin::BiologicalFounderSeed,
+            ),
+            FounderMaterialProvenance::new(
+                carrier_reference,
+                FounderMaterialOrigin::BiologicalFounderSeed,
+            ),
+        ])).unwrap();
+        let envelope = FounderSeedEnvelope::new(
+            RunId::new("run:t0-machinery-readiness").unwrap(), profile_id.clone(),
+            organism, provenance,
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id, 1, vec![definition]).unwrap()
+            .with_required_capabilities(vec![CapabilityRequirement::new(capability_id, 1).unwrap()]).unwrap()
+            .with_required_machinery_classes(vec![FunctionalMachineryClass::Fm02GlucoseAcquisition]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:t0-machinery-readiness").unwrap();
+        let catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        (envelope, catalog, catalog_version, 1)
+    }
+
+    #[test]
+    fn founder_profile_rejects_required_capabilities_without_execution_ready_definition_evidence() {
+        let (envelope, catalog, catalog_version, version) =
+            profile_bound_founder_with_expression(0.5, false);
+        assert_eq!(
+            crate::founder_profile::validate_founder_profile(
+                &envelope, &catalog, &catalog_version, version,
+            ),
+            Err(crate::founder_profile::FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady),
+        );
+    }
+
+    #[test]
+    fn founder_profile_requires_positive_execution_ready_capability_expression() {
+        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.0, true);
+        assert_eq!(
+            crate::founder_profile::validate_founder_profile(
+                &envelope, &catalog, &catalog_version, version,
+            ),
+            Err(crate::founder_profile::FounderProfileError::RequiredCapabilityNotExpressed),
+        );
+        let (envelope, catalog, catalog_version, version) = profile_bound_founder_with_expression(0.5, true);
+        assert_eq!(
+            crate::founder_profile::validate_founder_profile(
+                &envelope, &catalog, &catalog_version, version,
+            ),
+            Ok(()),
+        );
+    }
+
     #[test]
     fn m1_requirements_block_missing_structure_and_functional_machinery_classes() {
         let requirements = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap());
@@ -144,6 +284,22 @@ mod tests {
             FunctionalMachineryClass::Fm01BoundaryPassiveExchange
         )));
         assert!(!blockers.contains(&FounderRequirementBlocker::FounderNotLiving));
+    }
+
+    #[test]
+    fn m1_founder_requires_a_positive_explicit_t0_atp_reserve() {
+        let blockers = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap())
+            .evaluate(&partial_m1_organism());
+        assert!(blockers.contains(&FounderRequirementBlocker::AtpReserveNotPositive));
+        assert_eq!(FounderRequirementBlocker::AtpReserveNotPositive.domain(), FounderStateDomain::EnergyReserve);
+    }
+
+    #[test]
+    fn positive_t0_atp_reserve_satisfies_the_energy_presence_gate() {
+        let organism = partial_m1_organism_with_atp(0.25);
+        let blockers = M1BaselineRequirements::new(ProfileId::new("profile:m1").unwrap())
+            .evaluate(&organism);
+        assert!(!blockers.contains(&FounderRequirementBlocker::AtpReserveNotPositive));
     }
 
     #[test]
@@ -296,12 +452,32 @@ mod tests {
     }
 
     #[test]
+    fn organism_can_retain_a_profile_neutral_compartment_topology() {
+        use crate::compartment::{CompartmentState, CompartmentTopology};
+        let organism = partial_m1_organism();
+        let cytosol = CompartmentState::new(
+            crate::identity::CompartmentId::new("compartment:cytosol").unwrap(),
+            "cytosol",
+            None,
+            Some(crate::identity::StructureId::new("structure:membrane").unwrap()),
+        ).unwrap();
+        let topology = CompartmentTopology::new(
+            vec![cytosol], organism.structures().structures(),
+        ).unwrap();
+        let organism = organism.with_compartment_topology(topology).unwrap();
+        assert_eq!(organism.compartment_topology().unwrap().compartments().len(), 1);
+    }
+
+    #[test]
     fn m1_requirements_are_bound_to_a_profile_id() {
         let profile_id = ProfileId::new("profile:m1").unwrap();
         let requirements = M1BaselineRequirements::new(profile_id.clone());
         assert_eq!(requirements.profile_id(), &profile_id);
         assert_eq!(M1BaselineRequirements::required_structure_kinds().len(), 2);
-        assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 13);
+        assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 12);
+        assert!(!M1BaselineRequirements::required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm12IonPhOsmoticHomeostasis
+        ));
     }
 
 
@@ -671,6 +847,7 @@ pub enum FounderStateDomain {
     HeritableInformationAndCarrier,
     BiologicalCondition,
     AcquiredMaterialInventory,
+    EnergyReserve,
     FounderSeedProvenance,
     FounderMaterialSourceProvenanceAndProfileCompatibility,
     ProfileRequirednessAndBootstrapFeasibility,
@@ -699,7 +876,7 @@ impl M1BaselineRequirements {
         StructureKind::PeptidoglycanSacculus,
     ];
 
-    const REQUIRED_MACHINERY: [FunctionalMachineryClass; 13] = [
+    const REQUIRED_MACHINERY: [FunctionalMachineryClass; 12] = [
         FunctionalMachineryClass::Fm01BoundaryPassiveExchange,
         FunctionalMachineryClass::Fm02GlucoseAcquisition,
         FunctionalMachineryClass::Fm03HomolacticCarbonAtp,
@@ -711,7 +888,6 @@ impl M1BaselineRequirements {
         FunctionalMachineryClass::Fm09MembraneLipidRenewal,
         FunctionalMachineryClass::Fm10NucleotideCofactorSupply,
         FunctionalMachineryClass::Fm11InformationExpressionMachineryRenewal,
-        FunctionalMachineryClass::Fm12IonPhOsmoticHomeostasis,
         FunctionalMachineryClass::Fm13MaintenanceCoordination,
     ];
 
@@ -817,6 +993,10 @@ impl M1BaselineRequirements {
             }
         }
 
+        if organism.materials().resources().atp_reserve().amount().value() <= 0.0 {
+            blockers.push(FounderRequirementBlocker::AtpReserveNotPositive);
+        }
+
         match organism.materials().acquired_material().contents() {
             AcquiredMaterialContents::Present(_) if !organism
                 .materials()
@@ -865,6 +1045,7 @@ pub enum FounderRequirementBlocker {
     NoFunctionalRealizerForClass(FunctionalMachineryClass),
     AcquiredMaterialStockAbsent,
     AcquiredMaterialStockNotPositive,
+    AtpReserveNotPositive,
     InformationCompromised,
     FounderNotLiving,
 }
@@ -883,6 +1064,7 @@ impl FounderRequirementBlocker {
             Self::AcquiredMaterialStockAbsent | Self::AcquiredMaterialStockNotPositive => {
                 FounderStateDomain::AcquiredMaterialInventory
             }
+            Self::AtpReserveNotPositive => FounderStateDomain::EnergyReserve,
             Self::InformationCompromised => FounderStateDomain::HeritableInformationAndCarrier,
             Self::FounderNotLiving => FounderStateDomain::BiologicalCondition,
         }
@@ -1543,7 +1725,9 @@ pub fn assess_founder_batch_integrated(
                 profile_catalog,
                 run.catalog_version_id(),
                 version,
-            ),
+            ).and_then(|()| crate::founder_profile::validate_required_capability_material_references(
+                seed, profile_catalog, version, material_catalog,
+            )),
             None => Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned),
         }
     }).collect();

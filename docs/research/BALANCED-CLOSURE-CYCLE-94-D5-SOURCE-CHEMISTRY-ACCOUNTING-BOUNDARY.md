@@ -74,3 +74,8 @@ Exact nitrogen source membership and ammonium-assimilation capability; orthophos
 ## Hierarchical composition clarification — BCC95
 
 The shared mass-fraction validator now recursively expands nested complete heterogeneous definitions to chemically defined leaf identities. A chemical leaf may be balanced by exact ID/version and mass when it remains the same material; it cannot be converted to a different chemical identity through this basis. This is physical constituent partitioning, not chemical reaction balancing or elemental mass inference. See [BCC95](BALANCED-CLOSURE-CYCLE-95-HIERARCHICAL-MASS-FRACTION-ACCOUNTING.md).
+
+
+## BCC130 source-decision supersession — 2026-12-07
+
+BCC130 supersedes the earlier candidate-source wording in this record for the first M1 organism profile. The approved direction is defined L-glutamine/L-glutamate via ATP-coupled GlnPQ-like uptake and inorganic orthophosphate via ATP-dependent uptake with explicit aqueous speciation. A free-cysteine environmental pool is not assumed; sulfur acquisition remains blocked pending a supported free-cysteine, cystine or cysteine-containing-peptide route plus redox/persistence accounting. Other amino-acid source membership is derived from actual R3/PG demand after compatible T0 and enabled internal-route supply are reconciled. The constituent-accounting and chemistry requirements in this record remain in force. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).

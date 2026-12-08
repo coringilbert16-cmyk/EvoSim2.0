@@ -71,3 +71,23 @@ The existing matrix already contains the correct high-level D4→D7 chain and ap
 This audit does not select chemical species/forms, material quantities, source subsets, target compositions, molecular masses, reaction equations, ATP/redox values, transport kinetics, or founder reserve. No D4–D7 executable route, founder viability or M1 completion is claimed.
 
 See the detailed matrix section **5.3 D4–D7 route-instantiation gate** and [BCC44](BALANCED-CLOSURE-CYCLE-44-M1-FOUNDER-MATERIAL-DEMAND-AND-ROUTE-INTERFACE-RECONCILIATION.md), [BCC94](BALANCED-CLOSURE-CYCLE-94-D5-SOURCE-CHEMISTRY-ACCOUNTING-BOUNDARY.md), [BCC103](BALANCED-CLOSURE-CYCLE-103-PROFILE-OWNED-REQUIRED-TRANSFORMATIONS.md), [BCC104](BALANCED-CLOSURE-CYCLE-104-EXPLICIT-PROFILE-TRANSFORMATION-HANDOFFS.md), and [BCC105](BALANCED-CLOSURE-CYCLE-105-UNAMBIGUOUS-TRANSFORMATION-HANDOFF-ENDPOINTS.md).
+
+
+## Implementation cross-check — D4 mechanics versus M1 source closure
+
+The shared public transformation dispatcher already has an integration regression for environmental material → organism acquired-material inventory, including source debit, destination credit, request/transaction history and atomic failure on insufficient source. This verifies the generic D4 acquisition mechanics under AUD-089. It is a synthetic lactate-equivalent transfer, not an M1 nutrient source route.
+
+The M1-specific D4 gap remains exact source-instance selection and evidence: glutamine/glutamate forms and membership, orthophosphate speciation/uptake realizer/energetic coupling, cysteine persistence and uptake realizer, and the amino-acid subset derived from actual R3/PG target demand. No source material IDs/versions or transport/energy contracts should be fabricated to turn the generic transfer test into a biological claim.
+
+
+## D4 evidence review — transporter and source-form decision required
+
+A focused literature check supports distinct energy/chemistry contracts rather than one generic uptake assumption:
+
+- **Glutamine/glutamate:** reconstituted *Lactococcus lactis* GlnPQ transports glutamine and glutamic acid at ATP expense (PMID 15795228). A later study reports GlnPQ imports asparagine, glutamine and glutamic acid, with high glutamine-import capacity (PMID 26553850). The D4 source pool can therefore be configured around defined L-glutamine/L-glutamate materials only if the selected phenotype explicitly includes this ATP-coupled realizer; no PMF coupling should be assumed.
+- **Orthophosphate:** uptake in *Streptococcus lactis* ML3 was reported to proceed without proton motive force but require ATP synthesis from substrate metabolism (PMID 3119562). Treating phosphate uptake as passive or proton-coupled would be unsupported for this reference phenotype.
+- **Cysteine:** direct free-cysteine uptake is not yet a safe default. A *L. lactis* MG1363 study found the putative Cys transporter not expressed in wild type under tested low-cysteine conditions and discussed peptide systems as a possible route (PMCID PMC7375092). Separately, free cysteine is oxidation-prone in oxygenated neutral-pH solution; a study reports rapid cysteine-to-cystine conversion in simple buffer without metal chelation (DOI 10.1111/mmi.14403). These results do not establish the rate in our low-oxygen freshwater environment, but they rule out silently treating free cysteine as a persistent, inert pool.
+
+**Proposed profile decision:** use ATP-coupled GlnPQ for defined L-glutamine/L-glutamate sources; model orthophosphate as an explicitly speciation-aware inorganic phosphate pool with ATP-coupled uptake; keep the cysteine source blocked until the profile selects a supported free-cysteine, cystine, or cysteine-containing-peptide route and its persistence/redox accounting. Demand-derived amino-acid source membership remains downstream of the actual R3/PG target-demand ledger. No exact concentrations, protonation fractions, transporter kinetics or ATP costs are inferred from these papers.
+
+The generic D4 environmental-to-acquired-material transaction path is already implemented and tested. The remaining D4 work is to instantiate these evidence-backed profile-specific material/transport contracts once the reference phenotype and cysteine route are approved.

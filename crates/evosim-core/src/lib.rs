@@ -7,6 +7,8 @@
 use std::fmt;
 
 pub mod capability;
+pub mod d3;
+pub mod compartment;
 pub mod configuration;
 pub mod environment;
 pub mod execution;
@@ -17,6 +19,7 @@ pub mod material;
 pub mod organism;
 pub mod profile;
 pub mod operation_execution;
+pub mod orthophosphate;
 pub mod quantity;
 pub mod runtime;
 pub mod transaction;
@@ -38,7 +41,7 @@ use request::OperationRequest;
 use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError};
 use material::MaterialCatalog;
 use organism::MaterialDefinitionReference;
-use quantity::MaterialQuantity;
+use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
 use transformation::{
     TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
     TransformationEngine, TransformationEvaluationContext, TransformationEvaluationReason,
@@ -47,6 +50,7 @@ use transformation::{
     TransformationProposal, TransformationProposalError, TransformationRuleResult,
 };
 use capability::D1AcquisitionProposal;
+use d3::{D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState};
 use environment::PatchCoordinate;
 use transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, TransactionRegistry, VersionedState};
 
@@ -184,6 +188,7 @@ pub enum TransformationExecutionCommitError {
     MaterialCatalogNotRetained,
     MaterialDefinitionNotInRunCatalog { material_id: MaterialDefinitionId, material_version: u32 },
     RequestProposalMismatch,
+    D3ContractMismatch,
     CapabilityOwnerRequired,
     CapabilityOwnerNotFound,
     UnexpectedCapabilityOwner,
@@ -208,6 +213,7 @@ impl fmt::Display for TransformationExecutionCommitError {
             Self::MaterialCatalogNotRetained => f.write_str("generic transformation commit requires the run-pinned material catalog"),
             Self::MaterialDefinitionNotInRunCatalog { material_id, material_version } => write!(f, "material {material_id} version {material_version} is absent from the run-pinned catalog"),
             Self::RequestProposalMismatch => f.write_str("operation request and transformation proposal identities or definition versions do not match"),
+            Self::D3ContractMismatch => f.write_str("D3 contract does not match the run-pinned transformation, capability, proton material and owner"),
             Self::CapabilityOwnerRequired => f.write_str("a definition with required capabilities needs an explicit capability-owner organism"),
             Self::CapabilityOwnerNotFound => f.write_str("explicit capability-owner organism is not present in the authoritative runtime"),
             Self::UnexpectedCapabilityOwner => f.write_str("a capability-owner organism was supplied for a definition with no capability requirements"),
@@ -992,6 +998,107 @@ impl<P: Clone> SimulationState<P> {
             request,
             execution,
             transaction,
+        ).map_err(TransformationExecutionCommitError::Staging)
+    }
+
+    /// Commit the evidence-gated D3 lactate/proton export and its finite
+    /// electrochemical-gradient energy debit through one AUD-089 transaction.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_d3_transformation(
+        &mut self,
+        proposal: &TransformationProposal,
+        resulting_revision: SnapshotId,
+        organism_id: &OrganismId,
+        contract: &D3ProtonCoupledExportContract,
+        gradient: &D3ProtonElectrochemicalGradientState,
+        proton_amount: AmountOfSubstanceMol,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<EnergyJoule, TransformationExecutionCommitError> {
+        if request.id() != proposal.request_id()
+            || request.definition_id() != proposal.definition_id()
+            || request.definition_version() != format!("v{}", proposal.definition_version())
+        {
+            return Err(TransformationExecutionCommitError::RequestProposalMismatch);
+        }
+        if contract.profile_id() != self.run_configuration.profile_id() || !contract.is_execution_ready() {
+            return Err(TransformationExecutionCommitError::D3ContractMismatch);
+        }
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(TransformationExecutionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(TransformationExecutionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(), profile_version,
+        ).ok_or(TransformationExecutionCommitError::ProfileDefinitionNotRetained { profile_version })?;
+        let definition = profile.resolve_transformation(
+            request.definition_id(), request.definition_version(),
+        ).ok_or(TransformationExecutionCommitError::TransformationDefinitionNotInRunProfile)?;
+        if definition.profile_id() != self.run_configuration.profile_id()
+            || !definition.required_capabilities().contains(&(
+                contract.capability_id().clone(), contract.capability_version(),
+            ))
+        {
+            return Err(TransformationExecutionCommitError::D3ContractMismatch);
+        }
+        let material_catalog = self.material_catalog.as_ref()
+            .ok_or(TransformationExecutionCommitError::MaterialCatalogNotRetained)?;
+        for reference in [contract.lactate(), contract.proton()] {
+            if material_catalog.resolve_definition(reference.material_id(), reference.material_version()).is_none() {
+                return Err(TransformationExecutionCommitError::MaterialDefinitionNotInRunCatalog {
+                    material_id: reference.material_id().clone(),
+                    material_version: reference.material_version(),
+                });
+            }
+        }
+        let organism = self.runtime_state.value().organisms().iter()
+            .find(|organism| organism.organism_id() == organism_id)
+            .ok_or(TransformationExecutionCommitError::CapabilityOwnerNotFound)?;
+        let context = TransformationEvaluationContext::new(
+            self.run_configuration.profile_id(), proposal.snapshot_id(), Some(material_catalog),
+        ).with_profile_definition(profile)
+            .with_profile_version(profile_version)
+            .with_organism(organism);
+        let evaluation = TransformationEngine::evaluate(
+            definition, request, &context, TransformationRuleResult::proposed(proposal.clone()),
+        );
+        if !evaluation.is_proposed() {
+            return Err(TransformationExecutionCommitError::EvaluationRejected(
+                evaluation.reason().unwrap_or(TransformationEvaluationReason::InvalidRuleResult),
+            ));
+        }
+        if execution.request_id() != request.id()
+            || execution.evaluation_context_reference() != proposal.snapshot_id().as_str()
+            || transaction.request_id() != request.id()
+            || transaction.operation_execution_id() != execution.id()
+            || transaction.definition_id() != definition.id()
+            || transaction.definition_version() != definition.version_label()
+            || transaction.state_basis_reference() != proposal.snapshot_id().as_str()
+            || transaction.resulting_state_reference() != resulting_revision.as_str()
+            || transaction.conservation_accounting_references().is_empty()
+            || !transaction.matches_phase_volume_effects(proposal.phase_volume_effects())
+            || transaction.state_changes().iter().filter(|change| change.domain() == StateChangeDomain::MaterialInventory).count() < 4
+            || !transaction.state_changes().iter().any(|change| change.domain() == StateChangeDomain::Energy)
+        {
+            return Err(TransformationExecutionCommitError::TransactionRecordMismatch);
+        }
+        let environmental_owner = proposal.output_effects().iter()
+            .find(|effect| effect.material().material_id() == contract.lactate().material_id()
+                && effect.material().material_version() == contract.lactate().material_version())
+            .map(|effect| effect.owner_ref().to_owned())
+            .ok_or(TransformationExecutionCommitError::D3ContractMismatch)?;
+        let (patch_id, sublocation) = environmental_owner.split_once('/')
+            .unwrap_or((environmental_owner.as_str(), ""));
+        if !sublocation.is_empty()
+            || !transaction.commit_scope().iter().any(|scope| scope.domain() == CommitScopeDomain::Organism && scope.reference() == organism_id.as_str())
+            || !transaction.commit_scope().iter().any(|scope| scope.domain() == CommitScopeDomain::Environment && scope.reference() == patch_id)
+        {
+            return Err(TransformationExecutionCommitError::D3ContractMismatch);
+        }
+        self.runtime_state.commit_d3_transformation_candidate(
+            proposal.snapshot_id(), resulting_revision, definition, proposal, None,
+            organism_id, contract, gradient, proton_amount, request, execution, transaction,
         ).map_err(TransformationExecutionCommitError::Staging)
     }
 

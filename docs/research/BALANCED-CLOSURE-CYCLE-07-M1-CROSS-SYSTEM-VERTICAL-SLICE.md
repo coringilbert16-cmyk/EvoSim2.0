@@ -229,3 +229,16 @@ The same gates apply to PG and machinery renewal at their respective target boun
 A representative membrane-renewal pathway has been selected as the cross-system closure target and its operation/ownership interfaces are now explicit. The work makes the D4 → D5 → D6 → D7 → D8 relationship concrete without inventing membrane chemistry. PG, carbon/energy, nutrient acquisition and machinery renewal remain parallel closure workstreams.
 
 **No membrane chemistry or route is yet closed; no runtime implementation, executed test, complete D8 maintenance route or M1 viability is claimed.**
+
+
+## 10. Verified D1 → D2 integration update — 2026-12-07
+
+A new public-entry-point regression now executes D1 glucose uptake and D2 homolactic conversion sequentially against the same authoritative `SimulationState`. D1 debits the environmental aqueous glucose source and credits the exact glucose material/version to R6 and cytosolic free-substrate state without ATP change. D2 consumes part of that exact R6/cytosolic amount, credits lactate product inventory and credits the declared +2 ATP per glucose-equivalent yield. Each child operation has its own snapshot revision and atomic transaction. CI run 47909005652 passed formatting, Clippy with warnings denied, 330 workspace tests and GUI typecheck/build. This closes the D1→R6→D2 integration seam only; D1/D2 calibration, D3 export and the D4–D8 source-to-structure/maintenance paths remain open. See [BCC123](BALANCED-CLOSURE-CYCLE-123-INTEGRATED-D1-D2-CARBON-ENERGY-PATHWAY.md).
+
+
+## 2026-12-07 — BCC124: D3 physical-realizer contract added
+
+D3 now has a profile-scoped evidence contract for proton-coupled lactate export, including a configurable positive proton:lactate ratio and fail-closed evidence readiness. It deliberately does not claim runtime execution: state-bound electrochemical-gradient assessment, proton/lactate material-catalog resolution, local phase accounting, pH/energy coupling and atomic D3 commit remain outstanding. See [BCC124](BALANCED-CLOSURE-CYCLE-124-D3-PROTON-COUPLED-EXPORT-CONTRACT.md).
+
+
+D3 follow-up: proton driving force is now represented as snapshot-bound evidence with exact proton material version and profile scope; positive inside-minus-external electrochemical potential is required. This closes the state-reference/evidence gate only, not thermodynamic derivation or export execution.

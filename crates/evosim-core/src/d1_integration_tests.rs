@@ -4,8 +4,9 @@
 //! deliberately enters the runtime through the public atomic commit boundary.
 
 use crate::{
+    d3::{D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState, D3ProtonGradientDirection, D3ProtonLactateRatio},
     capability::{
-        evaluate_d1, CapabilityExpressionState, CapabilityRealizerDefinition,
+        CapabilityExpressionState, CapabilityInstanceState, evaluate_d1, CapabilityExpressionState, CapabilityRealizerDefinition,
         CapabilitySubstrateReference, ChemicalActivityGradientState,
         CompartmentFreeSubstrateState, D1AcquisitionProposal, D1EvaluationContext,
         D1EvaluationStatus, EvidenceValue, PatchBoundExternalFreeSubstrate,
@@ -34,6 +35,7 @@ use crate::{
     operation_execution::OperationExecution,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+        OrganismCytosolicSoluteInventory,
         BiologicalConditionState, CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry,
         FunctionalMachineryClass, FunctionalMachineryContents, FunctionalRealizerCondition,
         FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
@@ -48,7 +50,7 @@ use crate::{
     },
     profile::{ProfileCatalog, ProfileDefinition},
     quantity::{
-        AmountOfSubstanceMol, AreaSquareMetre, LengthMetre, MassKg, MaterialQuantity,
+        AmountOfSubstanceMol, AreaSquareMetre, EnergyJoule, LengthMetre, MassKg, MaterialQuantity,
         MaterialQuantityBasis, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
     },
     request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
@@ -74,6 +76,18 @@ const PROFILE: &str = "profile:d1-integration";
 const CAPABILITY: &str = "capability:d1-passive-glucose";
 const GLUCOSE: &str = "material:glucose";
 const LACTATE: &str = "material:lactate-equivalent";
+const L_GLUTAMATE: &str = "material:l-glutamate";
+const L_GLUTAMINE: &str = "material:l-glutamine";
+const D4_GLUTAMINE_TRANSFORMATION: &str = "mvs.glutamine.glnpq_atp_coupled_uptake";
+const D_GLUTAMATE: &str = "material:d-glutamate";
+const D4_GLUTAMATE_CAPABILITY: &str = "capability:d4-glnpq-glutamate-uptake";
+const D4_GLUTAMATE_TRANSFORMATION: &str = "mvs.glutamate.glnpq_atp_coupled_uptake";
+const D5_GLUTAMATE_CAPABILITY: &str = "capability:d5-glutamate-racemization";
+const D5_GLUTAMATE_TRANSFORMATION: &str = "mvs.pg.l_glutamate_to_d_glutamate";
+const L_ASPARTATE: &str = "material:l-aspartate";
+const D_ASPARTATE: &str = "material:d-aspartate";
+const D5_ASPARTATE_CAPABILITY: &str = "capability:d5-aspartate-racemization";
+const D5_ASPARTATE_TRANSFORMATION: &str = "mvs.pg.l_aspartate_to_d_aspartate";
 const R6_PRODUCT_CONVERSION: &str = "mvs.test.r6-to-product-conversion";
 const PATCH: &str = "patch:d1-source";
 const PATCH_2: &str = "patch:d1-destination";
@@ -331,6 +345,213 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
     ).unwrap()
 }
 
+fn d4_glutamate_capability_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(D4_GLUTAMATE_CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm05DefinedSourceAcquisition,
+        evidence(
+            profile, "material identity/version", ParameterStatus::Approved,
+            vec![
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap(),
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1).unwrap(),
+            ],
+        ),
+        evidence(
+            profile, "law reference", ParameterStatus::Approved,
+            TransportResponseLawReference::new(
+                "law:glnpq-l-glutamate-uptake", 1,
+                "ATP-coupled GlnPQ-like L-glutamate uptake",
+            ).unwrap(),
+        ),
+    ).unwrap()
+}
+
+fn d4_glutamate_uptake_definition(profile: &ProfileId) -> TransformationDefinition {
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D4_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Acquire the exact L-glutamate material from the local aqueous phase into organism acquired-material inventory.",
+        vec![TransformationInputPort::new(
+            "environment-l-glutamate", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            l_glutamate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-l-glutamate", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            l_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        vec![(CapabilityId::new(D4_GLUTAMATE_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        },
+    ).unwrap()
+}
+
+fn d4_glutamine_uptake_definition(profile: &ProfileId) -> TransformationDefinition {
+    let l_glutamine = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D4_GLUTAMINE_TRANSFORMATION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Acquire the exact L-glutamine material from the local aqueous phase into organism acquired-material inventory.",
+        vec![TransformationInputPort::new(
+            "environment-l-glutamine", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            l_glutamine.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-l-glutamine", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            l_glutamine, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        vec![(CapabilityId::new(D4_GLUTAMATE_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        },
+    ).unwrap()
+}
+
+fn d5_glutamate_capability_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(D5_GLUTAMATE_CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+        evidence(
+            profile, "material identity/version", ParameterStatus::Approved,
+            vec![CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap()],
+        ),
+        evidence(
+            profile, "law reference", ParameterStatus::Approved,
+            TransportResponseLawReference::new(
+                "law:murI-glutamate-racemization", 1,
+                "cofactor-independent L-glutamate to D-glutamate racemization",
+            ).unwrap(),
+        ),
+    ).unwrap()
+}
+
+fn d5_glutamate_transformation_definition(profile: &ProfileId) -> TransformationDefinition {
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+    let d_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D5_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::BreakdownAndConversion,
+        "Convert acquired L-glutamate to the D-glutamate precursor required by the selected PG stem chemistry.",
+        vec![TransformationInputPort::new(
+            "l-glutamate-in", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            l_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "d-glutamate-out", TransformationAccountingLocation::OrganismProductInventory,
+            d_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::Product,
+        ).unwrap()],
+        vec![(CapabilityId::new(D5_GLUTAMATE_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
+fn d5_aspartate_capability_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(D5_ASPARTATE_CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+        evidence(
+            profile, "material identity/version", ParameterStatus::Approved,
+            vec![CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_ASPARTATE).unwrap(), 1).unwrap()],
+        ),
+        evidence(
+            profile, "law reference", ParameterStatus::Approved,
+            TransportResponseLawReference::new(
+                "law:racD-l-aspartate-racemization", 1,
+                "cofactor-independent L-aspartate to D-aspartate racemization",
+            ).unwrap(),
+        ),
+    ).unwrap()
+}
+
+fn d5_aspartate_transformation_definition(profile: &ProfileId) -> TransformationDefinition {
+    let l_aspartate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_ASPARTATE).unwrap(), 1).unwrap();
+    let d_aspartate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_ASPARTATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D5_ASPARTATE_TRANSFORMATION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::BreakdownAndConversion,
+        "Convert acquired L-aspartate to the D-aspartate precursor required by the selected PG bridge chemistry.",
+        vec![TransformationInputPort::new(
+            "l-aspartate-in", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            l_aspartate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "d-aspartate-out", TransformationAccountingLocation::OrganismProductInventory,
+            d_aspartate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::Product,
+        ).unwrap()],
+        vec![(CapabilityId::new(D5_ASPARTATE_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
+fn generic_environment_to_acquired_identity_with_atp(
+    profile: &ProfileId,
+) -> TransformationDefinition {
+    let material = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.test.environment_to_acquired_identity_atp").unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Test-only identity-preserving environmental uptake with an explicit ATP debit.",
+        vec![TransformationInputPort::new(
+            "environment-source",
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            material.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "acquired-destination",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            material,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).unwrap()],
+        Vec::new(),
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 10).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        },
+    ).unwrap()
+}
+
 fn generic_environment_to_acquired_definition(profile: &ProfileId) -> TransformationDefinition {
     let lactate = MaterialDefinitionReference::new(
         MaterialDefinitionId::new(LACTATE).unwrap(), 1,
@@ -426,6 +647,61 @@ fn material_catalog() -> MaterialCatalog {
             ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
         ])).unwrap(),
     ));
+    let proton_equivalent = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:proton-equivalent").unwrap(),
+        1,
+        "test proton-equivalent material",
+    ).unwrap();
+    let l_glutamate = MaterialDefinition::new(
+        MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1, "L-glutamate test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C5H9NO4", Some(vec![
+            ElementalStoichiometricAmount::new("C", 5.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 9.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 1.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 4.0).unwrap(),
+        ])).unwrap(),
+    ));
+    let d_glutamate = MaterialDefinition::new(
+        MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1, "D-glutamate test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C5H9NO4", Some(vec![
+            ElementalStoichiometricAmount::new("C", 5.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 9.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 1.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 4.0).unwrap(),
+        ])).unwrap(),
+    ));
+    let l_glutamine = MaterialDefinition::new(
+        MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1, "L-glutamine test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C5H10N2O3", Some(vec![
+            ElementalStoichiometricAmount::new("C", 5.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 10.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 2.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 3.0).unwrap(),
+        ])).unwrap(),
+    ));
+    let l_aspartate = MaterialDefinition::new(
+        MaterialDefinitionId::new(L_ASPARTATE).unwrap(), 1, "L-aspartate test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C4H7NO4", Some(vec![
+            ElementalStoichiometricAmount::new("C", 4.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 7.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 1.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 4.0).unwrap(),
+        ])).unwrap(),
+    ));
+    let d_aspartate = MaterialDefinition::new(
+        MaterialDefinitionId::new(D_ASPARTATE).unwrap(), 1, "D-aspartate test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C4H7NO4", Some(vec![
+            ElementalStoichiometricAmount::new("C", 4.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 7.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 1.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 4.0).unwrap(),
+        ])).unwrap(),
+    ));
     let generic_atp_product = MaterialDefinition::new(
         MaterialDefinitionId::new("material:generic-atp-product").unwrap(),
         1,
@@ -439,7 +715,7 @@ fn material_catalog() -> MaterialCatalog {
     ));
     MaterialCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![glucose, lactate, generic_atp_product],
+        vec![glucose, lactate, proton_equivalent, l_glutamate, d_glutamate, l_glutamine, l_aspartate, d_aspartate, generic_atp_product],
         Vec::new(),
     ).unwrap()
 }
@@ -451,8 +727,12 @@ fn environment_configuration(
     let patch_id = PatchId::new(PATCH).unwrap();
     let glucose_id = MaterialDefinitionId::new(GLUCOSE).unwrap();
     let lactate_id = MaterialDefinitionId::new(LACTATE).unwrap();
+    let l_glutamate_id = MaterialDefinitionId::new(L_GLUTAMATE).unwrap();
+    let l_glutamine_id = MaterialDefinitionId::new(L_GLUTAMINE).unwrap();
     let source_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap());
     let lactate_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap());
+    let l_glutamate_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_glutamine_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let phase_volumes = PatchPhaseVolumes::new(
         VolumeCubicMetre::new(2.0).unwrap(),
         VolumeCubicMetre::new(0.0).unwrap(),
@@ -463,7 +743,7 @@ fn environment_configuration(
     let patch = Patch::new(
         patch_id.clone(),
         coordinate,
-        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity)],
+        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity), inventory(L_GLUTAMATE, l_glutamate_quantity), inventory(L_GLUTAMINE, l_glutamine_quantity)],
         EnvironmentalConditions::new(
             TemperatureKelvin::new(298.15).unwrap(),
             PhValue::new(7.0).unwrap(),
@@ -477,12 +757,18 @@ fn environment_configuration(
             ).unwrap(),
             PhaseMaterialInventoryEntry::new(
                 lactate_id.clone(), 1, PatchMaterialPhase::Aqueous, lactate_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                l_glutamate_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamate_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                l_glutamine_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamine_quantity,
             ).unwrap(),
         ]).unwrap();
     let second_patch = Patch::new(
         PatchId::new(PATCH_2).unwrap(),
         PatchCoordinate::new(1, 0),
-        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity)],
+        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity), inventory(L_GLUTAMATE, l_glutamate_quantity), inventory(L_GLUTAMINE, l_glutamine_quantity)],
         EnvironmentalConditions::new(
             TemperatureKelvin::new(298.15).unwrap(),
             PhValue::new(7.0).unwrap(),
@@ -496,6 +782,12 @@ fn environment_configuration(
             ).unwrap(),
             PhaseMaterialInventoryEntry::new(
                 lactate_id.clone(), 1, PatchMaterialPhase::Aqueous, lactate_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                l_glutamate_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamate_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                l_glutamine_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamine_quantity,
             ).unwrap(),
         ]).unwrap();
     let world = World::new(
@@ -574,9 +866,35 @@ fn environment_configuration(
             required: true,
         },
     ).unwrap();
+    let l_glutamine_metadata = PatchMaterialInventoryMetadata::new(
+        PatchMaterialInventoryMetadataInput {
+            patch_id: patch_id.clone(),
+            material_id: l_glutamine_id.clone(),
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(profile, "mol", "finite aqueous L-glutamine test source"),
+            required: true,
+        },
+    ).unwrap();
+    let l_glutamate_metadata = PatchMaterialInventoryMetadata::new(
+        PatchMaterialInventoryMetadataInput {
+            patch_id: patch_id.clone(),
+            material_id: l_glutamate_id.clone(),
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(profile, "mol", "finite aqueous L-glutamate test source"),
+            required: true,
+        },
+    ).unwrap();
     let second_material_metadata = [
         (glucose_id, "finite aqueous glucose source"),
         (lactate_id, "finite aqueous lactate-equivalent source"),
+        (l_glutamate_id, "finite aqueous L-glutamate test source"),
+        (l_glutamine_id, "finite aqueous L-glutamine test source"),
     ].into_iter().map(|(material_id, rationale)| {
         PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
             patch_id: PatchId::new(PATCH_2).unwrap(),
@@ -590,7 +908,7 @@ fn environment_configuration(
         }).unwrap()
     }).collect::<Vec<_>>();
 
-    let mut material_metadata = vec![glucose_metadata, lactate_metadata];
+    let mut material_metadata = vec![glucose_metadata, lactate_metadata, l_glutamate_metadata, l_glutamine_metadata];
     material_metadata.extend(second_material_metadata);
 
     EnvironmentConfiguration::new(metadata, vec![parameter], world)
@@ -729,6 +1047,151 @@ fn founder_organism(
     ).unwrap().with_cytosol_state(cytosol).unwrap()
 }
 
+fn founder_organism_with_d5_precursors(
+    profile: &ProfileId,
+    d1_definition: &CapabilityRealizerDefinition,
+    d4_glutamate_definition: &CapabilityRealizerDefinition,
+    d5_glutamate_definition: &CapabilityRealizerDefinition,
+    d5_aspartate_definition: &CapabilityRealizerDefinition,
+    seed_d5_precursors: bool,
+    atp_amount: f64,
+) -> OrganismStateAggregate {
+    let base = founder_organism_with_atp(profile, d1_definition, atp_amount);
+    let acquired_contents = if seed_d5_precursors {
+        AcquiredMaterialContents::Present(vec![
+            inventory(L_GLUTAMATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
+            inventory(L_ASPARTATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
+        ])
+    } else {
+        AcquiredMaterialContents::ExplicitlyAbsent
+    };
+    let acquired = AcquiredMaterialInventory::new(acquired_contents).unwrap();
+    let mut product_capacity_limits = base.materials().product_inventory()
+        .capacity_limits().unwrap().to_vec();
+    product_capacity_limits.push(ProductInventoryCapacity::new(
+        MaterialDefinitionId::new(D_GLUTAMATE).unwrap(),
+        1,
+        evidence(profile, "mol", ParameterStatus::Approved, AmountOfSubstanceMol::new(1.0).unwrap()),
+        profile,
+    ).unwrap());
+    product_capacity_limits.push(ProductInventoryCapacity::new(
+        MaterialDefinitionId::new(D_ASPARTATE).unwrap(),
+        1,
+        evidence(profile, "mol", ParameterStatus::Approved, AmountOfSubstanceMol::new(1.0).unwrap()),
+        profile,
+    ).unwrap());
+    let product_inventory = OrganismProductInventory::new(
+        base.materials().product_inventory().contents().clone(),
+    ).unwrap().with_capacity_limits(product_capacity_limits).unwrap();
+    let materials = base.materials()
+        .with_acquired_material(acquired).unwrap()
+        .with_product_inventory(product_inventory).unwrap();
+
+    let host_id = StructureId::new("structure:d5-cytosolic-processing").unwrap();
+    let internal_assembly = StructureState::new(
+        host_id.clone(),
+        StructureKind::InternalAssembly,
+        1,
+        StructureComposition::Present(vec![inventory(
+            "material:d5-test-enzyme-complex",
+            MaterialQuantity::Mass(MassKg::new(0.01).unwrap()),
+        )]),
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    ).unwrap();
+    let mut structures = match base.structures().structures() {
+        OrganismStructureContents::Present(entries) => entries.clone(),
+        OrganismStructureContents::Unresolved => panic!("test founder structures must be resolved"),
+    };
+    structures.push(internal_assembly);
+    let structures = OrganismStructureState::new(
+        OrganismStructureContents::Present(structures),
+        base.structures().pg_carrier().clone(),
+        &materials,
+    ).unwrap();
+
+    let mut realizers = match base.machinery().contents() {
+        FunctionalMachineryContents::Present(entries) => entries.clone(),
+        FunctionalMachineryContents::Unresolved => panic!("test founder machinery must be resolved"),
+    };
+    realizers.push(FunctionalRealizerState::new(
+        d4_glutamate_definition.capability_id().clone(),
+        d4_glutamate_definition.machinery_class(),
+        StructureId::new(HOST).unwrap(),
+        FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    ));
+    realizers.push(FunctionalRealizerState::new(
+        d5_glutamate_definition.capability_id().clone(),
+        d5_glutamate_definition.machinery_class(),
+        host_id.clone(),
+        FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    ));
+    realizers.push(FunctionalRealizerState::new(
+        d5_aspartate_definition.capability_id().clone(),
+        d5_aspartate_definition.machinery_class(),
+        host_id.clone(),
+        FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    ));
+    let mut instances = base.machinery().capability_instances().to_vec();
+    instances.push(CapabilityInstanceState::new(
+        d4_glutamate_definition,
+        StructureId::new(HOST).unwrap(),
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved, Some(1.0),
+            provenance(profile, "1", "test-only expressed GlnPQ-like uptake realizer"),
+            profile,
+        ).unwrap(),
+    ).unwrap());
+    instances.push(CapabilityInstanceState::new(
+        d5_glutamate_definition,
+        host_id.clone(),
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved, Some(1.0),
+            provenance(profile, "1", "test-only expressed MurI realizer"),
+            profile,
+        ).unwrap(),
+    ).unwrap());
+    instances.push(CapabilityInstanceState::new(
+        d5_aspartate_definition,
+        host_id,
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved, Some(1.0),
+            provenance(profile, "1", "test-only expressed RacD realizer"),
+            profile,
+        ).unwrap(),
+    ).unwrap());
+    let machinery = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(realizers),
+        &structures,
+    ).unwrap().with_capability_instances(instances).unwrap();
+
+    OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        materials,
+        structures,
+        machinery,
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap().with_cytosol_state(base.cytosol().unwrap().clone()).unwrap()
+}
+
+fn founder_organism_with_atp(
+    profile: &ProfileId,
+    definition: &CapabilityRealizerDefinition,
+    atp_amount: f64,
+) -> OrganismStateAggregate {
+    let organism = founder_organism(profile, definition);
+    let resources = organism.materials().resources().with_atp_reserve(
+        AtpReserve::new(AmountOfSubstanceMol::new(atp_amount).unwrap()),
+    ).unwrap();
+    let materials = organism.materials().with_resources(resources).unwrap();
+    organism.with_materials(materials).unwrap()
+}
+
 fn founder_organism_with_lactate_product(
     profile: &ProfileId,
     definition: &CapabilityRealizerDefinition,
@@ -750,6 +1213,151 @@ fn founder_organism_with_lactate_product(
     ).unwrap()]).unwrap();
     let materials = organism.materials().with_product_inventory(product_inventory).unwrap();
     organism.with_materials(materials).unwrap()
+}
+
+const D3_CAPABILITY: &str = "capability:d3-proton-coupled-export";
+const D3_DEFINITION: &str = "mvs.lactate.release_export";
+
+fn d3_capability_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(D3_CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm04LactateDisposition,
+        evidence(
+            profile, "material identity/version", ParameterStatus::Approved,
+            vec![
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+                CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+            ],
+        ),
+        evidence(
+            profile, "law reference", ParameterStatus::Approved,
+            TransportResponseLawReference::new(
+                "law:d3-test-proton-coupled-export", 1,
+                "synthetic test-only D3 response law",
+            ).unwrap(),
+        ),
+    ).unwrap()
+}
+
+fn d3_transformation_definition(profile: &ProfileId) -> TransformationDefinition {
+    let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proton = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D3_DEFINITION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Export lactate and the profile-configured coupled proton to the local aqueous patch.",
+        vec![
+            TransformationInputPort::new(
+                "lactate-in", TransformationAccountingLocation::OrganismProductInventory,
+                lactate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap(),
+            TransformationInputPort::new(
+                "proton-in", TransformationAccountingLocation::OrganismCytosolicSolutes,
+                proton.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap().with_stoichiometric_coefficient(RationalCoefficient::new(1, 1).unwrap()).unwrap(),
+        ],
+        vec![
+            TransformationOutputPort::new(
+                "lactate-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                lactate, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+            TransformationOutputPort::new(
+                "proton-out", TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                proton, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap(),
+        ],
+        vec![(CapabilityId::new(D3_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
+fn d3_contract(profile: &ProfileId) -> D3ProtonCoupledExportContract {
+    D3ProtonCoupledExportContract::new(
+        profile.clone(),
+        CapabilityId::new(D3_CAPABILITY).unwrap(),
+        1,
+        CapabilitySubstrateReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+        CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+        evidence(profile, "1", ParameterStatus::Approved, "test-aggregate-Fm04-realizer".to_owned()),
+        evidence(profile, "mol/mol", ParameterStatus::Approved, D3ProtonLactateRatio::new(1, 1).unwrap()),
+        evidence(profile, "direction", ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable),
+        evidence(profile, "1", ParameterStatus::Approved, TransportResponseLawReference::new(
+            "law:d3-test-proton-coupled-export", 1, "synthetic test-only D3 response law",
+        ).unwrap()),
+    ).unwrap()
+}
+
+fn founder_organism_with_d3(
+    profile: &ProfileId,
+    d1_definition: &CapabilityRealizerDefinition,
+    d3_definition: &CapabilityRealizerDefinition,
+    reserve_snapshot: &SnapshotId,
+) -> OrganismStateAggregate {
+    let base = founder_organism_with_lactate_product(profile, d1_definition);
+    let host = StructureId::new(HOST).unwrap();
+    let d3_instance = CapabilityInstanceState::new(
+        d3_definition,
+        host.clone(),
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved, Some(1.0),
+            provenance(profile, "1", "test-only expressed D3 capability"),
+            profile,
+        ).unwrap(),
+    ).unwrap();
+    let (mut realizers, mut instances) = match base.machinery().contents() {
+        FunctionalMachineryContents::Present(realizers) => (realizers.clone(), base.machinery().capability_instances().to_vec()),
+        FunctionalMachineryContents::Unresolved => panic!("test founder machinery must be resolved"),
+    };
+    realizers.push(FunctionalRealizerState::new(
+        d3_definition.capability_id().clone(),
+        d3_definition.machinery_class(),
+        host,
+        crate::organism::FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    ));
+    instances.push(d3_instance);
+    let machinery = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(realizers),
+        base.structures(),
+    ).unwrap().with_capability_instances(instances).unwrap();
+
+    let proton_inventory = OrganismCytosolicSoluteInventory::new(
+        crate::organism::OrganismProductInventoryContents::Present(vec![inventory(
+            "material:proton-equivalent",
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )]),
+    ).unwrap();
+    let reserve_evidence = evidence(
+        profile, "J", ParameterStatus::Approved, EnergyJoule::new(100.0).unwrap(),
+    );
+    let reserve = D3GradientEnergyReserve::from_evidence(
+        base.organism_id().clone(),
+        profile.clone(),
+        CapabilitySubstrateReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap(),
+        reserve_snapshot.clone(),
+        &reserve_evidence,
+    ).unwrap();
+    let materials = base.materials().with_cytosolic_solutes(proton_inventory).unwrap()
+        .with_d3_gradient_energy_reserve(reserve).unwrap();
+    OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        materials,
+        base.structures().clone(),
+        machinery,
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap().with_cytosol_state(base.cytosol().unwrap().clone()).unwrap()
 }
 
 fn request(id: &str, definition: &str, input: impl Into<String>, target: impl Into<String>) -> OperationRequest {
@@ -817,15 +1425,42 @@ fn fixture() -> D1Fixture {
 }
 
 fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
+    fixture_with_product_stock_and_atp(include_lactate_product, 0.0)
+}
+
+fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false)
+}
+
+fn fixture_with_d5_precursors() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true)
+}
+
+fn fixture_with_d4_d5_glutamate() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false)
+}
+
+fn fixture_with_product_stock_and_atp_and_d5(
+    include_lactate_product: bool,
+    atp_amount: f64,
+    include_d5_glutamate: bool,
+    seed_d5_precursors: bool,
+) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
+    let d5_definition = d5_glutamate_capability_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone()]).unwrap()
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d4_glutamate_capability_definition(&profile), d5_definition.clone(), d5_aspartate_capability_definition(&profile)]).unwrap()
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
+                d4_glutamate_uptake_definition(&profile),
+                d4_glutamine_uptake_definition(&profile),
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
+                generic_environment_to_acquired_identity_with_atp(&profile),
+                d5_glutamate_transformation_definition(&profile),
+                d5_aspartate_transformation_definition(&profile),
                 generic_multi_port_acquisition_definition(&profile),
                 generic_product_to_environment_phase_definition(&profile),
                 generic_product_to_two_environment_phases_definition(&profile),
@@ -861,8 +1496,10 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
     let mut candidate = state.runtime_state().clone();
     let founder = if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
+    } else if include_d5_glutamate {
+        founder_organism_with_d5_precursors(&profile, &definition, &d4_glutamate_capability_definition(&profile), &d5_definition, &d5_aspartate_capability_definition(&profile), seed_d5_precursors, atp_amount)
     } else {
-        founder_organism(&profile, &definition)
+        founder_organism_with_atp(&profile, &definition, atp_amount)
     };
     candidate.register_organism(founder).unwrap();
     let basis = state.state_revision().clone();
@@ -2002,6 +2639,465 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
 }
 
 #[test]
+fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomically() {
+    let mut fixture = fixture_with_d5_precursors();
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-murI").unwrap();
+    let mut request = request(
+        "request:d5-murI-glutamate",
+        D5_GLUTAMATE_TRANSFORMATION,
+        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/products"),
+    );
+    let mut execution = execution("execution:d5-murI-glutamate", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:d5-murI-glutamate").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:l-glutamate-acquired-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-glutamate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:glutamate-enantiomerization-balance").unwrap(),
+        ],
+        vec!["conservation:l-glutamate-to-d-glutamate:C5H9NO4".to_owned()],
+        resulting.as_str(),
+        "evidence:d5-murI-glutamate",
+        "order:d5-murI-glutamate",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+    let d_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        TransformationDefinitionId::new(D5_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "l-glutamate-in", format!("{ORGANISM}/acquired"), l_glutamate, quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "d-glutamate-out", format!("{ORGANISM}/products"), d_glutamate, quantity,
+        ).unwrap()],
+        vec![
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, Some(ORGANISM),
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
+        panic!("D5 glutamate racemization preserves the other acquired amino-acid source");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), L_ASPARTATE);
+    let products = organism.materials().product_inventory().contents();
+    let OrganismProductInventoryContents::Present(products) = products else {
+        panic!("D5 racemization credits one D-glutamate product inventory");
+    };
+    assert_eq!(products.len(), 1);
+    assert_eq!(products[0].material_id().as_str(), D_GLUTAMATE);
+    assert_eq!(products[0].quantity(), quantity);
+}
+
+#[test]
+fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomically() {
+    let mut fixture = fixture_with_d5_precursors();
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-racD").unwrap();
+    let mut request = request(
+        "request:d5-racD-aspartate",
+        D5_ASPARTATE_TRANSFORMATION,
+        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/products"),
+    );
+    let mut execution = execution("execution:d5-racD-aspartate", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:d5-racD-aspartate").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:l-aspartate-acquired-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-aspartate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:aspartate-enantiomerization-balance").unwrap(),
+        ],
+        vec!["conservation:l-aspartate-to-d-aspartate:C4H7NO4".to_owned()],
+        resulting.as_str(),
+        "evidence:d5-racD-aspartate",
+        "order:d5-racD-aspartate",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_aspartate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_ASPARTATE).unwrap(), 1).unwrap();
+    let d_aspartate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_ASPARTATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        TransformationDefinitionId::new(D5_ASPARTATE_TRANSFORMATION).unwrap(),
+        1,
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "l-aspartate-in", format!("{ORGANISM}/acquired"), l_aspartate, quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "d-aspartate-out", format!("{ORGANISM}/products"), d_aspartate, quantity,
+        ).unwrap()],
+        vec![
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(7.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(7.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), None, Some(ORGANISM),
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
+        panic!("D5 aspartate racemization leaves the other acquired amino-acid source intact");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), L_GLUTAMATE);
+    let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
+        panic!("D5 racemization credits product inventory");
+    };
+    assert_eq!(products.len(), 1);
+    assert_eq!(products[0].material_id().as_str(), D_ASPARTATE);
+    assert_eq!(products[0].quantity(), quantity);
+}
+
+#[test]
+fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
+    let mut fixture = fixture_with_d4_d5_glutamate();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+
+    // D4: finite local aqueous source → acquired-material inventory + ATP debit.
+    let d4_basis = fixture.state.state_revision().clone();
+    let d4_revision = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d4-glutamate").unwrap();
+    let mut d4_request = request(
+        "request:d4-glnpq-glutamate",
+        D4_GLUTAMATE_TRANSFORMATION,
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut d4_execution = execution("execution:d4-glnpq-glutamate", &d4_request, &d4_basis);
+    let d4_transaction = Transaction::new(
+        TransactionId::new("transaction:d4-glnpq-glutamate").unwrap(),
+        &d4_request,
+        &d4_execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        d4_basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-l-glutamate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:glnpq-atp-debit").unwrap(),
+        ],
+        vec!["conservation:identity-preserving-l-glutamate-uptake".to_owned()],
+        d4_revision.as_str(),
+        "evidence:d4-glnpq-glutamate",
+        "order:d4-glnpq-glutamate",
+    ).unwrap();
+    let d4_proposal = TransformationProposal::new_with_port_effects(
+        d4_request.id().clone(),
+        TransformationDefinitionId::new(D4_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        d4_basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "environment-l-glutamate", PATCH, l_glutamate.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-l-glutamate", format!("{ORGANISM}/acquired"), l_glutamate.clone(), quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+    fixture.state.commit_transformation(
+        &d4_proposal,
+        d4_revision.clone(),
+        Some(&format!("{ORGANISM}/atp")),
+        Some(ORGANISM),
+        &mut d4_request,
+        &mut d4_execution,
+        d4_transaction,
+    ).unwrap();
+    assert_eq!(d4_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(
+        fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.9).unwrap(),
+    );
+    let AcquiredMaterialContents::Present(acquired_after_d4) = fixture.state.runtime_state()
+        .organisms()[0].materials().acquired_material().contents() else {
+        panic!("D4 acquisition credits acquired-material inventory");
+    };
+    assert_eq!(acquired_after_d4.len(), 1);
+    assert_eq!(acquired_after_d4[0].material_id().as_str(), L_GLUTAMATE);
+    let patch_after_d4 = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let remaining_l_glutamate = patch_after_d4.phase_material_inventories().unwrap().iter()
+        .find(|entry| entry.material_id().as_str() == L_GLUTAMATE)
+        .map(|entry| entry.quantity())
+        .unwrap_or(MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()));
+    assert_eq!(
+        remaining_l_glutamate,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+    );
+
+    // D5: the exact acquired L-form is consumed and D-glutamate is produced.
+    let d5_basis = fixture.state.state_revision().clone();
+    let d5_revision = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-glutamate").unwrap();
+    let mut d5_request = request(
+        "request:d5-murI-after-d4",
+        D5_GLUTAMATE_TRANSFORMATION,
+        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/products"),
+    );
+    let mut d5_execution = execution("execution:d5-murI-after-d4", &d5_request, &d5_basis);
+    let d5_transaction = Transaction::new(
+        TransactionId::new("transaction:d5-murI-after-d4").unwrap(),
+        &d5_request,
+        &d5_execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        d5_basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-glutamate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:glutamate-racemization-balance").unwrap(),
+        ],
+        vec!["conservation:l-glutamate-to-d-glutamate:C5H9NO4".to_owned()],
+        d5_revision.as_str(),
+        "evidence:d5-murI-after-d4",
+        "order:d5-murI-after-d4",
+    ).unwrap();
+    let d_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1).unwrap();
+    let d5_proposal = TransformationProposal::new_with_port_effects(
+        d5_request.id().clone(),
+        TransformationDefinitionId::new(D5_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        d5_basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "l-glutamate-in", format!("{ORGANISM}/acquired"), l_glutamate, quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "d-glutamate-out", format!("{ORGANISM}/products"), d_glutamate, quantity,
+        ).unwrap()],
+        vec![
+            TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("H", MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(9.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("N", MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+            TransformationConstituentBalance::new("O", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
+        ],
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+    fixture.state.commit_transformation(
+        &d5_proposal,
+        d5_revision.clone(),
+        None,
+        Some(ORGANISM),
+        &mut d5_request,
+        &mut d5_execution,
+        d5_transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &d5_revision);
+    assert_eq!(d5_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 3);
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
+    let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
+        panic!("D5 processing credits D-glutamate product inventory");
+    };
+    assert_eq!(products.iter().find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap().quantity(), quantity);
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
+}
+
+#[test]
+fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
+    let mut fixture = fixture_with_d4_d5_glutamate();
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d4-glutamine").unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let material = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1).unwrap();
+    let mut request = request(
+        "request:d4-glnpq-glutamine",
+        D4_GLUTAMINE_TRANSFORMATION,
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:d4-glnpq-glutamine", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:d4-glnpq-glutamine").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-l-glutamine-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamine-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:glnpq-glutamine-atp-debit").unwrap(),
+        ],
+        vec!["conservation:identity-preserving-l-glutamine-uptake".to_owned()],
+        resulting.as_str(),
+        "evidence:d4-glnpq-glutamine",
+        "order:d4-glnpq-glutamine",
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        TransformationDefinitionId::new(D4_GLUTAMINE_TRANSFORMATION).unwrap(),
+        1,
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "environment-l-glutamine", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-l-glutamine", format!("{ORGANISM}/acquired"), material, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal,
+        resulting.clone(),
+        Some(&format!("{ORGANISM}/atp")),
+        Some(ORGANISM),
+        &mut request,
+        &mut execution,
+        transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
+        panic!("D4 glutamine uptake credits acquired-material inventory");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), L_GLUTAMINE);
+    assert_eq!(acquired[0].quantity(), quantity);
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
+    let patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let remaining = patch.phase_material_inventories().unwrap().iter()
+        .find(|entry| entry.material_id().as_str() == L_GLUTAMINE)
+        .map(|entry| entry.quantity())
+        .unwrap_or(MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()));
+    assert_eq!(remaining, MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()));
+}
+
+#[test]
+fn public_generic_identity_preserving_acquisition_debits_atp_in_the_same_commit() {
+    let mut fixture = fixture_with_product_stock_and_atp(false, 1.0);
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = generic_environment_to_acquired_identity_with_atp(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:identity-atp").unwrap();
+    let mut request = request(
+        "request:identity-atp-acquisition",
+        "mvs.test.environment_to_acquired_identity_atp",
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:identity-atp-acquisition", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:identity-atp-acquisition").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-source-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-material-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-uptake-debit").unwrap(),
+        ],
+        vec!["conservation:identity-preserving-atp-coupled-acquisition".to_owned()],
+        resulting.as_str(),
+        "evidence:identity-atp-acquisition",
+        "order:identity-atp-acquisition",
+    ).unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let material = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(), definition.id().clone(), definition.version(),
+        basis, quantity,
+        vec![TransformationInputEffect::new(
+            "environment-source", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-destination", format!("{ORGANISM}/acquired"), material, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal, resulting.clone(), Some(&format!("{ORGANISM}/atp")), None,
+        &mut request, &mut execution, transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.transactions().transactions().len(), 2);
+    assert_eq!(
+        fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.9).unwrap(),
+    );
+    let AcquiredMaterialContents::Present(acquired) = fixture.state.runtime_state().organisms()[0]
+        .materials().acquired_material().contents() else {
+        panic!("D4 uptake credits one authoritative acquired-material inventory");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), LACTATE);
+    assert_eq!(acquired[0].quantity(), quantity);
+    let patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        patch.phase_material_inventories().unwrap().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+    );
+}
+
+#[test]
 fn public_generic_transformation_dispatcher_binds_and_commits_explicit_atp_owner() {
     let mut fixture = fixture();
     let profile = ProfileId::new(PROFILE).unwrap();
@@ -2198,6 +3294,149 @@ fn specialized_d1_commit_rejects_unapproved_phase_volume_effect_without_mutation
     assert_eq!(fixture.state, before);
     assert_eq!(fixture.request, request_before);
     assert_eq!(fixture.execution, execution_before);
+}
+
+#[test]
+fn public_simulation_state_commits_d3_export_against_run_pinned_profile_and_catalogs() {
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let d1 = d1_definition(&profile);
+    let d3 = d3_capability_definition(&profile);
+    let d3_transform = d3_transformation_definition(&profile);
+    let profile_catalog = ProfileCatalog::new(
+        CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![d1.clone(), d3.clone()]).unwrap()
+            .with_transformations(vec![
+                d1_transformation_definition(&profile),
+                d3_transform.clone(),
+                r6_product_conversion_definition(&profile),
+            ]).unwrap()],
+    ).unwrap();
+    let environment = environment_configuration(&profile);
+    let config = SimulationConfig::new(
+        RunId::new("run:d3-public-entry").unwrap(), 7, &environment,
+    ).unwrap().with_profile_catalog(profile_catalog).unwrap()
+        .with_material_catalog(material_catalog()).unwrap();
+    let mut state = SimulationState::initialize(config);
+    let basis = state.state_revision().clone();
+    let registered = SnapshotId::new("simulation:run:d3-public-entry:snapshot:1").unwrap();
+    let mut candidate = state.runtime_state().clone();
+    candidate.register_organism(founder_organism_with_d3(
+        &profile, &d1, &d3, &registered,
+    )).unwrap();
+    let mut bootstrap_request = request(
+        "request:d3-founder-registration",
+        "mvs.founder.initial_registration",
+        "founder:seed-envelope",
+        ORGANISM,
+    );
+    let mut bootstrap_execution = execution(
+        "execution:d3-founder-registration", &bootstrap_request, &basis,
+    );
+    let bootstrap_transaction = transaction(
+        "transaction:d3-founder-registration", &bootstrap_request,
+        &bootstrap_execution, &basis, &registered, "environment:founder-seed", ORGANISM,
+    );
+    state.commit_runtime_state(
+        &basis, registered.clone(), candidate,
+        &mut bootstrap_request, &mut bootstrap_execution, bootstrap_transaction,
+    ).unwrap();
+
+    let contract = d3_contract(&profile);
+    let gradient = D3ProtonElectrochemicalGradientState::new(
+        profile.clone(),
+        registered.clone(),
+        CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap(),
+        evidence(
+            &profile, "J/mol", ParameterStatus::Approved, 20.0,
+        ),
+    ).unwrap();
+    let amount = AmountOfSubstanceMol::new(1.0).unwrap();
+    let quantity = MaterialQuantity::Amount(amount);
+    let lactate = MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap();
+    let proton = MaterialDefinitionReference::new(MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        OperationRequestId::new("request:d3-export").unwrap(),
+        d3_transform.id().clone(), d3_transform.version(), registered.clone(), quantity,
+        vec![
+            TransformationInputEffect::new(
+                "lactate-in", format!("{ORGANISM}/products"), lactate.clone(), quantity,
+            ).unwrap(),
+            TransformationInputEffect::new(
+                "proton-in", format!("{ORGANISM}/cytosol"), proton.clone(), quantity,
+            ).unwrap(),
+        ],
+        vec![
+            TransformationOutputEffect::new(
+                "lactate-out", PATCH, lactate.clone(), quantity,
+            ).unwrap(),
+            TransformationOutputEffect::new(
+                "proton-out", PATCH, proton.clone(), quantity,
+            ).unwrap(),
+        ],
+        Vec::new(), TransformationAtpEffect::neutral(),
+    ).unwrap();
+    let mut operation_request = OperationRequest::new(
+        OperationRequestId::new("request:d3-export").unwrap(),
+        d3_transform.id().clone(), d3_transform.version_label(),
+        OperationRequestOrigin::External { context: "BCC D3 public SimulationState integration".to_owned() },
+        vec![format!("{ORGANISM}/products"), format!("{ORGANISM}/cytosol")],
+        vec![PATCH.to_owned()],
+    ).unwrap();
+    let mut operation_execution = execution(
+        "execution:d3-export", &operation_request, &registered,
+    );
+    let resulting = SnapshotId::new("simulation:run:d3-public-entry:snapshot:2").unwrap();
+    let operation_transaction = Transaction::new(
+        TransactionId::new("transaction:d3-export").unwrap(),
+        &operation_request, &operation_execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+        ],
+        registered.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:proton-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:proton-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:gradient-energy-debit").unwrap(),
+        ],
+        vec![
+            "conservation:d3-lactate".to_owned(),
+            "conservation:d3-proton".to_owned(),
+            "conservation:d3-gradient-work".to_owned(),
+        ],
+        resulting.as_str(), "evidence:d3-public-entry", "order:d3-public-entry",
+    ).unwrap();
+
+    let work = state.commit_d3_transformation(
+        &proposal, resulting.clone(), &OrganismId::new(ORGANISM).unwrap(),
+        &contract, &gradient, amount,
+        &mut operation_request, &mut operation_execution, operation_transaction,
+    ).unwrap();
+
+    assert_eq!(work, EnergyJoule::new(20.0).unwrap());
+    assert_eq!(state.state_revision(), &resulting);
+    assert_eq!(state.transactions().transactions().len(), 2);
+    assert_eq!(operation_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let organism = &state.runtime_state().organisms()[0];
+    assert!(matches!(organism.materials().product_inventory().contents(), OrganismProductInventoryContents::ExplicitlyAbsent));
+    assert!(matches!(organism.materials().cytosolic_solutes().contents(), crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent));
+    assert_eq!(
+        organism.materials().d3_gradient_energy_reserve().unwrap().amount(),
+        EnergyJoule::new(80.0).unwrap(),
+    );
+    let patch = state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        patch.material_inventories().iter().find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+    );
+    assert_eq!(
+        patch.material_inventories().iter().find(|entry| entry.material_id().as_str() == "material:proton-equivalent").unwrap().quantity(),
+        quantity,
+    );
 }
 
 #[test]
@@ -2719,4 +3958,123 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
     );
     assert_eq!(result, Err(crate::runtime::RuntimeStateError::StaleSnapshot));
     assert_eq!(versioned.value(), &before);
+}
+
+
+#[test]
+fn integrated_d1_uptake_feeds_d2_fermentation_through_the_same_authoritative_state() {
+    // One run, one founder, one environment: D1 commits glucose into R6,
+    // then D2 consumes that exact R6 inventory and credits lactate + ATP.
+    let mut fixture = fixture();
+    fixture.state.commit_d1_acquisition(
+        &fixture.proposal,
+        fixture.source_coordinate,
+        fixture.resulting_revision.clone(),
+        &mut fixture.request,
+        &mut fixture.execution,
+        fixture.transaction,
+    ).unwrap();
+
+    let profile = ProfileId::new(PROFILE).unwrap();
+    let definition = r6_product_conversion_definition(&profile);
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:3").unwrap();
+    let mut request = request(
+        "request:integrated-d1-d2-fermentation",
+        R6_PRODUCT_CONVERSION,
+        format!("{ORGANISM}/R6/{GLUCOSE}"),
+        format!("{ORGANISM}/product-inventory/{LACTATE}"),
+    );
+    let mut execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
+    let extent = AmountOfSubstanceMol::new(0.25).unwrap();
+    let input_quantity = MaterialQuantity::Amount(extent);
+    let output_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
+    let transfer = TransformationMaterialTransfer::new_conversion(
+        "r6-glucose",
+        "lactate-product",
+        ORGANISM,
+        ORGANISM,
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(GLUCOSE).unwrap(), 1).unwrap(),
+        input_quantity,
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(LACTATE).unwrap(), 1).unwrap(),
+        output_quantity,
+    ).unwrap();
+    let mol = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
+    let proposal = TransformationProposal::new(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        basis.clone(),
+        input_quantity,
+        vec![transfer],
+        vec![
+            TransformationConstituentBalance::new("C", mol(1.5), mol(1.5)).unwrap(),
+            TransformationConstituentBalance::new("H", mol(3.0), mol(3.0)).unwrap(),
+            TransformationConstituentBalance::new("O", mol(1.5), mol(1.5)).unwrap(),
+        ],
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+        ),
+    ).unwrap();
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:integrated-d1-d2-fermentation").unwrap(),
+        &request,
+        &execution,
+        vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:R6-glucose-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:lactate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Constituent, "change:C-H-O-balance").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:ATP-production").unwrap(),
+        ],
+        vec![
+            "conservation:carbon".into(),
+            "conservation:hydrogen".into(),
+            "conservation:oxygen".into(),
+            "accounting:ATP-yield-per-extent".into(),
+        ],
+        resulting.as_str(),
+        "evidence:integrated-D1-D2-test",
+        "order:integrated-D1-D2-test",
+    ).unwrap();
+
+    fixture.state.commit_r6_product_conversion(
+        &proposal,
+        resulting.clone(),
+        &mut request,
+        &mut execution,
+        transaction,
+    ).unwrap();
+
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Present(glucose_entries) = r6.contents() else {
+        panic!("R6 remains explicitly present after D1 and D2");
+    };
+    let remaining_glucose = glucose_entries.iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE)
+        .expect("D1 glucose inventory remains represented");
+    assert_eq!(remaining_glucose.quantity(), mol(0.375));
+
+    let products = organism.materials().product_inventory().contents();
+    let crate::organism::OrganismProductInventoryContents::Present(products) = products else {
+        panic!("product inventory remains explicitly present");
+    };
+    let lactate = products.iter()
+        .find(|entry| entry.material_id().as_str() == LACTATE)
+        .expect("D2 lactate product is credited");
+    assert_eq!(lactate.quantity(), mol(0.5));
+
+    assert_eq!(
+        organism.materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+    );
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(fixture.state.transactions().transactions().len(), 3);
+    assert_eq!(
+        request.latest_outcome(),
+        Some(crate::request::OperationRequestOutcome::Committed),
+    );
 }
