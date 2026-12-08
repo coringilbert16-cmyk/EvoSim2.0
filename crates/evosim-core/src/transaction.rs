@@ -377,6 +377,7 @@ pub struct Transaction {
     commit_order_reference: String,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
     bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
+    aggregate_pool_transfer: Option<AggregatePoolTransferRecord>,
 }
 
 impl Transaction {
@@ -425,6 +426,7 @@ impl Transaction {
             commit_order_reference,
             phase_volume_effects: Vec::new(),
             bounded_pool_transfer: None,
+            aggregate_pool_transfer: None,
         })
     }
 
@@ -452,6 +454,14 @@ impl Transaction {
     }
     pub fn matches_bounded_pool_transfer(&self, record: &BoundedPoolTransferRecord) -> bool {
         self.bounded_pool_transfer.as_ref() == Some(record)
+    }
+    pub fn aggregate_pool_transfer(&self) -> Option<&AggregatePoolTransferRecord> { self.aggregate_pool_transfer.as_ref() }
+    pub fn with_aggregate_pool_transfer(mut self, record: AggregatePoolTransferRecord) -> Self {
+        self.aggregate_pool_transfer = Some(record);
+        self
+    }
+    pub fn matches_aggregate_pool_transfer(&self, record: &AggregatePoolTransferRecord) -> bool {
+        self.aggregate_pool_transfer.as_ref() == Some(record)
     }
     pub fn with_phase_volume_effects(
         mut self,
@@ -664,6 +674,7 @@ pub enum TransactionError {
     DuplicateTransactionId,
     RequestAlreadyCommitted,
     InvalidBoundedPoolTransferRecord,
+    InvalidAggregatePoolTransferRecord,
 }
 
 impl fmt::Display for TransactionError {
@@ -675,6 +686,7 @@ impl fmt::Display for TransactionError {
             Self::DuplicateTransactionId => f.write_str("transaction identity already exists in this registry"),
             Self::RequestAlreadyCommitted => f.write_str("OperationRequest already has a successful transaction in this registry"),
             Self::InvalidBoundedPoolTransferRecord => f.write_str("bounded-pool transfer record has invalid owner, resource, or accounting references"),
+            Self::InvalidAggregatePoolTransferRecord => f.write_str("aggregate-pool transfer record has invalid owner, resource, or snapshot values"),
         }
     }
 }
