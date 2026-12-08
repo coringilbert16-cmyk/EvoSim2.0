@@ -517,7 +517,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -531,22 +531,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
-    }
-
-    /// Internal entry point for the aggregate-partition coordinator. A
-    /// transaction carrying aggregate partition evidence cannot use ordinary
-    /// commit; only the specialized coordinator may publish it.
-    pub(crate) fn commit_aggregate_partition(
-        &mut self,
-        expected_basis: &SnapshotId,
-        resulting_revision: SnapshotId,
-        candidate_value: S,
-        request: &mut OperationRequest,
-        execution: &mut OperationExecution,
-        transaction: Transaction,
-    ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -559,9 +544,8 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
-        allow_aggregate_partition: bool,
     ) -> Result<(), AtomicCommitError> {
-        if transaction.aggregate_partition().is_some() && !allow_aggregate_partition {
+        if transaction.aggregate_partition().is_some() {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
@@ -782,7 +766,8 @@ mod tests {
             AggregatePartitionRecord::new(
                 "partition:1", "owner:source", "owner:first", "owner:first",
                 mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
-                mass_interval(7.0, 14.0), 0.3, 0.7,
+                mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+                mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
             ),
             Err(TransactionError::InvalidAggregatePartitionRecord),
         );
