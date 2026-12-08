@@ -790,9 +790,9 @@ mod tests {
         identity::{CatalogVersionId, MaterialDefinitionId},
         material::{
             CompositionCharacterization, MaterialConstituentFraction,
-            MaterialDefinition, MaterialMassFraction,
+            MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction,
         },
-        quantity::MassKg,
+        quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity},
     };
 
     fn policy() -> AdaptiveResolutionPolicy {
@@ -1086,6 +1086,26 @@ mod tests {
             pool.propose_mass_refinement(policy, &catalog),
             Err(RefinementError::CurrentResolutionOutsidePolicy),
         );
+    }
+
+    #[test]
+    fn mixed_pool_retains_native_molar_remainder_without_mass_conversion() {
+        let glutamate = MaterialDefinitionId::new("material:l-glutamate").unwrap();
+        let identified = MaterialInventoryEntry::new(
+            glutamate, 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        ).unwrap();
+        let evidence = CompositionEvidence::new(
+            "evidence:molar-mixed-pool", "molar-basis unresolved substrate remainder",
+        ).unwrap();
+        let mixed = MixedResolutionPool::new_with_quantity_remainder(
+            vec![identified],
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+            evidence,
+        ).unwrap();
+        assert_eq!(mixed.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()));
+        assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()));
+        assert!(mixed.has_unresolved_remainder());
+        assert_eq!(mixed.propose_mass_coarsening(policy()), Err(CoarseningError::UnsupportedQuantityBasis));
     }
 
     #[test]
