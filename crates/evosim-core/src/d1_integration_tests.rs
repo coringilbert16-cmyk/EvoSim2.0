@@ -1086,6 +1086,34 @@ fn founder_organism_with_mixed_r6(
     ).unwrap().with_cytosol_state(base.cytosol().unwrap().clone()).unwrap()
 }
 
+fn founder_organism_with_mixed_acquired(
+    profile: &ProfileId,
+    d1_definition: &CapabilityRealizerDefinition,
+    d4_glutamate_definition: &CapabilityRealizerDefinition,
+    d5_glutamate_definition: &CapabilityRealizerDefinition,
+    d5_aspartate_definition: &CapabilityRealizerDefinition,
+    atp_amount: f64,
+) -> OrganismStateAggregate {
+    let base = founder_organism_with_d5_precursors(
+        profile, d1_definition, d4_glutamate_definition,
+        d5_glutamate_definition, d5_aspartate_definition, false, atp_amount,
+    );
+    let mixed = MixedResolutionPool::new(
+        vec![inventory(
+            L_GLUTAMATE,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        )],
+        MassKg::new(1.0).unwrap(),
+        CompositionEvidence::new(
+            "evidence:d4-mixed-acquired-fixture",
+            "identified glutamate coexists with an explicitly quantified unresolved acquired-material remainder",
+        ).unwrap(),
+    ).unwrap();
+    let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Mixed(mixed)).unwrap();
+    let materials = base.materials().with_acquired_material(acquired).unwrap();
+    base.with_materials(materials).unwrap()
+}
+
 fn founder_organism_with_d5_precursors(
     profile: &ProfileId,
     d1_definition: &CapabilityRealizerDefinition,
@@ -1468,19 +1496,23 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
 }
 
 fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false)
+    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false, false)
 }
 
 fn fixture_with_d5_precursors() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false, false)
 }
 
 fn fixture_with_d4_d5_glutamate() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false, false)
 }
 
 fn fixture_with_mixed_r6() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, false)
+}
+
+fn fixture_with_mixed_acquired_d4_d5() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false, true)
 }
 
 fn fixture_with_product_stock_and_atp_and_d5(
@@ -1489,6 +1521,7 @@ fn fixture_with_product_stock_and_atp_and_d5(
     include_d5_glutamate: bool,
     seed_d5_precursors: bool,
     mixed_r6: bool,
+    mixed_acquired: bool,
 ) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
@@ -1538,7 +1571,12 @@ fn fixture_with_product_stock_and_atp_and_d5(
     // Founder registration is itself published through the same versioned
     // state boundary; the D1 proposal is evaluated against the resulting root.
     let mut candidate = state.runtime_state().clone();
-    let founder = if mixed_r6 {
+    let founder = if mixed_acquired {
+        founder_organism_with_mixed_acquired(
+            &profile, &definition, &d4_glutamate_capability_definition(&profile),
+            &d5_definition, &d5_aspartate_capability_definition(&profile), atp_amount,
+        )
+    } else if mixed_r6 {
         founder_organism_with_mixed_r6(&profile, &definition)
     } else if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
@@ -2835,7 +2873,7 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
 
 #[test]
 fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
-    let mut fixture = fixture_with_d4_d5_glutamate();
+    let mut fixture = fixture_with_mixed_acquired_d4_d5();
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
 
@@ -2915,12 +2953,15 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
         fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
         AmountOfSubstanceMol::new(0.9).unwrap(),
     );
-    let AcquiredMaterialContents::Present(acquired_after_d4) = fixture.state.runtime_state()
+    let AcquiredMaterialContents::Mixed(acquired_after_d4) = fixture.state.runtime_state()
         .organisms()[0].materials().acquired_material().contents() else {
-        panic!("D4 acquisition credits acquired-material inventory");
+        panic!("D4 acquisition preserves mixed acquired-material ownership");
     };
-    assert_eq!(acquired_after_d4.len(), 1);
-    assert_eq!(acquired_after_d4[0].material_id().as_str(), L_GLUTAMATE);
+    assert_eq!(acquired_after_d4.identified().len(), 1);
+    assert_eq!(acquired_after_d4.identified()[0].material_id().as_str(), L_GLUTAMATE);
+    assert_eq!(acquired_after_d4.identified()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
+    assert_eq!(acquired_after_d4.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(acquired_after_d4.evidence().source_reference(), "evidence:d4-mixed-acquired-fixture");
     let patch_after_d4 = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
     let remaining_l_glutamate = patch_after_d4.phase_material_inventories().unwrap().iter()
         .find(|entry| entry.material_id().as_str() == L_GLUTAMATE)
@@ -2992,7 +3033,13 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
     assert_eq!(d5_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.transactions().transactions().len(), 3);
     let organism = &fixture.state.runtime_state().organisms()[0];
-    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
+    let AcquiredMaterialContents::Mixed(acquired_after_d5) = organism.materials().acquired_material().contents() else {
+        panic!("D5 consumes only identified glutamate and preserves unresolved acquired remainder");
+    };
+    assert_eq!(acquired_after_d5.identified().len(), 1);
+    assert_eq!(acquired_after_d5.identified()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()));
+    assert_eq!(acquired_after_d5.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(acquired_after_d5.evidence().source_reference(), "evidence:d4-mixed-acquired-fixture");
     let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
         panic!("D5 processing credits D-glutamate product inventory");
     };
