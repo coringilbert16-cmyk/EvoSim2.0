@@ -1992,7 +1992,7 @@ mod tests {
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId, OperationRequestId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, ElementalStoichiometricAmount, HeterogeneousComposition, MaterialCatalog, MaterialComposition, MaterialConstituentFraction, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
-        resolution::{CompositionEvidence, MixedResolutionPool},
+        resolution::{AdaptiveMaterialPool, CompositionEvidence, MixedResolutionPool},
         request::OperationRequestOrigin,
     };
 
