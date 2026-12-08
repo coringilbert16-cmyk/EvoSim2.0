@@ -302,6 +302,7 @@ pub struct ResolutionInformationRecord {
 }
 
 impl ResolutionInformationRecord {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         source_resolution: ResolutionLevel,
         target_resolution: ResolutionLevel,
@@ -1081,7 +1082,13 @@ mod tests {
                     BoundedMassFraction::new(1.0, 1.0).unwrap(),
                 ).unwrap()],
             ).unwrap(),
-            evidence,
+            evidence: evidence.clone(),
+            information: ResolutionInformationRecord::new(
+                ResolutionLevel::AggregatePool, ResolutionLevel::IdentifiedMaterial, 1,
+                zero, CompositionCharacterization::Complete,
+                ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
+                ResolutionInformationEffect::JointCompositionConstraintsPreserved, evidence,
+            ),
         };
         assert_eq!(
             BoundedMixedResolutionPool::from_refinement_proposal(proposal),
