@@ -17,6 +17,7 @@ use crate::{
         StructureId, ProfileId,
     },
     material::MaterialInventoryEntry,
+    resolution::AdaptiveMaterialPool,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
 };
 
@@ -82,6 +83,9 @@ impl InternalResourceType {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ResourcePoolContents {
     Present(Vec<MaterialInventoryEntry>),
+    /// A known aggregate quantity whose exact constituents are represented by
+    /// an evidence-backed adaptive pool rather than guessed inventory entries.
+    Adaptive(AdaptiveMaterialPool),
     ExplicitlyAbsent,
     Unresolved,
 }
@@ -458,13 +462,26 @@ impl OrganismResourceState {
         // in two R-pools, even when the two functional labels differ.
         let mut owners = HashSet::new();
         for pool in &pools {
-            if let ResourcePoolContents::Present(entries) = pool.contents() {
-                for entry in entries {
-                    let key = (entry.material_id().clone(), entry.material_version());
-                    if !owners.insert(key) {
-                        return Err(ResourcePoolError::DuplicateMaterialOwnership);
+            match pool.contents() {
+                ResourcePoolContents::Present(entries) => {
+                    for entry in entries {
+                        let key = (entry.material_id().clone(), entry.material_version());
+                        if !owners.insert(key) {
+                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                        }
                     }
                 }
+                ResourcePoolContents::Adaptive(adaptive) => {
+                    if let Some(composition) = adaptive.composition() {
+                        for constituent in composition.composition().constituents() {
+                            let key = (constituent.material_id().clone(), constituent.material_version());
+                            if !owners.insert(key) {
+                                return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                            }
+                        }
+                    }
+                }
+                ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
             }
         }
 
@@ -562,13 +579,26 @@ impl OrganismMaterialState {
     ) -> Result<Self, ResourcePoolError> {
         let mut owners = HashSet::new();
         for pool in resources.pools() {
-            if let ResourcePoolContents::Present(entries) = pool.contents() {
-                for entry in entries {
-                    let key = (entry.material_id().clone(), entry.material_version());
-                    if !owners.insert(key) {
-                        return Err(ResourcePoolError::DuplicateMaterialOwnership);
+            match pool.contents() {
+                ResourcePoolContents::Present(entries) => {
+                    for entry in entries {
+                        let key = (entry.material_id().clone(), entry.material_version());
+                        if !owners.insert(key) {
+                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                        }
                     }
                 }
+                ResourcePoolContents::Adaptive(adaptive) => {
+                    if let Some(composition) = adaptive.composition() {
+                        for constituent in composition.composition().constituents() {
+                            let key = (constituent.material_id().clone(), constituent.material_version());
+                            if !owners.insert(key) {
+                                return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                            }
+                        }
+                    }
+                }
+                ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
             }
         }
         if let AcquiredMaterialContents::Present(entries) = acquired_material.contents() {
@@ -933,10 +963,20 @@ impl OrganismStructureState {
     ) -> Result<Self, StructureStateError> {
         let mut owners = HashSet::new();
         for pool in materials.resources().pools() {
-            if let ResourcePoolContents::Present(entries) = pool.contents() {
-                for entry in entries {
-                    owners.insert((entry.material_id().clone(), entry.material_version()));
+            match pool.contents() {
+                ResourcePoolContents::Present(entries) => {
+                    for entry in entries {
+                        owners.insert((entry.material_id().clone(), entry.material_version()));
+                    }
                 }
+                ResourcePoolContents::Adaptive(adaptive) => {
+                    if let Some(composition) = adaptive.composition() {
+                        for constituent in composition.composition().constituents() {
+                            owners.insert((constituent.material_id().clone(), constituent.material_version()));
+                        }
+                    }
+                }
+                ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
             }
         }
         if let AcquiredMaterialContents::Present(entries) =
@@ -2119,7 +2159,7 @@ impl OrganismStateAggregate {
                         CytosolStateError::SubstrateNotBackedByR6,
                     ));
                 }
-                ResourcePoolContents::Unresolved => {
+                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => {
                     return Err(OrganismStateAggregateError::InvalidCytosolState(
                         CytosolStateError::R6Unresolved,
                     ));
