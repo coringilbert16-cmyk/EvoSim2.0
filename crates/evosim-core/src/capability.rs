@@ -7,7 +7,7 @@
 
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
-    environment::{Patch, PatchPhaseVolumeBounds},
+    environment::Patch,
     identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval},
@@ -408,7 +408,7 @@ impl PatchBoundExternalFreeSubstrateInterval {
             } else {
                 return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
             }
-        } else if let Some(PatchPhaseVolumeBounds { .. }) = patch.phase_volume_bounds() {
+        } else if patch.phase_volume_bounds().is_some() {
             let aqueous = patch.phase_volume_bounds().unwrap().aqueous();
             let source_min = aqueous.minimum().value();
             let source_max = aqueous.maximum().value();
