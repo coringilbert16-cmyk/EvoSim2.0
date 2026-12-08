@@ -1760,3 +1760,8 @@ Added a negative regression using a valid proof-bound material conversion with a
 ## Adaptive-resolution checkpoint — run-pinned policy and inheritance (2026-12-08)
 
 Added an optional run-level adaptive policy pin to `SimulationConfig`/`SimulationState` and persisted it in `SimulationSnapshot` (schema v3). Added state/process override resolution with monotonic narrowing: children inherit unspecified fields, can narrow bounds/disable transitions, and cannot widen the parent envelope or re-enable disabled transitions. Tests cover run policy retention, nested overrides, rejection of widening, missing policy and snapshot restoration. Exact commit `48decf6ed4829e58882368792b69ada5ea9a96b2` passed CI [48182073445](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182073445), Rust fmt/Clippy/workspace tests and GUI typecheck/build. Remaining ARF-1 work: persist overrides with actual state/process owners and route adaptive operations through this authoritative resolver.
+
+
+## Adaptive-resolution checkpoint — state/process policy ownership (2026-12-08)
+
+Added retained state-level overrides to `SimulationConfig`/`SimulationState` and process-level overrides to `ProcessExecution`. `SimulationState::resolve_adaptive_resolution_policy_for_process` now applies the run pin, then the state override, then the exact process invocation override; every child layer can only narrow bounds or disable transitions. The state override survives snapshot schema v3. Exact code head `87a89803e5a866d807d0507c716184c944f03bb9` passed CI [48182669278](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182669278). Still open: migrate all adaptive operations to consume the resolver and persist/recover process execution history.
