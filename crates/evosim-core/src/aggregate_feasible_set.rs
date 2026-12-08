@@ -454,9 +454,10 @@ fn optimize_simplex(
 mod tests {
     use super::*;
     use crate::{
-        identity::{CatalogVersionId, MaterialDefinitionId},
+        aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateEnergyEffect, AggregateInputDisposition, AggregateOutputDisposition, AggregateFeasibleSetEvidence},
+        identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
-        quantity::{MassKg, MaterialQuantity},
+        quantity::{EnergyJoule, MassKg, MaterialQuantity},
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
             BoundedMassFraction, BoundedMixedResolutionPool, BoundedComposition,
@@ -515,6 +516,49 @@ mod tests {
             .coarsen_to_aggregate()
     }
 
+    fn proposal_from_proof(
+        proof: &AggregateFeasibleSetProof,
+        corrupt_output_quantity: bool,
+    ) -> AggregateChemicalEffectProposal {
+        let inputs = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
+            AggregateChemicalInput::new(
+                format!("input-{index}"), "owner:aggregate-source",
+                material.clone(), *quantity, AggregateInputDisposition::Consumed,
+            ).unwrap()
+        }).collect();
+        let outputs = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
+            let quantity = if corrupt_output_quantity && index == 0 {
+                MaterialQuantityInterval::new(
+                    MaterialQuantity::Mass(MassKg::new(9.0).unwrap()),
+                    MaterialQuantity::Mass(MassKg::new(11.0).unwrap()),
+                ).unwrap()
+            } else {
+                bound.quantity()
+            };
+            AggregateChemicalOutput::new(
+                format!("output-{index}"), "owner:aggregate-product",
+                bound.material().clone(), quantity, bound.disposition(),
+            ).unwrap()
+        }).collect();
+        let definition = AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1, ProfileId::new("profile:test").unwrap(),
+            super::super::aggregate_chemistry::AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let energy = AggregateEnergyEffect::new(
+            EnergyJoule::new(0.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
+            "evidence:neutral-energy",
+        ).unwrap();
+        let evidence = AggregateFeasibleSetEvidence::new(
+            proof.source_evidence().source_reference(),
+            "proof:test",
+            proof.method(),
+        ).unwrap();
+        AggregateChemicalEffectProposal::new(
+            definition, inputs, outputs, energy, Vec::new(), Vec::new(), evidence,
+        ).unwrap()
+    }
+
     fn complete_two_material_composition() -> BoundedComposition {
         BoundedComposition::new(
             CompositionCharacterization::Complete,
@@ -558,6 +602,16 @@ mod tests {
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule_a, rule_b]).unwrap();
         assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 10.0).abs() < 1.0e-9);
         assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 10.0).abs() < 1.0e-9);
+
+        let mismatched = proposal_from_proof(&proof, true);
+        assert_eq!(
+            mismatched.bind_feasible_set_proof(proof.clone()),
+            Err(crate::aggregate_chemistry::AggregateChemicalEffectError::FeasibleSetProofOutputMismatch),
+        );
+
+        let proposal = proposal_from_proof(&proof, false);
+        let bound = proposal.bind_feasible_set_proof(proof).unwrap();
+        assert!(!bound.is_runtime_executable());
     }
 
     #[test]
