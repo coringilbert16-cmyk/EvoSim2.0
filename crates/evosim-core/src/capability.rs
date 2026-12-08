@@ -1418,6 +1418,9 @@ mod tests {
         let gradient = FreeSubstrateGradientState::new(external, internal).unwrap();
         assert!(gradient.is_resolved());
         assert_eq!(gradient.concentration_difference_mol_per_m3(), Some(0.5));
+        let external_interval = gradient.external().concentration_interval_mol_per_m3().unwrap();
+        assert_eq!(external_interval.minimum().value(), 0.5);
+        assert_eq!(external_interval.maximum().value(), 0.5);
     }
 
     #[test]
@@ -1436,6 +1439,7 @@ mod tests {
         ).unwrap();
 
         assert_eq!(state.concentration_mol_per_m3(), None);
+        assert_eq!(state.concentration_interval_mol_per_m3(), None);
     }
 
     #[test]
