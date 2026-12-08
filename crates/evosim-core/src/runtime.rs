@@ -1538,6 +1538,7 @@ impl VersionedState<SimulationRuntimeState> {
     /// Build a three-owner partition candidate against the exact authoritative
     /// revision. The candidate removes the source pool and installs both
     /// complementary bounded destinations; authoritative state is untouched.
+    #[allow(clippy::too_many_arguments)]
     pub fn stage_bounded_resource_pool_partition_candidate(
         &self,
         expected_basis: &SnapshotId,
