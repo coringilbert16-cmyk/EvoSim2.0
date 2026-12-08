@@ -990,3 +990,10 @@ Added SimulationState-level candidate APIs for bounded mass refinement, identifi
 Added an integration test using a real organism adaptive R6 pool. A process override that disables refinement causes the SimulationState candidate API to reject staging with `AdaptiveRefinement(RefinementNotPermitted)` and proves the authoritative runtime remains unchanged. A second process with no additional override successfully stages the same refinement candidate; the candidate contains the refined identified pool while the authoritative state remains unchanged. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
 
 This demonstrates that process-level policy affects actual candidate staging, not just policy calculation. Production call-site migration remains open.
+
+
+## ARF-1 adaptive policy bypass closure — 2026-12-08
+
+The low-level `SimulationRuntimeState` adaptive refinement/coarsening mutation methods and the corresponding `VersionedState` candidate builders are now `pub(crate)`. External callers must use the public SimulationState candidate entry points, which require the exact ProcessExecution and resolve the retained run → state → process policy chain before snapshot-pinned staging. Existing internal tests retain access. Exact code head `5becb26e7245340363a6204e653a6df2c6ae18ea` passed CI [48184339055](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184339055), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
+
+This closes the public API bypass around the new resolver for the four refinement/coarsening operations. Internal crate code still requires audit as new adaptive call sites are added; BCC155 whole-pool transfer and BCC161 partition APIs remain separate because they preserve representation rather than selecting a refinement/coarsening policy.
