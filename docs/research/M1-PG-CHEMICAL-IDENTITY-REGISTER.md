@@ -121,3 +121,10 @@ These reaction classes do not, by themselves, provide a fully balanced ionic equ
 - Barreteau et al. (2008), cytoplasmic steps: https://academic.oup.com/femsre/article/32/2/168/2683919
 - EcoSal Plus (2020), peptidoglycan structure, synthesis and regulation: https://journals.asm.org/doi/full/10.1128/ecosalplus.esp-0010-2020
 
+## BCC144 — production Glm species catalog implementation
+
+The Rust core now has `crates/evosim-core/src/pg_chemistry.rs`, which defines the 12 exact Glm-route participant species as production `MaterialDefinition` records. Each record pins a stable ChEBI identity, formula, formal charge and elemental stoichiometry. The species are not neutral-parent aliases. The module exposes an immutable Glm-only catalog and an explicit extension function that adds these species to an existing production material catalog under a caller-supplied new catalog version. Duplicate material ID/version pairs are rejected; the base catalog is not mutated.
+
+The code includes regression tests for exact identity/formula/charge metadata, exact-version resolution, catalog extension and duplicate rejection. These tests are authored; execution/CI status is tracked separately.
+
+This closes the production material-identity representation gap for the four Glm reactions. It does not yet pin a profile intracellular pH/speciation model, instantiate the combined catalog in a production run configuration, add Glm transformation definitions, or establish finite source/coproduct routes. The module deliberately does not claim reaction execution.
