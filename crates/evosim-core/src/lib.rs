@@ -818,8 +818,27 @@ impl<P: Clone> SimulationState<P> {
                 != crate::transformation::TransformationInputDisposition::Transferred
             || definition.outputs()[0].kind()
                 != crate::transformation::TransformationOutputKind::TransferredMaterial
+            || definition.required_capabilities().is_empty()
         {
             return Err(TransformationExecutionCommitError::D4ProposalMismatch);
+        }
+        // A D4 transport realizer must explicitly accept this exact material
+        // version and have an execution-ready response law. A capability name
+        // or machinery instance alone is not substrate compatibility evidence.
+        for (capability_id, capability_version) in definition.required_capabilities() {
+            let capability = profile.resolve_capability(capability_id, *capability_version)
+                .ok_or(TransformationExecutionCommitError::D4ProposalMismatch)?;
+            let accepts_material = capability.accepted_substrates().value()
+                .is_some_and(|substrates| substrates.iter().any(|substrate| {
+                    substrate.material_id() == source_match.material_id()
+                        && substrate.material_version() == source_match.material_version()
+                }));
+            if !capability.accepted_substrates().is_execution_ready()
+                || !capability.response_law().is_execution_ready()
+                || !accepts_material
+            {
+                return Err(TransformationExecutionCommitError::D4ProposalMismatch);
+            }
         }
 
         self.commit_transformation(
