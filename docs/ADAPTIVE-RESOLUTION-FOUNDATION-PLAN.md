@@ -2,7 +2,7 @@
 
 **Status:** User-approved project direction; implementation foundation not yet complete.  
 **Active branch:** `implementation/step-0-foundation`  
-**Authority:** EvoSim2.0 tldraw planning board; this document is the durable engineering plan and acceptance checklist.  
+**Authority:** EvoSim2.0 tldraw planning board; this document is the durable engineering plan and acceptance checklist. **Execution checklist:** [GitHub Issue #14](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/14).  
 **Scope:** General biological simulation foundation. Prokaryotic biology remains the first organism configuration, not the universal model of life.
 
 ## 1. Decision and sequencing
