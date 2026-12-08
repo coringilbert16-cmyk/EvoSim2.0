@@ -583,6 +583,65 @@ impl FreeSubstrateGradientState {
     }
 }
 
+/// Direction of an interval-valued concentration gradient. Concentration
+/// is descriptive evidence only; this classification does not authorize D1
+/// transport, which still requires profile-owned activity and response laws.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConcentrationGradientDirection {
+    DefinitelyInward,
+    DefinitelyOutward,
+    ExactNoGradient,
+    Indeterminate,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FreeSubstrateConcentrationIntervalGradient {
+    external: CompartmentFreeSubstrateIntervalState,
+    internal: CompartmentFreeSubstrateIntervalState,
+}
+
+impl FreeSubstrateConcentrationIntervalGradient {
+    pub fn new(
+        external: CompartmentFreeSubstrateIntervalState,
+        internal: CompartmentFreeSubstrateIntervalState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if external.compartment() != SubstrateCompartment::ExternalAqueous
+            || internal.compartment() != SubstrateCompartment::InternalCytosol {
+            return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
+        }
+        if external.profile_id() != internal.profile_id() {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if external.material_id() != internal.material_id()
+            || external.material_version() != internal.material_version() {
+            return Err(CapabilityDefinitionError::FreeSubstrateIdentityMismatch);
+        }
+        Ok(Self { external, internal })
+    }
+
+    pub fn external(&self) -> &CompartmentFreeSubstrateIntervalState { &self.external }
+    pub fn internal(&self) -> &CompartmentFreeSubstrateIntervalState { &self.internal }
+
+    pub fn direction(&self) -> Option<ConcentrationGradientDirection> {
+        let external = self.external.concentration_interval()?;
+        let internal = self.internal.concentration_interval()?;
+        let external_min = external.minimum().value();
+        let external_max = external.maximum().value();
+        let internal_min = internal.minimum().value();
+        let internal_max = internal.maximum().value();
+        Some(if external_min > internal_max {
+            ConcentrationGradientDirection::DefinitelyInward
+        } else if external_max < internal_min {
+            ConcentrationGradientDirection::DefinitelyOutward
+        } else if external_min == external_max && internal_min == internal_max
+            && external_min == internal_min {
+            ConcentrationGradientDirection::ExactNoGradient
+        } else {
+            ConcentrationGradientDirection::Indeterminate
+        })
+    }
+}
+
 /// Profile-pinned chemical-activity evidence for one substrate in the
 /// external aqueous and internal cytosol compartments. Activities are
 /// dimensionless relative to the source-defined standard state.
