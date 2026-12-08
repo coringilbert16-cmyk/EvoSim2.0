@@ -1803,3 +1803,8 @@ A proof-carrying exact derived-composition path now exists for one-to-one, bijec
 ## BCC162 status update — exact output-pool materialization (2026-12-08)
 
 An exact proof-derived output composition can now be materialized as a persistent bounded mixed-resolution pool. The constructor accepts only the verifier-created exact-derived type and preserves total, fractions, joint constraints, characterization, unknown remainder and provenance. Complete and partial cases are tested. Exact commit `02e85213a682da8417f3f36d283b8e215a5485e1` passed push and pull-request CI 48170212877 and 48170230332. No authoritative runtime inventory has yet been mutated; operation authorization, stock validation, complete side-effect staging and atomic rollback remain unresolved. M1 remains paused.
+
+
+## BCC162 status update — profile authorization and candidate staging (2026-12-08)
+
+Aggregate chemical operation definitions are now registered and resolved through exact profile/definition versions; cross-profile and duplicate definitions fail closed. A narrow VersionedState candidate path validates proof source snapshot, exact material-catalog version, profile-owned definition, point-valued mass inputs/outputs, neutral energy, no cofactor/phase-volume effects, and a single organism R-pool output. It debits consumed inputs on a clone and installs a proof-derived bounded pool, retaining joint composition and unknown remainder. CI passed on commits 2934994a (run 48171183415) and 6306123f (run 48171836136). Candidate is not yet committed; run-pin source integration, complete side-effect validation, aggregate transaction record/atomic commit, and rollback/stale-race tests remain open. M1 remains paused.
