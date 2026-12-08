@@ -2946,6 +2946,103 @@ mod tests {
     }
 
     #[test]
+    fn bounded_pool_partition_commit_publishes_all_three_owners_and_typed_evidence_once() {
+        use crate::{
+            material::CompositionCharacterization,
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
+            transaction::{AggregatePartitionRecord, CommitScopeReference, StateChangeReference},
+        };
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap()).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new("fixture:bcc161-commit", "atomic three-owner partition").unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        runtime.stage_bounded_resource_pool_refinement(
+            &organism_id, InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(), &composition, evidence, &catalog,
+        ).unwrap();
+        let basis = SnapshotId::new("snapshot:bcc161-partition-before").unwrap();
+        let resulting = SnapshotId::new("snapshot:bcc161-partition-after").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime);
+        let (candidate, first, second) = versioned.stage_bounded_resource_pool_partition_candidate(
+            &basis, &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            "partition:bcc161-commit-01", 0.3,
+        ).unwrap();
+        let lineage = first.partition_lineage().unwrap();
+        let profile_id = ProfileId::new("profile:bcc161-test").unwrap();
+        let record = AggregatePartitionRecord::new(
+            "partition:bcc161-commit-01", "transform:aggregate-partition", "v1",
+            profile_id.as_str(),
+            "organism:1/R6", "organism:1/R2", "organism:1/R3",
+            lineage.source_total(), first.source_total(), second.source_total(),
+            lineage.source_unresolved_remainder(), first.unresolved_remainder(),
+            second.unresolved_remainder(), lineage.first_fraction(), lineage.second_fraction(),
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:bcc161-partition").unwrap(),
+            TransformationDefinitionId::new("transform:aggregate-partition").unwrap(), "v1",
+            OperationRequestOrigin::External { context: "aggregate partition commit test".to_owned() },
+            vec!["organism:1/R6".to_owned()],
+            vec!["organism:1/R2".to_owned(), "organism:1/R3".to_owned()],
+        ).unwrap();
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:bcc161-partition").unwrap(),
+            request.id().clone(), None, basis.as_str(),
+        ).unwrap();
+        let partition_id = "partition:bcc161-commit-01";
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:bcc161-partition").unwrap(),
+            &request, &execution,
+            vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
+            basis.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{partition_id}:source-debit")).unwrap(),
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{partition_id}:first-credit")).unwrap(),
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{partition_id}:second-credit")).unwrap(),
+            ],
+            vec![format!("conservation:aggregate-partition:{partition_id}")],
+            resulting.as_str(), "evidence:bcc161-partition", "order:bcc161-partition",
+        ).unwrap().with_aggregate_partition(record);
+        versioned.commit_bounded_resource_pool_partition_candidate(
+            &basis, resulting.clone(), candidate, &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            &profile_id, &mut request, &mut execution, transaction,
+        ).unwrap();
+        assert_eq!(versioned.revision(), &resulting);
+        assert!(matches!(
+            versioned.value().organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ));
+        assert!(matches!(
+            versioned.value().organisms()[0].materials().resources()
+                .pool(InternalResourceType::AminoAcidBuildingBlocks).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+        assert!(matches!(
+            versioned.value().organisms()[0].materials().resources()
+                .pool(InternalResourceType::FunctionalProteins).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+        assert_eq!(request.outcome_history().len(), 1);
+        assert_eq!(execution.events().len(), 1);
+    }
+
+    #[test]
     fn typed_bounded_pool_transfer_commit_is_atomic_and_preserves_exact_pool_record() {
         use crate::{
             material::CompositionCharacterization,
