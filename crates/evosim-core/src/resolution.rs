@@ -557,6 +557,14 @@ impl BoundedAggregatePool {
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+    pub fn partition_lineage(&self) -> Option<&BoundedAggregatePartitionLineage> { self.partition_lineage.as_deref() }
+    pub const fn partition_side(&self) -> Option<BoundedAggregatePartitionSide> { self.partition_side }
+    pub fn shares_partition_lineage_with(&self, other: &Self) -> bool {
+        match (&self.partition_lineage, &other.partition_lineage) {
+            (Some(first), Some(second)) => Arc::ptr_eq(first, second),
+            _ => false,
+        }
+    }
 }
 
 /// A resource pool with identified material entries plus a separately
