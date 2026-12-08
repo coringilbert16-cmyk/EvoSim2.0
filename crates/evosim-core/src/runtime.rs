@@ -11,8 +11,9 @@ use crate::{
     d3::{D3ContractError, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
-    identity::{MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId},
+    identity::{CatalogVersionId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
+    profile::ProfileCatalog,
     organism::{
         AcquiredMaterialContents, AcquiredMaterialInventory, FunctionalMachineryClass,
         FunctionalMachineryContents, FunctionalRealizerCondition, CytosolStateError,
@@ -1467,7 +1468,9 @@ impl VersionedState<SimulationRuntimeState> {
         source: InternalResourceType,
         first_destination: InternalResourceType,
         second_destination: InternalResourceType,
-        profile_id: &ProfileId,
+        profile_catalog: &ProfileCatalog,
+        expected_catalog_version: &CatalogVersionId,
+        profile_version: u32,
         request: &mut OperationRequest,
         execution: &mut OperationExecution,
         transaction: Transaction,
@@ -1484,12 +1487,28 @@ impl VersionedState<SimulationRuntimeState> {
             || record.second_destination_owner_reference() != second_owner
             || record.definition_id() != transaction.definition_id().as_str()
             || record.definition_version() != transaction.definition_version()
-            || record.profile_id() != profile_id.as_str()
             || request.input_references() != [source_owner.clone()]
             || request.target_references() != [first_owner.clone(), second_owner.clone()]
             || !transaction.matches_aggregate_partition(record)
         {
             return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+        if profile_catalog.catalog_version() != expected_catalog_version {
+            return Err(BoundedPoolPartitionCommitError::ProfileCatalogNotRetained);
+        }
+        let profile_id = ProfileId::new(record.profile_id())
+            .map_err(|_| BoundedPoolPartitionCommitError::ProfileMismatch)?;
+        let profile = profile_catalog.resolve_profile(&profile_id, profile_version)
+            .ok_or(BoundedPoolPartitionCommitError::ProfileVersionNotPinned)?;
+        let definition_id = crate::identity::TransformationDefinitionId::new(record.definition_id())
+            .map_err(|_| BoundedPoolPartitionCommitError::DefinitionMismatch)?;
+        let definition = profile.resolve_transformation(&definition_id, record.definition_version())
+            .ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
+        if definition.id() != transaction.definition_id()
+            || definition.version_label() != transaction.definition_version()
+            || definition.profile_id() != &profile_id
+        {
+            return Err(BoundedPoolPartitionCommitError::TransformationDefinitionNotInRunProfile);
         }
         if transaction.commit_scope().len() != 1
             || !transaction.commit_scope().iter().any(|scope| {
