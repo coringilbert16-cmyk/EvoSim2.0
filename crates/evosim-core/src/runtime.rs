@@ -2751,6 +2751,31 @@ mod tests {
         assert_eq!(versioned.value(), &before);
         assert!(versioned.transactions().transactions().is_empty());
         let valid_transaction = make_transaction(&request, &execution, true);
+        let mut wrong_source_state = versioned.clone();
+        let mut wrong_source_request = request.clone();
+        let mut wrong_source_execution = execution.clone();
+        assert_eq!(
+            wrong_source_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::StoredCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut wrong_source_request, &mut wrong_source_execution,
+                make_transaction(&wrong_source_request, &wrong_source_execution, true),
+            ),
+            Err(BoundedPoolTransferCommitError::TypedRecordMismatch),
+        );
+        let mut wrong_destination_state = versioned.clone();
+        let mut wrong_destination_request = request.clone();
+        let mut wrong_destination_execution = execution.clone();
+        let wrong_destination_transaction = make_transaction(&wrong_destination_request, &wrong_destination_execution, true);
+        assert_eq!(
+            wrong_destination_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::StructuralCarbohydrates,
+                &mut wrong_destination_request, &mut wrong_destination_execution,
+                wrong_destination_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::TypedRecordMismatch),
+        );
         let mut bypass_state = versioned.clone();
         let mut bypass_request = request.clone();
         let mut bypass_execution = execution.clone();
