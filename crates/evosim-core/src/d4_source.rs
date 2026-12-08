@@ -253,6 +253,56 @@ mod tests {
     }
 
     #[test]
+    fn refuses_to_infer_aqueous_stock_without_a_complete_phase_partition() {
+        let id = material();
+        let patch_without_phase_ledger = Patch::new(
+            crate::identity::PatchId::new("patch:d4-unpartitioned").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                id, 1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(),
+                PhValue::new(7.0).unwrap(), None,
+            ),
+        ).unwrap();
+
+        assert_eq!(
+            D4AqueousSourceMatch::derive(&patch_without_phase_ledger, &deficit(0.5)),
+            Err(D4AqueousSourceError::AqueousPhaseInventoryUnavailable),
+        );
+    }
+
+    #[test]
+    fn does_not_match_a_different_material_catalog_version() {
+        let id = material();
+        let base = Patch::new(
+            crate::identity::PatchId::new("patch:d4-versioned").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                id.clone(), 2,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(),
+                PhValue::new(7.0).unwrap(), None,
+            ),
+        ).unwrap();
+        let patch = base.with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                id, 2, PatchMaterialPhase::Aqueous,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            ).unwrap(),
+        ]).unwrap();
+
+        assert_eq!(
+            D4AqueousSourceMatch::derive(&patch, &deficit(0.5)),
+            Err(D4AqueousSourceError::ExactMaterialNotPresentInAqueousPhase),
+        );
+    }
+
+    #[test]
     fn mineral_stock_does_not_count_as_aqueous_source() {
         let matched = D4AqueousSourceMatch::derive(&patch(0.0, 1.0), &deficit(0.5)).unwrap();
         assert_eq!(matched.aqueous_stock().value(), 0.0);
