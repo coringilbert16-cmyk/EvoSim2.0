@@ -1624,3 +1624,13 @@ M1 has substantial reusable foundations and biological transaction work. Adaptiv
 5. Resume remaining M1 biological pathway closure on the generalized foundation; then benchmark population scaling.
 
 The approved mDAP choice (BCC145) remains a profile-owned decision for the later M1 pathway phase. BCC146 is dependency research, not the current implementation target. No M1 viability claim is made.
+
+
+## BCC149 — generic quantity and uncertainty primitives (2026-12-08)
+
+Implemented on `implementation/step-0-foundation`:
+- `MaterialQuantity::checked_scale_fraction` preserves amount/mass/count basis during fractional allocation and rejects non-integral discrete counts.
+- `MaterialQuantityInterval` stores closed absolute-quantity uncertainty bounds and rejects inverted intervals or incompatible bases.
+- Focused unit tests cover all supported bases, invalid fractions, count integrality and interval ordering.
+
+This closes a small generic quantity primitive gap, not the adaptive-composition gate. Heterogeneous composition and refinement/coarsening remain mass-basis; uncertainty propagation/information-loss semantics and transaction-ledger integration remain open. Continue with those semantics before broadening organism-specific M1 chemistry. Existing D1–D5 implementations remain preserved regression fixtures; the next pathway migration must consume the generalized contracts rather than bypass them.
