@@ -10,8 +10,7 @@ use crate::{
     identity::{ProfileId, TransformationDefinitionId},
     organism::MaterialDefinitionReference,
     quantity::{
-        AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, MaterialQuantityBasis,
-        MaterialQuantityInterval,
+        EnergyJoule, MaterialQuantity, MaterialQuantityInterval,
     },
     transformation::{
         TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect,
@@ -292,12 +291,6 @@ impl AggregateChemicalEffectProposal {
                 return Err(AggregateChemicalEffectError::DuplicateOutputPort);
             }
         }
-        let input_basis = inputs[0].quantity().minimum().basis();
-        if inputs.iter().any(|effect| effect.quantity().minimum().basis() != input_basis)
-            || outputs.iter().any(|effect| effect.quantity().minimum().basis() != input_basis)
-        {
-            return Err(AggregateChemicalEffectError::IncompatibleMaterialQuantityBasis);
-        }
         if cofactors.iter().any(|effect| effect.quantity().minimum().basis()
             != effect.quantity().maximum().basis())
         {
@@ -333,7 +326,6 @@ pub enum AggregateChemicalEffectError {
     MissingMaterialDisposition,
     DuplicateInputPort,
     DuplicateOutputPort,
-    IncompatibleMaterialQuantityBasis,
     IncompatibleCofactorQuantityBasis,
     UnresolvedPhaseVolumeEffect,
     UnsupportedEnergyBasis,
