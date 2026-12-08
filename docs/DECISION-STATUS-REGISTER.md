@@ -1808,3 +1808,8 @@ An exact proof-derived output composition can now be materialized as a persisten
 ## BCC162 status update — profile authorization and candidate staging (2026-12-08)
 
 Aggregate chemical operation definitions are now registered and resolved through exact profile/definition versions; cross-profile and duplicate definitions fail closed. A narrow VersionedState candidate path validates proof source snapshot, exact material-catalog version, profile-owned definition, point-valued mass inputs/outputs, neutral energy, no cofactor/phase-volume effects, and a single organism R-pool output. It debits consumed inputs on a clone and installs a proof-derived bounded pool, retaining joint composition and unknown remainder. CI passed on commits 2934994a (run 48171183415) and 6306123f (run 48171836136). Candidate is not yet committed; run-pin source integration, complete side-effect validation, aggregate transaction record/atomic commit, and rollback/stale-race tests remain open. M1 remains paused.
+
+
+## BCC162 status update — end-to-end candidate proof (2026-12-08)
+
+End-to-end candidate staging is now tested for an exact environmental source to organism R6 bounded-pool conversion. The test proves source mass is debited only on the candidate, output pool retains its exact joint composition, and original runtime remains unchanged. Debits derive from exact source simplex fractions and total, not widened LP marginal projections. CI passed on `67d47bf5ceffe84fe2943e07814b17b164593c49` (48172761256). Still not published: run-pinned configuration integration, aggregate transaction/commit coordinator, rollback and stale-race/multi-owner tests remain required. M1 remains paused.
