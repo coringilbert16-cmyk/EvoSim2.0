@@ -498,7 +498,7 @@ fn d5_aspartate_transformation_definition(profile: &ProfileId) -> Transformation
         1,
         profile.clone(),
         TransformationFunctionalCategory::BreakdownAndConversion,
-        "Convert acquired L-aspartate to the D-aspartate precursor required by the selected PG bridge chemistry.",
+        "Convert acquired L-aspartate to D-aspartate in a profile-scoped racemization fixture. This product is not treated as meso-diaminopimelate or as a universal peptidoglycan precursor.",
         vec![TransformationInputPort::new(
             "l-aspartate-in", TransformationAccountingLocation::OrganismAcquiredMaterial,
             l_aspartate, MaterialQuantityBasis::AmountOfSubstance, true,
