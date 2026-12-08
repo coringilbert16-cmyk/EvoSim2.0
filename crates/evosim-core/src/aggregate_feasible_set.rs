@@ -1,0 +1,642 @@
+//! Complete-feasible-set verification for aggregate-native material conversion.
+//!
+//! This module proves a narrow, explicit contract: every identified source
+//! constituent is mapped to version-pinned output materials; each source's
+//! mass and directly characterized elemental mass composition are conserved;
+//! all output bounds are optimized over the shared composition simplex; and
+//! an unidentified remainder is carried through unchanged.
+//!
+//! It does not authorize runtime execution, infer chemistry, convert quantity
+//! bases, or infer elemental composition from molecular stoichiometry.
+
+use std::{cmp::Ordering, collections::{BTreeMap, HashSet}};
+
+use crate::{
+    material::{
+        CompositionCharacterization, MaterialCatalog, MaterialComposition,
+    },
+    organism::MaterialDefinitionReference,
+    quantity::{MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
+    resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence},
+};
+
+const CONSERVATION_TOLERANCE: f64 = 1.0e-9;
+const FEASIBILITY_TOLERANCE: f64 = 1.0e-12;
+const EXTREMA_ROUNDING_ULPS: f64 = 64.0;
+
+/// One material output of a source constituent, expressed as kg output per
+/// kg source. Every output remains a separately identified material and
+/// disposition; waste and residuals are not silently discarded.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateChemicalYield {
+    material: MaterialDefinitionReference,
+    mass_yield_per_unit_source: f64,
+    disposition: super::aggregate_chemistry::AggregateOutputDisposition,
+}
+
+impl AggregateChemicalYield {
+    pub fn new(
+        material: MaterialDefinitionReference,
+        mass_yield_per_unit_source: f64,
+        disposition: super::aggregate_chemistry::AggregateOutputDisposition,
+    ) -> Result<Self, AggregateFeasibleSetError> {
+        if !mass_yield_per_unit_source.is_finite()
+            || mass_yield_per_unit_source <= 0.0
+            || mass_yield_per_unit_source > 1.0
+        {
+            return Err(AggregateFeasibleSetError::InvalidYield);
+        }
+        Ok(Self { material, mass_yield_per_unit_source, disposition })
+    }
+
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn mass_yield_per_unit_source(&self) -> f64 { self.mass_yield_per_unit_source }
+    pub const fn disposition(&self) -> super::aggregate_chemistry::AggregateOutputDisposition {
+        self.disposition
+    }
+}
+
+/// Complete per-constituent mapping. A rule is valid only when all of the
+/// source mass is assigned to explicit, identified outputs.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateConstituentTransformation {
+    source: MaterialDefinitionReference,
+    outputs: Vec<AggregateChemicalYield>,
+}
+
+impl AggregateConstituentTransformation {
+    pub fn new(
+        source: MaterialDefinitionReference,
+        outputs: Vec<AggregateChemicalYield>,
+    ) -> Result<Self, AggregateFeasibleSetError> {
+        if outputs.is_empty() {
+            return Err(AggregateFeasibleSetError::MissingOutputDisposition);
+        }
+        for (index, output) in outputs.iter().enumerate() {
+            if outputs[..index].iter().any(|prior| prior.material() == output.material()) {
+                return Err(AggregateFeasibleSetError::DuplicateOutputMaterial);
+            }
+        }
+        let total_yield: f64 = outputs.iter()
+            .map(AggregateChemicalYield::mass_yield_per_unit_source)
+            .sum();
+        if !total_yield.is_finite()
+            || (total_yield - 1.0).abs() > CONSERVATION_TOLERANCE
+        {
+            return Err(AggregateFeasibleSetError::MassNotConserved);
+        }
+        Ok(Self { source, outputs })
+    }
+
+    pub fn source(&self) -> &MaterialDefinitionReference { &self.source }
+    pub fn outputs(&self) -> &[AggregateChemicalYield] { &self.outputs }
+}
+
+/// One projection of an output material over the entire joint feasible set.
+/// It is not an independently spendable allocation; the proof retains the
+/// source simplex and all per-constituent mappings.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateChemicalOutputBound {
+    material: MaterialDefinitionReference,
+    disposition: super::aggregate_chemistry::AggregateOutputDisposition,
+    quantity: MaterialQuantityInterval,
+}
+
+impl AggregateChemicalOutputBound {
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn disposition(&self) -> super::aggregate_chemistry::AggregateOutputDisposition {
+        self.disposition
+    }
+    pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
+}
+
+/// A verifier-created proof record. Its fields are private and there is no
+/// public constructor: callers cannot turn descriptive evidence into proof.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateFeasibleSetProof {
+    source_total: MaterialQuantityInterval,
+    source_composition: BoundedComposition,
+    source_evidence: CompositionEvidence,
+    input_bounds: Vec<(MaterialDefinitionReference, MaterialQuantityInterval)>,
+    output_bounds: Vec<AggregateChemicalOutputBound>,
+    unresolved_remainder: MaterialQuantityInterval,
+    transformations: Vec<AggregateConstituentTransformation>,
+    method: &'static str,
+}
+
+impl AggregateFeasibleSetProof {
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub fn source_composition(&self) -> &BoundedComposition { &self.source_composition }
+    pub fn source_evidence(&self) -> &CompositionEvidence { &self.source_evidence }
+    pub fn input_bounds(&self) -> &[(MaterialDefinitionReference, MaterialQuantityInterval)] {
+        &self.input_bounds
+    }
+    pub fn output_bounds(&self) -> &[AggregateChemicalOutputBound] { &self.output_bounds }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval {
+        self.unresolved_remainder
+    }
+    pub fn transformations(&self) -> &[AggregateConstituentTransformation] {
+        &self.transformations
+    }
+    pub const fn method(&self) -> &'static str { self.method }
+}
+
+/// Fail-closed reasons for rejecting an aggregate mapping.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateFeasibleSetError {
+    UnsupportedQuantityBasis,
+    InconsistentPoolComposition,
+    InfeasibleJointComposition,
+    MissingConstituentRule,
+    ExtraneousConstituentRule,
+    DuplicateConstituentRule,
+    MissingOutputDisposition,
+    DuplicateOutputMaterial,
+    InvalidYield,
+    MassNotConserved,
+    UnknownMaterialDefinition,
+    MissingElementalMassComposition,
+    UnsupportedMaterialComposition,
+    ElementalMassNotConserved,
+    Quantity(QuantityError),
+}
+
+impl From<QuantityError> for AggregateFeasibleSetError {
+    fn from(error: QuantityError) -> Self { Self::Quantity(error) }
+}
+
+/// Verify an aggregate conversion across every composition represented by
+/// the pool's joint bounded simplex.
+///
+/// The operation is applied only to identified constituents. The unidentified
+/// remainder is preserved exactly and is never assigned an identity or used
+/// as a reaction input. All material quantities in this verifier are mass
+/// basis; no mass/mole/count conversion is inferred.
+pub fn verify_aggregate_feasible_set(
+    pool: &BoundedAggregatePool,
+    catalog: &MaterialCatalog,
+    transformations: &[AggregateConstituentTransformation],
+) -> Result<AggregateFeasibleSetProof, AggregateFeasibleSetError> {
+    if pool.total().minimum().basis() != MaterialQuantityBasis::Mass
+        || pool.total().maximum().basis() != MaterialQuantityBasis::Mass
+        || pool.unresolved_remainder().minimum().basis() != MaterialQuantityBasis::Mass
+        || pool.unresolved_remainder().maximum().basis() != MaterialQuantityBasis::Mass
+    {
+        return Err(AggregateFeasibleSetError::UnsupportedQuantityBasis);
+    }
+
+    let composition = pool.joint_composition();
+    if composition.characterization() != pool.characterization()
+        || composition.constituents().len() != pool.identified_constituent_count()
+    {
+        return Err(AggregateFeasibleSetError::InconsistentPoolComposition);
+    }
+
+    let remainder_fraction = composition.unresolved_remainder_fraction()
+        .map_err(|_| AggregateFeasibleSetError::InfeasibleJointComposition)?;
+    let expected_remainder = pool.total().checked_scale_fraction_interval(
+        remainder_fraction.minimum(), remainder_fraction.maximum(),
+    )?;
+    if expected_remainder != pool.unresolved_remainder() {
+        return Err(AggregateFeasibleSetError::InconsistentPoolComposition);
+    }
+
+    if transformations.len() != composition.constituents().len() {
+        return Err(AggregateFeasibleSetError::MissingConstituentRule);
+    }
+
+    for (index, rule) in transformations.iter().enumerate() {
+        if transformations[..index].iter().any(|prior| prior.source() == rule.source()) {
+            return Err(AggregateFeasibleSetError::DuplicateConstituentRule);
+        }
+        let matching = composition.constituents().iter().any(|constituent| {
+            constituent.material_id() == rule.source().material_id()
+                && constituent.material_version() == rule.source().material_version()
+        });
+        if !matching {
+            return Err(AggregateFeasibleSetError::ExtraneousConstituentRule);
+        }
+    }
+
+    let mut input_bounds = Vec::with_capacity(composition.constituents().len());
+    for constituent in composition.constituents() {
+        let source = MaterialDefinitionReference::new(
+            constituent.material_id().clone(), constituent.material_version(),
+        ).map_err(|_| AggregateFeasibleSetError::UnknownMaterialDefinition)?;
+        let rule = transformations.iter().find(|rule| rule.source() == &source)
+            .ok_or(AggregateFeasibleSetError::MissingConstituentRule)?;
+
+        let source_elements = elemental_mass_fractions(catalog, &source)?;
+        verify_elemental_conservation(catalog, rule, source_elements)?;
+
+        let coefficients: Vec<f64> = composition.constituents().iter().map(|candidate| {
+            if candidate.material_id() == source.material_id()
+                && candidate.material_version() == source.material_version() { 1.0 } else { 0.0 }
+        }).collect();
+        let (minimum, maximum) = optimize_joint_fraction(composition, &coefficients, 0.0)?;
+        let quantity = pool.total().checked_scale_fraction_interval(minimum, maximum)?;
+        input_bounds.push((source, quantity));
+    }
+
+    let mut output_keys: Vec<(MaterialDefinitionReference, super::aggregate_chemistry::AggregateOutputDisposition)> = Vec::new();
+    for rule in transformations {
+        for output in rule.outputs() {
+            let key = (output.material().clone(), output.disposition());
+            if !output_keys.iter().any(|existing| existing == &key) {
+                output_keys.push(key);
+            }
+        }
+    }
+
+    let mut output_bounds = Vec::with_capacity(output_keys.len());
+    for (material, disposition) in output_keys {
+        let coefficients: Vec<f64> = composition.constituents().iter().map(|constituent| {
+            let source = MaterialDefinitionReference::new(
+                constituent.material_id().clone(), constituent.material_version(),
+            ).ok();
+            source.and_then(|source| transformations.iter().find(|rule| rule.source() == &source))
+                .and_then(|rule| rule.outputs().iter().find(|output| {
+                    output.material() == &material && output.disposition() == disposition
+                }))
+                .map_or(0.0, AggregateChemicalYield::mass_yield_per_unit_source)
+        }).collect();
+        let (minimum, maximum) = optimize_joint_fraction(composition, &coefficients, 0.0)?;
+        let quantity = pool.total().checked_scale_fraction_interval(minimum, maximum)?;
+        output_bounds.push(AggregateChemicalOutputBound { material, disposition, quantity });
+    }
+
+    Ok(AggregateFeasibleSetProof {
+        source_total: pool.total(),
+        source_composition: composition.clone(),
+        source_evidence: pool.evidence().clone(),
+        input_bounds,
+        output_bounds,
+        unresolved_remainder: pool.unresolved_remainder(),
+        transformations: transformations.to_vec(),
+        method: "bounded-simplex-linear-extrema-with-elemental-mass-balance-v1",
+    })
+}
+
+/// Resolve only directly characterized elemental mass composition. Missing
+/// metadata or heterogeneous/unsupported forms reject the conversion; no
+/// molecular weights or elemental fractions are inferred.
+fn elemental_mass_fractions(
+    catalog: &MaterialCatalog,
+    material: &MaterialDefinitionReference,
+) -> Result<BTreeMap<String, f64>, AggregateFeasibleSetError> {
+    expand_elemental_mass_fractions(catalog, material, &mut HashSet::new())
+}
+
+fn expand_elemental_mass_fractions(
+    catalog: &MaterialCatalog,
+    material: &MaterialDefinitionReference,
+    active: &mut HashSet<(crate::identity::MaterialDefinitionId, u32)>,
+) -> Result<BTreeMap<String, f64>, AggregateFeasibleSetError> {
+    let key = (material.material_id().clone(), material.material_version());
+    if !active.insert(key.clone()) {
+        return Err(AggregateFeasibleSetError::UnsupportedMaterialComposition);
+    }
+    let result = (|| {
+        let definition = catalog.resolve_definition(material.material_id(), material.material_version())
+            .ok_or(AggregateFeasibleSetError::UnknownMaterialDefinition)?;
+        match definition.composition() {
+            Some(MaterialComposition::ChemicallyDefined(chemical)) => {
+                let composition = chemical.elemental_mass_composition()
+                    .ok_or(AggregateFeasibleSetError::MissingElementalMassComposition)?;
+                Ok(composition.fractions().iter().map(|entry| {
+                    (entry.element_symbol().to_owned(), entry.mass_fraction().value())
+                }).collect())
+            }
+            Some(MaterialComposition::Heterogeneous(composition))
+                if composition.characterization() == CompositionCharacterization::Complete => {
+                    let mut totals = BTreeMap::new();
+                    for constituent in composition.constituents() {
+                        let child = MaterialDefinitionReference::new(
+                            constituent.material_id().clone(), constituent.material_version(),
+                        ).map_err(|_| AggregateFeasibleSetError::UnknownMaterialDefinition)?;
+                        let child_elements = expand_elemental_mass_fractions(catalog, &child, active)?;
+                        let mass_fraction = constituent.mass_fraction().value();
+                        for (symbol, fraction) in child_elements {
+                            *totals.entry(symbol).or_insert(0.0) += mass_fraction * fraction;
+                        }
+                    }
+                    Ok(totals)
+                }
+            Some(MaterialComposition::Heterogeneous(_)) =>
+                Err(AggregateFeasibleSetError::UnsupportedMaterialComposition),
+            None => Err(AggregateFeasibleSetError::MissingElementalMassComposition),
+        }
+    })();
+    active.remove(&key);
+    result
+}
+
+fn verify_elemental_conservation(
+    catalog: &MaterialCatalog,
+    rule: &AggregateConstituentTransformation,
+    source_elements: &BTreeMap<String, f64>,
+) -> Result<(), AggregateFeasibleSetError> {
+    let mut output_elements = Vec::with_capacity(rule.outputs().len());
+    for output in rule.outputs() {
+        output_elements.push((
+            output.mass_yield_per_unit_source(),
+            elemental_mass_fractions(catalog, output.material())?,
+        ));
+    }
+
+    let mut symbols: std::collections::BTreeSet<String> =
+        source_elements.keys().cloned().collect();
+    for (_, composition) in &output_elements {
+        symbols.extend(composition.keys().cloned());
+    }
+
+    for symbol in symbols {
+        let source_fraction = source_elements.get(&symbol).copied().unwrap_or(0.0);
+        let output_fraction: f64 = output_elements.iter().map(|(yield_fraction, composition)| {
+            yield_fraction * composition.get(&symbol).copied().unwrap_or(0.0)
+        }).sum();
+        if !output_fraction.is_finite()
+            || (output_fraction - source_fraction).abs() > CONSERVATION_TOLERANCE
+        {
+            return Err(AggregateFeasibleSetError::ElementalMassNotConserved);
+        }
+    }
+    Ok(())
+}
+
+/// Optimize a nonnegative linear function over the bounded composition
+/// simplex. This uses a greedy LP solution: begin at all lower bounds, then
+/// allocate the remaining simplex mass in coefficient order. The unresolved
+/// fraction is an explicit slack variable for partial compositions.
+fn optimize_joint_fraction(
+    composition: &BoundedComposition,
+    coefficients: &[f64],
+    unresolved_coefficient: f64,
+) -> Result<(f64, f64), AggregateFeasibleSetError> {
+    if coefficients.len() != composition.constituents().len()
+        || coefficients.iter().any(|value| !value.is_finite() || *value < 0.0)
+        || !unresolved_coefficient.is_finite()
+        || unresolved_coefficient < 0.0
+    {
+        return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
+    }
+
+    let unresolved = composition.unresolved_remainder_fraction()
+        .map_err(|_| AggregateFeasibleSetError::InfeasibleJointComposition)?;
+    let mut variables: Vec<(f64, f64, f64)> = composition.constituents().iter()
+        .zip(coefficients.iter())
+        .map(|(constituent, coefficient)| {
+            (constituent.fraction().minimum(), constituent.fraction().maximum(), *coefficient)
+        })
+        .collect();
+    variables.push((unresolved.minimum(), unresolved.maximum(), unresolved_coefficient));
+
+    let lower_sum: f64 = variables.iter().map(|variable| variable.0).sum();
+    let upper_sum: f64 = variables.iter().map(|variable| variable.1).sum();
+    if !lower_sum.is_finite() || !upper_sum.is_finite()
+        || lower_sum > 1.0
+        || upper_sum < 1.0
+    {
+        return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
+    }
+
+    let minimize = optimize_simplex(&variables, true)?;
+    let maximize = optimize_simplex(&variables, false)?;
+    let rounding = FEASIBILITY_TOLERANCE * (variables.len() as f64 + 1.0)
+        + EXTREMA_ROUNDING_ULPS * f64::EPSILON * (variables.len() as f64 + 1.0);
+    Ok(((minimize - rounding).max(0.0), (maximize + rounding).min(1.0)))
+}
+
+fn optimize_simplex(
+    variables: &[(f64, f64, f64)],
+    minimize: bool,
+) -> Result<f64, AggregateFeasibleSetError> {
+    let mut allocation: Vec<f64> = variables.iter().map(|variable| variable.0).collect();
+    let lower_sum: f64 = allocation.iter().sum();
+    let mut remaining = 1.0 - lower_sum;
+    if remaining < -FEASIBILITY_TOLERANCE {
+        return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
+    }
+    remaining = remaining.max(0.0);
+
+    let mut order: Vec<usize> = (0..variables.len()).collect();
+    order.sort_by(|left, right| {
+        let ordering = variables[*left].2.partial_cmp(&variables[*right].2).unwrap_or(Ordering::Equal);
+        if minimize { ordering } else { ordering.reverse() }
+    });
+
+    for index in order {
+        if remaining <= 0.0 { break; }
+        let capacity = (variables[index].1 - variables[index].0).max(0.0);
+        let addition = capacity.min(remaining);
+        allocation[index] += addition;
+        remaining -= addition;
+    }
+    if remaining > FEASIBILITY_TOLERANCE {
+        return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
+    }
+
+    let result: f64 = allocation.iter().zip(variables.iter())
+        .map(|(fraction, variable)| fraction * variable.2).sum();
+    if !result.is_finite() {
+        return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
+    }
+    Ok(result.clamp(0.0, 1.0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        identity::{CatalogVersionId, MaterialDefinitionId},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
+        quantity::{MassKg, MaterialQuantity},
+        resolution::{
+            AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
+            BoundedMassFraction, BoundedMixedResolutionPool, BoundedComposition,
+            ResolutionLevel,
+        },
+    };
+
+    fn mass_value(quantity: MaterialQuantity) -> f64 {
+        match quantity {
+            MaterialQuantity::Mass(value) => value.value(),
+            _ => panic!("expected mass basis"),
+        }
+    }
+
+    fn reference(id: &str) -> MaterialDefinitionReference {
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(id).unwrap(), 1).unwrap()
+    }
+
+    fn material_definition(id: &str, element: &str) -> MaterialDefinition {
+        let elemental = ElementalMassComposition::new(
+            vec![ElementalMassFraction::new(
+                element, MaterialMassFraction::new(1.0).unwrap(),
+            ).unwrap()],
+            "test evidence",
+            "synthetic conservation fixture only",
+        ).unwrap();
+        let chemical = ChemicalComposition::new(format!("test:{id}"), None).unwrap()
+            .with_elemental_mass_composition(elemental);
+        MaterialDefinition::new(MaterialDefinitionId::new(id).unwrap(), 1, id).unwrap()
+            .with_composition(MaterialComposition::ChemicallyDefined(chemical))
+    }
+
+    fn catalog(definitions: Vec<MaterialDefinition>) -> MaterialCatalog {
+        MaterialCatalog::new(CatalogVersionId::new("test-catalog").unwrap(), definitions, Vec::new()).unwrap()
+    }
+
+    fn aggregate_pool(
+        composition: BoundedComposition,
+        catalog: &MaterialCatalog,
+        total_kg: f64,
+    ) -> BoundedAggregatePool {
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(total_kg).unwrap()),
+            None,
+        ).unwrap();
+        let policy = AdaptiveResolutionPolicy::new(
+            1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool,
+            ResolutionLevel::IdentifiedMaterial, true, true,
+        ).unwrap();
+        let evidence = CompositionEvidence::new("test:composition", "synthetic fixture").unwrap();
+        let proposal = pool.propose_bounded_mass_refinement(
+            policy, &composition, evidence, catalog,
+        ).unwrap();
+        BoundedMixedResolutionPool::from_refinement_proposal(proposal).unwrap()
+            .coarsen_to_aggregate()
+    }
+
+    fn complete_two_material_composition() -> BoundedComposition {
+        BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1, BoundedMassFraction::new(0.2, 0.6).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1, BoundedMassFraction::new(0.4, 0.8).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap()
+    }
+
+    #[test]
+    fn joint_simplex_proves_combined_output_is_exactly_the_source_total() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("product", "element-e"),
+        ]);
+        let composition = complete_two_material_composition();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let rule_a = AggregateConstituentTransformation::new(
+            reference("source-a"),
+            vec![AggregateChemicalYield::new(
+                reference("product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+        let rule_b = AggregateConstituentTransformation::new(
+            reference("source-b"),
+            vec![AggregateChemicalYield::new(
+                reference("product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule_a, rule_b]).unwrap();
+        assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 10.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 10.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn partial_unknown_remainder_is_preserved_and_never_assigned_to_a_reaction() {
+        let catalog = catalog(vec![
+            material_definition("known-source", "element-e"),
+            material_definition("known-product", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("known-source").unwrap(),
+                1, BoundedMassFraction::new(0.2, 0.6).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let rule = AggregateConstituentTransformation::new(
+            reference("known-source"),
+            vec![AggregateChemicalYield::new(
+                reference("known-product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
+        assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 2.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 6.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.unresolved_remainder().minimum()) - 4.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.unresolved_remainder().maximum()) - 8.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn rejects_elemental_imbalance_even_when_total_mass_is_balanced() {
+        let catalog = catalog(vec![
+            material_definition("source", "element-e"),
+            material_definition("product", "element-f"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1, BoundedMassFraction::new(1.0, 1.0).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 1.0);
+        let rule = AggregateConstituentTransformation::new(
+            reference("source"),
+            vec![AggregateChemicalYield::new(
+                reference("product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+
+        assert_eq!(
+            verify_aggregate_feasible_set(&pool, &catalog, &[rule]),
+            Err(AggregateFeasibleSetError::ElementalMassNotConserved),
+        );
+    }
+
+    #[test]
+    fn rejects_materials_without_direct_elemental_mass_evidence() {
+        let source = MaterialDefinition::new(
+            MaterialDefinitionId::new("source").unwrap(), 1, "source",
+        ).unwrap();
+        let product = material_definition("product", "element-e");
+        let catalog = catalog(vec![source, product]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("source").unwrap(),
+                1, BoundedMassFraction::new(1.0, 1.0).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 1.0);
+        let rule = AggregateConstituentTransformation::new(
+            reference("source"),
+            vec![AggregateChemicalYield::new(
+                reference("product"), 1.0,
+                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+
+        assert_eq!(
+            verify_aggregate_feasible_set(&pool, &catalog, &[rule]),
+            Err(AggregateFeasibleSetError::MissingElementalMassComposition),
+        );
+    }
+}
