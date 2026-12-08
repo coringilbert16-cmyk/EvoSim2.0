@@ -1480,3 +1480,5 @@ Added a shared phosphate equilibrium helper that distributes a finite local orth
 
 
 **BCC139 proton accounting extension:** speciation output now also reports the amount of proton equivalents bound to phosphate relative to PO4³-. This exposes the finite buffer/proton burden; it does not debit or replenish the buffer automatically. The environment model must reconcile that amount and pH response before phosphate chemistry is considered closed.
+
+BCC139 verification: CI #47953783142 passed formatting, Clippy, 358 workspace tests and GUI typecheck/build. Speciation state also reports phosphate-bound proton equivalents relative to PO4³-; the finite buffer/proton inventory remains an explicit environment-model obligation.
