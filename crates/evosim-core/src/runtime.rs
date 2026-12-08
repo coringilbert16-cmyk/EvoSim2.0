@@ -2970,6 +2970,9 @@ mod tests {
             material::CompositionCharacterization,
             resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
             transaction::{AggregatePartitionRecord, CommitScopeReference, StateChangeReference},
+            aggregate_effect::AggregatePartitionDefinition,
+            profile::{ProfileCatalog, ProfileDefinition},
+            identity::CatalogVersionId,
         };
         let (adaptive, catalog, a, b) = adaptive_pool_fixture(CompositionCharacterization::Partial);
         let composition = BoundedComposition::new(
@@ -2999,8 +3002,14 @@ mod tests {
         ).unwrap();
         let lineage = first.partition_lineage().unwrap();
         let profile_id = ProfileId::new("profile:bcc161-test").unwrap();
+        let definition_id = TransformationDefinitionId::new("transform:aggregate-partition").unwrap();
+        let partition_definition = AggregatePartitionDefinition::new(definition_id.clone(), "v1", profile_id.clone()).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, vec![]).unwrap()
+            .with_aggregate_partition_definitions(vec![partition_definition]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:bcc161-test").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
         let record = AggregatePartitionRecord::new(
-            "partition:bcc161-commit-01", "transform:aggregate-partition", "v1",
+            "partition:bcc161-commit-01", definition_id.as_str(), "v1",
             profile_id.as_str(),
             "organism:1/R6", "organism:1/R2", "organism:1/R3",
             lineage.source_total(), first.source_total(), second.source_total(),
@@ -3009,7 +3018,7 @@ mod tests {
         ).unwrap();
         let request = OperationRequest::new(
             OperationRequestId::new("request:bcc161-partition").unwrap(),
-            TransformationDefinitionId::new("transform:aggregate-partition").unwrap(), "v1",
+            definition_id.clone(), "v1",
             OperationRequestOrigin::External { context: "aggregate partition commit test".to_owned() },
             vec!["organism:1/R6".to_owned()],
             vec!["organism:1/R2".to_owned(), "organism:1/R3".to_owned()],
@@ -3038,7 +3047,7 @@ mod tests {
             InternalResourceType::UsableCarbohydrates,
             InternalResourceType::AminoAcidBuildingBlocks,
             InternalResourceType::FunctionalProteins,
-            &profile_id, &mut request, &mut execution, transaction,
+            &profile_catalog, &catalog_version, 1, &mut request, &mut execution, transaction,
         ).unwrap();
         assert_eq!(versioned.revision(), &resulting);
         assert!(matches!(
