@@ -460,3 +460,14 @@ Added to `crates/evosim-core/src/quantity.rs`:
 
 **Boundary:** this increment establishes reusable generic quantity and uncertainty primitives. It does not yet generalize heterogeneous composition fractions, which remain mass-basis; it does not yet connect interval propagation to adaptive refinement/coarsening or transaction ledgers. Those remain the next work. No concentration/activity inference or mass↔mole conversion is introduced.
 
+
+
+## BCC150 — bounded quantity propagation primitives (2026-12-08)
+
+Implemented on `implementation/step-0-foundation`:
+- `MaterialQuantityInterval::checked_scale_fraction_interval` propagates a nonnegative absolute-quantity interval through a bounded dimensionless allocation interval, preserving amount/mass/count basis.
+- `MaterialQuantityInterval::checked_add` computes an enclosing sum interval by adding lower endpoints and upper endpoints, and rejects incompatible bases.
+- Count interval scaling fails closed if either endpoint would imply a fractional entity count.
+- Tests cover bounded mass and count allocation, invalid/inverted fraction bounds, fractional count rejection, interval addition and basis mismatch.
+
+**Interpretation:** these are deterministic enclosing bounds, not probability distributions or confidence intervals. The implementation does not infer correlations, normalize constituent fraction intervals, or claim each constituent's independent extrema can all occur simultaneously. Composition-level joint constraints and unresolved-remainder propagation remain required before using intervals to refine an adaptive pool. No adaptive-pool or transaction behavior has been changed in this increment.
