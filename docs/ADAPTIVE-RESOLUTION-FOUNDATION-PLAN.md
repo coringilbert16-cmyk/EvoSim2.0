@@ -471,3 +471,15 @@ Implemented on `implementation/step-0-foundation`:
 - Tests cover bounded mass and count allocation, invalid/inverted fraction bounds, fractional count rejection, interval addition and basis mismatch.
 
 **Interpretation:** these are deterministic enclosing bounds, not probability distributions or confidence intervals. The implementation does not infer correlations, normalize constituent fraction intervals, or claim each constituent's independent extrema can all occur simultaneously. Composition-level joint constraints and unresolved-remainder propagation remain required before using intervals to refine an adaptive pool. No adaptive-pool or transaction behavior has been changed in this increment.
+
+
+## BCC151 — joint bounded-composition refinement proposal (2026-12-08)
+
+Implemented a separate uncertainty-aware refinement proposal path:
+- Bounded constituent mass-fraction intervals are validated as a jointly feasible composition simplex. Complete compositions must admit a sum of exactly one; partial compositions must admit characterized fractions no greater than one.
+- Duplicate material ID/version pairs and invalid bounds are rejected.
+- The unidentified remainder fraction is derived jointly as [max(0, 1 − sum(upper bounds)), 1 − sum(lower bounds)] for partial compositions; complete compositions have exactly zero remainder.
+- Exact catalog ID/version resolution is required for every identified constituent.
+- A bounded refinement proposal carries source-total, constituent-allocation and unresolved-remainder quantity intervals plus provenance. It is pure and does not mutate inventory state.
+
+**Constraint:** constituent intervals are correlated by the shared composition simplex. Their individual maxima must not be added and treated as a realizable simultaneous allocation. This increment does not yet add interval-valued inventory storage, interval-aware transaction ledgers, or a commit path. Existing point-valued M1 pathways are unchanged.
