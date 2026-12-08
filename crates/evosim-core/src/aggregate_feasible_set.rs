@@ -13,11 +13,10 @@ use std::cmp::Ordering;
 
 use crate::{
     material::{
-        ChemicalComposition, CompositionCharacterization, ElementalMassComposition,
-        MaterialCatalog, MaterialComposition,
+        ElementalMassComposition, MaterialCatalog, MaterialComposition,
     },
     organism::MaterialDefinitionReference,
-    quantity::{MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
+    quantity::{MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition},
     material::CompositionEvidence,
 };
@@ -364,15 +363,16 @@ fn optimize_joint_fraction(
     let lower_sum: f64 = variables.iter().map(|variable| variable.0).sum();
     let upper_sum: f64 = variables.iter().map(|variable| variable.1).sum();
     if !lower_sum.is_finite() || !upper_sum.is_finite()
-        || lower_sum > 1.0 + FEASIBILITY_TOLERANCE
-        || upper_sum < 1.0 - FEASIBILITY_TOLERANCE
+        || lower_sum > 1.0
+        || upper_sum < 1.0
     {
         return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
     }
 
     let minimize = optimize_simplex(&variables, true)?;
     let maximize = optimize_simplex(&variables, false)?;
-    let rounding = EXTREMA_ROUNDING_ULPS * f64::EPSILON * (variables.len() as f64 + 1.0);
+    let rounding = FEASIBILITY_TOLERANCE * (variables.len() as f64 + 1.0)
+        + EXTREMA_ROUNDING_ULPS * f64::EPSILON * (variables.len() as f64 + 1.0);
     Ok(((minimize - rounding).max(0.0), (maximize + rounding).min(1.0)))
 }
 
@@ -395,7 +395,7 @@ fn optimize_simplex(
     });
 
     for index in order {
-        if remaining <= FEASIBILITY_TOLERANCE { break; }
+        if remaining <= 0.0 { break; }
         let capacity = (variables[index].1 - variables[index].0).max(0.0);
         let addition = capacity.min(remaining);
         allocation[index] += addition;
@@ -418,7 +418,7 @@ mod tests {
     use super::*;
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId},
-        material::{ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
         quantity::{MassKg, MaterialQuantity},
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
