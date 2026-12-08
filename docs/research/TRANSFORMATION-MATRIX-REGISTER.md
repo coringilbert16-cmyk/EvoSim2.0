@@ -5253,3 +5253,8 @@ A public end-to-end test now connects finite local aqueous L-glutamate source de
 ### BCC138 — D4 L-glutamine acquisition
 
 Public runtime integration now verifies finite environmental L-glutamine debit, exact acquired-material credit and ATP debit in one atomic SimulationState transaction through a profile-scoped GlnPQ-like Fm05 capability. CI #47953026456 passed 354 workspace tests, Clippy, formatting and GUI build/typecheck. Synthetic quantities/costs are not M1 parameters. Actual source form/speciation, transporter response/ATP coefficient and initial stock remain open. See [BCC138](BALANCED-CLOSURE-CYCLE-138-D4-GLUTAMINE-ACQUISITION.md).
+
+
+### BCC139 — Evidence-gated orthophosphate speciation
+
+Added a shared phosphate equilibrium helper that distributes a finite local orthophosphate total across H3PO4, H2PO4-, HPO4²- and PO4³- using profile-scoped approved/derived conditional pKa evidence and the patch pH. The resulting state is pinned to profile, snapshot and patch; no pKa, pH, stock or replenishment is hardcoded. CI #47953486343 passed 358 workspace tests, Clippy, formatting and GUI build/typecheck. This is not yet wired to environmental species inventories or D4 transporter/ATP acquisition. See [BCC139](research/BALANCED-CLOSURE-CYCLE-139-ORTHOPHOSPHATE-SPECIATION.md).
