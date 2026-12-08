@@ -284,6 +284,93 @@ impl BoundedMassRefinementProposal {
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
+/// Persistent interval-valued mixed-resolution pool state. The constituent
+/// bounds remain coupled by the retained composition simplex; consumers must
+/// use the shared source total and must not independently spend each upper bound.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedMixedResolutionPool {
+    source_total: MaterialQuantityInterval,
+    allocations: Vec<BoundedMaterialAllocation>,
+    unresolved_remainder: MaterialQuantityInterval,
+    characterization: CompositionCharacterization,
+    evidence: CompositionEvidence,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundedMixedPoolError {
+    EmptyPool,
+    UnsupportedQuantityBasis,
+    InvalidCompleteRemainder,
+}
+
+impl BoundedMixedResolutionPool {
+    pub fn from_refinement_proposal(
+        proposal: BoundedMassRefinementProposal,
+    ) -> Result<Self, BoundedMixedPoolError> {
+        if proposal.allocations.is_empty() {
+            return Err(BoundedMixedPoolError::EmptyPool);
+        }
+        if proposal.source_total.minimum().basis() != MaterialQuantityBasis::Mass
+            || proposal.source_total.maximum().basis() != MaterialQuantityBasis::Mass
+            || proposal.unresolved_remainder.minimum().basis() != MaterialQuantityBasis::Mass
+            || proposal.unresolved_remainder.maximum().basis() != MaterialQuantityBasis::Mass
+        {
+            return Err(BoundedMixedPoolError::UnsupportedQuantityBasis);
+        }
+        if proposal.characterization == CompositionCharacterization::Complete
+            && (proposal.unresolved_remainder.minimum() != MaterialQuantity::Mass(
+                    MassKg::new(0.0).expect("zero mass is valid"))
+                || proposal.unresolved_remainder.maximum() != MaterialQuantity::Mass(
+                    MassKg::new(0.0).expect("zero mass is valid")))
+        {
+            return Err(BoundedMixedPoolError::InvalidCompleteRemainder);
+        }
+        Ok(Self {
+            source_total: proposal.source_total,
+            allocations: proposal.allocations,
+            unresolved_remainder: proposal.unresolved_remainder,
+            characterization: proposal.characterization,
+            evidence: proposal.evidence,
+        })
+    }
+
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub fn allocations(&self) -> &[BoundedMaterialAllocation] { &self.allocations }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+
+    /// Coarsening is lossless with respect to the retained uncertainty model:
+    /// it returns the same total, composition bounds, remainder and evidence.
+    /// No point estimate or invented constituent is produced.
+    pub fn coarsen_to_aggregate(&self) -> BoundedAggregatePool {
+        BoundedAggregatePool {
+            total: self.source_total,
+            characterization: self.characterization,
+            evidence: self.evidence.clone(),
+            identified_constituent_count: self.allocations.len(),
+            unresolved_remainder: self.unresolved_remainder,
+        }
+    }
+}
+
+/// Coarse view retaining interval total and composition uncertainty metadata.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedAggregatePool {
+    total: MaterialQuantityInterval,
+    characterization: CompositionCharacterization,
+    evidence: CompositionEvidence,
+    identified_constituent_count: usize,
+    unresolved_remainder: MaterialQuantityInterval,
+}
+impl BoundedAggregatePool {
+    pub const fn total(&self) -> MaterialQuantityInterval { self.total }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub const fn identified_constituent_count(&self) -> usize { self.identified_constituent_count }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+}
+
 /// A resource pool with identified material entries plus a separately
 /// quantified remainder whose constituents are not known. The remainder is
 /// never distributed across guessed identities.
@@ -765,6 +852,54 @@ mod tests {
         assert!((remainder_min.value() - 1.0).abs() < 1e-12);
         assert!((remainder_max.value() - 5.0).abs() < 1e-12);
         assert_eq!(proposal.characterization(), CompositionCharacterization::Partial);
+    }
+
+    #[test]
+    fn bounded_mixed_pool_round_trip_coarsening_preserves_total_uncertainty_and_remainder() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            None,
+        ).unwrap();
+        let proposal = pool.propose_bounded_mass_refinement(
+            policy(),
+            &bounded_composition(&a, &b),
+            CompositionEvidence::new("fixture:bounded", "round-trip").unwrap(),
+            &catalog,
+        ).unwrap();
+        let mixed = BoundedMixedResolutionPool::from_refinement_proposal(proposal).unwrap();
+        let coarse = mixed.coarsen_to_aggregate();
+        assert_eq!(coarse.total(), mixed.source_total());
+        assert_eq!(coarse.unresolved_remainder(), mixed.unresolved_remainder());
+        assert_eq!(coarse.characterization(), mixed.characterization());
+        assert_eq!(coarse.evidence(), mixed.evidence());
+        assert_eq!(coarse.identified_constituent_count(), 2);
+        assert_eq!(mixed.allocations().len(), 2);
+    }
+
+    #[test]
+    fn bounded_mixed_pool_rejects_non_mass_quantity_basis() {
+        let evidence = CompositionEvidence::new("fixture", "basis check").unwrap();
+        let zero = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
+        ).unwrap();
+        let proposal = BoundedMassRefinementProposal {
+            source_total: zero,
+            allocations: vec![BoundedMaterialAllocation {
+                material_id: MaterialDefinitionId::new("test.material").unwrap(),
+                material_version: 1,
+                quantity: zero,
+            }],
+            unresolved_remainder: zero,
+            characterization: CompositionCharacterization::Complete,
+            evidence,
+        };
+        assert_eq!(
+            BoundedMixedResolutionPool::from_refinement_proposal(proposal),
+            Err(BoundedMixedPoolError::UnsupportedQuantityBasis)
+        );
     }
 
     #[test]
