@@ -27,7 +27,7 @@ use crate::{
     resolution::{AdaptiveResolutionPolicy, CoarseningProposal, MassRefinementProposal, MixedResolutionPool},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
-        TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, validate_runtime_resource_pool_output_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
+        TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, validate_runtime_resource_pool_output_resolution, validate_runtime_acquired_material_resolution, validate_runtime_acquired_material_output_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
@@ -377,19 +377,25 @@ impl SimulationRuntimeState {
         port: &crate::transformation::TransformationOutputPort,
         owner_ref: &str,
     ) -> Result<(), RuntimeStateError> {
-        let crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else {
-            return Ok(());
-        };
         let (organism_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         let organism = self.organisms.iter()
             .find(|organism| organism.organism_id().as_str() == organism_id)
             .ok_or(RuntimeStateError::TransformationResolutionRequirement(
                 TransformationEvaluationReason::OrganismStateNotRetained,
             ))?;
-        validate_runtime_resource_pool_output_resolution(
-            organism.materials().resources().pool(resource_type).contents(),
-            port.resolution_requirement(),
-        ).map_err(RuntimeStateError::TransformationResolutionRequirement)
+        match port.location() {
+            crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) =>
+                validate_runtime_resource_pool_output_resolution(
+                    organism.materials().resources().pool(resource_type).contents(),
+                    port.resolution_requirement(),
+                ),
+            crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial =>
+                validate_runtime_acquired_material_output_resolution(
+                    organism.materials().acquired_material().contents(),
+                    port.resolution_requirement(),
+                ),
+            _ => return Ok(()),
+        }.map_err(RuntimeStateError::TransformationResolutionRequirement)
     }
 
     fn validate_one_input_resolution(
@@ -398,20 +404,27 @@ impl SimulationRuntimeState {
         owner_ref: &str,
         material: &crate::organism::MaterialDefinitionReference,
     ) -> Result<(), RuntimeStateError> {
-        let crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else {
-            return Ok(());
-        };
         let (organism_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         let organism = self.organisms.iter()
             .find(|organism| organism.organism_id().as_str() == organism_id)
             .ok_or(RuntimeStateError::TransformationResolutionRequirement(
                 TransformationEvaluationReason::OrganismStateNotRetained,
             ))?;
-        validate_runtime_resource_pool_resolution(
-            organism.materials().resources().pool(resource_type).contents(),
-            material,
-            port.resolution_requirement(),
-        ).map_err(RuntimeStateError::TransformationResolutionRequirement)
+        match port.location() {
+            crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) =>
+                validate_runtime_resource_pool_resolution(
+                    organism.materials().resources().pool(resource_type).contents(),
+                    material,
+                    port.resolution_requirement(),
+                ),
+            crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial =>
+                validate_runtime_acquired_material_resolution(
+                    organism.materials().acquired_material().contents(),
+                    material,
+                    port.resolution_requirement(),
+                ),
+            _ => return Ok(()),
+        }.map_err(RuntimeStateError::TransformationResolutionRequirement)
     }
 
     fn apply_environmental_material_in_phase(
