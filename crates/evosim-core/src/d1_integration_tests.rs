@@ -2940,6 +2940,86 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
 }
 
 #[test]
+fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
+    let mut fixture = fixture_with_d4_d5_glutamate();
+    let basis = fixture.state.state_revision().clone();
+    let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d4-glutamine").unwrap();
+    let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+    let material = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMINE).unwrap(), 1).unwrap();
+    let mut request = request(
+        "request:d4-glnpq-glutamine",
+        D4_GLUTAMINE_TRANSFORMATION,
+        PATCH,
+        format!("{ORGANISM}/acquired"),
+    );
+    let mut execution = execution("execution:d4-glnpq-glutamine", &request, &basis);
+    let transaction = Transaction::new(
+        TransactionId::new("transaction:d4-glnpq-glutamine").unwrap(),
+        &request,
+        &execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+        ],
+        basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-l-glutamine-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamine-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:glnpq-glutamine-atp-debit").unwrap(),
+        ],
+        vec!["conservation:identity-preserving-l-glutamine-uptake".to_owned()],
+        resulting.as_str(),
+        "evidence:d4-glnpq-glutamine",
+        "order:d4-glnpq-glutamine",
+    ).unwrap();
+    let proposal = TransformationProposal::new_with_port_effects(
+        request.id().clone(),
+        TransformationDefinitionId::new(D4_GLUTAMINE_TRANSFORMATION).unwrap(),
+        1,
+        basis,
+        quantity,
+        vec![TransformationInputEffect::new(
+            "environment-l-glutamine", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "acquired-l-glutamine", format!("{ORGANISM}/acquired"), material, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+
+    fixture.state.commit_transformation(
+        &proposal,
+        resulting.clone(),
+        Some(&format!("{ORGANISM}/atp")),
+        Some(ORGANISM),
+        &mut request,
+        &mut execution,
+        transaction,
+    ).unwrap();
+
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    let organism = &fixture.state.runtime_state().organisms()[0];
+    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
+        panic!("D4 glutamine uptake credits acquired-material inventory");
+    };
+    assert_eq!(acquired.len(), 1);
+    assert_eq!(acquired[0].material_id().as_str(), L_GLUTAMINE);
+    assert_eq!(acquired[0].quantity(), quantity);
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
+    let patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let remaining = patch.phase_material_inventories().unwrap().iter()
+        .find(|entry| entry.material_id().as_str() == L_GLUTAMINE)
+        .map(|entry| entry.quantity())
+        .unwrap_or(MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()));
+    assert_eq!(remaining, MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()));
+}
+
+#[test]
 fn public_generic_identity_preserving_acquisition_debits_atp_in_the_same_commit() {
     let mut fixture = fixture_with_product_stock_and_atp(false, 1.0);
     let profile = ProfileId::new(PROFILE).unwrap();
