@@ -423,6 +423,7 @@ impl<S> VersionedState<S> {
         self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn commit_inner(
         &mut self,
         expected_basis: &SnapshotId,
