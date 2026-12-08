@@ -484,7 +484,7 @@ mod tests {
         let input = AggregateChemicalInput::new(
             "substrate", "owner:source", material("material:substrate"),
             amount_interval(1.0, 2.0), AggregateInputDisposition::Consumed,
-        ).unwrap();
+        ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismAcquiredMaterial);
         let mass = MaterialQuantityInterval::new(
             MaterialQuantity::Mass(crate::quantity::MassKg::new(1.0).unwrap()),
             MaterialQuantity::Mass(crate::quantity::MassKg::new(2.0).unwrap()),
@@ -492,7 +492,7 @@ mod tests {
         let output = AggregateChemicalOutput::new(
             "product", "owner:product", material("material:product"),
             mass, AggregateOutputDisposition::Product,
-        ).unwrap();
+        ).unwrap().with_accounting_location(TransformationAccountingLocation::OrganismProductInventory);
         let energy = AggregateEnergyEffect::new(
             EnergyJoule::new(0.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
             "evidence:neutral-energy",
