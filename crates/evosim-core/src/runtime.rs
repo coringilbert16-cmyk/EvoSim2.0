@@ -31,7 +31,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1390,6 +1390,29 @@ pub enum BoundedPoolTransferCommitError {
 /// A bounded transfer is accepted only when its typed transaction payload
 /// matches the exact pool moved by the revision-pinned candidate builder.
 impl VersionedState<SimulationRuntimeState> {
+    /// Publish a fully staged aggregate-partition candidate with its exact
+    /// typed partition evidence through the same atomic transaction boundary.
+    /// The caller must build and validate the candidate from the pinned basis;
+    /// this coordinator ensures the transaction carries the exact record.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_aggregate_partition_candidate(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate: SimulationRuntimeState,
+        record: &AggregatePartitionRecord,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        if !transaction.matches_aggregate_partition(record) {
+            return Err(AtomicCommitError::AggregatePartitionRecordMismatch);
+        }
+        self.commit_aggregate_partition(
+            expected_basis, resulting_revision, candidate, request, execution, transaction,
+        )
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn commit_bounded_resource_pool_transfer_candidate(
         &mut self,
