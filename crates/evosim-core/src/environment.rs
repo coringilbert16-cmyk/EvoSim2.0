@@ -2073,6 +2073,43 @@ mod tests {
     }
 
     #[test]
+    fn world_retains_uncertain_phase_volume_bounds_and_rejects_only_definite_overcapacity() {
+        let interval = |minimum, maximum| NonNegativeVolumeInterval::new(
+            VolumeCubicMetre::new(minimum).unwrap(), VolumeCubicMetre::new(maximum).unwrap(),
+        ).unwrap();
+        let uncertain = PatchPhaseVolumeBounds::new(
+            interval(0.8, 1.5), interval(0.2, 0.5), interval(0.0, 0.0),
+            interval(0.0, 0.0), None,
+        ).unwrap();
+        assert_eq!(
+            uncertain.capacity_status(geometry().patch_volume()).unwrap(),
+            PhaseVolumeCapacityStatus::PotentiallyExceedsCapacity,
+        );
+        let world = World::new(
+            WorldId::new("world:uncertain-phase-volume").unwrap(), geometry(),
+            BoundaryCondition::Closed,
+            vec![patch(0, 0, "patch:uncertain-volume").with_phase_volume_bounds(uncertain)],
+        ).unwrap();
+        assert_eq!(
+            world.patches()[0].phase_volume_bounds().unwrap().capacity_status(geometry().patch_volume()).unwrap(),
+            PhaseVolumeCapacityStatus::PotentiallyExceedsCapacity,
+        );
+
+        let definitely_over = PatchPhaseVolumeBounds::new(
+            interval(1.5, 1.8), interval(0.3, 0.4), interval(0.0, 0.0),
+            interval(0.0, 0.0), None,
+        ).unwrap();
+        assert_eq!(
+            World::new(
+                WorldId::new("world:definite-phase-overflow").unwrap(), geometry(),
+                BoundaryCondition::Closed,
+                vec![patch(0, 0, "patch:definite-overflow").with_phase_volume_bounds(definitely_over)],
+            ).unwrap_err(),
+            EnvironmentError::PhaseVolumeExceedsCapacity,
+        );
+    }
+
+    #[test]
     fn world_rejects_phase_volumes_that_exceed_patch_capacity() {
         let phases = PatchPhaseVolumes::new(
             VolumeCubicMetre::new(1.0).unwrap(),
