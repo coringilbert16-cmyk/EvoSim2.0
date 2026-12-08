@@ -546,6 +546,13 @@ impl BoundedMixedResolutionPool {
         self.partition_lineage.as_deref()
     }
 
+    pub fn shares_partition_lineage_with(&self, other: &Self) -> bool {
+        match (&self.partition_lineage, &other.partition_lineage) {
+            (Some(first), Some(second)) => Arc::ptr_eq(first, second),
+            _ => false,
+        }
+    }
+
     /// Coarsening is lossless with respect to the retained uncertainty model:
     /// it returns the same total, composition bounds, remainder and evidence.
     /// No point estimate or invented constituent is produced.
@@ -1244,6 +1251,70 @@ mod tests {
         assert_eq!(coarse.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved);
         assert_eq!(coarse.information().unresolved_remainder(), coarse.unresolved_remainder());
         assert_eq!(coarse.information().previous(), Some(mixed.information()));
+    }
+
+    #[test]
+    fn bounded_mixed_pool_partition_materializes_two_shared_lineage_destinations() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            None,
+        ).unwrap();
+        let proposal = pool.propose_bounded_mass_refinement(
+            policy(),
+            &bounded_composition(&a, &b),
+            CompositionEvidence::new("fixture:bounded-partition", "shared lineage partition").unwrap(),
+            &catalog,
+        ).unwrap();
+        let source = BoundedMixedResolutionPool::from_refinement_proposal(proposal).unwrap();
+        let (first, second) = source.partition("partition:bounded-01", 0.3).unwrap();
+
+        assert_eq!(first.source_total().minimum(), MaterialQuantity::Mass(MassKg::new(3.0).unwrap()));
+        assert_eq!(first.source_total().maximum(), MaterialQuantity::Mass(MassKg::new(3.0).unwrap()));
+        assert_eq!(second.source_total().minimum(), MaterialQuantity::Mass(MassKg::new(7.0).unwrap()));
+        assert_eq!(second.source_total().maximum(), MaterialQuantity::Mass(MassKg::new(7.0).unwrap()));
+        assert_eq!(first.allocations()[0].quantity().minimum(), MaterialQuantity::Mass(MassKg::new(0.6).unwrap()));
+        assert_eq!(first.allocations()[0].quantity().maximum(), MaterialQuantity::Mass(MassKg::new(1.2).unwrap()));
+        assert_eq!(first.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.3).unwrap()));
+        assert_eq!(first.unresolved_remainder().maximum(), MaterialQuantity::Mass(MassKg::new(1.5).unwrap()));
+        assert_eq!(second.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.7).unwrap()));
+        assert_eq!(second.unresolved_remainder().maximum(), MaterialQuantity::Mass(MassKg::new(3.5).unwrap()));
+        assert_eq!(first.joint_composition(), source.joint_composition());
+        assert_eq!(second.joint_composition(), source.joint_composition());
+        assert_eq!(first.evidence(), source.evidence());
+        assert_eq!(second.evidence(), source.evidence());
+        assert!(first.shares_partition_lineage_with(&second));
+        let lineage = first.partition_lineage().unwrap();
+        assert_eq!(lineage.partition_id(), "partition:bounded-01");
+        assert_eq!(lineage.source_total(), source.source_total());
+        assert_eq!(lineage.source_unresolved_remainder(), source.unresolved_remainder());
+        assert_eq!(lineage.first_fraction(), 0.3);
+        assert_eq!(lineage.second_fraction(), 0.7);
+        assert_eq!(first.information().previous(), Some(source.information()));
+        assert_eq!(second.information().previous(), Some(source.information()));
+
+        let first_coarse = first.coarsen_to_aggregate();
+        assert_eq!(first_coarse.partition_lineage().unwrap().partition_id(), "partition:bounded-01");
+    }
+
+    #[test]
+    fn bounded_mixed_pool_partition_rejects_invalid_fraction_and_identity() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            None,
+        ).unwrap();
+        let proposal = pool.propose_bounded_mass_refinement(
+            policy(),
+            &bounded_composition(&a, &b),
+            CompositionEvidence::new("fixture:bounded-partition", "invalid partition checks").unwrap(),
+            &catalog,
+        ).unwrap();
+        let source = BoundedMixedResolutionPool::from_refinement_proposal(proposal).unwrap();
+        assert_eq!(source.partition("partition:bad", 0.0), Err(BoundedPoolPartitionError::InvalidFraction));
+        assert_eq!(source.partition("  ", 0.5), Err(BoundedPoolPartitionError::InvalidPartitionId));
     }
 
     #[test]
