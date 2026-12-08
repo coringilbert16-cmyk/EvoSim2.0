@@ -358,8 +358,9 @@ impl SimulationRuntimeState {
         let crate::transformation::TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else {
             return Ok(());
         };
+        let (organism_id, _) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
         let organism = self.organisms.iter()
-            .find(|organism| organism.organism_id().as_str() == owner_ref)
+            .find(|organism| organism.organism_id().as_str() == organism_id)
             .ok_or(RuntimeStateError::TransformationResolutionRequirement(
                 TransformationEvaluationReason::OrganismStateNotRetained,
             ))?;
