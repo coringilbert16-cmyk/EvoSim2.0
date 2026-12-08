@@ -240,18 +240,6 @@ impl BoundedComposition {
         Ok(Self { characterization, constituents })
     }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
-    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
-
-    /// Build a persistent mixed pool from a validated exact refinement proposal.
-    /// The proposal's source/target transition record is preserved verbatim.
-    pub fn from_refinement_proposal(proposal: MassRefinementProposal) -> Result<Self, MixedResolutionPoolError> {
-        let mut pool = Self::new_with_quantity_remainder_and_characterization(
-            proposal.allocations, MaterialQuantity::Mass(proposal.unresolved_remainder),
-            proposal.evidence, proposal.characterization,
-        )?;
-        pool.information = proposal.information;
-        Ok(pool)
-    }
     pub fn constituents(&self) -> &[BoundedConstituentFraction] { &self.constituents }
 
     /// Fraction bounds for the unidentified remainder. Bounds are coupled to
@@ -570,6 +558,18 @@ impl MixedResolutionPool {
     pub const fn has_unresolved_remainder(&self) -> bool { self.unresolved_remainder.is_positive() }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+
+    /// Build a persistent mixed pool from a validated exact refinement proposal.
+    /// The proposal's source/target transition record is preserved verbatim.
+    pub fn from_refinement_proposal(proposal: MassRefinementProposal) -> Result<Self, MixedResolutionPoolError> {
+        let mut pool = Self::new_with_quantity_remainder_and_characterization(
+            proposal.allocations, MaterialQuantity::Mass(proposal.unresolved_remainder),
+            proposal.evidence, proposal.characterization,
+        )?;
+        pool.information = proposal.information;
+        Ok(pool)
+    }
 
     pub fn total_quantity(&self) -> Result<MaterialQuantity, MixedResolutionPoolError> {
         let mut total = self.unresolved_remainder;
