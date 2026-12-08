@@ -1230,7 +1230,7 @@ fn validate_resource_pool_output_resolution(
     match contents {
         ResourcePoolContents::Present(_) | ResourcePoolContents::Mixed(_)
         | ResourcePoolContents::ExplicitlyAbsent => Ok(()),
-        ResourcePoolContents::Adaptive(_) => match requirement.insufficient_action() {
+        ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => match requirement.insufficient_action() {
             InsufficientResolutionAction::RequireRefinement =>
                 Err(ResolutionValidationFailure::Deferred(
                     TransformationEvaluationReason::OutputRefinementRequired,
@@ -1309,6 +1309,11 @@ fn validate_resource_pool_resolution(
                 ))
             }
         }
+        // Bounded constituents are known identities, but their interval
+        // allocations remain coupled and are not directly spendable.
+        ResourcePoolContents::Bounded(_) => Err(ResolutionValidationFailure::Deferred(
+            TransformationEvaluationReason::InputResolutionBelowMinimum,
+        )),
         ResourcePoolContents::Adaptive(adaptive) => {
             let known = adaptive.composition().is_some_and(|composition| {
                 composition.composition().constituents().iter().any(|constituent| {

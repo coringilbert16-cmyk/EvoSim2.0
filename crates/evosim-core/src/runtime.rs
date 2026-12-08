@@ -24,7 +24,7 @@ use crate::{
         StructuralIntegrity, OrganismStateAggregateError,
     },
     quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, QuantityError, VolumeCubicMetre},
-    resolution::{AdaptiveResolutionPolicy, CoarseningProposal, MassRefinementProposal, MixedResolutionPool},
+    resolution::{AdaptiveResolutionPolicy, BoundedComposition, BoundedMixedResolutionPool, CoarseningProposal, CompositionEvidence, MassRefinementProposal, MixedResolutionPool},
     transformation::{
         TransformationAccountingLocation, TransformationAtpEffect, TransformationDefinition,
         TransformationProposal, TransformationEvaluationReason, validate_runtime_resource_pool_resolution, validate_runtime_resource_pool_output_resolution, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
@@ -717,7 +717,7 @@ impl SimulationRuntimeState {
                             ResourcePoolContents::ExplicitlyAbsent if credit => (Vec::new(), None),
                             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
                             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
-                            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+                            ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = match mixed_remainder {
@@ -850,6 +850,79 @@ impl SimulationRuntimeState {
                 Ok(())
             }
         }
+    }
+
+    /// Refine an aggregate R-pool into a persistent bounded mixed-resolution
+    /// owner. The proposal is derived from this exact candidate pool and is
+    /// installed only after the complete organism owner validates.
+    pub fn stage_bounded_resource_pool_refinement(
+        &mut self,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        composition: &BoundedComposition,
+        evidence: CompositionEvidence,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<BoundedMixedResolutionPool, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let adaptive = match organism.materials().resources().pool(resource_type).contents() {
+            ResourcePoolContents::Adaptive(pool) => pool,
+            _ => return Err(RuntimeStateError::AdaptivePoolNotPresent),
+        };
+        let proposal = adaptive.propose_bounded_mass_refinement(
+            policy, composition, evidence, catalog,
+        ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let bounded = BoundedMixedResolutionPool::from_refinement_proposal(proposal)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let resources = organism.materials().resources().with_pool_contents(
+            resource_type, ResourcePoolContents::Bounded(bounded.clone()),
+        )?;
+        let materials = organism.materials().with_resources(resources)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(bounded)
+    }
+
+    /// Move a complete bounded inventory between two functional R-pool owners
+    /// within one organism. This is an ownership transfer, not a material
+    /// debit: every interval, identity, evidence item and joint constraint is
+    /// preserved exactly. Partial withdrawals are deliberately unsupported.
+    pub fn stage_bounded_resource_pool_transfer(
+        &mut self,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+    ) -> Result<BoundedMixedResolutionPool, RuntimeStateError> {
+        if source == destination {
+            return Err(RuntimeStateError::InvalidOwnerReference);
+        }
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let source_pool = organism.materials().resources().pool(source);
+        let bounded = match source_pool.contents() {
+            ResourcePoolContents::Bounded(pool) => pool.clone(),
+            _ => return Err(RuntimeStateError::AdaptivePoolNotPresent),
+        };
+        if !matches!(
+            organism.materials().resources().pool(destination).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ) {
+            return Err(RuntimeStateError::OwnerInventoryUnresolved);
+        }
+        let resources = organism.materials().resources()
+            .with_pool_contents(source, ResourcePoolContents::ExplicitlyAbsent)?
+            .with_pool_contents(destination, ResourcePoolContents::Bounded(bounded.clone()))?;
+        let materials = organism.materials().with_resources(resources)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(bounded)
     }
 
     /// Refine one organism-owned aggregate R-pool against the run's pinned
@@ -1067,7 +1140,7 @@ impl SimulationRuntimeState {
             ),
             ResourcePoolContents::ExplicitlyAbsent => (Vec::new(), None),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
-            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+            ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let destination_index = destination_entries.iter()
             .position(|entry| entry.material_id() == material_id);
@@ -1172,7 +1245,7 @@ impl SimulationRuntimeState {
             ),
             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
-            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+            ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let input_index = r6_entries.iter().position(|entry| {
             entry.material_id() == input_material_id
@@ -1322,6 +1395,48 @@ fn has_functional_d1_membrane_host(
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Build a bounded refinement candidate against the exact authoritative
+    /// revision. The authoritative state remains untouched until normal commit.
+    #[allow(clippy::too_many_arguments)]
+    pub fn stage_bounded_resource_pool_refinement_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        composition: &BoundedComposition,
+        evidence: CompositionEvidence,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<(SimulationRuntimeState, BoundedMixedResolutionPool), RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let bounded = candidate.stage_bounded_resource_pool_refinement(
+            organism_id, resource_type, policy, composition, evidence, catalog,
+        )?;
+        Ok((candidate, bounded))
+    }
+
+    /// Build an indivisible whole-pool ownership-transfer candidate. No
+    /// constituent allocation can be withdrawn through this operation.
+    pub fn stage_bounded_resource_pool_transfer_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+    ) -> Result<(SimulationRuntimeState, BoundedMixedResolutionPool), RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let bounded = candidate.stage_bounded_resource_pool_transfer(
+            organism_id, source, destination,
+        )?;
+        Ok((candidate, bounded))
+    }
+
     /// Build a refinement candidate against the exact authoritative revision.
     /// The caller supplies the normal transaction metadata to VersionedState::commit;
     /// this method never publishes or mutates the authoritative value.
@@ -2391,6 +2506,94 @@ mod tests {
             true,
             true,
         ).unwrap()
+    }
+
+    #[test]
+    fn bounded_refinement_is_owned_by_r_pool_and_whole_pool_transfer_preserves_joint_state() {
+        use crate::{
+            material::CompositionCharacterization,
+            resolution::{
+                BoundedComposition, BoundedConstituentFraction, BoundedMassFraction,
+                CompositionEvidence,
+            },
+        };
+        let (adaptive, catalog, a, b) =
+            adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(
+                    a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new(
+            "fixture:bounded-runtime",
+            "bounded runtime ownership and transfer regression",
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let basis = SnapshotId::new("snapshot:bounded-owner-basis").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime.clone());
+        let stale_basis = SnapshotId::new("snapshot:bounded-stale-basis").unwrap();
+        assert!(matches!(
+            versioned.stage_bounded_resource_pool_refinement_candidate(
+                &stale_basis, &organism_id, InternalResourceType::UsableCarbohydrates,
+                adaptive_policy(), &composition, evidence.clone(), &catalog,
+            ),
+            Err(RuntimeStateError::StaleSnapshot)
+        ));
+
+        let bounded = runtime.stage_bounded_resource_pool_refinement(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &composition,
+            evidence,
+            &catalog,
+        ).unwrap();
+        let before_transfer = runtime.clone();
+        assert!(matches!(
+            runtime.organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+
+        let transferred = runtime.stage_bounded_resource_pool_transfer(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+        ).unwrap();
+        assert_eq!(transferred, bounded);
+        let resources = runtime.organisms()[0].materials().resources();
+        assert!(matches!(
+            resources.pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ));
+        let ResourcePoolContents::Bounded(destination) =
+            resources.pool(InternalResourceType::AminoAcidBuildingBlocks).contents()
+        else {
+            panic!("whole bounded pool must move to the destination R-pool");
+        };
+        assert_eq!(destination, &bounded);
+        assert_eq!(destination.source_total(), bounded.source_total());
+        assert_eq!(destination.unresolved_remainder(), bounded.unresolved_remainder());
+        assert_eq!(destination.joint_composition(), bounded.joint_composition());
+        assert_eq!(destination.evidence(), bounded.evidence());
+
+        let after_success = runtime.clone();
+        let failed = runtime.stage_bounded_resource_pool_transfer(
+            &organism_id,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::AminoAcidBuildingBlocks,
+        );
+        assert_eq!(failed, Err(RuntimeStateError::InvalidOwnerReference));
+        assert_eq!(runtime, after_success);
+        assert_ne!(before_transfer, runtime);
     }
 
     #[test]

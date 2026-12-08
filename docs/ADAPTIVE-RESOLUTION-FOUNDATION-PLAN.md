@@ -514,3 +514,17 @@ The runtime audit establishes the next safe integration boundary. `ResourcePoolC
 
 **Scope:** this is the ARF-3/ARF-4 bridge. It does not claim interval-valued chemical conversion, probabilistic uncertainty, or a completed D1–D8 pathway. The existing D1→D2→D3 mixed-R6 proof remains the reference integration regression. D4/D5 migration follows only after the bounded owner/transaction contract is established.
 
+### BCC154 implementation — bounded R-pool ownership and indivisible transfer
+
+PR #24 implements the first runtime-owned bounded-pool slice:
+- `ResourcePoolContents::Bounded` stores `BoundedMixedResolutionPool` directly in R1–R10 state.
+- Organism-wide material ownership validation includes every exact ID/version in the bounded pool's retained joint composition, preventing duplicate ownership across R-pools, acquired inventory, products, cytosol and structures.
+- Runtime refinement derives the bounded proposal from the selected aggregate pool, caller-supplied bounded composition/evidence and run-pinned material catalog, then publishes only into a validated candidate organism.
+- Whole-pool transfer moves the complete bounded representation between two R-pool categories within one organism. It rejects same-owner transfer and occupied destinations. Source total, constituent allocation bounds, unresolved remainder, evidence, characterization and joint composition are preserved.
+- Ordinary material-specific runtime effects and transformation input/output resolution guards fail closed for bounded pools. The bounded representation is not interpreted as independently spendable constituents.
+- `VersionedState` exposes revision-pinned candidate builders for bounded refinement and whole-pool transfer. Authoritative publication remains through the existing commit coordinator.
+
+**Validation correction:** the first CI run exposed three exhaustive-match sites outside the runtime module (founder provenance and transformation input/output resolution). They were updated explicitly: founder provenance accepts only complete bounded composition; partial bounded composition remains unresolved. Transformation input/output contracts defer bounded state rather than treating its marginal intervals as exact inventory. Corrected CI passed on commit `7a37c061432c884937be1ad2366bac7f41d9ff5c`: Rust engine and GUI typecheck/build both succeeded (workflow run `48116192040`). The initial compile and Clippy failures were corrected; the final run reports `cargo fmt`, `cargo clippy`, and all 411 Rust tests passing.
+
+**Scope limit:** this is a bounded state-ownership and whole-pool R-category transfer proof. It is not yet a dedicated bounded-transfer transaction ledger record, cross-organism ownership transfer, or interval-valued chemical conversion. The next increment must bind this candidate operation to a typed transfer transaction record and commit it with stale-state rejection and all-or-none request/execution/history publication. Do not loosen material-specific transformation guards.
+
