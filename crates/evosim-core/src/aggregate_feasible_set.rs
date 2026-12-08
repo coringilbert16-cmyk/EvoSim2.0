@@ -9,7 +9,7 @@
 //! It does not authorize runtime execution, infer chemistry, convert quantity
 //! bases, or infer elemental composition from molecular stoichiometry.
 
-use std::cmp::Ordering;
+use std::{cmp::Ordering, collections::{BTreeMap, HashSet}};
 
 use crate::{
     material::{
@@ -114,6 +114,7 @@ impl AggregateChemicalOutputBound {
 /// public constructor: callers cannot turn descriptive evidence into proof.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AggregateFeasibleSetProof {
+    catalog_version: CatalogVersionId,
     source_total: MaterialQuantityInterval,
     source_composition: BoundedComposition,
     source_evidence: CompositionEvidence,
@@ -125,6 +126,7 @@ pub struct AggregateFeasibleSetProof {
 }
 
 impl AggregateFeasibleSetProof {
+    pub fn catalog_version(&self) -> &CatalogVersionId { &self.catalog_version }
     pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
     pub fn source_composition(&self) -> &BoundedComposition { &self.source_composition }
     pub fn source_evidence(&self) -> &CompositionEvidence { &self.source_evidence }
@@ -266,6 +268,7 @@ pub fn verify_aggregate_feasible_set(
     }
 
     Ok(AggregateFeasibleSetProof {
+        catalog_version: catalog.version_id().clone(),
         source_total: pool.total(),
         source_composition: composition.clone(),
         source_evidence: pool.evidence().clone(),
@@ -280,49 +283,81 @@ pub fn verify_aggregate_feasible_set(
 /// Resolve only directly characterized elemental mass composition. Missing
 /// metadata or heterogeneous/unsupported forms reject the conversion; no
 /// molecular weights or elemental fractions are inferred.
-fn elemental_mass_fractions<'a>(
-    catalog: &'a MaterialCatalog,
+fn elemental_mass_fractions(
+    catalog: &MaterialCatalog,
     material: &MaterialDefinitionReference,
-) -> Result<&'a ElementalMassComposition, AggregateFeasibleSetError> {
-    let definition = catalog.resolve_definition(material.material_id(), material.material_version())
-        .ok_or(AggregateFeasibleSetError::UnknownMaterialDefinition)?;
-    match definition.composition() {
-        Some(MaterialComposition::ChemicallyDefined(chemical)) => chemical.elemental_mass_composition()
-            .ok_or(AggregateFeasibleSetError::MissingElementalMassComposition),
-        Some(MaterialComposition::Heterogeneous(_)) => Err(AggregateFeasibleSetError::UnsupportedMaterialComposition),
-        None => Err(AggregateFeasibleSetError::MissingElementalMassComposition),
+) -> Result<BTreeMap<String, f64>, AggregateFeasibleSetError> {
+    expand_elemental_mass_fractions(catalog, material, &mut HashSet::new())
+}
+
+fn expand_elemental_mass_fractions(
+    catalog: &MaterialCatalog,
+    material: &MaterialDefinitionReference,
+    active: &mut HashSet<(MaterialDefinitionId, u32)>,
+) -> Result<BTreeMap<String, f64>, AggregateFeasibleSetError> {
+    let key = (material.material_id().clone(), material.material_version());
+    if !active.insert(key.clone()) {
+        return Err(AggregateFeasibleSetError::UnsupportedMaterialComposition);
     }
+    let result = (|| {
+        let definition = catalog.resolve_definition(material.material_id(), material.material_version())
+            .ok_or(AggregateFeasibleSetError::UnknownMaterialDefinition)?;
+        match definition.composition() {
+            Some(MaterialComposition::ChemicallyDefined(chemical)) => {
+                let composition = chemical.elemental_mass_composition()
+                    .ok_or(AggregateFeasibleSetError::MissingElementalMassComposition)?;
+                Ok(composition.fractions().iter().map(|entry| {
+                    (entry.element_symbol().to_owned(), entry.mass_fraction().value())
+                }).collect())
+            }
+            Some(MaterialComposition::Heterogeneous(composition))
+                if composition.characterization() == CompositionCharacterization::Complete => {
+                    let mut totals = BTreeMap::new();
+                    for constituent in composition.constituents() {
+                        let child = MaterialDefinitionReference::new(
+                            constituent.material_id().clone(), constituent.material_version(),
+                        ).map_err(|_| AggregateFeasibleSetError::UnknownMaterialDefinition)?;
+                        let child_elements = expand_elemental_mass_fractions(catalog, &child, active)?;
+                        let mass_fraction = constituent.mass_fraction().value();
+                        for (symbol, fraction) in child_elements {
+                            *totals.entry(symbol).or_insert(0.0) += mass_fraction * fraction;
+                        }
+                    }
+                    Ok(totals)
+                }
+            Some(MaterialComposition::Heterogeneous(_)) =>
+                Err(AggregateFeasibleSetError::UnsupportedMaterialComposition),
+            None => Err(AggregateFeasibleSetError::MissingElementalMassComposition),
+        }
+    })();
+    active.remove(&key);
+    result
 }
 
 fn verify_elemental_conservation(
     catalog: &MaterialCatalog,
     rule: &AggregateConstituentTransformation,
-    source_elements: &ElementalMassComposition,
+    source_elements: &BTreeMap<String, f64>,
 ) -> Result<(), AggregateFeasibleSetError> {
-    let mut element_symbols: Vec<String> = source_elements.fractions().iter()
-        .map(|entry| entry.element_symbol().to_owned()).collect();
-    let mut expected: Vec<(String, f64)> = source_elements.fractions().iter()
-        .map(|entry| (entry.element_symbol().to_owned(), entry.mass_fraction().value())).collect();
-
+    let mut output_elements = Vec::with_capacity(rule.outputs().len());
     for output in rule.outputs() {
-        let composition = elemental_mass_fractions(catalog, output.material())?;
-        for element in composition.fractions() {
-            if !element_symbols.iter().any(|symbol| symbol == element.element_symbol()) {
-                element_symbols.push(element.element_symbol().to_owned());
-                expected.push((element.element_symbol().to_owned(), 0.0));
-            }
-        }
+        output_elements.push((
+            output.mass_yield_per_unit_source(),
+            elemental_mass_fractions(catalog, output.material())?,
+        ));
     }
 
-    for (symbol, source_fraction) in expected {
-        let mut output_fraction = 0.0;
-        for output in rule.outputs() {
-            let composition = elemental_mass_fractions(catalog, output.material())?;
-            let product_fraction = composition.fractions().iter()
-                .find(|element| element.element_symbol() == symbol)
-                .map_or(0.0, |element| element.mass_fraction().value());
-            output_fraction += output.mass_yield_per_unit_source() * product_fraction;
-        }
+    let mut symbols: std::collections::BTreeSet<String> =
+        source_elements.keys().cloned().collect();
+    for (_, composition) in &output_elements {
+        symbols.extend(composition.keys().cloned());
+    }
+
+    for symbol in symbols {
+        let source_fraction = source_elements.get(&symbol).copied().unwrap_or(0.0);
+        let output_fraction: f64 = output_elements.iter().map(|(yield_fraction, composition)| {
+            yield_fraction * composition.get(&symbol).copied().unwrap_or(0.0)
+        }).sum();
         if !output_fraction.is_finite()
             || (output_fraction - source_fraction).abs() > CONSERVATION_TOLERANCE
         {
@@ -417,7 +452,7 @@ mod tests {
     use super::*;
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId},
-        material::{ChemicalComposition, CompositionCharacterization, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
+        material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
         quantity::{MassKg, MaterialQuantity},
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
