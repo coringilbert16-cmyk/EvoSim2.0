@@ -1586,6 +1586,7 @@ mod tests {
             external_source: Some(&external_source),
             internal_source: Some(&internal_source),
             chemical_activity: Some(&activity),
+            chemical_activity_interval: None,
             membrane_area: Some(&membrane_area),
             realizer: &realizer,
         };
@@ -1673,6 +1674,7 @@ mod tests {
             external_source: Some(&alternate_external_source),
             internal_source: Some(&internal_source),
             chemical_activity: Some(&activity),
+            chemical_activity_interval: None,
             membrane_area: Some(&membrane_area),
             realizer: &realizer,
         };
@@ -1702,6 +1704,7 @@ mod tests {
             external_source: None,
             internal_source: None,
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -1735,6 +1738,7 @@ mod tests {
             external_source: Some(&source),
             internal_source: None,
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -1805,6 +1809,7 @@ mod tests {
             external_source: Some(&external_source),
             internal_source: Some(&internal_source),
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -1839,6 +1844,7 @@ mod tests {
             external_source: Some(&external_source),
             internal_source: Some(&internal_source),
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -1874,6 +1880,7 @@ mod tests {
             external_source: Some(&external_source),
             internal_source: Some(&internal_source),
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -1929,6 +1936,7 @@ mod tests {
             external_source: None,
             internal_source: None,
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -1986,6 +1994,7 @@ mod tests {
             external_source: None,
             internal_source: None,
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
@@ -2052,6 +2061,7 @@ mod tests {
             external_source: None,
             internal_source: None,
             chemical_activity: None,
+            chemical_activity_interval: None,
             membrane_area: None,
             realizer: &realizer,
         });
