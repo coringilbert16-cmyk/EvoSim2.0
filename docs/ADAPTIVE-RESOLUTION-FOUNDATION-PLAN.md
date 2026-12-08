@@ -750,3 +750,10 @@ The transaction record captures definition ID/version, profile ID, all three own
 Exact-head GitHub Actions run 48147986326 passed on `07e163f3ccd0c3cb594a366e05673db04b266f9f` (Rust engine and GUI typecheck/build).
 
 **Remaining before BCC161 closure:** materialize two destination bounded pools with retained joint lineage; stage source debit and both destination credits on one isolated runtime candidate; validate profile/definition/owner pins against actual state; add typed material/energy/cofactor disposition ledgers; implement the specialized atomic commit; test stale revision, infeasible composition, identity-dependent rejection and full rollback. Keep the generic commit gate closed and Glm blocked until all acceptance criteria pass.
+
+
+### Follow-on: persistent bounded-pool partition materialization
+
+The implementation now also includes `BoundedMixedResolutionPool::partition`. It scales every constituent interval, source total and unresolved remainder by the same exact fraction/complement, preserves the joint composition/evidence/characterization and resolution-information chain, and gives both destination pools one shared Arc-backed `BoundedPoolPartitionLineage`. Coarsening retains that lineage. Tests cover both outputs, shared lineage, interval conservation, and invalid partition IDs/fractions. This is still pool materialization only: runtime source removal, two destination owner credits, ownership-invariant integration, and specialized atomic commit are not yet implemented.
+
+Exact PR-head CI run 48148597080 passed on `84287ecbe0bb4f59f98c96c07a9afa6905cbe950` (Rust engine and GUI typecheck/build).
