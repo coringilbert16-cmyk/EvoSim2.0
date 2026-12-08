@@ -1,0 +1,60 @@
+# M1 D6 — peptidoglycan precursor implementation boundary
+
+Status: evidence-backed pathway specification; executable D6 chemistry remains blocked pending profile-owned material and machinery definitions.
+
+## Scope
+
+D6 must turn available metabolic building blocks into chemically defined structural precursors. For the first prokaryotic configuration, peptidoglycan is a candidate structural target, not a universal requirement for every organism. The pathway must be profile-scoped and must permit alternative stem compositions and envelope architectures.
+
+This specification does not authorize a reaction merely because its enzyme name or product appears here. Each executable reaction still requires versioned material identities, explicit input/output ports, required capabilities, profile-pinned kinetic/response evidence, constituent balances, cofactor and energy accounting, and a runtime commit test.
+
+## Cytoplasmic precursor sequence
+
+The reviewed pathway sources support the following broad sequence:
+
+1. UDP-GlcNAc is formed from fructose-6-phosphate, L-glutamine and UTP through GlmS, GlmM and GlmU.
+2. MurA transfers an enolpyruvyl group from phosphoenolpyruvate (PEP) to UDP-GlcNAc, releasing inorganic phosphate and forming UDP-GlcNAc-enolpyruvate.
+3. MurB reduces that intermediate to UDP-MurNAc, using NADPH and a proton.
+4. MurC adds L-alanine to UDP-MurNAc.
+5. MurD adds D-glutamate. The existing D5 L-glutamate-to-D-glutamate conversion is relevant to this step, but is only one substrate-producing subpathway.
+6. MurE adds a diamino acid. Common configurations use meso-diaminopimelate (mDAP) or L-lysine; this is a profile-specific choice, not a universal fixed substrate.
+7. MurF adds D-Ala-D-Ala, yielding UDP-MurNAc-pentapeptide (Park's nucleotide).
+
+The MurC–MurF ligases consume ATP and require a divalent cation such as Mg2+ or Mn2+. Their ATP and phosphate/ADP products must be represented explicitly in reaction accounting; no generic per-step ATP coefficient is assigned by this document.
+
+## Membrane-linked precursor and assembly boundary
+
+- MraY transfers the phospho-MurNAc-pentapeptide moiety to undecaprenyl phosphate (C55-P), producing lipid I.
+- MurG transfers GlcNAc from UDP-GlcNAc to lipid I, producing lipid II.
+- Lipid II is translocated across the cytoplasmic membrane (MurJ is a well-established flippase in many bacteria, but the envelope machinery is not identical across all lineages).
+- Glycan polymerization and peptide cross-linking then incorporate the precursor into peptidoglycan. The undecaprenyl carrier is recycled and must not be treated as consumed structural mass.
+
+D7 may only receive a complete lipid-II-like precursor when the profile has declared the relevant membrane topology, carrier inventory, transfer reactions, flippase, and assembly machinery. D8 additionally needs explicit hydrolase/remodelling and repair reactions; it cannot be represented as a generic integrity increment.
+
+## Explicit exclusions and unresolved requirements
+
+- D-glutamate is one stem amino-acid input; it is not a complete stem peptide or a complete peptidoglycan precursor.
+- D-aspartate is not mDAP. The existing D5 aspartate racemization fixture is independent and must not satisfy the MurE mDAP/lysine requirement.
+- No mDAP biosynthesis/acquisition route, L-lysine alternative, D-alanine route, D-Ala-D-Ala ligase route, UDP-GlcNAc synthesis route, UDP-MurNAc route, undecaprenyl carrier cycle, or lipid-II translocation/assembly chain is currently claimed executable by this specification.
+- Peptidoglycan stem composition varies among bacterial groups. Gram-positive and Gram-negative configurations differ, and some organisms have additional cross-bridge residues or modified stems.
+- No stoichiometric coefficient, kinetic constant, transporter specificity, ATP cost, or growth/maintenance rate is inferred from pathway diagrams.
+
+## Implementation order and acceptance criteria
+
+1. Add exact, versioned chemical identities and elemental formulae for the chosen profile's substrates, intermediates, products and coproducts. Verify formulae independently before using them in constituent balances.
+2. Implement the GlmS/GlmM/GlmU supply route or declare the relevant UDP-GlcNAc as a finite seeded stock with explicit provenance. Do not silently conjure it.
+3. Implement MurA and MurB as separate reactions, including PEP, phosphate, NADPH/NADP+ and proton accounting.
+4. Implement MurC–MurF one at a time with profile-selected diamino acid, D-alanine supply, D-Ala-D-Ala synthesis, ATP→ADP+Pi and divalent-cation dependencies.
+5. Commit the resulting UDP-MurNAc-pentapeptide to a real, explicitly owned cytosolic inventory.
+6. Add MraY, MurG, carrier recycling and translocation before claiming a membrane-delivered D7 substrate.
+7. Only then connect polymerization/cross-linking to an identified structure composition and implement D8 turnover/repair against that same structure.
+8. Test finite-source debit, all intermediate credits/debits, constituent conservation, ATP/cofactor balances, carrier recycling, missing-substrate failure, stale snapshot rejection and atomic rollback.
+
+A D6-to-D7 pathway is accepted only when a single run can execute the declared sequence from finite or explicitly seeded inputs through a complete precursor to structure incorporation without bypassing any required intermediate.
+
+## References
+
+- Barreteau et al., “Cytoplasmic steps of peptidoglycan biosynthesis,” FEMS Microbiology Reviews (2008), https://academic.oup.com/femsre/article/32/2/168/2683919
+- “Peptidoglycan: Structure, Synthesis, and Regulation,” EcoSal Plus (2020), https://journals.asm.org/doi/full/10.1128/ecosalplus.esp-0010-2020
+- “The biosynthesis of the peptidoglycan lipid-linked intermediates,” FEMS Microbiology Reviews (2008), https://academic.oup.com/femsre/article/32/2/208/2683939
+- “Peptidoglycan biosynthesis is driven by lipid transfer along enzyme-substrate affinity gradients,” Nature Communications (2022), https://www.nature.com/articles/s41467-022-29836-x
