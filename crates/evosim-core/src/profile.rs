@@ -8,6 +8,7 @@ use std::collections::HashSet;
 
 use crate::{
     aggregate_effect::AggregatePartitionDefinition,
+    aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalOperationKind},
     capability::CapabilityRealizerDefinition,
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
@@ -29,6 +30,7 @@ pub struct ProfileDefinition {
     required_transformations: Vec<TransformationRequirement>,
     required_transformation_dependencies: Vec<TransformationDependency>,
     aggregate_partition_definitions: Vec<AggregatePartitionDefinition>,
+    aggregate_chemical_effect_definitions: Vec<AggregateChemicalEffectDefinition>,
     target_demand: Option<ProfileTargetDemandDeclaration>,
     required_target_demand_slots: Vec<TargetDemandSlot>,
     target_demand_route_bindings: Vec<TargetDemandRouteBinding>,
@@ -245,7 +247,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -309,6 +311,47 @@ impl ProfileDefinition {
 
     pub fn aggregate_partition_definitions(&self) -> &[AggregatePartitionDefinition] {
         &self.aggregate_partition_definitions
+    }
+
+    /// Attach immutable, profile-scoped aggregate chemical operation
+    /// definitions. These are resolved by exact ID/version; no fallback to a
+    /// latest definition is permitted.
+    pub fn with_aggregate_chemical_effect_definitions(
+        mut self,
+        definitions: Vec<AggregateChemicalEffectDefinition>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::new();
+        for definition in &definitions {
+            if definition.profile_id() != &self.id {
+                return Err(ProfileCatalogError::AggregateChemicalEffectProfileMismatch {
+                    definition_id: definition.definition_id().clone(),
+                });
+            }
+            let key = (definition.definition_id().clone(), definition.definition_version());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateAggregateChemicalEffectDefinition {
+                    definition_id: key.0,
+                    definition_version: key.1,
+                });
+            }
+        }
+        self.aggregate_chemical_effect_definitions = definitions;
+        Ok(self)
+    }
+
+    pub fn resolve_aggregate_chemical_effect(
+        &self,
+        definition_id: &TransformationDefinitionId,
+        definition_version: u32,
+    ) -> Option<&AggregateChemicalEffectDefinition> {
+        self.aggregate_chemical_effect_definitions.iter().find(|definition|
+            definition.definition_id() == definition_id
+                && definition.definition_version() == definition_version
+        )
+    }
+
+    pub fn aggregate_chemical_effect_definitions(&self) -> &[AggregateChemicalEffectDefinition] {
+        &self.aggregate_chemical_effect_definitions
     }
 
     /// Declare required coarse machinery classes independently of typed capability IDs.
@@ -709,6 +752,8 @@ pub enum ProfileCatalogError {
     TransformationProfileMismatch { definition_id: crate::identity::TransformationDefinitionId },
     DuplicateTransformationDefinition { definition_id: crate::identity::TransformationDefinitionId, definition_version: u32 },
     AggregatePartitionProfileMismatch { definition_id: TransformationDefinitionId },
+    AggregateChemicalEffectProfileMismatch { definition_id: TransformationDefinitionId },
+    DuplicateAggregateChemicalEffectDefinition { definition_id: TransformationDefinitionId, definition_version: u32 },
     DuplicateAggregatePartitionDefinition { definition_id: TransformationDefinitionId, definition_version: String },
     ZeroTransformationVersion,
     DuplicateRequiredTransformation { definition_id: TransformationDefinitionId, definition_version: u32 },
@@ -759,6 +804,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::InvalidTargetDemandRouteBinding(error) => write!(f, "target-demand route binding is invalid: {error:?}"),
             Self::InvalidTargetDemandSeedStockBinding(error) => write!(f, "target-demand seed-stock binding is invalid: {error:?}"),
             Self::AggregatePartitionProfileMismatch { definition_id } => write!(f, "aggregate partition definition {definition_id} is scoped to a different profile"),
+            Self::AggregateChemicalEffectProfileMismatch { definition_id } => write!(f, "aggregate chemical effect definition {definition_id} is scoped to a different profile"),
+            Self::DuplicateAggregateChemicalEffectDefinition { definition_id, definition_version } => write!(f, "profile contains duplicate aggregate chemical effect {definition_id} version {definition_version}"),
             Self::DuplicateAggregatePartitionDefinition { definition_id, definition_version } => write!(f, "profile contains duplicate aggregate partition definition {definition_id} version {definition_version}"),
         }
     }
@@ -840,6 +887,19 @@ impl ProfileCatalog {
         self.profiles.iter().find(|profile| {
             profile.id() == profile_id && profile.version() == profile_version
         })
+    }
+
+    /// Resolve an aggregate chemical operation only through the exact
+    /// run-selected profile and exact definition version.
+    pub fn resolve_aggregate_chemical_effect(
+        &self,
+        profile_id: &ProfileId,
+        profile_version: u32,
+        definition_id: &TransformationDefinitionId,
+        definition_version: u32,
+    ) -> Option<&AggregateChemicalEffectDefinition> {
+        self.resolve_profile(profile_id, profile_version)?
+            .resolve_aggregate_chemical_effect(definition_id, definition_version)
     }
 }
 
