@@ -1505,3 +1505,8 @@ The D3 atomic commit now requires an execution-ready profile-scoped contract, ma
 The core now has an organism-independent, versioned resolution policy (minimum/default/maximum levels), per-pool resolution, absolute `MaterialQuantity`, provenance-backed composition, and pure exact-version mass-refinement proposals. Partial compositions retain unresolved remainder; missing evidence, unknown material versions and incompatible quantity bases fail closed.
 
 **Still open:** runtime owner-state integration and atomic replacement; richer availability/uncertainty/concentration/capacity semantics; general composition bases; coarsening; transformation minimum-resolution contracts; R1–R10/D1–D8 migration; Glm mixed-resolution stress test; population benchmarks. Continue at ARF-1/ARF-2, not biochemical inventory expansion.
+
+
+### Adaptive-resolution runtime integration — 2026-12-08
+
+[PR #16](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/16) merged as `9ca555dae57c9eeaa79086734d25576b049bbe1e`. PR CI passed ([48092081112](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092081112), Rust + GUI). The R1–R10 resource owner now supports an explicit adaptive aggregate state; exact-version complete-composition refinement stages into a revision-bound runtime candidate and is published through the existing atomic transaction commit. Partial composition cannot be silently discarded. Post-merge CI [48092214165](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092214165) is pending. Next: mixed-resolution aggregate/detailed transformation compatibility and conservative coarsening.
