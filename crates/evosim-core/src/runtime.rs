@@ -1145,6 +1145,11 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(TransformationCommitError::RequestDefinitionMismatch);
         }
+        if !contract.is_execution_ready()
+            || definition.profile_id() != contract.profile_id()
+        {
+            return Err(TransformationCommitError::D3ContractNotExecutionReady);
+        }
         if definition.category() != crate::transformation::TransformationFunctionalCategory::AcquisitionAndRelease
             || definition.accounting() != crate::transformation::TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer
         {
@@ -1395,6 +1400,7 @@ impl VersionedState<SimulationRuntimeState> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TransformationCommitError {
     RequestDefinitionMismatch,
+    D3ContractNotExecutionReady,
     D3DefinitionMismatch,
     Candidate(RuntimeStateError),
     Commit(AtomicCommitError),
@@ -1404,6 +1410,7 @@ impl fmt::Display for TransformationCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::RequestDefinitionMismatch => f.write_str("operation request, proposal and transformation definition identities do not match"),
+            Self::D3ContractNotExecutionReady => f.write_str("D3 commit requires an execution-ready evidence contract scoped to the transformation profile"),
             Self::D3DefinitionMismatch => f.write_str("D3 commit requires paired profile-pinned lactate/proton transfers to one local aqueous phase and a declared energy/organism commit scope"),
             Self::Candidate(error) => write!(f, "transformation candidate staging failed: {error}"),
             Self::Commit(error) => write!(f, "transformation atomic commit failed: {error}"),
