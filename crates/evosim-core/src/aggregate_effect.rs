@@ -457,6 +457,137 @@ mod tests {
         BoundedMixedResolutionPool::from_refinement_proposal(refined).unwrap().coarsen_to_aggregate()
     }
 
+    fn partition_request() -> OperationRequest {
+        use crate::identity::{OperationRequestId, TransformationDefinitionId};
+        use crate::request::OperationRequestOrigin;
+        OperationRequest::new(
+            OperationRequestId::new("request:partition").unwrap(),
+            TransformationDefinitionId::new("transform:aggregate-partition").unwrap(),
+            "v1",
+            OperationRequestOrigin::External { context: "aggregate-partition-test".to_owned() },
+            vec!["inventory:source".to_owned()],
+            vec!["inventory:first".to_owned(), "inventory:second".to_owned()],
+        ).unwrap()
+    }
+
+    fn partition_transaction(
+        request: &OperationRequest,
+        execution: &OperationExecution,
+        basis: &SnapshotId,
+        result: &SnapshotId,
+        record: AggregatePartitionRecord,
+        state_change_reference: &str,
+    ) -> Transaction {
+        use crate::identity::TransactionId;
+        use crate::transaction::{
+            CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
+        };
+        Transaction::new(
+            TransactionId::new("transaction:partition").unwrap(),
+            request,
+            execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Inventory, record.first_owner_reference()).unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Inventory, record.second_owner_reference()).unwrap(),
+            ],
+            basis.as_str(),
+            vec![StateChangeReference::new(StateChangeDomain::MaterialInventory, state_change_reference).unwrap()],
+            vec![record.conservation_reference().to_owned()],
+            result.as_str(),
+            "evidence:aggregate-partition",
+            "order:aggregate-partition",
+        ).unwrap().with_aggregate_partition(record)
+    }
+
+    #[test]
+    fn versioned_owner_candidate_commits_both_partition_destinations_once() {
+        use crate::identity::OperationExecutionId;
+        let source = bounded_aggregate_fixture();
+        let proposal = AggregatePartitionProposal::from_aggregate(
+            &source, AggregatePartitionId::new("partition:atomic-01").unwrap(), 0.25,
+        ).unwrap();
+        let owners = AggregatePoolOwnerRegistry::new(vec![
+            AggregatePoolOwner::new("inventory:source", source).unwrap(),
+        ]).unwrap();
+        let basis = SnapshotId::new("state:partition-before").unwrap();
+        let resulting = SnapshotId::new("state:partition-after").unwrap();
+        let mut versioned = VersionedState::new(basis.clone(), owners);
+        let candidate = versioned.stage_aggregate_partition(
+            &basis, "inventory:source", "inventory:first", "inventory:second",
+            "change:partition", "conservation:partition", &proposal,
+        ).unwrap();
+        assert!(candidate.owners().owner("inventory:source").is_none());
+        assert!(candidate.owners().owner("inventory:first").is_some());
+        assert!(candidate.owners().owner("inventory:second").is_some());
+
+        let mut request = partition_request();
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:partition").unwrap(),
+            request.id().clone(),
+            None,
+            basis.as_str(),
+        ).unwrap();
+        let transaction = partition_transaction(
+            &request, &execution, &basis, &resulting, candidate.record().clone(),
+            "change:partition",
+        );
+        versioned.commit_aggregate_partition_candidate(
+            &basis, resulting.clone(), candidate, &mut request, &mut execution, transaction,
+        ).unwrap();
+
+        assert_eq!(versioned.revision(), &resulting);
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+        let first = versioned.value().owner("inventory:first").unwrap().pool();
+        let second = versioned.value().owner("inventory:second").unwrap().pool();
+        assert_eq!(first.total().minimum(), MaterialQuantity::Mass(MassKg::new(2.5).unwrap()));
+        assert_eq!(second.total().minimum(), MaterialQuantity::Mass(MassKg::new(7.5).unwrap()));
+        assert_eq!(first.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.25).unwrap()));
+        assert_eq!(second.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.75).unwrap()));
+        assert_eq!(first.joint_composition(), second.joint_composition());
+        assert_eq!(first.evidence(), second.evidence());
+    }
+
+    #[test]
+    fn aggregate_partition_transaction_mismatch_rolls_back_every_owner_and_record() {
+        use crate::identity::OperationExecutionId;
+        let source = bounded_aggregate_fixture();
+        let proposal = AggregatePartitionProposal::from_aggregate(
+            &source, AggregatePartitionId::new("partition:atomic-02").unwrap(), 0.5,
+        ).unwrap();
+        let owners = AggregatePoolOwnerRegistry::new(vec![
+            AggregatePoolOwner::new("inventory:source", source).unwrap(),
+        ]).unwrap();
+        let basis = SnapshotId::new("state:partition-rollback-before").unwrap();
+        let resulting = SnapshotId::new("state:partition-rollback-after").unwrap();
+        let mut versioned = VersionedState::new(basis.clone(), owners.clone());
+        let candidate = versioned.stage_aggregate_partition(
+            &basis, "inventory:source", "inventory:first", "inventory:second",
+            "change:partition", "conservation:partition", &proposal,
+        ).unwrap();
+        let mut request = partition_request();
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:partition-rollback").unwrap(),
+            request.id().clone(),
+            None,
+            basis.as_str(),
+        ).unwrap();
+        let transaction = partition_transaction(
+            &request, &execution, &basis, &resulting, candidate.record().clone(),
+            "change:wrong",
+        );
+        assert_eq!(
+            versioned.commit_aggregate_partition_candidate(
+                &basis, resulting, candidate, &mut request, &mut execution, transaction,
+            ),
+            Err(crate::transaction::AtomicCommitError::AggregatePartitionEvidenceMismatch),
+        );
+        assert_eq!(versioned.revision(), &basis);
+        assert_eq!(versioned.value(), &owners);
+        assert!(versioned.transactions().transactions().is_empty());
+        assert!(request.latest_outcome().is_none());
+        assert!(execution.events().is_empty());
+    }
+
     #[test]
     fn transaction_record_retains_shared_partition_lineage_and_two_owners() {
         let source = bounded_aggregate_fixture();
