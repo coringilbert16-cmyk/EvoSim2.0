@@ -624,13 +624,14 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 
 ## BCC158 — uncertain free-substrate bounds through compartment snapshots (2026-12-08)
 
-**Implementation checkpoint:** exact branch-head commit `69e65569267684dc564fbeee5c52f006bfe283d6` passed CI run #3201 (Rust engine and GUI typecheck/build).
+**Implementation checkpoint:** exact PR-head commit `927d1cb9cc3cf9c3510e3b1fef48b2e403c11822` passed CI run #3212 (Rust engine and GUI typecheck/build).
 
 ### Implemented
 - Added strictly-positive `VolumeInterval` bounds. A compartment volume interval cannot include zero or be inverted.
 - Added `CompartmentFreeSubstrateIntervalState`, retaining exact material identity/version, profile-scoped amount provenance, molar amount bounds and positive volume bounds. Concentration is derived monotonically as `[amount_min / volume_max, amount_max / volume_min]`.
 - Added `PatchBoundExternalFreeSubstrateInterval`, binding uncertain external free-substrate observations to an exact patch snapshot, aqueous-phase material identity/version and aqueous stock. The maximum free amount cannot exceed finite aqueous stock; represented volume cannot exceed the patch aqueous phase volume.
 - Added `CytosolicFreeSubstrateBoundsEntry` and `OrganismCytosolState::new_with_interval_bounds`. Uncertain internal free-amount and volume bounds persist in organism snapshots while legacy point-valued state remains explicitly unresolved. They are not silently collapsed to midpoints or treated as executable point quantities.
+- Organism aggregate attachment validates every interval free-substrate upper bound against the same exact material identity/version in R6. Missing, unresolved, incompatible-basis or insufficient R6 backing fails closed; interval free amount cannot exceed the authoritative resource pool.
 - Added `free_substrate_interval_state` and `SnapshotBoundInternalFreeSubstrateInterval` to retrieve exact-version interval observations pinned to a runtime revision. Exact legacy observations can be represented as degenerate intervals.
 - Added concentration-interval gradient classification: definitely inward, definitely outward, exact no-gradient or indeterminate. This is descriptive only; it does not authorize D1. D1 continues to require its profile-owned activity and response-law evidence.
 - Tests cover finite-stock bounding, interval concentration propagation, cytosol persistence, snapshot binding and overlapping-gradient indeterminacy.
