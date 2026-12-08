@@ -224,11 +224,11 @@ impl ConcentrationInterval {
             (amount.minimum(), amount.maximum()) else {
                 return Err(QuantityError::IncompatibleBasis);
             };
-        if minimum_volume.value() <= 0.0
-            || maximum_volume.value() <= 0.0
-            || minimum_volume.value() > maximum_volume.value()
-        {
-            return Err(QuantityError::InvalidInterval);
+        if minimum_volume.value() <= 0.0 || maximum_volume.value() <= 0.0 {
+            return Err(QuantityError::NonPositive);
+        }
+        if minimum_volume.value() > maximum_volume.value() {
+            return Err(QuantityError::InvertedInterval);
         }
         let minimum = minimum_amount.value() / maximum_volume.value();
         let maximum = maximum_amount.value() / minimum_volume.value();
@@ -600,6 +600,59 @@ mod tests {
         assert_eq!(
             ConcentrationMolPerCubicMetre::from_mol_per_litre(f64::MAX),
             Err(QuantityError::Overflow)
+        );
+    }
+
+    #[test]
+    fn concentration_interval_propagates_amount_and_volume_bounds_monotonically() {
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+        ).unwrap();
+        let interval = ConcentrationInterval::from_amount_and_volume_bounds(
+            amount, VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ).unwrap();
+        assert_eq!(interval.minimum().value(), 1.0);
+        assert_eq!(interval.maximum().value(), 4.0);
+    }
+
+    #[test]
+    fn concentration_interval_rejects_wrong_basis_and_nonpositive_volume() {
+        let mass = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(ConcentrationInterval::from_amount_and_volume_bounds(
+            mass, VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ), Err(QuantityError::IncompatibleBasis));
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(ConcentrationInterval::from_amount_and_volume_bounds(
+            amount, VolumeCubicMetre::new(0.0).unwrap(), VolumeCubicMetre::new(1.0).unwrap(),
+        ), Err(QuantityError::NonPositive));
+    }
+
+    #[test]
+    fn activity_gradient_requires_separated_bounds_for_directional_certainty() {
+        let activity = |value| ChemicalActivity::new(value).unwrap();
+        let interval = |minimum, maximum| ChemicalActivityInterval::new(activity(minimum), activity(maximum)).unwrap();
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.8, 0.9), interval(0.2, 0.4)).direction(),
+            ActivityGradientDirection::DefinitelyInward,
+        );
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.1, 0.2), interval(0.5, 0.8)).direction(),
+            ActivityGradientDirection::DefinitelyOutward,
+        );
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.4, 0.4), interval(0.4, 0.4)).direction(),
+            ActivityGradientDirection::NoGradient,
+        );
+        assert_eq!(
+            ChemicalActivityGradientInterval::new(interval(0.3, 0.7), interval(0.5, 0.8)).direction(),
+            ActivityGradientDirection::Indeterminate,
         );
     }
 
