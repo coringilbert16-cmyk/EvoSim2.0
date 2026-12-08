@@ -1163,11 +1163,24 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
 }
 
 fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false)
+}
+
+fn fixture_with_d5_glutamate() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true)
+}
+
+fn fixture_with_product_stock_and_atp_and_d5(
+    include_lactate_product: bool,
+    atp_amount: f64,
+    include_d5_glutamate: bool,
+) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
+    let d5_definition = d5_glutamate_capability_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d5_glutamate_capability_definition(&profile)]).unwrap()
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d5_definition.clone()]).unwrap()
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
                 r6_product_conversion_definition(&profile),
@@ -1209,6 +1222,8 @@ fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount:
     let mut candidate = state.runtime_state().clone();
     let founder = if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
+    } else if include_d5_glutamate {
+        founder_organism_with_d5_glutamate(&profile, &definition, &d5_definition)
     } else {
         founder_organism_with_atp(&profile, &definition, atp_amount)
     };
