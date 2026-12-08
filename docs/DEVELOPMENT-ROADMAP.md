@@ -1738,3 +1738,10 @@ The aggregate candidate entry point now lives on `SimulationState` and sources p
 ## Adaptive-resolution checkpoint — BCC162 typed commit path (2026-12-08)
 
 A typed aggregate chemical transaction record now retains proof/method, run profile and material catalog versions, source simplex, derived output composition, all material ports and side-effect ledger. `SimulationState::commit_aggregate_chemical_effect` validates exact request/definition/snapshot references, proof record, conservation references, affected owner scopes and per-port material state changes, then stages from run-pinned catalogs and delegates publication to the shared AUD-089 atomic commit boundary. CI passed (48174132629, 48174318002; Rust and GUI). The current end-to-end test covers candidate staging, not full commit; add full commit, stale-snapshot and late-failure rollback integration tests before closing BCC162. Glm and M1 remain gated.
+
+
+## Adaptive-resolution checkpoint — BCC162 full commit acceptance (2026-12-08)
+
+The full aggregate chemical commit path is now integration-tested at the `SimulationState` boundary. A single test exercises successful publication, stale-source rejection and late-failure rollback. Success debits the environmental material inventory, installs the proof-derived bounded R6 output, advances the revision, and records the request outcome, execution event and transaction. Stale proof snapshots are rejected without mutation. A deliberately terminal request forces a failure after candidate staging and confirms no runtime/registry/execution changes leak through. Exact head `72d6dc1d334f7f7a5457a9a581fa1953084f7470` passed CI [48179722063](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48179722063), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
+
+**Next:** continue BCC162 hardening only where required by the broader adaptive contracts, then execute D6–D8 cross-resolution stress coverage. Do not resume M1 until those adaptive acceptance gates pass. Current narrow BCC162 execution still excludes split/non-bijective outputs, non-neutral energy, cofactors, phase-volume effects and broader owner topologies.
