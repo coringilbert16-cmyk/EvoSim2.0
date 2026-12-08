@@ -13,10 +13,15 @@
 use std::sync::Arc;
 
 use crate::{
-    identity::InvalidId,
+    identity::{InvalidId, SnapshotId},
     material::CompositionCharacterization,
     quantity::{MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
+    transaction::{
+        AggregatePartitionRecord, AtomicCommitError, Transaction, VersionedState,
+    },
+    operation_execution::OperationExecution,
+    request::OperationRequest,
 };
 
 /// Caller-assigned identity for one partition event. Identity allocation is
@@ -105,6 +110,7 @@ impl AggregatePartitionDestination {
 /// owner state.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AggregatePartitionProposal {
+    source: BoundedAggregatePool,
     first: AggregatePartitionDestination,
     second: AggregatePartitionDestination,
 }
@@ -172,6 +178,7 @@ impl AggregatePartitionProposal {
         };
 
         Ok(Self {
+            source: source.clone(),
             first: make_destination(
                 AggregatePartitionSide::First,
                 first_total,
@@ -185,6 +192,7 @@ impl AggregatePartitionProposal {
         })
     }
 
+    pub fn source(&self) -> &BoundedAggregatePool { &self.source }
     pub fn first(&self) -> &AggregatePartitionDestination { &self.first }
     pub fn second(&self) -> &AggregatePartitionDestination { &self.second }
     pub fn shares_lineage(&self) -> bool { self.first.shares_lineage_with(&self.second) }
@@ -195,6 +203,199 @@ fn scale_interval(
     fraction: f64,
 ) -> Result<MaterialQuantityInterval, AggregatePartitionError> {
     Ok(interval.checked_scale_fraction_interval(fraction, fraction)?)
+}
+
+/// One named owner of an aggregate pool in the versioned aggregate-owner
+/// registry. Owner references are opaque, caller-defined stable identities.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregatePoolOwner {
+    owner_reference: String,
+    pool: BoundedAggregatePool,
+}
+
+impl AggregatePoolOwner {
+    pub fn new(
+        owner_reference: impl Into<String>,
+        pool: BoundedAggregatePool,
+    ) -> Result<Self, AggregatePartitionStageError> {
+        let owner_reference = owner_reference.into();
+        if owner_reference.trim().is_empty() {
+            return Err(AggregatePartitionStageError::InvalidOwnerReference);
+        }
+        Ok(Self { owner_reference, pool })
+    }
+    pub fn owner_reference(&self) -> &str { &self.owner_reference }
+    pub fn pool(&self) -> &BoundedAggregatePool { &self.pool }
+}
+
+/// Minimal generic owner ledger for aggregate pools. The simulation runtime
+/// can embed this registry as an owner domain without coupling partition
+/// semantics to a particular organism or environmental compartment.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AggregatePoolOwnerRegistry {
+    owners: Vec<AggregatePoolOwner>,
+}
+
+impl AggregatePoolOwnerRegistry {
+    pub fn new(owners: Vec<AggregatePoolOwner>) -> Result<Self, AggregatePartitionStageError> {
+        for (index, owner) in owners.iter().enumerate() {
+            if owners[..index].iter().any(|prior| prior.owner_reference == owner.owner_reference) {
+                return Err(AggregatePartitionStageError::DuplicateOwnerReference);
+            }
+        }
+        Ok(Self { owners })
+    }
+
+    pub fn owners(&self) -> &[AggregatePoolOwner] { &self.owners }
+    pub fn owner(&self, owner_reference: &str) -> Option<&AggregatePoolOwner> {
+        self.owners.iter().find(|owner| owner.owner_reference == owner_reference)
+    }
+
+    fn stage_partition(
+        &self,
+        source_owner_reference: &str,
+        first_owner_reference: &str,
+        second_owner_reference: &str,
+        state_change_reference: &str,
+        conservation_reference: &str,
+        proposal: &AggregatePartitionProposal,
+    ) -> Result<(Self, AggregatePartitionRecord), AggregatePartitionStageError> {
+        if source_owner_reference.trim().is_empty()
+            || first_owner_reference.trim().is_empty()
+            || second_owner_reference.trim().is_empty()
+            || first_owner_reference == second_owner_reference
+            || source_owner_reference == first_owner_reference
+            || source_owner_reference == second_owner_reference
+        {
+            return Err(AggregatePartitionStageError::InvalidOwnerReference);
+        }
+        let source_index = self.owners.iter().position(|owner| owner.owner_reference == source_owner_reference)
+            .ok_or(AggregatePartitionStageError::SourceOwnerNotFound)?;
+        if self.owners.iter().any(|owner| owner.owner_reference == first_owner_reference
+            || owner.owner_reference == second_owner_reference)
+        {
+            return Err(AggregatePartitionStageError::DestinationOwnerAlreadyExists);
+        }
+        if self.owners[source_index].pool != *proposal.source() {
+            return Err(AggregatePartitionStageError::SourceSnapshotMismatch);
+        }
+        let first_pool = BoundedAggregatePool::from_partitioned_parts(
+            proposal.first.total(),
+            proposal.first.unresolved_remainder(),
+            proposal.first.characterization(),
+            proposal.first.joint_composition().clone(),
+            proposal.first.evidence().clone(),
+            proposal.first.information(),
+            proposal.source.identified_constituent_count(),
+        );
+        let second_pool = BoundedAggregatePool::from_partitioned_parts(
+            proposal.second.total(),
+            proposal.second.unresolved_remainder(),
+            proposal.second.characterization(),
+            proposal.second.joint_composition().clone(),
+            proposal.second.evidence().clone(),
+            proposal.second.information(),
+            proposal.source.identified_constituent_count(),
+        );
+        let record = AggregatePartitionRecord::new(
+            first_owner_reference,
+            second_owner_reference,
+            state_change_reference,
+            conservation_reference,
+            proposal,
+        )?;
+        let mut owners = self.owners.clone();
+        owners.remove(source_index);
+        owners.push(AggregatePoolOwner::new(first_owner_reference, first_pool)?);
+        owners.push(AggregatePoolOwner::new(second_owner_reference, second_pool)?);
+        Ok((Self { owners }, record))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregatePartitionStageError {
+    InvalidOwnerReference,
+    DuplicateOwnerReference,
+    SourceOwnerNotFound,
+    DestinationOwnerAlreadyExists,
+    SourceSnapshotMismatch,
+    StaleStateBasis,
+    TransactionRecordMismatch,
+    Transaction(crate::transaction::TransactionError),
+}
+
+impl From<crate::transaction::TransactionError> for AggregatePartitionStageError {
+    fn from(value: crate::transaction::TransactionError) -> Self { Self::Transaction(value) }
+}
+
+/// Revision-pinned candidate containing both destination owners and the exact
+/// transaction evidence that must accompany publication.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregatePartitionCandidate {
+    expected_basis: SnapshotId,
+    owners: AggregatePoolOwnerRegistry,
+    record: AggregatePartitionRecord,
+}
+
+impl AggregatePartitionCandidate {
+    pub fn owners(&self) -> &AggregatePoolOwnerRegistry { &self.owners }
+    pub fn record(&self) -> &AggregatePartitionRecord { &self.record }
+    pub fn expected_basis(&self) -> &SnapshotId { &self.expected_basis }
+}
+
+impl VersionedState<AggregatePoolOwnerRegistry> {
+    pub fn stage_aggregate_partition(
+        &self,
+        expected_basis: &SnapshotId,
+        source_owner_reference: &str,
+        first_owner_reference: &str,
+        second_owner_reference: &str,
+        state_change_reference: &str,
+        conservation_reference: &str,
+        proposal: &AggregatePartitionProposal,
+    ) -> Result<AggregatePartitionCandidate, AggregatePartitionStageError> {
+        if expected_basis != self.revision() {
+            return Err(AggregatePartitionStageError::StaleStateBasis);
+        }
+        let (owners, record) = self.value().stage_partition(
+            source_owner_reference,
+            first_owner_reference,
+            second_owner_reference,
+            state_change_reference,
+            conservation_reference,
+            proposal,
+        )?;
+        Ok(AggregatePartitionCandidate {
+            expected_basis: expected_basis.clone(),
+            owners,
+            record,
+        })
+    }
+
+    pub fn commit_aggregate_partition_candidate(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate: AggregatePartitionCandidate,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        if candidate.expected_basis != *expected_basis {
+            return Err(AtomicCommitError::StaleStateBasis);
+        }
+        if !transaction.matches_aggregate_partition(&candidate.record) {
+            return Err(AtomicCommitError::AggregatePartitionEvidenceMismatch);
+        }
+        self.commit_aggregate_partition(
+            expected_basis,
+            resulting_revision,
+            candidate.owners,
+            request,
+            execution,
+            transaction,
+        )
+    }
 }
 
 #[cfg(test)]
