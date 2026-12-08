@@ -851,7 +851,23 @@ fn founder_organism_with_d5_glutamate(
     let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
         inventory(L_GLUTAMATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
     ])).unwrap();
-    let materials = base.materials().with_acquired_material(acquired).unwrap();
+    let mut product_capacity_limits = base.materials().product_inventory()
+        .capacity_limits().unwrap().to_vec();
+    product_capacity_limits.push(ProductInventoryCapacity::new(
+        MaterialDefinitionId::new(D_GLUTAMATE).unwrap(),
+        1,
+        evidence(
+            profile, "mol", ParameterStatus::Approved,
+            AmountOfSubstanceMol::new(1.0).unwrap(),
+        ),
+        profile,
+    ).unwrap());
+    let product_inventory = OrganismProductInventory::new(
+        base.materials().product_inventory().contents().clone(),
+    ).unwrap().with_capacity_limits(product_capacity_limits).unwrap();
+    let materials = base.materials()
+        .with_acquired_material(acquired).unwrap()
+        .with_product_inventory(product_inventory).unwrap();
 
     let host_id = StructureId::new("structure:d5-cytosolic-processing").unwrap();
     let internal_assembly = StructureState::new(
@@ -2365,7 +2381,7 @@ fn public_generic_transformation_dispatcher_commits_two_independent_inputs_and_o
 }
 
 #[test]
-fn public_d5_murI_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomically() {
+fn public_d5_mur_i_conversion_moves_acquired_l_glutamate_to_d_glutamate_atomically() {
     let mut fixture = fixture_with_d5_glutamate();
     let basis = fixture.state.state_revision().clone();
     let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-murI").unwrap();
