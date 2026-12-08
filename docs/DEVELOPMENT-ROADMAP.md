@@ -1510,3 +1510,8 @@ The core now has an organism-independent, versioned resolution policy (minimum/d
 ### Adaptive-resolution runtime integration — 2026-12-08
 
 [PR #16](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/16) merged as `9ca555dae57c9eeaa79086734d25576b049bbe1e`. PR CI passed ([48092081112](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092081112), Rust + GUI). The R1–R10 resource owner now supports an explicit adaptive aggregate state; exact-version complete-composition refinement stages into a revision-bound runtime candidate and is published through the existing atomic transaction commit. Partial composition cannot be silently discarded. Post-merge CI [48092214165](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092214165) is pending. Next: mixed-resolution aggregate/detailed transformation compatibility and conservative coarsening.
+
+
+### Mixed-resolution resource ownership and coarsening — 2026-12-08
+
+[PR #17](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/17) implements mixed identified-plus-unresolved R-pool ownership and conservative coarsening. Partial refinement preserves known exact-version material entries and a quantified unknown mass remainder in one pool. Coarsening rebuilds a partial aggregate composition without assigning an identity to the remainder; fully identified mass inventories require caller-supplied composition evidence. Candidate staging is revision-bound; atomic publication remains on the existing transaction path. PR CI pending. ARF-2 remains partially open pending verification and richer non-mass/functional uncertainty semantics. Next: transformation minimum-resolution contracts and mixed-resolution transaction execution.

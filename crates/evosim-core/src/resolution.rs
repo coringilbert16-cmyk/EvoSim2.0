@@ -9,7 +9,8 @@
 use crate::{
     material::{
         CompositionCharacterization, HeterogeneousComposition, MaterialCatalog,
-        MaterialCatalogError, MaterialInventoryEntry,
+        MaterialCatalogError, MaterialConstituentFraction, MaterialDefinitionError,
+        MaterialInventoryEntry, MaterialMassFraction,
     },
     quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, QuantityError},
 };
@@ -148,6 +149,170 @@ impl EvidencedComposition {
 
     pub fn composition(&self) -> &HeterogeneousComposition { &self.composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
+/// A resource pool with identified material entries plus a separately
+/// quantified remainder whose constituents are not known. The remainder is
+/// never distributed across guessed identities.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MixedResolutionPool {
+    identified: Vec<MaterialInventoryEntry>,
+    unresolved_remainder: MassKg,
+    evidence: CompositionEvidence,
+    characterization: CompositionCharacterization,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum MixedResolutionPoolError {
+    EmptyPool,
+    DuplicateMaterialVersion,
+    Quantity(QuantityError),
+}
+
+impl MixedResolutionPool {
+    pub fn new(
+        identified: Vec<MaterialInventoryEntry>,
+        unresolved_remainder: MassKg,
+        evidence: CompositionEvidence,
+    ) -> Result<Self, MixedResolutionPoolError> {
+        let characterization = if unresolved_remainder.value() > 0.0 {
+            CompositionCharacterization::Partial
+        } else {
+            CompositionCharacterization::Complete
+        };
+        Self::new_with_characterization(identified, unresolved_remainder, evidence, characterization)
+    }
+
+    pub fn new_with_characterization(
+        identified: Vec<MaterialInventoryEntry>,
+        unresolved_remainder: MassKg,
+        evidence: CompositionEvidence,
+        characterization: CompositionCharacterization,
+    ) -> Result<Self, MixedResolutionPoolError> {
+        if identified.is_empty() && unresolved_remainder.value() == 0.0 {
+            return Err(MixedResolutionPoolError::EmptyPool);
+        }
+        if characterization == CompositionCharacterization::Complete
+            && unresolved_remainder.value() > 0.0
+        {
+            return Err(MixedResolutionPoolError::EmptyPool);
+        }
+        for (index, entry) in identified.iter().enumerate() {
+            if identified[..index].iter().any(|prior| {
+                prior.material_id() == entry.material_id()
+                    && prior.material_version() == entry.material_version()
+            }) {
+                return Err(MixedResolutionPoolError::DuplicateMaterialVersion);
+            }
+        }
+        Ok(Self { identified, unresolved_remainder, evidence, characterization })
+    }
+
+    pub fn identified(&self) -> &[MaterialInventoryEntry] { &self.identified }
+    pub const fn unresolved_remainder(&self) -> MassKg { self.unresolved_remainder }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+
+    pub fn total_quantity(&self) -> Result<MaterialQuantity, MixedResolutionPoolError> {
+        let mut total = MaterialQuantity::Mass(self.unresolved_remainder);
+        for entry in &self.identified {
+            total = total.checked_add(entry.quantity())
+                .map_err(MixedResolutionPoolError::Quantity)?;
+        }
+        Ok(total)
+    }
+
+    /// Coarsen without discarding known constituents or assigning identities
+    /// to the unresolved remainder. The resulting aggregate carries a partial
+    /// composition when unknown mass remains and a complete one otherwise.
+    pub fn propose_mass_coarsening(
+        &self,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Result<CoarseningProposal, CoarseningError> {
+        if !policy.permits_coarsening_from(
+            ResolutionLevel::IdentifiedMaterial,
+            ResolutionLevel::AggregatePool,
+        ) {
+            return Err(CoarseningError::CoarseningNotPermitted);
+        }
+        if self.identified.iter().any(|entry| !matches!(entry.quantity(), MaterialQuantity::Mass(_))) {
+            return Err(CoarseningError::UnsupportedQuantityBasis);
+        }
+        let source_total = self.total_quantity()
+            .map_err(|error| CoarseningError::MixedPool(format!("{error:?}")))?;
+        let MaterialQuantity::Mass(total_mass) = source_total else {
+            return Err(CoarseningError::UnsupportedQuantityBasis);
+        };
+        if total_mass.value() <= 0.0 || self.identified.is_empty() {
+            return Err(CoarseningError::InsufficientIdentifiedMass);
+        }
+        let known_total = self.identified.iter().try_fold(
+            MassKg::new(0.0).map_err(CoarseningError::Quantity)?,
+            |sum, entry| {
+                let MaterialQuantity::Mass(mass) = entry.quantity() else {
+                    return Err(CoarseningError::UnsupportedQuantityBasis);
+                };
+                sum.checked_add(mass).map_err(CoarseningError::Quantity)
+            },
+        )?;
+        let mut fractions = Vec::with_capacity(self.identified.len());
+        let mut allocated_known = MassKg::new(0.0).map_err(CoarseningError::Quantity)?;
+        for (index, entry) in self.identified.iter().enumerate() {
+            let MaterialQuantity::Mass(mass) = entry.quantity() else {
+                return Err(CoarseningError::UnsupportedQuantityBasis);
+            };
+            let fraction = if index + 1 == self.identified.len() {
+                known_total.checked_sub(allocated_known)
+                    .map_err(CoarseningError::Quantity)?.value() / total_mass.value()
+            } else {
+                allocated_known = allocated_known.checked_add(mass)
+                    .map_err(CoarseningError::Quantity)?;
+                mass.value() / total_mass.value()
+            };
+            fractions.push(MaterialConstituentFraction::new(
+                entry.material_id().clone(),
+                entry.material_version(),
+                MaterialMassFraction::new(fraction)
+                    .map_err(CoarseningError::MaterialDefinition)?,
+            ).map_err(CoarseningError::MaterialDefinition)?);
+        }
+        let characterization = if self.unresolved_remainder.value() > 0.0 {
+            CompositionCharacterization::Partial
+        } else {
+            self.characterization
+        };
+        let composition = HeterogeneousComposition::new(characterization, fractions)
+            .map_err(CoarseningError::MaterialDefinition)?;
+        let aggregate = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            source_total,
+            Some(EvidencedComposition::new(composition, self.evidence.clone())),
+        ).map_err(|_| CoarseningError::UnsupportedQuantityBasis)?;
+        Ok(CoarseningProposal { source_total, aggregate, evidence: self.evidence.clone() })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CoarseningProposal {
+    source_total: MaterialQuantity,
+    aggregate: AdaptiveMaterialPool,
+    evidence: CompositionEvidence,
+}
+
+impl CoarseningProposal {
+    pub const fn source_total(&self) -> MaterialQuantity { self.source_total }
+    pub fn aggregate(&self) -> &AdaptiveMaterialPool { &self.aggregate }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum CoarseningError {
+    CoarseningNotPermitted,
+    UnsupportedQuantityBasis,
+    InsufficientIdentifiedMass,
+    Quantity(QuantityError),
+    MaterialDefinition(MaterialDefinitionError),
+    MixedPool(String),
 }
 
 /// One aggregate or sub-pool with an absolute, dimensioned total quantity.
@@ -464,6 +629,80 @@ mod tests {
         assert_eq!(
             pool.propose_mass_refinement(policy, &catalog),
             Err(RefinementError::CurrentResolutionOutsidePolicy),
+        );
+    }
+
+    #[test]
+    fn partial_refinement_and_coarsening_round_trip_preserves_known_and_unknown_mass() {
+        let (catalog, a, b) = catalog();
+        let aggregate = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Partial)),
+        ).unwrap();
+        let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
+        let mixed = MixedResolutionPool::new(
+            refined.allocations().to_vec(),
+            refined.unresolved_remainder(),
+            refined.evidence().clone(),
+        ).unwrap();
+        assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+
+        let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
+        assert_eq!(coarsened.source_total(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        assert_eq!(coarsened.aggregate().total_quantity(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        let evidenced = coarsened.aggregate().composition().unwrap();
+        assert_eq!(evidenced.composition().characterization(), CompositionCharacterization::Partial);
+        assert_eq!(evidenced.composition().constituents().len(), 2);
+        assert_eq!(evidenced.evidence().source_reference(), "fixture:composition-01");
+
+        let refined_again = coarsened.aggregate().propose_mass_refinement(policy(), &catalog).unwrap();
+        assert_eq!(refined_again.allocations(), refined.allocations());
+        assert_eq!(refined_again.unresolved_remainder(), MassKg::new(2.5).unwrap());
+    }
+
+    #[test]
+    fn complete_mixed_pool_coarsens_without_leaving_a_phantom_remainder() {
+        let (catalog, a, b) = catalog();
+        let aggregate = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(8.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Complete)),
+        ).unwrap();
+        let refined = aggregate.propose_mass_refinement(policy(), &catalog).unwrap();
+        let mixed = MixedResolutionPool::new(
+            refined.allocations().to_vec(),
+            MassKg::new(0.0).unwrap(),
+            refined.evidence().clone(),
+        ).unwrap();
+        let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
+        assert_eq!(
+            coarsened.aggregate().composition().unwrap().composition().characterization(),
+            CompositionCharacterization::Complete,
+        );
+        assert_eq!(coarsened.aggregate().total_quantity(), MaterialQuantity::Mass(MassKg::new(8.0).unwrap()));
+    }
+
+    #[test]
+    fn mixed_pool_rejects_duplicate_material_versions_and_non_mass_entries() {
+        let id = MaterialDefinitionId::new("mixed.duplicate").unwrap();
+        let entry = MaterialInventoryEntry::new(
+            id.clone(), 1, MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+        ).unwrap();
+        let evidence = CompositionEvidence::new("fixture:mixed", "validation").unwrap();
+        assert!(matches!(
+            MixedResolutionPool::new(vec![entry.clone(), entry], MassKg::new(1.0).unwrap(), evidence.clone()),
+            Err(MixedResolutionPoolError::DuplicateMaterialVersion),
+        ));
+        let non_mass = MaterialInventoryEntry::new(
+            id, 2, MaterialQuantity::Count(1),
+        ).unwrap();
+        let mixed = MixedResolutionPool::new(
+            vec![non_mass], MassKg::new(1.0).unwrap(), evidence,
+        ).unwrap();
+        assert_eq!(
+            mixed.propose_mass_coarsening(policy()),
+            Err(CoarseningError::UnsupportedQuantityBasis),
         );
     }
 

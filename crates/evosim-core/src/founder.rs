@@ -1270,6 +1270,23 @@ impl FounderSeedProvenance {
                         }
                     }
                 }
+                crate::organism::ResourcePoolContents::Mixed(mixed) => {
+                    if mixed.unresolved_remainder().value() > 0.0 {
+                        return Err(FounderProvenanceError::OwnerStateUnresolved);
+                    }
+                    for entry in mixed.identified() {
+                        let reference = MaterialDefinitionReference::new(
+                            entry.material_id().clone(),
+                            entry.material_version(),
+                        ).map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                        if expected.insert(
+                            reference,
+                            FounderMaterialOrigin::BiologicalFounderSeed,
+                        ).is_some() {
+                            return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                        }
+                    }
+                }
                 crate::organism::ResourcePoolContents::ExplicitlyAbsent => {}
                 crate::organism::ResourcePoolContents::Unresolved => {
                     return Err(FounderProvenanceError::OwnerStateUnresolved);
