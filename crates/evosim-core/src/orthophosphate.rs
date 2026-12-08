@@ -127,8 +127,9 @@ impl OrthophosphateSpeciationState {
         if &profile_id != constants.profile_id() {
             return Err(OrthophosphateSpeciationError::ProfileScopeMismatch);
         }
-        let aqueous = patch.aqueous_material_inventory()
-            .ok_or(OrthophosphateSpeciationError::AqueousPhaseInventoryUnavailable)?;
+        let aqueous: Vec<_> = patch.aqueous_material_inventory()
+            .ok_or(OrthophosphateSpeciationError::AqueousPhaseInventoryUnavailable)?
+            .collect();
         let mut actual = [0.0_f64; 4];
         for (index, species) in [
             OrthophosphateSpecies::PhosphoricAcidH3Po4,
@@ -137,7 +138,7 @@ impl OrthophosphateSpeciationState {
             OrthophosphateSpecies::PhosphatePo4,
         ].iter().enumerate() {
             let material = mapping.material(*species);
-            let entry = aqueous.clone().find(|entry| {
+            let entry = aqueous.iter().copied().find(|entry| {
                 entry.material_id() == material.material_id()
                     && entry.material_version() == material.material_version()
             }).ok_or(OrthophosphateSpeciationError::MappedAqueousSpeciesMissing)?;
