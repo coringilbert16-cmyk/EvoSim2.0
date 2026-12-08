@@ -1639,3 +1639,8 @@ This closes a small generic quantity primitive gap, not the adaptive-composition
 ## BCC150 — bounded quantity uncertainty propagation (2026-12-08)
 
 Added deterministic interval scaling and interval addition for absolute material quantities across amount, mass and count bases. Bounds remain basis-safe; discrete count endpoints must remain integral. These primitives do not yet authorize uncertain composition refinement: constituent fraction intervals still need joint composition constraints and unresolved-remainder propagation. This is a generic foundation increment; M1 organism-specific pathway expansion remains sequenced after the adaptive-resolution gates.
+
+
+## BCC151 — joint bounded-composition refinement (2026-12-08)
+
+Added a pure adaptive refinement proposal for jointly constrained mass-fraction intervals. It validates simplex feasibility, derives the unresolved-remainder interval from the shared composition constraints, resolves exact material versions through the catalog, and carries source/constituent/remainder quantity intervals with provenance. Constituent interval extrema are correlated and must not be summed as independent simultaneous allocations. No inventory commit or transaction-ledger semantics are introduced yet.
