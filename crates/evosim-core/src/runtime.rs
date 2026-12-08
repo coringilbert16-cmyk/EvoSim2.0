@@ -1076,11 +1076,15 @@ impl SimulationRuntimeState {
         let organism = &self.organisms[organism_index];
         let r6 = organism.materials().resources()
             .pool(InternalResourceType::UsableCarbohydrates);
-        let mut r6_entries = match r6.contents() {
-            ResourcePoolContents::Present(entries) => entries.clone(),
+        let (mut r6_entries, mixed_remainder) = match r6.contents() {
+            ResourcePoolContents::Present(entries) => (entries.clone(), None),
+            ResourcePoolContents::Mixed(mixed) => (
+                mixed.identified().to_vec(),
+                Some((mixed.unresolved_remainder(), mixed.evidence().clone(), mixed.characterization())),
+            ),
             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
-            ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Mixed(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let input_index = r6_entries.iter().position(|entry| {
             entry.material_id() == input_material_id
@@ -1101,8 +1105,18 @@ impl SimulationRuntimeState {
             input_material_id, input_material_version, input_quantity,
         ).map_err(RuntimeStateError::Cytosol)?;
 
+        let r6_contents = match mixed_remainder {
+            Some((remainder, evidence, characterization))
+                if !r6_entries.is_empty() && (remainder.value() > 0.0
+                    || characterization == crate::material::CompositionCharacterization::Partial) =>
+                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(
+                    r6_entries, remainder, evidence, characterization,
+                ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
+            _ if r6_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
+            _ => ResourcePoolContents::Present(r6_entries),
+        };
         let resources = organism.materials().resources()
-            .with_pool_contents(InternalResourceType::UsableCarbohydrates, ResourcePoolContents::Present(r6_entries))?;
+            .with_pool_contents(InternalResourceType::UsableCarbohydrates, r6_contents)?;
         let atp_before = resources.atp_reserve().amount();
         let atp_after_debit = resources.atp_reserve().checked_sub(atp_effect.consumed())
             .map_err(|_| RuntimeStateError::InsufficientAtp)?;
