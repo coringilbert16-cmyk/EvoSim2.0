@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use crate::{
-    identity::{InvalidId, SnapshotId},
+    identity::{InvalidId, ProfileId, SnapshotId, TransformationDefinitionId},
     material::CompositionCharacterization,
     quantity::{MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePartitionLineage, BoundedAggregatePartitionSide, BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
@@ -94,13 +94,42 @@ impl AggregatePartitionDestination {
 #[derive(Debug, Clone, PartialEq)]
 pub struct AggregatePartitionProposal {
     source: BoundedAggregatePool,
+    definition: Option<AggregatePartitionDefinition>,
     first: AggregatePartitionDestination,
     second: AggregatePartitionDestination,
+}
+
+/// Immutable transformation identity and profile scope for an aggregate
+/// partition. This is a provenance pin; catalog authorization is validated by
+/// the runtime/profile coordinator, not inferred by this value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionDefinition {
+    definition_id: TransformationDefinitionId,
+    definition_version: String,
+    profile_id: ProfileId,
+}
+
+impl AggregatePartitionDefinition {
+    pub fn new(
+        definition_id: TransformationDefinitionId,
+        definition_version: impl Into<String>,
+        profile_id: ProfileId,
+    ) -> Result<Self, AggregatePartitionError> {
+        let definition_version = definition_version.into();
+        if definition_version.trim().is_empty() {
+            return Err(AggregatePartitionError::InvalidDefinitionVersion);
+        }
+        Ok(Self { definition_id, definition_version, profile_id })
+    }
+    pub fn definition_id(&self) -> &TransformationDefinitionId { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AggregatePartitionError {
     InvalidFraction,
+    InvalidDefinitionVersion,
     IncompatibleTotalAndRemainderBasis,
     Quantity(QuantityError),
 }
@@ -161,6 +190,7 @@ impl AggregatePartitionProposal {
 
         Ok(Self {
             source: source.clone(),
+            definition: None,
             first: make_destination(
                 AggregatePartitionSide::First,
                 first_total,
@@ -172,6 +202,21 @@ impl AggregatePartitionProposal {
                 second_remainder,
             ),
         })
+    }
+
+    pub fn for_definition(
+        source: &BoundedAggregatePool,
+        partition_id: AggregatePartitionId,
+        first_fraction: f64,
+        definition: AggregatePartitionDefinition,
+    ) -> Result<Self, AggregatePartitionError> {
+        let mut proposal = Self::from_aggregate(source, partition_id, first_fraction)?;
+        proposal.definition = Some(definition);
+        Ok(proposal)
+    }
+
+    pub fn definition(&self) -> Option<&AggregatePartitionDefinition> {
+        self.definition.as_ref()
     }
 
     pub fn source(&self) -> &BoundedAggregatePool { &self.source }
@@ -286,6 +331,9 @@ impl AggregatePoolOwnerRegistry {
         references: &AggregatePartitionOwnerReferences,
         proposal: &AggregatePartitionProposal,
     ) -> Result<(Self, AggregatePartitionRecord), AggregatePartitionStageError> {
+        if proposal.definition().is_none() {
+            return Err(AggregatePartitionStageError::DefinitionRequired);
+        }
         let source_owner_reference = references.source_owner_reference();
         let first_owner_reference = references.first_owner_reference();
         let second_owner_reference = references.second_owner_reference();
@@ -341,6 +389,7 @@ impl AggregatePoolOwnerRegistry {
 pub enum AggregatePartitionStageError {
     InvalidOwnerReference,
     DuplicateOwnerReference,
+    DefinitionRequired,
     SourceOwnerNotFound,
     DestinationOwnerAlreadyExists,
     SourceSnapshotMismatch,
