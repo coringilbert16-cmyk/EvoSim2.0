@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use crate::{
-    identity::InvalidId,
+    identity::{InvalidId, ProfileId, TransformationDefinitionId},
     material::CompositionCharacterization,
     quantity::{MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
@@ -107,11 +107,57 @@ impl AggregatePartitionDestination {
 pub struct AggregatePartitionProposal {
     first: AggregatePartitionDestination,
     second: AggregatePartitionDestination,
+    operation: Option<AggregatePartitionOperation>,
+}
+
+/// Versioned, profile-scoped authorization context for one aggregate-native
+/// partition. Owner references are explicit and must be pairwise distinct.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionDefinition {
+    definition_id: TransformationDefinitionId,
+    definition_version: String,
+    profile_id: ProfileId,
+}
+
+impl AggregatePartitionDefinition {
+    pub fn new(
+        definition_id: TransformationDefinitionId,
+        definition_version: impl Into<String>,
+        profile_id: ProfileId,
+    ) -> Result<Self, AggregatePartitionError> {
+        let definition_version = definition_version.into();
+        if definition_version.trim().is_empty() {
+            return Err(AggregatePartitionError::InvalidDefinitionVersion);
+        }
+        Ok(Self { definition_id, definition_version, profile_id })
+    }
+    pub fn definition_id(&self) -> &TransformationDefinitionId { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+}
+
+/// Concrete owner routing attached to a definition-owned partition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionOperation {
+    definition: AggregatePartitionDefinition,
+    source_owner_ref: String,
+    first_destination_owner_ref: String,
+    second_destination_owner_ref: String,
+}
+
+impl AggregatePartitionOperation {
+    pub fn definition(&self) -> &AggregatePartitionDefinition { &self.definition }
+    pub fn source_owner_ref(&self) -> &str { &self.source_owner_ref }
+    pub fn first_destination_owner_ref(&self) -> &str { &self.first_destination_owner_ref }
+    pub fn second_destination_owner_ref(&self) -> &str { &self.second_destination_owner_ref }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AggregatePartitionError {
     InvalidFraction,
+    InvalidDefinitionVersion,
+    InvalidOwnerReference,
+    DuplicateOwnerReference,
     IncompatibleTotalAndRemainderBasis,
     Quantity(QuantityError),
 }
@@ -182,8 +228,48 @@ impl AggregatePartitionProposal {
                 second_total,
                 second_remainder,
             ),
+            operation: None,
         })
     }
+
+    /// Create a partition bound to an immutable profile-scoped definition and
+    /// explicit source/two-destination owners. No owner is inferred from the
+    /// composition or from another effect.
+    pub fn for_definition(
+        source: &BoundedAggregatePool,
+        partition_id: AggregatePartitionId,
+        first_fraction: f64,
+        definition: AggregatePartitionDefinition,
+        source_owner_ref: impl Into<String>,
+        first_destination_owner_ref: impl Into<String>,
+        second_destination_owner_ref: impl Into<String>,
+    ) -> Result<Self, AggregatePartitionError> {
+        let source_owner_ref = source_owner_ref.into();
+        let first_destination_owner_ref = first_destination_owner_ref.into();
+        let second_destination_owner_ref = second_destination_owner_ref.into();
+        if source_owner_ref.trim().is_empty()
+            || first_destination_owner_ref.trim().is_empty()
+            || second_destination_owner_ref.trim().is_empty()
+        {
+            return Err(AggregatePartitionError::InvalidOwnerReference);
+        }
+        if source_owner_ref == first_destination_owner_ref
+            || source_owner_ref == second_destination_owner_ref
+            || first_destination_owner_ref == second_destination_owner_ref
+        {
+            return Err(AggregatePartitionError::DuplicateOwnerReference);
+        }
+        let mut proposal = Self::from_aggregate(source, partition_id, first_fraction)?;
+        proposal.operation = Some(AggregatePartitionOperation {
+            definition,
+            source_owner_ref,
+            first_destination_owner_ref,
+            second_destination_owner_ref,
+        });
+        Ok(proposal)
+    }
+
+    pub fn operation(&self) -> Option<&AggregatePartitionOperation> { self.operation.as_ref() }
 
     pub fn first(&self) -> &AggregatePartitionDestination { &self.first }
     pub fn second(&self) -> &AggregatePartitionDestination { &self.second }
