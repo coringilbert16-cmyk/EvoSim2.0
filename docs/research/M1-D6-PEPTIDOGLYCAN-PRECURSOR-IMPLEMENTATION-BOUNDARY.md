@@ -58,3 +58,8 @@ A D6-to-D7 pathway is accepted only when a single run can execute the declared s
 - “Peptidoglycan: Structure, Synthesis, and Regulation,” EcoSal Plus (2020), https://journals.asm.org/doi/full/10.1128/ecosalplus.esp-0010-2020
 - “The biosynthesis of the peptidoglycan lipid-linked intermediates,” FEMS Microbiology Reviews (2008), https://academic.oup.com/femsre/article/32/2/208/2683939
 - “Peptidoglycan biosynthesis is driven by lipid transfer along enzyme-substrate affinity gradients,” Nature Communications (2022), https://www.nature.com/articles/s41467-022-29836-x
+
+
+## BCC142 — source-backed chemical identity register
+
+See [M1-PG-CHEMICAL-IDENTITY-REGISTER.md](M1-PG-CHEMICAL-IDENTITY-REGISTER.md) for source-backed candidate identities and parent formula checks. These are not yet execution-ready material definitions: the profile must pin the ionic/protonation convention, exact stereochemical form, chemotype branch and production source provenance before they enter a runtime catalog. No reaction coefficients are inferred from parent formulas alone.
