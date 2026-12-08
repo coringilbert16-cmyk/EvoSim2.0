@@ -1134,6 +1134,27 @@ fn has_functional_d1_membrane_host(
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Build a refinement candidate against the exact authoritative revision.
+    /// The caller supplies the normal transaction metadata to VersionedState::commit;
+    /// this method never publishes or mutates the authoritative value.
+    pub fn stage_adaptive_resource_pool_refinement_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        candidate.stage_adaptive_resource_pool_refinement(
+            organism_id, resource_type, policy, catalog,
+        )?;
+        Ok(candidate)
+    }
+
     /// Execute the shared transformation staging path and publish its complete
     /// candidate through the one AUD-089 transaction boundary.
     #[allow(clippy::too_many_arguments)]
@@ -2081,6 +2102,145 @@ mod tests {
             information,
             condition,
         ).unwrap()
+    }
+
+    fn adaptive_pool_fixture(
+        characterization: crate::material::CompositionCharacterization,
+    ) -> (crate::resolution::AdaptiveMaterialPool, crate::material::MaterialCatalog, MaterialDefinitionId, MaterialDefinitionId) {
+        use crate::{
+            identity::CatalogVersionId,
+            material::{
+                CompositionCharacterization, CompositionEvidence as _,
+                HeterogeneousComposition, MaterialConstituentFraction, MaterialDefinition,
+                MaterialMassFraction,
+            },
+            resolution::{AdaptiveMaterialPool, CompositionEvidence, EvidencedComposition, ResolutionLevel},
+        };
+        let a = MaterialDefinitionId::new("material:adaptive-a").unwrap();
+        let b = MaterialDefinitionId::new("material:adaptive-b").unwrap();
+        let catalog = crate::material::MaterialCatalog::new(
+            CatalogVersionId::new("catalog:adaptive-runtime-test").unwrap(),
+            vec![
+                MaterialDefinition::new(a.clone(), 1, "Adaptive A").unwrap(),
+                MaterialDefinition::new(b.clone(), 1, "Adaptive B").unwrap(),
+            ],
+            vec![],
+        ).unwrap();
+        let b_fraction = if characterization == CompositionCharacterization::Complete { 0.75 } else { 0.50 };
+        let composition = HeterogeneousComposition::new(
+            characterization,
+            vec![
+                MaterialConstituentFraction::new(
+                    a.clone(), 1, MaterialMassFraction::new(0.25).unwrap(),
+                ).unwrap(),
+                MaterialConstituentFraction::new(
+                    b.clone(), 1, MaterialMassFraction::new(b_fraction).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let evidenced = EvidencedComposition::new(
+            composition,
+            CompositionEvidence::new("fixture:adaptive-runtime", "runtime refinement test").unwrap(),
+        );
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            Some(evidenced),
+        ).unwrap();
+        let _ = std::marker::PhantomData::<CompositionCharacterization>;
+        (pool, catalog, a, b)
+    }
+
+    fn adaptive_policy() -> AdaptiveResolutionPolicy {
+        AdaptiveResolutionPolicy::new(
+            1,
+            crate::resolution::ResolutionLevel::AggregatePool,
+            crate::resolution::ResolutionLevel::AggregatePool,
+            crate::resolution::ResolutionLevel::DetailedChemicalSpecies,
+            true,
+            true,
+        ).unwrap()
+    }
+
+    #[test]
+    fn runtime_refinement_replaces_complete_aggregate_pool_with_conserved_material_entries() {
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+
+        let proposal = runtime.stage_adaptive_resource_pool_refinement(
+            &OrganismId::new("organism:1").unwrap(),
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &catalog,
+        ).unwrap();
+
+        let pool = runtime.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Present(entries) = pool.contents() else {
+            panic!("complete adaptive pool should become identified inventory");
+        };
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].material_id(), &a);
+        assert_eq!(entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(2.5).unwrap()));
+        assert_eq!(entries[1].material_id(), &b);
+        assert_eq!(entries[1].quantity(), MaterialQuantity::Mass(MassKg::new(7.5).unwrap()));
+        assert_eq!(proposal.source_total(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        assert_eq!(proposal.unresolved_remainder().value(), 0.0);
+    }
+
+    #[test]
+    fn runtime_refinement_rejects_partial_composition_without_mutating_owner_state() {
+        let (adaptive, catalog, _, _) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Partial,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let before = runtime.clone();
+
+        assert_eq!(
+            runtime.stage_adaptive_resource_pool_refinement(
+                &OrganismId::new("organism:1").unwrap(),
+                InternalResourceType::UsableCarbohydrates,
+                adaptive_policy(),
+                &catalog,
+            ),
+            Err(RuntimeStateError::AdaptiveRefinementRequiresCompleteComposition),
+        );
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
+    fn versioned_runtime_refinement_candidate_is_revision_bound_and_non_mutating() {
+        let (adaptive, catalog, _, _) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let basis = SnapshotId::new("snapshot:adaptive-basis").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime.clone());
+
+        let candidate = versioned.stage_adaptive_resource_pool_refinement_candidate(
+            &basis,
+            &OrganismId::new("organism:1").unwrap(),
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &catalog,
+        ).unwrap();
+        assert_eq!(versioned.value(), &runtime);
+        assert_ne!(candidate, runtime);
+        assert_eq!(
+            versioned.stage_adaptive_resource_pool_refinement_candidate(
+                &SnapshotId::new("snapshot:stale-adaptive-basis").unwrap(),
+                &OrganismId::new("organism:1").unwrap(),
+                InternalResourceType::UsableCarbohydrates,
+                adaptive_policy(),
+                &catalog,
+            ),
+            Err(RuntimeStateError::StaleSnapshot),
+        );
     }
 
     #[test]
