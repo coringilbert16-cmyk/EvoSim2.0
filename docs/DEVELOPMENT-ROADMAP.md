@@ -1457,3 +1457,8 @@ CI #47950983539 passed formatting, Clippy, all 350 workspace tests and GUI typec
 ### BCC135 — D5 MurI glutamate racemization vertical slice
 
 Implemented a profile-scoped, evidence-gated D5 conversion from acquired L-glutamate to D-glutamate using a MurI-like Fm06 realizer. The public SimulationState test verifies acquired-source debit, D-form product credit, exact C/H/N/O balance and one atomic transaction/revision. MurI's L↔D glutamate reaction is cofactor-independent; D-Glu incorporation by MurD is a separate ATP-dependent downstream step. CI #47951534629 passed formatting, Clippy, 351 workspace tests and GUI typecheck/build. Test material chemistry/quantities and host abundance are synthetic; actual source speciation, M1 profile expression/capacity and downstream MurD route remain open. See [BCC135](research/BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
+
+
+### BCC136 — D5 RacD aspartate racemization vertical slice
+
+Added a profile-scoped, evidence-gated RacD-like Fm06 conversion from acquired L-aspartate to D-aspartate, with exact C/H/N/O balance and atomic acquired/product inventory movement. RacD is PLP-independent; downstream AslA incorporation of D-Asp into the UDP-MurNAc/L-Lys precursor is ATP-dependent D6 work. CI #47951985054 passed formatting, Clippy, 352 workspace tests and GUI typecheck/build. Test values are synthetic; source availability/speciation, RacD expression/capacity and AslA ATP/ADP/phosphate accounting remain open. See [BCC136](research/BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
