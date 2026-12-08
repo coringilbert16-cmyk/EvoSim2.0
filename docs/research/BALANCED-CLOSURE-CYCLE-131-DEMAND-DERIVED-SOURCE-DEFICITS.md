@@ -37,3 +37,8 @@ CI run #47949747428 passed `cargo fmt`, Clippy, all 346 workspace tests and GUI 
 ## BCC132 follow-through — source deficit input demand aggregation
 
 The profile target-demand declaration now aggregates exact material ID/version requirements across R3, PG and membrane consumers before BCC131's source-deficit calculation. It pairs same-domain/same-subject material and quantity slots, rejects unresolved or incomplete pairs and mixed quantity bases, and keeps stereochemical forms distinct. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md). CI #47950031659 passed 347 workspace tests, Clippy, formatting and GUI typecheck/build.
+
+
+## BCC133 follow-through — profile-level source-deficit set
+
+The target-demand declaration now aggregates exact material requirements across target domains and derives the positive source-deficit set against explicit compatible T0 and enabled internal-route supplies. A missing supply record is unresolved, not zero. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md). CI #47950259883 passed all 348 workspace tests, Clippy, formatting and GUI typecheck/build.
