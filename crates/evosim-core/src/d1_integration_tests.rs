@@ -460,9 +460,10 @@ fn d5_glutamate_transformation_definition(profile: &ProfileId) -> Transformation
             TransformationInputDisposition::Consumed,
         ).unwrap()],
         vec![TransformationOutputPort::new(
-            "d-glutamate-out", TransformationAccountingLocation::OrganismProductInventory,
+            "d-glutamate-out",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
             d_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
-            TransformationOutputKind::Product,
+            TransformationOutputKind::Intermediate,
         ).unwrap()],
         vec![(CapabilityId::new(D5_GLUTAMATE_CAPABILITY).unwrap(), 1)],
         TransformationKineticSpecification::EvidenceBoundExtent,
