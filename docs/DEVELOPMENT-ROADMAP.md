@@ -1467,3 +1467,8 @@ Added a profile-scoped, evidence-gated RacD-like Fm06 conversion from acquired L
 ### BCC137 — Sequential D4→D5 glutamate resource pathway
 
 A single public SimulationState run now executes finite aqueous L-glutamate acquisition into organism acquired-material inventory with an explicit ATP debit, followed by MurI-like L-glutamate→D-glutamate processing into product inventory with C/H/N/O balance. The second operation consumes the exact material credited by the first and commits at the next revision. CI #47952666370 passed formatting, Clippy, 353 workspace tests and GUI typecheck/build. Source stock, ATP coefficient and response-law values are synthetic fixture data, not M1 defaults. Actual source speciation, transporter evidence, target-demand binding and D6/D7 remain open. See [BCC137](research/BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
+
+
+### BCC138 — D4 ATP-coupled L-glutamine acquisition
+
+Added a profile-scoped GlnPQ-like Fm05 acquisition route for exact L-glutamine material identity. The public SimulationState regression debits finite local aqueous stock, credits organism acquired-material inventory and debits ATP in one atomic transaction. CI #47953026456 passed formatting, Clippy, 354 workspace tests and GUI typecheck/build. Source amount and ATP coefficient are synthetic fixture values; actual M1 chemical speciation, transporter response, energetic calibration and environmental stock remain open. See [BCC138](research/BALANCED-CLOSURE-CYCLE-138-D4-GLUTAMINE-ACQUISITION.md).
