@@ -2992,6 +2992,8 @@ mod tests {
         assert_eq!(mixed_after.identified().iter().find(|entry| entry.material_id() == &d_glutamate_id).unwrap().quantity(), amount(1.0));
         assert_eq!(mixed_after.unresolved_remainder(), amount(3.0));
         assert_eq!(mixed_after.total_quantity().unwrap(), amount(5.0));
+        assert_eq!(mixed_after.information().identified_constituent_count(), 2);
+        assert_eq!(mixed_after.information().effect(), crate::resolution::ResolutionInformationEffect::UnresolvedRemainderPreserved);
     }
 
     #[test]
