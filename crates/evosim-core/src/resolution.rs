@@ -159,6 +159,7 @@ pub struct MixedResolutionPool {
     identified: Vec<MaterialInventoryEntry>,
     unresolved_remainder: MassKg,
     evidence: CompositionEvidence,
+    characterization: CompositionCharacterization,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -175,7 +176,26 @@ impl MixedResolutionPool {
         unresolved_remainder: MassKg,
         evidence: CompositionEvidence,
     ) -> Result<Self, MixedResolutionPoolError> {
+        let characterization = if unresolved_remainder.value() > 0.0 {
+            CompositionCharacterization::Partial
+        } else {
+            CompositionCharacterization::Complete
+        };
+        Self::new_with_characterization(identified, unresolved_remainder, evidence, characterization)
+    }
+
+    pub fn new_with_characterization(
+        identified: Vec<MaterialInventoryEntry>,
+        unresolved_remainder: MassKg,
+        evidence: CompositionEvidence,
+        characterization: CompositionCharacterization,
+    ) -> Result<Self, MixedResolutionPoolError> {
         if identified.is_empty() && unresolved_remainder.value() == 0.0 {
+            return Err(MixedResolutionPoolError::EmptyPool);
+        }
+        if characterization == CompositionCharacterization::Complete
+            && unresolved_remainder.value() > 0.0
+        {
             return Err(MixedResolutionPoolError::EmptyPool);
         }
         for (index, entry) in identified.iter().enumerate() {
@@ -189,12 +209,13 @@ impl MixedResolutionPool {
                 return Err(MixedResolutionPoolError::DuplicateMaterialVersion);
             }
         }
-        Ok(Self { identified, unresolved_remainder, evidence })
+        Ok(Self { identified, unresolved_remainder, evidence, characterization })
     }
 
     pub fn identified(&self) -> &[MaterialInventoryEntry] { &self.identified }
     pub const fn unresolved_remainder(&self) -> MassKg { self.unresolved_remainder }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
 
     pub fn total_quantity(&self) -> Result<MaterialQuantity, MixedResolutionPoolError> {
         let mut total = MaterialQuantity::Mass(self.unresolved_remainder);
@@ -256,10 +277,10 @@ impl MixedResolutionPool {
                     .map_err(CoarseningError::MaterialDefinition)?,
             ).map_err(CoarseningError::MaterialDefinition)?);
         }
-        let characterization = if self.unresolved_remainder.value() == 0.0 {
-            CompositionCharacterization::Complete
-        } else {
+        let characterization = if self.unresolved_remainder.value() > 0.0 {
             CompositionCharacterization::Partial
+        } else {
+            self.characterization
         };
         let composition = HeterogeneousComposition::new(characterization, fractions)
             .map_err(CoarseningError::MaterialDefinition)?;
