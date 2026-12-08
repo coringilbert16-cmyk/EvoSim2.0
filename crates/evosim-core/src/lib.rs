@@ -45,7 +45,7 @@ use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{AggregateChemicalEffectStageError, D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedAggregateChemicalEffectOwners, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
+use runtime::{AggregateChemicalEffectStageError, D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
 use material::MaterialCatalog;
 use organism::{InternalResourceType, MaterialDefinitionReference};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
@@ -243,7 +243,7 @@ impl std::error::Error for TransformationExecutionCommitError {}
 
 /// Failure while validating and atomically publishing a proof-bound
 /// aggregate chemical effect through the active run's pinned catalogs.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum AggregateChemicalEffectCommitError {
     RequestProposalMismatch,
     ExecutionContextMismatch,
