@@ -1432,3 +1432,8 @@ D4 must reuse the existing generic environmental-to-acquired atomic transfer and
 ### BCC131 — Demand-derived source deficit primitive
 
 Added a shared target-demand accounting function that computes the positive environmental source deficit for one exact material ID/version after compatible T0 stock and enabled internal-route output are subtracted from aggregate demand. It supports amount, mass and count bases, rejects mixed bases/overflow, and returns no source requirement when supply covers demand. This is the accounting foundation for BCC130's demand-derived amino-acid source membership; it does not select material sources or claim uptake feasibility. Not yet wired to the complete M1 R3+PG demand declaration or D4 source-route execution. See [BCC131](research/BALANCED-CLOSURE-CYCLE-131-DEMAND-DERIVED-SOURCE-DEFICITS.md).
+
+
+### BCC132 — Cross-domain exact-form demand aggregation
+
+Added aggregation of approved/derived constituent material + required-amount slots across R3, PG and membrane domains. Identical material ID/version demand is summed with checked arithmetic; L/D forms and distinct versions remain separate. Missing/unresolved pairs, mixed bases and overflow fail closed. Regression confirms shared L-alanine demand combines across R3+PG while D-alanine remains separate. CI #47950031659 passed formatting, Clippy, 347 workspace tests and GUI typecheck/build. This is not yet bound to a complete M1 profile or source-set/runtime D4 route. See [BCC132](research/BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
