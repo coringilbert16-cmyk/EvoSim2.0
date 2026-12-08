@@ -2896,6 +2896,60 @@ mod tests {
 
 
     #[test]
+    fn functional_realizer_cofactor_dependency_requires_exact_bound_material_version() {
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                empty_pool_set(),
+                AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        ).unwrap();
+        let host_id = StructureId::new("structure:plp-bound-enzyme").unwrap();
+        let host = structure(
+            host_id.as_str(),
+            StructureKind::InternalAssembly,
+            StructureComposition::Present(vec![
+                entry("material:enzyme-complex", 1, MaterialQuantity::Mass(MassKg::new(0.01).unwrap())),
+                entry("material:plp", 1, MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.001).unwrap())),
+            ]),
+        );
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![host]),
+            PeptidoglycanCarrierContents::Unresolved,
+            &materials,
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            CapabilityId::new("capability:alanine-racemization").unwrap(),
+            FunctionalMachineryClass::Fm06ConstituentProcessing,
+            host_id.clone(),
+            FunctionalRealizerCondition::Functional,
+            vec![RealizerDependency::Cofactor(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:plp").unwrap(), 2).unwrap(),
+            )],
+        );
+        assert_eq!(
+            OrganismMachineryState::new(
+                FunctionalMachineryContents::Present(vec![realizer.clone()]),
+                &structures,
+            ),
+            Err(FunctionalMachineryError::MissingCofactorMaterial),
+        );
+        let exact_realizer = FunctionalRealizerState::new(
+            realizer.capability_id().clone(),
+            realizer.class(),
+            host_id,
+            FunctionalRealizerCondition::Functional,
+            vec![RealizerDependency::Cofactor(
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:plp").unwrap(), 1).unwrap(),
+            )],
+        );
+        assert!(OrganismMachineryState::new(
+            FunctionalMachineryContents::Present(vec![exact_realizer]),
+            &structures,
+        ).is_ok());
+    }
+
+    #[test]
     fn genome_profile_binding_must_match_the_opaque_heritable_genome_identity() {
         let mut pools = empty_pool_set();
         pools[9] = ResourcePoolState::new(
