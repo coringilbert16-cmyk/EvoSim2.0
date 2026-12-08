@@ -2730,16 +2730,18 @@ mod tests {
             if with_record { transaction.with_bounded_pool_transfer(record.clone()) } else { transaction }
         };
         let before = versioned.value().clone();
+        let missing_record_transaction = make_transaction(&request, &execution, false);
         assert_eq!(
             versioned.commit_bounded_resource_pool_transfer_candidate(
                 &basis, resulting.clone(), &organism_id,
                 InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
-                &mut request, &mut execution, make_transaction(&request, &execution, false),
+                &mut request, &mut execution, missing_record_transaction,
             ),
             Err(BoundedPoolTransferCommitError::MissingTypedTransferRecord),
         );
         assert_eq!(versioned.value(), &before);
         assert!(versioned.transactions().transactions().is_empty());
+        let valid_transaction = make_transaction(&request, &execution, true);
         versioned.commit_bounded_resource_pool_transfer_candidate(
             &basis, resulting, &organism_id,
             InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
