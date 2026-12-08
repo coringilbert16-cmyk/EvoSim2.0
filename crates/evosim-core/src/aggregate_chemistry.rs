@@ -249,10 +249,10 @@ impl AggregateFeasibleSetEvidence {
     pub fn method_reference(&self) -> &str { &self.method_reference }
 }
 
-/// Complete, but deliberately non-executable, aggregate chemical proposal.
-/// Construction validates structural completeness and dimensional bases only.
-/// A future feasible-set verifier and runtime coordinator must separately
-/// validate composition, conservation, catalog authorization and atomicity.
+/// Structurally complete, but deliberately non-executable, aggregate chemical
+/// proposal. Construction validates structure and dimensions only. A
+/// verifier-created feasible-set proof must be bound separately; runtime
+/// catalog authorization, side-effect validation and atomicity remain later gates.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AggregateChemicalEffectProposal {
     definition: AggregateChemicalEffectDefinition,
