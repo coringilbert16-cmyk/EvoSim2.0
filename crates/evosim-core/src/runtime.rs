@@ -2988,7 +2988,7 @@ mod tests {
         use crate::{
             material::CompositionCharacterization,
             resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
-            transaction::{AggregatePartitionRecord, CommitScopeReference, StateChangeReference},
+            transaction::{AggregatePartitionRecord, CommitScopeReference, StateChangeReference, TransactionError},
             aggregate_effect::AggregatePartitionDefinition,
             profile::{ProfileCatalog, ProfileDefinition},
             identity::CatalogVersionId,
