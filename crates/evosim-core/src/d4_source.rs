@@ -18,6 +18,10 @@ pub enum D4AqueousSourceError {
     DemandMustBeMolarAmount,
     AqueousStockMustBeMolarAmount,
     InvalidQuantity,
+    AcquisitionPatchMismatch,
+    AcquisitionMaterialMismatch,
+    AcquisitionAmountMustBePositive,
+    AcquisitionExceedsMatchedSource,
 }
 
 /// A read-only binding between one exact demand deficit and its aqueous source.
@@ -101,6 +105,33 @@ impl D4AqueousSourceMatch {
     pub const fn matched_amount(&self) -> AmountOfSubstanceMol { self.matched_amount }
     pub const fn unmet_amount(&self) -> AmountOfSubstanceMol { self.unmet_amount }
     pub const fn is_fully_sourced(&self) -> bool { self.unmet_amount.value() == 0.0 }
+
+    /// Validate the exact source identity and cap a proposed D4 transfer at
+    /// the amount already matched to this demand deficit. The caller must use
+    /// the returned quantity in the same atomic environmental-debit /
+    /// organism-credit transaction; this method does not mutate either owner.
+    pub fn authorize_acquisition(
+        &self,
+        patch_id: &crate::identity::PatchId,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        proposed_amount: AmountOfSubstanceMol,
+    ) -> Result<AmountOfSubstanceMol, D4AqueousSourceError> {
+        if patch_id != &self.patch_id {
+            return Err(D4AqueousSourceError::AcquisitionPatchMismatch);
+        }
+        if material_id != &self.material_id || material_version != self.material_version {
+            return Err(D4AqueousSourceError::AcquisitionMaterialMismatch);
+        }
+        let proposed = proposed_amount.value();
+        if !proposed.is_finite() || proposed <= 0.0 {
+            return Err(D4AqueousSourceError::AcquisitionAmountMustBePositive);
+        }
+        if proposed > self.matched_amount.value() {
+            return Err(D4AqueousSourceError::AcquisitionExceedsMatchedSource);
+        }
+        Ok(proposed_amount)
+    }
 }
 
 #[cfg(test)]
@@ -170,6 +201,57 @@ mod tests {
         assert_eq!(matched.matched_amount().value(), 0.5);
         assert_eq!(matched.unmet_amount().value(), 0.0);
         assert!(matched.is_fully_sourced());
+    }
+
+    #[test]
+    fn acquisition_authorization_binds_exact_source_and_cannot_exceed_matched_demand() {
+        let patch = patch(0.3, 9.7);
+        let matched = D4AqueousSourceMatch::derive(&patch, &deficit(0.5)).unwrap();
+        let exact_id = material();
+        let allowed = matched.authorize_acquisition(
+            patch.id(),
+            &exact_id,
+            1,
+            AmountOfSubstanceMol::new(0.25).unwrap(),
+        ).unwrap();
+        assert_eq!(allowed.value(), 0.25);
+        assert_eq!(
+            matched.authorize_acquisition(
+                patch.id(), &exact_id, 1, AmountOfSubstanceMol::new(0.31).unwrap(),
+            ),
+            Err(D4AqueousSourceError::AcquisitionExceedsMatchedSource),
+        );
+        assert_eq!(
+            matched.authorize_acquisition(
+                &crate::identity::PatchId::new("patch:other").unwrap(),
+                &exact_id, 1, AmountOfSubstanceMol::new(0.1).unwrap(),
+            ),
+            Err(D4AqueousSourceError::AcquisitionPatchMismatch),
+        );
+        assert_eq!(
+            matched.authorize_acquisition(
+                patch.id(),
+                &MaterialDefinitionId::new("material:other").unwrap(),
+                1,
+                AmountOfSubstanceMol::new(0.1).unwrap(),
+            ),
+            Err(D4AqueousSourceError::AcquisitionMaterialMismatch),
+        );
+    }
+
+    #[test]
+    fn acquisition_authorization_rejects_nonpositive_or_nonfinite_amounts() {
+        let patch = patch(0.3, 0.0);
+        let matched = D4AqueousSourceMatch::derive(&patch, &deficit(0.5)).unwrap();
+        let exact_id = material();
+        for amount in [0.0, -0.1, f64::NAN, f64::INFINITY] {
+            assert_eq!(
+                matched.authorize_acquisition(
+                    patch.id(), &exact_id, 1, AmountOfSubstanceMol::new(amount).unwrap(),
+                ),
+                Err(D4AqueousSourceError::AcquisitionAmountMustBePositive),
+            );
+        }
     }
 
     #[test]
