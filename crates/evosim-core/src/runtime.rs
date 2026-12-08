@@ -1150,7 +1150,11 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(TransformationCommitError::D3ContractNotExecutionReady);
         }
-        if definition.category() != crate::transformation::TransformationFunctionalCategory::AcquisitionAndRelease
+        if !definition.required_capabilities().contains(&(
+            contract.capability_id().clone(),
+            contract.capability_version(),
+        ))
+            || definition.category() != crate::transformation::TransformationFunctionalCategory::AcquisitionAndRelease
             || definition.accounting() != crate::transformation::TransformationAccountingRule::MultiMaterialIdentityPreservingTransfer
         {
             return Err(TransformationCommitError::D3DefinitionMismatch);
