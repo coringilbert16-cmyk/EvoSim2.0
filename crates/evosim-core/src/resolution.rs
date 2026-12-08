@@ -1108,6 +1108,19 @@ mod tests {
         assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()));
         assert!(mixed.has_unresolved_remainder());
         assert_eq!(mixed.propose_mass_coarsening(policy()), Err(CoarseningError::UnsupportedQuantityBasis));
+
+        let counted = MaterialInventoryEntry::new(
+            MaterialDefinitionId::new("material:counted-constituent").unwrap(),
+            1,
+            MaterialQuantity::Count(4),
+        ).unwrap();
+        let count_pool = MixedResolutionPool::new_with_quantity_remainder(
+            vec![counted],
+            MaterialQuantity::Count(6),
+            CompositionEvidence::new("evidence:count-mixed-pool", "unresolved discrete count remainder").unwrap(),
+        ).unwrap();
+        assert_eq!(count_pool.total_quantity().unwrap(), MaterialQuantity::Count(10));
+        assert_eq!(count_pool.unresolved_remainder(), MaterialQuantity::Count(6));
     }
 
     #[test]
