@@ -14,11 +14,9 @@ use std::sync::Arc;
 
 use crate::{
     identity::InvalidId,
-    quantity::{MaterialQuantity, MaterialQuantityInterval, QuantityError},
-    resolution::{
-        BoundedAggregatePool, BoundedComposition, CompositionCharacterization,
-        CompositionEvidence, ResolutionInformationRecord,
-    },
+    material::CompositionCharacterization,
+    quantity::{MaterialQuantityInterval, QuantityError},
+    resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence, ResolutionInformationRecord},
 };
 
 /// Caller-assigned identity for one partition event. Identity allocation is
