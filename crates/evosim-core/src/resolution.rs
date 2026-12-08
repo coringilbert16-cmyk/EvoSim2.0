@@ -77,7 +77,7 @@ impl AdaptiveResolutionPolicy {
     pub const fn refinement_enabled(self) -> bool { self.refinement_enabled }
     pub const fn coarsening_enabled(self) -> bool { self.coarsening_enabled }
 
-    pub const fn permits_level(self, level: ResolutionLevel) -> bool {
+    pub fn permits_level(self, level: ResolutionLevel) -> bool {
         level >= self.minimum_level && level <= self.maximum_level
     }
 
