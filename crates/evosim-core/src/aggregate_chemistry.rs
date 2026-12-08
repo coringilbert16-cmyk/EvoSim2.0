@@ -7,6 +7,7 @@
 //! proposal built from these records can become executable.
 
 use crate::{
+    aggregate_feasible_set::AggregateFeasibleSetProof,
     identity::{ProfileId, TransformationDefinitionId},
     organism::MaterialDefinitionReference,
     quantity::{EnergyJoule, MaterialQuantityInterval},
@@ -264,6 +265,48 @@ pub struct AggregateChemicalEffectProposal {
 }
 
 impl AggregateChemicalEffectProposal {
+    /// Bind the structural proposal to a verifier-created feasible-set proof.
+    /// The returned object is still non-executable: runtime authorization,
+    /// side-effect validation and atomic candidate publication are separate gates.
+    pub fn bind_feasible_set_proof(
+        self,
+        proof: AggregateFeasibleSetProof,
+    ) -> Result<VerifiedAggregateChemicalEffect, AggregateChemicalEffectError> {
+        if self.feasible_set_evidence.source_snapshot_ref()
+            != proof.source_evidence().source_reference()
+            || self.feasible_set_evidence.method_reference() != proof.method()
+        {
+            return Err(AggregateChemicalEffectError::FeasibleSetProofEvidenceMismatch);
+        }
+
+        if self.inputs.len() != proof.input_bounds().len()
+            || self.outputs.len() != proof.output_bounds().len()
+        {
+            return Err(AggregateChemicalEffectError::FeasibleSetProofPortMismatch);
+        }
+
+        for (material, quantity) in proof.input_bounds() {
+            let matches: Vec<_> = self.inputs.iter().filter(|input| input.material() == material).collect();
+            if matches.len() != 1
+                || matches[0].disposition() != AggregateInputDisposition::Consumed
+                || matches[0].quantity() != *quantity
+            {
+                return Err(AggregateChemicalEffectError::FeasibleSetProofInputMismatch);
+            }
+        }
+
+        for bound in proof.output_bounds() {
+            let matches: Vec<_> = self.outputs.iter().filter(|output| {
+                output.material() == bound.material() && output.disposition() == bound.disposition()
+            }).collect();
+            if matches.len() != 1 || matches[0].quantity() != bound.quantity() {
+                return Err(AggregateChemicalEffectError::FeasibleSetProofOutputMismatch);
+            }
+        }
+
+        Ok(VerifiedAggregateChemicalEffect { proposal: self, proof })
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         definition: AggregateChemicalEffectDefinition,
@@ -315,6 +358,22 @@ impl AggregateChemicalEffectProposal {
     pub const fn is_runtime_executable(&self) -> bool { false }
 }
 
+
+/// A proposal whose material ports have been reconciled against a
+/// verifier-created complete-feasible-set proof. This binding is not runtime
+/// authorization and cannot be committed until the runtime gate is implemented.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VerifiedAggregateChemicalEffect {
+    proposal: AggregateChemicalEffectProposal,
+    proof: AggregateFeasibleSetProof,
+}
+
+impl VerifiedAggregateChemicalEffect {
+    pub fn proposal(&self) -> &AggregateChemicalEffectProposal { &self.proposal }
+    pub fn proof(&self) -> &AggregateFeasibleSetProof { &self.proof }
+    pub const fn is_runtime_executable(&self) -> bool { false }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AggregateChemicalEffectError {
     ZeroDefinitionVersion,
@@ -327,6 +386,10 @@ pub enum AggregateChemicalEffectError {
     IncompatibleCofactorQuantityBasis,
     UnresolvedPhaseVolumeEffect,
     UnsupportedEnergyBasis,
+    FeasibleSetProofEvidenceMismatch,
+    FeasibleSetProofPortMismatch,
+    FeasibleSetProofInputMismatch,
+    FeasibleSetProofOutputMismatch,
 }
 
 #[cfg(test)]
