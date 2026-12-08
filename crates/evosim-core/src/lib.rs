@@ -43,7 +43,7 @@ use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError};
+use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
 use material::MaterialCatalog;
 use organism::{InternalResourceType, MaterialDefinitionReference};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
@@ -1256,6 +1256,53 @@ impl<P: Clone> SimulationState<P> {
             proposal.snapshot_id(), resulting_revision, definition, proposal, None,
             organism_id, contract, gradient, proton_amount, request, execution, transaction,
         ).map_err(TransformationExecutionCommitError::Staging)
+    }
+
+    /// Commit one profile-pinned, three-owner bounded R-pool partition.
+    /// The run's retained profile catalog is authoritative for the definition
+    /// and profile pins carried by the transaction record.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_bounded_resource_pool_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate: SimulationRuntimeState,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        first_destination: InternalResourceType,
+        second_destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), BoundedPoolPartitionCommitError> {
+        let record = transaction.aggregate_partition()
+            .ok_or(BoundedPoolPartitionCommitError::MissingTypedPartitionRecord)?;
+        if record.profile_id() != self.run_configuration.profile_id().as_str() {
+            return Err(BoundedPoolPartitionCommitError::ProfileMismatch);
+        }
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(BoundedPoolPartitionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(BoundedPoolPartitionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(), profile_version,
+        ).ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
+        let definition_id = TransformationDefinitionId::new(record.definition_id())
+            .map_err(|_| BoundedPoolPartitionCommitError::TypedRecordMismatch)?;
+        let definition = profile.resolve_transformation(
+            &definition_id, record.definition_version(),
+        ).ok_or(BoundedPoolPartitionCommitError::TransformationDefinitionNotInRunProfile)?;
+        if definition.profile_id() != self.run_configuration.profile_id()
+            || definition.id().as_str() != record.definition_id()
+            || definition.version_label() != record.definition_version()
+        {
+            return Err(BoundedPoolPartitionCommitError::DefinitionMismatch);
+        }
+        self.runtime_state.commit_bounded_resource_pool_partition_candidate(
+            expected_basis, resulting_revision, candidate, organism_id,
+            source, first_destination, second_destination,
+            self.run_configuration.profile_id(), request, execution, transaction,
+        )
     }
 
     /// Publish one fully validated cross-owner candidate through the AUD-089 commit boundary.
