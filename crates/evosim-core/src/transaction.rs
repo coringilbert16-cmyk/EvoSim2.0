@@ -540,7 +540,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -554,7 +554,22 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
+    }
+
+    /// Internal coordinator entry point reserved for the domain-specific
+    /// aggregate partition candidate validator. Ordinary callers cannot
+    /// publish an aggregate partition without validating both destination owners.
+    pub(crate) fn commit_aggregate_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -567,9 +582,29 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
+        allow_aggregate_partition: bool,
     ) -> Result<(), AtomicCommitError> {
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
             return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
+        if transaction.aggregate_partition().is_some() && !allow_aggregate_partition {
+            return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
+        if transaction.bounded_pool_transfer().is_some() && transaction.aggregate_partition().is_some() {
+            return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
+        if let Some(record) = transaction.aggregate_partition() {
+            let has_first_owner = transaction.commit_scope().iter()
+                .any(|scope| scope.reference() == record.first_owner_reference());
+            let has_second_owner = transaction.commit_scope().iter()
+                .any(|scope| scope.reference() == record.second_owner_reference());
+            let has_state_change = transaction.state_changes().iter()
+                .any(|change| change.reference() == record.state_change_reference());
+            let has_conservation = transaction.conservation_accounting_references().iter()
+                .any(|reference| reference == record.conservation_reference());
+            if !has_first_owner || !has_second_owner || !has_state_change || !has_conservation {
+                return Err(AtomicCommitError::AggregatePartitionEvidenceMismatch);
+            }
         }
         if expected_basis != &self.revision {
             return Err(AtomicCommitError::StaleStateBasis);
@@ -626,6 +661,7 @@ pub enum AtomicCommitError {
     RequestLinkMismatch,
     ExecutionLinkMismatch,
     SpecializedCommitRequired,
+    AggregatePartitionEvidenceMismatch,
     Transaction(TransactionError),
     RequestOutcome(OperationRequestError),
     ExecutionHistory(OperationExecutionError),
@@ -649,7 +685,8 @@ impl fmt::Display for AtomicCommitError {
             Self::TransactionStateReferenceMismatch => f.write_str("transaction basis/result references do not match the commit revisions"),
             Self::RequestLinkMismatch => f.write_str("transaction does not belong to the supplied OperationRequest"),
             Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
-            Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers must use the specialized candidate validator"),
+            Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers and aggregate partitions must use their specialized candidate validators"),
+            Self::AggregatePartitionEvidenceMismatch => f.write_str("aggregate partition transaction must include both destination owners, its state-change reference, and its conservation reference"),
             Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
             Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
             Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
