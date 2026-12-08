@@ -158,7 +158,7 @@ impl BoundedQuantitySnapshot {
 /// Explicit non-material side-effect ledger for a pure aggregate ownership
 /// partition. This operation is energy-neutral and has no cofactor ports;
 /// future transformations with such effects must use a different contract.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregatePartitionSideEffectLedger {
     energy_delta_joules_bits: u64,
     cofactor_effect_references: Vec<String>,
