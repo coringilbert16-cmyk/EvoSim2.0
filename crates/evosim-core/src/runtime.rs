@@ -2759,6 +2759,11 @@ mod tests {
         ).unwrap();
 
         let before = runtime.clone();
+        let source_total = match before.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents() {
+                ResourcePoolContents::Bounded(pool) => pool.source_total(),
+                _ => panic!("source pool must be bounded before partition"),
+            };
         let (first, second) = runtime.stage_bounded_resource_pool_partition(
             &organism_id,
             InternalResourceType::UsableCarbohydrates,
@@ -2786,9 +2791,7 @@ mod tests {
         assert_eq!(second_owned.partition_side(), Some(crate::resolution::BoundedPoolPartitionSide::Second));
         assert_eq!(
             first.source_total().checked_add(second.source_total()).unwrap(),
-            before.organisms()[0].materials().resources()
-                .pool(InternalResourceType::UsableCarbohydrates).contents()
-                .as_bounded_total_for_test(),
+            source_total,
         );
     }
 
