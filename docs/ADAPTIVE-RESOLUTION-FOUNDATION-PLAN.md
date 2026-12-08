@@ -363,3 +363,6 @@ This increment extends the existing public D1→D2 regression into one connected
 
 
 **Post-merge record for PR #23:** squash merge `e6851f5b8d8b9be2dc2084a6954f4c55a35c06f5`. PR CI run [48103848797](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48103848797) and branch push CI run [48103828701](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48103828701) both completed successfully (Rust + GUI). Post-merge push CI run [48104090833](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48104090833) was queued at documentation update time.
+
+
+**Post-merge CI verification for PR #23:** push-triggered run [48104090833](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48104090833) completed successfully. Rust engine and GUI typecheck/build both passed after merge. D1→D2→D3 connected-path increment is now merged and green across PR, branch-push and post-merge CI.
