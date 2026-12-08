@@ -2752,6 +2752,27 @@ mod tests {
         );
         assert_eq!(versioned.value(), &before);
         assert!(versioned.transactions().transactions().is_empty());
+        assert!(request.outcome_history().is_empty());
+        assert!(execution.events().is_empty());
+
+        let stale_basis = SnapshotId::new("snapshot:bcc155-stale").unwrap();
+        let mut stale_state = versioned.clone();
+        let mut stale_request = request.clone();
+        let mut stale_execution = execution.clone();
+        let stale_transaction = make_transaction(&stale_request, &stale_execution, true);
+        assert_eq!(
+            stale_state.commit_bounded_resource_pool_transfer_candidate(
+                &stale_basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut stale_request, &mut stale_execution, stale_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::Candidate(RuntimeStateError::StaleSnapshot)),
+        );
+        assert_eq!(stale_state.value(), &before);
+        assert!(stale_state.transactions().transactions().is_empty());
+        assert!(stale_request.outcome_history().is_empty());
+        assert!(stale_execution.events().is_empty());
+
         let valid_transaction = make_transaction(&request, &execution, true);
         let mut wrong_source_state = versioned.clone();
         let mut wrong_source_request = request.clone();
