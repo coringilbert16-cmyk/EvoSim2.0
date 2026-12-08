@@ -7,6 +7,7 @@
 use std::collections::HashSet;
 
 use crate::{
+    aggregate_effect::AggregatePartitionDefinition,
     capability::CapabilityRealizerDefinition,
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
@@ -27,6 +28,7 @@ pub struct ProfileDefinition {
     transformations: Vec<TransformationDefinition>,
     required_transformations: Vec<TransformationRequirement>,
     required_transformation_dependencies: Vec<TransformationDependency>,
+    aggregate_partition_definitions: Vec<AggregatePartitionDefinition>,
     target_demand: Option<ProfileTargetDemandDeclaration>,
     required_target_demand_slots: Vec<TargetDemandSlot>,
     target_demand_route_bindings: Vec<TargetDemandRouteBinding>,
@@ -243,7 +245,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new() })
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -265,6 +267,48 @@ impl ProfileDefinition {
         }
         self.required_capabilities = required;
         Ok(self)
+    }
+
+    /// Attach immutable profile-owned aggregate partition operations. These
+    /// are separate from chemistry transformation definitions: a partition
+    /// redistributes an aggregate's ownership without identifying constituents
+    /// or asserting a chemical conversion.
+    pub fn with_aggregate_partition_definitions(
+        mut self,
+        definitions: Vec<AggregatePartitionDefinition>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::new();
+        for definition in &definitions {
+            if definition.profile_id() != &self.id {
+                return Err(ProfileCatalogError::AggregatePartitionProfileMismatch {
+                    definition_id: definition.definition_id().clone(),
+                });
+            }
+            let key = (definition.definition_id().clone(), definition.definition_version().to_owned());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateAggregatePartitionDefinition {
+                    definition_id: key.0,
+                    definition_version: key.1,
+                });
+            }
+        }
+        self.aggregate_partition_definitions = definitions;
+        Ok(self)
+    }
+
+    pub fn resolve_aggregate_partition(
+        &self,
+        definition_id: &TransformationDefinitionId,
+        definition_version: &str,
+    ) -> Option<&AggregatePartitionDefinition> {
+        self.aggregate_partition_definitions.iter().find(|definition|
+            definition.definition_id() == definition_id
+                && definition.definition_version() == definition_version
+        )
+    }
+
+    pub fn aggregate_partition_definitions(&self) -> &[AggregatePartitionDefinition] {
+        &self.aggregate_partition_definitions
     }
 
     /// Declare required coarse machinery classes independently of typed capability IDs.
@@ -664,6 +708,8 @@ pub enum ProfileCatalogError {
     DuplicateCapabilityDefinition { capability_id: CapabilityId, capability_version: u32 },
     TransformationProfileMismatch { definition_id: crate::identity::TransformationDefinitionId },
     DuplicateTransformationDefinition { definition_id: crate::identity::TransformationDefinitionId, definition_version: u32 },
+    AggregatePartitionProfileMismatch { definition_id: TransformationDefinitionId },
+    DuplicateAggregatePartitionDefinition { definition_id: TransformationDefinitionId, definition_version: String },
     ZeroTransformationVersion,
     DuplicateRequiredTransformation { definition_id: TransformationDefinitionId, definition_version: u32 },
     RequiredTransformationDefinitionNotFound { definition_id: TransformationDefinitionId, definition_version: u32 },
@@ -712,6 +758,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateRequiredTargetDemandSlot(slot) => write!(f, "required target-demand slot is duplicated: {:?}/{:?}/{:?}", slot.domain(), slot.kind(), slot.subject()),
             Self::InvalidTargetDemandRouteBinding(error) => write!(f, "target-demand route binding is invalid: {error:?}"),
             Self::InvalidTargetDemandSeedStockBinding(error) => write!(f, "target-demand seed-stock binding is invalid: {error:?}"),
+            Self::AggregatePartitionProfileMismatch { definition_id } => write!(f, "aggregate partition definition {definition_id} is scoped to a different profile"),
+            Self::DuplicateAggregatePartitionDefinition { definition_id, definition_version } => write!(f, "profile contains duplicate aggregate partition definition {definition_id} version {definition_version}"),
         }
     }
 }

@@ -10,6 +10,7 @@ use std::fmt;
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
+use crate::quantity::{EnergyJoule, MaterialQuantityInterval};
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
 use crate::transformation::{TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect};
@@ -139,7 +140,7 @@ pub enum BoundedQuantitySnapshot {
 }
 
 impl BoundedQuantitySnapshot {
-    fn from_interval(interval: crate::quantity::MaterialQuantityInterval) -> Self {
+    pub(crate) fn from_interval(interval: crate::quantity::MaterialQuantityInterval) -> Self {
         use crate::quantity::MaterialQuantity;
         match (interval.minimum(), interval.maximum()) {
             (MaterialQuantity::Amount(minimum), MaterialQuantity::Amount(maximum)) => Self::AmountOfSubstance {
@@ -152,6 +153,142 @@ impl BoundedQuantitySnapshot {
             _ => unreachable!("validated quantity intervals have one basis"),
         }
     }
+}
+
+/// Explicit non-material side-effect ledger for a pure aggregate ownership
+/// partition. This operation is energy-neutral and has no cofactor ports;
+/// future transformations with such effects must use a different contract.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionSideEffectLedger {
+    energy_delta_joules_bits: u64,
+    cofactor_effect_references: Vec<String>,
+}
+
+impl AggregatePartitionSideEffectLedger {
+    fn neutral() -> Self {
+        Self { energy_delta_joules_bits: 0.0_f64.to_bits(), cofactor_effect_references: Vec::new() }
+    }
+    pub fn energy_delta(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_delta_joules_bits)).expect("stored energy delta is valid") }
+    pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
+    pub fn is_energy_neutral_and_cofactor_free(&self) -> bool {
+        self.energy_delta_joules_bits == 0.0_f64.to_bits() && self.cofactor_effect_references.is_empty()
+    }
+}
+
+/// Typed evidence for a two-destination aggregate partition. The record
+/// captures owner references, common source interval and exact complementary
+/// fractions. It is not a substitute for candidate-state owner validation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePartitionRecord {
+    partition_id: String,
+    definition_id: String,
+    definition_version: String,
+    profile_id: String,
+    source_owner_reference: String,
+    first_destination_owner_reference: String,
+    second_destination_owner_reference: String,
+    source_total: BoundedQuantitySnapshot,
+    first_total: BoundedQuantitySnapshot,
+    second_total: BoundedQuantitySnapshot,
+    source_unresolved_remainder: BoundedQuantitySnapshot,
+    first_unresolved_remainder: BoundedQuantitySnapshot,
+    second_unresolved_remainder: BoundedQuantitySnapshot,
+    first_fraction_bits: u64,
+    second_fraction_bits: u64,
+    side_effect_ledger: AggregatePartitionSideEffectLedger,
+}
+
+impl AggregatePartitionRecord {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        partition_id: impl Into<String>,
+        definition_id: impl Into<String>,
+        definition_version: impl Into<String>,
+        profile_id: impl Into<String>,
+        source_owner_reference: impl Into<String>,
+        first_destination_owner_reference: impl Into<String>,
+        second_destination_owner_reference: impl Into<String>,
+        source_total: MaterialQuantityInterval,
+        first_total: MaterialQuantityInterval,
+        second_total: MaterialQuantityInterval,
+        source_unresolved_remainder: MaterialQuantityInterval,
+        first_unresolved_remainder: MaterialQuantityInterval,
+        second_unresolved_remainder: MaterialQuantityInterval,
+        first_fraction: f64,
+        second_fraction: f64,
+    ) -> Result<Self, TransactionError> {
+        let partition_id = partition_id.into();
+        let definition_id = definition_id.into();
+        let definition_version = definition_version.into();
+        let profile_id = profile_id.into();
+        let source_owner_reference = source_owner_reference.into();
+        let first_destination_owner_reference = first_destination_owner_reference.into();
+        let second_destination_owner_reference = second_destination_owner_reference.into();
+        if [partition_id.as_str(), definition_id.as_str(), definition_version.as_str(), profile_id.as_str(), source_owner_reference.as_str(),
+            first_destination_owner_reference.as_str(), second_destination_owner_reference.as_str()]
+            .iter().any(|value| value.trim().is_empty())
+            || source_owner_reference == first_destination_owner_reference
+            || source_owner_reference == second_destination_owner_reference
+            || first_destination_owner_reference == second_destination_owner_reference
+            || !first_fraction.is_finite() || !second_fraction.is_finite()
+            || first_fraction <= 0.0 || second_fraction <= 0.0
+            || first_fraction >= 1.0 || second_fraction >= 1.0
+            || first_fraction + second_fraction != 1.0
+        {
+            return Err(TransactionError::InvalidAggregatePartitionRecord);
+        }
+        let expected_first = source_total.checked_scale_fraction_interval(first_fraction, first_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        let expected_second = source_total.checked_scale_fraction_interval(second_fraction, second_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        let expected_first_remainder = source_unresolved_remainder
+            .checked_scale_fraction_interval(first_fraction, first_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        let expected_second_remainder = source_unresolved_remainder
+            .checked_scale_fraction_interval(second_fraction, second_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        if first_total != expected_first || second_total != expected_second
+            || first_total.checked_add(second_total)
+                .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)? != source_total
+            || first_unresolved_remainder != expected_first_remainder
+            || second_unresolved_remainder != expected_second_remainder
+            || first_unresolved_remainder.checked_add(second_unresolved_remainder)
+                .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)? != source_unresolved_remainder
+        {
+            return Err(TransactionError::InvalidAggregatePartitionRecord);
+        }
+        Ok(Self {
+            partition_id, definition_id, definition_version, profile_id,
+            source_owner_reference, first_destination_owner_reference,
+            second_destination_owner_reference,
+            source_total: BoundedQuantitySnapshot::from_interval(source_total),
+            first_total: BoundedQuantitySnapshot::from_interval(first_total),
+            second_total: BoundedQuantitySnapshot::from_interval(second_total),
+            source_unresolved_remainder: BoundedQuantitySnapshot::from_interval(source_unresolved_remainder),
+            first_unresolved_remainder: BoundedQuantitySnapshot::from_interval(first_unresolved_remainder),
+            second_unresolved_remainder: BoundedQuantitySnapshot::from_interval(second_unresolved_remainder),
+            first_fraction_bits: first_fraction.to_bits(),
+            second_fraction_bits: second_fraction.to_bits(),
+            side_effect_ledger: AggregatePartitionSideEffectLedger::neutral(),
+        })
+    }
+
+    pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub fn definition_id(&self) -> &str { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
+    pub fn profile_id(&self) -> &str { &self.profile_id }
+    pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
+    pub fn first_destination_owner_reference(&self) -> &str { &self.first_destination_owner_reference }
+    pub fn second_destination_owner_reference(&self) -> &str { &self.second_destination_owner_reference }
+    pub const fn source_total(&self) -> BoundedQuantitySnapshot { self.source_total }
+    pub const fn first_total(&self) -> BoundedQuantitySnapshot { self.first_total }
+    pub const fn second_total(&self) -> BoundedQuantitySnapshot { self.second_total }
+    pub const fn source_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.source_unresolved_remainder }
+    pub const fn first_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.first_unresolved_remainder }
+    pub const fn second_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.second_unresolved_remainder }
+    pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
+    pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
+    pub fn side_effect_ledger(&self) -> &AggregatePartitionSideEffectLedger { &self.side_effect_ledger }
 }
 
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
@@ -245,6 +382,7 @@ pub struct Transaction {
     commit_order_reference: String,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
     bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
+    aggregate_partition: Option<AggregatePartitionRecord>,
 }
 
 impl Transaction {
@@ -293,6 +431,7 @@ impl Transaction {
             commit_order_reference,
             phase_volume_effects: Vec::new(),
             bounded_pool_transfer: None,
+            aggregate_partition: None,
         })
     }
 
@@ -314,6 +453,14 @@ impl Transaction {
     pub fn commit_order_reference(&self) -> &str { &self.commit_order_reference }
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
     pub fn bounded_pool_transfer(&self) -> Option<&BoundedPoolTransferRecord> { self.bounded_pool_transfer.as_ref() }
+    pub fn aggregate_partition(&self) -> Option<&AggregatePartitionRecord> { self.aggregate_partition.as_ref() }
+    pub fn with_aggregate_partition(mut self, record: AggregatePartitionRecord) -> Self {
+        self.aggregate_partition = Some(record);
+        self
+    }
+    pub fn matches_aggregate_partition(&self, record: &AggregatePartitionRecord) -> bool {
+        self.aggregate_partition.as_ref() == Some(record)
+    }
     pub fn with_bounded_pool_transfer(mut self, record: BoundedPoolTransferRecord) -> Self {
         self.bounded_pool_transfer = Some(record);
         self
@@ -391,6 +538,14 @@ impl<S> VersionedState<S> {
     pub fn value(&self) -> &S { &self.value }
     pub fn transactions(&self) -> &TransactionRegistry { &self.transactions }
 
+    #[cfg(test)]
+    pub(crate) fn seed_transaction_for_test(
+        &mut self,
+        transaction: Transaction,
+    ) -> Result<(), TransactionError> {
+        self.transactions.register(transaction)
+    }
+
     /// Atomically replace the state value and append its authoritative commit
     /// record plus request/execution outcome history in this in-memory owner.
     ///
@@ -406,7 +561,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -420,7 +575,22 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
+    }
+
+    /// Internal aggregate-partition publication path. Runtime callers may
+    /// reach this only after proving the three owner replacements, shared
+    /// lineage, profile/definition pins and conservation record.
+    pub(crate) fn commit_aggregate_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -433,7 +603,18 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
+        allow_aggregate_partition: bool,
     ) -> Result<(), AtomicCommitError> {
+        if let Some(record) = transaction.aggregate_partition() {
+            if record.definition_id() != transaction.definition_id().as_str()
+                || record.definition_version() != transaction.definition_version()
+            {
+                return Err(AtomicCommitError::TransactionStateReferenceMismatch);
+            }
+            if !allow_aggregate_partition {
+                return Err(AtomicCommitError::SpecializedCommitRequired);
+            }
+        }
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
@@ -492,6 +673,7 @@ pub enum AtomicCommitError {
     RequestLinkMismatch,
     ExecutionLinkMismatch,
     SpecializedCommitRequired,
+    AggregatePartitionRecordMismatch,
     Transaction(TransactionError),
     RequestOutcome(OperationRequestError),
     ExecutionHistory(OperationExecutionError),
@@ -515,7 +697,8 @@ impl fmt::Display for AtomicCommitError {
             Self::TransactionStateReferenceMismatch => f.write_str("transaction basis/result references do not match the commit revisions"),
             Self::RequestLinkMismatch => f.write_str("transaction does not belong to the supplied OperationRequest"),
             Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
-            Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers must use the specialized candidate validator"),
+            Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers and aggregate partitions must use their specialized candidate validator"),
+            Self::AggregatePartitionRecordMismatch => f.write_str("aggregate partition transaction evidence does not match the staged partition record"),
             Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
             Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
             Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
@@ -532,6 +715,7 @@ pub enum TransactionError {
     DuplicateTransactionId,
     RequestAlreadyCommitted,
     InvalidBoundedPoolTransferRecord,
+    InvalidAggregatePartitionRecord,
 }
 
 impl fmt::Display for TransactionError {
@@ -543,6 +727,7 @@ impl fmt::Display for TransactionError {
             Self::DuplicateTransactionId => f.write_str("transaction identity already exists in this registry"),
             Self::RequestAlreadyCommitted => f.write_str("OperationRequest already has a successful transaction in this registry"),
             Self::InvalidBoundedPoolTransferRecord => f.write_str("bounded-pool transfer record has invalid owner, resource, or accounting references"),
+            Self::InvalidAggregatePartitionRecord => f.write_str("aggregate partition record has invalid owners, fractions, or non-conservative destination intervals"),
         }
     }
 }
@@ -603,6 +788,81 @@ mod tests {
             "commit-evidence:10",
             "commit-order:10",
         ).expect("transaction")
+    }
+
+    fn mass_interval(minimum: f64, maximum: f64) -> MaterialQuantityInterval {
+        use crate::quantity::{MassKg, MaterialQuantity};
+        MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(minimum).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(maximum).unwrap()),
+        ).unwrap()
+    }
+
+    #[test]
+    fn aggregate_partition_record_requires_shared_conservative_fractional_outputs() {
+        let record = AggregatePartitionRecord::new(
+            "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:second",
+            mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+            mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+            mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
+        ).unwrap();
+        assert_eq!(record.partition_id(), "partition:1");
+        assert_eq!(record.source_owner_reference(), "owner:source");
+        assert_eq!(record.first_fraction() + record.second_fraction(), 1.0);
+    }
+
+    #[test]
+    fn aggregate_partition_record_rejects_independent_or_nonconservative_outputs() {
+        assert_eq!(
+            AggregatePartitionRecord::new(
+                "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:second",
+                mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+                mass_interval(6.0, 12.0), mass_interval(2.0, 4.0),
+                mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
+            ),
+            Err(TransactionError::InvalidAggregatePartitionRecord),
+        );
+        assert_eq!(
+            AggregatePartitionRecord::new(
+                "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:second",
+                mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+                mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+                mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.6,
+            ),
+            Err(TransactionError::InvalidAggregatePartitionRecord),
+        );
+        assert_eq!(
+            AggregatePartitionRecord::new(
+                "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:first",
+                mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+                mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+                mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
+            ),
+            Err(TransactionError::InvalidAggregatePartitionRecord),
+        );
+    }
+
+    #[test]
+    fn aggregate_partition_record_cannot_use_generic_commit_path() {
+        let mut request = request();
+        let mut execution = execution(&request);
+        let record = AggregatePartitionRecord::new(
+            "partition:commit-gate", "d1", "v1", "profile:general",
+            "owner:source", "owner:first", "owner:second",
+            mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+            mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+            mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
+        ).unwrap();
+        let transaction = transaction(&request, &execution).with_aggregate_partition(record);
+        let basis = id("state:before-10", SnapshotId::new);
+        let resulting = id("state:after-10", SnapshotId::new);
+        let mut state = VersionedState::new(basis.clone(), ());
+        assert_eq!(
+            state.commit(&basis, resulting, (), &mut request, &mut execution, transaction),
+            Err(AtomicCommitError::SpecializedCommitRequired),
+        );
+        assert_eq!(state.revision(), &basis);
+        assert!(state.transactions().transactions().is_empty());
     }
 
     #[test]

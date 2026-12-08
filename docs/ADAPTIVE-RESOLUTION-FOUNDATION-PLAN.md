@@ -740,3 +740,60 @@ Tracking issue: [#31 — BCC161](https://github.com/coringilbert16-cmyk/EvoSim2.
 Glm's connected mixed-resolution stress test follows this gate. D6–D8 organism-specific chemistry, mDAP pathway work and population scaling remain deferred. Do not guess missing species, stoichiometry, phase allocation, conversion factors or reaction outcomes. Do not partially spend unresolved remainder without a separately proven conservative allocation contract.
 
 First audit the current evaluator/runtime/transaction boundary; then implement the smallest reusable contract and generic vertical slice.
+
+## BCC161 implementation increment — definition-bound partition evidence (2026-12-08)
+
+PR #34 adds a definition/profile-bound aggregate partition proposal and a typed transaction evidence record. The proposal carries one shared lineage object across its two outputs, preserves the source joint composition/evidence/information history, and requires three explicit distinct owner references. A proposal can be converted into transaction evidence only when it carries a versioned transformation definition and profile scope.
+
+The transaction record captures definition ID/version, profile ID, all three owner references, exact bit-pattern snapshots of source and destination total intervals, source and destination unresolved-remainder intervals, and exact IEEE-754 partition fraction bit patterns. Its constructor independently checks that the complementary fractions reproduce both total and unresolved-remainder intervals conservatively. Generic `VersionedState::commit` deliberately rejects a transaction carrying this record with `SpecializedCommitRequired`; the specialized commit must not be enabled until a runtime coordinator validates all three owner references against one revision-pinned candidate.
+
+Exact-head GitHub Actions run 48147986326 passed on `07e163f3ccd0c3cb594a366e05673db04b266f9f` (Rust engine and GUI typecheck/build).
+
+**Remaining before BCC161 closure:** materialize two destination bounded pools with retained joint lineage; stage source debit and both destination credits on one isolated runtime candidate; validate profile/definition/owner pins against actual state; add typed material/energy/cofactor disposition ledgers; implement the specialized atomic commit; test stale revision, infeasible composition, identity-dependent rejection and full rollback. Keep the generic commit gate closed and Glm blocked until all acceptance criteria pass.
+
+
+### Follow-on: persistent bounded-pool partition materialization
+
+The implementation now also includes `BoundedMixedResolutionPool::partition`. It scales every constituent interval, source total and unresolved remainder by the same exact fraction/complement, preserves the joint composition/evidence/characterization and resolution-information chain, and gives both destination pools one shared Arc-backed `BoundedPoolPartitionLineage`. Coarsening retains that lineage. Tests cover both outputs, shared lineage, interval conservation, and invalid partition IDs/fractions. This is still pool materialization only: runtime source removal, two destination owner credits, ownership-invariant integration, and specialized atomic commit are not yet implemented.
+
+Exact PR-head CI run 48148597080 passed on `84287ecbe0bb4f59f98c96c07a9afa6905cbe950` (Rust engine and GUI typecheck/build).
+
+
+### Follow-on: revision-pinned three-owner staging and specialized commit (2026-12-08)
+
+The runtime now exposes a candidate builder that stages one bounded source R-pool debit and two correlated destination R-pool credits on a cloned `SimulationRuntimeState`, requiring the exact source snapshot revision. The destination pools retain complementary sides of one shared partition lineage; organism ownership validation permits exactly that correlated pair while continuing to reject other duplicate material ownership.
+
+A specialized `VersionedState<SimulationRuntimeState>` commit validator now checks the typed partition record against the candidate's actual source/destination R-pool contents, owner references, shared lineage, source/destination totals and unresolved remainders, complementary fractions, definition/version and profile pin. It also requires one organism commit scope, the exact three ownership-allocation references, the aggregate-partition conservation reference, and matching request inputs/targets. The generic commit path remains fail-closed. A `SimulationState` wrapper resolves the transformation definition from the run's retained profile catalog and verifies the run profile/version before allowing the specialized path.
+
+A runtime test exercises successful atomic publication of the three owner changes and exactly-once transaction/request/execution history. Exact-head GitHub Actions run 48150697599 passed on `b24105717322ed6828f332f07db686f8a3eb5038` (Rust engine and GUI typecheck/build).
+
+**Remaining:** add negative atomicity tests for wrong profile/definition, mismatched owners/lineage, stale revision, wrong state-change/conservation references and rollback; prove operation-specific feasibility over the complete joint composition set; add explicit material/energy/cofactor disposition ledgers; then run the Glm mixed-resolution gate. BCC161 remains open until these pass.
+
+
+## BCC161 — profile-authorized atomic partition publication (2026-12-08)
+
+The next critical transaction boundary is now implemented on `implementation/bcc161-aggregate-partition-v1`:
+
+- `ProfileDefinition` retains versioned `AggregatePartitionDefinition` records separately from chemistry transformations. This is intentional: the operation partitions aggregate ownership and does not claim a chemical conversion.
+- `ProfileCatalog` resolves the exact catalog version and profile version supplied by the run configuration; the specialized commit requires the exact aggregate-partition definition ID/version/profile tuple to be present.
+- The specialized commit reconstructs the candidate from the authoritative versioned state and the record's partition ID/fraction, then compares the reconstructed state with the submitted candidate. This rejects overwritten destinations, a different source, or unrelated owner mutations smuggled into the same transaction.
+- The typed transaction record retains source and both destination total/remainder snapshots. Its explicit side-effect ledger records exactly zero energy delta and no cofactor effects. Phase-volume effects are rejected for this ownership-only operation.
+- Negative-path runtime tests cover stale basis, wrong catalog version, absent profile version, and a forged candidate using a different partition fraction. Rejected attempts leave authoritative revision, transaction index, request outcome history and execution history unchanged.
+- The underlying atomic commit path stages transaction-index registration, request outcome, and execution event on clones before publishing the candidate and new revision; no fallible step remains after publication starts.
+
+Exact-head GitHub Actions run `48153143196` passed on `7f96f1b9f4b16810d14566b02d5661417413e301`: Rust engine checks/tests and GUI typecheck/build succeeded.
+
+**Still required before BCC161 closure:** exercise failure during the final atomic-commit staging itself (e.g. transaction-index/request/execution rejection) with explicit rollback assertions; ensure the profile's organism binding is checked where the run model requires it; add a positive end-to-end coordinator test through `SimulationState` using a retained profile catalog; complete the independent feasibility/identity-dependence rejection matrix for all aggregate effect kinds. The current vertical slice authorizes only uniform, composition-preserving, mass-basis aggregate partitioning and remains energy-neutral/cofactor-free. Glm interoperability stress testing remains gated until these checks and exact-head CI pass.
+
+
+## BCC161 — final coordinator and atomic-staging proof increment (2026-12-08)
+
+The final critical commit-path checks have been extended:
+
+- A test-only seeded duplicate transaction registry forces failure inside the final commit staging sequence after the specialized runtime validator has accepted the candidate. The test verifies no candidate state/revision publication, no additional transaction registration, and no request or execution history mutation.
+- A positive `SimulationState` coordinator integration test now constructs a run with an explicit profile version and retained `ProfileCatalog`, resolves the profile-owned aggregate partition definition, stages a three-owner candidate, and commits it through the public run-level coordinator. It verifies the resulting revision, transaction history, request/execution outcome, source debit and both bounded destination credits.
+- The specialized runtime validator now also rejects a candidate whose organism carries a conflicting genome/profile binding; an unresolved binding remains distinct from a conflicting one and does not cause an inferred profile identity.
+
+Exact-head GitHub Actions run `48155178744` passed on `233b38651da3eb2f3f9e76db7092db8e9fd47c39`: Rust engine checks/tests and GUI typecheck/build both succeeded.
+
+**Remaining before BCC161 can be declared closed:** complete the acceptance review against the full BCC161 contract and confirm whether any additional aggregate effect kinds are in scope beyond the uniform composition-preserving mass partition. The current implementation does not generalize this authorization to identity-dependent chemistry, count pools, energy effects, cofactors, or phase-volume changes. Glm mixed-resolution stress testing remains gated on the BCC161 acceptance review and the eventual merge/post-merge CI.

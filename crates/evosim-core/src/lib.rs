@@ -6,6 +6,7 @@
 
 use std::fmt;
 
+pub mod aggregate_effect;
 pub mod capability;
 pub mod d3;
 pub mod d4_source;
@@ -42,7 +43,7 @@ use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError};
+use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
 use material::MaterialCatalog;
 use organism::{InternalResourceType, MaterialDefinitionReference};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
@@ -1257,6 +1258,54 @@ impl<P: Clone> SimulationState<P> {
         ).map_err(TransformationExecutionCommitError::Staging)
     }
 
+    /// Commit one profile-pinned, three-owner bounded R-pool partition.
+    /// The run's retained profile catalog is authoritative for the definition
+    /// and profile pins carried by the transaction record.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_bounded_resource_pool_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate: SimulationRuntimeState,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        first_destination: InternalResourceType,
+        second_destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), BoundedPoolPartitionCommitError> {
+        let record = transaction.aggregate_partition()
+            .ok_or(BoundedPoolPartitionCommitError::MissingTypedPartitionRecord)?;
+        if record.profile_id() != self.run_configuration.profile_id().as_str() {
+            return Err(BoundedPoolPartitionCommitError::ProfileMismatch);
+        }
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(BoundedPoolPartitionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(BoundedPoolPartitionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(), profile_version,
+        ).ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
+        let definition_id = TransformationDefinitionId::new(record.definition_id())
+            .map_err(|_| BoundedPoolPartitionCommitError::TypedRecordMismatch)?;
+        let definition = profile.resolve_aggregate_partition(
+            &definition_id, record.definition_version(),
+        ).ok_or(BoundedPoolPartitionCommitError::ProfileDefinitionNotRetained)?;
+        if definition.profile_id() != self.run_configuration.profile_id()
+            || definition.definition_id().as_str() != record.definition_id()
+            || definition.definition_version() != record.definition_version()
+        {
+            return Err(BoundedPoolPartitionCommitError::DefinitionMismatch);
+        }
+        self.runtime_state.commit_bounded_resource_pool_partition_candidate(
+            expected_basis, resulting_revision, candidate, organism_id,
+            source, first_destination, second_destination,
+            profile_catalog, self.run_configuration.catalog_version_id(),
+            profile_version, request, execution, transaction,
+        )
+    }
+
     /// Publish one fully validated cross-owner candidate through the AUD-089 commit boundary.
     pub fn commit_runtime_state(
         &mut self,
@@ -1527,6 +1576,142 @@ mod tests {
             &environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn simulation_state_commits_partition_through_run_pinned_profile_catalog() {
+        use crate::{
+            aggregate_effect::AggregatePartitionDefinition,
+            identity::{OperationExecutionId, OperationRequestId, RunId, SnapshotId, TransactionId, TransformationDefinitionId},
+            material::CompositionCharacterization,
+            operation_execution::OperationExecution,
+            organism::{InternalResourceType, ResourcePoolContents},
+            profile::{ProfileCatalog, ProfileDefinition},
+            request::{OperationRequest, OperationRequestOrigin},
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
+            transaction::{CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference, Transaction, VersionedState},
+        };
+
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let definition_id = TransformationDefinitionId::new("transform:aggregate-partition").unwrap();
+        let definition = AggregatePartitionDefinition::new(
+            definition_id.clone(), "v1", profile_id.clone(),
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, vec![])
+            .unwrap()
+            .with_aggregate_partition_definitions(vec![definition])
+            .unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:v1").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let unpinned_environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let pinned_metadata = unpinned_environment.metadata().clone()
+            .with_profile_version(1).unwrap();
+        let environment = EnvironmentConfiguration::new(
+            pinned_metadata,
+            unpinned_environment.parameters().clone(),
+            unpinned_environment.initial_world().clone(),
+        )
+        .with_patch_condition_metadata(unpinned_environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(unpinned_environment.patch_phase_volume_metadata().to_vec())
+        .with_patch_material_inventory_metadata(unpinned_environment.patch_material_inventory_metadata().to_vec());
+        let config = SimulationConfig::new(
+            RunId::new("partition-coordinator-test").unwrap(), 17, &environment,
+        ).unwrap().with_profile_catalog(profile_catalog).unwrap();
+        let mut state = SimulationState::initialize(config);
+
+        let (adaptive, material_catalog, a, b) =
+            crate::runtime::tests::adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap()).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new(
+            "fixture:simulation-state-partition",
+            "run-pinned profile catalog coordinator test",
+        ).unwrap();
+        let organism_id = crate::identity::OrganismId::new("organism:1").unwrap();
+        let mut runtime = state.runtime_state.value().clone();
+        runtime.register_organism(
+            crate::runtime::tests::organism(ResourcePoolContents::Adaptive(adaptive)),
+        ).unwrap();
+        runtime.stage_bounded_resource_pool_refinement(
+            &organism_id, InternalResourceType::UsableCarbohydrates,
+            crate::runtime::tests::adaptive_policy(), &composition, evidence, &material_catalog,
+        ).unwrap();
+        let basis = state.state_revision().clone();
+        state.runtime_state = VersionedState::new(basis.clone(), runtime);
+        let resulting = SnapshotId::new("simulation:partition-coordinator-test:snapshot:1").unwrap();
+        let (candidate, first, second) = state.runtime_state.stage_bounded_resource_pool_partition_candidate(
+            &basis, &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            "partition:simulation-state-01", 0.3,
+        ).unwrap();
+        let lineage = first.partition_lineage().unwrap();
+        let record = crate::transaction::AggregatePartitionRecord::new(
+            "partition:simulation-state-01", definition_id.as_str(), "v1", profile_id.as_str(),
+            "organism:1/R6", "organism:1/R2", "organism:1/R3",
+            lineage.source_total(), first.source_total(), second.source_total(),
+            lineage.source_unresolved_remainder(), first.unresolved_remainder(),
+            second.unresolved_remainder(), lineage.first_fraction(), lineage.second_fraction(),
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:simulation-state-partition").unwrap(),
+            definition_id, "v1",
+            OperationRequestOrigin::External { context: "SimulationState profile-pinned partition test".to_owned() },
+            vec!["organism:1/R6".to_owned()],
+            vec!["organism:1/R2".to_owned(), "organism:1/R3".to_owned()],
+        ).unwrap();
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:simulation-state-partition").unwrap(),
+            request.id().clone(), None, basis.as_str(),
+        ).unwrap();
+        let partition_id = "partition:simulation-state-01";
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:simulation-state-partition").unwrap(),
+            &request, &execution,
+            vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
+            basis.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{partition_id}:source-debit")).unwrap(),
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{partition_id}:first-credit")).unwrap(),
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{partition_id}:second-credit")).unwrap(),
+            ],
+            vec![format!("conservation:aggregate-partition:{partition_id}")],
+            resulting.as_str(), "evidence:simulation-state-partition", "order:simulation-state-partition",
+        ).unwrap().with_aggregate_partition(record);
+
+        state.commit_bounded_resource_pool_partition(
+            &basis, resulting.clone(), candidate, &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            &mut request, &mut execution, transaction,
+        ).unwrap();
+        assert_eq!(state.state_revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.outcome_history().len(), 1);
+        assert_eq!(execution.events().len(), 1);
+        assert!(matches!(
+            state.runtime_state().organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ));
+        assert!(matches!(
+            state.runtime_state().organisms()[0].materials().resources()
+                .pool(InternalResourceType::AminoAcidBuildingBlocks).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
+        assert!(matches!(
+            state.runtime_state().organisms()[0].materials().resources()
+                .pool(InternalResourceType::FunctionalProteins).contents(),
+            ResourcePoolContents::Bounded(_)
+        ));
     }
 
     #[test]
