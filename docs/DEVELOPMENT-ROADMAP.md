@@ -1728,3 +1728,8 @@ Profile catalogs now resolve aggregate chemical operation definitions by exact p
 ## Adaptive-resolution checkpoint — BCC162 end-to-end candidate proof (2026-12-08)
 
 An end-to-end test now proves the narrow profile-authorized aggregate conversion candidate: exact environmental source is debited only in the candidate and the output is installed as a bounded R6 pool with composition retained. A numeric-projection issue was corrected by deriving debit quantities from exact source total/fractions, never widened marginal projections or midpoints. Exact commit `67d47bf5ceffe84fe2943e07814b17b164593c49` passed CI run 48172761256 (Rust fmt/clippy/tests and GUI build). Run-pin integration, shared transaction commit, rollback and stale-race tests remain open. Glm and M1 remain gated.
+
+
+## Adaptive-resolution checkpoint — BCC162 run-pinned candidate boundary (2026-12-08)
+
+The aggregate candidate entry point now lives on `SimulationState` and sources profile/material catalogs and profile version from the active run's retained pins. It rejects profile mismatch and missing pins, then uses the proof snapshot to stage an isolated candidate. Exact commit `a578483afacbde8fe5be00d4cd5a507a1175ae74` passed CI 48173126956 (Rust and GUI). Candidate is not yet published; typed aggregate transaction/provenance record, commit-scope validation, AUD-089 publication and stale/rollback tests remain open. Glm and M1 remain gated.
