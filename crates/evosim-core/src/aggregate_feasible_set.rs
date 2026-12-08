@@ -12,14 +12,13 @@
 use std::cmp::Ordering;
 
 use crate::{
-    identity::{MaterialDefinitionId},
     material::{
         ChemicalComposition, CompositionCharacterization, ElementalMassComposition,
         MaterialCatalog, MaterialComposition,
     },
     organism::MaterialDefinitionReference,
-    quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
-    resolution::{BoundedAggregatePool, BoundedComposition, BoundedMassFraction},
+    quantity::{MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
+    resolution::{BoundedAggregatePool, BoundedComposition},
     material::CompositionEvidence,
 };
 
@@ -290,8 +289,8 @@ fn elemental_mass_fractions<'a>(
     let definition = catalog.resolve_definition(material.material_id(), material.material_version())
         .ok_or(AggregateFeasibleSetError::UnknownMaterialDefinition)?;
     match definition.composition() {
-        Some(MaterialComposition::ChemicallyDefined(ChemicalComposition { elemental_mass_composition: Some(composition), .. })) => Ok(composition),
-        Some(MaterialComposition::ChemicallyDefined(_)) => Err(AggregateFeasibleSetError::MissingElementalMassComposition),
+        Some(MaterialComposition::ChemicallyDefined(chemical)) => chemical.elemental_mass_composition()
+            .ok_or(AggregateFeasibleSetError::MissingElementalMassComposition),
         Some(MaterialComposition::Heterogeneous(_)) => Err(AggregateFeasibleSetError::UnsupportedMaterialComposition),
         None => Err(AggregateFeasibleSetError::MissingElementalMassComposition),
     }
@@ -420,13 +419,20 @@ mod tests {
     use crate::{
         identity::{CatalogVersionId, MaterialDefinitionId},
         material::{ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
-        quantity::MassKg,
+        quantity::{MassKg, MaterialQuantity},
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
             BoundedMassFraction, BoundedMixedResolutionPool, BoundedComposition,
             ResolutionLevel,
         },
     };
+
+    fn mass_value(quantity: MaterialQuantity) -> f64 {
+        match quantity {
+            MaterialQuantity::Mass(value) => value.value(),
+            _ => panic!("expected mass basis"),
+        }
+    }
 
     fn reference(id: &str) -> MaterialDefinitionReference {
         MaterialDefinitionReference::new(MaterialDefinitionId::new(id).unwrap(), 1).unwrap()
@@ -513,8 +519,8 @@ mod tests {
         ).unwrap();
 
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule_a, rule_b]).unwrap();
-        assert!((proof.output_bounds()[0].quantity().minimum().as_mass().unwrap().value() - 10.0).abs() < 1.0e-9);
-        assert!((proof.output_bounds()[0].quantity().maximum().as_mass().unwrap().value() - 10.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 10.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 10.0).abs() < 1.0e-9);
     }
 
     #[test]
@@ -542,8 +548,8 @@ mod tests {
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
         assert!((proof.output_bounds()[0].quantity().minimum().as_mass().unwrap().value() - 2.0).abs() < 1.0e-9);
         assert!((proof.output_bounds()[0].quantity().maximum().as_mass().unwrap().value() - 6.0).abs() < 1.0e-9);
-        assert!((proof.unresolved_remainder().minimum().as_mass().unwrap().value() - 4.0).abs() < 1.0e-9);
-        assert!((proof.unresolved_remainder().maximum().as_mass().unwrap().value() - 8.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.unresolved_remainder().minimum()) - 4.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.unresolved_remainder().maximum()) - 8.0).abs() < 1.0e-9);
     }
 
     #[test]
