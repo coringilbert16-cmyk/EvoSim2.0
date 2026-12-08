@@ -353,3 +353,6 @@ Current position: shared runtime/Transformation Engine and AUD-089 transaction f
 
 
 **BCC141 — D6 precursor audit:** The current integration material catalog is test-only, not a production PG catalog. BCC141 maps the exact material identities, profile route decisions, source/seed provenance, balanced chemistry, cofactor/energy and D7/D8 gates required before D6 can execute. This closes the dependency audit, not D6 implementation. See [BCC141](research/BALANCED-CLOSURE-CYCLE-141-D6-PRECURSOR-MATERIAL-AND-DEPENDENCY-CLOSURE-AUDIT.md).
+
+
+**BCC142 — PG chemical identity register:** Source-backed candidate identities and parent formulas, with explicit ionic-state and profile-selection gates. No production chemistry was silently promoted from test fixtures. See [research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md](research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md).
