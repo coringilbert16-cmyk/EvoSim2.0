@@ -471,10 +471,26 @@ impl<P: Clone> SimulationState<P> {
             || transaction.aggregate_partition().is_some()
             || transaction.bounded_pool_transfer().is_some()
             || !transaction.phase_volume_effects().is_empty()
-            || transaction.conservation_accounting_references().is_empty()
+            || !transaction.conservation_accounting_references().iter().any(|reference|
+                reference == expected_record.proof_reference()
+            )
+            || !transaction.conservation_accounting_references().iter().any(|reference|
+                reference == expected_record.method_reference()
+            )
             || transaction.commit_scope().is_empty()
         {
             return Err(AggregateChemicalEffectCommitError::TransactionRecordMismatch);
+        }
+        let has_port_state_change = |port: &transaction::AggregateChemicalPortRecord| {
+            transaction.state_changes().iter().any(|change|
+                change.domain() == StateChangeDomain::MaterialInventory
+                    && change.reference() == port.port_id()
+            )
+        };
+        if expected_record.inputs().iter().any(|port| !has_port_state_change(port))
+            || expected_record.outputs().iter().any(|port| !has_port_state_change(port))
+        {
+            return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
         }
 
         let resolved = self.runtime_state.value()
@@ -503,13 +519,9 @@ impl<P: Clone> SimulationState<P> {
                 return Err(AggregateChemicalEffectCommitError::MissingCommitScope { domain, reference });
             }
         }
-        let material_change_count = transaction.state_changes().iter()
-            .filter(|change| change.domain() == StateChangeDomain::MaterialInventory)
-            .count();
-        if material_change_count < proposal.inputs().len() + 1
-            || transaction.state_changes().iter().any(|change|
-                matches!(change.domain(), StateChangeDomain::Energy | StateChangeDomain::PhaseVolume)
-            )
+        if transaction.state_changes().iter().any(|change|
+            matches!(change.domain(), StateChangeDomain::Energy | StateChangeDomain::PhaseVolume)
+        )
         {
             return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
         }
