@@ -275,6 +275,9 @@ impl AggregatePartitionProposal {
             .ok_or(AggregatePartitionError::OperationDefinitionRequired)?;
         AggregatePartitionRecord::new(
             self.first.lineage.partition_id.as_str(),
+            operation.definition().definition_id().as_str(),
+            operation.definition().definition_version(),
+            operation.definition().profile_id().as_str(),
             operation.source_owner_ref(),
             operation.first_destination_owner_ref(),
             operation.second_destination_owner_ref(),
