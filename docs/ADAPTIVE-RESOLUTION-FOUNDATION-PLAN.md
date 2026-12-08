@@ -672,3 +672,25 @@ PR #28 was squash-merged as `79c6a524d41253491ca0c79231d22bb2bb832f38`. Exact PR
 PR #29 was squash-merged as `c0a00e72dcd9c061f3305b558dd04c15fc89f4ee`. Exact PR-head CI #3229 and post-merge CI #3231 passed (Rust engine and GUI typecheck/build). BCC159 closes the source-ledger slice for uncertain patch phase volumes and binds external free-substrate interval observations to exact or uncertain aqueous phase-volume evidence without promoting possible compatibility to execution readiness.
 
 **Next:** make uncertainty/information loss explicit at refinement/coarsening boundaries while preserving joint feasible sets and provenance; then complete aggregate-native transaction effects and conservation ledgers before the connected Glm stress test.
+
+
+## BCC160 — explicit resolution information retention and loss semantics (2026-12-08)
+
+**Implementation checkpoint:** exact code commit `323bfebd800c6d509a5f1310f81f96caadea021b` passed CI run #3259 (Rust engine and GUI typecheck/build).
+
+### Implemented
+- Added `ResolutionInformationRecord` with source/target resolution, identified-constituent count, dimensioned unresolved-remainder interval, composition characterization, identity availability, information effect, evidence and an explicit previous-transition chain.
+- Added identity states: `IdentifiedConstituentsAddressable` (still subject to operation-specific ownership/eligibility/conservation checks), `JointlyBoundedConstituentsNonOperational` (marginal maxima are not independently spendable), and `AggregateCompositionOnly` (identity survives descriptively, not as transaction inputs).
+- Exact refinement proposals record identified material addressability and explicitly quantified unresolved remainder. Persistent mixed pools created from these proposals retain the transition record.
+- Exact coarsening proposals and resulting adaptive aggregate pools record suppression of operational material identity while retaining evidenced aggregate composition and the unresolved remainder.
+- Bounded refinement proposals and persistent bounded mixed pools record joint composition constraints and non-operational constituent bounds. Bounded coarsening records that operational identity is suppressed while joint feasible composition constraints, total bounds, remainder and evidence are retained.
+- Successive refinement/coarsening records chain prior information records. Aggregate-pool construction validates that the record's target resolution and remainder quantity basis match the stored pool.
+- Added `MixedResolutionPool::with_identified_entries` so runtime substrate debits/credits and R-pool transfers update the identified count while preserving the prior transition chain and unresolved remainder. An empty identified set with a positive unresolved remainder remains a valid mixed pool, not an absent inventory.
+- Runtime exact refinement now builds partial mixed pools from the actual proposal record. Transformation effects, D1 R6 transfer and R6 conversion preserve mixed-pool information records through entry changes.
+- Tests cover exact/bounded refinement and coarsening semantics, previous-record chaining, basis/target validation, runtime persistence, and removal of all identified entries without discarding unresolved remainder.
+
+### Scope and remaining limits
+- Complete exact refinement may become a fully identified `Present` inventory; its no-loss transition record remains in the returned proposal rather than a separate persistent metadata wrapper on that inventory. Complete identified inventory still has exact identities and quantities, so no uncertainty is discarded by that representation choice.
+- Imported/manually constructed mixed pools begin with an explicit same-level baseline record; provenance before that import is not fabricated.
+- This records information semantics; it does not authorize any transaction. Existing operation-specific resolution, ownership, evidence and conservation guards remain mandatory.
+- Aggregate-native transaction effects/ledgers remain open. Glm remains the connected mixed-resolution stress test after that ARF-3 gate; D6/D7/D8 organism-specific chemistry remains deferred.
