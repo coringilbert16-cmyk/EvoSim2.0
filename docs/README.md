@@ -356,3 +356,5 @@ Current position: shared runtime/Transformation Engine and AUD-089 transaction f
 
 
 **BCC142 — PG chemical identity register:** Source-backed candidate identities and parent formulas, with explicit ionic-state and profile-selection gates. No production chemistry was silently promoted from test fixtures. See [research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md](research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md).
+
+- **M1 PG chemical identity register:** `research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md` records source-pinned Glm participant identities and the BCC144 production material catalog implementation in `crates/evosim-core/src/pg_chemistry.rs`.
