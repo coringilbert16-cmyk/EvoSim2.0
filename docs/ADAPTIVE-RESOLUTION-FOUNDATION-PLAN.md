@@ -327,14 +327,14 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 | ARF-1 Contract/state model | **Partially implemented** | Versioned contextual policy, four ordered levels, adaptive and mixed R-pool states exist. Policy ownership/inheritance, semantic qualifiers and complete transition/provenance semantics remain. |
 | ARF-2 Composition/refinement/coarsening | **Mass-basis vertical slice implemented; gate open** | Evidence-backed partial/complete refinement, unresolved mass remainder, conservative coarsening and round-trip tests exist. Broader quantity bases, uncertainty/information-loss, concentration/activity/availability/capacity and property coverage remain. |
 | ARF-3 Transformation compatibility | **Input/output resolution guards implemented; gate open** | Material-specific input and output minimum-resolution contracts are enforced. Aggregate-native effects/ledger and broad D1–D8/process declarations remain. |
-| ARF-4 R1–R10 and D1–D8 integration | **D1→D2 connected pathway proven; gate open** | Public D1 acquisition → mixed R6 → D2 fermentation integration exists. D3–D8 and complete resource-flow/ledger coverage remain. |
+| ARF-4 R1–R10 and D1–D8 integration | **D1→D2→D3 connected pathway proven; gate open** | Public D1 acquisition → mixed R6 → D2 fermentation → D3 proton-coupled lactate export is integrated in one SimulationState history. D4–D8 and complete resource-flow/ledger coverage remain. |
 | ARF-5 Glm stress test | **Not started** | Prove mixed aggregate/detail coexistence and exact stoichiometry, coproduct and energy accounting. |
 | ARF-6 Population scaling | **Not started** | Benchmark hundreds/thousands of cells, memory, update and refinement costs. |
 | ARF-7 Traceability/release readiness | **In progress** | Plan and issue are being reconciled; board synchronization and evidence-backed gate closure remain. |
 
 ### Next implementation sequence
 
-1. Continue with D3 as the next end-to-end pathway increment, using the D1→D2 integration as the pattern. Inspect D3's actual contracts and tests first; do not assume its inputs/outputs or aggregate safety.
+1. Continue with D4 as the next end-to-end pathway increment, using the connected D1→D2→D3 regression as the pattern. Inspect D4's actual contracts and tests first; do not assume its inputs/outputs or aggregate safety.
 2. Continue D4–D8 incrementally, preserving exact identities where required and documenting which operations could legitimately support aggregate-native effects.
 3. In parallel, specify aggregate-native transformation semantics only from a real operation with defensible conservation/accounting rules; do not create a generic aggregate chemistry loophole.
 4. After the resource pathways are connected, run the mixed-resolution Glm stress test, then population benchmarks.
@@ -366,3 +366,6 @@ This increment extends the existing public D1→D2 regression into one connected
 
 
 **Post-merge CI verification for PR #23:** push-triggered run [48104090833](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48104090833) completed successfully. Rust engine and GUI typecheck/build both passed after merge. D1→D2→D3 connected-path increment is now merged and green across PR, branch-push and post-merge CI.
+
+
+**Current next action:** D4 integration. The connected D1→D2→D3 slice is merged and all three CI stages (PR, branch push, post-merge) are green. D4–D8 remain open; ARF-4 is not complete.
