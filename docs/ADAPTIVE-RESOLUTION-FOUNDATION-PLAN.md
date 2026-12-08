@@ -310,3 +310,33 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 **PR CI:** [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust and GUI. Post-merge CI pending.
 
 **Next:** extend the same end-to-end method to D3–D8 owners/flows where representation and conservation permit; identify which processes genuinely need exact material identity versus a future aggregate-native contract.
+
+
+## Tracking reconciliation — PR #21 and current gates (2026-12-08)
+
+**Verified repository update:** the durable implementation history now includes PR #21, merged as `6eedd807b0f70a01360823e643f8411377a5f7cc`. This extends the real mixed-resolution pathway from D1 acquisition through D2 fermentation.
+
+- D1 acquires exact identified glucose from the environment into mixed R6 while preserving the unresolved 1 kg mass remainder, partial composition characterization and evidence.
+- D2 consumes only identified glucose from that mixed owner, credits lactate and ATP, updates cytosolic free-glucose backing, and preserves the unknown remainder/evidence.
+- PR CI run [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust and GUI. Post-merge CI was reported as running in the issue record; do not call it passed until independently confirmed.
+
+### Current acceptance status (do not collapse partial progress into a completed gate)
+
+| Work package | Current state | Evidence / remaining work |
+|---|---|---|
+| ARF-1 Contract/state model | **Partially implemented** | Versioned contextual policy, four ordered levels, adaptive and mixed R-pool states exist. Policy ownership/inheritance, semantic qualifiers and complete transition/provenance semantics remain. |
+| ARF-2 Composition/refinement/coarsening | **Mass-basis vertical slice implemented; gate open** | Evidence-backed partial/complete refinement, unresolved mass remainder, conservative coarsening and round-trip tests exist. Broader quantity bases, uncertainty/information-loss, concentration/activity/availability/capacity and property coverage remain. |
+| ARF-3 Transformation compatibility | **Input/output resolution guards implemented; gate open** | Material-specific input and output minimum-resolution contracts are enforced. Aggregate-native effects/ledger and broad D1–D8/process declarations remain. |
+| ARF-4 R1–R10 and D1–D8 integration | **D1→D2 connected pathway proven; gate open** | Public D1 acquisition → mixed R6 → D2 fermentation integration exists. D3–D8 and complete resource-flow/ledger coverage remain. |
+| ARF-5 Glm stress test | **Not started** | Prove mixed aggregate/detail coexistence and exact stoichiometry, coproduct and energy accounting. |
+| ARF-6 Population scaling | **Not started** | Benchmark hundreds/thousands of cells, memory, update and refinement costs. |
+| ARF-7 Traceability/release readiness | **In progress** | Plan and issue are being reconciled; board synchronization and evidence-backed gate closure remain. |
+
+### Next implementation sequence
+
+1. Continue with D3 as the next end-to-end pathway increment, using the D1→D2 integration as the pattern. Inspect D3's actual contracts and tests first; do not assume its inputs/outputs or aggregate safety.
+2. Continue D4–D8 incrementally, preserving exact identities where required and documenting which operations could legitimately support aggregate-native effects.
+3. In parallel, specify aggregate-native transformation semantics only from a real operation with defensible conservation/accounting rules; do not create a generic aggregate chemistry loophole.
+4. After the resource pathways are connected, run the mixed-resolution Glm stress test, then population benchmarks.
+
+**Tracking rule:** PR merge, PR CI, and post-merge CI are separate facts. A gate remains open until all of its acceptance conditions have implementation and test evidence. The tldraw board, this plan, and Issue #14 must use the same gate states and next action.
