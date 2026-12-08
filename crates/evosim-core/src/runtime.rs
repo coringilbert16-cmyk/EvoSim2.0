@@ -3171,14 +3171,14 @@ mod tests {
             versioned.stage_bounded_resource_pool_partition_candidate(
                 &second_basis, &organism_id,
                 InternalResourceType::AminoAcidBuildingBlocks,
-                InternalResourceType::AminoAcidSynthesisPrecursors,
-                InternalResourceType::FunctionalProteins,
+                InternalResourceType::LipidPrecursors,
+                InternalResourceType::FunctionalLipids,
                 duplicate_partition_id, 0.25,
             ).unwrap();
         let second_lineage = second_first.partition_lineage().unwrap();
         let second_record = AggregatePartitionRecord::new(
             duplicate_partition_id, definition_id.as_str(), "v1", profile_id.as_str(),
-            "organism:1/R2", "organism:1/R4", "organism:1/R3",
+            "organism:1/R2", "organism:1/R4", "organism:1/R5",
             second_lineage.source_total(), second_first.source_total(), second_second.source_total(),
             second_lineage.source_unresolved_remainder(), second_first.unresolved_remainder(),
             second_second.unresolved_remainder(), second_lineage.first_fraction(), second_lineage.second_fraction(),
@@ -3188,7 +3188,7 @@ mod tests {
             definition_id.clone(), "v1",
             OperationRequestOrigin::External { context: "atomic rollback duplicate transaction test".to_owned() },
             vec!["organism:1/R2".to_owned()],
-            vec!["organism:1/R4".to_owned(), "organism:1/R3".to_owned()],
+            vec!["organism:1/R4".to_owned(), "organism:1/R5".to_owned()],
         ).unwrap();
         let mut second_request = second_request;
         let mut second_execution = OperationExecution::new(
@@ -3213,8 +3213,8 @@ mod tests {
             versioned.commit_bounded_resource_pool_partition_candidate(
                 &second_basis, second_resulting, second_candidate, &organism_id,
                 InternalResourceType::AminoAcidBuildingBlocks,
-                InternalResourceType::AminoAcidSynthesisPrecursors,
-                InternalResourceType::FunctionalProteins,
+                InternalResourceType::LipidPrecursors,
+                InternalResourceType::FunctionalLipids,
                 &profile_catalog, &catalog_version, 1,
                 &mut second_request, &mut second_execution, second_transaction,
             ),
