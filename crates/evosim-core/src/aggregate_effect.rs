@@ -336,6 +336,7 @@ impl AggregatePoolOwnerRegistry {
             proposal.source.identified_constituent_count(),
         );
         let record = AggregatePartitionRecord::new(
+            source_owner_reference,
             first_owner_reference,
             second_owner_reference,
             references.state_change_reference(),
@@ -514,6 +515,7 @@ mod tests {
             request,
             execution,
             vec![
+                CommitScopeReference::new(CommitScopeDomain::Inventory, record.source_owner_reference()).unwrap(),
                 CommitScopeReference::new(CommitScopeDomain::Inventory, record.first_owner_reference()).unwrap(),
                 CommitScopeReference::new(CommitScopeDomain::Inventory, record.second_owner_reference()).unwrap(),
             ],
@@ -649,6 +651,7 @@ mod tests {
         ).unwrap();
         assert_eq!(
             crate::transaction::AggregatePartitionRecord::new(
+                "inventory:source",
                 "inventory:same",
                 "inventory:same",
                 "change:aggregate-partition",
