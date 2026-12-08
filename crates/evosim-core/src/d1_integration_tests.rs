@@ -634,8 +634,10 @@ fn environment_configuration(
     let patch_id = PatchId::new(PATCH).unwrap();
     let glucose_id = MaterialDefinitionId::new(GLUCOSE).unwrap();
     let lactate_id = MaterialDefinitionId::new(LACTATE).unwrap();
+    let l_glutamate_id = MaterialDefinitionId::new(L_GLUTAMATE).unwrap();
     let source_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap());
     let lactate_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap());
+    let l_glutamate_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
     let phase_volumes = PatchPhaseVolumes::new(
         VolumeCubicMetre::new(2.0).unwrap(),
         VolumeCubicMetre::new(0.0).unwrap(),
@@ -646,7 +648,7 @@ fn environment_configuration(
     let patch = Patch::new(
         patch_id.clone(),
         coordinate,
-        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity)],
+        vec![inventory(GLUCOSE, source_quantity), inventory(LACTATE, lactate_quantity), inventory(L_GLUTAMATE, l_glutamate_quantity)],
         EnvironmentalConditions::new(
             TemperatureKelvin::new(298.15).unwrap(),
             PhValue::new(7.0).unwrap(),
@@ -660,6 +662,9 @@ fn environment_configuration(
             ).unwrap(),
             PhaseMaterialInventoryEntry::new(
                 lactate_id.clone(), 1, PatchMaterialPhase::Aqueous, lactate_quantity,
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                l_glutamate_id.clone(), 1, PatchMaterialPhase::Aqueous, l_glutamate_quantity,
             ).unwrap(),
         ]).unwrap();
     let second_patch = Patch::new(
@@ -757,9 +762,22 @@ fn environment_configuration(
             required: true,
         },
     ).unwrap();
+    let l_glutamate_metadata = PatchMaterialInventoryMetadata::new(
+        PatchMaterialInventoryMetadataInput {
+            patch_id: patch_id.clone(),
+            material_id: l_glutamate_id.clone(),
+            material_version: 1,
+            quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            state: MaterialInventoryState::Present,
+            status: ParameterStatus::Approved,
+            provenance: provenance(profile, "mol", "finite aqueous L-glutamate test source"),
+            required: true,
+        },
+    ).unwrap();
     let second_material_metadata = [
         (glucose_id, "finite aqueous glucose source"),
         (lactate_id, "finite aqueous lactate-equivalent source"),
+        (l_glutamate_id, "finite aqueous L-glutamate test source"),
     ].into_iter().map(|(material_id, rationale)| {
         PatchMaterialInventoryMetadata::new(PatchMaterialInventoryMetadataInput {
             patch_id: PatchId::new(PATCH_2).unwrap(),
@@ -773,7 +791,7 @@ fn environment_configuration(
         }).unwrap()
     }).collect::<Vec<_>>();
 
-    let mut material_metadata = vec![glucose_metadata, lactate_metadata];
+    let mut material_metadata = vec![glucose_metadata, lactate_metadata, l_glutamate_metadata];
     material_metadata.extend(second_material_metadata);
 
     EnvironmentConfiguration::new(metadata, vec![parameter], world)
