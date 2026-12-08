@@ -620,3 +620,22 @@ The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains e
 - This is a partial closure of generic concentration/activity and availability/capacity semantics, not completion of all uncertainty/information-loss semantics.
 - Next: carry interval-valued concentration/free availability through source and compartment snapshots where evidence supports it; then implement explicit uncertainty/information-loss and aggregate-native transaction effect/ledger semantics. Do not infer free fraction from total stock or activity from concentration.
 - Glm remains the connected mixed-resolution stress test after those generic gates; organism-specific D6/D7/D8 chemistry remains deferred until then.
+
+
+## BCC158 — uncertain free-substrate bounds through compartment snapshots (2026-12-08)
+
+**Implementation checkpoint:** exact branch-head commit `69e65569267684dc564fbeee5c52f006bfe283d6` passed CI run #3201 (Rust engine and GUI typecheck/build).
+
+### Implemented
+- Added strictly-positive `VolumeInterval` bounds. A compartment volume interval cannot include zero or be inverted.
+- Added `CompartmentFreeSubstrateIntervalState`, retaining exact material identity/version, profile-scoped amount provenance, molar amount bounds and positive volume bounds. Concentration is derived monotonically as `[amount_min / volume_max, amount_max / volume_min]`.
+- Added `PatchBoundExternalFreeSubstrateInterval`, binding uncertain external free-substrate observations to an exact patch snapshot, aqueous-phase material identity/version and aqueous stock. The maximum free amount cannot exceed finite aqueous stock; represented volume cannot exceed the patch aqueous phase volume.
+- Added `CytosolicFreeSubstrateBoundsEntry` and `OrganismCytosolState::new_with_interval_bounds`. Uncertain internal free-amount and volume bounds persist in organism snapshots while legacy point-valued state remains explicitly unresolved. They are not silently collapsed to midpoints or treated as executable point quantities.
+- Added `free_substrate_interval_state` and `SnapshotBoundInternalFreeSubstrateInterval` to retrieve exact-version interval observations pinned to a runtime revision. Exact legacy observations can be represented as degenerate intervals.
+- Added concentration-interval gradient classification: definitely inward, definitely outward, exact no-gradient or indeterminate. This is descriptive only; it does not authorize D1. D1 continues to require its profile-owned activity and response-law evidence.
+- Tests cover finite-stock bounding, interval concentration propagation, cytosol persistence, snapshot binding and overlapping-gradient indeterminacy.
+
+### Remaining ARF-2/3 work
+- External interval binding currently uses exact patch phase volume as an upper envelope; uncertain phase-volume source ledgers still need an end-to-end representation.
+- Interval observations are retained and queryable but do not authorize partial uptake or material transformation. Execution remains fail-closed unless an operation has a proven conservative allocation/availability contract.
+- Explicit uncertainty/information-loss semantics at refinement/coarsening and aggregate-native transaction effects/ledgers remain open. Glm remains the connected mixed-resolution stress test after those generic gates; D6/D7/D8 organism-specific chemistry remains deferred.
