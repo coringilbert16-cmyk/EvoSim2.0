@@ -483,3 +483,12 @@ Implemented a separate uncertainty-aware refinement proposal path:
 - A bounded refinement proposal carries source-total, constituent-allocation and unresolved-remainder quantity intervals plus provenance. It is pure and does not mutate inventory state.
 
 **Constraint:** constituent intervals are correlated by the shared composition simplex. Their individual maxima must not be added and treated as a realizable simultaneous allocation. This increment does not yet add interval-valued inventory storage, interval-aware transaction ledgers, or a commit path. Existing point-valued M1 pathways are unchanged.
+
+
+## BCC152 — persistent bounded mixed-resolution pool (2026-12-08)
+
+Implemented `BoundedMixedResolutionPool` as an interval-valued representation that can be retained as simulation-state data rather than remaining only a transient proposal. It stores the shared source-total interval, identified constituent allocation intervals, unresolved-remainder interval, complete/partial characterization, and evidence. Construction currently accepts only mass-basis proposals and rejects empty or malformed complete-remainder states.
+
+Added `coarsen_to_aggregate`, which preserves the total interval, unresolved remainder, characterization, evidence, and count of identified constituents without selecting point estimates or discarding uncertainty. Round-trip and basis-rejection tests cover this representation.
+
+**Execution boundary:** this is a persistent state value suitable for the existing generic versioned-state owner, but it is not yet wired into `SimulationRuntimeState` resource inventories or a quantitative transaction ledger. Existing transaction records currently carry references, not bounded material-effect equations. Do not claim interval-aware atomic resource commits until those ledger and conservation contracts exist.
