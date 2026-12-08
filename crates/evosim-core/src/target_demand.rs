@@ -325,6 +325,29 @@ impl TargetDemandCompleteness {
     pub fn is_complete_and_execution_ready(&self) -> bool { self.missing_slots.is_empty() && self.unresolved_slots.is_empty() }
 }
 
+/// Explicit, compatible supply available to satisfy one exact material
+/// identity. A zero quantity is a declared zero; a missing record is unresolved
+/// and is not silently interpreted as zero.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CompatibleMaterialSupply {
+    material: MaterialDefinitionReference,
+    t0_stock: MaterialQuantity,
+    internal_route_output: MaterialQuantity,
+}
+impl CompatibleMaterialSupply {
+    pub fn new(
+        material: MaterialDefinitionReference,
+        t0_stock: MaterialQuantity,
+        internal_route_output: MaterialQuantity,
+    ) -> Result<Self, TargetDemandError> {
+        if t0_stock.basis() != internal_route_output.basis() {
+            return Err(TargetDemandError::ConstituentDemandBasisMismatch);
+        }
+        Ok(Self { material, t0_stock, internal_route_output })
+    }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+}
+
 /// Aggregate requirement for one exact material definition across all target
 /// domains that consume it (for example R3 machinery plus PG precursors).
 #[derive(Debug, Clone, PartialEq)]
@@ -447,6 +470,32 @@ impl ProfileTargetDemandDeclaration {
         Ok(totals)
     }
 
+    /// Derive the complete positive environmental source-deficit set from
+    /// aggregate cross-domain demand and explicit compatible T0/internal
+    /// supply. Every demanded exact material identity must have a supply record;
+    /// missing stock evidence is not treated as zero.
+    pub fn derive_environmental_source_deficits(
+        &self,
+        supplies: &[CompatibleMaterialSupply],
+    ) -> Result<Vec<DerivedEnvironmentalSourceDeficit>, TargetDemandError> {
+        for (index, supply) in supplies.iter().enumerate() {
+            if supplies[..index].iter().any(|prior| prior.material == supply.material) {
+                return Err(TargetDemandError::DuplicateCompatibleSupply);
+            }
+        }
+        let mut deficits = Vec::new();
+        for demand in self.aggregate_constituent_demands()? {
+            let supply = supplies.iter().find(|entry| entry.material == demand.material)
+                .ok_or(TargetDemandError::MissingCompatibleSupply)?;
+            if let Some(deficit) = derive_environmental_source_deficit(
+                demand.material, demand.quantity, supply.t0_stock, supply.internal_route_output,
+            )? {
+                deficits.push(deficit);
+            }
+        }
+        Ok(deficits)
+    }
+
     /// Resolve every declared constituent material against the exact catalog
     /// supplied by the run. The run configuration remains responsible for
     /// pinning which catalog version is authoritative.
@@ -485,6 +534,8 @@ pub enum TargetDemandError {
     UnresolvedConstituentDemand,
     ConstituentDemandBasisMismatch,
     ConstituentDemandOverflow,
+    MissingCompatibleSupply,
+    DuplicateCompatibleSupply,
 }
 
 impl std::fmt::Display for TargetDemandError {
@@ -508,6 +559,8 @@ impl std::fmt::Display for TargetDemandError {
             Self::UnresolvedConstituentDemand => f.write_str("constituent material and required-amount evidence must be approved or derived before aggregation"),
             Self::ConstituentDemandBasisMismatch => f.write_str("identical material demand entries must use the same quantity basis"),
             Self::ConstituentDemandOverflow => f.write_str("aggregated constituent demand exceeds the supported quantity range"),
+            Self::MissingCompatibleSupply => f.write_str("every demanded exact material identity requires explicit compatible T0 and internal-route supply quantities"),
+            Self::DuplicateCompatibleSupply => f.write_str("compatible supply records must be unique by exact material ID/version"),
         }
     }
 }
@@ -625,6 +678,48 @@ mod tests {
         assert_eq!(l_total.quantity(), MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(5.0).unwrap()));
         let d_total = totals.iter().find(|entry| entry.material() == &d_ala).unwrap();
         assert_eq!(d_total.quantity(), MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(4.0).unwrap()));
+    }
+
+    #[test]
+    fn profile_source_deficits_connect_aggregated_r3_pg_demand_to_explicit_supply() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let l_ala = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new("material:l-alanine").unwrap(), 1,
+        ).unwrap();
+        let d_ala = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new("material:d-alanine").unwrap(), 1,
+        ).unwrap();
+        let make = |id: &str, domain, kind, subject: &str, value| {
+            TargetDemandParameter::new(
+                ParameterId::new(id).unwrap(), domain, kind, Some(subject.to_owned()),
+                ParameterStatus::Approved, Some(value), provenance(&profile, match kind {
+                    TargetDemandParameterKind::ConstituentMaterial => "1",
+                    _ => "mol",
+                }), &profile,
+            ).unwrap()
+        };
+        let declaration = ProfileTargetDemandDeclaration::new(profile.clone(), 1, vec![
+            make("r3:l-ala:mat", TargetDemandDomain::R3FunctionalMachinery, TargetDemandParameterKind::ConstituentMaterial, "L-Ala", TargetDemandValue::MaterialReference(l_ala.clone())),
+            make("r3:l-ala:req", TargetDemandDomain::R3FunctionalMachinery, TargetDemandParameterKind::ConstituentRequiredAmount, "L-Ala", TargetDemandValue::MaterialQuantity(MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(2.0).unwrap()))),
+            make("pg:l-ala:mat", TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::ConstituentMaterial, "L-Ala", TargetDemandValue::MaterialReference(l_ala.clone())),
+            make("pg:l-ala:req", TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::ConstituentRequiredAmount, "L-Ala", TargetDemandValue::MaterialQuantity(MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0).unwrap()))),
+            make("pg:d-ala:mat", TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::ConstituentMaterial, "D-Ala", TargetDemandValue::MaterialReference(d_ala.clone())),
+            make("pg:d-ala:req", TargetDemandDomain::PeptidoglycanSupport, TargetDemandParameterKind::ConstituentRequiredAmount, "D-Ala", TargetDemandValue::MaterialQuantity(MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(4.0).unwrap()))),
+        ]).unwrap();
+        let zero = MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap());
+        let supplies = vec![
+            CompatibleMaterialSupply::new(l_ala.clone(),
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(1.0).unwrap()),
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(2.0).unwrap())).unwrap(),
+            CompatibleMaterialSupply::new(d_ala.clone(), zero,
+                MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(1.0).unwrap())).unwrap(),
+        ];
+        let deficits = declaration.derive_environmental_source_deficits(&supplies).unwrap();
+        assert_eq!(deficits.len(), 2);
+        assert_eq!(deficits.iter().find(|d| d.material() == &l_ala).unwrap().quantity(),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(2.0).unwrap()));
+        assert_eq!(deficits.iter().find(|d| d.material() == &d_ala).unwrap().quantity(),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0).unwrap()));
     }
 
     #[test]
