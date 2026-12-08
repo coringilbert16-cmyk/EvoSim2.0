@@ -177,7 +177,6 @@ mod tests {
     use super::*;
     use crate::{
         configuration::{ParameterProvenance, ParameterStatus},
-        identity::{ParameterId},
         quantity::AmountOfSubstanceMol,
     };
 
@@ -186,10 +185,10 @@ mod tests {
             status,
             value,
             ParameterProvenance::new(
-                ParameterId::new(id).unwrap(),
-                profile.clone(),
                 "dimensionless",
+                format!("profile evidence: {id}"),
                 "profile-supplied aqueous phosphate dissociation constant",
+                profile.clone(),
             ).unwrap(),
             profile,
         ).unwrap()
