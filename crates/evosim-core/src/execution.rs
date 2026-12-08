@@ -12,6 +12,7 @@ use crate::identity::{
 };
 use crate::operation_execution::{OperationExecution, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome};
+use crate::resolution::AdaptiveResolutionPolicyOverride;
 
 /// Evidence-linked result of evaluating one ProcessExecution objective
 /// against its pinned baseline. The evaluator remains operation/domain specific.
@@ -218,6 +219,7 @@ pub struct ProcessExecution {
     definition_version: String,
     organism_id: OrganismId,
     context: Option<ProcessExecutionContext>,
+    adaptive_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
     attempts: Vec<ExecutionAttempt>,
 }
 
@@ -232,7 +234,10 @@ impl ProcessExecution {
         if definition_version.trim().is_empty() {
             return Err(ProcessExecutionError::EmptyDefinitionVersion);
         }
-        Ok(Self { id, definition_id, definition_version, organism_id, context: None, attempts: Vec::new() })
+        Ok(Self {
+            id, definition_id, definition_version, organism_id,
+            context: None, adaptive_resolution_policy_override: None, attempts: Vec::new(),
+        })
     }
 
     /// Append a fresh attempt. Existing attempts are never reset or replaced.
@@ -300,6 +305,16 @@ impl ProcessExecution {
     pub fn definition_version(&self) -> &str { &self.definition_version }
     pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
     pub fn context(&self) -> Option<&ProcessExecutionContext> { self.context.as_ref() }
+    pub const fn adaptive_resolution_policy_override(&self) -> Option<AdaptiveResolutionPolicyOverride> {
+        self.adaptive_resolution_policy_override
+    }
+    pub fn with_adaptive_resolution_policy_override(
+        mut self,
+        policy_override: AdaptiveResolutionPolicyOverride,
+    ) -> Self {
+        self.adaptive_resolution_policy_override = Some(policy_override);
+        self
+    }
     pub fn attempts(&self) -> &[ExecutionAttempt] { &self.attempts }
 
     pub fn attempt_mut(&mut self, id: &ExecutionAttemptId) -> Option<&mut ExecutionAttempt> {
