@@ -19,6 +19,7 @@ pub mod material;
 pub mod organism;
 pub mod profile;
 pub mod operation_execution;
+pub mod orthophosphate;
 pub mod quantity;
 pub mod runtime;
 pub mod transaction;
