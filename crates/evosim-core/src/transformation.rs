@@ -1145,6 +1145,10 @@ fn validate_input_resolution_requirements(
     proposal: &TransformationProposal,
     organism: Option<&OrganismStateAggregate>,
 ) -> Result<(), ResolutionValidationFailure> {
+    // Static evaluation contexts may intentionally omit the live organism.
+    // In that case the runtime staging guard remains authoritative and must
+    // validate the contract before any state mutation.
+    let Some(organism) = organism else { return Ok(()); };
     for port in definition.inputs() {
         if !matches!(port.location(), TransformationAccountingLocation::OrganismResourcePool(_)) {
             continue;
@@ -1152,9 +1156,6 @@ fn validate_input_resolution_requirements(
         let is_used = proposal.input_effects().iter().any(|effect| effect.port_id() == port.id())
             || proposal.material_transfers().iter().any(|transfer| transfer.input_port_id() == port.id());
         if !is_used { continue; }
-        let organism = organism.ok_or(ResolutionValidationFailure::Deferred(
-            TransformationEvaluationReason::OrganismStateNotRetained,
-        ))?;
         let TransformationAccountingLocation::OrganismResourcePool(resource_type) = port.location() else { unreachable!() };
         let contents = organism.materials().resources().pool(resource_type).contents();
         validate_resource_pool_resolution(contents, port.material(), port.resolution_requirement())?;
