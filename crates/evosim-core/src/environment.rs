@@ -356,6 +356,29 @@ impl PatchPhaseVolumes {
     }
 }
 
+/// Source provenance for an uncertain patch phase-volume ledger.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PatchPhaseVolumeEvidence {
+    source_reference: String,
+    context: String,
+}
+
+impl PatchPhaseVolumeEvidence {
+    pub fn new(
+        source_reference: impl Into<String>,
+        context: impl Into<String>,
+    ) -> Result<Self, EnvironmentError> {
+        let source_reference = source_reference.into();
+        let context = context.into();
+        if source_reference.trim().is_empty() || context.trim().is_empty() {
+            return Err(EnvironmentError::InvalidPhaseVolumeEvidence);
+        }
+        Ok(Self { source_reference, context })
+    }
+    pub fn source_reference(&self) -> &str { &self.source_reference }
+    pub fn context(&self) -> &str { &self.context }
+}
+
 /// Whether an interval-valued phase-volume ledger is guaranteed to fit
 /// the geometric patch capacity or remains possible but not guaranteed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -374,6 +397,7 @@ pub struct PatchPhaseVolumeBounds {
     organic_particles: NonNegativeVolumeInterval,
     other_occupied: NonNegativeVolumeInterval,
     unoccupied_non_liquid: Option<NonNegativeVolumeInterval>,
+    evidence: PatchPhaseVolumeEvidence,
 }
 
 impl PatchPhaseVolumeBounds {
@@ -383,8 +407,9 @@ impl PatchPhaseVolumeBounds {
         organic_particles: NonNegativeVolumeInterval,
         other_occupied: NonNegativeVolumeInterval,
         unoccupied_non_liquid: Option<NonNegativeVolumeInterval>,
+        evidence: PatchPhaseVolumeEvidence,
     ) -> Result<Self, EnvironmentError> {
-        let bounds = Self { aqueous, mineral_solid, organic_particles, other_occupied, unoccupied_non_liquid };
+        let bounds = Self { aqueous, mineral_solid, organic_particles, other_occupied, unoccupied_non_liquid, evidence };
         bounds.represented_volume()?;
         Ok(bounds)
     }
@@ -394,6 +419,7 @@ impl PatchPhaseVolumeBounds {
     pub const fn organic_particles(self) -> NonNegativeVolumeInterval { self.organic_particles }
     pub const fn other_occupied(self) -> NonNegativeVolumeInterval { self.other_occupied }
     pub const fn unoccupied_non_liquid(self) -> Option<NonNegativeVolumeInterval> { self.unoccupied_non_liquid }
+    pub fn evidence(&self) -> &PatchPhaseVolumeEvidence { &self.evidence }
 
     pub fn occupied_volume(self) -> Result<NonNegativeVolumeInterval, EnvironmentError> {
         self.aqueous.checked_add(self.mineral_solid)
@@ -1002,6 +1028,7 @@ pub enum EnvironmentError {
     PhaseInventoryQuantityMismatch,
     PhaseVolumeArithmeticOverflow,
     PhaseVolumeExceedsCapacity,
+    InvalidPhaseVolumeEvidence,
     InvalidPosition,
     EmptyFootprint,
     DuplicateFootprintPatch,
