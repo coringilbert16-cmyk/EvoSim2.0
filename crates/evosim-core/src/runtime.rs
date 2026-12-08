@@ -2960,9 +2960,10 @@ mod tests {
             TransformationInputDisposition::Consumed,
         ).unwrap();
         let output = TransformationOutputPort::new(
-            "d-glutamate-out", TransformationAccountingLocation::OrganismProductInventory,
+            "d-glutamate-out",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::AminoAcidBuildingBlocks),
             d_glutamate.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
-            TransformationOutputKind::Product,
+            TransformationOutputKind::Intermediate,
         ).unwrap();
         let definition = TransformationDefinition::new(
             definition_id.clone(), 1, profile_id,
@@ -2983,7 +2984,7 @@ mod tests {
                 l_glutamate, MaterialQuantity::Amount(extent),
             ).unwrap()],
             vec![TransformationOutputEffect::new(
-                "d-glutamate-out", format!("{}/products", organism_id.as_str()),
+                "d-glutamate-out", format!("{}/R2", organism_id.as_str()),
                 d_glutamate, MaterialQuantity::Amount(extent),
             ).unwrap()],
             vec![
@@ -3002,18 +3003,11 @@ mod tests {
         let ResourcePoolContents::Mixed(mixed_after) = pool.contents() else {
             panic!("D5 substrate consumption must preserve the mixed R2 owner");
         };
-        assert_eq!(mixed_after.identified().len(), 1);
-        assert_eq!(mixed_after.identified()[0].material_id(), &l_glutamate_id);
-        assert_eq!(mixed_after.identified()[0].quantity(), amount(1.0));
+        assert_eq!(mixed_after.identified().len(), 2);
+        assert_eq!(mixed_after.identified().iter().find(|entry| entry.material_id() == &l_glutamate_id).unwrap().quantity(), amount(1.0));
+        assert_eq!(mixed_after.identified().iter().find(|entry| entry.material_id() == &d_glutamate_id).unwrap().quantity(), amount(1.0));
         assert_eq!(mixed_after.unresolved_remainder(), amount(3.0));
-        assert_eq!(mixed_after.total_quantity().unwrap(), amount(4.0));
-        let crate::organism::OrganismProductInventoryContents::Present(products) =
-            organism.materials().product_inventory().contents() else {
-                panic!("D5 conversion must credit the D-glutamate product inventory");
-            };
-        assert_eq!(products.len(), 1);
-        assert_eq!(products[0].material_id(), &d_glutamate_id);
-        assert_eq!(products[0].quantity(), amount(1.0));
+        assert_eq!(mixed_after.total_quantity().unwrap(), amount(5.0));
     }
 
     #[test]
