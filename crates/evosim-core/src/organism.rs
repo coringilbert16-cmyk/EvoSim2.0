@@ -1857,6 +1857,36 @@ impl OrganismCytosolState {
         ).ok()
     }
 
+    fn validate_interval_bounds_against_r6(
+        &self,
+        r6_contents: &ResourcePoolContents,
+    ) -> Result<(), CytosolStateError> {
+        for entry in &self.free_substrate_bounds {
+            let r6_entries = match r6_contents {
+                ResourcePoolContents::Present(entries) => entries,
+                ResourcePoolContents::Mixed(mixed) => mixed.identified(),
+                ResourcePoolContents::ExplicitlyAbsent => return Err(CytosolStateError::SubstrateNotBackedByR6),
+                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => {
+                    return Err(CytosolStateError::R6Unresolved);
+                }
+            };
+            let resource = r6_entries.iter().find(|resource| {
+                resource.material_id() == entry.material_id()
+                    && resource.material_version() == entry.material_version()
+            }).ok_or(CytosolStateError::SubstrateNotBackedByR6)?;
+            let MaterialQuantity::Amount(resource_amount) = resource.quantity() else {
+                return Err(CytosolStateError::R6QuantityBasisMismatch);
+            };
+            let MaterialQuantity::Amount(maximum_free) = entry.amount().maximum() else {
+                return Err(CytosolStateError::AmountUnitMismatch);
+            };
+            if maximum_free.value() > resource_amount.value() {
+                return Err(CytosolStateError::FreeSubstrateExceedsR6);
+            }
+        }
+        Ok(())
+    }
+
     /// Build the common compartment evidence value only when both the shared
     /// cytosol volume and exact substrate amount are execution-ready.
     pub fn free_substrate_state(
@@ -2380,50 +2410,10 @@ impl OrganismStateAggregate {
                 }
             }
         }
-        // Interval-valued free-substrate observations are still constrained by
-        // the authoritative R6 inventory. The upper bound must be backed by
-        // the same exact material version; unknown R6 stock cannot authorize
-        // a free-substrate interval.
-        for entry in &cytosol.free_substrate_bounds {
-            let r6 = self.materials.resources().pool(InternalResourceType::UsableCarbohydrates);
-            let r6_entries = match r6.contents() {
-                ResourcePoolContents::Present(entries) => entries,
-                ResourcePoolContents::Mixed(mixed) => mixed.identified(),
-                ResourcePoolContents::ExplicitlyAbsent => {
-                    return Err(OrganismStateAggregateError::InvalidCytosolState(
-                        CytosolStateError::SubstrateNotBackedByR6,
-                    ));
-                }
-                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => {
-                    return Err(OrganismStateAggregateError::InvalidCytosolState(
-                        CytosolStateError::R6Unresolved,
-                    ));
-                }
-            };
-            let Some(resource) = r6_entries.iter().find(|resource| {
-                resource.material_id() == entry.material_id()
-                    && resource.material_version() == entry.material_version()
-            }) else {
-                return Err(OrganismStateAggregateError::InvalidCytosolState(
-                    CytosolStateError::SubstrateNotBackedByR6,
-                ));
-            };
-            let MaterialQuantity::Amount(resource_amount) = resource.quantity() else {
-                return Err(OrganismStateAggregateError::InvalidCytosolState(
-                    CytosolStateError::R6QuantityBasisMismatch,
-                ));
-            };
-            let MaterialQuantity::Amount(maximum_free) = entry.amount().maximum() else {
-                return Err(OrganismStateAggregateError::InvalidCytosolState(
-                    CytosolStateError::AmountUnitMismatch,
-                ));
-            };
-            if maximum_free.value() > resource_amount.value() {
-                return Err(OrganismStateAggregateError::InvalidCytosolState(
-                    CytosolStateError::FreeSubstrateExceedsR6,
-                ));
-            }
-        }
+        let r6 = self.materials.resources().pool(InternalResourceType::UsableCarbohydrates);
+        cytosol.validate_interval_bounds_against_r6(r6.contents()).map_err(
+            OrganismStateAggregateError::InvalidCytosolState,
+        )?;
         self.cytosol = Some(cytosol);
         Ok(self)
     }
