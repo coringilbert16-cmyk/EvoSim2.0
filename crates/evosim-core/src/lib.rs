@@ -45,7 +45,7 @@ use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
+use runtime::{AggregateChemicalEffectStageError, D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedAggregateChemicalEffectOwners, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
 use material::MaterialCatalog;
 use organism::{InternalResourceType, MaterialDefinitionReference};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
@@ -59,7 +59,7 @@ use transformation::{
 use capability::D1AcquisitionProposal;
 use d3::{D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState};
 use environment::PatchCoordinate;
-use transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, TransactionRegistry, VersionedState};
+use transaction::{AggregateChemicalEffectRecord, AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, TransactionError, TransactionRegistry, VersionedState};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Supported schema for immutable environment-configuration records.
@@ -241,6 +241,38 @@ impl fmt::Display for TransformationExecutionCommitError {
 }
 impl std::error::Error for TransformationExecutionCommitError {}
 
+/// Failure while validating and atomically publishing a proof-bound
+/// aggregate chemical effect through the active run's pinned catalogs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AggregateChemicalEffectCommitError {
+    RequestProposalMismatch,
+    ExecutionContextMismatch,
+    TransactionRecordMismatch,
+    OwnerResolution(runtime::AggregateChemicalEffectResolutionError),
+    MissingCommitScope { domain: CommitScopeDomain, reference: String },
+    MissingMaterialStateChanges,
+    Staging(AggregateChemicalEffectStageError),
+    AtomicCommit(AtomicCommitError),
+    Transaction(TransactionError),
+}
+
+impl fmt::Display for AggregateChemicalEffectCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::RequestProposalMismatch => f.write_str("aggregate chemical request does not match the proof-bound operation definition"),
+            Self::ExecutionContextMismatch => f.write_str("aggregate chemical execution context does not match the proof source snapshot"),
+            Self::TransactionRecordMismatch => f.write_str("aggregate chemical transaction does not retain the exact proof, ports, source composition, derived output and side-effect ledger"),
+            Self::OwnerResolution(error) => write!(f, "aggregate chemical owner resolution failed: {error:?}"),
+            Self::MissingCommitScope { domain, reference } => write!(f, "aggregate chemical commit scope is missing {domain:?} owner {reference}"),
+            Self::MissingMaterialStateChanges => f.write_str("aggregate chemical transaction lacks material inventory state-change references for all consumed ports and the bounded output pool"),
+            Self::Staging(error) => write!(f, "aggregate chemical candidate staging failed: {error:?}"),
+            Self::AtomicCommit(error) => write!(f, "aggregate chemical atomic publication failed: {error}"),
+            Self::Transaction(error) => write!(f, "aggregate chemical transaction record is invalid: {error}"),
+        }
+    }
+}
+impl std::error::Error for AggregateChemicalEffectCommitError {}
+
 /// Validated run setup. Its environment and version pins are copied from one
 /// immutable environment configuration.
 #[derive(Debug, Clone, PartialEq)]
@@ -395,6 +427,103 @@ impl<P: Clone> SimulationState<P> {
             profile_version,
             material_catalog,
         )
+    }
+
+    /// Validate the typed proof/port transaction record, derive all required
+    /// owner scopes, stage against this run's pinned catalogs and publish the
+    /// resulting candidate through the shared AUD-089 atomic commit boundary.
+    pub fn commit_aggregate_chemical_effect(
+        &mut self,
+        effect: &aggregate_chemistry::VerifiedAggregateChemicalEffect,
+        resulting_revision: SnapshotId,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AggregateChemicalEffectCommitError> {
+        let expected_snapshot = self.runtime_state.revision().clone();
+        let proposal = effect.proposal();
+        let definition = proposal.definition();
+        let profile_version = self.run_configuration.profile_version().ok_or(
+            AggregateChemicalEffectCommitError::Staging(AggregateChemicalEffectStageError::ProfileVersionNotPinned),
+        )?;
+
+        if request.id() != execution.request_id()
+            || request.definition_id() != definition.definition_id()
+            || request.definition_version() != format!("v{}", definition.definition_version())
+            || transaction.request_id() != request.id()
+            || transaction.operation_execution_id() != execution.id()
+            || transaction.definition_id() != definition.definition_id()
+            || transaction.definition_version() != format!("v{}", definition.definition_version())
+        {
+            return Err(AggregateChemicalEffectCommitError::RequestProposalMismatch);
+        }
+        if proposal.feasible_set_evidence().source_snapshot_ref() != expected_snapshot.as_str()
+            || execution.evaluation_context_reference() != expected_snapshot.as_str()
+            || transaction.state_basis_reference() != expected_snapshot.as_str()
+            || transaction.resulting_state_reference() != resulting_revision.as_str()
+        {
+            return Err(AggregateChemicalEffectCommitError::ExecutionContextMismatch);
+        }
+
+        let expected_record = AggregateChemicalEffectRecord::from_verified_effect(effect, profile_version)
+            .map_err(AggregateChemicalEffectCommitError::Transaction)?;
+        if !transaction.matches_aggregate_chemical_effect(&expected_record)
+            || transaction.aggregate_partition().is_some()
+            || transaction.bounded_pool_transfer().is_some()
+            || !transaction.phase_volume_effects().is_empty()
+            || transaction.conservation_accounting_references().is_empty()
+            || transaction.commit_scope().is_empty()
+        {
+            return Err(AggregateChemicalEffectCommitError::TransactionRecordMismatch);
+        }
+
+        let resolved = self.runtime_state.value()
+            .resolve_aggregate_chemical_effect_owners(effect)
+            .map_err(AggregateChemicalEffectCommitError::OwnerResolution)?;
+        let owner_scope = |owner: ResolvedTransformationOwner<'_>| -> (CommitScopeDomain, String) {
+            match owner {
+                ResolvedTransformationOwner::EnvironmentalPatch(patch) =>
+                    (CommitScopeDomain::Environment, patch.id().as_str().to_owned()),
+                ResolvedTransformationOwner::Organism(organism) =>
+                    (CommitScopeDomain::Organism, organism.organism_id().as_str().to_owned()),
+                ResolvedTransformationOwner::Structure { organism, .. } =>
+                    (CommitScopeDomain::Organism, organism.organism_id().as_str().to_owned()),
+            }
+        };
+        let mut required_scopes: Vec<(CommitScopeDomain, String)> = Vec::new();
+        let mut add_scope = |scope: (CommitScopeDomain, String)| {
+            if !required_scopes.contains(&scope) { required_scopes.push(scope); }
+        };
+        for (_, owner) in &resolved.inputs { add_scope(owner_scope(*owner)); }
+        for (_, owner) in &resolved.outputs { add_scope(owner_scope(*owner)); }
+        for (domain, reference) in required_scopes {
+            if !transaction.commit_scope().iter().any(|scope|
+                scope.domain() == domain && scope.reference() == reference
+            ) {
+                return Err(AggregateChemicalEffectCommitError::MissingCommitScope { domain, reference });
+            }
+        }
+        let material_change_count = transaction.state_changes().iter()
+            .filter(|change| change.domain() == StateChangeDomain::MaterialInventory)
+            .count();
+        if material_change_count < proposal.inputs().len() + 1
+            || transaction.state_changes().iter().any(|change|
+                matches!(change.domain(), StateChangeDomain::Energy | StateChangeDomain::PhaseVolume)
+            )
+        {
+            return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+        }
+
+        let candidate = self.stage_aggregate_chemical_effect_candidate(effect)
+            .map_err(AggregateChemicalEffectCommitError::Staging)?;
+        self.runtime_state.commit(
+            &expected_snapshot,
+            resulting_revision,
+            candidate,
+            request,
+            execution,
+            transaction,
+        ).map_err(AggregateChemicalEffectCommitError::AtomicCommit)
     }
 
     /// Assess a founder batch against this run's authoritative world,
