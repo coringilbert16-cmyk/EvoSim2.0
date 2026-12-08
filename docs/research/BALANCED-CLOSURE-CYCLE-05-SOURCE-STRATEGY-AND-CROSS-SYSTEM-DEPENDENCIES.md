@@ -221,3 +221,8 @@ This approval does not claim an exact recipe, complete synthesis network, runtim
 ### BCC94 shared-accounting applicability clarification — 2026-12-07
 
 The approved staged-hybrid nitrogen, orthophosphate-primary phosphorus, cysteine-primary reduced-sulfur, selective amino-acid and T0-composite directions were checked against the BCC93 shared mass-fraction extension. BCC93 is applicable to complete heterogeneous physical mixtures, not chemical reaction balancing for the chemically defined source species. Exact chemical identities/forms, compositions and sourced molar-mass bases where needed remain unselected; no chemical mass↔mole conversion is inferred. See BCC94.
+
+
+### BCC130 supersession — initial-profile source selection (2026-12-07)
+
+The prior staged-hybrid nitrogen and cysteine-primary reduced-sulfur wording is superseded for the first M1 organism profile by the user's BCC130 approval: defined L-glutamine/L-glutamate via ATP-coupled GlnPQ-like uptake; inorganic orthophosphate via ATP-dependent uptake with explicit aqueous speciation; no assumed free-cysteine pool until a supported cysteine/cystine/peptide route and redox/persistence ledger are selected; remaining amino-acid source membership derived from actual R3/PG/T0/internal-route deficits. This is a first-profile choice only, not a universal kernel constraint. Exact chemical definitions, transport response evidence and ATP coefficients remain open. See [BCC130](BALANCED-CLOSURE-CYCLE-130-APPROVED-M1-D4-SOURCE-STRATEGY.md).
