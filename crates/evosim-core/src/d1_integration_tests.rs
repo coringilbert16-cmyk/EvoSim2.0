@@ -4348,10 +4348,15 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
         final_organism.materials().product_inventory().contents(),
         crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent,
     ));
-    assert!(matches!(
-        final_organism.materials().cytosolic_solutes().contents(),
-        crate::organism::OrganismProductInventoryContents::Present(entries) if entries.is_empty(),
-    ));
+    let crate::organism::OrganismProductInventoryContents::Present(final_solutes) =
+        final_organism.materials().cytosolic_solutes().contents() else {
+            panic!("D3 leaves the unexported cytosolic proton amount explicitly represented");
+        };
+    assert_eq!(final_solutes.len(), 1);
+    assert_eq!(
+        final_solutes[0].quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+    );
     assert_eq!(
         final_organism.materials().resources().atp_reserve().amount(),
         AmountOfSubstanceMol::new(0.5).unwrap(),
