@@ -651,7 +651,7 @@ PR #28 was squash-merged as `79c6a524d41253491ca0c79231d22bb2bb832f38`. Exact PR
 
 ## BCC159 — uncertain environmental phase-volume source ledgers (2026-12-08)
 
-**Implementation checkpoint:** exact code commit `d26306867d24f0c9b3826624780be9f098a352cf` passed CI run #3228 (Rust engine and GUI typecheck/build).
+**Implementation checkpoint:** exact PR-head commit `71ea58600ef8b014de2ba3722de4cb0d15eae8cb` passed PR CI #3229; post-merge CI #3231 passed (Rust engine and GUI typecheck/build).
 
 ### Implemented
 - Added nonnegative volume intervals for physical phases; zero-volume phases remain representable, unlike concentration denominators which require strictly positive volume.
@@ -665,3 +665,10 @@ PR #28 was squash-merged as `79c6a524d41253491ca0c79231d22bb2bb832f38`. Exact PR
 ### Remaining ARF-2/3 work
 - This adds environmental source-volume uncertainty but does not infer correlations between phase categories or convert a potentially compatible interval into an executable point volume.
 - Explicit uncertainty/information-loss semantics at refinement/coarsening and aggregate-native transaction effects/ledgers remain open. Glm remains the connected mixed-resolution stress test after those generic gates; organism-specific D6/D7/D8 chemistry remains deferred.
+
+
+### BCC159 merged
+
+PR #29 was squash-merged as `c0a00e72dcd9c061f3305b558dd04c15fc89f4ee`. Exact PR-head CI #3229 and post-merge CI #3231 passed (Rust engine and GUI typecheck/build). BCC159 closes the source-ledger slice for uncertain patch phase volumes and binds external free-substrate interval observations to exact or uncertain aqueous phase-volume evidence without promoting possible compatibility to execution readiness.
+
+**Next:** make uncertainty/information loss explicit at refinement/coarsening boundaries while preserving joint feasible sets and provenance; then complete aggregate-native transaction effects and conservation ledgers before the connected Glm stress test.
