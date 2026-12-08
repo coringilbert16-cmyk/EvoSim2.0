@@ -2736,6 +2736,63 @@ mod tests {
     }
 
     #[test]
+    fn bounded_pool_partition_stages_source_debit_and_two_correlated_destination_credits() {
+        use crate::{
+            material::CompositionCharacterization,
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
+        };
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap()).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new("fixture:bcc161", "three-owner bounded partition").unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        runtime.stage_bounded_resource_pool_refinement(
+            &organism_id, InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(), &composition, evidence, &catalog,
+        ).unwrap();
+
+        let before = runtime.clone();
+        let (first, second) = runtime.stage_bounded_resource_pool_partition(
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            InternalResourceType::AminoAcidBuildingBlocks,
+            InternalResourceType::FunctionalProteins,
+            "partition:bcc161-runtime-01",
+            0.3,
+        ).unwrap();
+        let resources = runtime.organisms()[0].materials().resources();
+        assert!(matches!(
+            resources.pool(InternalResourceType::UsableCarbohydrates).contents(),
+            ResourcePoolContents::ExplicitlyAbsent
+        ));
+        let ResourcePoolContents::Bounded(first_owned) =
+            resources.pool(InternalResourceType::AminoAcidBuildingBlocks).contents()
+        else { panic!("first partition destination must be bounded"); };
+        let ResourcePoolContents::Bounded(second_owned) =
+            resources.pool(InternalResourceType::FunctionalProteins).contents()
+        else { panic!("second partition destination must be bounded"); };
+        assert_eq!(first_owned, &first);
+        assert_eq!(second_owned, &second);
+        assert!(first_owned.has_complementary_partition_lineage(second_owned));
+        assert_eq!(first_owned.partition_lineage().unwrap().partition_id(), "partition:bcc161-runtime-01");
+        assert_eq!(first_owned.partition_side(), Some(crate::resolution::BoundedPoolPartitionSide::First));
+        assert_eq!(second_owned.partition_side(), Some(crate::resolution::BoundedPoolPartitionSide::Second));
+        assert_eq!(
+            first.source_total().checked_add(second.source_total()).unwrap(),
+            before.organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents()
+                .as_bounded_total_for_test(),
+        );
+    }
+
+    #[test]
     fn typed_bounded_pool_transfer_commit_is_atomic_and_preserves_exact_pool_record() {
         use crate::{
             material::CompositionCharacterization,
