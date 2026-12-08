@@ -1,7 +1,7 @@
 # M1 PG chemical identity register — candidate species and profile gates
 
 Date: 2026-12-08  
-Status: source-backed identity candidates; not yet execution-ready  
+Status: reaction identities and formal balances resolved for GlmS/GlmM/GlmU; production pathway still not execution-ready  
 Applies to: profile-scoped bacterial peptidoglycan configurations only
 
 ## Purpose and use boundary
@@ -30,6 +30,53 @@ PubChem molecular formulas below are parent-record formulae, not a guarantee tha
 | Membrane carrier | undecaprenyl phosphate (C55-P) | No profile-ready exact material record pinned | Long-chain lipid identity, unsaturation/isomer specification and membrane phase are material | Exact carrier species and profile membrane localization required |
 | MraY product | lipid I | CID 129011012 record identifies bacterial lipid I | PubChem record supplies a named structure but this register does not yet validate formula/charge for the selected profile | Confirm exact lipid isomer, structure and ionic state |
 | MurG product | lipid II | CID 178334435 (mDAP-containing record); other profile-specific forms exist | One PubChem record formula C95H156N8O28P2; its deposited structure includes the mDAP stem | Do not reuse this exact record for lysine-stem or different carrier variants |
+
+
+## Resolved Glm reaction species — one Rhea ionic convention
+
+The following four reactions now have source-curated participants with explicit formulae and formal charges. These are reaction participants from Rhea/CHEBI records, not a claim that each species is the sole dominant form at every intracellular pH. They establish a self-consistent reaction equation convention for this selected chemistry; a profile must still pin its pH/speciation mapping and exact material IDs.
+
+| Step | Reaction (forward direction) | Evidence |
+|---|---|---|
+| GlmS / EC 2.6.1.16 | D-fructose-6-phosphate + L-glutamine → D-glucosamine-6-phosphate + L-glutamate | RHEA:13238 |
+| GlmM / EC 5.4.2.10 | α-D-glucosamine-1-phosphate ⇌ D-glucosamine-6-phosphate | RHEA:23424 |
+| GlmU acetyltransferase / EC 2.3.1.157 | α-D-glucosamine-1-phosphate + acetyl-CoA → N-acetyl-α-D-glucosamine-1-phosphate + CoA + H⁺ | RHEA:13725 |
+| GlmU uridyltransferase / EC 2.7.7.23 | N-acetyl-α-D-glucosamine-1-phosphate + UTP + H⁺ → UDP-N-acetyl-α-D-glucosamine + diphosphate | RHEA:13509 |
+
+### Exact species identities and balance checks
+
+| Species | ChEBI | Formula | Formal charge |
+|---|---:|---|---:|
+| D-fructose-6-phosphate | 61527 | C6H11O9P | −2 |
+| L-glutamine | 58359 | C5H10N2O3 | 0 |
+| D-glucosamine-6-phosphate | 58725 | C6H13NO8P | −1 |
+| L-glutamate | 29985 | C5H8NO4 | −1 |
+| α-D-glucosamine-1-phosphate | 58516 | C6H13NO8P | −1 |
+| acetyl-CoA | 57288 | C23H34N7O17P3S | −4 |
+| N-acetyl-α-D-glucosamine-1-phosphate | 57776 | C8H14NO9P | −2 |
+| CoA | 57287 | C21H32N7O16P3S | −4 |
+| proton | 15378 | H | +1 |
+| UTP | 46398 | C9H11N2O15P3 | −4 |
+| UDP-N-acetyl-α-D-glucosamine | 57705 | C17H25N3O17P2 | −2 |
+| diphosphate | 33019 | HO7P2 | −3 |
+
+Balance checks using these exact participant records:
+- **GlmS:** both sides C11H21N2O12P; total charge −2 on each side.
+- **GlmM:** both sides C6H13NO8P; total charge −1 on each side.
+- **GlmU acetyltransferase:** both sides C29H47N8O25P4S; total charge −5 on each side.
+- **GlmU uridyltransferase:** both sides C17H26N3O24P4; total charge −5 on each side.
+
+These checks are exact atom-count and formal-charge comparisons of the cited Rhea participant records. They do not account for enzyme-bound species, ionic-strength effects, Mg/Co binding, or equilibrium distributions beyond the selected curated species.
+
+### GlmM catalytic-state blocker
+
+GlmM's net mutase reaction is chemically balanced without net ATP or phosphate consumption. That does **not** establish that the enzyme is ready to catalyze it. The E. coli enzyme is active in a phosphorylated form and proceeds through a glucosamine-1,6-bisphosphate intermediate. The cited mechanistic work reports in-vitro autophosphorylation with ATP and a divalent cation, while noting that the in-vivo initial phosphorylation mechanism remains unresolved. Therefore the M1 route must not treat GlmM as an automatically available catalyst: a profile-specific phosphorylated-machinery state and its initialization/renewal provenance remain an execution blocker.
+
+### What this closes — and what it does not
+
+- **Closed at reaction-identity level:** exact Rhea participant identities, elemental formulae, formal charges and net stoichiometric balance for GlmS, GlmM and both GlmU activities.
+- **Still open:** production material IDs/versions; intracellular pH and species mapping; GlmM catalytic phosphorylation provenance; Mg2+ availability/occupancy and GlmU cofactor state; kinetic laws and capacities; finite source routes for F6P, glutamine, acetyl-CoA and UTP; coproduct sinks/retention for glutamate, CoA, H+ and diphosphate.
+- **Not implemented:** no production catalog entries, transformation definitions, inventory transfers or executable Glm pathway are claimed by this register.
 
 ## Profile decision: diamino-acid branch
 
