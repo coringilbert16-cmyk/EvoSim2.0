@@ -1125,12 +1125,9 @@ impl SimulationRuntimeState {
 
 
         let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
-        let (mut destination_entries, mixed_remainder) = match r6.contents() {
+        let (mut destination_entries, mixed_pool) = match r6.contents() {
             ResourcePoolContents::Present(entries) => (entries.clone(), None),
-            ResourcePoolContents::Mixed(mixed) => (
-                mixed.identified().to_vec(),
-                Some((mixed.unresolved_remainder(), mixed.evidence().clone(), mixed.characterization())),
-            ),
+            ResourcePoolContents::Mixed(mixed) => (mixed.identified().to_vec(), Some(mixed.clone())),
             ResourcePoolContents::ExplicitlyAbsent => (Vec::new(), None),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
             ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
@@ -1161,9 +1158,9 @@ impl SimulationRuntimeState {
             )?);
         }
 
-        let destination_contents = match mixed_remainder {
-            Some((remainder, evidence, characterization)) if remainder.is_positive() || characterization == crate::material::CompositionCharacterization::Partial =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(destination_entries, remainder, evidence, characterization)
+        let destination_contents = match mixed_pool {
+            Some(mixed) if !destination_entries.is_empty() || mixed.has_unresolved_remainder() =>
+                ResourcePoolContents::Mixed(mixed.with_identified_entries(destination_entries)
                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if destination_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
             _ => ResourcePoolContents::Present(destination_entries),
@@ -1230,12 +1227,9 @@ impl SimulationRuntimeState {
         let organism = &self.organisms[organism_index];
         let r6 = organism.materials().resources()
             .pool(InternalResourceType::UsableCarbohydrates);
-        let (mut r6_entries, mixed_remainder) = match r6.contents() {
+        let (mut r6_entries, mixed_pool) = match r6.contents() {
             ResourcePoolContents::Present(entries) => (entries.clone(), None),
-            ResourcePoolContents::Mixed(mixed) => (
-                mixed.identified().to_vec(),
-                Some((mixed.unresolved_remainder(), mixed.evidence().clone(), mixed.characterization())),
-            ),
+            ResourcePoolContents::Mixed(mixed) => (mixed.identified().to_vec(), Some(mixed.clone())),
             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
             ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Bounded(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
@@ -1259,13 +1253,10 @@ impl SimulationRuntimeState {
             input_material_id, input_material_version, input_quantity,
         ).map_err(RuntimeStateError::Cytosol)?;
 
-        let r6_contents = match mixed_remainder {
-            Some((remainder, evidence, characterization))
-                if !r6_entries.is_empty() && (remainder.is_positive()
-                    || characterization == crate::material::CompositionCharacterization::Partial) =>
-                ResourcePoolContents::Mixed(MixedResolutionPool::new_with_quantity_remainder_and_characterization(
-                    r6_entries, remainder, evidence, characterization,
-                ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
+        let r6_contents = match mixed_pool {
+            Some(mixed) if !r6_entries.is_empty() || mixed.has_unresolved_remainder() =>
+                ResourcePoolContents::Mixed(mixed.with_identified_entries(r6_entries)
+                    .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
             _ if r6_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
             _ => ResourcePoolContents::Present(r6_entries),
         };
