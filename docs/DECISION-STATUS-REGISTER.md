@@ -1875,3 +1875,8 @@ Added a separate `BoundedQuantityComposition` representation carrying `MaterialQ
 ## ARF-2 adaptive-pool basis retention checkpoint — 2026-12-08
 
 AdaptiveMaterialPool now retains an evidence-backed `BoundedQuantityComposition` for amount/mass/count basis only when its basis matches the pool's total quantity. Existing mass refinement rejects this representation rather than converting or ignoring it. Amount/count pool retention, mismatch and fail-closed behavior pass CI [48185218024](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185218024) on code head `4e8d4fd5b6833b8e8df18247dd1746d1ba70b167`. Executable non-mass pathways remain open.
+
+
+## ARF-2 amount-basis refinement proposal checkpoint — 2026-12-08
+
+Added a pure amount-of-substance refinement proposal that preserves exact source total, joint constituent intervals, unresolved remainder and evidence while resolving exact catalog material versions. Count-basis refinement remains rejected pending integer-lattice feasibility. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907). Runtime staging and transaction publication remain open.
