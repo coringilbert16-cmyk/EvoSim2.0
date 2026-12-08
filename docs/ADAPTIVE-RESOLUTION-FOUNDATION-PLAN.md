@@ -797,3 +797,14 @@ The final critical commit-path checks have been extended:
 Exact-head GitHub Actions run `48155178744` passed on `233b38651da3eb2f3f9e76db7092db8e9fd47c39`: Rust engine checks/tests and GUI typecheck/build both succeeded.
 
 **Remaining before BCC161 can be declared closed:** complete the acceptance review against the full BCC161 contract and confirm whether any additional aggregate effect kinds are in scope beyond the uniform composition-preserving mass partition. The current implementation does not generalize this authorization to identity-dependent chemistry, count pools, energy effects, cofactors, or phase-volume changes. Glm mixed-resolution stress testing remains gated on the BCC161 acceptance review and the eventual merge/post-merge CI.
+
+
+## BCC161 partition slice accepted and merged — 2026-12-08
+
+PR #36 was accepted as the first narrow aggregate-native effect kind and squash-merged into `implementation/step-0-foundation` as `9113c4cd854d4d21a353a6a38c916661a6c20cbb`. It implements profile-pinned, revision-checked, atomic partition of a bounded mass-basis aggregate into two correlated destinations. The operation applies one common complementary fraction to total and unresolved-remainder intervals, preserves joint composition and shared lineage, and records the exact neutral energy/cofactor/phase-volume side effects. Exact-head CI run 48155341680 passed before merge.
+
+This is accepted only as an ownership-redistribution effect. It is not chemical conversion and does not satisfy the full aggregate-native transformation/ledger contract in Issue #31. Identity-dependent chemistry, products/coproducts/residuals, non-neutral energy or cofactor effects, phase-volume changes, and general operation-specific feasible-set proofs remain open. Issue #31 remains OPEN; Glm and M1 remain gated.
+
+Post-merge CI run 48158654609 was started on merge commit `9113c4cd854d4d21a353a6a38c916661a6c20cbb` and was still in progress at this update. Do not record post-merge validation as passed until the run completes successfully.
+
+**Next:** continue Issue #31 by specifying and implementing the reusable aggregate transformation contract beyond partitioning. Keep operation kinds separate where their accounting or proof obligations differ. Then complete the remaining ARF-2/3 gaps, run Glm only after those gates close, and proceed to the remaining pathway and scaling work in dependency order.
