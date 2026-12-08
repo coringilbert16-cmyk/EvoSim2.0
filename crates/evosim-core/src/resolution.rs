@@ -274,6 +274,7 @@ pub struct BoundedMassRefinementProposal {
     allocations: Vec<BoundedMaterialAllocation>,
     unresolved_remainder: MaterialQuantityInterval,
     characterization: CompositionCharacterization,
+    joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
 }
 impl BoundedMassRefinementProposal {
@@ -281,6 +282,7 @@ impl BoundedMassRefinementProposal {
     pub fn allocations(&self) -> &[BoundedMaterialAllocation] { &self.allocations }
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
@@ -293,6 +295,7 @@ pub struct BoundedMixedResolutionPool {
     allocations: Vec<BoundedMaterialAllocation>,
     unresolved_remainder: MaterialQuantityInterval,
     characterization: CompositionCharacterization,
+    joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
 }
 
@@ -330,6 +333,7 @@ impl BoundedMixedResolutionPool {
             allocations: proposal.allocations,
             unresolved_remainder: proposal.unresolved_remainder,
             characterization: proposal.characterization,
+            joint_composition: proposal.joint_composition,
             evidence: proposal.evidence,
         })
     }
@@ -338,6 +342,7 @@ impl BoundedMixedResolutionPool {
     pub fn allocations(&self) -> &[BoundedMaterialAllocation] { &self.allocations }
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 
     /// Coarsening is lossless with respect to the retained uncertainty model:
@@ -350,6 +355,7 @@ impl BoundedMixedResolutionPool {
             evidence: self.evidence.clone(),
             identified_constituent_count: self.allocations.len(),
             unresolved_remainder: self.unresolved_remainder,
+            joint_composition: self.joint_composition.clone(),
         }
     }
 }
@@ -362,6 +368,7 @@ pub struct BoundedAggregatePool {
     evidence: CompositionEvidence,
     identified_constituent_count: usize,
     unresolved_remainder: MaterialQuantityInterval,
+    joint_composition: BoundedComposition,
 }
 impl BoundedAggregatePool {
     pub const fn total(&self) -> MaterialQuantityInterval { self.total }
@@ -369,6 +376,7 @@ impl BoundedAggregatePool {
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub const fn identified_constituent_count(&self) -> usize { self.identified_constituent_count }
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
 }
 
 /// A resource pool with identified material entries plus a separately
@@ -614,6 +622,7 @@ impl AdaptiveMaterialPool {
             allocations,
             unresolved_remainder,
             characterization: composition.characterization,
+            joint_composition: composition.clone(),
             evidence,
         })
     }
@@ -874,6 +883,7 @@ mod tests {
         assert_eq!(coarse.unresolved_remainder(), mixed.unresolved_remainder());
         assert_eq!(coarse.characterization(), mixed.characterization());
         assert_eq!(coarse.evidence(), mixed.evidence());
+        assert_eq!(coarse.joint_composition(), mixed.joint_composition());
         assert_eq!(coarse.identified_constituent_count(), 2);
         assert_eq!(mixed.allocations().len(), 2);
     }
@@ -894,6 +904,13 @@ mod tests {
             }],
             unresolved_remainder: zero,
             characterization: CompositionCharacterization::Complete,
+            joint_composition: BoundedComposition::new(
+                CompositionCharacterization::Complete,
+                vec![BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("test.material").unwrap(), 1,
+                    BoundedMassFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap()],
+            ).unwrap(),
             evidence,
         };
         assert_eq!(
