@@ -161,6 +161,9 @@ impl BoundedQuantitySnapshot {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregatePartitionRecord {
     partition_id: String,
+    definition_id: String,
+    definition_version: String,
+    profile_id: String,
     source_owner_reference: String,
     first_destination_owner_reference: String,
     second_destination_owner_reference: String,
@@ -178,6 +181,9 @@ impl AggregatePartitionRecord {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         partition_id: impl Into<String>,
+        definition_id: impl Into<String>,
+        definition_version: impl Into<String>,
+        profile_id: impl Into<String>,
         source_owner_reference: impl Into<String>,
         first_destination_owner_reference: impl Into<String>,
         second_destination_owner_reference: impl Into<String>,
@@ -191,10 +197,13 @@ impl AggregatePartitionRecord {
         second_fraction: f64,
     ) -> Result<Self, TransactionError> {
         let partition_id = partition_id.into();
+        let definition_id = definition_id.into();
+        let definition_version = definition_version.into();
+        let profile_id = profile_id.into();
         let source_owner_reference = source_owner_reference.into();
         let first_destination_owner_reference = first_destination_owner_reference.into();
         let second_destination_owner_reference = second_destination_owner_reference.into();
-        if [partition_id.as_str(), source_owner_reference.as_str(),
+        if [partition_id.as_str(), definition_id.as_str(), definition_version.as_str(), profile_id.as_str(), source_owner_reference.as_str(),
             first_destination_owner_reference.as_str(), second_destination_owner_reference.as_str()]
             .iter().any(|value| value.trim().is_empty())
             || source_owner_reference == first_destination_owner_reference
@@ -228,7 +237,8 @@ impl AggregatePartitionRecord {
             return Err(TransactionError::InvalidAggregatePartitionRecord);
         }
         Ok(Self {
-            partition_id, source_owner_reference, first_destination_owner_reference,
+            partition_id, definition_id, definition_version, profile_id,
+            source_owner_reference, first_destination_owner_reference,
             second_destination_owner_reference,
             source_total: BoundedQuantitySnapshot::from_interval(source_total),
             first_total: BoundedQuantitySnapshot::from_interval(first_total),
@@ -242,6 +252,9 @@ impl AggregatePartitionRecord {
     }
 
     pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub fn definition_id(&self) -> &str { &self.definition_id }
+    pub fn definition_version(&self) -> &str { &self.definition_version }
+    pub fn profile_id(&self) -> &str { &self.profile_id }
     pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
     pub fn first_destination_owner_reference(&self) -> &str { &self.first_destination_owner_reference }
     pub fn second_destination_owner_reference(&self) -> &str { &self.second_destination_owner_reference }
@@ -545,7 +558,14 @@ impl<S> VersionedState<S> {
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
     ) -> Result<(), AtomicCommitError> {
-        if transaction.aggregate_partition().is_some() {
+        if let Some(record) = transaction.aggregate_partition() {
+            if record.definition_id() != transaction.definition_id().as_str()
+                || record.definition_version() != transaction.definition_version()
+            {
+                return Err(AtomicCommitError::TransactionStateReferenceMismatch);
+            }
+            // Aggregate partitions remain blocked until the runtime coordinator
+            // proves all three owner references against one candidate snapshot.
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
@@ -732,7 +752,7 @@ mod tests {
     #[test]
     fn aggregate_partition_record_requires_shared_conservative_fractional_outputs() {
         let record = AggregatePartitionRecord::new(
-            "partition:1", "owner:source", "owner:first", "owner:second",
+            "partition:1", "transform:partition", "v3", "profile:general", "owner:source", "owner:first", "owner:second",
             mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
             mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
             mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
