@@ -1865,3 +1865,8 @@ A real adaptive R6 refinement now verifies process-level policy enforcement end 
 ## ARF-1 public adaptive policy bypass removed — 2026-12-08
 
 Low-level runtime mutation and VersionedState candidate methods for adaptive refinement/coarsening are now crate-private. Public callers must use SimulationState entry points that resolve the pinned run/state/process policy before candidate staging. Exact code head `5becb26e7245340363a6204e653a6df2c6ae18ea` passed CI [48184339055](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184339055). This removes the external bypass; internal call-site discipline remains required.
+
+
+## ARF-2 explicit quantity-basis composition checkpoint — 2026-12-08
+
+Added a separate `BoundedQuantityComposition` representation carrying `MaterialQuantityBasis`, exact constituent identity/version, joint fraction bounds, characterization and unresolved remainder. Amount/count cases and simplex validation are tested. It does not infer cross-basis conversion and is not yet executable through the mass-based feasible-set or transaction path. Exact code head `d04e390efe5d8f3d76e5c2ca703875101a7eee7e` passed CI [48184790073](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184790073). Basis-specific conservation and operational pathways remain open.
