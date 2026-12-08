@@ -4100,7 +4100,7 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
 fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_unknown_remainder() {
     // One run, one founder, one environment: D1 commits identified glucose into mixed R6,
     // then D2 consumes that exact identified substrate and leaves the unknown remainder untouched.
-    let mut fixture = fixture_with_mixed_r6();
+    let mut fixture = fixture_with_mixed_r6_and_d3();
     fixture.state.commit_d1_acquisition(
         &fixture.proposal,
         fixture.source_coordinate,
