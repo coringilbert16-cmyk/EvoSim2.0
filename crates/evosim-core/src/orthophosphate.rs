@@ -9,8 +9,10 @@ use std::fmt;
 
 use crate::{
     capability::EvidenceValue,
+    environment::Patch,
     identity::{PatchId, ProfileId, SnapshotId},
-    quantity::{AmountOfSubstanceMol, PhValue},
+    organism::MaterialDefinitionReference,
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, PhValue},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,6 +61,39 @@ impl OrthophosphateDissociationConstants {
     pub const fn pka_values(&self) -> (f64, f64, f64) { (self.pka1, self.pka2, self.pka3) }
 }
 
+/// Exact catalog identities for the four aqueous orthophosphate species.
+/// The mapping is profile data: this module does not guess material IDs or versions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrthophosphateMaterialMapping {
+    species: [MaterialDefinitionReference; 4],
+}
+
+impl OrthophosphateMaterialMapping {
+    pub fn new(
+        phosphoric_acid: MaterialDefinitionReference,
+        dihydrogen_phosphate: MaterialDefinitionReference,
+        hydrogen_phosphate: MaterialDefinitionReference,
+        phosphate: MaterialDefinitionReference,
+    ) -> Result<Self, OrthophosphateSpeciationError> {
+        let species = [phosphoric_acid, dihydrogen_phosphate, hydrogen_phosphate, phosphate];
+        for i in 0..species.len() {
+            if species[..i].iter().any(|prior| prior == &species[i]) {
+                return Err(OrthophosphateSpeciationError::DuplicateMaterialMapping);
+            }
+        }
+        Ok(Self { species })
+    }
+
+    pub fn material(&self, species: OrthophosphateSpecies) -> &MaterialDefinitionReference {
+        &self.species[match species {
+            OrthophosphateSpecies::PhosphoricAcidH3Po4 => 0,
+            OrthophosphateSpecies::DihydrogenPhosphateH2Po4 => 1,
+            OrthophosphateSpecies::HydrogenPhosphateHPo4 => 2,
+            OrthophosphateSpecies::PhosphatePo4 => 3,
+        }]
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct OrthophosphateSpeciationState {
     profile_id: ProfileId,
@@ -74,6 +109,66 @@ pub struct OrthophosphateSpeciationState {
 }
 
 impl OrthophosphateSpeciationState {
+    /// Bind speciation to the patch's authoritative, complete aqueous phase
+    /// inventory. The four finite species stocks are summed, speciation is
+    /// derived at the patch's actual pH, and every derived species amount must
+    /// reconcile with its exact mapped material ID/version inventory.
+    ///
+    /// This is a read/validation adapter only: it never creates, redistributes,
+    /// or replenishes material. A non-equilibrium inventory is rejected rather
+    /// than silently overwritten by the equilibrium calculation.
+    pub fn derive_from_patch_aqueous_inventory(
+        profile_id: ProfileId,
+        snapshot_id: SnapshotId,
+        patch: &Patch,
+        mapping: &OrthophosphateMaterialMapping,
+        constants: &OrthophosphateDissociationConstants,
+    ) -> Result<Self, OrthophosphateSpeciationError> {
+        if &profile_id != constants.profile_id() {
+            return Err(OrthophosphateSpeciationError::ProfileScopeMismatch);
+        }
+        let aqueous: Vec<_> = patch.aqueous_material_inventory()
+            .ok_or(OrthophosphateSpeciationError::AqueousPhaseInventoryUnavailable)?
+            .collect();
+        let mut actual = [0.0_f64; 4];
+        for (index, species) in [
+            OrthophosphateSpecies::PhosphoricAcidH3Po4,
+            OrthophosphateSpecies::DihydrogenPhosphateH2Po4,
+            OrthophosphateSpecies::HydrogenPhosphateHPo4,
+            OrthophosphateSpecies::PhosphatePo4,
+        ].iter().enumerate() {
+            let material = mapping.material(*species);
+            let entry = aqueous.iter().copied().find(|entry| {
+                entry.material_id() == material.material_id()
+                    && entry.material_version() == material.material_version()
+            }).ok_or(OrthophosphateSpeciationError::MappedAqueousSpeciesMissing)?;
+            actual[index] = match entry.quantity() {
+                MaterialQuantity::Amount(amount) => amount.value(),
+                _ => return Err(OrthophosphateSpeciationError::AqueousSpeciesMustUseMolarAmount),
+            };
+            if !actual[index].is_finite() || actual[index] < 0.0 {
+                return Err(OrthophosphateSpeciationError::InvalidTotalAmount);
+            }
+        }
+        let total_value: f64 = actual.iter().sum();
+        if !total_value.is_finite() {
+            return Err(OrthophosphateSpeciationError::NumericalFailure);
+        }
+        let total = AmountOfSubstanceMol::new(total_value)
+            .map_err(|_| OrthophosphateSpeciationError::NumericalFailure)?;
+        let state = Self::derive(
+            profile_id, snapshot_id, patch.id().clone(), total,
+            patch.conditions().ph(), constants,
+        )?;
+        for (observed, derived) in actual.iter().zip(state.species_amounts().iter()) {
+            let tolerance = 1.0e-9_f64.max(total_value.abs() * 1.0e-8);
+            if (observed - derived.value()).abs() > tolerance {
+                return Err(OrthophosphateSpeciationError::AqueousInventoryNotAtEquilibrium);
+            }
+        }
+        Ok(state)
+    }
+
     pub fn derive(
         profile_id: ProfileId,
         snapshot_id: SnapshotId,
@@ -162,6 +257,11 @@ impl OrthophosphateSpeciationState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OrthophosphateSpeciationError {
     DissociationEvidenceNotReady,
+    DuplicateMaterialMapping,
+    AqueousPhaseInventoryUnavailable,
+    MappedAqueousSpeciesMissing,
+    AqueousSpeciesMustUseMolarAmount,
+    AqueousInventoryNotAtEquilibrium,
     ProfileScopeMismatch,
     InvalidDissociationConstants,
     InvalidTotalAmount,
@@ -172,6 +272,11 @@ impl fmt::Display for OrthophosphateSpeciationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::DissociationEvidenceNotReady => f.write_str("orthophosphate dissociation constants require approved or derived evidence"),
+            Self::DuplicateMaterialMapping => f.write_str("each orthophosphate species must map to a distinct exact material identity/version"),
+            Self::AqueousPhaseInventoryUnavailable => f.write_str("orthophosphate source closure requires a complete, reconciled patch phase inventory"),
+            Self::MappedAqueousSpeciesMissing => f.write_str("an exact mapped orthophosphate species is absent from the aqueous phase inventory"),
+            Self::AqueousSpeciesMustUseMolarAmount => f.write_str("aqueous orthophosphate species inventories must use molar amount basis"),
+            Self::AqueousInventoryNotAtEquilibrium => f.write_str("finite aqueous orthophosphate species inventories do not reconcile with evidence-gated equilibrium speciation at the patch pH"),
             Self::ProfileScopeMismatch => f.write_str("orthophosphate dissociation evidence and speciation state must match the exact profile"),
             Self::InvalidDissociationConstants => f.write_str("orthophosphate pKa values must be finite and strictly increasing"),
             Self::InvalidTotalAmount => f.write_str("orthophosphate total amount must be finite and non-negative"),
@@ -186,7 +291,10 @@ mod tests {
     use super::*;
     use crate::{
         configuration::{ParameterProvenance, ParameterStatus},
-        quantity::AmountOfSubstanceMol,
+        environment::{EnvironmentalConditions, Patch, PatchCoordinate},
+        identity::MaterialDefinitionId,
+        organism::MaterialDefinitionReference,
+        quantity::{AmountOfSubstanceMol, TemperatureKelvin},
     };
 
     fn evidence(profile: &ProfileId, id: &str, value: Option<f64>, status: ParameterStatus) -> EvidenceValue<f64> {
@@ -210,6 +318,61 @@ mod tests {
             &evidence(profile, "parameter:pka2", Some(7.20), ParameterStatus::Approved),
             &evidence(profile, "parameter:pka3", Some(12.35), ParameterStatus::Approved),
         ).unwrap()
+    }
+
+    fn material_ref(name: &str) -> MaterialDefinitionReference {
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(name).unwrap(), 1).unwrap()
+    }
+
+    #[test]
+    fn phosphate_mapping_requires_four_distinct_exact_material_references() {
+        let mapping = OrthophosphateMaterialMapping::new(
+            material_ref("material:h3po4"),
+            material_ref("material:h2po4"),
+            material_ref("material:hpo4"),
+            material_ref("material:po4"),
+        );
+        assert!(mapping.is_ok());
+        assert_eq!(
+            OrthophosphateMaterialMapping::new(
+                material_ref("material:duplicate"),
+                material_ref("material:duplicate"),
+                material_ref("material:hpo4"),
+                material_ref("material:po4"),
+            ).unwrap_err(),
+            OrthophosphateSpeciationError::DuplicateMaterialMapping,
+        );
+    }
+
+    #[test]
+    fn patch_without_complete_phase_inventory_cannot_supply_phosphate_speciation() {
+        let profile = ProfileId::new("profile:phosphate-no-phase-ledger").unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:no-phase-ledger").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                None,
+            ),
+        ).unwrap();
+        let mapping = OrthophosphateMaterialMapping::new(
+            material_ref("material:h3po4"),
+            material_ref("material:h2po4"),
+            material_ref("material:hpo4"),
+            material_ref("material:po4"),
+        ).unwrap();
+        assert_eq!(
+            OrthophosphateSpeciationState::derive_from_patch_aqueous_inventory(
+                profile.clone(),
+                SnapshotId::new("snapshot:no-phase-ledger").unwrap(),
+                &patch,
+                &mapping,
+                &constants(&profile),
+            ).unwrap_err(),
+            OrthophosphateSpeciationError::AqueousPhaseInventoryUnavailable,
+        );
     }
 
     #[test]
