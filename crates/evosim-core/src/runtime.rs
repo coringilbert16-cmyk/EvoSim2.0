@@ -2536,6 +2536,16 @@ mod tests {
         let mut runtime = SimulationRuntimeState::new(world());
         runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
         let organism_id = OrganismId::new("organism:1").unwrap();
+        let basis = SnapshotId::new("snapshot:bounded-owner-basis").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime.clone());
+        let stale_basis = SnapshotId::new("snapshot:bounded-stale-basis").unwrap();
+        assert!(matches!(
+            versioned.stage_bounded_resource_pool_refinement_candidate(
+                &stale_basis, &organism_id, InternalResourceType::UsableCarbohydrates,
+                adaptive_policy(), &composition, evidence.clone(), &catalog,
+            ),
+            Err(RuntimeStateError::StaleSnapshot)
+        ));
 
         let bounded = runtime.stage_bounded_resource_pool_refinement(
             &organism_id,
