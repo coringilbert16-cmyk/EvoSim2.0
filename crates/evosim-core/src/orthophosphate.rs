@@ -70,6 +70,7 @@ pub struct OrthophosphateSpeciationState {
     h2po4: AmountOfSubstanceMol,
     hpo4: AmountOfSubstanceMol,
     po4: AmountOfSubstanceMol,
+    proton_equivalents_bound: AmountOfSubstanceMol,
 }
 
 impl OrthophosphateSpeciationState {
@@ -117,6 +118,10 @@ impl OrthophosphateSpeciationState {
         if amounts.iter().any(|amount| !amount.is_finite() || *amount < 0.0) {
             return Err(OrthophosphateSpeciationError::NumericalFailure);
         }
+        let proton_equivalents_bound = 3.0 * amounts[0] + 2.0 * amounts[1] + amounts[2];
+        if !proton_equivalents_bound.is_finite() || proton_equivalents_bound < 0.0 {
+            return Err(OrthophosphateSpeciationError::NumericalFailure);
+        }
         let amount = |value| AmountOfSubstanceMol::new(value)
             .map_err(|_| OrthophosphateSpeciationError::NumericalFailure);
         Ok(Self {
@@ -129,6 +134,7 @@ impl OrthophosphateSpeciationState {
             h2po4: amount(amounts[1])?,
             hpo4: amount(amounts[2])?,
             po4: amount(amounts[3])?,
+            proton_equivalents_bound: amount(proton_equivalents_bound)?,
         })
     }
 
@@ -137,6 +143,9 @@ impl OrthophosphateSpeciationState {
     pub fn patch_id(&self) -> &PatchId { &self.patch_id }
     pub const fn ph(&self) -> PhValue { self.ph }
     pub const fn total(&self) -> AmountOfSubstanceMol { self.total }
+    /// Proton equivalents bound to phosphate relative to fully deprotonated PO4^3-.
+    /// The caller must reconcile this with the finite local buffer/proton inventory.
+    pub const fn proton_equivalents_bound(&self) -> AmountOfSubstanceMol { self.proton_equivalents_bound }
     pub const fn amount(&self, species: OrthophosphateSpecies) -> AmountOfSubstanceMol {
         match species {
             OrthophosphateSpecies::PhosphoricAcidH3Po4 => self.h3po4,
@@ -217,6 +226,7 @@ mod tests {
         let amounts = state.species_amounts();
         let sum: f64 = amounts.iter().map(|amount| amount.value()).sum();
         assert!((sum - state.total().value()).abs() < 1.0e-12);
+        assert!(state.proton_equivalents_bound().value() > 1.5);
         assert!(state.amount(OrthophosphateSpecies::DihydrogenPhosphateH2Po4).value() > 0.60);
         assert!(state.amount(OrthophosphateSpecies::HydrogenPhosphateHPo4).value() > 0.35);
         assert!(state.amount(OrthophosphateSpecies::PhosphoricAcidH3Po4).value() < 0.001);
