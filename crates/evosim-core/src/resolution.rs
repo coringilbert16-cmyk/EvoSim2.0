@@ -327,6 +327,14 @@ impl ResolutionInformationRecord {
     pub const fn identity_availability(&self) -> ResolutionIdentityAvailability { self.identity_availability }
     pub const fn effect(&self) -> ResolutionInformationEffect { self.effect }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+
+    fn with_identified_constituent_count(&self, count: usize) -> Self {
+        Self::new(
+            self.source_resolution, self.target_resolution, count,
+            self.unresolved_remainder, self.characterization,
+            self.identity_availability, self.effect, self.evidence.clone(),
+        )
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -563,6 +571,19 @@ impl MixedResolutionPool {
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
+
+    /// Replace identified entries while retaining the pool's original
+    /// refinement/coarsening information record and unresolved remainder.
+    pub fn with_identified_entries(
+        &self,
+        identified: Vec<MaterialInventoryEntry>,
+    ) -> Result<Self, MixedResolutionPoolError> {
+        let mut pool = Self::new_with_quantity_remainder_and_characterization(
+            identified, self.unresolved_remainder, self.evidence.clone(), self.characterization,
+        )?;
+        pool.information = self.information.with_identified_constituent_count(pool.identified.len());
+        Ok(pool)
+    }
 
     /// Build a persistent mixed pool from a validated exact refinement proposal.
     /// The proposal's source/target transition record is preserved verbatim.
