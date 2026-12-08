@@ -497,3 +497,20 @@ Added `coarsen_to_aggregate`, which preserves the total interval, unresolved rem
 ### BCC153 — preserve the joint feasible set (2026-12-08)
 
 A follow-up correctness audit found that BCC152 retained each constituent's quantity interval but not the original fraction-simplex constraints themselves. That made the prior claim that the persistent pool retained joint coupling too strong. Corrected the representation: `BoundedMassRefinementProposal`, `BoundedMixedResolutionPool`, and `BoundedAggregatePool` now carry the original `BoundedComposition` as well as derived quantity bounds. The joint feasible set therefore survives refinement, persistence, and coarsening; consumers can inspect the exact versioned constituent fraction bounds rather than reconstructing or assuming independence. Round-trip coverage now asserts equality of the retained joint composition.
+
+## BCC154 — bounded inventory runtime integration contract
+
+The runtime audit establishes the next safe integration boundary. `ResourcePoolContents` currently owns `Present`, `Adaptive`, and exact/mixed identified inventories; it does not yet own `BoundedMixedResolutionPool`. The runtime's ordinary material-effect path deliberately rejects `Adaptive` pools, while `stage_transformation_effects` stages changes on a cloned `SimulationRuntimeState`. `VersionedState::commit` separately checks the expected snapshot and atomically publishes the candidate plus request, execution and transaction history.
+
+**Required implementation sequence:**
+
+1. Integrate `BoundedMixedResolutionPool` as an explicit R-pool-owned state variant (not a detached runtime sidecar), preserving its source-total interval, exact material ID/version allocations, unresolved remainder, evidence, characterization and original `BoundedComposition` feasible set.
+2. Add a bounded-pool state transition API that stages on the existing candidate runtime clone and reconstructs the owning `OrganismStateAggregate` through its validated constructors. No direct mutation of authoritative state.
+3. First executable bounded transaction is a whole-pool owner transfer. It moves the entire bounded representation from one supported owner to another without changing the pool, its total interval, constituent bounds, unresolved remainder, or joint composition. It must not split a marginal interval or treat any constituent maximum as independently spendable.
+4. Record the transfer in the existing transaction state-change and conservation references, and publish only through the existing `VersionedState::commit` path. Stale snapshot rejection and transaction-history atomicity remain delegated to that single coordinator.
+5. Keep ordinary exact-material debit/credit and transformation effects fail-closed against bounded pools until a later contract proves availability and conservation over the complete joint feasible set. Do not infer stoichiometry or independent constituent availability from marginal intervals.
+
+**Acceptance tests:** owner/identity preservation; exact source/destination pool equality after transfer; joint-composition and unresolved-remainder preservation; refusal of partial constituent withdrawal; unsupported owner and basis rejection; candidate unchanged on any staging failure; stale revision rejection; transaction registry/request/execution unchanged on failed commit; one successful commit publishes exactly one owner transfer and one transaction record.
+
+**Scope:** this is the ARF-3/ARF-4 bridge. It does not claim interval-valued chemical conversion, probabilistic uncertainty, or a completed D1–D8 pathway. The existing D1→D2→D3 mixed-R6 proof remains the reference integration regression. D4/D5 migration follows only after the bounded owner/transaction contract is established.
+
