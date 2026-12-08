@@ -2081,6 +2081,7 @@ impl std::fmt::Display for CytosolStateError {
             Self::InsufficientFreeSubstrate => f.write_str("cytosolic free-substrate amount is insufficient for the requested transformation extent"),
             Self::DecrementAmountUnderflow => f.write_str("cytosolic free-substrate decrement exceeds the valid quantity domain"),
             Self::InvalidDecrementEvidence => f.write_str("cytosolic free-substrate decrement could not produce valid derived evidence"),
+            Self::InvalidVolumeEvidence => f.write_str("cytosolic unresolved volume evidence is invalid"),
         }
     }
 }
