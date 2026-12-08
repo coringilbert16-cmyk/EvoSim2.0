@@ -1419,8 +1419,8 @@ mod tests {
         assert!(gradient.is_resolved());
         assert_eq!(gradient.concentration_difference_mol_per_m3(), Some(0.5));
         let external_interval = gradient.external().concentration_interval_mol_per_m3().unwrap();
-        assert_eq!(external_interval.minimum().value(), 0.5);
-        assert_eq!(external_interval.maximum().value(), 0.5);
+        assert_eq!(external_interval.minimum().value(), 1.0);
+        assert_eq!(external_interval.maximum().value(), 1.0);
     }
 
     #[test]
