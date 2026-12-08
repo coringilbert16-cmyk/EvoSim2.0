@@ -99,6 +99,8 @@ pub enum AggregateChemicalEffectStageError {
     MaterialCatalogVersionMismatch,
     UnsupportedOperationKind,
     UnsupportedSideEffects,
+    UnsupportedPartialComposition,
+    UnsupportedInputTopology,
     NonPointMaterialQuantity,
     UnsupportedOutputTopology,
     UnsupportedOutputLocation,
@@ -327,6 +329,19 @@ impl SimulationRuntimeState {
         }
 
         self.resolve_aggregate_chemical_effect_owners(effect)?;
+        if effect.proof().source_composition().characterization()
+            != crate::material::CompositionCharacterization::Complete
+        {
+            return Err(AggregateChemicalEffectStageError::UnsupportedPartialComposition);
+        }
+        let first_input = proposal.inputs().first()
+            .ok_or(AggregateChemicalEffectStageError::UnsupportedInputTopology)?;
+        if proposal.inputs().iter().any(|input| {
+            input.owner_ref() != first_input.owner_ref()
+                || input.accounting_location() != first_input.accounting_location()
+        }) {
+            return Err(AggregateChemicalEffectStageError::UnsupportedInputTopology);
+        }
         let derived = effect.proof().derive_exact_output_composition()?;
         let output_pool = BoundedMixedResolutionPool::from_exact_derived_composition(&derived)
             .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
