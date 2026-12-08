@@ -922,6 +922,52 @@ impl SimulationRuntimeState {
         Ok(bounded)
     }
 
+    /// Split one bounded R-pool into two explicitly selected, previously
+    /// absent R-pool owners. The source is removed and both complementary
+    /// destination pools are installed on one isolated organism replacement.
+    pub fn stage_bounded_resource_pool_partition(
+        &mut self,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        first_destination: InternalResourceType,
+        second_destination: InternalResourceType,
+        partition_id: &str,
+        first_fraction: f64,
+    ) -> Result<(BoundedMixedResolutionPool, BoundedMixedResolutionPool), RuntimeStateError> {
+        if source == first_destination || source == second_destination
+            || first_destination == second_destination
+        {
+            return Err(RuntimeStateError::InvalidOwnerReference);
+        }
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let source_pool = match organism.materials().resources().pool(source).contents() {
+            ResourcePoolContents::Bounded(pool) => pool.clone(),
+            _ => return Err(RuntimeStateError::AdaptivePoolNotPresent),
+        };
+        for destination in [first_destination, second_destination] {
+            if !matches!(
+                organism.materials().resources().pool(destination).contents(),
+                ResourcePoolContents::ExplicitlyAbsent
+            ) {
+                return Err(RuntimeStateError::OwnerInventoryUnresolved);
+            }
+        }
+        let (first, second) = source_pool.partition(partition_id, first_fraction)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let resources = organism.materials().resources()
+            .with_pool_contents(source, ResourcePoolContents::ExplicitlyAbsent)?
+            .with_pool_contents(first_destination, ResourcePoolContents::Bounded(first.clone()))?
+            .with_pool_contents(second_destination, ResourcePoolContents::Bounded(second.clone()))?;
+        let materials = organism.materials().with_resources(resources)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok((first, second))
+    }
+
     /// Refine one organism-owned aggregate R-pool against the run's pinned
     /// material catalog. This is a candidate-state operation: it constructs
     /// every replacement first and publishes only after organism ownership
@@ -1489,6 +1535,30 @@ impl VersionedState<SimulationRuntimeState> {
 
     /// Build an indivisible whole-pool ownership-transfer candidate. No
     /// constituent allocation can be withdrawn through this operation.
+    /// Build a three-owner partition candidate against the exact authoritative
+    /// revision. The candidate removes the source pool and installs both
+    /// complementary bounded destinations; authoritative state is untouched.
+    pub fn stage_bounded_resource_pool_partition_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        first_destination: InternalResourceType,
+        second_destination: InternalResourceType,
+        partition_id: &str,
+        first_fraction: f64,
+    ) -> Result<(SimulationRuntimeState, BoundedMixedResolutionPool, BoundedMixedResolutionPool), RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        let (first, second) = candidate.stage_bounded_resource_pool_partition(
+            organism_id, source, first_destination, second_destination,
+            partition_id, first_fraction,
+        )?;
+        Ok((candidate, first, second))
+    }
+
     pub fn stage_bounded_resource_pool_transfer_candidate(
         &self,
         expected_basis: &SnapshotId,
