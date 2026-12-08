@@ -955,6 +955,52 @@ mod tests {
     }
 
     #[test]
+    fn aggregate_chemical_operations_are_profile_scoped_and_exact_versioned() {
+        let profile_id = ProfileId::new("profile:aggregate-chemistry").unwrap();
+        let definition_id = TransformationDefinitionId::new("transformation:aggregate-relabel").unwrap();
+        let definition = AggregateChemicalEffectDefinition::new(
+            definition_id.clone(), 3, profile_id.clone(),
+            AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 2, Vec::new()).unwrap()
+            .with_aggregate_chemical_effect_definitions(vec![definition]).unwrap();
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:aggregate-chemistry:v1").unwrap(),
+            vec![profile],
+        ).unwrap();
+
+        assert_eq!(
+            catalog.resolve_aggregate_chemical_effect(&profile_id, 2, &definition_id, 3)
+                .unwrap().definition_version(),
+            3,
+        );
+        assert!(catalog.resolve_aggregate_chemical_effect(&profile_id, 1, &definition_id, 3).is_none());
+        assert!(catalog.resolve_aggregate_chemical_effect(&profile_id, 2, &definition_id, 2).is_none());
+        assert!(catalog.resolve_aggregate_chemical_effect(&profile_id, 2, &definition_id, 4).is_none());
+
+        let other_profile = ProfileId::new("profile:other").unwrap();
+        let mismatched = AggregateChemicalEffectDefinition::new(
+            definition_id.clone(), 3, other_profile,
+            AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        assert!(matches!(
+            ProfileDefinition::new(profile_id.clone(), 3, Vec::new()).unwrap()
+                .with_aggregate_chemical_effect_definitions(vec![mismatched]),
+            Err(ProfileCatalogError::AggregateChemicalEffectProfileMismatch { .. }),
+        ));
+
+        let duplicate = AggregateChemicalEffectDefinition::new(
+            definition_id, 3, profile_id.clone(),
+            AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 4, Vec::new()).unwrap()
+                .with_aggregate_chemical_effect_definitions(vec![duplicate.clone(), duplicate]),
+            Err(ProfileCatalogError::DuplicateAggregateChemicalEffectDefinition { .. }),
+        ));
+    }
+
+    #[test]
     fn catalog_resolves_exact_profile_version_and_never_falls_forward() {
         let profile_id = ProfileId::new("profile:generalized-heterotroph").unwrap();
         let catalog = ProfileCatalog::new(
