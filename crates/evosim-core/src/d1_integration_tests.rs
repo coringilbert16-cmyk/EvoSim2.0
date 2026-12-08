@@ -1342,7 +1342,18 @@ fn founder_organism_with_d3(
     d3_definition: &CapabilityRealizerDefinition,
     reserve_snapshot: &SnapshotId,
 ) -> OrganismStateAggregate {
-    let base = founder_organism_with_lactate_product(profile, d1_definition);
+    founder_organism_with_d3_base(
+        founder_organism_with_lactate_product(profile, d1_definition),
+        profile, d3_definition, reserve_snapshot,
+    )
+}
+
+fn founder_organism_with_d3_base(
+    base: OrganismStateAggregate,
+    profile: &ProfileId,
+    d3_definition: &CapabilityRealizerDefinition,
+    reserve_snapshot: &SnapshotId,
+) -> OrganismStateAggregate {
     let host = StructureId::new(HOST).unwrap();
     let d3_instance = CapabilityInstanceState::new(
         d3_definition,
@@ -1468,19 +1479,23 @@ fn fixture_with_product_stock(include_lactate_product: bool) -> D1Fixture {
 }
 
 fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount: f64) -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false)
+    fixture_with_product_stock_and_atp_and_d5(include_lactate_product, atp_amount, false, false, false, false)
 }
 
 fn fixture_with_d5_precursors() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, true, true, false, false)
 }
 
 fn fixture_with_d4_d5_glutamate() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false)
+    fixture_with_product_stock_and_atp_and_d5(false, 1.0, true, false, false, false)
 }
 
 fn fixture_with_mixed_r6() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true)
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, false)
+}
+
+fn fixture_with_mixed_r6_and_d3() -> D1Fixture {
+    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, true)
 }
 
 fn fixture_with_product_stock_and_atp_and_d5(
@@ -1489,15 +1504,18 @@ fn fixture_with_product_stock_and_atp_and_d5(
     include_d5_glutamate: bool,
     seed_d5_precursors: bool,
     mixed_r6: bool,
+    include_d3: bool,
 ) -> D1Fixture {
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = d1_definition(&profile);
+    let d3_definition = d3_capability_definition(&profile);
     let d5_definition = d5_glutamate_capability_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d4_glutamate_capability_definition(&profile), d5_definition.clone(), d5_aspartate_capability_definition(&profile)]).unwrap()
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d3_definition.clone(), d4_glutamate_capability_definition(&profile), d5_definition.clone(), d5_aspartate_capability_definition(&profile)]).unwrap()
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
+                d3_transformation_definition(&profile),
                 d4_glutamate_uptake_definition(&profile),
                 d4_glutamine_uptake_definition(&profile),
                 r6_product_conversion_definition(&profile),
@@ -1537,8 +1555,14 @@ fn fixture_with_product_stock_and_atp_and_d5(
 
     // Founder registration is itself published through the same versioned
     // state boundary; the D1 proposal is evaluated against the resulting root.
+    let registered = SnapshotId::new("simulation:run:d1-public-entry:snapshot:1").unwrap();
     let mut candidate = state.runtime_state().clone();
-    let founder = if mixed_r6 {
+    let founder = if mixed_r6 && include_d3 {
+        founder_organism_with_d3_base(
+            founder_organism_with_mixed_r6(&profile, &definition),
+            &profile, &d3_definition, &registered,
+        )
+    } else if mixed_r6 {
         founder_organism_with_mixed_r6(&profile, &definition)
     } else if include_lactate_product {
         founder_organism_with_lactate_product(&profile, &definition)
@@ -1549,7 +1573,6 @@ fn fixture_with_product_stock_and_atp_and_d5(
     };
     candidate.register_organism(founder).unwrap();
     let basis = state.state_revision().clone();
-    let registered = SnapshotId::new("simulation:run:d1-public-entry:snapshot:1").unwrap();
     let mut bootstrap_request = request(
         "request:d1-founder-registration",
         "mvs.founder.initial_registration",
@@ -4074,10 +4097,10 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
 
 
 #[test]
-fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_unknown_remainder() {
+fn integrated_d1_d2_d3_pathway_preserves_unknown_mixed_r6_remainder() {
     // One run, one founder, one environment: D1 commits identified glucose into mixed R6,
     // then D2 consumes that exact identified substrate and leaves the unknown remainder untouched.
-    let mut fixture = fixture_with_mixed_r6();
+    let mut fixture = fixture_with_mixed_r6_and_d3();
     fixture.state.commit_d1_acquisition(
         &fixture.proposal,
         fixture.source_coordinate,
@@ -4097,7 +4120,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
         format!("{ORGANISM}/R6/{GLUCOSE}"),
         format!("{ORGANISM}/product-inventory/{LACTATE}"),
     );
-    let mut execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
+    let mut d2_execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
     let extent = AmountOfSubstanceMol::new(0.25).unwrap();
     let input_quantity = MaterialQuantity::Amount(extent);
     let output_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
@@ -4132,7 +4155,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
     let transaction = Transaction::new(
         TransactionId::new("transaction:integrated-d1-d2-fermentation").unwrap(),
         &request,
-        &execution,
+        &d2_execution,
         vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
         basis.as_str(),
         vec![
@@ -4156,7 +4179,7 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
         &proposal,
         resulting.clone(),
         &mut request,
-        &mut execution,
+        &mut d2_execution,
         transaction,
     ).unwrap();
 
@@ -4196,6 +4219,167 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
     assert_eq!(fixture.state.transactions().transactions().len(), 3);
     assert_eq!(
         request.latest_outcome(),
+        Some(crate::request::OperationRequestOutcome::Committed),
+    );
+
+ 
+    // D3 now exports the exact lactate produced by D2. The gradient
+    // observation is refreshed against the D2 result snapshot, while the
+    // unchanged finite energy reserve persists from founder registration.
+    let d3_profile = ProfileId::new(PROFILE).unwrap();
+    let d3_definition = d3_transformation_definition(&d3_profile);
+    let d3_contract = d3_contract(&d3_profile);
+    let d3_basis = fixture.state.state_revision().clone();
+    let d3_resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:4").unwrap();
+    let d3_gradient = D3ProtonElectrochemicalGradientState::new(
+        d3_profile.clone(),
+        d3_basis.clone(),
+        CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap(),
+        evidence(
+            &d3_profile, "J/mol", ParameterStatus::Approved, 20.0,
+        ),
+    ).unwrap();
+    let d3_extent = AmountOfSubstanceMol::new(0.5).unwrap();
+    let d3_quantity = MaterialQuantity::Amount(d3_extent);
+    let d3_lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let d3_proton = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+    ).unwrap();
+    let d3_request_id = OperationRequestId::new("request:integrated-d1-d2-d3-export").unwrap();
+    let d3_proposal = TransformationProposal::new_with_port_effects(
+        d3_request_id.clone(),
+        d3_definition.id().clone(),
+        d3_definition.version(),
+        d3_basis.clone(),
+        d3_quantity,
+        vec![
+            TransformationInputEffect::new(
+                "lactate-in", format!("{ORGANISM}/products"),
+                d3_lactate.clone(), d3_quantity,
+            ).unwrap(),
+            TransformationInputEffect::new(
+                "proton-in", format!("{ORGANISM}/cytosol"),
+                d3_proton.clone(), d3_quantity,
+            ).unwrap(),
+        ],
+        vec![
+            TransformationOutputEffect::new(
+                "lactate-out", PATCH, d3_lactate.clone(), d3_quantity,
+            ).unwrap(),
+            TransformationOutputEffect::new(
+                "proton-out", PATCH, d3_proton.clone(), d3_quantity,
+            ).unwrap(),
+        ],
+        Vec::new(), TransformationAtpEffect::neutral(),
+    ).unwrap();
+    let mut d3_operation_request = OperationRequest::new(
+        d3_request_id,
+        d3_definition.id().clone(),
+        d3_definition.version_label(),
+        OperationRequestOrigin::External {
+            context: "connected D1-D2-D3 mixed-resolution pathway regression".to_owned(),
+        },
+        vec![format!("{ORGANISM}/products"), format!("{ORGANISM}/cytosol")],
+        vec![PATCH.to_owned()],
+    ).unwrap();
+    let mut d3_execution = execution(
+        "execution:integrated-d1-d2-d3-export",
+        &d3_operation_request, &d3_basis,
+    );
+    let d3_transaction = Transaction::new(
+        TransactionId::new("transaction:integrated-d1-d2-d3-export").unwrap(),
+        &d3_operation_request,
+        &d3_execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+        ],
+        d3_basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-proton-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-lactate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-proton-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:D3-gradient-energy-debit").unwrap(),
+        ],
+        vec![
+            "conservation:D3-lactate".to_owned(),
+            "conservation:D3-proton".to_owned(),
+            "conservation:D3-gradient-work".to_owned(),
+        ],
+        d3_resulting.as_str(),
+        "evidence:integrated-D1-D2-D3-test",
+        "order:integrated-D1-D2-D3-test",
+    ).unwrap();
+
+    let d3_work = fixture.state.commit_d3_transformation(
+        &d3_proposal,
+        d3_resulting.clone(),
+        &OrganismId::new(ORGANISM).unwrap(),
+        &d3_contract,
+        &d3_gradient,
+        d3_extent,
+        &mut d3_operation_request,
+        &mut d3_execution,
+        d3_transaction,
+    ).unwrap();
+    assert_eq!(d3_work, EnergyJoule::new(10.0).unwrap());
+
+    let final_organism = &fixture.state.runtime_state().organisms()[0];
+    let final_r6 = final_organism.materials().resources()
+        .pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Mixed(final_mixed) = final_r6.contents() else {
+        panic!("D3 export must preserve mixed R6");
+    };
+    assert_eq!(final_mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(final_mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
+    assert_eq!(final_mixed.characterization(), crate::material::CompositionCharacterization::Partial);
+    assert_eq!(
+        final_organism.cytosol().unwrap().free_substrate_state(
+            &MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+        ).unwrap().amount().unwrap().value(),
+        0.375,
+    );
+    assert!(matches!(
+        final_organism.materials().product_inventory().contents(),
+        crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent,
+    ));
+    let crate::organism::OrganismProductInventoryContents::Present(final_solutes) =
+        final_organism.materials().cytosolic_solutes().contents() else {
+            panic!("D3 leaves the unexported cytosolic proton amount explicitly represented");
+        };
+    assert_eq!(final_solutes.len(), 1);
+    assert_eq!(
+        final_solutes[0].quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+    );
+    assert_eq!(
+        final_organism.materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+    );
+    assert_eq!(
+        final_organism.materials().d3_gradient_energy_reserve().unwrap().amount(),
+        EnergyJoule::new(90.0).unwrap(),
+    );
+    let final_patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        final_patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap()),
+    );
+    assert_eq!(
+        final_patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == "material:proton-equivalent").unwrap().quantity(),
+        d3_quantity,
+    );
+    assert_eq!(fixture.state.state_revision(), &d3_resulting);
+    assert_eq!(fixture.state.transactions().transactions().len(), 4);
+    assert_eq!(
+        d3_operation_request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
     );
 }

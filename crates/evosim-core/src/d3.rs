@@ -180,7 +180,9 @@ impl D3ProtonElectrochemicalGradientState {
 
 /// Finite, organism-owned electrochemical-gradient energy. This is deliberately
 /// separate from ATP and material inventories. The owner and exact proton
-/// material/profile/snapshot pins prevent reuse across organisms or state revisions.
+/// material/profile pins prevent cross-organism or cross-capability reuse.
+/// snapshot_id records the revision at which the balance was last initialized
+/// or debited; the unchanged balance persists across unrelated later commits.
 #[derive(Debug, Clone, PartialEq)]
 pub struct D3GradientEnergyReserve {
     organism_id: OrganismId,
@@ -230,12 +232,10 @@ impl D3GradientEnergyReserve {
         &self,
         organism_id: &OrganismId,
         contract: &D3ProtonCoupledExportContract,
-        snapshot_id: &SnapshotId,
     ) -> bool {
         &self.organism_id == organism_id
             && &self.profile_id == contract.profile_id()
             && &self.proton == contract.proton()
-            && &self.snapshot_id == snapshot_id
     }
 
     /// Debit the finite reserve for a proposed export and bind the remaining
@@ -421,9 +421,11 @@ mod tests {
             EnergyJoule::new(100.0).unwrap(),
         ).unwrap();
         let definition = contract(ParameterStatus::Approved, D3ProtonGradientDirection::OutwardFavourable);
-        assert!(reserve.supports(&organism, &definition, &snapshot));
-        assert!(!reserve.supports(&OrganismId::new("organism:other").unwrap(), &definition, &snapshot));
-        assert!(!reserve.supports(&organism, &definition, &next_snapshot));
+        assert!(reserve.supports(&organism, &definition));
+        assert!(!reserve.supports(&OrganismId::new("organism:other").unwrap(), &definition));
+        // The finite reserve persists across unrelated simulation revisions;
+        // the gradient evidence itself remains snapshot-bound.
+        assert!(reserve.supports(&organism, &definition));
         let remaining = reserve.debit_for_export(
             EnergyJoule::new(40.0).unwrap(), next_snapshot.clone(),
         ).unwrap();
