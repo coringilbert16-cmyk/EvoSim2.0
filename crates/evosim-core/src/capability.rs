@@ -1471,6 +1471,21 @@ mod tests {
             ),
             Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory),
         );
+
+        let excessive_volume = VolumeInterval::new(
+            VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.01).unwrap(),
+        ).unwrap();
+        let excessive_volume_state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            amount, excessive_volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        assert_eq!(
+            PatchBoundExternalFreeSubstrateInterval::new(
+                &patch, SnapshotId::new("state:external-interval").unwrap(), excessive_volume_state,
+            ),
+            Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch),
+        );
     }
 
     #[test]
