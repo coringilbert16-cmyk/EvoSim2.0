@@ -1538,3 +1538,28 @@ PR #19 adds per-output minimum-resolution requirements and runtime/evaluator che
 ### D1→D2 mixed-resolution pathway — 2026-12-08
 
 [PR #21](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/21) extends D1 acquisition into D2 fermentation using the same mixed R6 state. D2 consumes only 0.25 mol identified glucose, credits 0.5 mol lactate and ATP, preserves the 1 kg unknown remainder/evidence, and updates cytosolic glucose to the remaining 0.375 mol. PR CI [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust and GUI; post-merge CI pending. This is an end-to-end D1→D2 proof, not aggregate-substrate fermentation.
+
+
+## D4/D5 source-path status correction and next M1 gate — 2026-12-08
+
+A source audit of the current implementation branch found that D4 and D5 were already implemented beyond the prior adaptive-resolution handoff's stated next action:
+
+- `d4_source.rs` provides demand-bound exact material/version matching against finite aqueous phase stock, retaining unmet demand explicitly and authorizing only amounts within the matched deficit.
+- `SimulationState::commit_d4_aqueous_acquisition` validates the exact aqueous source → acquired-material identity transfer, run-pinned transformation/capability, exact accepted substrate, ATP effect and shared atomic commit.
+- Public integration test `public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run` commits D4 finite L-glutamate uptake with ATP debit, then consumes that exact acquired material through D5 MurI to produce D-glutamate, with material/ATP assertions.
+- Public test `public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically` proves a second D4 source/material path and ATP debit.
+- D5 L-glutamate→D-glutamate and L-aspartate→D-aspartate conversions have separate public atomic tests.
+
+**Important boundary:** These D4/D5 proofs are ordinary exact-material transaction paths. They do not yet prove D4/D5 interoperability with mixed-resolution R1–R10 pools. D1→D2→D3 remains the only connected mixed-R6 end-to-end proof. Do not count the D4/D5 tests as completion of the adaptive-resolution D1–D8 migration.
+
+### Correct next M1 work
+
+The next biological-pathway gate is **D6 Gate 1: profile-owned target choice and exact material-identity closure**, not another generic transaction scaffold and not a speculative MurC–MurF implementation.
+
+BCC141 and `M1-D6-PEPTIDOGLYCAN-PRECURSOR-IMPLEMENTATION-BOUNDARY.md` explicitly block executable D6 chemistry until the selected profile's exact species, ionic/protonation convention, PG chemotype (mDAP vs L-lysine or other evidenced branch), complete precursor/cofactor identities, and route dependencies are closed. Existing Glm species/catalog and four Glm reaction declarations are useful partial assets, but the D1 test catalog's glutamate/glutamine/aspartate entries remain test-only and cannot be promoted to production identities.
+
+D7 structure incorporation and D8 maintenance remain downstream of a complete, owned D6 precursor and its membrane/carrier/translocation route. D8's process-operation traceability primitive is not a biological maintenance cycle.
+
+**Adaptive-resolution status:** D1→D2→D3 is proven through mixed R6. D4/D5 have exact-material atomic pathways but no mixed-resolution R1–R10 migration proof. D6/D7/D8 adaptive migration remains open. Aggregate-native effects/ledgers, Glm mixed-resolution stress testing and population scaling remain open.
+
+**Next action:** close the profile decision/evidence boundary for the first D6 target and exact source/material manifest. Do not create executable chemistry, seed hidden UDP-MurNAc, infer ATP costs or choose mDAP/lysine without explicit profile evidence. Once Gate 1 closes, implement the first fully balanced D6 reaction as a connected transaction and migrate it into adaptive-resolution contracts.
