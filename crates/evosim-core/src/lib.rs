@@ -294,6 +294,7 @@ pub struct SimulationConfig<P> {
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
     adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
+    state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
 }
 
 impl<P: RunParameterSet + Clone> SimulationConfig<P> {
@@ -317,6 +318,7 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
             profile_catalog: None,
             material_catalog: None,
             adaptive_resolution_policy: None,
+            state_resolution_policy_override: None,
         })
     }
 
@@ -363,6 +365,16 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
     pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
         self.adaptive_resolution_policy
     }
+
+    /// Retain a state-level override that applies to every process in this run
+    /// unless a process supplies a further narrowing override.
+    pub fn with_state_resolution_policy_override(
+        mut self,
+        policy_override: AdaptiveResolutionPolicyOverride,
+    ) -> Self {
+        self.state_resolution_policy_override = Some(policy_override);
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -374,6 +386,7 @@ pub struct SimulationState<P> {
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
     adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
+    state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -390,6 +403,7 @@ impl<P: Clone> SimulationState<P> {
             profile_catalog: config.profile_catalog,
             material_catalog: config.material_catalog,
             adaptive_resolution_policy: config.adaptive_resolution_policy,
+            state_resolution_policy_override: config.state_resolution_policy_override,
             runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
@@ -434,12 +448,11 @@ impl<P: Clone> SimulationState<P> {
     /// but cannot widen the run's bounds or re-enable a disabled transition.
     pub fn resolve_adaptive_resolution_policy(
         &self,
-        state_override: Option<AdaptiveResolutionPolicyOverride>,
         process_override: Option<AdaptiveResolutionPolicyOverride>,
     ) -> Result<AdaptiveResolutionPolicy, SimulationError> {
         let mut effective = self.adaptive_resolution_policy
             .ok_or(SimulationError::AdaptiveResolutionPolicyNotConfigured)?;
-        if let Some(state_override) = state_override {
+        if let Some(state_override) = self.state_resolution_policy_override {
             effective = state_override.apply_to(effective)
                 .map_err(SimulationError::InvalidAdaptiveResolutionPolicy)?;
         }
@@ -448,6 +461,15 @@ impl<P: Clone> SimulationState<P> {
                 .map_err(SimulationError::InvalidAdaptiveResolutionPolicy)?;
         }
         Ok(effective)
+    }
+
+    /// Resolve the retained run and state policies with the override attached
+    /// to this exact process invocation.
+    pub fn resolve_adaptive_resolution_policy_for_process(
+        &self,
+        process: &execution::ProcessExecution,
+    ) -> Result<AdaptiveResolutionPolicy, SimulationError> {
+        self.resolve_adaptive_resolution_policy(process.adaptive_resolution_policy_override())
     }
 
     /// Stage an aggregate chemical effect using only this run's retained
@@ -1569,6 +1591,7 @@ impl<P: Clone> SimulationState<P> {
             profile_catalog: self.profile_catalog.clone(),
             material_catalog: self.material_catalog.clone(),
             adaptive_resolution_policy: self.adaptive_resolution_policy,
+            state_resolution_policy_override: self.state_resolution_policy_override,
             runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
@@ -1619,6 +1642,7 @@ impl<P: Clone> SimulationState<P> {
             profile_catalog: snapshot.profile_catalog,
             material_catalog: snapshot.material_catalog,
             adaptive_resolution_policy: snapshot.adaptive_resolution_policy,
+            state_resolution_policy_override: snapshot.state_resolution_policy_override,
             runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
@@ -1634,6 +1658,7 @@ pub struct SimulationSnapshot<P> {
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
     adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
+    state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -1657,6 +1682,9 @@ impl<P> SimulationSnapshot<P> {
 
     pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
         self.adaptive_resolution_policy
+    }
+    pub const fn state_resolution_policy_override(&self) -> Option<AdaptiveResolutionPolicyOverride> {
+        self.state_resolution_policy_override
     }
 
     pub fn world(&self) -> &World {
@@ -2375,32 +2403,33 @@ mod tests {
             true,
             true,
         ).unwrap();
+        let state_override = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial);
         let config = SimulationConfig::new(
             RunId::new("adaptive-policy-override-test").unwrap(),
             7,
             &environment,
-        ).unwrap().with_adaptive_resolution_policy(run_policy);
+        ).unwrap()
+            .with_adaptive_resolution_policy(run_policy)
+            .with_state_resolution_policy_override(state_override);
         let state = SimulationState::initialize(config);
 
         assert_eq!(state.adaptive_resolution_policy(), Some(run_policy));
         let restored = SimulationState::restore(state.snapshot()).unwrap();
         assert_eq!(restored.adaptive_resolution_policy(), Some(run_policy));
         assert_eq!(
-            restored.resolve_adaptive_resolution_policy(None, None),
-            Ok(run_policy),
+            restored.resolve_adaptive_resolution_policy(None),
+            Ok(state_override.apply_to(run_policy).unwrap()),
         );
         assert_eq!(
-            state.resolve_adaptive_resolution_policy(None, None),
-            Ok(run_policy),
+            state.resolve_adaptive_resolution_policy(None),
+            Ok(state_override.apply_to(run_policy).unwrap()),
         );
 
-        let state_override = AdaptiveResolutionPolicyOverride::new()
-            .with_maximum_level(ResolutionLevel::IdentifiedMaterial);
         let process_override = AdaptiveResolutionPolicyOverride::new()
             .with_default_level(ResolutionLevel::FunctionalSubpool)
             .with_refinement_enabled(false);
         let effective = state.resolve_adaptive_resolution_policy(
-            Some(state_override),
             Some(process_override),
         ).unwrap();
         assert_eq!(effective.maximum_level(), ResolutionLevel::IdentifiedMaterial);
@@ -2410,7 +2439,7 @@ mod tests {
         let widening = AdaptiveResolutionPolicyOverride::new()
             .with_maximum_level(ResolutionLevel::DetailedChemicalSpecies);
         assert_eq!(
-            state.resolve_adaptive_resolution_policy(Some(state_override), Some(widening)),
+            state.resolve_adaptive_resolution_policy(Some(widening)),
             Err(SimulationError::InvalidAdaptiveResolutionPolicy(
                 ResolutionPolicyError::OverrideWidensParent,
             )),
@@ -2427,7 +2456,7 @@ mod tests {
         ).unwrap();
         let state = SimulationState::initialize(config);
         assert_eq!(
-            state.resolve_adaptive_resolution_policy(None, None),
+            state.resolve_adaptive_resolution_policy(None),
             Err(SimulationError::AdaptiveResolutionPolicyNotConfigured),
         );
     }
