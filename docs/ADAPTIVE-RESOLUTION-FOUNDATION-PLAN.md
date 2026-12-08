@@ -808,3 +808,16 @@ This is accepted only as an ownership-redistribution effect. It is not chemical 
 Post-merge CI run 48158654609 was started on merge commit `9113c4cd854d4d21a353a6a38c916661a6c20cbb` and was still in progress at this update. Do not record post-merge validation as passed until the run completes successfully.
 
 **Next:** continue Issue #31 by specifying and implementing the reusable aggregate transformation contract beyond partitioning. Keep operation kinds separate where their accounting or proof obligations differ. Then complete the remaining ARF-2/3 gaps, run Glm only after those gates close, and proceed to the remaining pathway and scaling work in dependency order.
+
+
+### BCC161 post-merge validation — passed
+
+Post-merge GitHub Actions run [48158654609](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48158654609) completed successfully on merge commit `9113c4cd854d4d21a353a6a38c916661a6c20cbb`. The accepted partition slice is merged and validated on the foundation branch. This does not close the broader Issue #31 contract or unblock Glm/M1.
+
+### Aggregate-effect source audit — next design boundary
+
+The existing exact-material transformation engine already has profile-scoped definitions, typed input/output ports, independent output kinds (including product, intermediate, coproduct, residual and waste), constituent-balance validation, ATP effects, phase-volume effects, resolution requirements, isolated candidate staging, and a shared atomic transaction coordinator. These mechanisms should be reused rather than duplicated.
+
+The gap is at the aggregate boundary: current transformation proposals carry exact `MaterialQuantity` effects and material references; default input/output resolution requirements demand identified material; the constituent-balanced validator requires a retained material catalog and validates identified constituent ledgers. Runtime staging applies exact material debits/credits and ATP/phase-volume effects on a clone. Transaction records have typed payloads for bounded whole-pool transfer, aggregate partition and phase-volume effects, but no general typed aggregate chemical disposition ledger binding aggregate input/output intervals, unresolved remainders, correlated composition, coproduct/residual outputs and energy/cofactor side effects to one operation-specific proof.
+
+**Design decision for the next increment:** preserve the current exact-material pathway and commit path. Add a separate, profile-owned aggregate-effect contract/ledger only for operations whose effect can be proven across the complete represented feasible set. It must specify supported quantity basis, source/destination owners, composition evidence, joint-bound transformation, explicit material dispositions, separate energy/cofactor effects, phase-volume disposition, and fail-closed behavior. It must not infer constituent identity or turn marginal maxima into independently spendable quantities. The first chemistry-capable aggregate effect should be a simple, fully specified operation selected from existing profile chemistry only after its stoichiometry and all outputs are evidenced; do not guess a pathway.
