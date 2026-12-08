@@ -12,9 +12,8 @@
 use std::{cmp::Ordering, collections::{BTreeMap, HashSet}};
 
 use crate::{
-    material::{
-        ElementalMassComposition, MaterialCatalog, MaterialComposition,
-    },
+    identity::{CatalogVersionId, MaterialDefinitionId},
+    material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
     organism::MaterialDefinitionReference,
     quantity::{MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence},
@@ -229,7 +228,7 @@ pub fn verify_aggregate_feasible_set(
             .ok_or(AggregateFeasibleSetError::MissingConstituentRule)?;
 
         let source_elements = elemental_mass_fractions(catalog, &source)?;
-        verify_elemental_conservation(catalog, rule, source_elements)?;
+        verify_elemental_conservation(catalog, rule, &source_elements)?;
 
         let coefficients: Vec<f64> = composition.constituents().iter().map(|candidate| {
             if candidate.material_id() == source.material_id()
