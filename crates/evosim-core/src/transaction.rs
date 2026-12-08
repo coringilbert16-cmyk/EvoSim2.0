@@ -10,6 +10,7 @@ use std::fmt;
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
+use crate::quantity::MaterialQuantityInterval;
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
 use crate::transformation::{TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect};
@@ -154,6 +155,80 @@ impl BoundedQuantitySnapshot {
     }
 }
 
+/// Typed evidence for a two-destination aggregate partition. The record
+/// captures owner references, common source interval and exact complementary
+/// fractions. It is not a substitute for candidate-state owner validation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregatePartitionRecord {
+    partition_id: String,
+    source_owner_reference: String,
+    first_destination_owner_reference: String,
+    second_destination_owner_reference: String,
+    source_total: MaterialQuantityInterval,
+    first_total: MaterialQuantityInterval,
+    second_total: MaterialQuantityInterval,
+    first_fraction: f64,
+    second_fraction: f64,
+}
+
+impl AggregatePartitionRecord {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        partition_id: impl Into<String>,
+        source_owner_reference: impl Into<String>,
+        first_destination_owner_reference: impl Into<String>,
+        second_destination_owner_reference: impl Into<String>,
+        source_total: MaterialQuantityInterval,
+        first_total: MaterialQuantityInterval,
+        second_total: MaterialQuantityInterval,
+        first_fraction: f64,
+        second_fraction: f64,
+    ) -> Result<Self, TransactionError> {
+        let partition_id = partition_id.into();
+        let source_owner_reference = source_owner_reference.into();
+        let first_destination_owner_reference = first_destination_owner_reference.into();
+        let second_destination_owner_reference = second_destination_owner_reference.into();
+        if [partition_id.as_str(), source_owner_reference.as_str(),
+            first_destination_owner_reference.as_str(), second_destination_owner_reference.as_str()]
+            .iter().any(|value| value.trim().is_empty())
+            || source_owner_reference == first_destination_owner_reference
+            || source_owner_reference == second_destination_owner_reference
+            || first_destination_owner_reference == second_destination_owner_reference
+            || !first_fraction.is_finite() || !second_fraction.is_finite()
+            || first_fraction <= 0.0 || second_fraction <= 0.0
+            || first_fraction >= 1.0 || second_fraction >= 1.0
+            || first_fraction + second_fraction != 1.0
+        {
+            return Err(TransactionError::InvalidAggregatePartitionRecord);
+        }
+        let expected_first = source_total.checked_scale_fraction_interval(first_fraction, first_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        let expected_second = source_total.checked_scale_fraction_interval(second_fraction, second_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        if first_total != expected_first || second_total != expected_second
+            || first_total.checked_add(second_total)
+                .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)? != source_total
+        {
+            return Err(TransactionError::InvalidAggregatePartitionRecord);
+        }
+        Ok(Self {
+            partition_id, source_owner_reference, first_destination_owner_reference,
+            second_destination_owner_reference, source_total, first_total, second_total,
+            first_fraction, second_fraction,
+        })
+    }
+
+    pub fn partition_id(&self) -> &str { &self.partition_id }
+    pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
+    pub fn first_destination_owner_reference(&self) -> &str { &self.first_destination_owner_reference }
+    pub fn second_destination_owner_reference(&self) -> &str { &self.second_destination_owner_reference }
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub const fn first_total(&self) -> MaterialQuantityInterval { self.first_total }
+    pub const fn second_total(&self) -> MaterialQuantityInterval { self.second_total }
+    pub const fn first_fraction(&self) -> f64 { self.first_fraction }
+    pub const fn second_fraction(&self) -> f64 { self.second_fraction }
+}
+
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
 /// Floating values are retained by their exact IEEE-754 bit patterns so the
 /// transaction registry can continue to provide Eq semantics without rounding.
@@ -245,6 +320,7 @@ pub struct Transaction {
     commit_order_reference: String,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
     bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
+    aggregate_partition: Option<AggregatePartitionRecord>,
 }
 
 impl Transaction {
@@ -293,6 +369,7 @@ impl Transaction {
             commit_order_reference,
             phase_volume_effects: Vec::new(),
             bounded_pool_transfer: None,
+            aggregate_partition: None,
         })
     }
 
@@ -314,6 +391,14 @@ impl Transaction {
     pub fn commit_order_reference(&self) -> &str { &self.commit_order_reference }
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
     pub fn bounded_pool_transfer(&self) -> Option<&BoundedPoolTransferRecord> { self.bounded_pool_transfer.as_ref() }
+    pub fn aggregate_partition(&self) -> Option<&AggregatePartitionRecord> { self.aggregate_partition.as_ref() }
+    pub fn with_aggregate_partition(mut self, record: AggregatePartitionRecord) -> Self {
+        self.aggregate_partition = Some(record);
+        self
+    }
+    pub fn matches_aggregate_partition(&self, record: &AggregatePartitionRecord) -> bool {
+        self.aggregate_partition.as_ref() == Some(record)
+    }
     pub fn with_bounded_pool_transfer(mut self, record: BoundedPoolTransferRecord) -> Self {
         self.bounded_pool_transfer = Some(record);
         self
@@ -406,7 +491,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -420,7 +505,22 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
+    }
+
+    /// Internal entry point for the aggregate-partition coordinator. A
+    /// transaction carrying aggregate partition evidence cannot use ordinary
+    /// commit; only the specialized coordinator may publish it.
+    pub(crate) fn commit_aggregate_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -433,7 +533,11 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
+        allow_aggregate_partition: bool,
     ) -> Result<(), AtomicCommitError> {
+        if transaction.aggregate_partition().is_some() && !allow_aggregate_partition {
+            return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
@@ -532,6 +636,7 @@ pub enum TransactionError {
     DuplicateTransactionId,
     RequestAlreadyCommitted,
     InvalidBoundedPoolTransferRecord,
+    InvalidAggregatePartitionRecord,
 }
 
 impl fmt::Display for TransactionError {
@@ -543,6 +648,7 @@ impl fmt::Display for TransactionError {
             Self::DuplicateTransactionId => f.write_str("transaction identity already exists in this registry"),
             Self::RequestAlreadyCommitted => f.write_str("OperationRequest already has a successful transaction in this registry"),
             Self::InvalidBoundedPoolTransferRecord => f.write_str("bounded-pool transfer record has invalid owner, resource, or accounting references"),
+            Self::InvalidAggregatePartitionRecord => f.write_str("aggregate partition record has invalid owners, fractions, or non-conservative destination intervals"),
         }
     }
 }
