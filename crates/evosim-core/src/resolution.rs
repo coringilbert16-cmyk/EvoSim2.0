@@ -717,8 +717,9 @@ mod tests {
     fn bounded_composition_enforces_joint_feasibility_and_derives_unknown_remainder() {
         let (catalog, a, b) = catalog();
         let partial = bounded_composition(&a, &b);
-        assert_eq!(partial.unresolved_remainder_fraction().unwrap().minimum(), 0.1);
-        assert_eq!(partial.unresolved_remainder_fraction().unwrap().maximum(), 0.5);
+        let remainder_fraction = partial.unresolved_remainder_fraction().unwrap();
+        assert!((remainder_fraction.minimum() - 0.1).abs() < 1e-12);
+        assert!((remainder_fraction.maximum() - 0.5).abs() < 1e-12);
 
         let impossible_complete = BoundedComposition::new(
             CompositionCharacterization::Complete,
@@ -759,8 +760,10 @@ mod tests {
         assert_eq!(proposal.allocations()[0].quantity().maximum(), MaterialQuantity::Mass(MassKg::new(4.0).unwrap()));
         assert_eq!(proposal.allocations()[1].quantity().minimum(), MaterialQuantity::Mass(MassKg::new(3.0).unwrap()));
         assert_eq!(proposal.allocations()[1].quantity().maximum(), MaterialQuantity::Mass(MassKg::new(5.0).unwrap()));
-        assert_eq!(proposal.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
-        assert_eq!(proposal.unresolved_remainder().maximum(), MaterialQuantity::Mass(MassKg::new(5.0).unwrap()));
+        let MaterialQuantity::Mass(remainder_min) = proposal.unresolved_remainder().minimum() else { panic!("mass interval expected"); };
+        let MaterialQuantity::Mass(remainder_max) = proposal.unresolved_remainder().maximum() else { panic!("mass interval expected"); };
+        assert!((remainder_min.value() - 1.0).abs() < 1e-12);
+        assert!((remainder_max.value() - 5.0).abs() < 1e-12);
         assert_eq!(proposal.characterization(), CompositionCharacterization::Partial);
     }
 
