@@ -2786,6 +2786,79 @@ mod tests {
     }
 
     #[test]
+    fn acquired_material_partial_refinement_and_coarsening_preserve_unknown_remainder() {
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Partial,
+        );
+        let base = organism(ResourcePoolContents::ExplicitlyAbsent);
+        let acquired = AcquiredMaterialInventory::new(
+            AcquiredMaterialContents::Adaptive(adaptive),
+        ).unwrap();
+        let materials = base.materials().with_acquired_material(acquired).unwrap();
+        let founder = base.with_materials(materials).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(founder).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+
+        let refined = runtime.stage_adaptive_acquired_material_refinement(
+            &organism_id, adaptive_policy(), &catalog,
+        ).unwrap();
+        let contents = runtime.organisms()[0].materials().acquired_material().contents();
+        let AcquiredMaterialContents::Mixed(mixed) = contents else {
+            panic!("partial acquired aggregate must refine to a mixed owner");
+        };
+        assert_eq!(mixed.identified().len(), 2);
+        assert_eq!(mixed.identified()[0].material_id(), &a);
+        assert_eq!(mixed.identified()[1].material_id(), &b);
+        assert_eq!(mixed.unresolved_remainder(), MassKg::new(2.5).unwrap());
+        assert_eq!(mixed.total_quantity().unwrap(), refined.source_total());
+
+        let coarsened = runtime.stage_mixed_acquired_material_coarsening(
+            &organism_id, adaptive_policy(),
+        ).unwrap();
+        let AcquiredMaterialContents::Adaptive(aggregate) =
+            runtime.organisms()[0].materials().acquired_material().contents() else {
+                panic!("coarsening restores the acquired aggregate");
+            };
+        assert_eq!(aggregate.total_quantity(), refined.source_total());
+        assert_eq!(
+            aggregate.composition().unwrap().composition().characterization(),
+            crate::material::CompositionCharacterization::Partial,
+        );
+        assert_eq!(coarsened.source_total(), refined.source_total());
+    }
+
+    #[test]
+    fn versioned_acquired_material_refinement_candidate_is_revision_bound_and_non_mutating() {
+        let (adaptive, catalog, _, _) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Partial,
+        );
+        let base = organism(ResourcePoolContents::ExplicitlyAbsent);
+        let acquired = AcquiredMaterialInventory::new(
+            AcquiredMaterialContents::Adaptive(adaptive),
+        ).unwrap();
+        let founder = base.with_materials(
+            base.materials().with_acquired_material(acquired).unwrap(),
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(founder).unwrap();
+        let basis = SnapshotId::new("snapshot:acquired-refinement-basis").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime.clone());
+        let candidate = versioned.stage_adaptive_acquired_material_refinement_candidate(
+            &basis, &OrganismId::new("organism:1").unwrap(), adaptive_policy(), &catalog,
+        ).unwrap();
+        assert_eq!(versioned.value(), &runtime);
+        assert_ne!(candidate, runtime);
+        assert_eq!(
+            versioned.stage_adaptive_acquired_material_refinement_candidate(
+                &SnapshotId::new("snapshot:stale-acquired-refinement").unwrap(),
+                &OrganismId::new("organism:1").unwrap(), adaptive_policy(), &catalog,
+            ),
+            Err(RuntimeStateError::StaleSnapshot),
+        );
+    }
+
+    #[test]
     fn versioned_mixed_pool_coarsening_candidate_is_revision_bound_and_non_mutating() {
         let (adaptive, catalog, _, _) = adaptive_pool_fixture(
             crate::material::CompositionCharacterization::Partial,
