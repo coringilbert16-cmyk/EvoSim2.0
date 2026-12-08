@@ -520,6 +520,15 @@ mod tests {
         BoundedMixedResolutionPool::from_refinement_proposal(refined).unwrap().coarsen_to_aggregate()
     }
 
+    fn partition_definition() -> AggregatePartitionDefinition {
+        use crate::identity::{ProfileId, TransformationDefinitionId};
+        AggregatePartitionDefinition::new(
+            TransformationDefinitionId::new("transform:aggregate-partition").unwrap(),
+            "v1",
+            ProfileId::new("profile:aggregate-test").unwrap(),
+        ).unwrap()
+    }
+
     fn partition_request() -> OperationRequest {
         use crate::identity::{OperationRequestId, TransformationDefinitionId};
         use crate::request::OperationRequestOrigin;
@@ -567,8 +576,8 @@ mod tests {
     fn versioned_owner_candidate_commits_both_partition_destinations_once() {
         use crate::identity::OperationExecutionId;
         let source = bounded_aggregate_fixture();
-        let proposal = AggregatePartitionProposal::from_aggregate(
-            &source, AggregatePartitionId::new("partition:atomic-01").unwrap(), 0.25,
+        let proposal = AggregatePartitionProposal::for_definition(
+            &source, AggregatePartitionId::new("partition:atomic-01").unwrap(), 0.25, partition_definition(),
         ).unwrap();
         let owners = AggregatePoolOwnerRegistry::new(vec![
             AggregatePoolOwner::new("inventory:source", source).unwrap(),
@@ -623,8 +632,8 @@ mod tests {
     fn aggregate_partition_transaction_mismatch_rolls_back_every_owner_and_record() {
         use crate::identity::OperationExecutionId;
         let source = bounded_aggregate_fixture();
-        let proposal = AggregatePartitionProposal::from_aggregate(
-            &source, AggregatePartitionId::new("partition:atomic-02").unwrap(), 0.5,
+        let proposal = AggregatePartitionProposal::for_definition(
+            &source, AggregatePartitionId::new("partition:atomic-02").unwrap(), 0.5, partition_definition(),
         ).unwrap();
         let owners = AggregatePoolOwnerRegistry::new(vec![
             AggregatePoolOwner::new("inventory:source", source).unwrap(),
@@ -664,10 +673,11 @@ mod tests {
     #[test]
     fn transaction_record_retains_shared_partition_lineage_and_two_owners() {
         let source = bounded_aggregate_fixture();
-        let proposal = AggregatePartitionProposal::from_aggregate(
+        let proposal = AggregatePartitionProposal::for_definition(
             &source,
             AggregatePartitionId::new("partition:test-01").unwrap(),
             0.25,
+            partition_definition(),
         ).unwrap();
         let record = crate::transaction::AggregatePartitionRecord::new(
             "inventory:source",
@@ -688,10 +698,11 @@ mod tests {
     #[test]
     fn transaction_record_rejects_duplicate_destination_owner() {
         let source = bounded_aggregate_fixture();
-        let proposal = AggregatePartitionProposal::from_aggregate(
+        let proposal = AggregatePartitionProposal::for_definition(
             &source,
             AggregatePartitionId::new("partition:test-02").unwrap(),
             0.5,
+            partition_definition(),
         ).unwrap();
         assert_eq!(
             crate::transaction::AggregatePartitionRecord::new(
