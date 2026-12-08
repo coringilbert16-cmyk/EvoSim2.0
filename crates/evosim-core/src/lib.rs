@@ -443,6 +443,7 @@ impl<P: Clone> SimulationState<P> {
 
     /// Commit an indivisible whole aggregate-pool ownership transfer through
     /// the shared transaction coordinator. No partial aggregate debit is allowed.
+    #[allow(clippy::too_many_arguments)]
     pub fn commit_adaptive_resource_pool_transfer(
         &mut self,
         expected_basis: &SnapshotId,
