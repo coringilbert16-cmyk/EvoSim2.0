@@ -865,6 +865,9 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
         return blocked(D1EvaluationReason::InternalSourceMismatch);
     }
     if let Some(activity_bounds) = context.chemical_activity_interval {
+        if context.chemical_activity.is_some() {
+            return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+        }
         if !activity_bounds.is_resolved()
             || !activity_bounds.external_activity().is_execution_ready()
             || !activity_bounds.internal_activity().is_execution_ready()
