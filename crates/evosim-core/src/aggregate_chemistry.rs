@@ -9,9 +9,7 @@
 use crate::{
     identity::{ProfileId, TransformationDefinitionId},
     organism::MaterialDefinitionReference,
-    quantity::{
-        EnergyJoule, MaterialQuantity, MaterialQuantityInterval,
-    },
+    quantity::{EnergyJoule, MaterialQuantityInterval},
     transformation::{
         TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect,
     },
