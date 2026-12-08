@@ -1765,3 +1765,8 @@ Added an optional run-level adaptive policy pin to `SimulationConfig`/`Simulatio
 ## Adaptive-resolution checkpoint — state/process policy ownership (2026-12-08)
 
 Added retained state-level overrides to `SimulationConfig`/`SimulationState` and process-level overrides to `ProcessExecution`. `SimulationState::resolve_adaptive_resolution_policy_for_process` now applies the run pin, then the state override, then the exact process invocation override; every child layer can only narrow bounds or disable transitions. The state override survives snapshot schema v3. Exact code head `87a89803e5a866d807d0507c716184c944f03bb9` passed CI [48182669278](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182669278). Still open: migrate all adaptive operations to consume the resolver and persist/recover process execution history.
+
+
+## Adaptive-resolution checkpoint — policy-enforced candidate entry points (2026-12-08)
+
+Added SimulationState candidate APIs for bounded refinement, identified refinement, mixed-pool coarsening and identified-pool coarsening. These APIs require the exact ProcessExecution and resolve run/state/process policy before calling existing snapshot-pinned candidate staging. The missing-run-policy regression rejects staging before touching runtime state. Exact code head `a4659c5df16c0232d7807817c3db13cb3145693a` passed CI [48183221184](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183221184), Rust fmt/Clippy/workspace tests and GUI typecheck/build. Remaining: migrate all production adaptive-operation call sites, persist/recover process history, and complete semantic/quantity-basis coverage.
