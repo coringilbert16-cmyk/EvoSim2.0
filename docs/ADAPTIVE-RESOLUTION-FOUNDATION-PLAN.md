@@ -528,3 +528,19 @@ PR #24 implements the first runtime-owned bounded-pool slice:
 
 **Scope limit:** this is a bounded state-ownership and whole-pool R-category transfer proof. It is not yet a dedicated bounded-transfer transaction ledger record, cross-organism ownership transfer, or interval-valued chemical conversion. The next increment must bind this candidate operation to a typed transfer transaction record and commit it with stale-state rejection and all-or-none request/execution/history publication. Do not loosen material-specific transformation guards.
 
+
+
+## BCC155 — bounded transfer transaction audit (2026-12-08)
+
+The source audit distinguishes candidate staging from transaction-complete publication:
+
+- `SimulationRuntimeState::stage_bounded_resource_pool_transfer` moves the complete bounded pool on a clone and preserves total/allocation intervals, unresolved remainder, evidence, characterization and joint composition.
+- The revision-pinned candidate builder rejects a stale basis before staging.
+- The existing `VersionedState::commit` is the single atomic coordinator for candidate state, request outcome, execution event and transaction registry. It stages fallible updates before publication.
+- The missing link is a typed bounded-transfer payload in `Transaction`. Current state-change and conservation references are generic strings and are not independently tied to the actual source/destination pool operation. Therefore generic atomic commit alone does not prove that a bounded transfer was recorded accurately.
+
+**Status correction:** bounded R-pool ownership and candidate transfer are implemented; typed bounded-transfer transaction and specialized commit validation remain open. Do not mark BCC154's transaction acceptance criteria complete.
+
+**BCC155 implementation requirements:** embed an immutable typed record in `Transaction`; preserve exact floating-point values as bit patterns; retain source/destination owner categories, source-total interval, exact constituent IDs/versions and quantity intervals, fraction bounds and joint composition, unresolved remainder, characterization and evidence. Validate its binding to commit scope, state-change/conservation references, basis and result. Add a specialized `SimulationState` entry point that stages the revision-pinned candidate and delegates publication exclusively to `VersionedState::commit`. Test stale/duplicate/wrong-owner/occupied-destination/missing-reference failures and all-or-none history publication, plus exactly one successful record with exact joint-state preservation.
+
+D4/D5 mixed-resolution migration remains downstream of this transaction proof. Do not expand organism-specific chemistry in this phase.
