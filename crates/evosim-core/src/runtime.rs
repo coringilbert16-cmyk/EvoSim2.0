@@ -8,6 +8,7 @@
 use std::fmt;
 
 use crate::{
+    aggregate_chemistry::VerifiedAggregateChemicalEffect,
     d3::{D3ContractError, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
@@ -62,6 +63,27 @@ pub enum ResolvedTransformationOwner<'a> {
 pub struct ResolvedTransformationEffectOwners<'a> {
     pub inputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
     pub outputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+}
+
+/// Authoritative runtime owners resolved for every material port in a
+/// proof-bound aggregate chemical effect. Resolution is read-only; it does
+/// not stage inventory changes or authorize the operation definition.
+#[derive(Debug, Clone)]
+pub struct ResolvedAggregateChemicalEffectOwners<'a> {
+    pub inputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+    pub outputs: Vec<(String, ResolvedTransformationOwner<'a>)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateChemicalEffectResolutionError {
+    MissingAccountingLocation,
+    Owner(TransformationOwnerResolutionError),
+}
+
+impl From<TransformationOwnerResolutionError> for AggregateChemicalEffectResolutionError {
+    fn from(error: TransformationOwnerResolutionError) -> Self {
+        Self::Owner(error)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -222,6 +244,33 @@ impl SimulationRuntimeState {
                 Ok(ResolvedTransformationOwner::Structure { organism, structure })
             }
         }
+    }
+
+    /// Resolve every proof-bound aggregate material port to its declared
+    /// owner class in this exact candidate runtime. This is deliberately
+    /// read-only: inventory validation and staging remain separate steps.
+    pub fn resolve_aggregate_chemical_effect_owners<'a>(
+        &'a self,
+        effect: &VerifiedAggregateChemicalEffect,
+    ) -> Result<ResolvedAggregateChemicalEffectOwners<'a>, AggregateChemicalEffectResolutionError> {
+        let proposal = effect.proposal();
+        let mut inputs = Vec::with_capacity(proposal.inputs().len());
+        for input in proposal.inputs() {
+            let location = input.accounting_location()
+                .ok_or(AggregateChemicalEffectResolutionError::MissingAccountingLocation)?;
+            let owner = self.resolve_transformation_owner(location, input.owner_ref())?;
+            inputs.push((input.port_id().to_owned(), owner));
+        }
+
+        let mut outputs = Vec::with_capacity(proposal.outputs().len());
+        for output in proposal.outputs() {
+            let location = output.accounting_location()
+                .ok_or(AggregateChemicalEffectResolutionError::MissingAccountingLocation)?;
+            let owner = self.resolve_transformation_owner(location, output.owner_ref())?;
+            outputs.push((output.port_id().to_owned(), owner));
+        }
+
+        Ok(ResolvedAggregateChemicalEffectOwners { inputs, outputs })
     }
 
     /// Resolve every independent proposal effect through its matching
