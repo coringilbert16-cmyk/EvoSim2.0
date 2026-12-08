@@ -2319,24 +2319,31 @@ mod tests {
     }
 
     #[test]
-    fn runtime_refinement_rejects_partial_composition_without_mutating_owner_state() {
+    fn runtime_refinement_preserves_partial_composition_as_mixed_owner() {
         let (adaptive, catalog, _, _) = adaptive_pool_fixture(
             crate::material::CompositionCharacterization::Partial,
         );
         let mut runtime = SimulationRuntimeState::new(world());
         runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
-        let before = runtime.clone();
 
+        let proposal = runtime.stage_adaptive_resource_pool_refinement(
+            &OrganismId::new("organism:1").unwrap(),
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &catalog,
+        ).unwrap();
+        let pool = runtime.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Mixed(mixed) = pool.contents() else {
+            panic!("partial refinement must retain an explicit mixed-resolution owner");
+        };
+        assert_eq!(mixed.identified(), proposal.allocations());
+        assert_eq!(mixed.unresolved_remainder(), proposal.unresolved_remainder());
+        assert_eq!(mixed.total_quantity().unwrap(), proposal.source_total());
         assert_eq!(
-            runtime.stage_adaptive_resource_pool_refinement(
-                &OrganismId::new("organism:1").unwrap(),
-                InternalResourceType::UsableCarbohydrates,
-                adaptive_policy(),
-                &catalog,
-            ),
-            Err(RuntimeStateError::AdaptiveRefinementRequiresCompleteComposition),
+            mixed.characterization(),
+            crate::material::CompositionCharacterization::Partial,
         );
-        assert_eq!(runtime, before);
     }
 
     #[test]
