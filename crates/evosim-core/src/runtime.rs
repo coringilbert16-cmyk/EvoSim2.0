@@ -633,7 +633,7 @@ impl SimulationRuntimeState {
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = match mixed_remainder {
-                            Some((remainder, evidence, characterization)) if remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial =>
+                            Some((remainder, evidence, characterization)) if !entries.is_empty() && (remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial) =>
                                 ResourcePoolContents::Mixed(MixedResolutionPool::new_with_characterization(entries, remainder, evidence, characterization)
                                     .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
                             _ if entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
