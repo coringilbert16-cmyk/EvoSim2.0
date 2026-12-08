@@ -850,3 +850,12 @@ Implementation in `crates/evosim-core/src/aggregate_feasible_set.rs` now provide
 Exact-head CI [run 48164766360](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48164766360) passed Rust formatting, Clippy, all workspace tests, and GUI typecheck/build on `9f5ec6f3f1327a989acc8610863349a5123c495f`.
 
 **Still not executable:** the proof is not yet attached to `AggregateChemicalEffectProposal`, reconciled against its declared port ledgers, authorized against the run-pinned profile/catalog, or staged/published through the atomic transaction coordinator. Energy/cofactor/phase-volume proof integration and stale-state/rollback tests remain next. No reaction or stoichiometry was selected. Glm and M1 remain gated.
+
+
+## BCC162 proof-to-proposal binding checkpoint — 2026-12-08
+
+The aggregate chemistry proposal can now be bound to a verifier-created `AggregateFeasibleSetProof` via `bind_feasible_set_proof`. Binding requires exact source snapshot and proof-method references, one-to-one equality between all nonzero source material ports and proof input bounds, consumed input dispositions, and one-to-one equality between output material/disposition ports and proof output bounds. Missing, extra, duplicated, or quantity-mismatched ports are rejected. Zero-quantity projections are omitted from the required port set.
+
+The result is a `VerifiedAggregateChemicalEffect` wrapper retaining both proposal and proof. It remains explicitly non-executable. This does not yet validate energy/cofactor/phase-volume effects against the selected operation, authorize the proof against the run-pinned profile/catalog, resolve authoritative owners, stage candidate state, or publish an atomic transaction.
+
+Exact-head CI [run 48166132154](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48166132154) passed formatting, Clippy, all workspace tests, and GUI checks on the code checkpoint before the documentation-only clarification commit. PR #38 remains draft and unmerged.
