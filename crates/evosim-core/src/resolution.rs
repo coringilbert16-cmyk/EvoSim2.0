@@ -1148,6 +1148,13 @@ mod tests {
         )
     }
 
+    fn mass_value(quantity: MaterialQuantity) -> f64 {
+        match quantity {
+            MaterialQuantity::Mass(mass) => mass.value(),
+            _ => panic!("mass quantity expected"),
+        }
+    }
+
     fn bounded_composition(a: &MaterialDefinitionId, b: &MaterialDefinitionId) -> BoundedComposition {
         BoundedComposition::new(
             CompositionCharacterization::Partial,
@@ -1270,16 +1277,16 @@ mod tests {
         let source = BoundedMixedResolutionPool::from_refinement_proposal(proposal).unwrap();
         let (first, second) = source.partition("partition:bounded-01", 0.3).unwrap();
 
-        assert_eq!(first.source_total().minimum(), MaterialQuantity::Mass(MassKg::new(3.0).unwrap()));
-        assert_eq!(first.source_total().maximum(), MaterialQuantity::Mass(MassKg::new(3.0).unwrap()));
-        assert_eq!(second.source_total().minimum(), MaterialQuantity::Mass(MassKg::new(7.0).unwrap()));
-        assert_eq!(second.source_total().maximum(), MaterialQuantity::Mass(MassKg::new(7.0).unwrap()));
-        assert_eq!(first.allocations()[0].quantity().minimum(), MaterialQuantity::Mass(MassKg::new(0.6).unwrap()));
-        assert_eq!(first.allocations()[0].quantity().maximum(), MaterialQuantity::Mass(MassKg::new(1.2).unwrap()));
-        assert_eq!(first.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.3).unwrap()));
-        assert_eq!(first.unresolved_remainder().maximum(), MaterialQuantity::Mass(MassKg::new(1.5).unwrap()));
-        assert_eq!(second.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(0.7).unwrap()));
-        assert_eq!(second.unresolved_remainder().maximum(), MaterialQuantity::Mass(MassKg::new(3.5).unwrap()));
+        assert!((mass_value(first.source_total().minimum()) - 3.0).abs() < 1e-12);
+        assert!((mass_value(first.source_total().maximum()) - 3.0).abs() < 1e-12);
+        assert!((mass_value(second.source_total().minimum()) - 7.0).abs() < 1e-12);
+        assert!((mass_value(second.source_total().maximum()) - 7.0).abs() < 1e-12);
+        assert!((mass_value(first.allocations()[0].quantity().minimum()) - 0.6).abs() < 1e-12);
+        assert!((mass_value(first.allocations()[0].quantity().maximum()) - 1.2).abs() < 1e-12);
+        assert!((mass_value(first.unresolved_remainder().minimum()) - 0.3).abs() < 1e-12);
+        assert!((mass_value(first.unresolved_remainder().maximum()) - 1.5).abs() < 1e-12);
+        assert!((mass_value(second.unresolved_remainder().minimum()) - 0.7).abs() < 1e-12);
+        assert!((mass_value(second.unresolved_remainder().maximum()) - 3.5).abs() < 1e-12);
         assert_eq!(first.joint_composition(), source.joint_composition());
         assert_eq!(second.joint_composition(), source.joint_composition());
         assert_eq!(first.evidence(), source.evidence());
