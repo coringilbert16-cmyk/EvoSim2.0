@@ -1163,6 +1163,18 @@ fn validate_input_resolution_requirements(
     Ok(())
 }
 
+pub(crate) fn validate_runtime_resource_pool_resolution(
+    contents: &ResourcePoolContents,
+    material: &MaterialDefinitionReference,
+    requirement: TransformationResolutionRequirement,
+) -> Result<(), TransformationEvaluationReason> {
+    validate_resource_pool_resolution(contents, material, requirement).map_err(|failure| match failure {
+        ResolutionValidationFailure::Deferred(reason)
+        | ResolutionValidationFailure::Infeasible(reason)
+        | ResolutionValidationFailure::Invalid(reason) => reason,
+    })
+}
+
 fn validate_resource_pool_resolution(
     contents: &ResourcePoolContents,
     material: &MaterialDefinitionReference,
