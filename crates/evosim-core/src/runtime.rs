@@ -31,7 +31,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
