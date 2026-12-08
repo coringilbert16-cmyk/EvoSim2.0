@@ -1733,3 +1733,8 @@ An end-to-end test now proves the narrow profile-authorized aggregate conversion
 ## Adaptive-resolution checkpoint — BCC162 run-pinned candidate boundary (2026-12-08)
 
 The aggregate candidate entry point now lives on `SimulationState` and sources profile/material catalogs and profile version from the active run's retained pins. It rejects profile mismatch and missing pins, then uses the proof snapshot to stage an isolated candidate. Exact commit `a578483afacbde8fe5be00d4cd5a507a1175ae74` passed CI 48173126956 (Rust and GUI). Candidate is not yet published; typed aggregate transaction/provenance record, commit-scope validation, AUD-089 publication and stale/rollback tests remain open. Glm and M1 remain gated.
+
+
+## Adaptive-resolution checkpoint — BCC162 typed commit path (2026-12-08)
+
+A typed aggregate chemical transaction record now retains proof/method, run profile and material catalog versions, source simplex, derived output composition, all material ports and side-effect ledger. `SimulationState::commit_aggregate_chemical_effect` validates exact request/definition/snapshot references, proof record, conservation references, affected owner scopes and per-port material state changes, then stages from run-pinned catalogs and delegates publication to the shared AUD-089 atomic commit boundary. CI passed (48174132629, 48174318002; Rust and GUI). The current end-to-end test covers candidate staging, not full commit; add full commit, stale-snapshot and late-failure rollback integration tests before closing BCC162. Glm and M1 remain gated.
