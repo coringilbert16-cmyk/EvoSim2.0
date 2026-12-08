@@ -1780,3 +1780,8 @@ Added a connected runtime regression for adaptive R6 refinement through the Simu
 ## Adaptive-resolution checkpoint — public policy bypass closed (2026-12-08)
 
 Restricted low-level adaptive refinement/coarsening mutation and candidate-builder methods to crate visibility. Public consumers now have to enter through SimulationState APIs, which resolve run → state → process policy before staging. Exact code head `5becb26e7245340363a6204e653a6df2c6ae18ea` passed CI [48184339055](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184339055), Rust fmt/Clippy/workspace tests and GUI typecheck/build. This closes the public bypass for those four operations; internal call sites remain subject to review.
+
+
+## Adaptive-resolution checkpoint — basis-explicit bounded compositions (2026-12-08)
+
+Added a non-operational `BoundedQuantityComposition` representation with explicit amount/mass/count basis, joint simplex fraction bounds, exact material identity/version, complete/partial characterization and unresolved remainder. Tests cover amount/count representation and validation. It deliberately does not convert between bases or enter the existing mass-only feasible-set verifier. Exact code head `d04e390efe5d8f3d76e5c2ca703875101a7eee7e` passed CI [48184790073](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184790073), Rust fmt/Clippy/workspace tests and GUI typecheck/build. Next: add basis-specific conservation evidence and wire only the proven basis into refinement/coarsening transactions.
