@@ -1097,14 +1097,9 @@ fn founder_organism_with_d5_precursors(
     atp_amount: f64,
 ) -> OrganismStateAggregate {
     let base = founder_organism_with_atp(profile, d1_definition, atp_amount);
-    let acquired_contents = if seed_d5_precursors {
-        AcquiredMaterialContents::Present(vec![
-            inventory(L_ASPARTATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
-        ])
-    } else {
-        AcquiredMaterialContents::ExplicitlyAbsent
-    };
-    let acquired = AcquiredMaterialInventory::new(acquired_contents).unwrap();
+    let acquired = AcquiredMaterialInventory::new(
+        AcquiredMaterialContents::ExplicitlyAbsent,
+    ).unwrap();
     let mut r2_identified = vec![inventory(
         "material:amino-acid-background",
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
@@ -1112,6 +1107,10 @@ fn founder_organism_with_d5_precursors(
     if seed_d5_precursors {
         r2_identified.push(inventory(
             L_GLUTAMATE,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        ));
+        r2_identified.push(inventory(
+            L_ASPARTATE,
             MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
         ));
     }
