@@ -459,6 +459,10 @@ mod tests {
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
         quantity::{EnergyJoule, MassKg, MaterialQuantity},
         transformation::TransformationAccountingLocation,
+        environment::{BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World, WorldGeometry, WorldOrigin},
+        identity::{PatchId, WorldId},
+        quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin},
+        runtime::{AggregateChemicalEffectResolutionError, SimulationRuntimeState, TransformationOwnerResolutionError},
         resolution::{
             AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedConstituentFraction,
             BoundedMassFraction, BoundedMixedResolutionPool, BoundedComposition,
@@ -521,13 +525,17 @@ mod tests {
         proof: &AggregateFeasibleSetProof,
         corrupt_output_quantity: bool,
         declare_locations: bool,
+        input_owner_ref: &str,
+        input_location: TransformationAccountingLocation,
+        output_owner_ref: &str,
+        output_location: TransformationAccountingLocation,
     ) -> AggregateChemicalEffectProposal {
         let inputs = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
             let input = AggregateChemicalInput::new(
-                format!("input-{index}"), "owner:aggregate-source",
+                format!("input-{index}"), input_owner_ref,
                 material.clone(), *quantity, AggregateInputDisposition::Consumed,
             ).unwrap();
-            if declare_locations { input.with_accounting_location(TransformationAccountingLocation::OrganismAcquiredMaterial) } else { input }
+            if declare_locations { input.with_accounting_location(input_location) } else { input }
         }).collect();
         let outputs = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
             let quantity = if corrupt_output_quantity && index == 0 {
@@ -539,10 +547,10 @@ mod tests {
                 bound.quantity()
             };
             let output = AggregateChemicalOutput::new(
-                format!("output-{index}"), "owner:aggregate-product",
+                format!("output-{index}"), output_owner_ref,
                 bound.material().clone(), quantity, bound.disposition(),
             ).unwrap();
-            if declare_locations { output.with_accounting_location(TransformationAccountingLocation::OrganismProductInventory) } else { output }
+            if declare_locations { output.with_accounting_location(output_location) } else { output }
         }).collect();
         let definition = AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
@@ -607,13 +615,13 @@ mod tests {
         assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 10.0).abs() < 1.0e-9);
         assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 10.0).abs() < 1.0e-9);
 
-        let mismatched = proposal_from_proof(&proof, true, true);
+        let mismatched = proposal_from_proof(&proof, true, true, "owner:aggregate-source", TransformationAccountingLocation::OrganismAcquiredMaterial, "owner:aggregate-product", TransformationAccountingLocation::OrganismProductInventory);
         assert_eq!(
             mismatched.bind_feasible_set_proof(proof.clone()),
             Err(crate::aggregate_chemistry::AggregateChemicalEffectError::FeasibleSetProofOutputMismatch),
         );
 
-        let proposal = proposal_from_proof(&proof, false, true);
+        let proposal = proposal_from_proof(&proof, false, true, "owner:aggregate-source", TransformationAccountingLocation::OrganismAcquiredMaterial, "owner:aggregate-product", TransformationAccountingLocation::OrganismProductInventory);
         let bound = proposal.bind_feasible_set_proof(proof).unwrap();
         assert!(!bound.is_runtime_executable());
     }
@@ -643,11 +651,83 @@ mod tests {
             ).unwrap(),
         ];
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &rules).unwrap();
-        let proposal = proposal_from_proof(&proof, false, false);
+        let proposal = proposal_from_proof(&proof, false, false, "owner:aggregate-source", TransformationAccountingLocation::OrganismAcquiredMaterial, "owner:aggregate-product", TransformationAccountingLocation::OrganismProductInventory);
 
         assert_eq!(
             proposal.bind_feasible_set_proof(proof),
             Err(crate::aggregate_chemistry::AggregateChemicalEffectError::MissingAccountingLocation),
+        );
+    }
+
+    #[test]
+    fn proof_bound_ports_resolve_to_authoritative_runtime_owner_classes() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("product", "element-e"),
+        ]);
+        let pool = aggregate_pool(complete_two_material_composition(), &catalog, 10.0);
+        let rules = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("product"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("product"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &rules).unwrap();
+        let proposal = proposal_from_proof(
+            &proof, false, true, "patch:0",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            "patch:0", TransformationAccountingLocation::EnvironmentalMaterial,
+        );
+        let verified = proposal.bind_feasible_set_proof(proof).unwrap();
+
+        let geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(2.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            Vec::new(),
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let world = World::new(
+            WorldId::new("world:aggregate-owner-test").unwrap(),
+            geometry, BoundaryCondition::Closed, vec![patch],
+        ).unwrap();
+        let runtime = SimulationRuntimeState::new(world);
+
+        let owners = runtime.resolve_aggregate_chemical_effect_owners(&verified).unwrap();
+        assert_eq!(owners.inputs.len(), 2);
+        assert_eq!(owners.outputs.len(), 1);
+        assert!(owners.inputs.iter().all(|(_, owner)| matches!(owner, crate::runtime::ResolvedTransformationOwner::EnvironmentalPatch(_))));
+        assert!(owners.outputs.iter().all(|(_, owner)| matches!(owner, crate::runtime::ResolvedTransformationOwner::EnvironmentalPatch(_))));
+
+        let wrong_location = proposal_from_proof(
+            &verified.proof().clone(), false, true, "patch:0",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "patch:0", TransformationAccountingLocation::EnvironmentalMaterial,
+        ).bind_feasible_set_proof(verified.proof().clone()).unwrap();
+        assert_eq!(
+            runtime.resolve_aggregate_chemical_effect_owners(&wrong_location),
+            Err(AggregateChemicalEffectResolutionError::Owner(
+                TransformationOwnerResolutionError::OwnerLocationMismatch,
+            )),
         );
     }
 
