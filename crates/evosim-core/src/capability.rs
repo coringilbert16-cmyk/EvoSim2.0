@@ -1373,6 +1373,47 @@ mod tests {
     }
 
     #[test]
+    fn interval_external_free_substrate_is_patch_bound_and_cannot_exceed_stock_or_phase_volume() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()));
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+        ).unwrap();
+        let volume = VolumeInterval::new(
+            VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ).unwrap();
+        let state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            amount, volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        let binding = PatchBoundExternalFreeSubstrateInterval::new(
+            &patch, SnapshotId::new("state:external-interval").unwrap(), state,
+        ).unwrap();
+        let concentration = binding.state().concentration_interval().unwrap();
+        assert_eq!(concentration.minimum().value(), 0.5);
+        assert_eq!(concentration.maximum().value(), 4.0);
+
+        let excessive = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.01).unwrap()),
+        ).unwrap();
+        let excessive_state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            excessive, volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        assert_eq!(
+            PatchBoundExternalFreeSubstrateInterval::new(
+                &patch, SnapshotId::new("state:external-interval").unwrap(), excessive_state,
+            ),
+            Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory),
+        );
+    }
+
+    #[test]
     fn external_free_substrate_binds_to_exact_aqueous_patch_inventory_and_volume() {
         use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
         let profile = ProfileId::new("profile:m1-reference").unwrap();
