@@ -39,3 +39,8 @@ This approval resolves the **source-strategy choice**, not the executable biolog
 ## BCC137 implementation proof
 
 The approved L-glutamate acquisition direction now has a connected public D4→D5 runtime regression: finite local aqueous source debit, acquired-material credit and ATP debit commit together; the next revision consumes that exact acquired L-glutamate and produces D-glutamate through a MurI-like processing capability with elemental balance. This proves the shared transaction path connects the selected source family to a downstream PG precursor form. It does not calibrate or approve the synthetic source amount, ATP coefficient, response law or aqueous speciation. See [BCC137](BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
+
+
+## BCC138 implementation proof — L-glutamine acquisition
+
+The approved L-glutamine source direction now has a public D4 SimulationState integration regression through the profile-scoped GlnPQ-like Fm05 capability. It debits finite local aqueous L-glutamine, credits the exact material to acquired inventory and debits ATP in one atomic commit. CI #47953026456 passed 354 workspace tests, Clippy, formatting and GUI build/typecheck. The synthetic 1 mol source and 0.1 mol ATP debit are test-only; exact M1 material/speciation, response law, calibrated ATP coefficient and initial stock remain unresolved. See [BCC138](BALANCED-CLOSURE-CYCLE-138-D4-GLUTAMINE-ACQUISITION.md).
