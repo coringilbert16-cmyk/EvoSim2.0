@@ -2247,6 +2247,80 @@ mod tests {
     }
 
     #[test]
+    fn adaptive_refinement_candidate_publishes_only_through_atomic_transaction_commit() {
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut initial = SimulationRuntimeState::new(world());
+        initial.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let basis = SnapshotId::new("state:adaptive-before").unwrap();
+        let resulting = SnapshotId::new("state:adaptive-after").unwrap();
+        let mut versioned = VersionedState::new(basis.clone(), initial);
+        let candidate = versioned.stage_adaptive_resource_pool_refinement_candidate(
+            &basis,
+            &OrganismId::new("organism:1").unwrap(),
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            &catalog,
+        ).unwrap();
+
+        let mut request = OperationRequest::new(
+            OperationRequestId::new("request:adaptive-refinement").unwrap(),
+            TransformationDefinitionId::new("operation:adaptive-resolution-refinement").unwrap(),
+            "v1",
+            OperationRequestOrigin::External { context: "adaptive-runtime-test".to_owned() },
+            vec!["organism:1/R6:aggregate".to_owned()],
+            vec!["organism:1/R6:identified-materials".to_owned()],
+        ).unwrap();
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:adaptive-refinement").unwrap(),
+            request.id().clone(),
+            None,
+            basis.as_str(),
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:adaptive-refinement").unwrap(),
+            &request,
+            &execution,
+            vec![CommitScopeReference::new(
+                CommitScopeDomain::Organism, "organism:1",
+            ).unwrap()],
+            basis.as_str(),
+            vec![
+                StateChangeReference::new(
+                    StateChangeDomain::MaterialInventory, "adaptive-refinement:R6",
+                ).unwrap(),
+            ],
+            vec!["conservation:10kg-before-equals-10kg-after".to_owned()],
+            resulting.as_str(),
+            "evidence:composition-fixture-adaptive-runtime",
+            "order:single-organism-owner-replacement",
+        ).unwrap();
+
+        versioned.commit(
+            &basis,
+            resulting.clone(),
+            candidate,
+            &mut request,
+            &mut execution,
+            transaction,
+        ).unwrap();
+
+        assert_eq!(versioned.revision(), &resulting);
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        assert_eq!(execution.events().len(), 1);
+        let pool = versioned.value().organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Present(entries) = pool.contents() else {
+            panic!("committed R6 should contain identified material entries");
+        };
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].material_id(), &a);
+        assert_eq!(entries[1].material_id(), &b);
+    }
+
+    #[test]
     fn d3_commit_moves_lactate_and_proton_and_debits_gradient_energy_atomically() {
         let current = SnapshotId::new("snapshot:d3-atomic-current").unwrap();
         let next = SnapshotId::new("snapshot:d3-atomic-next").unwrap();
