@@ -2107,6 +2107,7 @@ mod tests {
         let uncertain = PatchPhaseVolumeBounds::new(
             interval(0.8, 1.5), interval(0.2, 0.5), interval(0.0, 0.0),
             interval(0.0, 0.0), None,
+            PatchPhaseVolumeEvidence::new("evidence:phase-volume-bounds", "bounded phase-volume source observation").unwrap(),
         ).unwrap();
         assert_eq!(
             uncertain.capacity_status(geometry().patch_volume()).unwrap(),
@@ -2125,6 +2126,7 @@ mod tests {
         let definitely_over = PatchPhaseVolumeBounds::new(
             interval(1.5, 1.8), interval(0.3, 0.4), interval(0.0, 0.0),
             interval(0.0, 0.0), None,
+            PatchPhaseVolumeEvidence::new("evidence:phase-volume-overcapacity", "bounded over-capacity phase-volume observation").unwrap(),
         ).unwrap();
         assert_eq!(
             World::new(
