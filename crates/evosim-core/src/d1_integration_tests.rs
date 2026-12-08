@@ -2790,17 +2790,14 @@ fn public_d5_mur_i_conversion_consumes_identified_l_glutamate_from_mixed_r2_atom
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.transactions().transactions().len(), 2);
     let organism = &fixture.state.runtime_state().organisms()[0];
-    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
-        panic!("D5 glutamate processing must leave the separate L-aspartate inventory intact");
-    };
-    assert_eq!(acquired.len(), 1);
-    assert_eq!(acquired[0].material_id().as_str(), L_ASPARTATE);
+    assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
     let ResourcePoolContents::Mixed(r2) = organism.materials().resources()
         .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
         panic!("D5 glutamate processing must preserve mixed R2");
     };
     assert!(r2.identified().iter().all(|entry| entry.material_id().as_str() != L_GLUTAMATE));
     assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap().quantity(), quantity);
+    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == L_ASPARTATE).unwrap().quantity(), quantity);
     assert_eq!(r2.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
 }
 
