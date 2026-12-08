@@ -740,3 +740,11 @@ Tracking issue: [#31 — BCC161](https://github.com/coringilbert16-cmyk/EvoSim2.
 Glm's connected mixed-resolution stress test follows this gate. D6–D8 organism-specific chemistry, mDAP pathway work and population scaling remain deferred. Do not guess missing species, stoichiometry, phase allocation, conversion factors or reaction outcomes. Do not partially spend unresolved remainder without a separately proven conservative allocation contract.
 
 First audit the current evaluator/runtime/transaction boundary; then implement the smallest reusable contract and generic vertical slice.
+
+### BCC161 design checkpoint — 2026-12-08
+
+Source audit is recorded in [docs/design/BCC161-AGGREGATE-NATIVE-TRANSACTION-DESIGN.md](design/BCC161-AGGREGATE-NATIVE-TRANSACTION-DESIGN.md). The audit confirms that runtime transformation staging is currently exact-material-first, that bounded pools already retain joint composition and information lineage, that BCC155 already owns whole-pool transfer evidence, and that `VersionedState::commit` already stages transaction/request/execution metadata before atomic publication.
+
+The first vertical slice is deliberately restricted to a composition-preserving aggregate partition: one source aggregate is divided between two explicit destinations using an operation-owned exact partition coefficient and complement, applied uniformly to every represented constituent and unresolved remainder. Both outputs must share a source/partition lineage so their intervals remain correlated; their marginal bounds cannot be spent independently. This is an accounting/transaction primitive, not a biological reaction or metabolism claim. Count-basis splits that cannot remain integral reject. The first slice has an explicit neutral ATP effect.
+
+**Implementation status:** design checkpoint committed on `implementation/bcc161-aggregate-native-effects` as `9c71617cc2046240fa8eda65b36dc29f97feb665`. Rust implementation and CI are not yet complete. Next: implement the typed pure proposal and shared lineage first, then candidate staging, transaction attachment, and positive/negative tests. Glm remains blocked until BCC161 passes exact-head and post-merge validation.
