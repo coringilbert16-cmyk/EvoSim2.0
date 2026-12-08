@@ -160,18 +160,18 @@ impl BoundedQuantitySnapshot {
 /// future transformations with such effects must use a different contract.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AggregatePartitionSideEffectLedger {
-    energy_delta: EnergyJoule,
+    energy_delta_joules_bits: u64,
     cofactor_effect_references: Vec<String>,
 }
 
 impl AggregatePartitionSideEffectLedger {
     fn neutral() -> Self {
-        Self { energy_delta: EnergyJoule::new(0.0).expect("zero energy is valid"), cofactor_effect_references: Vec::new() }
+        Self { energy_delta_joules_bits: 0.0_f64.to_bits(), cofactor_effect_references: Vec::new() }
     }
-    pub const fn energy_delta(&self) -> EnergyJoule { self.energy_delta }
+    pub fn energy_delta(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_delta_joules_bits)).expect("stored energy delta is valid") }
     pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
     pub fn is_energy_neutral_and_cofactor_free(&self) -> bool {
-        self.energy_delta.value() == 0.0 && self.cofactor_effect_references.is_empty()
+        self.energy_delta_joules_bits == 0.0_f64.to_bits() && self.cofactor_effect_references.is_empty()
     }
 }
 
