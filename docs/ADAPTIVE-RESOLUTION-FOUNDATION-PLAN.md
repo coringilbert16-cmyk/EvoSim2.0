@@ -784,3 +784,16 @@ The next critical transaction boundary is now implemented on `implementation/bcc
 Exact-head GitHub Actions run `48153143196` passed on `7f96f1b9f4b16810d14566b02d5661417413e301`: Rust engine checks/tests and GUI typecheck/build succeeded.
 
 **Still required before BCC161 closure:** exercise failure during the final atomic-commit staging itself (e.g. transaction-index/request/execution rejection) with explicit rollback assertions; ensure the profile's organism binding is checked where the run model requires it; add a positive end-to-end coordinator test through `SimulationState` using a retained profile catalog; complete the independent feasibility/identity-dependence rejection matrix for all aggregate effect kinds. The current vertical slice authorizes only uniform, composition-preserving, mass-basis aggregate partitioning and remains energy-neutral/cofactor-free. Glm interoperability stress testing remains gated until these checks and exact-head CI pass.
+
+
+## BCC161 — final coordinator and atomic-staging proof increment (2026-12-08)
+
+The final critical commit-path checks have been extended:
+
+- A test-only seeded duplicate transaction registry forces failure inside the final commit staging sequence after the specialized runtime validator has accepted the candidate. The test verifies no candidate state/revision publication, no additional transaction registration, and no request or execution history mutation.
+- A positive `SimulationState` coordinator integration test now constructs a run with an explicit profile version and retained `ProfileCatalog`, resolves the profile-owned aggregate partition definition, stages a three-owner candidate, and commits it through the public run-level coordinator. It verifies the resulting revision, transaction history, request/execution outcome, source debit and both bounded destination credits.
+- The specialized runtime validator now also rejects a candidate whose organism carries a conflicting genome/profile binding; an unresolved binding remains distinct from a conflicting one and does not cause an inferred profile identity.
+
+Exact-head GitHub Actions run `48155178744` passed on `233b38651da3eb2f3f9e76db7092db8e9fd47c39`: Rust engine checks/tests and GUI typecheck/build both succeeded.
+
+**Remaining before BCC161 can be declared closed:** complete the acceptance review against the full BCC161 contract and confirm whether any additional aggregate effect kinds are in scope beyond the uniform composition-preserving mass partition. The current implementation does not generalize this authorization to identity-dependent chemistry, count pools, energy effects, cofactors, or phase-volume changes. Glm mixed-resolution stress testing remains gated on the BCC161 acceptance review and the eventual merge/post-merge CI.
