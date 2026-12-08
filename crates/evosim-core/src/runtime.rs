@@ -1546,6 +1546,24 @@ impl VersionedState<SimulationRuntimeState> {
         if self.revision() != expected_basis {
             return Err(BoundedPoolPartitionCommitError::Candidate(RuntimeStateError::StaleSnapshot));
         }
+
+        // Reconstruct the candidate from authoritative state and the typed
+        // partition parameters. Equality proves the submitted candidate did
+        // not overwrite a pre-existing destination, debit a different source,
+        // or smuggle unrelated owner mutations into this one-scope transaction.
+        let mut reconstructed_candidate = self.value().clone();
+        reconstructed_candidate.stage_bounded_resource_pool_partition(
+            organism_id,
+            source,
+            first_destination,
+            second_destination,
+            record.partition_id(),
+            record.first_fraction(),
+        ).map_err(BoundedPoolPartitionCommitError::Candidate)?;
+        if reconstructed_candidate != candidate {
+            return Err(BoundedPoolPartitionCommitError::TypedRecordMismatch);
+        }
+
         let organism = candidate.organisms().iter()
             .find(|organism| organism.organism_id() == organism_id)
             .ok_or(BoundedPoolPartitionCommitError::Candidate(RuntimeStateError::OrganismNotFound))?;
