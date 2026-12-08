@@ -5263,3 +5263,8 @@ Added a shared phosphate equilibrium helper that distributes a finite local orth
 **BCC139 proton accounting extension:** speciation output now also reports the amount of proton equivalents bound to phosphate relative to PO4³-. This exposes the finite buffer/proton burden; it does not debit or replenish the buffer automatically. The environment model must reconcile that amount and pH response before phosphate chemistry is considered closed.
 
 BCC139 verification: CI #47953783142 passed formatting, Clippy, 358 workspace tests and GUI typecheck/build. Speciation state also reports phosphate-bound proton equivalents relative to PO4³-; the finite buffer/proton inventory remains an explicit environment-model obligation.
+
+
+### BCC140 — D3 atomic export evidence gate
+
+The D3 atomic commit now requires an execution-ready profile-scoped contract, matching transformation profile, and exact required capability ID/version. Provisional/unresolved transporter, coupling ratio, outward gradient direction or response-law evidence is rejected before staging; regression verifies no state or request-history mutation. Existing runtime integration verifies lactate + proton transfer to one local aqueous patch and finite snapshot-bound gradient-energy debit in one atomic transaction. CI #47955340305 passed formatting, Clippy, 359 workspace tests and GUI typecheck/build. Synthetic test evidence/quantities only; M1 transporter, ratio, response law, gradient potential, reserve initialization/quantity and sustainable capacity remain open. See [BCC140](research/BALANCED-CLOSURE-CYCLE-140-D3-ATOMIC-EXPORT-EVIDENCE-GATE.md).
