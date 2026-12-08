@@ -126,3 +126,14 @@ Do not begin Glm until this gate is merged and validated.
 - Partial spending of unresolved remainder except through the proven uniform partition in this slice.
 - Any biological interpretation of the partition coefficient.
 - Durable/global idempotency beyond the existing in-memory registry.
+
+
+## 9. Reconciliation audit of the separate aggregate-transfer branch — 2026-12-08
+
+A separate branch, `implementation/bcc161-aggregate-native-effects-ledgers`, was inspected against its common ancestor `12b7d18937292f4ee1b8716c1a71e073612c82ef`. It contains seven commits touching only `lib.rs`, `runtime.rs`, and `transaction.rs`; relative to the current foundation it is two commits behind and diverged. It must not be merged or fast-forwarded as-is.
+
+That branch adds an `AggregatePoolTransferRecord` snapshot and a specialized `commit_adaptive_resource_pool_transfer_candidate` validator for an indivisible whole-pool ownership transfer. This is useful typed transfer evidence, but it is not the BCC161 aggregate-native partition/effect vertical slice: it has no two-destination partition, shared partition lineage, operation-owned partition coefficient, or aggregate material ledger for products/coproducts/residuals. The current foundation already has BCC155 `BoundedPoolTransferRecord` and its corresponding bounded whole-pool commit path.
+
+**Disposition:** preserve the branch as an audit/reference source; do not merge its whole-pool transfer path as BCC161 closure and do not duplicate BCC155. If a future audit identifies a unique invariant worth carrying forward, port that invariant selectively onto the current foundation with tests. The active implementation remains the composition-preserving aggregate partition specified above.
+
+The tldraw board connection was unavailable during this audit, so no board edit is claimed. GitHub remains the implementation record for this checkpoint.
