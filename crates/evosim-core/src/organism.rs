@@ -2451,6 +2451,34 @@ mod tests {
 
 
     #[test]
+    fn cytosol_snapshot_retains_uncertain_free_amount_and_volume_bounds() {
+        let profile = ProfileId::new("profile:cytosol-interval").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+        ).unwrap();
+        let entry = CytosolicFreeSubstrateBoundsEntry::new(
+            glucose.clone(), 1, amount, cytosol_provenance(&profile, "mol"), &profile,
+        ).unwrap();
+        let volume = VolumeInterval::new(
+            VolumeCubicMetre::new(2.0).unwrap(), VolumeCubicMetre::new(4.0).unwrap(),
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new_with_interval_bounds(
+            profile.clone(), volume, cytosol_provenance(&profile, "m^3"), vec![entry],
+        ).unwrap();
+        assert!(matches!(cytosol.free_substrates(), CytosolicFreeSubstrateContents::Unresolved));
+        assert!(cytosol.free_substrate_state(&glucose, 1).is_none());
+        let interval = cytosol.free_substrate_interval_state(&glucose, 1).unwrap();
+        let concentration = interval.concentration_interval().unwrap();
+        assert_eq!(concentration.minimum().value(), 0.25);
+        assert_eq!(concentration.maximum().value(), 1.5);
+        assert_eq!(interval.amount(), amount);
+        assert_eq!(interval.volume(), volume);
+        assert!(cytosol.free_substrate_interval_state(&glucose, 2).is_none());
+    }
+
+    #[test]
     fn cytosol_decrement_updates_exact_material_version_without_underflow() {
         let profile = ProfileId::new("profile:cytosol-decrement").unwrap();
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
