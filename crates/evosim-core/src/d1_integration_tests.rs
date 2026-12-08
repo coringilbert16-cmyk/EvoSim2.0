@@ -2805,15 +2805,15 @@ fn public_d5_mur_i_conversion_consumes_identified_l_glutamate_from_mixed_r2_atom
 }
 
 #[test]
-fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomically() {
+fn public_d5_rac_d_conversion_consumes_identified_l_aspartate_from_mixed_r2_atomically() {
     let mut fixture = fixture_with_d5_precursors();
     let basis = fixture.state.state_revision().clone();
     let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:d5-racD").unwrap();
     let mut request = request(
         "request:d5-racD-aspartate",
         D5_ASPARTATE_TRANSFORMATION,
-        format!("{ORGANISM}/acquired"),
-        format!("{ORGANISM}/products"),
+        format!("{ORGANISM}/R2"),
+        format!("{ORGANISM}/R2"),
     );
     let mut execution = execution("execution:d5-racD-aspartate", &request, &basis);
     let transaction = Transaction::new(
@@ -2823,8 +2823,8 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
         vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
         basis.as_str(),
         vec![
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:l-aspartate-acquired-debit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:d-aspartate-product-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:r2-l-aspartate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:r2-d-aspartate-credit").unwrap(),
             StateChangeReference::new(StateChangeDomain::Constituent, "change:aspartate-enantiomerization-balance").unwrap(),
         ],
         vec!["conservation:l-aspartate-to-d-aspartate:C4H7NO4".to_owned()],
@@ -2842,10 +2842,10 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
         basis,
         quantity,
         vec![TransformationInputEffect::new(
-            "l-aspartate-in", format!("{ORGANISM}/acquired"), l_aspartate, quantity,
+            "l-aspartate-in", format!("{ORGANISM}/R2"), l_aspartate, quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "d-aspartate-out", format!("{ORGANISM}/products"), d_aspartate, quantity,
+            "d-aspartate-out", format!("{ORGANISM}/R2"), d_aspartate, quantity,
         ).unwrap()],
         vec![
             TransformationConstituentBalance::new("C", MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap(),
@@ -2868,16 +2868,12 @@ fn public_d5_rac_d_conversion_moves_acquired_l_aspartate_to_d_aspartate_atomical
     assert!(matches!(organism.materials().acquired_material().contents(), AcquiredMaterialContents::ExplicitlyAbsent));
     let ResourcePoolContents::Mixed(r2) = organism.materials().resources()
         .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
-        panic!("D5 aspartate racemization must leave the separate mixed glutamate pool intact");
+        panic!("D5 aspartate racemization must preserve mixed R2");
     };
-    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap().quantity(),
-        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()));
-    let OrganismProductInventoryContents::Present(products) = organism.materials().product_inventory().contents() else {
-        panic!("D5 racemization credits product inventory");
-    };
-    assert_eq!(products.len(), 1);
-    assert_eq!(products[0].material_id().as_str(), D_ASPARTATE);
-    assert_eq!(products[0].quantity(), quantity);
+    assert!(r2.identified().iter().all(|entry| entry.material_id().as_str() != L_ASPARTATE));
+    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap().quantity(), quantity);
+    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == D_ASPARTATE).unwrap().quantity(), quantity);
+    assert_eq!(r2.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
 }
 
 #[test]
