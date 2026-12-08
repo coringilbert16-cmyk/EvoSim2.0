@@ -148,3 +148,8 @@ The profile target-demand declaration now pairs each exact constituent material 
 ## 11. BCC135 D5 route follow-through — D-glutamate
 
 A public runtime vertical slice now demonstrates acquired L-glutamate → D-glutamate processing through a profile-scoped MurI-like realizer, preserving C/H/N/O constituents and atomically moving the exact material quantity from acquired stock to product inventory. This provides the stereochemical D-Glu precursor route required by the approved PG chemotype at the mechanism level. It does not choose M1 source speciation, quantity, realizer capacity or the downstream ATP-dependent MurD ligation step. See [BCC135](BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
+
+
+## 12. BCC136 D5 route follow-through — D-aspartate PG bridge precursor
+
+A public runtime vertical slice now converts acquired L-aspartate to D-aspartate through a profile-scoped RacD-like capability with exact C/H/N/O conservation and atomic inventory movement. This supplies the D-form precursor required by the selected PG bridge at the D5 processing layer. Downstream ATP-dependent AslA ligation of D-Asp to the L-Lys residue in UDP-MurNAc precursor remains D6 work; its ATP/ADP/phosphate accounting is not yet implemented. See [BCC136](BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
