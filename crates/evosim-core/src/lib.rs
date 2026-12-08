@@ -2029,12 +2029,10 @@ mod tests {
     #[test]
     fn aggregate_chemical_effect_commit_is_end_to_end_stale_safe_and_failure_atomic() {
         use crate::{
-            aggregate_chemistry::{
-                AggregateChemicalYield, AggregateConstituentTransformation,
-                AggregateOutputDisposition,
-            },
+            aggregate_chemistry::AggregateOutputDisposition,
             aggregate_feasible_set::{
                 verify_aggregate_feasible_set, tests as aggregate_fixtures,
+                AggregateChemicalYield, AggregateConstituentTransformation,
             },
             environment::{
                 BoundaryCondition, EnvironmentalConditions, Patch, World, WorldGeometry,
