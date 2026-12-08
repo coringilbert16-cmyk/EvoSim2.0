@@ -167,6 +167,9 @@ pub struct AggregatePartitionRecord {
     source_total: MaterialQuantityInterval,
     first_total: MaterialQuantityInterval,
     second_total: MaterialQuantityInterval,
+    source_unresolved_remainder: MaterialQuantityInterval,
+    first_unresolved_remainder: MaterialQuantityInterval,
+    second_unresolved_remainder: MaterialQuantityInterval,
     first_fraction_bits: u64,
     second_fraction_bits: u64,
 }
@@ -181,6 +184,9 @@ impl AggregatePartitionRecord {
         source_total: MaterialQuantityInterval,
         first_total: MaterialQuantityInterval,
         second_total: MaterialQuantityInterval,
+        source_unresolved_remainder: MaterialQuantityInterval,
+        first_unresolved_remainder: MaterialQuantityInterval,
+        second_unresolved_remainder: MaterialQuantityInterval,
         first_fraction: f64,
         second_fraction: f64,
     ) -> Result<Self, TransactionError> {
@@ -205,15 +211,26 @@ impl AggregatePartitionRecord {
             .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
         let expected_second = source_total.checked_scale_fraction_interval(second_fraction, second_fraction)
             .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        let expected_first_remainder = source_unresolved_remainder
+            .checked_scale_fraction_interval(first_fraction, first_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
+        let expected_second_remainder = source_unresolved_remainder
+            .checked_scale_fraction_interval(second_fraction, second_fraction)
+            .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)?;
         if first_total != expected_first || second_total != expected_second
             || first_total.checked_add(second_total)
                 .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)? != source_total
+            || first_unresolved_remainder != expected_first_remainder
+            || second_unresolved_remainder != expected_second_remainder
+            || first_unresolved_remainder.checked_add(second_unresolved_remainder)
+                .map_err(|_| TransactionError::InvalidAggregatePartitionRecord)? != source_unresolved_remainder
         {
             return Err(TransactionError::InvalidAggregatePartitionRecord);
         }
         Ok(Self {
             partition_id, source_owner_reference, first_destination_owner_reference,
             second_destination_owner_reference, source_total, first_total, second_total,
+            source_unresolved_remainder, first_unresolved_remainder, second_unresolved_remainder,
             first_fraction_bits: first_fraction.to_bits(),
             second_fraction_bits: second_fraction.to_bits(),
         })
@@ -226,6 +243,9 @@ impl AggregatePartitionRecord {
     pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
     pub const fn first_total(&self) -> MaterialQuantityInterval { self.first_total }
     pub const fn second_total(&self) -> MaterialQuantityInterval { self.second_total }
+    pub const fn source_unresolved_remainder(&self) -> MaterialQuantityInterval { self.source_unresolved_remainder }
+    pub const fn first_unresolved_remainder(&self) -> MaterialQuantityInterval { self.first_unresolved_remainder }
+    pub const fn second_unresolved_remainder(&self) -> MaterialQuantityInterval { self.second_unresolved_remainder }
     pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
     pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
 }
@@ -725,7 +745,8 @@ mod tests {
         let record = AggregatePartitionRecord::new(
             "partition:1", "owner:source", "owner:first", "owner:second",
             mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
-            mass_interval(7.0, 14.0), 0.3, 0.7,
+            mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+            mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
         ).unwrap();
         assert_eq!(record.partition_id(), "partition:1");
         assert_eq!(record.source_owner_reference(), "owner:source");
@@ -738,7 +759,8 @@ mod tests {
             AggregatePartitionRecord::new(
                 "partition:1", "owner:source", "owner:first", "owner:second",
                 mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
-                mass_interval(6.0, 12.0), 0.3, 0.7,
+                mass_interval(6.0, 12.0), mass_interval(2.0, 4.0),
+                mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
             ),
             Err(TransactionError::InvalidAggregatePartitionRecord),
         );
@@ -746,7 +768,8 @@ mod tests {
             AggregatePartitionRecord::new(
                 "partition:1", "owner:source", "owner:first", "owner:second",
                 mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
-                mass_interval(7.0, 14.0), 0.3, 0.6,
+                mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+                mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.6,
             ),
             Err(TransactionError::InvalidAggregatePartitionRecord),
         );
