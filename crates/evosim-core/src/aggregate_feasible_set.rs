@@ -723,12 +723,12 @@ mod tests {
             TransformationAccountingLocation::OrganismAcquiredMaterial,
             "patch:0", TransformationAccountingLocation::EnvironmentalMaterial,
         ).bind_feasible_set_proof(verified.proof().clone()).unwrap();
-        assert_eq!(
+        assert!(matches!(
             runtime.resolve_aggregate_chemical_effect_owners(&wrong_location),
             Err(AggregateChemicalEffectResolutionError::Owner(
                 TransformationOwnerResolutionError::OwnerLocationMismatch,
             )),
-        );
+        ));
     }
 
     #[test]
