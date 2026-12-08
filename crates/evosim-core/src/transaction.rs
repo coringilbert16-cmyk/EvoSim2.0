@@ -711,6 +711,54 @@ mod tests {
         ).expect("transaction")
     }
 
+    fn mass_interval(minimum: f64, maximum: f64) -> MaterialQuantityInterval {
+        use crate::quantity::{MassKg, MaterialQuantity};
+        MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(minimum).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(maximum).unwrap()),
+        ).unwrap()
+    }
+
+    #[test]
+    fn aggregate_partition_record_requires_shared_conservative_fractional_outputs() {
+        let record = AggregatePartitionRecord::new(
+            "partition:1", "owner:source", "owner:first", "owner:second",
+            mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+            mass_interval(7.0, 14.0), 0.3, 0.7,
+        ).unwrap();
+        assert_eq!(record.partition_id(), "partition:1");
+        assert_eq!(record.source_owner_reference(), "owner:source");
+        assert_eq!(record.first_fraction() + record.second_fraction(), 1.0);
+    }
+
+    #[test]
+    fn aggregate_partition_record_rejects_independent_or_nonconservative_outputs() {
+        assert_eq!(
+            AggregatePartitionRecord::new(
+                "partition:1", "owner:source", "owner:first", "owner:second",
+                mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+                mass_interval(6.0, 12.0), 0.3, 0.7,
+            ),
+            Err(TransactionError::InvalidAggregatePartitionRecord),
+        );
+        assert_eq!(
+            AggregatePartitionRecord::new(
+                "partition:1", "owner:source", "owner:first", "owner:second",
+                mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+                mass_interval(7.0, 14.0), 0.3, 0.6,
+            ),
+            Err(TransactionError::InvalidAggregatePartitionRecord),
+        );
+        assert_eq!(
+            AggregatePartitionRecord::new(
+                "partition:1", "owner:source", "owner:first", "owner:first",
+                mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+                mass_interval(7.0, 14.0), 0.3, 0.7,
+            ),
+            Err(TransactionError::InvalidAggregatePartitionRecord),
+        );
+    }
+
     #[test]
     fn transaction_pins_request_execution_definition_and_both_state_references() {
         let request = request();
