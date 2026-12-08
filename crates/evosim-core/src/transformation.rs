@@ -16,7 +16,7 @@ use crate::{
         CapabilityId, MaterialDefinitionId, OperationRequestId, ProfileId, SnapshotId,
         TransformationDefinitionId,
     },
-    material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
+    material::{CompositionCharacterization, MaterialCatalog, MaterialComposition, MaterialInventoryEntry},
     organism::{
         FunctionalMachineryContents, FunctionalRealizerCondition, InternalResourceType,
         MaterialDefinitionReference, OrganismStateAggregate, OrganismStructureContents, ResourcePoolContents,
@@ -25,6 +25,7 @@ use crate::{
     profile::ProfileDefinition,
     resolution::ResolutionLevel,
     quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity, MaterialQuantityBasis, VolumeCubicMetre},
+    resolution::{CompositionEvidence, MixedResolutionPool},
     request::OperationRequest,
 };
 
@@ -1950,6 +1951,79 @@ mod tests {
             vec![],
             TransformationAtpEffect::neutral(),
         ).unwrap()
+    }
+
+    #[test]
+    fn resolution_contract_accepts_identified_material_in_a_mixed_pool() {
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        let entry = MaterialInventoryEntry::new(
+            material.material_id().clone(), material.material_version(),
+            MaterialQuantity::Mass(MassKg::new(0.5).unwrap()),
+        ).unwrap();
+        let mixed = MixedResolutionPool::new(
+            vec![entry], MassKg::new(0.5).unwrap(),
+            CompositionEvidence::new("evidence:mixed-resolution-test", "identified substrate remains exact").unwrap(),
+        ).unwrap();
+        let requirement = TransformationResolutionRequirement::identified_material();
+        assert_eq!(
+            validate_resource_pool_resolution(
+                &ResourcePoolContents::Mixed(mixed.clone()), &material, requirement,
+            ),
+            Ok(()),
+        );
+        let unknown = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:unknown").unwrap(), 1,
+        ).unwrap();
+        assert!(matches!(
+            validate_resource_pool_resolution(&ResourcePoolContents::Mixed(mixed), &unknown, requirement),
+            Err(ResolutionValidationFailure::Deferred(
+                TransformationEvaluationReason::InputMaterialUnidentified,
+            )),
+        ));
+    }
+
+    #[test]
+    fn resolution_contract_defers_when_detailed_chemical_species_are_required() {
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        let entry = MaterialInventoryEntry::new(
+            material.material_id().clone(), material.material_version(),
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+        ).unwrap();
+        let requirement = TransformationResolutionRequirement::new(
+            ResolutionLevel::DetailedChemicalSpecies,
+            InsufficientResolutionAction::RequireRefinement,
+        );
+        assert!(matches!(
+            validate_resource_pool_resolution(
+                &ResourcePoolContents::Present(vec![entry]), &material, requirement,
+            ),
+            Err(ResolutionValidationFailure::Deferred(
+                TransformationEvaluationReason::DetailedChemicalResolutionUnavailable,
+            )),
+        ));
+    }
+
+    #[test]
+    fn material_input_ports_cannot_declare_a_requirement_below_identified_resolution() {
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+        ).unwrap();
+        let port = TransformationInputPort::new(
+            "substrate", TransformationAccountingLocation::OrganismResourcePool(
+                InternalResourceType::UsableCarbohydrates,
+            ), material, MaterialQuantityBasis::Mass, true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap();
+        assert_eq!(
+            port.with_resolution_requirement(TransformationResolutionRequirement::new(
+                ResolutionLevel::AggregatePool, InsufficientResolutionAction::RequireRefinement,
+            )),
+            Err(TransformationDefinitionError::InvalidResolutionRequirement),
+        );
     }
 
     #[test]
