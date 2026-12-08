@@ -2029,7 +2029,10 @@ mod tests {
     #[test]
     fn aggregate_chemical_effect_commit_is_end_to_end_stale_safe_and_failure_atomic() {
         use crate::{
-            aggregate_chemistry::AggregateOutputDisposition,
+            aggregate_chemistry::{
+                AggregateChemicalEffectProposal, AggregateEnergyEffect,
+                AggregateOutputDisposition,
+            },
             aggregate_feasible_set::{
                 verify_aggregate_feasible_set, tests as aggregate_fixtures,
                 AggregateChemicalYield, AggregateConstituentTransformation,
@@ -2048,13 +2051,13 @@ mod tests {
             profile::{ProfileCatalog, ProfileDefinition},
             request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
             resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction},
-            runtime::SimulationRuntimeState,
+            runtime::{AggregateChemicalEffectStageError, SimulationRuntimeState},
             transaction::{
                 AggregateChemicalEffectRecord, CommitScopeDomain, CommitScopeReference,
                 StateChangeDomain, StateChangeReference, Transaction, VersionedState,
             },
             transformation::TransformationAccountingLocation,
-            quantity::{LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin},
+            quantity::{EnergyJoule, LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin},
         };
 
         let profile_id = ProfileId::new("profile:test").unwrap();
@@ -2155,6 +2158,32 @@ mod tests {
         );
         let effect = proposal.bind_feasible_set_proof(proof).unwrap();
         let resulting = SnapshotId::new("aggregate-chemical-commit-test:result:1").unwrap();
+        let base_proposal = effect.proposal();
+        let non_neutral_proposal = AggregateChemicalEffectProposal::new(
+            base_proposal.definition().clone(),
+            base_proposal.inputs().to_vec(),
+            base_proposal.outputs().to_vec(),
+            AggregateEnergyEffect::new(
+                EnergyJoule::new(1.0).unwrap(),
+                EnergyJoule::new(0.0).unwrap(),
+                "evidence:unmodeled-energy",
+            ).unwrap(),
+            base_proposal.cofactors().to_vec(),
+            base_proposal.phase_volume_effects().to_vec(),
+            base_proposal.feasible_set_evidence().clone(),
+        ).unwrap();
+        let non_neutral_effect = non_neutral_proposal
+            .bind_feasible_set_proof(effect.proof().clone()).unwrap();
+        let mut unsupported_candidate = state.runtime_state.value().clone();
+        let unsupported_before = unsupported_candidate.clone();
+        assert_eq!(
+            unsupported_candidate.stage_verified_aggregate_chemical_effect(
+                &non_neutral_effect, &profile_catalog, 1, &catalog,
+            ),
+            Err(AggregateChemicalEffectStageError::UnsupportedSideEffects),
+        );
+        assert_eq!(unsupported_candidate, unsupported_before);
+
 
         let make_commit = |request_id: &str, execution_id: &str, transaction_id: &str| {
             let request = OperationRequest::new(
