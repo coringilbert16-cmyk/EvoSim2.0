@@ -1397,6 +1397,7 @@ fn has_functional_d1_membrane_host(
 impl VersionedState<SimulationRuntimeState> {
     /// Build a bounded refinement candidate against the exact authoritative
     /// revision. The authoritative state remains untouched until normal commit.
+    #[allow(clippy::too_many_arguments)]
     pub fn stage_bounded_resource_pool_refinement_candidate(
         &self,
         expected_basis: &SnapshotId,
