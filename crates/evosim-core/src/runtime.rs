@@ -975,7 +975,7 @@ impl SimulationRuntimeState {
             ResourcePoolContents::Present(entries) => (entries.clone(), None),
             ResourcePoolContents::Mixed(mixed) => (
                 mixed.identified().to_vec(),
-                Some((mixed.unresolved_remainder(), mixed.evidence().clone())),
+                Some((mixed.unresolved_remainder(), mixed.evidence().clone(), mixed.characterization())),
             ),
             ResourcePoolContents::ExplicitlyAbsent => (Vec::new(), None),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
