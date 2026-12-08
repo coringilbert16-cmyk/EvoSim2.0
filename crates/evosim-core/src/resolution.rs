@@ -12,8 +12,9 @@ use crate::{
         MaterialCatalogError, MaterialConstituentFraction, MaterialDefinitionError,
         MaterialInventoryEntry, MaterialMassFraction,
     },
-    quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, QuantityError},
+    quantity::{MassKg, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
 };
+use std::collections::HashSet;
 
 /// Extensible representation granularity, ordered from coarse to fine.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -148,6 +149,138 @@ impl EvidencedComposition {
     }
 
     pub fn composition(&self) -> &HeterogeneousComposition { &self.composition }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
+/// A bounded, dimensionless mass-fraction interval for one constituent.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BoundedMassFraction {
+    minimum: f64,
+    maximum: f64,
+}
+
+impl BoundedMassFraction {
+    pub fn new(minimum: f64, maximum: f64) -> Result<Self, BoundedCompositionError> {
+        if !minimum.is_finite() || !maximum.is_finite()
+            || minimum < 0.0 || maximum > 1.0 || minimum > maximum
+        {
+            return Err(BoundedCompositionError::InvalidFractionBounds);
+        }
+        Ok(Self { minimum, maximum })
+    }
+    pub const fn minimum(self) -> f64 { self.minimum }
+    pub const fn maximum(self) -> f64 { self.maximum }
+}
+
+/// Exact material identity plus a bounded mass fraction.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedConstituentFraction {
+    material_id: crate::identity::MaterialDefinitionId,
+    material_version: u32,
+    fraction: BoundedMassFraction,
+}
+
+impl BoundedConstituentFraction {
+    pub fn new(
+        material_id: crate::identity::MaterialDefinitionId,
+        material_version: u32,
+        fraction: BoundedMassFraction,
+    ) -> Result<Self, BoundedCompositionError> {
+        if material_version == 0 { return Err(BoundedCompositionError::ZeroMaterialVersion); }
+        Ok(Self { material_id, material_version, fraction })
+    }
+    pub fn material_id(&self) -> &crate::identity::MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn fraction(&self) -> BoundedMassFraction { self.fraction }
+}
+
+/// Jointly feasible mass-fraction intervals. Unlike independent interval
+/// arithmetic, construction checks whether all constituent bounds can coexist
+/// on the composition simplex. For complete compositions, the feasible set
+/// must admit a sum of exactly one. Partial compositions retain an explicit
+/// unknown remainder, whose bounds are derived from the joint constraints.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedComposition {
+    characterization: CompositionCharacterization,
+    constituents: Vec<BoundedConstituentFraction>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundedCompositionError {
+    EmptyComposition,
+    InvalidFractionBounds,
+    ZeroMaterialVersion,
+    DuplicateMaterialVersion,
+    InfeasibleCompleteComposition,
+    InfeasiblePartialComposition,
+}
+
+impl BoundedComposition {
+    pub fn new(
+        characterization: CompositionCharacterization,
+        constituents: Vec<BoundedConstituentFraction>,
+    ) -> Result<Self, BoundedCompositionError> {
+        if constituents.is_empty() { return Err(BoundedCompositionError::EmptyComposition); }
+        let mut seen = HashSet::with_capacity(constituents.len());
+        let lower: f64 = constituents.iter().map(|c| c.fraction.minimum()).sum();
+        let upper: f64 = constituents.iter().map(|c| c.fraction.maximum()).sum();
+        if constituents.iter().any(|c| !seen.insert((c.material_id.clone(), c.material_version))) {
+            return Err(BoundedCompositionError::DuplicateMaterialVersion);
+        }
+        if !lower.is_finite() || !upper.is_finite() || lower > 1.0 + 1e-9 {
+            return Err(BoundedCompositionError::InfeasiblePartialComposition);
+        }
+        match characterization {
+            CompositionCharacterization::Complete if upper < 1.0 - 1e-9 =>
+                return Err(BoundedCompositionError::InfeasibleCompleteComposition),
+            CompositionCharacterization::Partial if lower > 1.0 + 1e-9 =>
+                return Err(BoundedCompositionError::InfeasiblePartialComposition),
+            _ => {}
+        }
+        Ok(Self { characterization, constituents })
+    }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn constituents(&self) -> &[BoundedConstituentFraction] { &self.constituents }
+
+    /// Fraction bounds for the unidentified remainder. Bounds are coupled to
+    /// the constituent simplex: [max(0, 1-sum(maxima)), 1-sum(minima)].
+    pub fn unresolved_remainder_fraction(&self) -> Result<BoundedMassFraction, BoundedCompositionError> {
+        if self.characterization == CompositionCharacterization::Complete {
+            return Ok(BoundedMassFraction { minimum: 0.0, maximum: 0.0 });
+        }
+        let lower: f64 = self.constituents.iter().map(|c| c.fraction.minimum()).sum();
+        let upper: f64 = self.constituents.iter().map(|c| c.fraction.maximum()).sum();
+        BoundedMassFraction::new((1.0 - upper).max(0.0), (1.0 - lower).max(0.0))
+    }
+}
+
+/// A bounded constituent allocation; its interval is not an independently
+/// spendable quantity because allocations share a joint composition constraint.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedMaterialAllocation {
+    material_id: crate::identity::MaterialDefinitionId,
+    material_version: u32,
+    quantity: MaterialQuantityInterval,
+}
+impl BoundedMaterialAllocation {
+    pub fn material_id(&self) -> &crate::identity::MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedMassRefinementProposal {
+    source_total: MaterialQuantityInterval,
+    allocations: Vec<BoundedMaterialAllocation>,
+    unresolved_remainder: MaterialQuantityInterval,
+    characterization: CompositionCharacterization,
+    evidence: CompositionEvidence,
+}
+impl BoundedMassRefinementProposal {
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub fn allocations(&self) -> &[BoundedMaterialAllocation] { &self.allocations }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
@@ -345,6 +478,59 @@ impl AdaptiveMaterialPool {
     pub const fn total_quantity(&self) -> MaterialQuantity { self.total_quantity }
     pub fn composition(&self) -> Option<&EvidencedComposition> { self.composition.as_ref() }
 
+    /// Propose uncertainty-aware refinement from jointly feasible fraction
+    /// bounds. This is a pure proposal: no inventory is mutated. Constituent
+    /// intervals are coupled and must not be summed as independent maxima.
+    pub fn propose_bounded_mass_refinement(
+        &self,
+        policy: AdaptiveResolutionPolicy,
+        composition: &BoundedComposition,
+        evidence: CompositionEvidence,
+        catalog: &MaterialCatalog,
+    ) -> Result<BoundedMassRefinementProposal, BoundedRefinementError> {
+        if !policy.permits_level(self.resolution) {
+            return Err(BoundedRefinementError::CurrentResolutionOutsidePolicy);
+        }
+        if !policy.permits_refinement_from(self.resolution, ResolutionLevel::IdentifiedMaterial) {
+            return Err(BoundedRefinementError::RefinementNotPermitted);
+        }
+        let MaterialQuantity::Mass(total) = self.total_quantity else {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        };
+        let source_total = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(total), MaterialQuantity::Mass(total),
+        ).map_err(BoundedRefinementError::Quantity)?;
+        let mut allocations = Vec::with_capacity(composition.constituents.len());
+        for constituent in &composition.constituents {
+            catalog.resolve_definition(&constituent.material_id, constituent.material_version)
+                .ok_or_else(|| BoundedRefinementError::UnknownMaterial {
+                    material_id: constituent.material_id.clone(),
+                    material_version: constituent.material_version,
+                })?;
+            let fraction = constituent.fraction;
+            let quantity = source_total.checked_scale_fraction_interval(
+                fraction.minimum, fraction.maximum,
+            ).map_err(BoundedRefinementError::Quantity)?;
+            allocations.push(BoundedMaterialAllocation {
+                material_id: constituent.material_id.clone(),
+                material_version: constituent.material_version,
+                quantity,
+            });
+        }
+        let remainder_fraction = composition.unresolved_remainder_fraction()
+            .map_err(BoundedRefinementError::Composition)?;
+        let unresolved_remainder = source_total.checked_scale_fraction_interval(
+            remainder_fraction.minimum, remainder_fraction.maximum,
+        ).map_err(BoundedRefinementError::Quantity)?;
+        Ok(BoundedMassRefinementProposal {
+            source_total,
+            allocations,
+            unresolved_remainder,
+            characterization: composition.characterization,
+            evidence,
+        })
+    }
+
     /// Propose an exact-ID material refinement without mutating this pool.
     /// Partial composition leaves an explicit uncharacterized remainder.
     /// A complete composition must allocate the entire total quantity.
@@ -437,6 +623,16 @@ impl MassRefinementProposal {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub enum BoundedRefinementError {
+    RefinementNotPermitted,
+    CurrentResolutionOutsidePolicy,
+    UnsupportedQuantityBasis,
+    UnknownMaterial { material_id: crate::identity::MaterialDefinitionId, material_version: u32 },
+    Quantity(QuantityError),
+    Composition(BoundedCompositionError),
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub enum RefinementError {
     RefinementNotPermitted,
     CurrentResolutionOutsidePolicy,
@@ -501,6 +697,71 @@ mod tests {
             HeterogeneousComposition::new(characterization, fractions).unwrap(),
             CompositionEvidence::new("fixture:composition-01", "unit test mixture").unwrap(),
         )
+    }
+
+    fn bounded_composition(a: &MaterialDefinitionId, b: &MaterialDefinitionId) -> BoundedComposition {
+        BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(
+                    a.clone(), 1, BoundedMassFraction::new(0.2, 0.4).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    b.clone(), 1, BoundedMassFraction::new(0.3, 0.5).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap()
+    }
+
+    #[test]
+    fn bounded_composition_enforces_joint_feasibility_and_derives_unknown_remainder() {
+        let (catalog, a, b) = catalog();
+        let partial = bounded_composition(&a, &b);
+        assert_eq!(partial.unresolved_remainder_fraction().unwrap().minimum(), 0.1);
+        assert_eq!(partial.unresolved_remainder_fraction().unwrap().maximum(), 0.5);
+
+        let impossible_complete = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(a.clone(), 1, BoundedMassFraction::new(0.1, 0.2).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b.clone(), 1, BoundedMassFraction::new(0.3, 0.4).unwrap()).unwrap(),
+            ],
+        );
+        assert_eq!(impossible_complete, Err(BoundedCompositionError::InfeasibleCompleteComposition));
+
+        let infeasible_partial = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(a, 1, BoundedMassFraction::new(0.7, 0.9).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b, 1, BoundedMassFraction::new(0.4, 0.5).unwrap()).unwrap(),
+            ],
+        );
+        assert_eq!(infeasible_partial, Err(BoundedCompositionError::InfeasiblePartialComposition));
+        let _ = catalog;
+    }
+
+    #[test]
+    fn bounded_mass_refinement_preserves_joint_remainder_bounds_and_exact_total() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            None,
+        ).unwrap();
+        let proposal = pool.propose_bounded_mass_refinement(
+            policy(),
+            &bounded_composition(&a, &b),
+            CompositionEvidence::new("fixture:bounded", "joint simplex test").unwrap(),
+            &catalog,
+        ).unwrap();
+        assert_eq!(proposal.source_total().minimum(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        assert_eq!(proposal.allocations()[0].quantity().minimum(), MaterialQuantity::Mass(MassKg::new(2.0).unwrap()));
+        assert_eq!(proposal.allocations()[0].quantity().maximum(), MaterialQuantity::Mass(MassKg::new(4.0).unwrap()));
+        assert_eq!(proposal.allocations()[1].quantity().minimum(), MaterialQuantity::Mass(MassKg::new(3.0).unwrap()));
+        assert_eq!(proposal.allocations()[1].quantity().maximum(), MaterialQuantity::Mass(MassKg::new(5.0).unwrap()));
+        assert_eq!(proposal.unresolved_remainder().minimum(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
+        assert_eq!(proposal.unresolved_remainder().maximum(), MaterialQuantity::Mass(MassKg::new(5.0).unwrap()));
+        assert_eq!(proposal.characterization(), CompositionCharacterization::Partial);
     }
 
     #[test]
