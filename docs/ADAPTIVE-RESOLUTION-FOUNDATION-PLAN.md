@@ -544,3 +544,34 @@ The source audit distinguishes candidate staging from transaction-complete publi
 **BCC155 implementation requirements:** embed an immutable typed record in `Transaction`; preserve exact floating-point values as bit patterns; retain source/destination owner categories, source-total interval, exact constituent IDs/versions and quantity intervals, fraction bounds and joint composition, unresolved remainder, characterization and evidence. Validate its binding to commit scope, state-change/conservation references, basis and result. Add a specialized `SimulationState` entry point that stages the revision-pinned candidate and delegates publication exclusively to `VersionedState::commit`. Test stale/duplicate/wrong-owner/occupied-destination/missing-reference failures and all-or-none history publication, plus exactly one successful record with exact joint-state preservation.
 
 D4/D5 mixed-resolution migration remains downstream of this transaction proof. Do not expand organism-specific chemistry in this phase.
+
+
+### BCC155 implementation checkpoint — draft PR #25, validation pending
+
+The current implementation is submitted in [PR #25](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/25) on `implementation/bcc155-typed-bounded-transfer`.
+
+Implemented:
+- `Transaction` can carry an immutable `BoundedPoolTransferRecord`. Quantity and fraction bounds are captured as exact IEEE-754 bit patterns; the record retains material ID/version pairs, source-total interval, constituent quantity intervals, unresolved remainder, characterization, joint composition, evidence, owner references, and state-change/conservation references.
+- `VersionedState<SimulationRuntimeState>` has a specialized transfer commit path. It builds the revision-pinned candidate, reconstructs the expected typed record from the actual moved pool, checks exact equality, validates organism scope and state-change/conservation links, then uses the shared atomic coordinator.
+- Generic `VersionedState::commit` rejects transactions carrying this typed payload. The specialized validator uses a crate-private guarded coordinator entry point, preventing callers from bypassing domain validation while preserving one publication mechanism.
+- `SimulationState` exposes the specialized commit entry point.
+- A regression test covers missing-record rollback, generic-commit bypass rejection, and exactly-one successful transfer record.
+
+Still open:
+- Additional negative-path tests for wrong source/destination, occupied destination, missing scope/state/conservation links, stale basis, duplicate request/transaction and complete request/execution rollback.
+- Exact-head `cargo fmt`, `cargo clippy`, full Rust suite and GUI CI.
+
+No CI runs/status checks are currently reported for the PR head. PR #25 remains draft and unmerged. This checkpoint is implementation progress, not BCC155 completion. Do not start D4/D5 mixed-resolution migration until the remaining tests and exact-head validation pass.
+
+
+### BCC155 — typed bounded-transfer commit: implementation and validation checkpoint
+
+**Implementation is complete for the current same-organism whole-pool transfer scope.** PR #25 is open and ready for review: https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/25
+
+The typed `BoundedPoolTransferRecord` is embedded in `Transaction` and retains exact float bit patterns for quantity/fraction bounds, exact material IDs/versions, source-total interval, constituent quantity intervals, unresolved remainder, characterization, joint composition and evidence. The specialized revision-pinned path stages the actual transfer, reconstructs and compares the full typed record, validates the single-organism scope plus ownership-change and conservation references, and delegates publication to the existing atomic coordinator. Generic commit rejects a transaction carrying this payload; only the crate-private guarded coordinator entry point used by the specialized validator can publish it.
+
+**Verified regression coverage:** missing typed payload; generic-commit bypass; wrong source and destination; occupied destination; wrong organism scope; wrong ownership state-change reference; wrong conservation reference; stale basis; no request/execution history mutation on validation failures; and exactly one successful typed transaction registration with the complete bounded pool transferred. Existing transaction-registry uniqueness checks cover duplicate request registration. Durable/global idempotency remains outside this in-memory registry's scope.
+
+**Exact-head validation:** commit `36c55ed6e5c24065cff1616fbb2eb1cd87300308`, CI run `48122930102` (#3138) completed successfully. `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, all 412 Rust tests, and GUI typecheck/build passed. This validates the exact PR head before the documentation synchronization commit.
+
+**Next:** merge PR #25 after required PR checks are green; then proceed to D4/D5 mixed-resolution migration. Keep D6–D8 and Glm chemistry evidence-gated; do not resume organism-specific M1 chemistry ahead of the adaptive foundation sequence.

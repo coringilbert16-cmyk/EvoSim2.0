@@ -130,6 +130,104 @@ impl PhaseVolumeEffectRecord {
     pub fn disposition(&self) -> &PhaseVolumeEffectRecordDisposition { &self.disposition }
 }
 
+/// Exact, equality-safe snapshot of an absolute bounded quantity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundedQuantitySnapshot {
+    AmountOfSubstance { minimum_bits: u64, maximum_bits: u64 },
+    Mass { minimum_bits: u64, maximum_bits: u64 },
+    Count { minimum: u64, maximum: u64 },
+}
+
+impl BoundedQuantitySnapshot {
+    fn from_interval(interval: crate::quantity::MaterialQuantityInterval) -> Self {
+        use crate::quantity::MaterialQuantity;
+        match (interval.minimum(), interval.maximum()) {
+            (MaterialQuantity::Amount(minimum), MaterialQuantity::Amount(maximum)) => Self::AmountOfSubstance {
+                minimum_bits: minimum.value().to_bits(), maximum_bits: maximum.value().to_bits(),
+            },
+            (MaterialQuantity::Mass(minimum), MaterialQuantity::Mass(maximum)) => Self::Mass {
+                minimum_bits: minimum.value().to_bits(), maximum_bits: maximum.value().to_bits(),
+            },
+            (MaterialQuantity::Count(minimum), MaterialQuantity::Count(maximum)) => Self::Count { minimum, maximum },
+            _ => unreachable!("validated quantity intervals have one basis"),
+        }
+    }
+}
+
+/// Immutable typed proof of a whole bounded-pool ownership transfer.
+/// Floating values are retained by their exact IEEE-754 bit patterns so the
+/// transaction registry can continue to provide Eq semantics without rounding.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BoundedPoolTransferRecord {
+    organism_id: String,
+    source_resource_ordinal: u8,
+    destination_resource_ordinal: u8,
+    source_owner_reference: String,
+    destination_owner_reference: String,
+    source_total: BoundedQuantitySnapshot,
+    allocations: Vec<(String, u32, BoundedQuantitySnapshot)>,
+    unresolved_remainder: BoundedQuantitySnapshot,
+    characterization: crate::material::CompositionCharacterization,
+    joint_composition: Vec<(String, u32, u64, u64)>,
+    evidence_source_reference: String,
+    evidence_context: String,
+    state_change_reference: String,
+    conservation_reference: String,
+}
+
+impl BoundedPoolTransferRecord {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        organism_id: impl Into<String>,
+        source_resource_ordinal: u8,
+        destination_resource_ordinal: u8,
+        source_owner_reference: impl Into<String>,
+        destination_owner_reference: impl Into<String>,
+        state_change_reference: impl Into<String>,
+        conservation_reference: impl Into<String>,
+        pool: &crate::resolution::BoundedMixedResolutionPool,
+    ) -> Result<Self, TransactionError> {
+        let organism_id = organism_id.into();
+        let source_owner_reference = source_owner_reference.into();
+        let destination_owner_reference = destination_owner_reference.into();
+        let state_change_reference = state_change_reference.into();
+        let conservation_reference = conservation_reference.into();
+        if organism_id.trim().is_empty() || source_owner_reference.trim().is_empty()
+            || destination_owner_reference.trim().is_empty() || state_change_reference.trim().is_empty()
+            || conservation_reference.trim().is_empty() || source_resource_ordinal == 0
+            || source_resource_ordinal > 10 || destination_resource_ordinal == 0
+            || destination_resource_ordinal > 10 || source_resource_ordinal == destination_resource_ordinal
+        { return Err(TransactionError::InvalidBoundedPoolTransferRecord); }
+        let allocations = pool.allocations().iter().map(|allocation| (
+            allocation.material_id().as_str().to_owned(), allocation.material_version(),
+            BoundedQuantitySnapshot::from_interval(allocation.quantity()),
+        )).collect();
+        let joint_composition = pool.joint_composition().constituents().iter().map(|constituent| (
+            constituent.material_id().as_str().to_owned(), constituent.material_version(),
+            constituent.fraction().minimum().to_bits(), constituent.fraction().maximum().to_bits(),
+        )).collect();
+        Ok(Self {
+            organism_id, source_resource_ordinal, destination_resource_ordinal,
+            source_owner_reference, destination_owner_reference,
+            source_total: BoundedQuantitySnapshot::from_interval(pool.source_total()),
+            allocations,
+            unresolved_remainder: BoundedQuantitySnapshot::from_interval(pool.unresolved_remainder()),
+            characterization: pool.characterization(), joint_composition,
+            evidence_source_reference: pool.evidence().source_reference().to_owned(),
+            evidence_context: pool.evidence().context().to_owned(),
+            state_change_reference, conservation_reference,
+        })
+    }
+
+    pub fn organism_id(&self) -> &str { &self.organism_id }
+    pub const fn source_resource_ordinal(&self) -> u8 { self.source_resource_ordinal }
+    pub const fn destination_resource_ordinal(&self) -> u8 { self.destination_resource_ordinal }
+    pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
+    pub fn destination_owner_reference(&self) -> &str { &self.destination_owner_reference }
+    pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
+    pub fn conservation_reference(&self) -> &str { &self.conservation_reference }
+}
+
 /// Complete record of one successful underlying operation commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Transaction {
@@ -146,6 +244,7 @@ pub struct Transaction {
     commit_evidence_reference: String,
     commit_order_reference: String,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
+    bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
 }
 
 impl Transaction {
@@ -193,6 +292,7 @@ impl Transaction {
             commit_evidence_reference,
             commit_order_reference,
             phase_volume_effects: Vec::new(),
+            bounded_pool_transfer: None,
         })
     }
 
@@ -213,6 +313,14 @@ impl Transaction {
     pub fn commit_evidence_reference(&self) -> &str { &self.commit_evidence_reference }
     pub fn commit_order_reference(&self) -> &str { &self.commit_order_reference }
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
+    pub fn bounded_pool_transfer(&self) -> Option<&BoundedPoolTransferRecord> { self.bounded_pool_transfer.as_ref() }
+    pub fn with_bounded_pool_transfer(mut self, record: BoundedPoolTransferRecord) -> Self {
+        self.bounded_pool_transfer = Some(record);
+        self
+    }
+    pub fn matches_bounded_pool_transfer(&self, record: &BoundedPoolTransferRecord) -> bool {
+        self.bounded_pool_transfer.as_ref() == Some(record)
+    }
     pub fn with_phase_volume_effects(
         mut self,
         effects: &[TransformationPhaseVolumeEffect],
@@ -298,6 +406,37 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+    }
+
+    /// Internal coordinator entry point reserved for the domain-specific bounded
+    /// transfer validator. Ordinary callers cannot bypass candidate verification.
+    pub(crate) fn commit_bounded_pool_transfer(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn commit_inner(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+        allow_bounded_pool_transfer: bool,
+    ) -> Result<(), AtomicCommitError> {
+        if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
+            return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
         if expected_basis != &self.revision {
             return Err(AtomicCommitError::StaleStateBasis);
         }
@@ -352,6 +491,7 @@ pub enum AtomicCommitError {
     TransactionStateReferenceMismatch,
     RequestLinkMismatch,
     ExecutionLinkMismatch,
+    SpecializedCommitRequired,
     Transaction(TransactionError),
     RequestOutcome(OperationRequestError),
     ExecutionHistory(OperationExecutionError),
@@ -375,6 +515,7 @@ impl fmt::Display for AtomicCommitError {
             Self::TransactionStateReferenceMismatch => f.write_str("transaction basis/result references do not match the commit revisions"),
             Self::RequestLinkMismatch => f.write_str("transaction does not belong to the supplied OperationRequest"),
             Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
+            Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers must use the specialized candidate validator"),
             Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
             Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
             Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
@@ -390,6 +531,7 @@ pub enum TransactionError {
     ExecutionRequestMismatch,
     DuplicateTransactionId,
     RequestAlreadyCommitted,
+    InvalidBoundedPoolTransferRecord,
 }
 
 impl fmt::Display for TransactionError {
@@ -400,6 +542,7 @@ impl fmt::Display for TransactionError {
             Self::ExecutionRequestMismatch => f.write_str("transaction execution must reference the same OperationRequest"),
             Self::DuplicateTransactionId => f.write_str("transaction identity already exists in this registry"),
             Self::RequestAlreadyCommitted => f.write_str("OperationRequest already has a successful transaction in this registry"),
+            Self::InvalidBoundedPoolTransferRecord => f.write_str("bounded-pool transfer record has invalid owner, resource, or accounting references"),
         }
     }
 }

@@ -31,7 +31,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AtomicCommitError, BoundedPoolTransferRecord, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1391,6 +1391,90 @@ fn has_functional_d1_membrane_host(
     }
 }
 
+/// Domain-specific failure while validating and committing one bounded-pool transfer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BoundedPoolTransferCommitError {
+    Candidate(RuntimeStateError),
+    MissingTypedTransferRecord,
+    TypedRecordMismatch,
+    CommitScopeMismatch,
+    StateChangeReferenceMismatch,
+    ConservationReferenceMismatch,
+    AtomicCommit(AtomicCommitError),
+}
+
+/// A bounded transfer is accepted only when its typed transaction payload
+/// matches the exact pool moved by the revision-pinned candidate builder.
+impl VersionedState<SimulationRuntimeState> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_bounded_resource_pool_transfer_candidate(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        organism_id: &OrganismId,
+        source: InternalResourceType,
+        destination: InternalResourceType,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), BoundedPoolTransferCommitError> {
+        let record = transaction.bounded_pool_transfer()
+            .ok_or(BoundedPoolTransferCommitError::MissingTypedTransferRecord)?;
+        let (source_owner, destination_owner) = (
+            format!("{}/R{}", organism_id.as_str(), source.ordinal()),
+            format!("{}/R{}", organism_id.as_str(), destination.ordinal()),
+        );
+        if record.organism_id() != organism_id.as_str()
+            || record.source_resource_ordinal() != source.ordinal()
+            || record.destination_resource_ordinal() != destination.ordinal()
+            || record.source_owner_reference() != source_owner
+            || record.destination_owner_reference() != destination_owner
+        {
+            return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
+        }
+        if transaction.commit_scope().len() != 1
+            || transaction.state_changes().len() != 1
+            || transaction.conservation_accounting_references().len() != 1
+            || !transaction.phase_volume_effects().is_empty()
+            || request.input_references().len() != 1
+            || request.target_references().len() != 1
+            || request.input_references().first().map(String::as_str) != Some(source_owner.as_str())
+            || request.target_references().first().map(String::as_str) != Some(destination_owner.as_str())
+        {
+            return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
+        }
+        if !transaction.commit_scope().iter().any(|scope| {
+            scope.domain() == CommitScopeDomain::Organism && scope.reference() == organism_id.as_str()
+        }) {
+            return Err(BoundedPoolTransferCommitError::CommitScopeMismatch);
+        }
+        if !transaction.state_changes().iter().any(|change| {
+            change.domain() == StateChangeDomain::OwnershipAllocation
+                && change.reference() == record.state_change_reference()
+        }) {
+            return Err(BoundedPoolTransferCommitError::StateChangeReferenceMismatch);
+        }
+        if !transaction.conservation_accounting_references().iter().any(|reference| {
+            reference == record.conservation_reference()
+        }) {
+            return Err(BoundedPoolTransferCommitError::ConservationReferenceMismatch);
+        }
+        let (candidate, moved_pool) = self.stage_bounded_resource_pool_transfer_candidate(
+            expected_basis, organism_id, source, destination,
+        ).map_err(BoundedPoolTransferCommitError::Candidate)?;
+        let expected_record = BoundedPoolTransferRecord::new(
+            organism_id.as_str(), source.ordinal(), destination.ordinal(),
+            source_owner, destination_owner, record.state_change_reference(),
+            record.conservation_reference(), &moved_pool,
+        ).map_err(|_| BoundedPoolTransferCommitError::TypedRecordMismatch)?;
+        if !transaction.matches_bounded_pool_transfer(&expected_record) {
+            return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
+        }
+        self.commit_bounded_pool_transfer(expected_basis, resulting_revision, candidate, request, execution, transaction)
+            .map_err(BoundedPoolTransferCommitError::AtomicCommit)
+    }
+}
+
 /// Stage a D1 proposal against the exact VersionedState snapshot it evaluated.
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
@@ -2594,6 +2678,239 @@ mod tests {
         assert_eq!(failed, Err(RuntimeStateError::InvalidOwnerReference));
         assert_eq!(runtime, after_success);
         assert_ne!(before_transfer, runtime);
+    }
+
+    #[test]
+    fn typed_bounded_pool_transfer_commit_is_atomic_and_preserves_exact_pool_record() {
+        use crate::{
+            material::CompositionCharacterization,
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
+            transaction::{BoundedPoolTransferRecord, CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference},
+        };
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap()).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new("fixture:bcc155", "typed transfer commit test").unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let basis = SnapshotId::new("snapshot:bcc155-before").unwrap();
+        let resulting = SnapshotId::new("snapshot:bcc155-after").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime);
+        let bounded = versioned.value().clone();
+        let mut candidate_runtime = bounded.clone();
+        let pool = candidate_runtime.stage_bounded_resource_pool_refinement(
+            &organism_id, InternalResourceType::UsableCarbohydrates, adaptive_policy(),
+            &composition, evidence, &catalog,
+        ).unwrap();
+        let mut versioned = VersionedState::new(basis.clone(), candidate_runtime);
+        let moved = versioned.value().organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents();
+        assert!(matches!(moved, ResourcePoolContents::Bounded(_)));
+        let state_change = "ownership:organism:1/R6->R2";
+        let conservation = "conservation:bounded-pool-whole-transfer";
+        let record = BoundedPoolTransferRecord::new(
+            organism_id.as_str(), InternalResourceType::UsableCarbohydrates.ordinal(),
+            InternalResourceType::AminoAcidBuildingBlocks.ordinal(),
+            "organism:1/R6", "organism:1/R2", state_change, conservation, &pool,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:bcc155").unwrap(),
+            TransformationDefinitionId::new("bounded.pool.transfer").unwrap(), "v1",
+            OperationRequestOrigin::External { context: "bounded-pool transfer test".to_owned() },
+            vec!["organism:1/R6".to_owned()], vec!["organism:1/R2".to_owned()],
+        ).unwrap();
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:bcc155").unwrap(), request.id().clone(),
+            None, basis.as_str(),
+        ).unwrap();
+        let make_transaction = |request: &OperationRequest, execution: &OperationExecution, with_record: bool,
+                               scope_reference: &str, state_reference: &str, conservation_reference: &str| {
+            let transaction = Transaction::new(
+                TransactionId::new(if with_record { "transaction:bcc155:success" } else { "transaction:bcc155:missing" }).unwrap(),
+                request, execution,
+                vec![CommitScopeReference::new(CommitScopeDomain::Organism, scope_reference).unwrap()],
+                basis.as_str(),
+                vec![StateChangeReference::new(StateChangeDomain::OwnershipAllocation, state_reference).unwrap()],
+                vec![conservation_reference.to_owned()], resulting.as_str(), "evidence:bcc155", "order:bcc155",
+            ).unwrap();
+            if with_record { transaction.with_bounded_pool_transfer(record.clone()) } else { transaction }
+        };
+        let before = versioned.value().clone();
+        let missing_record_transaction = make_transaction(&request, &execution, false, organism_id.as_str(), state_change, conservation);
+        assert_eq!(
+            versioned.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut request, &mut execution, missing_record_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::MissingTypedTransferRecord),
+        );
+        assert_eq!(versioned.value(), &before);
+        assert!(versioned.transactions().transactions().is_empty());
+        assert!(request.outcome_history().is_empty());
+        assert!(execution.events().is_empty());
+
+        let stale_basis = SnapshotId::new("snapshot:bcc155-stale").unwrap();
+        let mut stale_state = versioned.clone();
+        let mut stale_request = request.clone();
+        let mut stale_execution = execution.clone();
+        let stale_transaction = make_transaction(&stale_request, &stale_execution, true, organism_id.as_str(), state_change, conservation);
+        assert_eq!(
+            stale_state.commit_bounded_resource_pool_transfer_candidate(
+                &stale_basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut stale_request, &mut stale_execution, stale_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::Candidate(RuntimeStateError::StaleSnapshot)),
+        );
+        assert_eq!(stale_state.value(), &before);
+        assert!(stale_state.transactions().transactions().is_empty());
+        assert!(stale_request.outcome_history().is_empty());
+        assert!(stale_execution.events().is_empty());
+
+        let mut bad_scope_state = versioned.clone();
+        let mut bad_scope_request = request.clone();
+        let mut bad_scope_execution = execution.clone();
+        let bad_scope_transaction = make_transaction(
+            &bad_scope_request, &bad_scope_execution, true, "organism:other", state_change, conservation,
+        );
+        assert_eq!(
+            bad_scope_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut bad_scope_request, &mut bad_scope_execution, bad_scope_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::CommitScopeMismatch),
+        );
+        assert_eq!(bad_scope_state.value(), &before);
+        assert!(bad_scope_request.outcome_history().is_empty());
+        assert!(bad_scope_execution.events().is_empty());
+
+        let mut bad_state_change_state = versioned.clone();
+        let mut bad_state_change_request = request.clone();
+        let mut bad_state_change_execution = execution.clone();
+        let bad_state_change_transaction = make_transaction(
+            &bad_state_change_request, &bad_state_change_execution, true,
+            organism_id.as_str(), "ownership:incorrect", conservation,
+        );
+        assert_eq!(
+            bad_state_change_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut bad_state_change_request, &mut bad_state_change_execution, bad_state_change_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::StateChangeReferenceMismatch),
+        );
+        assert_eq!(bad_state_change_state.value(), &before);
+        assert!(bad_state_change_request.outcome_history().is_empty());
+        assert!(bad_state_change_execution.events().is_empty());
+
+        let mut bad_conservation_state = versioned.clone();
+        let mut bad_conservation_request = request.clone();
+        let mut bad_conservation_execution = execution.clone();
+        let bad_conservation_transaction = make_transaction(
+            &bad_conservation_request, &bad_conservation_execution, true,
+            organism_id.as_str(), state_change, "conservation:incorrect",
+        );
+        assert_eq!(
+            bad_conservation_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut bad_conservation_request, &mut bad_conservation_execution, bad_conservation_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::ConservationReferenceMismatch),
+        );
+        assert_eq!(bad_conservation_state.value(), &before);
+        assert!(bad_conservation_request.outcome_history().is_empty());
+        assert!(bad_conservation_execution.events().is_empty());
+
+        let valid_transaction = make_transaction(&request, &execution, true, organism_id.as_str(), state_change, conservation);
+
+        let source_organism = versioned.value().organisms()[0].clone();
+        let occupied_resources = source_organism.materials().resources().with_pool_contents(
+            InternalResourceType::AminoAcidBuildingBlocks,
+            ResourcePoolContents::Present(vec![inventory_entry(
+                "material:occupied-destination",
+                MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+            )]),
+        ).unwrap();
+        let occupied_materials = source_organism.materials().with_resources(occupied_resources).unwrap();
+        let occupied_organism = source_organism.with_materials(occupied_materials).unwrap();
+        let mut occupied_runtime = SimulationRuntimeState::new(world());
+        occupied_runtime.register_organism(occupied_organism).unwrap();
+        let mut occupied_state = VersionedState::new(basis.clone(), occupied_runtime);
+        let mut occupied_request = request.clone();
+        let mut occupied_execution = execution.clone();
+        let occupied_transaction = make_transaction(
+            &occupied_request, &occupied_execution, true, organism_id.as_str(), state_change, conservation,
+        );
+        assert_eq!(
+            occupied_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut occupied_request, &mut occupied_execution, occupied_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::Candidate(RuntimeStateError::OwnerInventoryUnresolved)),
+        );
+        assert!(occupied_state.transactions().transactions().is_empty());
+        assert!(occupied_request.outcome_history().is_empty());
+        assert!(occupied_execution.events().is_empty());
+
+        let mut wrong_source_state = versioned.clone();
+        let mut wrong_source_request = request.clone();
+        let mut wrong_source_execution = execution.clone();
+        let wrong_source_transaction = make_transaction(&wrong_source_request, &wrong_source_execution, true, organism_id.as_str(), state_change, conservation);
+        assert_eq!(
+            wrong_source_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::StoredCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut wrong_source_request, &mut wrong_source_execution,
+                wrong_source_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::TypedRecordMismatch),
+        );
+        let mut wrong_destination_state = versioned.clone();
+        let mut wrong_destination_request = request.clone();
+        let mut wrong_destination_execution = execution.clone();
+        let wrong_destination_transaction = make_transaction(&wrong_destination_request, &wrong_destination_execution, true, organism_id.as_str(), state_change, conservation);
+        assert_eq!(
+            wrong_destination_state.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::StructuralCarbohydrates,
+                &mut wrong_destination_request, &mut wrong_destination_execution,
+                wrong_destination_transaction,
+            ),
+            Err(BoundedPoolTransferCommitError::TypedRecordMismatch),
+        );
+        let mut bypass_state = versioned.clone();
+        let mut bypass_request = request.clone();
+        let mut bypass_execution = execution.clone();
+        let bypass_transaction = make_transaction(&bypass_request, &bypass_execution, true, organism_id.as_str(), state_change, conservation);
+        assert_eq!(
+            bypass_state.commit(
+                &basis, resulting.clone(), before.clone(), &mut bypass_request,
+                &mut bypass_execution, bypass_transaction,
+            ),
+            Err(AtomicCommitError::SpecializedCommitRequired),
+        );
+        versioned.commit_bounded_resource_pool_transfer_candidate(
+            &basis, resulting, &organism_id,
+            InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+            &mut request, &mut execution, valid_transaction,
+        ).unwrap();
+        let resources = versioned.value().organisms()[0].materials().resources();
+        assert!(matches!(resources.pool(InternalResourceType::UsableCarbohydrates).contents(), ResourcePoolContents::ExplicitlyAbsent));
+        assert!(matches!(resources.pool(InternalResourceType::AminoAcidBuildingBlocks).contents(), ResourcePoolContents::Bounded(_)));
+        let committed = versioned.transactions().for_request(request.id()).unwrap();
+        assert!(committed.bounded_pool_transfer().is_some());
+        assert_eq!(versioned.transactions().transactions().len(), 1);
     }
 
     #[test]
