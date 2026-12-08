@@ -76,6 +76,10 @@ const PROFILE: &str = "profile:d1-integration";
 const CAPABILITY: &str = "capability:d1-passive-glucose";
 const GLUCOSE: &str = "material:glucose";
 const LACTATE: &str = "material:lactate-equivalent";
+const L_GLUTAMATE: &str = "material:l-glutamate";
+const D_GLUTAMATE: &str = "material:d-glutamate";
+const D5_GLUTAMATE_CAPABILITY: &str = "capability:d5-glutamate-racemization";
+const D5_GLUTAMATE_TRANSFORMATION: &str = "mvs.pg.l_glutamate_to_d_glutamate";
 const R6_PRODUCT_CONVERSION: &str = "mvs.test.r6-to-product-conversion";
 const PATCH: &str = "patch:d1-source";
 const PATCH_2: &str = "patch:d1-destination";
@@ -333,6 +337,52 @@ fn generic_product_to_two_environment_phases_definition(profile: &ProfileId) -> 
     ).unwrap()
 }
 
+fn d5_glutamate_capability_definition(profile: &ProfileId) -> CapabilityRealizerDefinition {
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new(D5_GLUTAMATE_CAPABILITY).unwrap(),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+        evidence(
+            profile, "material identity/version", ParameterStatus::Approved,
+            vec![CapabilitySubstrateReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap()],
+        ),
+        evidence(
+            profile, "law reference", ParameterStatus::Approved,
+            TransportResponseLawReference::new(
+                "law:murI-glutamate-racemization", 1,
+                "cofactor-independent L-glutamate to D-glutamate racemization",
+            ).unwrap(),
+        ),
+    ).unwrap()
+}
+
+fn d5_glutamate_transformation_definition(profile: &ProfileId) -> TransformationDefinition {
+    let l_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1).unwrap();
+    let d_glutamate = MaterialDefinitionReference::new(MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1).unwrap();
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(D5_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::BreakdownAndConversion,
+        "Convert acquired L-glutamate to the D-glutamate precursor required by the selected PG stem chemistry.",
+        vec![TransformationInputPort::new(
+            "l-glutamate-in", TransformationAccountingLocation::OrganismAcquiredMaterial,
+            l_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap()],
+        vec![TransformationOutputPort::new(
+            "d-glutamate-out", TransformationAccountingLocation::OrganismProductInventory,
+            d_glutamate, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationOutputKind::Product,
+        ).unwrap()],
+        vec![(CapabilityId::new(D5_GLUTAMATE_CAPABILITY).unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion,
+        TransformationAtpSpecification::Neutral,
+    ).unwrap()
+}
+
 fn generic_environment_to_acquired_identity_with_atp(
     profile: &ProfileId,
 ) -> TransformationDefinition {
@@ -469,6 +519,26 @@ fn material_catalog() -> MaterialCatalog {
         1,
         "test proton-equivalent material",
     ).unwrap();
+    let l_glutamate = MaterialDefinition::new(
+        MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1, "L-glutamate test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C5H9NO4", Some(vec![
+            ElementalStoichiometricAmount::new("C", 5.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 9.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 1.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 4.0).unwrap(),
+        ])).unwrap(),
+    ));
+    let d_glutamate = MaterialDefinition::new(
+        MaterialDefinitionId::new(D_GLUTAMATE).unwrap(), 1, "D-glutamate test material",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new("C5H9NO4", Some(vec![
+            ElementalStoichiometricAmount::new("C", 5.0).unwrap(),
+            ElementalStoichiometricAmount::new("H", 9.0).unwrap(),
+            ElementalStoichiometricAmount::new("N", 1.0).unwrap(),
+            ElementalStoichiometricAmount::new("O", 4.0).unwrap(),
+        ])).unwrap(),
+    ));
     let generic_atp_product = MaterialDefinition::new(
         MaterialDefinitionId::new("material:generic-atp-product").unwrap(),
         1,
@@ -482,7 +552,7 @@ fn material_catalog() -> MaterialCatalog {
     ));
     MaterialCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![glucose, lactate, proton_equivalent, generic_atp_product],
+        vec![glucose, lactate, proton_equivalent, l_glutamate, d_glutamate, generic_atp_product],
         Vec::new(),
     ).unwrap()
 }
@@ -772,6 +842,77 @@ fn founder_organism(
     ).unwrap().with_cytosol_state(cytosol).unwrap()
 }
 
+fn founder_organism_with_d5_glutamate(
+    profile: &ProfileId,
+    d1_definition: &CapabilityRealizerDefinition,
+    d5_definition: &CapabilityRealizerDefinition,
+) -> OrganismStateAggregate {
+    let base = founder_organism(profile, d1_definition);
+    let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
+        inventory(L_GLUTAMATE, MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap())),
+    ])).unwrap();
+    let materials = base.materials().with_acquired_material(acquired).unwrap();
+
+    let host_id = StructureId::new("structure:d5-cytosolic-processing").unwrap();
+    let internal_assembly = StructureState::new(
+        host_id.clone(),
+        StructureKind::InternalAssembly,
+        1,
+        StructureComposition::Present(vec![inventory(
+            "material:d5-test-enzyme-complex",
+            MaterialQuantity::Mass(MassKg::new(0.01).unwrap()),
+        )]),
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    ).unwrap();
+    let mut structures = match base.structures().structures() {
+        OrganismStructureContents::Present(entries) => entries.clone(),
+        OrganismStructureContents::Unresolved => panic!("test founder structures must be resolved"),
+    };
+    structures.push(internal_assembly);
+    let structures = OrganismStructureState::new(
+        OrganismStructureContents::Present(structures),
+        base.structures().pg_carrier().clone(),
+        &materials,
+    ).unwrap();
+
+    let mut realizers = match base.machinery().contents() {
+        FunctionalMachineryContents::Present(entries) => entries.clone(),
+        FunctionalMachineryContents::Unresolved => panic!("test founder machinery must be resolved"),
+    };
+    realizers.push(FunctionalRealizerState::new(
+        d5_definition.capability_id().clone(),
+        d5_definition.machinery_class(),
+        host_id.clone(),
+        FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    ));
+    let mut instances = base.machinery().capability_instances().to_vec();
+    instances.push(CapabilityInstanceState::new(
+        d5_definition,
+        host_id,
+        CapabilityExpressionState::new(
+            ParameterStatus::Approved, Some(1.0),
+            provenance(profile, "1", "test-only expressed MurI realizer"),
+            profile,
+        ).unwrap(),
+    ).unwrap());
+    let machinery = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(realizers),
+        &structures,
+    ).unwrap().with_capability_instances(instances).unwrap();
+
+    OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        materials,
+        structures,
+        machinery,
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap().with_cytosol_state(base.cytosol().unwrap().clone()).unwrap()
+}
+
 fn founder_organism_with_atp(
     profile: &ProfileId,
     definition: &CapabilityRealizerDefinition,
@@ -1026,12 +1167,13 @@ fn fixture_with_product_stock_and_atp(include_lactate_product: bool, atp_amount:
     let definition = d1_definition(&profile);
     let profile_catalog = ProfileCatalog::new(
         CatalogVersionId::new("catalog:d1-integration:v1").unwrap(),
-        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone()]).unwrap()
+        vec![ProfileDefinition::new(profile.clone(), 1, vec![definition.clone(), d5_glutamate_capability_definition(&profile)]).unwrap()
             .with_transformations(vec![
                 d1_transformation_definition(&profile),
                 r6_product_conversion_definition(&profile),
                 generic_environment_to_acquired_definition(&profile),
                 generic_environment_to_acquired_identity_with_atp(&profile),
+                d5_glutamate_transformation_definition(&profile),
                 generic_multi_port_acquisition_definition(&profile),
                 generic_product_to_environment_phase_definition(&profile),
                 generic_product_to_two_environment_phases_definition(&profile),
