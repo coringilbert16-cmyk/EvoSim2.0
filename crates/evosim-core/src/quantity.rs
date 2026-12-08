@@ -190,6 +190,32 @@ impl ConcentrationMolPerCubicMetre {
     }
 }
 
+/// Closed interval for a strictly positive represented compartment volume.
+/// Zero is not a valid lower bound because concentration would be undefined.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct VolumeInterval {
+    minimum: VolumeCubicMetre,
+    maximum: VolumeCubicMetre,
+}
+
+impl VolumeInterval {
+    pub fn new(
+        minimum: VolumeCubicMetre,
+        maximum: VolumeCubicMetre,
+    ) -> Result<Self, QuantityError> {
+        if minimum.value() <= 0.0 || maximum.value() <= 0.0 {
+            return Err(QuantityError::NonPositive);
+        }
+        if minimum.value() > maximum.value() {
+            return Err(QuantityError::InvertedInterval);
+        }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> VolumeCubicMetre { self.minimum }
+    pub const fn maximum(self) -> VolumeCubicMetre { self.maximum }
+}
+
 /// Closed interval for molar concentration. Bounds use the canonical mol/m^3
 /// basis and are not interchangeable with mass concentration or activity.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -878,6 +904,15 @@ mod tests {
             MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
         ).unwrap();
         assert_eq!(a.checked_add(mass), Err(QuantityError::IncompatibleBasis));
+    }
+
+    #[test]
+    fn positive_volume_interval_rejects_zero_and_inverted_bounds() {
+        let minimum = VolumeCubicMetre::new(1.0e-18).unwrap();
+        let maximum = VolumeCubicMetre::new(2.0e-18).unwrap();
+        assert_eq!(VolumeInterval::new(minimum, maximum).unwrap().minimum(), minimum);
+        assert_eq!(VolumeInterval::new(VolumeCubicMetre::new(0.0).unwrap(), maximum), Err(QuantityError::NonPositive));
+        assert_eq!(VolumeInterval::new(maximum, minimum), Err(QuantityError::InvertedInterval));
     }
 
     #[test]

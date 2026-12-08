@@ -10,7 +10,7 @@ use crate::{
     environment::Patch,
     identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
-    quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
+    quantity::{AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval},
 };
 
 /// A profile-scoped evidence value. Unresolved values carry provenance but no
@@ -311,6 +311,114 @@ impl CompartmentFreeSubstrateState {
     }
 }
 
+/// Interval-valued free-substrate snapshot. Amount and represented volume
+/// remain independent evidence bounds; concentration is derived monotonically
+/// and is never treated as activity or inferred from total stock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CompartmentFreeSubstrateIntervalState {
+    compartment: SubstrateCompartment,
+    profile_id: ProfileId,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    amount: MaterialQuantityInterval,
+    volume: VolumeInterval,
+    amount_provenance: ParameterProvenance,
+    volume_provenance: ParameterProvenance,
+}
+
+impl CompartmentFreeSubstrateIntervalState {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        compartment: SubstrateCompartment,
+        profile_id: ProfileId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        amount: MaterialQuantityInterval,
+        volume: VolumeInterval,
+        amount_provenance: ParameterProvenance,
+        volume_provenance: ParameterProvenance,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if material_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        if amount_provenance.profile_scope() != &profile_id
+            || volume_provenance.profile_scope() != &profile_id {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if amount_provenance.unit_symbol() != "mol"
+            || volume_provenance.unit_symbol() != "m^3" {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        }
+        if !matches!(amount.minimum(), MaterialQuantity::Amount(_))
+            || !matches!(amount.maximum(), MaterialQuantity::Amount(_)) {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        }
+        Ok(Self { compartment, profile_id, material_id, material_version, amount, volume, amount_provenance, volume_provenance })
+    }
+
+    pub const fn compartment(&self) -> SubstrateCompartment { self.compartment }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn amount(&self) -> MaterialQuantityInterval { self.amount }
+    pub const fn volume(&self) -> VolumeInterval { self.volume }
+    pub fn amount_provenance(&self) -> &ParameterProvenance { &self.amount_provenance }
+    pub fn volume_provenance(&self) -> &ParameterProvenance { &self.volume_provenance }
+
+    pub fn concentration_interval(&self) -> Option<ConcentrationInterval> {
+        ConcentrationInterval::from_amount_and_volume_bounds(
+            self.amount, self.volume.minimum(), self.volume.maximum(),
+        ).ok()
+    }
+}
+
+/// Interval-valued external free-substrate observation bound to an exact
+/// patch snapshot. The upper free amount cannot exceed aqueous stock, and the
+/// represented volume cannot exceed the patch's aqueous phase volume.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PatchBoundExternalFreeSubstrateInterval {
+    patch_id: PatchId,
+    snapshot_revision: SnapshotId,
+    state: CompartmentFreeSubstrateIntervalState,
+}
+
+impl PatchBoundExternalFreeSubstrateInterval {
+    pub fn new(
+        patch: &Patch,
+        snapshot_revision: SnapshotId,
+        state: CompartmentFreeSubstrateIntervalState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if state.compartment() != SubstrateCompartment::ExternalAqueous {
+            return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
+        }
+        let phase_volumes = patch.phase_volumes()
+            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)?;
+        if state.volume().maximum().value() > phase_volumes.aqueous().value() {
+            return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+        }
+        let mut allocations = patch.aqueous_material_inventory()
+            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)?;
+        let allocation = allocations.find(|entry| {
+            entry.material_id() == state.material_id()
+                && entry.material_version() == state.material_version()
+        }).ok_or(CapabilityDefinitionError::ExternalSubstrateNotInAqueousPhase)?;
+        let MaterialQuantity::Amount(stock) = allocation.quantity() else {
+            return Err(CapabilityDefinitionError::ExternalInventoryAmountBasisMismatch);
+        };
+        let MaterialQuantity::Amount(maximum_free) = state.amount().maximum() else {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        };
+        if maximum_free.value() > stock.value() {
+            return Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory);
+        }
+        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state })
+    }
+
+    pub fn patch_id(&self) -> &PatchId { &self.patch_id }
+    pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
+    pub fn state(&self) -> &CompartmentFreeSubstrateIntervalState { &self.state }
+}
+
 /// External free-substrate evidence bound to one authoritative patch.
 ///
 /// The free amount remains an independently sourced observation: an aqueous
@@ -403,6 +511,33 @@ impl SnapshotBoundInternalFreeSubstrate {
     pub fn state(&self) -> &CompartmentFreeSubstrateState { &self.state }
 }
 
+/// Internal interval-valued free-substrate evidence pinned to one runtime
+/// snapshot and derived from the organism-owned cytosol interval state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SnapshotBoundInternalFreeSubstrateInterval {
+    organism_id: OrganismId,
+    snapshot_revision: SnapshotId,
+    state: CompartmentFreeSubstrateIntervalState,
+}
+
+impl SnapshotBoundInternalFreeSubstrateInterval {
+    pub fn new(
+        organism_id: OrganismId,
+        cytosol: &OrganismCytosolState,
+        snapshot_revision: SnapshotId,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        let state = cytosol.free_substrate_interval_state(material_id, material_version)
+            .ok_or(CapabilityDefinitionError::InternalSubstrateUnresolved)?;
+        Ok(Self { organism_id, snapshot_revision, state })
+    }
+
+    pub fn organism_id(&self) -> &OrganismId { &self.organism_id }
+    pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
+    pub fn state(&self) -> &CompartmentFreeSubstrateIntervalState { &self.state }
+}
+
 /// Paired external/internal free-substrate observations for one material
 /// identity/version and profile. A concentration difference is not by itself
 /// a complete chemical-activity or transporter response law.
@@ -445,6 +580,65 @@ impl FreeSubstrateGradientState {
 
     pub const fn is_resolved(&self) -> bool {
         self.external.is_resolved() && self.internal.is_resolved()
+    }
+}
+
+/// Direction of an interval-valued concentration gradient. Concentration
+/// is descriptive evidence only; this classification does not authorize D1
+/// transport, which still requires profile-owned activity and response laws.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConcentrationGradientDirection {
+    DefinitelyInward,
+    DefinitelyOutward,
+    ExactNoGradient,
+    Indeterminate,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FreeSubstrateConcentrationIntervalGradient {
+    external: CompartmentFreeSubstrateIntervalState,
+    internal: CompartmentFreeSubstrateIntervalState,
+}
+
+impl FreeSubstrateConcentrationIntervalGradient {
+    pub fn new(
+        external: CompartmentFreeSubstrateIntervalState,
+        internal: CompartmentFreeSubstrateIntervalState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if external.compartment() != SubstrateCompartment::ExternalAqueous
+            || internal.compartment() != SubstrateCompartment::InternalCytosol {
+            return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
+        }
+        if external.profile_id() != internal.profile_id() {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if external.material_id() != internal.material_id()
+            || external.material_version() != internal.material_version() {
+            return Err(CapabilityDefinitionError::FreeSubstrateIdentityMismatch);
+        }
+        Ok(Self { external, internal })
+    }
+
+    pub fn external(&self) -> &CompartmentFreeSubstrateIntervalState { &self.external }
+    pub fn internal(&self) -> &CompartmentFreeSubstrateIntervalState { &self.internal }
+
+    pub fn direction(&self) -> Option<ConcentrationGradientDirection> {
+        let external = self.external.concentration_interval()?;
+        let internal = self.internal.concentration_interval()?;
+        let external_min = external.minimum().value();
+        let external_max = external.maximum().value();
+        let internal_min = internal.minimum().value();
+        let internal_max = internal.maximum().value();
+        Some(if external_min > internal_max {
+            ConcentrationGradientDirection::DefinitelyInward
+        } else if external_max < internal_min {
+            ConcentrationGradientDirection::DefinitelyOutward
+        } else if external_min == external_max && internal_min == internal_max
+            && external_min == internal_min {
+            ConcentrationGradientDirection::ExactNoGradient
+        } else {
+            ConcentrationGradientDirection::Indeterminate
+        })
     }
 }
 
@@ -1236,6 +1430,120 @@ mod tests {
             provenance(profile, "mol"),
             provenance(profile, "m^3"),
         ).unwrap()
+    }
+
+    #[test]
+    fn interval_external_free_substrate_is_patch_bound_and_cannot_exceed_stock_or_phase_volume() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let patch = patch_with_aqueous_glucose(MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()));
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+        ).unwrap();
+        let volume = VolumeInterval::new(
+            VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap(),
+        ).unwrap();
+        let state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            amount, volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        let binding = PatchBoundExternalFreeSubstrateInterval::new(
+            &patch, SnapshotId::new("state:external-interval").unwrap(), state,
+        ).unwrap();
+        let concentration = binding.state().concentration_interval().unwrap();
+        assert_eq!(concentration.minimum().value(), 0.5);
+        assert_eq!(concentration.maximum().value(), 4.0);
+
+        let excessive = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.01).unwrap()),
+        ).unwrap();
+        let excessive_state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            excessive, volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        assert_eq!(
+            PatchBoundExternalFreeSubstrateInterval::new(
+                &patch, SnapshotId::new("state:external-interval").unwrap(), excessive_state,
+            ),
+            Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory),
+        );
+
+        let excessive_volume = VolumeInterval::new(
+            VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.01).unwrap(),
+        ).unwrap();
+        let excessive_volume_state = CompartmentFreeSubstrateIntervalState::new(
+            SubstrateCompartment::ExternalAqueous, profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            amount, excessive_volume, provenance(&profile, "mol"), provenance(&profile, "m^3"),
+        ).unwrap();
+        assert_eq!(
+            PatchBoundExternalFreeSubstrateInterval::new(
+                &patch, SnapshotId::new("state:external-interval").unwrap(), excessive_volume_state,
+            ),
+            Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch),
+        );
+    }
+
+    #[test]
+    fn concentration_interval_gradient_distinguishes_definite_and_overlapping_bounds() {
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:interval-gradient").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let state = |compartment, amount_min, amount_max, volume_min, volume_max| {
+            CompartmentFreeSubstrateIntervalState::new(
+                compartment, profile.clone(), glucose.clone(), 1,
+                MaterialQuantityInterval::new(
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(amount_min).unwrap()),
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(amount_max).unwrap()),
+                ).unwrap(),
+                VolumeInterval::new(
+                    VolumeCubicMetre::new(volume_min).unwrap(),
+                    VolumeCubicMetre::new(volume_max).unwrap(),
+                ).unwrap(),
+                provenance(&profile, "mol"), provenance(&profile, "m^3"),
+            ).unwrap()
+        };
+        let external = state(SubstrateCompartment::ExternalAqueous, 4.0, 6.0, 1.0, 2.0);
+        let internal = state(SubstrateCompartment::InternalCytosol, 0.5, 1.0, 1.0, 2.0);
+        let gradient = FreeSubstrateConcentrationIntervalGradient::new(external, internal).unwrap();
+        assert_eq!(gradient.direction(), Some(ConcentrationGradientDirection::DefinitelyInward));
+
+        let external = state(SubstrateCompartment::ExternalAqueous, 2.0, 4.0, 1.0, 2.0);
+        let internal = state(SubstrateCompartment::InternalCytosol, 1.0, 2.0, 1.0, 2.0);
+        let overlapping = FreeSubstrateConcentrationIntervalGradient::new(external, internal).unwrap();
+        assert_eq!(overlapping.direction(), Some(ConcentrationGradientDirection::Indeterminate));
+    }
+
+    #[test]
+    fn uncertain_internal_free_substrate_is_bound_to_organism_snapshot_revision() {
+        use crate::organism::{CytosolicFreeSubstrateBoundsEntry, CytosolicFreeSubstrateContents, OrganismCytosolState};
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:internal-interval").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.2).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.4).unwrap()),
+        ).unwrap();
+        let entry = CytosolicFreeSubstrateBoundsEntry::new(
+            glucose.clone(), 1, amount, provenance(&profile, "mol"), &profile,
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new_with_interval_bounds(
+            profile.clone(),
+            VolumeInterval::new(VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap()).unwrap(),
+            provenance(&profile, "m^3"), vec![entry],
+        ).unwrap();
+        let revision = SnapshotId::new("snapshot:internal-interval").unwrap();
+        let binding = SnapshotBoundInternalFreeSubstrateInterval::new(
+            OrganismId::new("organism:interval").unwrap(), &cytosol, revision.clone(), &glucose, 1,
+        ).unwrap();
+        assert_eq!(binding.snapshot_revision(), &revision);
+        assert_eq!(binding.state().amount(), amount);
+        assert_eq!(binding.state().concentration_interval().unwrap().minimum().value(), 0.1);
+        assert!(matches!(cytosol.free_substrates(), CytosolicFreeSubstrateContents::Unresolved));
     }
 
     #[test]
