@@ -17,8 +17,7 @@ use crate::{
     },
     organism::MaterialDefinitionReference,
     quantity::{MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
-    resolution::{BoundedAggregatePool, BoundedComposition},
-    material::CompositionEvidence,
+    resolution::{BoundedAggregatePool, BoundedComposition, CompositionEvidence},
 };
 
 const CONSERVATION_TOLERANCE: f64 = 1.0e-9;
