@@ -446,3 +446,17 @@ M1 has substantial reusable foundations and biological transaction work. Adaptiv
 5. Resume remaining M1 biological pathway closure on the generalized foundation; then benchmark population scaling.
 
 The approved mDAP choice (BCC145) remains a profile-owned decision for the later M1 pathway phase. BCC146 is dependency research, not the current implementation target. No M1 viability claim is made.
+
+## Implementation log — generic quantity semantics increment (2026-12-08)
+
+**Status:** implemented on `implementation/step-0-foundation`; validation/CI pending.
+
+Added to `crates/evosim-core/src/quantity.rs`:
+- `MaterialQuantity::checked_scale_fraction` scales a dimensionless fraction while preserving the original amount, mass, or count basis.
+- Discrete counts are accepted only when the allocated result is exactly integral; fractional entity counts fail closed rather than being rounded.
+- Invalid, non-finite, and out-of-range fractions are rejected; floating-point overflow is reported.
+- `MaterialQuantityInterval` represents explicit closed lower/upper bounds for an absolute quantity and rejects inverted bounds or mixed quantity bases.
+- Unit tests cover amount/mass/count allocation, fractional-count rejection, invalid fractions, ordered intervals and basis mismatch.
+
+**Boundary:** this increment establishes reusable generic quantity and uncertainty primitives. It does not yet generalize heterogeneous composition fractions, which remain mass-basis; it does not yet connect interval propagation to adaptive refinement/coarsening or transaction ledgers. Those remain the next work. No concentration/activity inference or mass↔mole conversion is introduced.
+
