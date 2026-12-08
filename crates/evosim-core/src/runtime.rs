@@ -2950,6 +2950,65 @@ mod tests {
     }
 
     #[test]
+    fn transformation_staging_requires_refinement_for_material_inside_adaptive_r_pool() {
+        let (adaptive, _catalog, material_id, _) = adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let material = MaterialDefinitionReference::new(material_id, 1).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.adaptive-input-resolution").unwrap(),
+            1,
+            ProfileId::new("profile:adaptive-input-resolution").unwrap(),
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "A material-specific transfer must not consume an aggregate owner directly.",
+            vec![TransformationInputPort::new(
+                "r6-input",
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationInputDisposition::Transferred,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "product-output",
+                TransformationAccountingLocation::OrganismProductInventory,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationOutputKind::TransferredMaterial,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::IdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        let proposal = TransformationProposal::new(
+            OperationRequestId::new("request:adaptive-input-resolution").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:adaptive-input-resolution").unwrap(),
+            quantity,
+            vec![TransformationMaterialTransfer::new(
+                "r6-input", "product-output",
+                "organism:1/R6", "organism:1/products", material, quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+        let before = runtime.clone();
+        assert_eq!(
+            runtime.stage_transformation_effects(&definition, &proposal, None),
+            Err(RuntimeStateError::TransformationResolutionRequirement(
+                crate::transformation::TransformationEvaluationReason::InputRefinementRequired,
+            )),
+        );
+        assert_eq!(runtime, before);
+    }
+
+    #[test]
     fn independent_effect_staging_moves_material_across_organism_owners_atomically() {
         let mut runtime = SimulationRuntimeState::new(world());
         runtime.register_organism(organism(ResourcePoolContents::ExplicitlyAbsent)).unwrap();
