@@ -1504,6 +1504,35 @@ mod tests {
     }
 
     #[test]
+    fn uncertain_internal_free_substrate_is_bound_to_organism_snapshot_revision() {
+        use crate::organism::{CytosolStateError, CytosolicFreeSubstrateBoundsEntry, CytosolicFreeSubstrateContents, OrganismCytosolState};
+        use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval};
+        let profile = ProfileId::new("profile:internal-interval").unwrap();
+        let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
+        let amount = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.2).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.4).unwrap()),
+        ).unwrap();
+        let entry = CytosolicFreeSubstrateBoundsEntry::new(
+            glucose.clone(), 1, amount, provenance(&profile, "mol"), &profile,
+        ).unwrap();
+        let cytosol = OrganismCytosolState::new_with_interval_bounds(
+            profile.clone(),
+            VolumeInterval::new(VolumeCubicMetre::new(1.0).unwrap(), VolumeCubicMetre::new(2.0).unwrap()).unwrap(),
+            provenance(&profile, "m^3"), vec![entry],
+        ).unwrap();
+        let revision = SnapshotId::new("snapshot:internal-interval").unwrap();
+        let binding = SnapshotBoundInternalFreeSubstrateInterval::new(
+            OrganismId::new("organism:interval").unwrap(), &cytosol, revision.clone(), &glucose, 1,
+        ).unwrap();
+        assert_eq!(binding.snapshot_revision(), &revision);
+        assert_eq!(binding.state().amount(), amount);
+        assert_eq!(binding.state().concentration_interval().unwrap().minimum().value(), 0.1);
+        assert!(matches!(cytosol.free_substrates(), CytosolicFreeSubstrateContents::Unresolved));
+        let _ = CytosolStateError::InvalidVolumeEvidence;
+    }
+
+    #[test]
     fn external_free_substrate_binds_to_exact_aqueous_patch_inventory_and_volume() {
         use crate::quantity::{AmountOfSubstanceMol, MaterialQuantity};
         let profile = ProfileId::new("profile:m1-reference").unwrap();
