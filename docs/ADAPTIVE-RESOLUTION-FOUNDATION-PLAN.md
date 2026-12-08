@@ -740,3 +740,13 @@ Tracking issue: [#31 — BCC161](https://github.com/coringilbert16-cmyk/EvoSim2.
 Glm's connected mixed-resolution stress test follows this gate. D6–D8 organism-specific chemistry, mDAP pathway work and population scaling remain deferred. Do not guess missing species, stoichiometry, phase allocation, conversion factors or reaction outcomes. Do not partially spend unresolved remainder without a separately proven conservative allocation contract.
 
 First audit the current evaluator/runtime/transaction boundary; then implement the smallest reusable contract and generic vertical slice.
+
+## BCC161 implementation increment — definition-bound partition evidence (2026-12-08)
+
+PR #34 adds a definition/profile-bound aggregate partition proposal and a typed transaction evidence record. The proposal carries one shared lineage object across its two outputs, preserves the source joint composition/evidence/information history, and requires three explicit distinct owner references. A proposal can be converted into transaction evidence only when it carries a versioned transformation definition and profile scope.
+
+The transaction record captures definition ID/version, profile ID, all three owner references, exact bit-pattern snapshots of source and destination total intervals, source and destination unresolved-remainder intervals, and exact IEEE-754 partition fraction bit patterns. Its constructor independently checks that the complementary fractions reproduce both total and unresolved-remainder intervals conservatively. Generic `VersionedState::commit` deliberately rejects a transaction carrying this record with `SpecializedCommitRequired`; the specialized commit must not be enabled until a runtime coordinator validates all three owner references against one revision-pinned candidate.
+
+Exact-head GitHub Actions run 48147986326 passed on `07e163f3ccd0c3cb594a366e05673db04b266f9f` (Rust engine and GUI typecheck/build).
+
+**Remaining before BCC161 closure:** materialize two destination bounded pools with retained joint lineage; stage source debit and both destination credits on one isolated runtime candidate; validate profile/definition/owner pins against actual state; add typed material/energy/cofactor disposition ledgers; implement the specialized atomic commit; test stale revision, infeasible composition, identity-dependent rejection and full rollback. Keep the generic commit gate closed and Glm blocked until all acceptance criteria pass.
