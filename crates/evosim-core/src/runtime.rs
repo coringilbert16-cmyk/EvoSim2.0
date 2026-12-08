@@ -3160,6 +3160,73 @@ mod tests {
         assert_eq!(versioned.transactions().transactions().len(), 1);
         assert_eq!(request.outcome_history().len(), 1);
         assert_eq!(execution.events().len(), 1);
+
+        // Force a failure inside the final atomic staging boundary: the
+        // transaction ID already exists, but every candidate/owner/profile
+        // check for this second partition is otherwise valid.
+        let duplicate_partition_id = "partition:bcc161-commit-02";
+        let second_basis = resulting.clone();
+        let second_resulting = SnapshotId::new("snapshot:bcc161-partition-after-second").unwrap();
+        let (second_candidate, second_first, second_second) =
+            versioned.stage_bounded_resource_pool_partition_candidate(
+                &second_basis, &organism_id,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::AminoAcidSynthesisPrecursors,
+                InternalResourceType::FunctionalProteins,
+                duplicate_partition_id, 0.25,
+            ).unwrap();
+        let second_lineage = second_first.partition_lineage().unwrap();
+        let second_record = AggregatePartitionRecord::new(
+            duplicate_partition_id, definition_id.as_str(), "v1", profile_id.as_str(),
+            "organism:1/R2", "organism:1/R4", "organism:1/R3",
+            second_lineage.source_total(), second_first.source_total(), second_second.source_total(),
+            second_lineage.source_unresolved_remainder(), second_first.unresolved_remainder(),
+            second_second.unresolved_remainder(), second_lineage.first_fraction(), second_lineage.second_fraction(),
+        ).unwrap();
+        let second_request = OperationRequest::new(
+            OperationRequestId::new("request:bcc161-partition-duplicate").unwrap(),
+            definition_id.clone(), "v1",
+            OperationRequestOrigin::External { context: "atomic rollback duplicate transaction test".to_owned() },
+            vec!["organism:1/R2".to_owned()],
+            vec!["organism:1/R4".to_owned(), "organism:1/R3".to_owned()],
+        ).unwrap();
+        let mut second_request = second_request;
+        let mut second_execution = OperationExecution::new(
+            OperationExecutionId::new("execution:bcc161-partition-duplicate").unwrap(),
+            second_request.id().clone(), None, second_basis.as_str(),
+        ).unwrap();
+        let second_transaction = Transaction::new(
+            TransactionId::new("transaction:bcc161-partition").unwrap(),
+            &second_request, &second_execution,
+            vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
+            second_basis.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:source-debit")).unwrap(),
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:first-credit")).unwrap(),
+                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:second-credit")).unwrap(),
+            ],
+            vec![format!("conservation:aggregate-partition:{duplicate_partition_id}")],
+            second_resulting.as_str(), "evidence:bcc161-partition-second", "order:bcc161-partition-second",
+        ).unwrap().with_aggregate_partition(second_record);
+        let before_failed_publish = versioned.value().clone();
+        assert!(matches!(
+            versioned.commit_bounded_resource_pool_partition_candidate(
+                &second_basis, second_resulting, second_candidate, &organism_id,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::AminoAcidSynthesisPrecursors,
+                InternalResourceType::FunctionalProteins,
+                &profile_catalog, &catalog_version, 1,
+                &mut second_request, &mut second_execution, second_transaction,
+            ),
+            Err(BoundedPoolPartitionCommitError::AtomicCommit(
+                AtomicCommitError::Transaction(TransactionError::DuplicateTransactionId)
+            ))
+        ));
+        assert_eq!(versioned.revision(), &second_basis);
+        assert_eq!(versioned.value(), &before_failed_publish);
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+        assert!(second_request.outcome_history().is_empty());
+        assert!(second_execution.events().is_empty());
     }
 
     #[test]
