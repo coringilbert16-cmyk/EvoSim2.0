@@ -1431,6 +1431,15 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
         }
+        if transaction.commit_scope().len() != 1
+            || transaction.state_changes().len() != 1
+            || transaction.conservation_accounting_references().len() != 1
+            || !transaction.phase_volume_effects().is_empty()
+            || request.input_references() != [source_owner.as_str()]
+            || request.target_references() != [destination_owner.as_str()]
+        {
+            return Err(BoundedPoolTransferCommitError::TypedRecordMismatch);
+        }
         if !transaction.commit_scope().iter().any(|scope| {
             scope.domain() == CommitScopeDomain::Organism && scope.reference() == organism_id.as_str()
         }) {
