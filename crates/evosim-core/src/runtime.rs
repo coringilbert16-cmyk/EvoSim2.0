@@ -981,6 +981,101 @@ impl SimulationRuntimeState {
         Ok(proposal)
     }
 
+    /// Refine the organism's acquired-material aggregate without losing
+    /// unresolved composition. Partial results become a mixed acquired owner.
+    pub fn stage_adaptive_acquired_material_refinement(
+        &mut self,
+        organism_id: &OrganismId,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<MassRefinementProposal, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let adaptive = match organism.materials().acquired_material().contents() {
+            AcquiredMaterialContents::Adaptive(pool) => pool,
+            _ => return Err(RuntimeStateError::AdaptivePoolNotPresent),
+        };
+        let proposal = adaptive.propose_mass_refinement(policy, catalog)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let contents = if proposal.unresolved_remainder().value() > 0.0
+            || proposal.characterization() == crate::material::CompositionCharacterization::Partial
+        {
+            AcquiredMaterialContents::Mixed(MixedResolutionPool::new_with_characterization(
+                proposal.allocations().to_vec(), proposal.unresolved_remainder(),
+                proposal.evidence().clone(), proposal.characterization(),
+            ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?)
+        } else {
+            AcquiredMaterialContents::Present(proposal.allocations().to_vec())
+        };
+        let acquired = crate::organism::AcquiredMaterialInventory::new(contents)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let materials = organism.materials().with_acquired_material(acquired)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(proposal)
+    }
+
+    /// Coarsen a mixed acquired-material inventory while retaining exact
+    /// identified entries, unresolved mass and composition evidence.
+    pub fn stage_mixed_acquired_material_coarsening(
+        &mut self,
+        organism_id: &OrganismId,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Result<CoarseningProposal, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let mixed = match organism.materials().acquired_material().contents() {
+            AcquiredMaterialContents::Mixed(pool) => pool,
+            _ => return Err(RuntimeStateError::MixedPoolNotPresent),
+        };
+        let proposal = mixed.propose_mass_coarsening(policy)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let acquired = crate::organism::AcquiredMaterialInventory::new(
+            AcquiredMaterialContents::Adaptive(proposal.aggregate().clone()),
+        ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let materials = organism.materials().with_acquired_material(acquired)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(proposal)
+    }
+
+    /// Coarsen a fully identified acquired-material mass inventory with
+    /// caller-supplied composition evidence.
+    pub fn stage_identified_acquired_material_coarsening(
+        &mut self,
+        organism_id: &OrganismId,
+        policy: AdaptiveResolutionPolicy,
+        evidence: crate::resolution::CompositionEvidence,
+    ) -> Result<CoarseningProposal, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let entries = match organism.materials().acquired_material().contents() {
+            AcquiredMaterialContents::Present(entries) => entries.clone(),
+            _ => return Err(RuntimeStateError::IdentifiedPoolNotPresent),
+        };
+        let mixed = MixedResolutionPool::new(
+            entries, crate::quantity::MassKg::new(0.0)? , evidence,
+        ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let proposal = mixed.propose_mass_coarsening(policy)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let acquired = crate::organism::AcquiredMaterialInventory::new(
+            AcquiredMaterialContents::Adaptive(proposal.aggregate().clone()),
+        ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let materials = organism.materials().with_acquired_material(acquired)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(proposal)
+    }
+
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
     /// allocation into the organism's R6 pool. The organism must occupy the
     /// source patch, the complete phase partition must be present, and the
@@ -1399,6 +1494,44 @@ impl VersionedState<SimulationRuntimeState> {
         candidate.stage_identified_resource_pool_coarsening(
             organism_id, resource_type, policy, evidence,
         )?;
+        Ok(candidate)
+    }
+
+    pub fn stage_adaptive_acquired_material_refinement_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &crate::material::MaterialCatalog,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_basis { return Err(RuntimeStateError::StaleSnapshot); }
+        let mut candidate = self.value().clone();
+        candidate.stage_adaptive_acquired_material_refinement(organism_id, policy, catalog)?;
+        Ok(candidate)
+    }
+
+    pub fn stage_mixed_acquired_material_coarsening_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_basis { return Err(RuntimeStateError::StaleSnapshot); }
+        let mut candidate = self.value().clone();
+        candidate.stage_mixed_acquired_material_coarsening(organism_id, policy)?;
+        Ok(candidate)
+    }
+
+    pub fn stage_identified_acquired_material_coarsening_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        policy: AdaptiveResolutionPolicy,
+        evidence: crate::resolution::CompositionEvidence,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_basis { return Err(RuntimeStateError::StaleSnapshot); }
+        let mut candidate = self.value().clone();
+        candidate.stage_identified_acquired_material_coarsening(organism_id, policy, evidence)?;
         Ok(candidate)
     }
 
