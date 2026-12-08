@@ -4074,10 +4074,10 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
 
 
 #[test]
-fn integrated_d1_uptake_feeds_d2_fermentation_through_the_same_authoritative_state() {
-    // One run, one founder, one environment: D1 commits glucose into R6,
-    // then D2 consumes that exact R6 inventory and credits lactate + ATP.
-    let mut fixture = fixture();
+fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_unknown_remainder() {
+    // One run, one founder, one environment: D1 commits identified glucose into mixed R6,
+    // then D2 consumes that exact identified substrate and leaves the unknown remainder untouched.
+    let mut fixture = fixture_with_mixed_r6();
     fixture.state.commit_d1_acquisition(
         &fixture.proposal,
         fixture.source_coordinate,
@@ -4162,13 +4162,22 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_the_same_authoritative_sta
 
     let organism = &fixture.state.runtime_state().organisms()[0];
     let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
-    let ResourcePoolContents::Present(glucose_entries) = r6.contents() else {
-        panic!("R6 remains explicitly present after D1 and D2");
+    let ResourcePoolContents::Mixed(mixed) = r6.contents() else {
+        panic!("mixed R6 remains mixed after D1 and D2");
     };
-    let remaining_glucose = glucose_entries.iter()
+    let remaining_glucose = mixed.identified().iter()
         .find(|entry| entry.material_id().as_str() == GLUCOSE)
-        .expect("D1 glucose inventory remains represented");
+        .expect("remaining identified glucose stays represented");
     assert_eq!(remaining_glucose.quantity(), mol(0.375));
+    assert_eq!(mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
+    assert_eq!(mixed.characterization(), crate::material::CompositionCharacterization::Partial);
+    assert_eq!(
+        organism.cytosol().unwrap().free_substrate_state(
+            &MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+        ).unwrap().amount().unwrap().value(),
+        0.375,
+    );
 
     let products = organism.materials().product_inventory().contents();
     let crate::organism::OrganismProductInventoryContents::Present(products) = products else {
