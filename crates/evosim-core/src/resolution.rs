@@ -1342,6 +1342,10 @@ mod tests {
         assert_eq!(updated_mixed.information().source_resolution(), mixed.information().source_resolution());
         assert_eq!(updated_mixed.information().effect(), mixed.information().effect());
         assert_eq!(updated_mixed.information().previous(), mixed.information().previous());
+        let unresolved_only = mixed.with_identified_entries(Vec::new()).unwrap();
+        assert!(unresolved_only.identified().is_empty());
+        assert_eq!(unresolved_only.unresolved_remainder(), mixed.unresolved_remainder());
+        assert_eq!(unresolved_only.information().identified_constituent_count(), 0);
         assert_eq!(mixed.total_quantity().unwrap(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
 
         let coarsened = mixed.propose_mass_coarsening(policy()).unwrap();
