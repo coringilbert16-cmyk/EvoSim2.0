@@ -10,7 +10,7 @@ use std::fmt;
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
-use crate::quantity::MaterialQuantityInterval;
+use crate::quantity::{EnergyJoule, MaterialQuantityInterval};
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
 use crate::transformation::{TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect};
@@ -155,6 +155,26 @@ impl BoundedQuantitySnapshot {
     }
 }
 
+/// Explicit non-material side-effect ledger for a pure aggregate ownership
+/// partition. This operation is energy-neutral and has no cofactor ports;
+/// future transformations with such effects must use a different contract.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregatePartitionSideEffectLedger {
+    energy_delta: EnergyJoule,
+    cofactor_effect_references: Vec<String>,
+}
+
+impl AggregatePartitionSideEffectLedger {
+    fn neutral() -> Self {
+        Self { energy_delta: EnergyJoule::new(0.0).expect("zero energy is valid"), cofactor_effect_references: Vec::new() }
+    }
+    pub const fn energy_delta(&self) -> EnergyJoule { self.energy_delta }
+    pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
+    pub fn is_energy_neutral_and_cofactor_free(&self) -> bool {
+        self.energy_delta.value() == 0.0 && self.cofactor_effect_references.is_empty()
+    }
+}
+
 /// Typed evidence for a two-destination aggregate partition. The record
 /// captures owner references, common source interval and exact complementary
 /// fractions. It is not a substitute for candidate-state owner validation.
@@ -175,6 +195,7 @@ pub struct AggregatePartitionRecord {
     second_unresolved_remainder: BoundedQuantitySnapshot,
     first_fraction_bits: u64,
     second_fraction_bits: u64,
+    side_effect_ledger: AggregatePartitionSideEffectLedger,
 }
 
 impl AggregatePartitionRecord {
@@ -248,6 +269,7 @@ impl AggregatePartitionRecord {
             second_unresolved_remainder: BoundedQuantitySnapshot::from_interval(second_unresolved_remainder),
             first_fraction_bits: first_fraction.to_bits(),
             second_fraction_bits: second_fraction.to_bits(),
+            side_effect_ledger: AggregatePartitionSideEffectLedger::neutral(),
         })
     }
 
@@ -266,6 +288,7 @@ impl AggregatePartitionRecord {
     pub const fn second_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.second_unresolved_remainder }
     pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
     pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
+    pub fn side_effect_ledger(&self) -> &AggregatePartitionSideEffectLedger { &self.side_effect_ledger }
 }
 
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
