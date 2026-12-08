@@ -794,6 +794,29 @@ mod tests {
     }
 
     #[test]
+    fn aggregate_partition_record_cannot_use_generic_commit_path() {
+        let mut request = request();
+        let mut execution = execution(&request);
+        let record = AggregatePartitionRecord::new(
+            "partition:commit-gate", "d1", "v1", "profile:general",
+            "owner:source", "owner:first", "owner:second",
+            mass_interval(10.0, 20.0), mass_interval(3.0, 6.0),
+            mass_interval(7.0, 14.0), mass_interval(2.0, 4.0),
+            mass_interval(0.6, 1.2), mass_interval(1.4, 2.8), 0.3, 0.7,
+        ).unwrap();
+        let transaction = transaction(&request, &execution).with_aggregate_partition(record);
+        let basis = id("state:before-10", SnapshotId::new);
+        let resulting = id("state:after-10", SnapshotId::new);
+        let mut state = VersionedState::new(basis.clone(), ());
+        assert_eq!(
+            state.commit(&basis, resulting, (), &mut request, &mut execution, transaction),
+            Err(AtomicCommitError::SpecializedCommitRequired),
+        );
+        assert_eq!(state.revision(), &basis);
+        assert!(state.transactions().transactions().is_empty());
+    }
+
+    #[test]
     fn transaction_pins_request_execution_definition_and_both_state_references() {
         let request = request();
         let execution = execution(&request);
