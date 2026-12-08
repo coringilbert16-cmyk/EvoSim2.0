@@ -1120,6 +1120,7 @@ mod tests {
         assert_eq!(coarse.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
         assert_eq!(coarse.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved);
         assert_eq!(coarse.information().unresolved_remainder(), coarse.unresolved_remainder());
+        assert_eq!(coarse.information().previous(), Some(mixed.information()));
     }
 
     #[test]
