@@ -1590,3 +1590,37 @@ The mDAP product choice does not select its biosynthetic route. BCC146 records t
 **Immediate work priority:** resume the adaptive-resolution/generalization backlog. In particular close generic amount/count and concentration/activity semantics, availability/capacity and uncertainty/information-loss semantics; aggregate-native transformation effects and ledgers; migrate D4/D5 and then D6–D8 as resolution-aware transaction proofs; complete Glm stress test; then population scaling. Preserve all existing exact-material pathways as test fixtures while avoiding organism-specific expansion.
 
 This sequencing supersedes any BCC145/BCC146 wording that could be read as making mDAP biosynthesis the next implementation priority. The tldraw planning board, issue #14 checklist and GitHub roadmap must all reflect this same order.
+
+
+## BCC148 — synchronized baseline and adaptive-resolution handoff (2026-12-08)
+
+This entry supersedes earlier status snapshots and any older “next action” text that directs work straight into D6/mDAP chemistry or treats D1→D2 as the latest mixed-resolution proof. Historical records remain intact.
+
+### Project interpretation
+M1 has substantial reusable foundations and biological transaction work. Adaptive resolution is a generalization/migration of that work, not a restart and not a reason to discard exact-material pathways. Preserve existing M1 code and tests as reference implementations and fixtures; migrate the relevant operations through the generalized contracts incrementally.
+
+### Verified current adaptive baseline
+- PRs #15–#19: policy/representation, runtime ownership and candidate staging, mixed identified-plus-unresolved pool ownership, conservative mass-basis coarsening/refinement, and material-specific input/output minimum-resolution guards are merged.
+- PR #20: D1 acquisition into mixed R6 is merged.
+- PR #21: D1→D2 mixed-resolution chain is merged.
+- PR #23: D1→D2→D3 connected mixed-resolution chain is merged. PR CI #48103848797, branch push CI #48103828701, and post-merge CI #48104090833 passed Rust + GUI.
+- D4/D5 already have exact-material public atomic pathways (including glutamate acquisition→MurI processing and glutamine acquisition), but these are not yet mixed-resolution R1–R10 migration proofs.
+- Existing Glm identities/reaction-balance and catalog work are useful detailed fixtures, not proof of an executable mixed-resolution pathway.
+
+### Current gates
+- ARF-1: PARTIAL — contextual versioned policy and four representation levels exist; policy inheritance/overrides and complete semantic qualifiers remain.
+- ARF-2: PARTIAL — evidence-backed mass-basis refinement/coarsening and explicit unresolved remainder exist; generic amount/count composition, concentration/activity, availability/capacity and uncertainty/information-loss semantics remain.
+- ARF-3: PARTIAL — material-specific input/output resolution guards exist; aggregate-native effects/ledgers and complete process-level contracts remain.
+- ARF-4: PARTIAL — D1→D2→D3 is proven through mixed R6; migrate existing D4/D5 and then D6–D8 where dependencies and exact constituent requirements permit. Do not infer aggregate-safe chemistry.
+- ARF-5: NOT STARTED — mixed aggregate/detailed Glm pathway stress test with finite substrates, coproducts and energy.
+- ARF-6: NOT STARTED — population-scale correctness/performance benchmarks.
+- ARF-7: IN PROGRESS — keep board, plan, roadmap, issue, source/tests and exact-commit CI synchronized.
+
+### Immediate execution sequence
+1. Close the next generic adaptive-resolution semantic gap (prioritize quantity/unit dimensional semantics and uncertainty/information-loss without assuming mass fractions generalize to counts or moles).
+2. Generalize transaction effects/ledgers only where a concrete operation supplies a defensible conservation contract; preserve fail-closed behavior otherwise.
+3. Migrate the existing D4/D5 real pathways into mixed-resolution ownership as the next integration proof; then continue D6–D8 only as dependencies become evidence-complete.
+4. Use Glm as the detailed-pathway stress test after the generic contracts support it.
+5. Resume remaining M1 biological pathway closure on the generalized foundation; then benchmark population scaling.
+
+The approved mDAP choice (BCC145) remains a profile-owned decision for the later M1 pathway phase. BCC146 is dependency research, not the current implementation target. No M1 viability claim is made.
