@@ -1713,3 +1713,8 @@ A read-only resolver now maps every proof-bound aggregate input/output port to a
 ## Adaptive-resolution checkpoint — BCC162 exact representation class (2026-12-08)
 
 The verifier can now derive a proof-carrying output composition for bijective one-to-one, exact unit-mass-yield mappings only. Source simplex fractions, correlations, characterization and unknown remainder are preserved exactly. Non-bijective or split mappings are rejected rather than approximated from marginals. Exact commit `64b6bd841fb48f98accfc6b167b7085997f8a68d` passed push and pull-request CI (runs 48169309031 and 48169324335; Rust and GUI jobs). Runtime pool materialization, general derived-set representation, operation authorization, side-effect staging and atomic commit remain open. Glm and M1 remain gated.
+
+
+## Adaptive-resolution checkpoint — BCC162 output pool materialization (2026-12-08)
+
+The verifier's exact bijective unit-yield output composition now materializes as a persistent `BoundedMixedResolutionPool`, preserving the source total interval, bounded fractions, joint simplex, characterization, unknown remainder and provenance. Complete and partial materialization tests pass. Exact commit `02e85213a682da8417f3f36d283b8e215a5485e1` passed push and pull-request CI (48170212877, 48170230332; Rust and GUI). This produces a proof-carrying pool value only; authoritative inventory replacement, input/output staging, operation authorization, side-effect validation and atomic commit remain open. Glm and M1 remain gated.
