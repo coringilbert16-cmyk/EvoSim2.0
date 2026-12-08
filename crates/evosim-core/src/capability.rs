@@ -327,6 +327,7 @@ pub struct CompartmentFreeSubstrateIntervalState {
 }
 
 impl CompartmentFreeSubstrateIntervalState {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         compartment: SubstrateCompartment,
         profile_id: ProfileId,
