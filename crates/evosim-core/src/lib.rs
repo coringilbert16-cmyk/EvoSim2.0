@@ -107,6 +107,22 @@ impl fmt::Display for SimulationError {
 
 impl std::error::Error for SimulationError {}
 
+/// Failure while resolving the run/state/process policy or staging an
+/// adaptive-resolution candidate against the authoritative runtime revision.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdaptiveResolutionCandidateError {
+    Policy(SimulationError),
+    Runtime(RuntimeStateError),
+}
+
+impl From<SimulationError> for AdaptiveResolutionCandidateError {
+    fn from(error: SimulationError) -> Self { Self::Policy(error) }
+}
+
+impl From<RuntimeStateError> for AdaptiveResolutionCandidateError {
+    fn from(error: RuntimeStateError) -> Self { Self::Runtime(error) }
+}
+
 /// Failure while staging or atomically committing a D1 acquisition.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum D1AcquisitionCommitError {
@@ -470,6 +486,70 @@ impl<P: Clone> SimulationState<P> {
         process: &execution::ProcessExecution,
     ) -> Result<AdaptiveResolutionPolicy, SimulationError> {
         self.resolve_adaptive_resolution_policy(process.adaptive_resolution_policy_override())
+    }
+
+    /// Stage bounded mass refinement using the policy chain retained by
+    /// this run and the exact process invocation.
+    #[allow(clippy::too_many_arguments)]
+    pub fn stage_bounded_resource_pool_refinement_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        composition: &resolution::BoundedComposition,
+        evidence: resolution::CompositionEvidence,
+        catalog: &MaterialCatalog,
+        process: &execution::ProcessExecution,
+    ) -> Result<(SimulationRuntimeState, resolution::BoundedMixedResolutionPool), AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_bounded_resource_pool_refinement_candidate(
+            expected_basis, organism_id, resource_type, policy, composition, evidence, catalog,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage exact identified-material refinement through the authoritative
+    /// run → state → process policy chain.
+    pub fn stage_adaptive_resource_pool_refinement_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        catalog: &MaterialCatalog,
+        process: &execution::ProcessExecution,
+    ) -> Result<SimulationRuntimeState, AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_adaptive_resource_pool_refinement_candidate(
+            expected_basis, organism_id, resource_type, policy, catalog,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage mixed-pool coarsening through the authoritative policy chain.
+    pub fn stage_mixed_resource_pool_coarsening_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        process: &execution::ProcessExecution,
+    ) -> Result<SimulationRuntimeState, AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_mixed_resource_pool_coarsening_candidate(
+            expected_basis, organism_id, resource_type, policy,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage identified-pool coarsening through the authoritative policy chain.
+    pub fn stage_identified_resource_pool_coarsening_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        evidence: resolution::CompositionEvidence,
+        process: &execution::ProcessExecution,
+    ) -> Result<SimulationRuntimeState, AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_identified_resource_pool_coarsening_candidate(
+            expected_basis, organism_id, resource_type, policy, evidence,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
     }
 
     /// Stage an aggregate chemical effect using only this run's retained
