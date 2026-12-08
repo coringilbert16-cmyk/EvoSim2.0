@@ -236,3 +236,22 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 
 
 **Merge and verification:** PR #16 merged as `9ca555dae57c9eeaa79086734d25576b049bbe1e`. PR CI passed on `65bcaf5c9739add81f5975932ee72f52cf457f9e` ([run 48092081112](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092081112), Rust + GUI). Post-merge CI is running as [48092214165](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092214165).
+
+
+## Mixed-resolution ownership and coarsening increment — 2026-12-08
+
+**Implementation under review:** [PR #17 — mixed-resolution resource pools and coarsening](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/17).
+
+- `MixedResolutionPool` stores identified material entries alongside an explicit absolute-mass unresolved remainder and retains composition evidence plus partial/complete characterization.
+- Partial aggregate refinement now yields a mixed owner rather than rejecting the entire refinement or discarding the unknown remainder.
+- Exact identified entries in mixed owners participate in global material ownership uniqueness checks. Unknown remainder remains unassigned to any material identity.
+- Material-specific inventory effects and D1 acquisition preserve the remainder and composition characterization while adjusting only identified entries. Material conversion still fails closed when the current mass-only mixed representation cannot support the requested molar operation.
+- Coarsening from mixed owners reconstructs aggregate composition while preserving exact material IDs/versions, known absolute mass, unknown remainder and evidence.
+- Fully identified mass inventories can also be coarsened, but require caller-supplied `CompositionEvidence`; no provenance is fabricated.
+- Coarsening/refinement candidates are prepared against cloned organism/runtime state and version-bound through `VersionedState` candidate builders. Existing transaction commit remains the publication boundary.
+- Tests cover partial refine→coarsen→refine round trip, complete coarsening, absolute mass conservation, exact identity/version retention, duplicate rejection, mixed quantity-basis rejection for mass coarsening, and stale revision/non-mutating candidate staging.
+
+**Scope boundary:** mixed pool currently supports identified entries of multiple quantity bases, but its unresolved remainder is mass-based because current heterogeneous composition fractions are mass fractions. Mass coarsening rejects non-mass identified entries. This increment does not yet define concentration, activity, availability, capacity or uncertainty intervals, nor generic amount/count composition conversions.
+
+**CI status:** PR CI is running after the latest correction. Do not treat ARF-2 as complete until Rust and GUI checks pass and the merged result is verified.
+
