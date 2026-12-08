@@ -253,5 +253,8 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 
 **Scope boundary:** mixed pool currently supports identified entries of multiple quantity bases, but its unresolved remainder is mass-based because current heterogeneous composition fractions are mass fractions. Mass coarsening rejects non-mass identified entries. This increment does not yet define concentration, activity, availability, capacity or uncertainty intervals, nor generic amount/count composition conversions.
 
-**CI status:** PR CI is running after the latest correction. Do not treat ARF-2 as complete until Rust and GUI checks pass and the merged result is verified.
+**Merge and verification:** PR #17 merged as `a40d7e641a42b0ec18b38a53ccac0f3be7ea7325`. PR CI [48094737202](https://github.com/${repo}/actions/runs/48094737202) passed Rust and GUI; post-merge CI [48095003622](https://github.com/${repo}/actions/runs/48095003622) also passed. This completes this bidirectional mass-basis vertical slice, but ARF-2 remains open for richer uncertainty/information-loss semantics, concentration/activity/availability/capacity qualifiers, general composition bases and further property/edge-case validation.
 
+
+
+**Post-merge confirmation:** `implementation/step-0-foundation` is green on merge commit `a40d7e641a42b0ec18b38a53ccac0f3be7ea7325` ([CI 48095003622](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48095003622), Rust engine + GUI).
