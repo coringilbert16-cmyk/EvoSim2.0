@@ -687,17 +687,26 @@ impl SimulationRuntimeState {
                         if sublocation != "acquired" {
                             return Err(RuntimeStateError::InvalidOwnerReference);
                         }
-                        let mut entries = match materials.acquired_material().contents() {
-                            AcquiredMaterialContents::Present(entries) => entries.clone(),
-                            AcquiredMaterialContents::ExplicitlyAbsent if credit => Vec::new(),
+                        let (mut entries, mixed_remainder) = match materials.acquired_material().contents() {
+                            AcquiredMaterialContents::Present(entries) => (entries.clone(), None),
+                            AcquiredMaterialContents::Mixed(mixed) => (
+                                mixed.identified().to_vec(),
+                                Some((mixed.unresolved_remainder(), mixed.evidence().clone(), mixed.characterization())),
+                            ),
+                            AcquiredMaterialContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+                            AcquiredMaterialContents::ExplicitlyAbsent if credit => (Vec::new(), None),
                             AcquiredMaterialContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
                             AcquiredMaterialContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
-                        let contents = if entries.is_empty() {
-                            AcquiredMaterialContents::ExplicitlyAbsent
-                        } else {
-                            AcquiredMaterialContents::Present(entries)
+                        let contents = match mixed_remainder {
+                            Some((remainder, evidence, characterization))
+                                if remainder.value() > 0.0 || characterization == crate::material::CompositionCharacterization::Partial =>
+                                AcquiredMaterialContents::Mixed(MixedResolutionPool::new_with_characterization(
+                                    entries, remainder, evidence, characterization,
+                                ).map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
+                            _ if entries.is_empty() => AcquiredMaterialContents::ExplicitlyAbsent,
+                            _ => AcquiredMaterialContents::Present(entries),
                         };
                         let acquired = AcquiredMaterialInventory::new(contents)
                             .map_err(|_| RuntimeStateError::OwnerInventoryUnresolved)?;
