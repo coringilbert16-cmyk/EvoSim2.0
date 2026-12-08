@@ -955,3 +955,10 @@ The end-to-end test now exercises `SimulationState::commit_aggregate_chemical_ef
 The aggregate chemical transaction ledger no longer stores accounting locations and port dispositions as debug-formatted strings. `AggregateChemicalPortRecord` now retains the exact `TransformationAccountingLocation` enum and a direction-tagged `AggregateChemicalPortDisposition` (`Input(AggregateInputDisposition)` or `Output(AggregateOutputDisposition)`). The full commit integration test asserts the environmental source input is `Consumed` and the organism R6 destination is a `Product`, so audit consumers can inspect semantics without parsing presentation strings. Exact commit `8e769c9f556ee6e795b4b8472b46659ebf1e3524` passed CI run [48180679834](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48180679834), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
 
 This hardens the typed accounting boundary; it does not broaden the supported execution class. BCC162 remains narrow and fail-closed for split/non-bijective outputs, non-neutral energy, cofactors, phase-volume effects and broader owner topologies.
+
+
+## BCC162 fail-closed side-effect regression — 2026-12-08
+
+Extended the full commit integration test with a proof-bound proposal that retains the same valid material ports and feasible-set proof but declares a non-zero energy debit. Candidate staging rejects it with `UnsupportedSideEffects` and asserts the candidate runtime is byte-for-byte/equality unchanged. This directly tests that the current narrow execution adapter does not silently ignore or publish an unimplemented energy effect. Exact commit `e3abc49862e429fedf316e3e86713b0efb8f3049` passed CI run [48181295805](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48181295805), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
+
+This is a negative safety regression, not support for energy-coupled aggregate chemistry. Cofactor and phase-volume effects remain unsupported by the current adapter and require their own explicit ledger/owner/atomicity contracts before execution.
