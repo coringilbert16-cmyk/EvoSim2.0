@@ -1592,6 +1592,57 @@ mod tests {
         };
         let evaluation = evaluate_d1(context);
         assert_eq!(evaluation.status(), D1EvaluationStatus::Eligible);
+
+        use crate::quantity::{ChemicalActivity, ChemicalActivityInterval};
+        let activity_interval = ChemicalActivityGradientIntervalState::new(
+            profile.clone(), MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            EvidenceValue::new(
+                ParameterStatus::Approved,
+                Some(ChemicalActivityInterval::new(
+                    ChemicalActivity::new(0.8).unwrap(), ChemicalActivity::new(0.9).unwrap(),
+                ).unwrap()),
+                provenance(&profile, "1"), &profile,
+            ).unwrap(),
+            EvidenceValue::new(
+                ParameterStatus::Approved,
+                Some(ChemicalActivityInterval::new(
+                    ChemicalActivity::new(0.2).unwrap(), ChemicalActivity::new(0.4).unwrap(),
+                ).unwrap()),
+                provenance(&profile, "1"), &profile,
+            ).unwrap(),
+        ).unwrap();
+        let interval_context = D1EvaluationContext {
+            chemical_activity: None,
+            chemical_activity_interval: Some(&activity_interval),
+            ..context
+        };
+        assert_eq!(evaluate_d1(interval_context).status(), D1EvaluationStatus::Eligible);
+
+        let uncertain_activity_interval = ChemicalActivityGradientIntervalState::new(
+            profile.clone(), MaterialDefinitionId::new("material:glucose").unwrap(), 1,
+            EvidenceValue::new(
+                ParameterStatus::Approved,
+                Some(ChemicalActivityInterval::new(
+                    ChemicalActivity::new(0.3).unwrap(), ChemicalActivity::new(0.7).unwrap(),
+                ).unwrap()),
+                provenance(&profile, "1"), &profile,
+            ).unwrap(),
+            EvidenceValue::new(
+                ParameterStatus::Approved,
+                Some(ChemicalActivityInterval::new(
+                    ChemicalActivity::new(0.5).unwrap(), ChemicalActivity::new(0.8).unwrap(),
+                ).unwrap()),
+                provenance(&profile, "1"), &profile,
+            ).unwrap(),
+        ).unwrap();
+        let uncertain_context = D1EvaluationContext {
+            chemical_activity: None,
+            chemical_activity_interval: Some(&uncertain_activity_interval),
+            ..context
+        };
+        let uncertain_result = evaluate_d1(uncertain_context);
+        assert_eq!(uncertain_result.status(), D1EvaluationStatus::Unresolved);
+        assert_eq!(uncertain_result.reason(), Some(D1EvaluationReason::ActivityGradientIndeterminate));
         let amount = EvidenceValue::new(
             ParameterStatus::Derived,
             Some(AmountOfSubstanceMol::new(0.125).unwrap()),
