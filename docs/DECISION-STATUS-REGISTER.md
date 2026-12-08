@@ -1730,3 +1730,6 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **ARF-3 first slice (2026-12-08):** PR #18 adds transformation input minimum-resolution requirements and shared/runtime enforcement. Exact identified material in mixed pools is allowed; aggregate owners request refinement; unknown remainder is not treated as substrate; detailed chemistry defers. Aggregate-native effects and output-side requirements remain open. CI pending. See [PR #18](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/18).
+
+
+**ARF-3 output-side slice (2026-12-08):** PR #19 adds per-output resolution requirements and checks. Mixed and absent destinations can receive identified material; adaptive aggregate destinations request refinement; unresolved destinations defer. Aggregate-native effect/ledger semantics remain open. CI pending. See PR #19.
