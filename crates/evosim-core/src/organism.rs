@@ -2177,12 +2177,13 @@ impl OrganismStateAggregate {
             let r6 = self.materials.resources().pool(InternalResourceType::UsableCarbohydrates);
             let r6_entries = match r6.contents() {
                 ResourcePoolContents::Present(entries) => entries,
+                ResourcePoolContents::Mixed(mixed) => mixed.identified(),
                 ResourcePoolContents::ExplicitlyAbsent => {
                     return Err(OrganismStateAggregateError::InvalidCytosolState(
                         CytosolStateError::SubstrateNotBackedByR6,
                     ));
                 }
-                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Mixed(_) => {
+                ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => {
                     return Err(OrganismStateAggregateError::InvalidCytosolState(
                         CytosolStateError::R6Unresolved,
                     ));
