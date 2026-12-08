@@ -676,7 +676,7 @@ PR #29 was squash-merged as `c0a00e72dcd9c061f3305b558dd04c15fc89f4ee`. Exact PR
 
 ## BCC160 — explicit resolution information retention and loss semantics (2026-12-08)
 
-**Implementation checkpoint:** exact code commit `323bfebd800c6d509a5f1310f81f96caadea021b` passed CI run #3259 (Rust engine and GUI typecheck/build).
+**Implementation checkpoint:** exact PR-head commit `a87215afea8a588d391417170ccceb8f689ded85` passed PR CI #3261; post-merge CI #3262 passed (Rust engine and GUI typecheck/build).
 
 ### Implemented
 - Added `ResolutionInformationRecord` with source/target resolution, identified-constituent count, dimensioned unresolved-remainder interval, composition characterization, identity availability, information effect, evidence and an explicit previous-transition chain.
@@ -694,3 +694,10 @@ PR #29 was squash-merged as `c0a00e72dcd9c061f3305b558dd04c15fc89f4ee`. Exact PR
 - Imported/manually constructed mixed pools begin with an explicit same-level baseline record; provenance before that import is not fabricated.
 - This records information semantics; it does not authorize any transaction. Existing operation-specific resolution, ownership, evidence and conservation guards remain mandatory.
 - Aggregate-native transaction effects/ledgers remain open. Glm remains the connected mixed-resolution stress test after that ARF-3 gate; D6/D7/D8 organism-specific chemistry remains deferred.
+
+
+### BCC160 merged
+
+PR #30 was squash-merged as `8f11b6e3c04b26a991add4a222aef08d0fe1f557`. Exact PR-head CI #3261 and post-merge CI #3262 passed (Rust engine and GUI typecheck/build). BCC160 now makes the information state of exact and bounded resolution transitions explicit, preserves previous-transition lineage, and keeps runtime mixed-pool mutations from discarding unresolved remainder or transition semantics.
+
+**Next:** implement aggregate-native transaction effects and conservation ledgers with typed ownership/effect proofs. Once that ARF-3 gate is closed, run Glm as the connected mixed-resolution stress test; then resume D6–D8 organism-specific pathway completion.
