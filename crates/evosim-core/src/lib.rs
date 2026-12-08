@@ -2532,6 +2532,86 @@ mod tests {
     }
 
     #[test]
+    fn adaptive_refinement_candidate_obeys_process_override_and_keeps_authoritative_state_unchanged() {
+        use resolution::ResolutionLevel;
+
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let run_policy = AdaptiveResolutionPolicy::new(
+            1,
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::DetailedChemicalSpecies,
+            true,
+            true,
+        ).unwrap();
+        let state_override = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-refinement-policy-test").unwrap(),
+            10,
+            &environment,
+        ).unwrap()
+            .with_adaptive_resolution_policy(run_policy)
+            .with_state_resolution_policy_override(state_override);
+        let mut state = SimulationState::initialize(config);
+        let basis = state.state_revision().clone();
+
+        let (adaptive_pool, catalog, _, _) = crate::runtime::tests::adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut runtime = SimulationRuntimeState::new(environment.initial_world().clone());
+        runtime.register_organism(crate::runtime::tests::organism(
+            crate::organism::ResourcePoolContents::Adaptive(adaptive_pool),
+        )).unwrap();
+        state.runtime_state = VersionedState::new(basis.clone(), runtime);
+        let before = state.runtime_state.value().clone();
+        let organism_id = state.runtime_state.value().organisms()[0].organism_id().clone();
+
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-refinement-process").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-refinement").unwrap(),
+            "v1",
+            organism_id.clone(),
+        ).unwrap().with_adaptive_resolution_policy_override(
+            AdaptiveResolutionPolicyOverride::new().with_refinement_enabled(false),
+        );
+        assert_eq!(
+            state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+                &basis,
+                &organism_id,
+                InternalResourceType::UsableCarbohydrates,
+                &catalog,
+                &process,
+            ),
+            Err(AdaptiveResolutionCandidateError::Runtime(
+                RuntimeStateError::AdaptiveRefinement("RefinementNotPermitted".to_owned()),
+            )),
+        );
+        assert_eq!(state.runtime_state.value(), &before);
+
+        let process_without_override = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-refinement-process-enabled").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-refinement").unwrap(),
+            "v1",
+            organism_id.clone(),
+        ).unwrap();
+        let (candidate, _) = state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+            &basis,
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            &catalog,
+            &process_without_override,
+        ).unwrap();
+        assert_eq!(state.runtime_state.value(), &before);
+        assert_ne!(&candidate, &before);
+        assert!(matches!(
+            candidate.organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            crate::organism::ResourcePoolContents::Present(_),
+        ));
+    }
+
+    #[test]
     fn adaptive_candidate_entry_point_requires_the_run_pinned_policy() {
         let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
         let config = SimulationConfig::new(
