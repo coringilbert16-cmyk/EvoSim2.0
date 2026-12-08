@@ -546,8 +546,8 @@ mod tests {
         ).unwrap();
 
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
-        assert!((proof.output_bounds()[0].quantity().minimum().as_mass().unwrap().value() - 2.0).abs() < 1.0e-9);
-        assert!((proof.output_bounds()[0].quantity().maximum().as_mass().unwrap().value() - 6.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.output_bounds()[0].quantity().minimum()) - 2.0).abs() < 1.0e-9);
+        assert!((mass_value(proof.output_bounds()[0].quantity().maximum()) - 6.0).abs() < 1.0e-9);
         assert!((mass_value(proof.unresolved_remainder().minimum()) - 4.0).abs() < 1.0e-9);
         assert!((mass_value(proof.unresolved_remainder().maximum()) - 8.0).abs() < 1.0e-9);
     }
