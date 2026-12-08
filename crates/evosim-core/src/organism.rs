@@ -17,7 +17,7 @@ use crate::{
         StructureId, ProfileId,
     },
     material::MaterialInventoryEntry,
-    resolution::{AdaptiveMaterialPool, MixedResolutionPool},
+    resolution::{AdaptiveMaterialPool, BoundedMixedResolutionPool, MixedResolutionPool},
     quantity::{AmountOfSubstanceMol, MaterialQuantity, QuantityError, VolumeCubicMetre},
 };
 
@@ -88,6 +88,8 @@ pub enum ResourcePoolContents {
     Adaptive(AdaptiveMaterialPool),
     /// Identified entries coexist with an explicitly quantified unknown remainder.
     Mixed(MixedResolutionPool),
+    /// Persistent bounded inventory with constituent bounds coupled by a retained joint composition.
+    Bounded(BoundedMixedResolutionPool),
     ExplicitlyAbsent,
     Unresolved,
 }
@@ -491,6 +493,14 @@ impl OrganismResourceState {
                         }
                     }
                 }
+                ResourcePoolContents::Bounded(bounded) => {
+                    for constituent in bounded.joint_composition().constituents() {
+                        let key = (constituent.material_id().clone(), constituent.material_version());
+                        if !owners.insert(key) {
+                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                        }
+                    }
+                }
                 ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
             }
         }
@@ -611,6 +621,14 @@ impl OrganismMaterialState {
                 ResourcePoolContents::Mixed(mixed) => {
                     for entry in mixed.identified() {
                         let key = (entry.material_id().clone(), entry.material_version());
+                        if !owners.insert(key) {
+                            return Err(ResourcePoolError::DuplicateMaterialOwnership);
+                        }
+                    }
+                }
+                ResourcePoolContents::Bounded(bounded) => {
+                    for constituent in bounded.joint_composition().constituents() {
+                        let key = (constituent.material_id().clone(), constituent.material_version());
                         if !owners.insert(key) {
                             return Err(ResourcePoolError::DuplicateMaterialOwnership);
                         }
@@ -997,6 +1015,11 @@ impl OrganismStructureState {
                 ResourcePoolContents::Mixed(mixed) => {
                     for entry in mixed.identified() {
                         owners.insert((entry.material_id().clone(), entry.material_version()));
+                    }
+                }
+                ResourcePoolContents::Bounded(bounded) => {
+                    for constituent in bounded.joint_composition().constituents() {
+                        owners.insert((constituent.material_id().clone(), constituent.material_version()));
                     }
                 }
                 ResourcePoolContents::ExplicitlyAbsent | ResourcePoolContents::Unresolved => {}
