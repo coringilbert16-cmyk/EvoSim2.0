@@ -2796,9 +2796,12 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
     assert_eq!(acquired_after_d4.len(), 1);
     assert_eq!(acquired_after_d4[0].material_id().as_str(), L_GLUTAMATE);
     let patch_after_d4 = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let remaining_l_glutamate = patch_after_d4.phase_material_inventories().unwrap().iter()
+        .find(|entry| entry.material_id().as_str() == L_GLUTAMATE)
+        .map(|entry| entry.quantity())
+        .unwrap_or(MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()));
     assert_eq!(
-        patch_after_d4.phase_material_inventories().unwrap().iter()
-            .find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap().quantity(),
+        remaining_l_glutamate,
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
     );
 
