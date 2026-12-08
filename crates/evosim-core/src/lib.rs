@@ -190,6 +190,8 @@ pub enum TransformationExecutionCommitError {
     MaterialDefinitionNotInRunCatalog { material_id: MaterialDefinitionId, material_version: u32 },
     RequestProposalMismatch,
     D3ContractMismatch,
+    D4SourceAuthorization(crate::d4_source::D4AqueousSourceError),
+    D4ProposalMismatch,
     CapabilityOwnerRequired,
     CapabilityOwnerNotFound,
     UnexpectedCapabilityOwner,
@@ -215,6 +217,8 @@ impl fmt::Display for TransformationExecutionCommitError {
             Self::MaterialDefinitionNotInRunCatalog { material_id, material_version } => write!(f, "material {material_id} version {material_version} is absent from the run-pinned catalog"),
             Self::RequestProposalMismatch => f.write_str("operation request and transformation proposal identities or definition versions do not match"),
             Self::D3ContractMismatch => f.write_str("D3 contract does not match the run-pinned transformation, capability, proton material and owner"),
+            Self::D4SourceAuthorization(error) => write!(f, "D4 source authorization failed: {error:?}"),
+            Self::D4ProposalMismatch => f.write_str("D4 proposal must be one exact aqueous-phase to acquired-material identity transfer bounded by the matched source deficit"),
             Self::CapabilityOwnerRequired => f.write_str("a definition with required capabilities needs an explicit capability-owner organism"),
             Self::CapabilityOwnerNotFound => f.write_str("explicit capability-owner organism is not present in the authoritative runtime"),
             Self::UnexpectedCapabilityOwner => f.write_str("a capability-owner organism was supplied for a definition with no capability requirements"),
@@ -723,6 +727,89 @@ impl<P: Clone> SimulationState<P> {
             transaction,
         ).map_err(MaterialConversionCommitError::Commit)?;
         Ok(receipt)
+    }
+
+    /// Commit one demand-bound D4 aqueous acquisition through the shared
+    /// transformation evaluator and AUD-089 atomic transaction boundary.
+    ///
+    /// The source match is a conservative authorization ceiling. The current
+    /// runtime snapshot remains authoritative: the generic staging path debits
+    /// the live patch inventory and rejects insufficient stock or stale basis.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_d4_aqueous_acquisition(
+        &mut self,
+        source_match: &crate::d4_source::D4AqueousSourceMatch,
+        proposal: &TransformationProposal,
+        resulting_revision: SnapshotId,
+        atp_owner_ref: Option<&str>,
+        capability_owner_ref: Option<&str>,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), TransformationExecutionCommitError> {
+        if request.id() != proposal.request_id()
+            || request.definition_id() != proposal.definition_id()
+            || request.definition_version() != format!("v{}", proposal.definition_version())
+            || proposal.input_effects().len() != 1
+            || proposal.output_effects().len() != 1
+            || !proposal.phase_volume_effects().is_empty()
+        {
+            return Err(TransformationExecutionCommitError::D4ProposalMismatch);
+        }
+        let input = &proposal.input_effects()[0];
+        let output = &proposal.output_effects()[0];
+        let authorized = source_match.authorize_acquisition(
+            source_match.patch_id(),
+            source_match.material_id(),
+            source_match.material_version(),
+            match input.quantity() {
+                MaterialQuantity::Amount(amount) => amount,
+                _ => return Err(TransformationExecutionCommitError::D4ProposalMismatch),
+            },
+        ).map_err(TransformationExecutionCommitError::D4SourceAuthorization)?;
+        if input.owner_ref() != source_match.patch_id().as_str()
+            || input.material().material_id() != source_match.material_id()
+            || input.material().material_version() != source_match.material_version()
+            || output.material() != input.material()
+            || output.quantity() != MaterialQuantity::Amount(authorized)
+            || !output.owner_ref().ends_with("/acquired")
+        {
+            return Err(TransformationExecutionCommitError::D4ProposalMismatch);
+        }
+
+        let profile_catalog = self.profile_catalog.as_ref()
+            .ok_or(TransformationExecutionCommitError::ProfileCatalogNotRetained)?;
+        let profile_version = self.run_configuration.profile_version()
+            .ok_or(TransformationExecutionCommitError::ProfileVersionNotPinned)?;
+        let profile = profile_catalog.resolve_profile(
+            self.run_configuration.profile_id(), profile_version,
+        ).ok_or(TransformationExecutionCommitError::ProfileDefinitionNotRetained {
+            profile_version,
+        })?;
+        let definition = profile.resolve_transformation(
+            request.definition_id(), request.definition_version(),
+        ).ok_or(TransformationExecutionCommitError::TransformationDefinitionNotInRunProfile)?;
+        if definition.accounting() != crate::transformation::TransformationAccountingRule::IdentityPreservingTransfer
+            || definition.inputs().len() != 1
+            || definition.outputs().len() != 1
+            || definition.inputs()[0].location()
+                != crate::transformation::TransformationAccountingLocation::EnvironmentalMaterialInPhase(
+                    crate::environment::PatchMaterialPhase::Aqueous,
+                )
+            || definition.outputs()[0].location()
+                != crate::transformation::TransformationAccountingLocation::OrganismAcquiredMaterial
+            || definition.inputs()[0].disposition()
+                != crate::transformation::TransformationInputDisposition::Transferred
+            || definition.outputs()[0].kind()
+                != crate::transformation::TransformationOutputKind::TransferredMaterial
+        {
+            return Err(TransformationExecutionCommitError::D4ProposalMismatch);
+        }
+
+        self.commit_transformation(
+            proposal, resulting_revision, atp_owner_ref, capability_owner_ref,
+            request, execution, transaction,
+        )
     }
 
     /// Evaluate one generic transformation against this run's exact profile
