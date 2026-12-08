@@ -364,6 +364,39 @@ impl<P: Clone> SimulationState<P> {
 
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
 
+    /// Stage an aggregate chemical effect using only this run's retained
+    /// profile and material catalogs. Callers cannot substitute a different
+    /// profile version or material catalog at the SimulationState boundary.
+    /// The returned runtime is an isolated candidate and is not yet published.
+    pub fn stage_aggregate_chemical_effect_candidate(
+        &self,
+        effect: &aggregate_chemistry::VerifiedAggregateChemicalEffect,
+    ) -> Result<SimulationRuntimeState, runtime::AggregateChemicalEffectStageError> {
+        let definition = effect.proposal().definition();
+        if definition.profile_id() != self.run_configuration.profile_id() {
+            return Err(runtime::AggregateChemicalEffectStageError::RunProfileMismatch);
+        }
+        let profile_version = self.run_configuration.profile_version().ok_or(
+            runtime::AggregateChemicalEffectStageError::ProfileVersionNotPinned,
+        )?;
+        let profile_catalog = self.profile_catalog.as_ref().ok_or(
+            runtime::AggregateChemicalEffectStageError::ProfileCatalogNotRetained,
+        )?;
+        if profile_catalog.resolve_profile(self.run_configuration.profile_id(), profile_version).is_none() {
+            return Err(runtime::AggregateChemicalEffectStageError::ProfileCatalogNotRetained);
+        }
+        let material_catalog = self.material_catalog.as_ref().ok_or(
+            runtime::AggregateChemicalEffectStageError::MaterialCatalogNotRetained,
+        )?;
+        self.runtime_state.stage_verified_aggregate_chemical_effect_candidate(
+            self.runtime_state.revision(),
+            effect,
+            profile_catalog,
+            profile_version,
+            material_catalog,
+        )
+    }
+
     /// Assess a founder batch against this run's authoritative world,
     /// occupancy projection, the supplied material catalog and exact pinned
     /// profile catalog. This is read-only and does not publish founders.
