@@ -332,6 +332,7 @@ pub struct BoundedMassRefinementProposal {
     characterization: CompositionCharacterization,
     joint_composition: BoundedComposition,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 impl BoundedMassRefinementProposal {
     pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
@@ -340,6 +341,7 @@ impl BoundedMassRefinementProposal {
     pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
     pub fn joint_composition(&self) -> &BoundedComposition { &self.joint_composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 /// Persistent interval-valued mixed-resolution pool state. The constituent
@@ -715,6 +717,13 @@ impl AdaptiveMaterialPool {
         let unresolved_remainder = source_total.checked_scale_fraction_interval(
             remainder_fraction.minimum, remainder_fraction.maximum,
         ).map_err(BoundedRefinementError::Quantity)?;
+        let information = ResolutionInformationRecord::new(
+            self.resolution, ResolutionLevel::IdentifiedMaterial, allocations.len(),
+            unresolved_remainder, composition.characterization,
+            ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
+            ResolutionInformationEffect::JointCompositionConstraintsPreserved,
+            evidence.clone(),
+        );
         Ok(BoundedMassRefinementProposal {
             source_total,
             allocations,
@@ -722,6 +731,7 @@ impl AdaptiveMaterialPool {
             characterization: composition.characterization,
             joint_composition: composition.clone(),
             evidence,
+            information,
         })
     }
 
