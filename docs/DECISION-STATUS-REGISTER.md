@@ -1870,3 +1870,8 @@ Low-level runtime mutation and VersionedState candidate methods for adaptive ref
 ## ARF-2 explicit quantity-basis composition checkpoint — 2026-12-08
 
 Added a separate `BoundedQuantityComposition` representation carrying `MaterialQuantityBasis`, exact constituent identity/version, joint fraction bounds, characterization and unresolved remainder. Amount/count cases and simplex validation are tested. It does not infer cross-basis conversion and is not yet executable through the mass-based feasible-set or transaction path. Exact code head `d04e390efe5d8f3d76e5c2ca703875101a7eee7e` passed CI [48184790073](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184790073). Basis-specific conservation and operational pathways remain open.
+
+
+## ARF-2 adaptive-pool basis retention checkpoint — 2026-12-08
+
+AdaptiveMaterialPool now retains an evidence-backed `BoundedQuantityComposition` for amount/mass/count basis only when its basis matches the pool's total quantity. Existing mass refinement rejects this representation rather than converting or ignoring it. Amount/count pool retention, mismatch and fail-closed behavior pass CI [48185218024](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185218024) on code head `4e8d4fd5b6833b8e8df18247dd1746d1ba70b167`. Executable non-mass pathways remain open.
