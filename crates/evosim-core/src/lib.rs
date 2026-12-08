@@ -2174,6 +2174,25 @@ mod tests {
                 basis.as_str(),
             ).unwrap();
             let record = AggregateChemicalEffectRecord::from_verified_effect(&effect, 1).unwrap();
+        assert_eq!(record.inputs()[0].accounting_location(), TransformationAccountingLocation::EnvironmentalMaterial);
+        assert_eq!(
+            record.inputs()[0].disposition(),
+            crate::transaction::AggregateChemicalPortDisposition::Input(
+                crate::aggregate_chemistry::AggregateInputDisposition::Consumed,
+            ),
+        );
+        assert_eq!(
+            record.outputs()[0].accounting_location(),
+            TransformationAccountingLocation::OrganismResourcePool(
+                InternalResourceType::UsableCarbohydrates,
+            ),
+        );
+        assert_eq!(
+            record.outputs()[0].disposition(),
+            crate::transaction::AggregateChemicalPortDisposition::Output(
+                AggregateOutputDisposition::Product,
+            ),
+        );
             let transaction = Transaction::new(
                 TransactionId::new(transaction_id).unwrap(),
                 &request,
