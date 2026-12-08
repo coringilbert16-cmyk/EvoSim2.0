@@ -5218,3 +5218,8 @@ The shared target-demand module now derives an exact-form environmental source d
 ### BCC132 — R3/PG exact-form demand aggregation
 
 The profile target-demand declaration now pairs each constituent material with its same-domain/same-subject required amount and sums identical material ID/version references across R3, PG and membrane demand. Mixed bases, missing/unresolved pairs and overflow fail closed; distinct L/D forms remain separate. CI #47950031659 passed all 347 workspace tests, Clippy, formatting and GUI build/typecheck. Complete profile required-slot binding, T0/internal-route supply reconciliation and D4 source route execution remain open. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
+
+
+### BCC133 — D4 demand-to-source-deficit binding primitive
+
+Profile target demand now flows through exact-form cross-domain aggregation into positive environmental source deficits using explicit compatible T0 and enabled internal-route supply records. Missing supply is unresolved rather than zero; exact material ID/version and L/D distinctions are retained. CI #47950259883 passed 348 workspace tests, Clippy, formatting and GUI typecheck/build. Live M1 profile/inventory binding and exact D4 source routes remain open.
