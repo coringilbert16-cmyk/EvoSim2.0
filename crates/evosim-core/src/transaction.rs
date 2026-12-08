@@ -7,14 +7,20 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use crate::aggregate_chemistry::VerifiedAggregateChemicalEffect;
+use crate::aggregate_chemistry::{
+    AggregateInputDisposition, AggregateOutputDisposition, VerifiedAggregateChemicalEffect,
+};
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
 use crate::quantity::{EnergyJoule, MaterialQuantityInterval};
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
-use crate::transformation::{TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect};
+use crate::transformation::{
+    TransformationAccountingLocation, TransformationPhaseVolumeCategory,
+    TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
+    TransformationPhaseVolumeEffect,
+};
 
 /// Authoritative state domain included in one atomic transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -292,17 +298,25 @@ impl AggregatePartitionRecord {
     pub fn side_effect_ledger(&self) -> &AggregatePartitionSideEffectLedger { &self.side_effect_ledger }
 }
 
+/// Typed distinction between input and output accounting dispositions in
+/// an aggregate-chemical transaction port.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateChemicalPortDisposition {
+    Input(AggregateInputDisposition),
+    Output(AggregateOutputDisposition),
+}
+
 /// One proof-bound material port retained in an aggregate chemistry
-/// transaction. Quantity endpoints are bit-preserved; the port's identity,
-/// owner class and disposition remain explicit in the audit record.
+/// transaction. Quantity endpoints are bit-preserved; owner location and
+/// direction-specific disposition remain typed rather than debug strings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AggregateChemicalPortRecord {
     port_id: String,
     owner_reference: String,
     material_id: String,
     material_version: u32,
-    accounting_location: String,
-    disposition: String,
+    accounting_location: TransformationAccountingLocation,
+    disposition: AggregateChemicalPortDisposition,
     quantity: BoundedQuantitySnapshot,
 }
 
@@ -315,8 +329,8 @@ impl AggregateChemicalPortRecord {
             owner_reference: input.owner_ref().to_owned(),
             material_id: input.material().material_id().as_str().to_owned(),
             material_version: input.material().material_version(),
-            accounting_location: format!("{location:?}"),
-            disposition: format!("{:?}", input.disposition()),
+            accounting_location: location,
+            disposition: AggregateChemicalPortDisposition::Input(input.disposition()),
             quantity: BoundedQuantitySnapshot::from_interval(input.quantity()),
         })
     }
@@ -329,8 +343,8 @@ impl AggregateChemicalPortRecord {
             owner_reference: output.owner_ref().to_owned(),
             material_id: output.material().material_id().as_str().to_owned(),
             material_version: output.material().material_version(),
-            accounting_location: format!("{location:?}"),
-            disposition: format!("{:?}", output.disposition()),
+            accounting_location: location,
+            disposition: AggregateChemicalPortDisposition::Output(output.disposition()),
             quantity: BoundedQuantitySnapshot::from_interval(output.quantity()),
         })
     }
@@ -339,8 +353,8 @@ impl AggregateChemicalPortRecord {
     pub fn owner_reference(&self) -> &str { &self.owner_reference }
     pub fn material_id(&self) -> &str { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
-    pub fn accounting_location(&self) -> &str { &self.accounting_location }
-    pub fn disposition(&self) -> &str { &self.disposition }
+    pub const fn accounting_location(&self) -> TransformationAccountingLocation { self.accounting_location }
+    pub const fn disposition(&self) -> AggregateChemicalPortDisposition { self.disposition }
     pub const fn quantity(&self) -> BoundedQuantitySnapshot { self.quantity }
 }
 
