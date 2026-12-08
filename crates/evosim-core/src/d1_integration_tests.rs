@@ -3063,7 +3063,7 @@ fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
         "request:d4-glnpq-glutamine",
         D4_GLUTAMINE_TRANSFORMATION,
         PATCH,
-        format!("{ORGANISM}/acquired"),
+        format!("{ORGANISM}/R2"),
     );
     let mut execution = execution("execution:d4-glnpq-glutamine", &request, &basis);
     let transaction = Transaction::new(
@@ -3077,7 +3077,7 @@ fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
         basis.as_str(),
         vec![
             StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:environment-l-glutamine-debit").unwrap(),
-            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:acquired-l-glutamine-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:r2-l-glutamine-credit").unwrap(),
             StateChangeReference::new(StateChangeDomain::Energy, "change:glnpq-glutamine-atp-debit").unwrap(),
         ],
         vec!["conservation:identity-preserving-l-glutamine-uptake".to_owned()],
@@ -3095,7 +3095,7 @@ fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
             "environment-l-glutamine", PATCH, material.clone(), quantity,
         ).unwrap()],
         vec![TransformationOutputEffect::new(
-            "acquired-l-glutamine", format!("{ORGANISM}/acquired"), material, quantity,
+            "r2-l-glutamine", format!("{ORGANISM}/R2"), material, quantity,
         ).unwrap()],
         Vec::new(),
         TransformationAtpEffect::new(
@@ -3133,12 +3133,12 @@ fn public_d4_glnpq_glutamine_acquisition_debits_source_and_atp_atomically() {
     assert_eq!(fixture.state.state_revision(), &resulting);
     assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     let organism = &fixture.state.runtime_state().organisms()[0];
-    let AcquiredMaterialContents::Present(acquired) = organism.materials().acquired_material().contents() else {
-        panic!("D4 glutamine uptake credits acquired-material inventory");
+    let ResourcePoolContents::Mixed(r2) = organism.materials().resources()
+        .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
+        panic!("D4 glutamine uptake must credit the mixed R2 pool");
     };
-    assert_eq!(acquired.len(), 1);
-    assert_eq!(acquired[0].material_id().as_str(), L_GLUTAMINE);
-    assert_eq!(acquired[0].quantity(), quantity);
+    assert_eq!(r2.identified().iter().find(|entry| entry.material_id().as_str() == L_GLUTAMINE).unwrap().quantity(), quantity);
+    assert_eq!(r2.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
     assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
     let patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
     let remaining = patch.phase_material_inventories().unwrap().iter()
