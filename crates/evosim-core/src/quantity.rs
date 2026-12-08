@@ -15,6 +15,7 @@ pub enum QuantityError {
     NonPositive,
     Overflow,
     IncompatibleBasis,
+    InvalidFraction,
 }
 
 impl fmt::Display for QuantityError {
@@ -25,6 +26,7 @@ impl fmt::Display for QuantityError {
             Self::NonPositive => f.write_str("density must be greater than zero"),
             Self::Overflow => f.write_str("quantity arithmetic overflowed"),
             Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
+            Self::InvalidFraction => f.write_str("quantity allocation fraction must be finite and within [0, 1]"),
         }
     }
 }
@@ -224,6 +226,38 @@ impl MaterialQuantity {
             _ => Err(QuantityError::IncompatibleBasis),
         }
     }
+
+
+    /// Allocate a dimensionless fraction of a quantity without changing its
+    /// physical basis. Count allocations must be exactly integral; this method
+    /// never rounds discrete entities into existence or silently loses them.
+    pub fn checked_scale_fraction(self, fraction: f64) -> Result<Self, QuantityError> {
+        if !fraction.is_finite() || !(0.0..=1.0).contains(&fraction) {
+            return Err(QuantityError::InvalidFraction);
+        }
+        match self {
+            Self::Amount(value) => {
+                let scaled = value.value() * fraction;
+                if !scaled.is_finite() { return Err(QuantityError::Overflow); }
+                Ok(Self::Amount(AmountOfSubstanceMol::new(scaled)?))
+            }
+            Self::Mass(value) => {
+                let scaled = value.value() * fraction;
+                if !scaled.is_finite() { return Err(QuantityError::Overflow); }
+                Ok(Self::Mass(MassKg::new(scaled)?))
+            }
+            Self::Count(value) => {
+                let scaled = (value as f64) * fraction;
+                if !scaled.is_finite() || scaled > u64::MAX as f64 {
+                    return Err(QuantityError::Overflow);
+                }
+                if scaled.fract() != 0.0 {
+                    return Err(QuantityError::InvalidFraction);
+                }
+                Ok(Self::Count(scaled as u64))
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -231,6 +265,33 @@ pub enum MaterialQuantityBasis {
     AmountOfSubstance,
     Mass,
     Count,
+}
+
+/** Closed uncertainty bounds for an absolute material quantity. Both bounds
+ * retain the same canonical basis; cross-basis comparisons are rejected. */
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MaterialQuantityInterval {
+    minimum: MaterialQuantity,
+    maximum: MaterialQuantity,
+}
+
+impl MaterialQuantityInterval {
+    pub fn new(
+        minimum: MaterialQuantity,
+        maximum: MaterialQuantity,
+    ) -> Result<Self, QuantityError> {
+        if minimum.basis() != maximum.basis() {
+            return Err(QuantityError::IncompatibleBasis);
+        }
+        maximum.checked_sub(minimum).map_err(|error| match error {
+            QuantityError::Negative => QuantityError::InvalidFraction,
+            other => other,
+        })?;
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> MaterialQuantity { self.minimum }
+    pub const fn maximum(self) -> MaterialQuantity { self.maximum }
 }
 
 #[cfg(test)]
@@ -415,6 +476,42 @@ mod tests {
         let zero = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap());
         assert_eq!(zero.checked_add(zero).unwrap(), zero);
         assert_ne!(Some(zero), None);
+    }
+
+    #[test]
+    fn fractional_allocation_preserves_quantity_basis_and_rejects_fractional_counts() {
+        let amount = MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap());
+        assert_eq!(
+            amount.checked_scale_fraction(0.25).unwrap(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap())
+        );
+        let mass = MaterialQuantity::Mass(MassKg::new(8.0).unwrap());
+        assert_eq!(
+            mass.checked_scale_fraction(0.5).unwrap(),
+            MaterialQuantity::Mass(MassKg::new(4.0).unwrap())
+        );
+        assert_eq!(MaterialQuantity::Count(3).checked_scale_fraction(0.5), Err(QuantityError::InvalidFraction));
+        assert_eq!(MaterialQuantity::Count(4).checked_scale_fraction(0.5), Ok(MaterialQuantity::Count(2)));
+        assert_eq!(amount.checked_scale_fraction(f64::NAN), Err(QuantityError::InvalidFraction));
+        assert_eq!(amount.checked_scale_fraction(1.01), Err(QuantityError::InvalidFraction));
+    }
+
+    #[test]
+    fn quantity_uncertainty_interval_is_closed_ordered_and_basis_safe() {
+        let min = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
+        let max = MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap());
+        let interval = MaterialQuantityInterval::new(min, max).unwrap();
+        assert_eq!(interval.minimum(), min);
+        assert_eq!(interval.maximum(), max);
+        assert_eq!(MaterialQuantityInterval::new(max, min), Err(QuantityError::InvalidFraction));
+        assert_eq!(
+            MaterialQuantityInterval::new(min, MaterialQuantity::Mass(MassKg::new(2.0).unwrap())),
+            Err(QuantityError::IncompatibleBasis)
+        );
+        assert_eq!(
+            MaterialQuantityInterval::new(MaterialQuantity::Count(2), MaterialQuantity::Count(3)).unwrap().maximum(),
+            MaterialQuantity::Count(3)
+        );
     }
 
     #[test]
