@@ -332,6 +332,98 @@ impl BoundedComposition {
     }
 }
 
+/// A dimensionless constituent fraction whose conserved basis is explicit.
+/// The fraction is relative to amount, mass, or count; no cross-basis
+/// conversion is implied by this representation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BoundedQuantityFraction {
+    minimum: f64,
+    maximum: f64,
+}
+
+impl BoundedQuantityFraction {
+    pub fn new(minimum: f64, maximum: f64) -> Result<Self, BoundedCompositionError> {
+        if !minimum.is_finite() || !maximum.is_finite()
+            || minimum < 0.0 || maximum > 1.0 || minimum > maximum
+        {
+            return Err(BoundedCompositionError::InvalidFractionBounds);
+        }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> f64 { self.minimum }
+    pub const fn maximum(self) -> f64 { self.maximum }
+}
+
+/// Exact material identity plus a fraction on one declared quantity basis.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedQuantityConstituentFraction {
+    material_id: crate::identity::MaterialDefinitionId,
+    material_version: u32,
+    fraction: BoundedQuantityFraction,
+}
+
+impl BoundedQuantityConstituentFraction {
+    pub fn new(
+        material_id: crate::identity::MaterialDefinitionId,
+        material_version: u32,
+        fraction: BoundedQuantityFraction,
+    ) -> Result<Self, BoundedCompositionError> {
+        if material_version == 0 { return Err(BoundedCompositionError::ZeroMaterialVersion); }
+        Ok(Self { material_id, material_version, fraction })
+    }
+
+    pub fn material_id(&self) -> &crate::identity::MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn fraction(&self) -> BoundedQuantityFraction { self.fraction }
+}
+
+/// Jointly feasible composition fractions on an explicit conserved quantity
+/// basis. This is a representation contract only: refinement and conversion
+/// require basis-specific conservation proofs and are not inferred here.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedQuantityComposition {
+    basis: MaterialQuantityBasis,
+    characterization: CompositionCharacterization,
+    constituents: Vec<BoundedQuantityConstituentFraction>,
+}
+
+impl BoundedQuantityComposition {
+    pub fn new(
+        basis: MaterialQuantityBasis,
+        characterization: CompositionCharacterization,
+        constituents: Vec<BoundedQuantityConstituentFraction>,
+    ) -> Result<Self, BoundedCompositionError> {
+        if constituents.is_empty() { return Err(BoundedCompositionError::EmptyComposition); }
+        let mut seen = HashSet::with_capacity(constituents.len());
+        let lower: f64 = constituents.iter().map(|c| c.fraction.minimum()).sum();
+        let upper: f64 = constituents.iter().map(|c| c.fraction.maximum()).sum();
+        if constituents.iter().any(|c| !seen.insert((c.material_id.clone(), c.material_version))) {
+            return Err(BoundedCompositionError::DuplicateMaterialVersion);
+        }
+        if !lower.is_finite() || !upper.is_finite() || lower > 1.0 + 1e-9 {
+            return Err(BoundedCompositionError::InfeasiblePartialComposition);
+        }
+        if characterization == CompositionCharacterization::Complete && upper < 1.0 - 1e-9 {
+            return Err(BoundedCompositionError::InfeasibleCompleteComposition);
+        }
+        Ok(Self { basis, characterization, constituents })
+    }
+
+    pub const fn basis(&self) -> MaterialQuantityBasis { self.basis }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn constituents(&self) -> &[BoundedQuantityConstituentFraction] { &self.constituents }
+
+    pub fn unresolved_remainder_fraction(&self) -> Result<BoundedQuantityFraction, BoundedCompositionError> {
+        if self.characterization == CompositionCharacterization::Complete {
+            return Ok(BoundedQuantityFraction { minimum: 0.0, maximum: 0.0 });
+        }
+        let lower: f64 = self.constituents.iter().map(|c| c.fraction.minimum()).sum();
+        let upper: f64 = self.constituents.iter().map(|c| c.fraction.maximum()).sum();
+        BoundedQuantityFraction::new((1.0 - upper).max(0.0), (1.0 - lower).max(0.0))
+    }
+}
+
 /// A bounded constituent allocation; its interval is not an independently
 /// spendable quantity because allocations share a joint composition constraint.
 #[derive(Debug, Clone, PartialEq)]
@@ -1783,6 +1875,74 @@ mod tests {
         assert_eq!(
             mixed.propose_mass_coarsening(policy()),
             Err(CoarseningError::UnsupportedQuantityBasis),
+        );
+    }
+
+    #[test]
+    fn bounded_quantity_composition_preserves_amount_and_count_bases_without_conversion() {
+        use crate::quantity::MaterialQuantityBasis;
+
+        let amount = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::AmountOfSubstance,
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("molecule:a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(0.2, 0.4).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        assert_eq!(amount.basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(
+            amount.unresolved_remainder_fraction().unwrap(),
+            BoundedQuantityFraction::new(0.6, 0.8).unwrap(),
+        );
+
+        let count = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.75).unwrap(),
+                ).unwrap(),
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:b").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.75).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        assert_eq!(count.basis(), MaterialQuantityBasis::Count);
+        assert_eq!(
+            count.unresolved_remainder_fraction().unwrap(),
+            BoundedQuantityFraction::new(0.0, 0.0).unwrap(),
+        );
+    }
+
+    #[test]
+    fn bounded_quantity_composition_rejects_infeasible_simplex_and_duplicate_materials() {
+        let id = MaterialDefinitionId::new("molecule:duplicate").unwrap();
+        let fraction = BoundedQuantityFraction::new(0.2, 0.3).unwrap();
+        let first = BoundedQuantityConstituentFraction::new(id.clone(), 1, fraction).unwrap();
+        let duplicate = BoundedQuantityConstituentFraction::new(id, 1, fraction).unwrap();
+        assert_eq!(
+            BoundedQuantityComposition::new(
+                MaterialQuantityBasis::AmountOfSubstance,
+                CompositionCharacterization::Complete,
+                vec![first.clone()],
+            ),
+            Err(BoundedCompositionError::InfeasibleCompleteComposition),
+        );
+        assert_eq!(
+            BoundedQuantityComposition::new(
+                MaterialQuantityBasis::AmountOfSubstance,
+                CompositionCharacterization::Partial,
+                vec![first, duplicate],
+            ),
+            Err(BoundedCompositionError::DuplicateMaterialVersion),
         );
     }
 
