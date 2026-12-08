@@ -247,18 +247,11 @@ impl AggregatePartitionProposal {
         let source_owner_ref = source_owner_ref.into();
         let first_destination_owner_ref = first_destination_owner_ref.into();
         let second_destination_owner_ref = second_destination_owner_ref.into();
-        if source_owner_ref.trim().is_empty()
-            || first_destination_owner_ref.trim().is_empty()
-            || second_destination_owner_ref.trim().is_empty()
-        {
-            return Err(AggregatePartitionError::InvalidOwnerReference);
-        }
-        if source_owner_ref == first_destination_owner_ref
-            || source_owner_ref == second_destination_owner_ref
-            || first_destination_owner_ref == second_destination_owner_ref
-        {
-            return Err(AggregatePartitionError::DuplicateOwnerReference);
-        }
+        validate_owner_references(
+            &source_owner_ref,
+            &first_destination_owner_ref,
+            &second_destination_owner_ref,
+        )?;
         let mut proposal = Self::from_aggregate(source, partition_id, first_fraction)?;
         proposal.operation = Some(AggregatePartitionOperation {
             definition,
@@ -276,6 +269,20 @@ impl AggregatePartitionProposal {
     pub fn shares_lineage(&self) -> bool { self.first.shares_lineage_with(&self.second) }
 }
 
+fn validate_owner_references(
+    source: &str,
+    first: &str,
+    second: &str,
+) -> Result<(), AggregatePartitionError> {
+    if source.trim().is_empty() || first.trim().is_empty() || second.trim().is_empty() {
+        return Err(AggregatePartitionError::InvalidOwnerReference);
+    }
+    if source == first || source == second || first == second {
+        return Err(AggregatePartitionError::DuplicateOwnerReference);
+    }
+    Ok(())
+}
+
 fn scale_interval(
     interval: MaterialQuantityInterval,
     fraction: f64,
@@ -290,6 +297,40 @@ mod tests {
 
     fn interval(minimum: MaterialQuantity, maximum: MaterialQuantity) -> MaterialQuantityInterval {
         MaterialQuantityInterval::new(minimum, maximum).unwrap()
+    }
+
+    #[test]
+    fn definition_requires_a_nonblank_version_and_retains_profile_scope() {
+        let id = TransformationDefinitionId::new("transform:partition").unwrap();
+        let profile = ProfileId::new("profile:general").unwrap();
+        assert_eq!(
+            AggregatePartitionDefinition::new(id.clone(), "  ", profile.clone()),
+            Err(AggregatePartitionError::InvalidDefinitionVersion),
+        );
+        let definition = AggregatePartitionDefinition::new(id.clone(), "v3", profile.clone()).unwrap();
+        assert_eq!(definition.definition_id(), &id);
+        assert_eq!(definition.definition_version(), "v3");
+        assert_eq!(definition.profile_id(), &profile);
+    }
+
+    #[test]
+    fn partition_owner_routing_requires_three_distinct_nonblank_owners() {
+        assert_eq!(
+            validate_owner_references("", "destination:a", "destination:b"),
+            Err(AggregatePartitionError::InvalidOwnerReference),
+        );
+        assert_eq!(
+            validate_owner_references("source", "source", "destination:b"),
+            Err(AggregatePartitionError::DuplicateOwnerReference),
+        );
+        assert_eq!(
+            validate_owner_references("source", "destination:a", "destination:a"),
+            Err(AggregatePartitionError::DuplicateOwnerReference),
+        );
+        assert_eq!(
+            validate_owner_references("source", "destination:a", "destination:b"),
+            Ok(()),
+        );
     }
 
     #[test]
