@@ -1790,3 +1790,8 @@ Added a non-operational `BoundedQuantityComposition` representation with explici
 ## Adaptive-resolution checkpoint — amount/count composition retained by pools (2026-12-08)
 
 Added an evidence-backed basis-explicit composition slot to AdaptiveMaterialPool. Its amount/mass/count basis must match the pool's absolute total. Existing mass refinement explicitly rejects the generic composition until a basis-specific proof exists; no silent conversion occurs. Tests cover amount/count retention, basis mismatch and rejection by mass refinement. Exact code head `4e8d4fd5b6833b8e8df18247dd1746d1ba70b167` passed CI [48185218024](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185218024). Next: basis-specific conservation/refinement proof and transaction integration.
+
+
+## Adaptive-resolution checkpoint — amount-basis refinement proposal (2026-12-08)
+
+Added a pure amount-of-substance refinement proposal from a basis-matched joint composition. It resolves exact material catalog versions, derives bounded amount allocations and the coupled unknown remainder, and retains composition/evidence. Count-based refinement remains fail-closed until discrete integer-lattice feasibility is available. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907). This does not yet stage or publish a runtime state transition.
