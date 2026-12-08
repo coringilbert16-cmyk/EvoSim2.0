@@ -7,6 +7,7 @@
 //! Traceability: docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md (ARF-1/ARF-2).
 
 use crate::{
+    aggregate_feasible_set::ExactDerivedAggregateComposition,
     material::{
         CompositionCharacterization, HeterogeneousComposition, MaterialCatalog,
         MaterialCatalogError, MaterialConstituentFraction, MaterialDefinitionError,
@@ -418,9 +419,74 @@ pub enum BoundedMixedPoolError {
     EmptyPool,
     UnsupportedQuantityBasis,
     InvalidCompleteRemainder,
+    Quantity(QuantityError),
 }
 
 impl BoundedMixedResolutionPool {
+    /// Materialize a verifier-derived exact composition as a persistent
+    /// bounded pool. This path preserves the original source total, every
+    /// bounded constituent fraction, the shared simplex, characterization,
+    /// and unresolved remainder. It is intentionally available only for the
+    /// exact derived-composition proof type, never arbitrary caller intervals.
+    pub fn from_exact_derived_composition(
+        derived: &ExactDerivedAggregateComposition,
+    ) -> Result<Self, BoundedMixedPoolError> {
+        let source_total = derived.source_total();
+        if source_total.minimum().basis() != MaterialQuantityBasis::Mass
+            || source_total.maximum().basis() != MaterialQuantityBasis::Mass
+        {
+            return Err(BoundedMixedPoolError::UnsupportedQuantityBasis);
+        }
+
+        let composition = derived.composition();
+        let allocations = composition.constituents().iter().map(|constituent| {
+            let fraction = constituent.fraction();
+            let quantity = source_total.checked_scale_fraction_interval(
+                fraction.minimum(), fraction.maximum(),
+            ).map_err(BoundedMixedPoolError::Quantity)?;
+            Ok(BoundedMaterialAllocation {
+                material_id: constituent.material_id().clone(),
+                material_version: constituent.material_version(),
+                quantity,
+            })
+        }).collect::<Result<Vec<_>, BoundedMixedPoolError>>()?;
+
+        let remainder_fraction = composition.unresolved_remainder_fraction()
+            .map_err(|_| BoundedMixedPoolError::InvalidCompleteRemainder)?;
+        let unresolved_remainder = source_total.checked_scale_fraction_interval(
+            remainder_fraction.minimum(), remainder_fraction.maximum(),
+        ).map_err(BoundedMixedPoolError::Quantity)?;
+
+        let evidence = CompositionEvidence::new(
+            derived.source_evidence().source_reference(),
+            format!(
+                "exact proof-carrying aggregate output composition; catalog {}; method {}",
+                derived.proof().catalog_version().as_str(),
+                derived.proof().method(),
+            ),
+        ).map_err(|_| BoundedMixedPoolError::InvalidCompleteRemainder)?;
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::IdentifiedMaterial,
+            allocations.len(),
+            unresolved_remainder,
+            composition.characterization(),
+            ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
+            ResolutionInformationEffect::JointCompositionConstraintsPreserved,
+            evidence.clone(),
+        );
+
+        Self::from_refinement_proposal(BoundedMassRefinementProposal {
+            source_total,
+            allocations,
+            unresolved_remainder,
+            characterization: composition.characterization(),
+            joint_composition: composition.clone(),
+            evidence,
+            information,
+        })
+    }
+
     pub fn from_refinement_proposal(
         proposal: BoundedMassRefinementProposal,
     ) -> Result<Self, BoundedMixedPoolError> {
