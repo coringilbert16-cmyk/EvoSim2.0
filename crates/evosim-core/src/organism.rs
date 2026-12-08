@@ -13,7 +13,7 @@ use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     capability::{CapabilityInstanceState, CompartmentFreeSubstrateState, EvidenceValue, SubstrateCompartment},
     identity::{
-        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, MaterialDefinitionReference, OrganismId,
+        CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
         StructureId, ProfileId,
     },
     material::MaterialInventoryEntry,
@@ -1221,7 +1221,7 @@ impl OrganismMachineryState {
                             let cofactor_is_bound = match host.composition() {
                                 StructureComposition::Present(entries) => entries.iter().any(|entry| {
                                     entry.material_id() == reference.material_id()
-                                        && entry.material_version() == reference.version()
+                                        && entry.material_version() == reference.material_version()
                                         && material_quantity_is_positive(entry.quantity())
                                 }),
                                 StructureComposition::Unresolved => false,
