@@ -1649,3 +1649,8 @@ Added a pure adaptive refinement proposal for jointly constrained mass-fraction 
 ## BCC152 — persistent bounded mixed-resolution pool (2026-12-08)
 
 Added an interval-valued mixed-resolution pool state carrying its shared source-total interval, identified constituent bounds, unresolved remainder, characterization and evidence. A lossless coarse view retains total/remainder uncertainty and provenance; it does not invent point estimates. Tests cover round-trip preservation and rejection of non-mass bases. Runtime inventory integration and quantitative transaction-ledger conservation remain open; no interval-aware atomic resource commit is claimed.
+
+
+### BCC153 — retain joint feasible composition through adaptive state
+
+Corrected BCC152 so persistent bounded pools and their aggregate views retain the original joint `BoundedComposition` simplex constraints, not merely per-constituent quantity intervals. This prevents a later transaction layer from treating correlated extrema as independent. CI verification pending.
