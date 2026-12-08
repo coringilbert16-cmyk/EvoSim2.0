@@ -624,7 +624,8 @@ impl SimulationRuntimeState {
                             ResourcePoolContents::Present(entries) => entries.clone(),
                             ResourcePoolContents::ExplicitlyAbsent if credit => Vec::new(),
                             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
-                            ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+                            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::OwnerInventoryUnresolved),
+                            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
                         };
                         adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
                         let contents = if entries.is_empty() {
@@ -901,7 +902,8 @@ impl SimulationRuntimeState {
         let mut destination_entries = match r6.contents() {
             ResourcePoolContents::Present(entries) => entries.clone(),
             ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
-            ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
+            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let destination_index = destination_entries.iter()
             .position(|entry| entry.material_id() == material_id);
@@ -994,7 +996,8 @@ impl SimulationRuntimeState {
         let mut r6_entries = match r6.contents() {
             ResourcePoolContents::Present(entries) => entries.clone(),
             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
-            ResourcePoolContents::Unresolved | ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+            ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
+            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let input_index = r6_entries.iter().position(|entry| {
             entry.material_id() == input_material_id
