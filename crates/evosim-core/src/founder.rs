@@ -998,7 +998,8 @@ impl M1BaselineRequirements {
         }
 
         match organism.materials().acquired_material().contents() {
-            AcquiredMaterialContents::Present(_) if !organism
+            AcquiredMaterialContents::Present(_) | AcquiredMaterialContents::Adaptive(_)
+            | AcquiredMaterialContents::Mixed(_) if !organism
                 .materials()
                 .acquired_material()
                 .has_positive_stock() =>
@@ -1008,7 +1009,8 @@ impl M1BaselineRequirements {
             AcquiredMaterialContents::ExplicitlyAbsent => {
                 blockers.push(FounderRequirementBlocker::AcquiredMaterialStockAbsent);
             }
-            AcquiredMaterialContents::Present(_) | AcquiredMaterialContents::Unresolved => {}
+            AcquiredMaterialContents::Present(_) | AcquiredMaterialContents::Adaptive(_)
+            | AcquiredMaterialContents::Mixed(_) | AcquiredMaterialContents::Unresolved => {}
         }
 
         if let OrganismInformationContents::Present(information) =
@@ -1298,14 +1300,31 @@ impl FounderSeedProvenance {
             AcquiredMaterialContents::Present(entries) => {
                 for entry in entries {
                     let reference = MaterialDefinitionReference::new(
-                        entry.material_id().clone(),
-                        entry.material_version(),
-                    )
-                    .map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
-                    if expected
-                        .insert(reference, FounderMaterialOrigin::AbioticCompositeStock)
-                        .is_some()
-                    {
+                        entry.material_id().clone(), entry.material_version(),
+                    ).map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                    if expected.insert(reference, FounderMaterialOrigin::AbioticCompositeStock).is_some() {
+                        return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                    }
+                }
+            }
+            AcquiredMaterialContents::Adaptive(adaptive) => {
+                if let Some(composition) = adaptive.composition() {
+                    for constituent in composition.composition().constituents() {
+                        let reference = MaterialDefinitionReference::new(
+                            constituent.material_id().clone(), constituent.material_version(),
+                        ).map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                        if expected.insert(reference, FounderMaterialOrigin::AbioticCompositeStock).is_some() {
+                            return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
+                        }
+                    }
+                }
+            }
+            AcquiredMaterialContents::Mixed(mixed) => {
+                for entry in mixed.identified() {
+                    let reference = MaterialDefinitionReference::new(
+                        entry.material_id().clone(), entry.material_version(),
+                    ).map_err(|_| FounderProvenanceError::InvalidMaterialVersion)?;
+                    if expected.insert(reference, FounderMaterialOrigin::AbioticCompositeStock).is_some() {
                         return Err(FounderProvenanceError::DuplicateOwnedMaterialReference);
                     }
                 }
@@ -1682,6 +1701,10 @@ fn validate_profile_target_demand_material_references(
                 }
                 let available = match seed.organism().materials().acquired_material().contents() {
                     AcquiredMaterialContents::Present(entries) => entries.iter()
+                        .find(|entry| entry.material_id() == reference.material_id()
+                            && entry.material_version() == reference.material_version())
+                        .map(|entry| entry.quantity()),
+                    AcquiredMaterialContents::Mixed(mixed) => mixed.identified().iter()
                         .find(|entry| entry.material_id() == reference.material_id()
                             && entry.material_version() == reference.material_version())
                         .map(|entry| entry.quantity()),
