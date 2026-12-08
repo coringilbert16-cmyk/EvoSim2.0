@@ -24,3 +24,8 @@ The validator now treats material identity and ATP accounting as separate dimens
 ## M1 relevance and boundary
 
 This enables the approved L-glutamine/L-glutamate and orthophosphate D4 strategy to be represented correctly once exact source materials, profile realizer evidence, response laws, phosphate speciation and ATP-per-extent coefficients are supplied. It does not select those missing biological values or close source-specific D4 routes.
+
+
+## CI verification
+
+CI run #47950983539 passed `cargo fmt`, Clippy, all 350 workspace tests and GUI typecheck/build. The public acquisition regression verifies exact environmental debit, acquired-material credit and ATP debit in one committed state revision.
