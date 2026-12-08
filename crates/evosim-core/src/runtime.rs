@@ -837,6 +837,39 @@ impl SimulationRuntimeState {
         Ok(proposal)
     }
 
+    /// Coarsen a fully identified mass inventory. The caller must provide
+    /// provenance for the composition assertion; the runtime does not invent it.
+    pub fn stage_identified_resource_pool_coarsening(
+        &mut self,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        evidence: crate::resolution::CompositionEvidence,
+    ) -> Result<CoarseningProposal, RuntimeStateError> {
+        let mut staged = self.clone();
+        let organism_index = staged.organisms.iter()
+            .position(|organism| organism.organism_id() == organism_id)
+            .ok_or(RuntimeStateError::OrganismNotFound)?;
+        let organism = staged.organisms[organism_index].clone();
+        let entries = match organism.materials().resources().pool(resource_type).contents() {
+            ResourcePoolContents::Present(entries) => entries.clone(),
+            _ => return Err(RuntimeStateError::IdentifiedPoolNotPresent),
+        };
+        let zero_remainder = crate::quantity::MassKg::new(0.0)?;
+        let mixed = MixedResolutionPool::new(entries, zero_remainder, evidence)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let proposal = mixed.propose_mass_coarsening(policy)
+            .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?;
+        let resources = organism.materials().resources().with_pool_contents(
+            resource_type,
+            ResourcePoolContents::Adaptive(proposal.aggregate().clone()),
+        )?;
+        let materials = organism.materials().with_resources(resources)?;
+        staged.organisms[organism_index] = organism.with_materials(materials)?;
+        *self = staged;
+        Ok(proposal)
+    }
+
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
     /// allocation into the organism's R6 pool. The organism must occupy the
     /// source patch, the complete phase partition must be present, and the
@@ -1222,6 +1255,24 @@ impl VersionedState<SimulationRuntimeState> {
         let mut candidate = self.value().clone();
         candidate.stage_mixed_resource_pool_coarsening(
             organism_id, resource_type, policy,
+        )?;
+        Ok(candidate)
+    }
+
+    pub fn stage_identified_resource_pool_coarsening_candidate(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        policy: AdaptiveResolutionPolicy,
+        evidence: crate::resolution::CompositionEvidence,
+    ) -> Result<SimulationRuntimeState, RuntimeStateError> {
+        if self.revision() != expected_basis {
+            return Err(RuntimeStateError::StaleSnapshot);
+        }
+        let mut candidate = self.value().clone();
+        candidate.stage_identified_resource_pool_coarsening(
+            organism_id, resource_type, policy, evidence,
         )?;
         Ok(candidate)
     }
@@ -1747,6 +1798,7 @@ pub enum RuntimeStateError {
     EmptyStructureComposition,
     AdaptivePoolNotPresent,
     MixedPoolNotPresent,
+    IdentifiedPoolNotPresent,
     AdaptivePoolRequiresRefinement,
     AdaptiveRefinementRequiresCompleteComposition,
     AdaptiveRefinement(String),
@@ -1812,6 +1864,7 @@ impl fmt::Display for RuntimeStateError {
             Self::EmptyStructureComposition => f.write_str("a structure composition cannot become empty without an explicit absent-composition state"),
             Self::AdaptivePoolNotPresent => f.write_str("the selected R-pool does not contain an adaptive aggregate pool"),
             Self::MixedPoolNotPresent => f.write_str("the selected R-pool does not contain a mixed-resolution pool"),
+            Self::IdentifiedPoolNotPresent => f.write_str("the selected R-pool does not contain a detailed identified inventory"),
             Self::AdaptivePoolRequiresRefinement => f.write_str("the selected R-pool is represented adaptively and must be refined before material-specific effects"),
             Self::AdaptiveRefinementRequiresCompleteComposition => f.write_str("runtime replacement requires complete composition; a partial aggregate must retain its unresolved remainder"),
             Self::AdaptiveRefinement(error) => write!(f, "adaptive resource-pool refinement failed: {error}"),
@@ -2434,6 +2487,35 @@ mod tests {
         let refined_again = aggregate.propose_mass_refinement(adaptive_policy(), &catalog).unwrap();
         assert_eq!(refined_again.allocations(), refined.allocations());
         assert_eq!(refined_again.unresolved_remainder(), refined.unresolved_remainder());
+    }
+
+    #[test]
+    fn identified_inventory_coarsens_with_caller_supplied_evidence_and_conserves_mass() {
+        let entries = vec![
+            inventory_entry("material:coarsen-a", MaterialQuantity::Mass(MassKg::new(2.5).unwrap())),
+            inventory_entry("material:coarsen-b", MaterialQuantity::Mass(MassKg::new(7.5).unwrap())),
+        ];
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Present(entries))).unwrap();
+        let proposal = runtime.stage_identified_resource_pool_coarsening(
+            &OrganismId::new("organism:1").unwrap(),
+            InternalResourceType::UsableCarbohydrates,
+            adaptive_policy(),
+            crate::resolution::CompositionEvidence::new(
+                "catalog:verified-inventory", "coarsen explicit identified R6 inventory",
+            ).unwrap(),
+        ).unwrap();
+        let pool = runtime.organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates);
+        let ResourcePoolContents::Adaptive(aggregate) = pool.contents() else {
+            panic!("identified inventory should coarsen to aggregate");
+        };
+        assert_eq!(aggregate.total_quantity(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
+        assert_eq!(
+            aggregate.composition().unwrap().composition().characterization(),
+            crate::material::CompositionCharacterization::Complete,
+        );
+        assert_eq!(proposal.source_total(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
     }
 
     #[test]
