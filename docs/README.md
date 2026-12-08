@@ -343,3 +343,10 @@ See [BCC86](research/BALANCED-CLOSURE-CYCLE-86-D1-D8-EXECUTION-COVERAGE-AUDIT.md
 
 
 **BCC99 D1/D2 first-cycle effect ledger audit:** Reconciles D1's atomic aqueous debit/R6/cytosol credit with its still-uncomputed response-law extent, and D2's glucose-to-lactate +2 ATP abstraction with its missing biochemical co-input/cofactor/redox boundary. D1/D2 accounting remains shared and atomic; lactate disposition and D8 maintenance remain open. See [BCC99](research/BALANCED-CLOSURE-CYCLE-99-D1-D2-FIRST-CYCLE-EFFECT-LEDGER-AUDIT.md).
+
+
+## Current M1 execution status — 2026-12-08
+
+The sole roadmap is the [Development Checklist on the authoritative EvoSim2.0 tldraw board](https://www.tldraw.com/f/DZn8hRKOr8bCzbSmYsRoW?d=v0.0.1660.919.l7PvNegLoUW1IjUIKjqn-). Its repository status mirror and nine-workstream baseline are maintained in [BALANCED-CLOSURE-ROADMAP.md](research/BALANCED-CLOSURE-ROADMAP.md). Detailed implementation evidence is indexed in [TRANSFORMATION-MATRIX-REGISTER.md](research/TRANSFORMATION-MATRIX-REGISTER.md). Keep these synchronized; do not create a second checklist.
+
+Current position: shared runtime/Transformation Engine and AUD-089 transaction foundations are implemented; D1–D3 have partial integrated paths; D4 glutamine/glutamate source acquisition and D5 glutamate/aspartate conversion examples are executable in profile-scoped tests. D6 target-specific synthesis, D7 biological structure assembly, D8 post-T0 repair/renewal, complete founder source/energy closure and finite-horizon M1 viability remain open. M1 is not demonstrated. See the roadmap's Current Synchronized Execution Baseline for all nine workstreams and the exact verification boundary.
