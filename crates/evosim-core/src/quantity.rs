@@ -708,6 +708,47 @@ mod tests {
     }
 
     #[test]
+    fn availability_capacity_distinguishes_guaranteed_and_uncertain_bounds() {
+        let interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap();
+        let guaranteed = MaterialAvailabilityCapacity::new(interval(2.0, 3.0), interval(4.0, 5.0)).unwrap();
+        assert_eq!(guaranteed.status(), AvailabilityCapacityStatus::GuaranteedWithinCapacity);
+        let uncertain = MaterialAvailabilityCapacity::new(interval(2.0, 4.0), interval(3.0, 5.0)).unwrap();
+        assert_eq!(uncertain.status(), AvailabilityCapacityStatus::PotentiallyWithinCapacity);
+        assert_eq!(uncertain.available(), interval(2.0, 4.0));
+        assert_eq!(uncertain.capacity(), interval(3.0, 5.0));
+    }
+
+    #[test]
+    fn availability_capacity_rejects_impossible_and_incompatible_bounds() {
+        let amount_interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            MaterialAvailabilityCapacity::new(amount_interval(6.0, 7.0), amount_interval(3.0, 5.0)),
+            Err(QuantityError::AvailabilityExceedsCapacity),
+        );
+        let mass_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+        ).unwrap();
+        assert_eq!(
+            MaterialAvailabilityCapacity::new(amount_interval(1.0, 2.0), mass_interval),
+            Err(QuantityError::IncompatibleBasis),
+        );
+        let count_interval = |minimum, maximum| MaterialQuantityInterval::new(
+            MaterialQuantity::Count(minimum), MaterialQuantity::Count(maximum),
+        ).unwrap();
+        let count_capacity = MaterialAvailabilityCapacity::new(
+            count_interval(2, 4), count_interval(4, 8),
+        ).unwrap();
+        assert_eq!(count_capacity.status(), AvailabilityCapacityStatus::GuaranteedWithinCapacity);
+    }
+
+    #[test]
     fn concentration_conversion_uses_exact_canonical_scale() {
         let concentration = ConcentrationMolPerCubicMetre::from_mol_per_litre(0.025).unwrap();
         assert_eq!(concentration.value(), 25.0);
