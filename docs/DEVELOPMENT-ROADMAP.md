@@ -1462,3 +1462,8 @@ Implemented a profile-scoped, evidence-gated D5 conversion from acquired L-gluta
 ### BCC136 — D5 RacD aspartate racemization vertical slice
 
 Added a profile-scoped, evidence-gated RacD-like Fm06 conversion from acquired L-aspartate to D-aspartate, with exact C/H/N/O balance and atomic acquired/product inventory movement. RacD is PLP-independent; downstream AslA incorporation of D-Asp into the UDP-MurNAc/L-Lys precursor is ATP-dependent D6 work. CI #47951985054 passed formatting, Clippy, 352 workspace tests and GUI typecheck/build. Test values are synthetic; source availability/speciation, RacD expression/capacity and AslA ATP/ADP/phosphate accounting remain open. See [BCC136](research/BALANCED-CLOSURE-CYCLE-136-D5-RACD-ASPARTATE-RACEMIZATION.md).
+
+
+### BCC137 — Sequential D4→D5 glutamate resource pathway
+
+A single public SimulationState run now executes finite aqueous L-glutamate acquisition into organism acquired-material inventory with an explicit ATP debit, followed by MurI-like L-glutamate→D-glutamate processing into product inventory with C/H/N/O balance. The second operation consumes the exact material credited by the first and commits at the next revision. CI #47952666370 passed formatting, Clippy, 353 workspace tests and GUI typecheck/build. Source stock, ATP coefficient and response-law values are synthetic fixture data, not M1 defaults. Actual source speciation, transporter evidence, target-demand binding and D6/D7 remain open. See [BCC137](research/BALANCED-CLOSURE-CYCLE-137-SEQUENTIAL-D4-D5-GLUTAMATE-PATHWAY.md).
