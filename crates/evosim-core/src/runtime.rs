@@ -3003,32 +3003,13 @@ mod tests {
         ).unwrap();
         let evidence = CompositionEvidence::new("fixture:bcc161-commit", "atomic three-owner partition").unwrap();
         let mut runtime = SimulationRuntimeState::new(world());
-        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive.clone()))).unwrap();
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
         let organism_id = OrganismId::new("organism:1").unwrap();
         runtime.stage_bounded_resource_pool_refinement(
             &organism_id, InternalResourceType::UsableCarbohydrates,
             adaptive_policy(), &composition, evidence.clone(), &catalog,
         ).unwrap();
 
-        // A second independent organism supplies a separate valid partition
-        // so the duplicate-transaction test reaches the final registry stage
-        // without creating overlapping nested partitions of the first source.
-        let second_base = organism(ResourcePoolContents::Adaptive(adaptive));
-        let second_organism_id = OrganismId::new("organism:2").unwrap();
-        let second_organism = OrganismStateAggregate::new(
-            second_organism_id.clone(),
-            second_base.spatial_state().clone(),
-            second_base.materials().clone(),
-            second_base.structures().clone(),
-            second_base.machinery().clone(),
-            second_base.information().clone(),
-            second_base.condition().clone(),
-        ).unwrap();
-        runtime.register_organism(second_organism).unwrap();
-        runtime.stage_bounded_resource_pool_refinement(
-            &second_organism_id, InternalResourceType::UsableCarbohydrates,
-            adaptive_policy(), &composition, evidence, &catalog,
-        ).unwrap();
         let basis = SnapshotId::new("snapshot:bcc161-partition-before").unwrap();
         let resulting = SnapshotId::new("snapshot:bcc161-partition-after").unwrap();
         let mut versioned = VersionedState::new(basis.clone(), runtime);
@@ -3181,72 +3162,33 @@ mod tests {
         assert_eq!(request.outcome_history().len(), 1);
         assert_eq!(execution.events().len(), 1);
 
-        // Force a failure inside the final atomic staging boundary: the
-        // transaction ID already exists, but every candidate/owner/profile
-        // check for this second partition is otherwise valid.
-        let duplicate_partition_id = "partition:bcc161-commit-02";
-        let second_basis = resulting.clone();
-        let second_resulting = SnapshotId::new("snapshot:bcc161-partition-after-second").unwrap();
-        let (second_candidate, second_first, second_second) =
-            versioned.stage_bounded_resource_pool_partition_candidate(
-                &second_basis, &second_organism_id,
-                InternalResourceType::UsableCarbohydrates,
-                InternalResourceType::LipidPrecursors,
-                InternalResourceType::FunctionalLipids,
-                duplicate_partition_id, 0.25,
-            ).unwrap();
-        let second_lineage = second_first.partition_lineage().unwrap();
-        let second_record = AggregatePartitionRecord::new(
-            duplicate_partition_id, definition_id.as_str(), "v1", profile_id.as_str(),
-            "organism:2/R6", "organism:2/R4", "organism:2/R5",
-            second_lineage.source_total(), second_first.source_total(), second_second.source_total(),
-            second_lineage.source_unresolved_remainder(), second_first.unresolved_remainder(),
-            second_second.unresolved_remainder(), second_lineage.first_fraction(), second_lineage.second_fraction(),
-        ).unwrap();
-        let second_request = OperationRequest::new(
-            OperationRequestId::new("request:bcc161-partition-duplicate").unwrap(),
-            definition_id.clone(), "v1",
-            OperationRequestOrigin::External { context: "atomic rollback duplicate transaction test".to_owned() },
-            vec!["organism:2/R6".to_owned()],
-            vec!["organism:2/R4".to_owned(), "organism:2/R5".to_owned()],
-        ).unwrap();
-        let mut second_request = second_request;
-        let mut second_execution = OperationExecution::new(
-            OperationExecutionId::new("execution:bcc161-partition-duplicate").unwrap(),
-            second_request.id().clone(), None, second_basis.as_str(),
-        ).unwrap();
-        let second_transaction = Transaction::new(
-            TransactionId::new("transaction:bcc161-partition").unwrap(),
-            &second_request, &second_execution,
-            vec![CommitScopeReference::new(CommitScopeDomain::Organism, second_organism_id.as_str()).unwrap()],
-            second_basis.as_str(),
-            vec![
-                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:source-debit")).unwrap(),
-                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:first-credit")).unwrap(),
-                StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:second-credit")).unwrap(),
-            ],
-            vec![format!("conservation:aggregate-partition:{duplicate_partition_id}")],
-            second_resulting.as_str(), "evidence:bcc161-partition-second", "order:bcc161-partition-second",
-        ).unwrap().with_aggregate_partition(second_record);
-        let before_failed_publish = versioned.value().clone();
+        // Seed a duplicate ID in a test-only cloned registry. Candidate and
+        // profile validation succeed, so this failure occurs inside final
+        // transaction-index staging, before request/execution/state publication.
+        let mut duplicate_registry_state = versioned.clone();
+        duplicate_registry_state.seed_transaction_for_test(transaction.clone()).unwrap();
+        let before_failed_publish = duplicate_registry_state.value().clone();
+        let mut duplicate_request = request.clone();
+        let mut duplicate_execution = execution.clone();
         assert!(matches!(
-            versioned.commit_bounded_resource_pool_partition_candidate(
-                &second_basis, second_resulting, second_candidate, &second_organism_id,
+            duplicate_registry_state.commit_bounded_resource_pool_partition_candidate(
+                &basis, resulting.clone(), candidate.clone(), &organism_id,
                 InternalResourceType::UsableCarbohydrates,
-                InternalResourceType::LipidPrecursors,
-                InternalResourceType::FunctionalLipids,
+                InternalResourceType::AminoAcidBuildingBlocks,
+                InternalResourceType::FunctionalProteins,
                 &profile_catalog, &catalog_version, 1,
-                &mut second_request, &mut second_execution, second_transaction,
+                &mut duplicate_request, &mut duplicate_execution, transaction.clone(),
             ),
             Err(BoundedPoolPartitionCommitError::AtomicCommit(
                 AtomicCommitError::Transaction(TransactionError::DuplicateTransactionId)
             ))
         ));
-        assert_eq!(versioned.revision(), &second_basis);
-        assert_eq!(versioned.value(), &before_failed_publish);
-        assert_eq!(versioned.transactions().transactions().len(), 1);
-        assert!(second_request.outcome_history().is_empty());
-        assert!(second_execution.events().is_empty());
+        assert_eq!(duplicate_registry_state.revision(), &basis);
+        assert_eq!(duplicate_registry_state.value(), &before_failed_publish);
+        assert_eq!(duplicate_registry_state.transactions().transactions().len(), 1);
+        assert!(duplicate_request.outcome_history().is_empty());
+        assert!(duplicate_execution.events().is_empty());
+
     }
 
     #[test]
