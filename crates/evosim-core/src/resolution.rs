@@ -377,7 +377,12 @@ pub struct BoundedMixedResolutionPool {
     evidence: CompositionEvidence,
     information: ResolutionInformationRecord,
     partition_lineage: Option<Arc<BoundedPoolPartitionLineage>>,
+    partition_side: Option<BoundedPoolPartitionSide>,
 }
+
+/// Which complementary destination a bounded partition pool represents.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoundedPoolPartitionSide { First, Second }
 
 /// Shared lineage carried by both materialized destination pools after a split.
 #[derive(Debug, Clone, PartialEq)]
@@ -446,6 +451,7 @@ impl BoundedMixedResolutionPool {
             evidence: proposal.evidence,
             information: proposal.information,
             partition_lineage: None,
+            partition_side: None,
         })
     }
 
@@ -528,6 +534,7 @@ impl BoundedMixedResolutionPool {
             evidence: self.evidence.clone(),
             information: information_for(first_remainder),
             partition_lineage: Some(Arc::clone(&lineage)),
+            partition_side: Some(BoundedPoolPartitionSide::First),
         };
         let second = Self {
             source_total: second_total,
@@ -538,12 +545,21 @@ impl BoundedMixedResolutionPool {
             evidence: self.evidence.clone(),
             information: information_for(second_remainder),
             partition_lineage: Some(lineage),
+            partition_side: Some(BoundedPoolPartitionSide::Second),
         };
         Ok((first, second))
     }
 
     pub fn partition_lineage(&self) -> Option<&BoundedPoolPartitionLineage> {
         self.partition_lineage.as_deref()
+    }
+    pub const fn partition_side(&self) -> Option<BoundedPoolPartitionSide> { self.partition_side }
+    pub fn has_complementary_partition_lineage(&self, other: &Self) -> bool {
+        match (&self.partition_lineage, &other.partition_lineage, self.partition_side, other.partition_side) {
+            (Some(left), Some(right), Some(left_side), Some(right_side)) =>
+                Arc::ptr_eq(left, right) && left_side != right_side,
+            _ => false,
+        }
     }
 
     pub fn shares_partition_lineage_with(&self, other: &Self) -> bool {
