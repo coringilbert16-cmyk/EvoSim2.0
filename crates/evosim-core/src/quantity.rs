@@ -16,6 +16,7 @@ pub enum QuantityError {
     Overflow,
     IncompatibleBasis,
     InvalidFraction,
+    InvertedInterval,
 }
 
 impl fmt::Display for QuantityError {
@@ -27,6 +28,7 @@ impl fmt::Display for QuantityError {
             Self::Overflow => f.write_str("quantity arithmetic overflowed"),
             Self::IncompatibleBasis => f.write_str("material quantity bases are incompatible"),
             Self::InvalidFraction => f.write_str("quantity allocation fraction must be finite and within [0, 1]"),
+            Self::InvertedInterval => f.write_str("quantity interval minimum must not exceed its maximum"),
         }
     }
 }
@@ -284,7 +286,7 @@ impl MaterialQuantityInterval {
             return Err(QuantityError::IncompatibleBasis);
         }
         maximum.checked_sub(minimum).map_err(|error| match error {
-            QuantityError::Negative => QuantityError::InvalidFraction,
+            QuantityError::Negative => QuantityError::InvertedInterval,
             other => other,
         })?;
         Ok(Self { minimum, maximum })
@@ -503,7 +505,7 @@ mod tests {
         let interval = MaterialQuantityInterval::new(min, max).unwrap();
         assert_eq!(interval.minimum(), min);
         assert_eq!(interval.maximum(), max);
-        assert_eq!(MaterialQuantityInterval::new(max, min), Err(QuantityError::InvalidFraction));
+        assert_eq!(MaterialQuantityInterval::new(max, min), Err(QuantityError::InvertedInterval));
         assert_eq!(
             MaterialQuantityInterval::new(min, MaterialQuantity::Mass(MassKg::new(2.0).unwrap())),
             Err(QuantityError::IncompatibleBasis)
