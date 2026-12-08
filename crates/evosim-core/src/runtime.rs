@@ -2730,19 +2730,20 @@ mod tests {
             OperationExecutionId::new("execution:bcc155").unwrap(), request.id().clone(),
             None, basis.as_str(),
         ).unwrap();
-        let make_transaction = |request: &OperationRequest, execution: &OperationExecution, with_record: bool| {
+        let make_transaction = |request: &OperationRequest, execution: &OperationExecution, with_record: bool,
+                               scope_reference: &str, state_reference: &str, conservation_reference: &str| {
             let transaction = Transaction::new(
                 TransactionId::new(if with_record { "transaction:bcc155:success" } else { "transaction:bcc155:missing" }).unwrap(),
                 request, execution,
-                vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
+                vec![CommitScopeReference::new(CommitScopeDomain::Organism, scope_reference).unwrap()],
                 basis.as_str(),
-                vec![StateChangeReference::new(StateChangeDomain::OwnershipAllocation, state_change).unwrap()],
-                vec![conservation.to_owned()], resulting.as_str(), "evidence:bcc155", "order:bcc155",
+                vec![StateChangeReference::new(StateChangeDomain::OwnershipAllocation, state_reference).unwrap()],
+                vec![conservation_reference.to_owned()], resulting.as_str(), "evidence:bcc155", "order:bcc155",
             ).unwrap();
             if with_record { transaction.with_bounded_pool_transfer(record.clone()) } else { transaction }
         };
         let before = versioned.value().clone();
-        let missing_record_transaction = make_transaction(&request, &execution, false);
+        let missing_record_transaction = make_transaction(&request, &execution, false, organism_id.as_str(), state_change, conservation);
         assert_eq!(
             versioned.commit_bounded_resource_pool_transfer_candidate(
                 &basis, resulting.clone(), &organism_id,
@@ -2760,7 +2761,7 @@ mod tests {
         let mut stale_state = versioned.clone();
         let mut stale_request = request.clone();
         let mut stale_execution = execution.clone();
-        let stale_transaction = make_transaction(&stale_request, &stale_execution, true);
+        let stale_transaction = make_transaction(&stale_request, &stale_execution, true, organism_id.as_str(), state_change, conservation);
         assert_eq!(
             stale_state.commit_bounded_resource_pool_transfer_candidate(
                 &stale_basis, resulting.clone(), &organism_id,
@@ -2774,11 +2775,11 @@ mod tests {
         assert!(stale_request.outcome_history().is_empty());
         assert!(stale_execution.events().is_empty());
 
-        let valid_transaction = make_transaction(&request, &execution, true);
+        let valid_transaction = make_transaction(&request, &execution, true, organism_id.as_str(), state_change, conservation);
         let mut wrong_source_state = versioned.clone();
         let mut wrong_source_request = request.clone();
         let mut wrong_source_execution = execution.clone();
-        let wrong_source_transaction = make_transaction(&wrong_source_request, &wrong_source_execution, true);
+        let wrong_source_transaction = make_transaction(&wrong_source_request, &wrong_source_execution, true, organism_id.as_str(), state_change, conservation);
         assert_eq!(
             wrong_source_state.commit_bounded_resource_pool_transfer_candidate(
                 &basis, resulting.clone(), &organism_id,
@@ -2791,7 +2792,7 @@ mod tests {
         let mut wrong_destination_state = versioned.clone();
         let mut wrong_destination_request = request.clone();
         let mut wrong_destination_execution = execution.clone();
-        let wrong_destination_transaction = make_transaction(&wrong_destination_request, &wrong_destination_execution, true);
+        let wrong_destination_transaction = make_transaction(&wrong_destination_request, &wrong_destination_execution, true, organism_id.as_str(), state_change, conservation);
         assert_eq!(
             wrong_destination_state.commit_bounded_resource_pool_transfer_candidate(
                 &basis, resulting.clone(), &organism_id,
@@ -2804,7 +2805,7 @@ mod tests {
         let mut bypass_state = versioned.clone();
         let mut bypass_request = request.clone();
         let mut bypass_execution = execution.clone();
-        let bypass_transaction = make_transaction(&bypass_request, &bypass_execution, true);
+        let bypass_transaction = make_transaction(&bypass_request, &bypass_execution, true, organism_id.as_str(), state_change, conservation);
         assert_eq!(
             bypass_state.commit(
                 &basis, resulting.clone(), before.clone(), &mut bypass_request,
