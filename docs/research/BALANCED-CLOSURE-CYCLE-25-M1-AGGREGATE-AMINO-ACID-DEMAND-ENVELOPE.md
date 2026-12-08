@@ -143,3 +143,8 @@ BCC131 adds the exact-form deficit calculation: aggregate compatible demand minu
 ## 10. BCC132 implementation — aggregate exact-form demand across consumers
 
 The profile target-demand declaration now pairs each exact constituent material reference with its same-domain/same-subject required amount, then sums matching material ID/version demand across R3, PG and membrane domains. This gives the shared-pool demand needed before BCC131 source-deficit calculation. Regression combines R3 L-alanine and PG L-alanine demand while keeping PG D-alanine separate. No composition or quantity values are inferred; the calculation uses only approved/derived parameter values. See [BCC132](BALANCED-CLOSURE-CYCLE-132-CROSS-DOMAIN-CONSTITUENT-DEMAND-AGGREGATION.md).
+
+
+## 11. BCC135 D5 route follow-through — D-glutamate
+
+A public runtime vertical slice now demonstrates acquired L-glutamate → D-glutamate processing through a profile-scoped MurI-like realizer, preserving C/H/N/O constituents and atomically moving the exact material quantity from acquired stock to product inventory. This provides the stereochemical D-Glu precursor route required by the approved PG chemotype at the mechanism level. It does not choose M1 source speciation, quantity, realizer capacity or the downstream ATP-dependent MurD ligation step. See [BCC135](BALANCED-CLOSURE-CYCLE-135-D5-MURI-GLUTAMATE-RACEMIZATION.md).
