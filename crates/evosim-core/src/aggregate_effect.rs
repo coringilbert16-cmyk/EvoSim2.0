@@ -281,6 +281,9 @@ impl AggregatePartitionProposal {
             self.first.lineage.source_total,
             self.first.total,
             self.second.total,
+            self.first.lineage.source_unresolved_remainder,
+            self.first.unresolved_remainder,
+            self.second.unresolved_remainder,
             self.first.lineage.first_fraction,
             self.first.lineage.second_fraction,
         ).map_err(AggregatePartitionError::Transaction)
