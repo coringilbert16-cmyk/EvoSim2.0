@@ -1703,3 +1703,8 @@ This is still a **non-executable** proposal wrapper. It does not yet validate en
 ## Adaptive-resolution checkpoint — BCC162 typed owner locations (2026-12-08)
 
 BCC162 now requires typed accounting locations on every proof-bound aggregate material input/output port; proof binding rejects missing locations. Exact-head push and pull-request CI passed on `a5eb4dd3c06eb37ffee2118a7da03d9df1da7501` (Rust engine and GUI typecheck/build; runs 48167802211 and 48167818176). This is a contract/validation increment only. Candidate-runtime owner resolution, run-pinned authorization, derived joint-feasible-set representation, side-effect staging and atomic commit remain open. Glm and M1 remain gated.
+
+
+## Adaptive-resolution checkpoint — BCC162 runtime owner resolution (2026-12-08)
+
+A read-only resolver now maps every proof-bound aggregate input/output port to an authoritative runtime owner using its typed accounting location. Wrong owner classes are rejected; tests cover successful resolution and mismatch rejection. Exact commit `62ed47db4981614fdb88b51aab24f7170a95a6e3` passed push CI run 48168755254 (Rust and GUI jobs). Inventory stock/quantity validation, run-pinned authorization, derived joint-feasible-set retention, side-effect staging and atomic commit remain open. Glm and M1 remain gated.
