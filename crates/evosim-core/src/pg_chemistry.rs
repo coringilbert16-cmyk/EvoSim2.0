@@ -1,0 +1,154 @@
+//! Source-pinned chemical species for the Glm UDP-GlcNAc precursor route.
+//!
+//! These are production material identities, not test-fixture aliases. Each
+//! species pins a ChEBI identity, elemental formula, formal charge and
+//! stereochemical name where applicable. The formula is also represented in
+//! the ordinary MaterialDefinition composition so shared constituent
+//! accounting can resolve atoms. This module does not choose pH-dependent
+//! distributions, invent kinetic laws, or make the reactions executable.
+//!
+//! Evidence: Rhea reactions 13238, 23424, 13725 and 13509; species identities
+//! and formula/charge conventions are recorded in
+//! docs/research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md.
+
+use crate::{
+    identity::{CatalogVersionId, MaterialDefinitionId},
+    material::{
+        ChemicalComposition, ElementalStoichiometricAmount, MaterialCatalog,
+        MaterialCatalogError, MaterialComposition, MaterialDefinition,
+    },
+};
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct GlmChemicalSpecies {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl GlmChemicalSpecies {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+fn species(
+    material_id: &'static str,
+    display_name: &'static str,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+    elements: &[(&'static str, f64)],
+) -> GlmChemicalSpecies {
+    let elemental_stoichiometry = elements.iter()
+        .map(|(symbol, amount)| ElementalStoichiometricAmount::new(*symbol, *amount)
+            .expect("static Glm elemental formula is valid"))
+        .collect();
+    let identity = format!(
+        "ChEBI:{chebi_id}; formula={formula}; formal_charge={formal_charge}"
+    );
+    let composition = ChemicalComposition::new(identity, Some(elemental_stoichiometry))
+        .expect("static Glm chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new(material_id).expect("static material ID is valid"),
+        1,
+        display_name,
+    ).expect("static material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    GlmChemicalSpecies { material, chebi_id, formula, formal_charge }
+}
+
+/// Exact participant species for GlmS, GlmM and the two GlmU activities.
+/// The selected ChEBI entries are the ionic participants in the curated Rhea
+/// reaction equations; they are not asserted to be the only species present
+/// at every intracellular pH.
+pub fn glm_chemical_species() -> Vec<GlmChemicalSpecies> {
+    vec![
+        species("material:chebi-61527-d-fructose-6-phosphate", "D-fructose-6-phosphate", "61527", "C6H11O9P", -2,
+            &[("C",6.0),("H",11.0),("O",9.0),("P",1.0)]),
+        species("material:chebi-58359-l-glutamine", "L-glutamine", "58359", "C5H10N2O3", 0,
+            &[("C",5.0),("H",10.0),("N",2.0),("O",3.0)]),
+        species("material:chebi-58725-d-glucosamine-6-phosphate", "D-glucosamine-6-phosphate", "58725", "C6H13NO8P", -1,
+            &[("C",6.0),("H",13.0),("N",1.0),("O",8.0),("P",1.0)]),
+        species("material:chebi-29985-l-glutamate", "L-glutamate", "29985", "C5H8NO4", -1,
+            &[("C",5.0),("H",8.0),("N",1.0),("O",4.0)]),
+        species("material:chebi-58516-alpha-d-glucosamine-1-phosphate", "alpha-D-glucosamine-1-phosphate", "58516", "C6H13NO8P", -1,
+            &[("C",6.0),("H",13.0),("N",1.0),("O",8.0),("P",1.0)]),
+        species("material:chebi-57288-acetyl-coa", "acetyl-CoA", "57288", "C23H34N7O17P3S", -4,
+            &[("C",23.0),("H",34.0),("N",7.0),("O",17.0),("P",3.0),("S",1.0)]),
+        species("material:chebi-57776-n-acetyl-alpha-d-glucosamine-1-phosphate", "N-acetyl-alpha-D-glucosamine-1-phosphate", "57776", "C8H14NO9P", -2,
+            &[("C",8.0),("H",14.0),("N",1.0),("O",9.0),("P",1.0)]),
+        species("material:chebi-57287-coa", "CoA", "57287", "C21H32N7O16P3S", -4,
+            &[("C",21.0),("H",32.0),("N",7.0),("O",16.0),("P",3.0),("S",1.0)]),
+        species("material:chebi-15378-proton", "proton", "15378", "H", 1,
+            &[("H",1.0)]),
+        species("material:chebi-46398-utp", "uridine triphosphate", "46398", "C9H11N2O15P3", -4,
+            &[("C",9.0),("H",11.0),("N",2.0),("O",15.0),("P",3.0)]),
+        species("material:chebi-57705-udp-n-acetyl-alpha-d-glucosamine", "UDP-N-acetyl-alpha-D-glucosamine", "57705", "C17H25N3O17P2", -2,
+            &[("C",17.0),("H",25.0),("N",3.0),("O",17.0),("P",2.0)]),
+        species("material:chebi-33019-diphosphate", "diphosphate", "33019", "HO7P2", -3,
+            &[("H",1.0),("O",7.0),("P",2.0)]),
+    ]
+}
+
+/// Build an immutable catalog containing only the exact Glm-route species.
+/// A caller composes this catalog with the rest of its run-pinned production
+/// catalog; no implicit merge or version fallback occurs here.
+pub fn glm_material_catalog() -> Result<MaterialCatalog, MaterialCatalogError> {
+    let definitions = glm_chemical_species().into_iter()
+        .map(|species| species.material)
+        .collect();
+    MaterialCatalog::new(
+        CatalogVersionId::new("catalog:glm-udp-glcnac-species-v1")
+            .expect("static catalog ID is valid"),
+        definitions,
+        Vec::new(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn production_glm_species_have_exact_chemical_identity_and_formula() {
+        let species = glm_chemical_species();
+        assert_eq!(species.len(), 12);
+        for entry in &species {
+            assert_eq!(entry.material().version(), 1);
+            let Some(MaterialComposition::ChemicallyDefined(composition)) =
+                entry.material().composition() else {
+                    panic!("Glm production species must be chemically defined");
+                };
+            assert!(composition.identity().contains(&format!("ChEBI:{}", entry.chebi_id())));
+            assert!(composition.identity().contains(&format!("formula={}", entry.formula())));
+            assert!(composition.identity().contains(&format!("formal_charge={}", entry.formal_charge())));
+            let elements = composition.elemental_stoichiometry()
+                .expect("production Glm species must carry elemental stoichiometry");
+            assert!(!elements.is_empty());
+        }
+    }
+
+    #[test]
+    fn production_glm_catalog_resolves_every_exact_species_version() {
+        let species = glm_chemical_species();
+        let catalog = glm_material_catalog().expect("Glm catalog must be internally consistent");
+        assert_eq!(catalog.definitions().len(), species.len());
+        for entry in species {
+            assert!(catalog.resolve_definition(entry.material().id(), 1).is_some());
+            assert!(catalog.resolve_definition(entry.material().id(), 2).is_none());
+        }
+    }
+
+    #[test]
+    fn ionic_species_are_not_collapsed_into_neutral_parent_aliases() {
+        let species = glm_chemical_species();
+        let by_chebi = |id| species.iter().find(|entry| entry.chebi_id() == id).unwrap();
+        assert_eq!(by_chebi("61527").formal_charge(), -2);
+        assert_eq!(by_chebi("58725").formal_charge(), -1);
+        assert_eq!(by_chebi("15378").formal_charge(), 1);
+        assert_eq!(by_chebi("33019").formal_charge(), -3);
+    }
+}
