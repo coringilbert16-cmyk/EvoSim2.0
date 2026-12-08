@@ -1897,6 +1897,31 @@ impl VersionedState<SimulationRuntimeState> {
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Build a proof-bound aggregate chemistry candidate only from the exact
+    /// snapshot that supplied the proof. The caller still publishes through
+    /// the shared transaction coordinator; stale state is rejected before
+    /// any candidate mutation is attempted.
+    pub fn stage_verified_aggregate_chemical_effect_candidate(
+        &self,
+        expected_snapshot: &SnapshotId,
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_catalog: &ProfileCatalog,
+        profile_version: u32,
+        material_catalog: &MaterialCatalog,
+    ) -> Result<SimulationRuntimeState, AggregateChemicalEffectStageError> {
+        if self.revision() != expected_snapshot
+            || effect.proposal().feasible_set_evidence().source_snapshot_ref()
+                != expected_snapshot.as_str()
+        {
+            return Err(AggregateChemicalEffectStageError::Runtime(RuntimeStateError::StaleSnapshot));
+        }
+        let mut candidate = self.value().clone();
+        candidate.stage_verified_aggregate_chemical_effect(
+            effect, profile_catalog, profile_version, material_catalog,
+        )?;
+        Ok(candidate)
+    }
+
     /// Build a bounded refinement candidate against the exact authoritative
     /// revision. The authoritative state remains untouched until normal commit.
     #[allow(clippy::too_many_arguments)]
