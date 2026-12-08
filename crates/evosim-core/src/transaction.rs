@@ -164,12 +164,12 @@ pub struct AggregatePartitionRecord {
     source_owner_reference: String,
     first_destination_owner_reference: String,
     second_destination_owner_reference: String,
-    source_total: MaterialQuantityInterval,
-    first_total: MaterialQuantityInterval,
-    second_total: MaterialQuantityInterval,
-    source_unresolved_remainder: MaterialQuantityInterval,
-    first_unresolved_remainder: MaterialQuantityInterval,
-    second_unresolved_remainder: MaterialQuantityInterval,
+    source_total: BoundedQuantitySnapshot,
+    first_total: BoundedQuantitySnapshot,
+    second_total: BoundedQuantitySnapshot,
+    source_unresolved_remainder: BoundedQuantitySnapshot,
+    first_unresolved_remainder: BoundedQuantitySnapshot,
+    second_unresolved_remainder: BoundedQuantitySnapshot,
     first_fraction_bits: u64,
     second_fraction_bits: u64,
 }
@@ -229,8 +229,13 @@ impl AggregatePartitionRecord {
         }
         Ok(Self {
             partition_id, source_owner_reference, first_destination_owner_reference,
-            second_destination_owner_reference, source_total, first_total, second_total,
-            source_unresolved_remainder, first_unresolved_remainder, second_unresolved_remainder,
+            second_destination_owner_reference,
+            source_total: BoundedQuantitySnapshot::from_interval(source_total),
+            first_total: BoundedQuantitySnapshot::from_interval(first_total),
+            second_total: BoundedQuantitySnapshot::from_interval(second_total),
+            source_unresolved_remainder: BoundedQuantitySnapshot::from_interval(source_unresolved_remainder),
+            first_unresolved_remainder: BoundedQuantitySnapshot::from_interval(first_unresolved_remainder),
+            second_unresolved_remainder: BoundedQuantitySnapshot::from_interval(second_unresolved_remainder),
             first_fraction_bits: first_fraction.to_bits(),
             second_fraction_bits: second_fraction.to_bits(),
         })
@@ -240,12 +245,12 @@ impl AggregatePartitionRecord {
     pub fn source_owner_reference(&self) -> &str { &self.source_owner_reference }
     pub fn first_destination_owner_reference(&self) -> &str { &self.first_destination_owner_reference }
     pub fn second_destination_owner_reference(&self) -> &str { &self.second_destination_owner_reference }
-    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
-    pub const fn first_total(&self) -> MaterialQuantityInterval { self.first_total }
-    pub const fn second_total(&self) -> MaterialQuantityInterval { self.second_total }
-    pub const fn source_unresolved_remainder(&self) -> MaterialQuantityInterval { self.source_unresolved_remainder }
-    pub const fn first_unresolved_remainder(&self) -> MaterialQuantityInterval { self.first_unresolved_remainder }
-    pub const fn second_unresolved_remainder(&self) -> MaterialQuantityInterval { self.second_unresolved_remainder }
+    pub const fn source_total(&self) -> BoundedQuantitySnapshot { self.source_total }
+    pub const fn first_total(&self) -> BoundedQuantitySnapshot { self.first_total }
+    pub const fn second_total(&self) -> BoundedQuantitySnapshot { self.second_total }
+    pub const fn source_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.source_unresolved_remainder }
+    pub const fn first_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.first_unresolved_remainder }
+    pub const fn second_unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.second_unresolved_remainder }
     pub fn first_fraction(&self) -> f64 { f64::from_bits(self.first_fraction_bits) }
     pub fn second_fraction(&self) -> f64 { f64::from_bits(self.second_fraction_bits) }
 }
