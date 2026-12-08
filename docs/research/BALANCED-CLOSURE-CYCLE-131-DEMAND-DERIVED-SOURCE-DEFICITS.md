@@ -27,3 +27,8 @@ Added regressions for positive deficit, fully covered demand, mixed quantity-bas
 3. Use positive deficits to select only approved environmental source material identities.
 4. Resolve exact material/catalog versions, patch phase/stock, transporter evidence, response law and ATP-per-extent cost.
 5. Commit each source debit, organism acquired-material credit and ATP debit atomically through the existing generic transformation dispatcher.
+
+
+## CI verification
+
+CI run #47949747428 passed `cargo fmt`, Clippy, all 346 workspace tests and GUI typecheck/build. The new unit regressions cover positive/zero source deficits, exact material reference retention, mixed-basis rejection and count arithmetic.
