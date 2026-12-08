@@ -1835,3 +1835,8 @@ This closes the immediate full-commit/stale/rollback test gap for the supported 
 ## BCC162 typed port semantics hardening — 2026-12-08
 
 `AggregateChemicalPortRecord` now retains `TransformationAccountingLocation` directly and stores disposition as the direction-tagged enum `AggregateChemicalPortDisposition::{Input, Output}`. This removes lossy/debug-string serialization from the in-memory transaction audit record. Commit integration assertions verify `EnvironmentalMaterial + Input(Consumed)` for the source and `OrganismResourcePool(UsableCarbohydrates) + Output(Product)` for the destination. Exact commit `8e769c9f556ee6e795b4b8472b46659ebf1e3524` passed CI run [48180679834](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48180679834) (Rust fmt, Clippy, workspace tests, GUI typecheck/build). Scope remains unchanged; no additional transformation topologies or side effects are claimed.
+
+
+## BCC162 unsupported energy-effect rejection test — 2026-12-08
+
+A proof-bound aggregate conversion proposal with a non-zero energy debit is now explicitly tested at candidate staging. The runtime returns `UnsupportedSideEffects` and leaves the candidate runtime unchanged. Exact commit `e3abc49862e429fedf316e3e86713b0efb8f3049` passed CI [48181295805](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48181295805). This verifies fail-closed behavior; energy-coupled execution remains unsupported until its owner, evidence and atomic commit ledger are implemented.
