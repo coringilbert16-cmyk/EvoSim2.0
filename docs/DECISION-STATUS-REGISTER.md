@@ -1813,3 +1813,8 @@ Aggregate chemical operation definitions are now registered and resolved through
 ## BCC162 status update — end-to-end candidate proof (2026-12-08)
 
 End-to-end candidate staging is now tested for an exact environmental source to organism R6 bounded-pool conversion. The test proves source mass is debited only on the candidate, output pool retains its exact joint composition, and original runtime remains unchanged. Debits derive from exact source simplex fractions and total, not widened LP marginal projections. CI passed on `67d47bf5ceffe84fe2943e07814b17b164593c49` (48172761256). Still not published: run-pinned configuration integration, aggregate transaction/commit coordinator, rollback and stale-race/multi-owner tests remain required. M1 remains paused.
+
+
+## BCC162 status update — run-pinned candidate staging (2026-12-08)
+
+Aggregate candidate staging is now exposed through SimulationState and uses only its retained run-pinned profile catalog, profile version and material catalog. It rejects profile mismatch and missing pins and stages against the exact proof snapshot. CI passed on `a578483afacbde8fe5be00d4cd5a507a1175ae74` (48173126956). This remains a candidate, not a committed state transition. Aggregate-specific transaction/proof record, commit-scope validation, AUD-089 publication, stale rejection and rollback tests remain outstanding. M1 remains paused.
