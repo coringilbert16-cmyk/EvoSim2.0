@@ -454,7 +454,7 @@ fn optimize_simplex(
 mod tests {
     use super::*;
     use crate::{
-        aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateEnergyEffect, AggregateInputDisposition, AggregateOutputDisposition, AggregateFeasibleSetEvidence},
+        aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialDefinition, MaterialMassFraction},
         quantity::{EnergyJoule, MassKg, MaterialQuantity},
