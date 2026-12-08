@@ -1750,3 +1750,8 @@ The full aggregate chemical commit path is now integration-tested at the `Simula
 ## Adaptive-resolution checkpoint — typed BCC162 port accounting (2026-12-08)
 
 Hardened the aggregate-chemical transaction record to preserve typed accounting-location and direction-specific disposition enums instead of debug strings. The end-to-end commit test now asserts the environmental source is a consumed input and the organism R6 destination is a product output. Exact commit `8e769c9f556ee6e795b4b8472b46659ebf1e3524` passed CI [48180679834](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48180679834), including Rust fmt/Clippy/workspace tests and GUI typecheck/build. This is an audit-contract hardening only; BCC162's supported execution scope remains narrow. Next: review D6–D8 dependencies and implement the first genuinely connected pathway only after its required material, energy, owner and transaction contracts are evidenced.
+
+
+## Adaptive-resolution checkpoint — BCC162 side-effect rejection (2026-12-08)
+
+Added a negative regression using a valid proof-bound material conversion with a declared non-zero energy debit. The current narrow runtime adapter rejects the operation as `UnsupportedSideEffects` and proves candidate state remains unchanged. Exact commit `e3abc49862e429fedf316e3e86713b0efb8f3049` passed CI [48181295805](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48181295805), Rust fmt/Clippy/workspace tests and GUI typecheck/build. This confirms unsupported energy effects fail closed; it does not implement energy-coupled chemistry.
