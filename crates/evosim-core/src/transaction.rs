@@ -540,7 +540,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -554,7 +554,21 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
+    }
+
+    /// Internal publication path called only by the revision-pinned
+    /// aggregate owner coordinator after both destination owners are staged.
+    pub(crate) fn commit_aggregate_partition(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AtomicCommitError> {
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -567,14 +581,12 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
+        allow_aggregate_partition: bool,
     ) -> Result<(), AtomicCommitError> {
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
-        if transaction.aggregate_partition().is_some() {
-            // No aggregate-partition candidate validator is wired yet. Keep
-            // this transaction type fail-closed until both destination owners
-            // can be staged and checked against one source revision.
+        if transaction.aggregate_partition().is_some() && !allow_aggregate_partition {
             return Err(AtomicCommitError::SpecializedCommitRequired);
         }
         if transaction.bounded_pool_transfer().is_some() && transaction.aggregate_partition().is_some() {
