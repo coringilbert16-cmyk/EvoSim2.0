@@ -207,6 +207,8 @@ pub struct ExactDerivedAggregateComposition {
 impl ExactDerivedAggregateComposition {
     pub fn proof(&self) -> &AggregateFeasibleSetProof { &self.proof }
     pub fn composition(&self) -> &BoundedComposition { &self.composition }
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.proof.source_total }
+    pub fn source_evidence(&self) -> &CompositionEvidence { &self.proof.source_evidence }
 }
 
 /// Fail-closed reasons for rejecting an aggregate mapping.
