@@ -1020,6 +1020,11 @@ mod tests {
         assert!((remainder_min.value() - 1.0).abs() < 1e-12);
         assert!((remainder_max.value() - 5.0).abs() < 1e-12);
         assert_eq!(proposal.characterization(), CompositionCharacterization::Partial);
+        assert_eq!(proposal.information().source_resolution(), ResolutionLevel::AggregatePool);
+        assert_eq!(proposal.information().target_resolution(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(proposal.information().identity_availability(), ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational);
+        assert_eq!(proposal.information().effect(), ResolutionInformationEffect::JointCompositionConstraintsPreserved);
+        assert_eq!(proposal.information().unresolved_remainder(), proposal.unresolved_remainder());
     }
 
     #[test]
@@ -1045,6 +1050,12 @@ mod tests {
         assert_eq!(coarse.joint_composition(), mixed.joint_composition());
         assert_eq!(coarse.identified_constituent_count(), 2);
         assert_eq!(mixed.allocations().len(), 2);
+        assert_eq!(mixed.information().identity_availability(), ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational);
+        assert_eq!(coarse.information().source_resolution(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(coarse.information().target_resolution(), ResolutionLevel::AggregatePool);
+        assert_eq!(coarse.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
+        assert_eq!(coarse.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved);
+        assert_eq!(coarse.information().unresolved_remainder(), coarse.unresolved_remainder());
     }
 
     #[test]
@@ -1095,6 +1106,10 @@ mod tests {
         assert_eq!(proposal.allocations()[1].quantity(), MaterialQuantity::Mass(MassKg::new(6.0).unwrap()));
         assert_eq!(proposal.unresolved_remainder(), MassKg::new(0.0).unwrap());
         assert_eq!(proposal.source_total(), MaterialQuantity::Mass(MassKg::new(8.0).unwrap()));
+        assert_eq!(proposal.information().identity_availability(), ResolutionIdentityAvailability::IdentifiedConstituentsOperational);
+        assert_eq!(proposal.information().effect(), ResolutionInformationEffect::UnresolvedRemainderPreserved);
+        assert_eq!(proposal.information().source_resolution(), ResolutionLevel::AggregatePool);
+        assert_eq!(proposal.information().target_resolution(), ResolutionLevel::IdentifiedMaterial);
     }
 
     #[test]
@@ -1263,6 +1278,9 @@ mod tests {
         assert_eq!(evidenced.composition().characterization(), CompositionCharacterization::Partial);
         assert_eq!(evidenced.composition().constituents().len(), 2);
         assert_eq!(evidenced.evidence().source_reference(), "fixture:composition-01");
+        assert_eq!(coarsened.information().identity_availability(), ResolutionIdentityAvailability::AggregateCompositionOnly);
+        assert_eq!(coarsened.information().effect(), ResolutionInformationEffect::OperationalIdentitySuppressed);
+        assert_eq!(coarsened.aggregate().information(), Some(coarsened.information()));
 
         let refined_again = coarsened.aggregate().propose_mass_refinement(policy(), &catalog).unwrap();
         assert_eq!(refined_again.allocations(), refined.allocations());
