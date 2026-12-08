@@ -29,3 +29,10 @@ Regression aggregates 2 mol R3 L-alanine plus 3 mol PG L-alanine into one 5 mol 
 2. Reconcile exact T0 compatible inventory and enabled D5/D6 route outputs per material ID/version.
 3. Feed the resulting positive deficits into profile-specific D4 source selection.
 4. Pin source patch/phase/stock, transport capability/response law and ATP coefficient before atomic acquisition.
+
+
+## BCC133 follow-through — demand-to-source-deficit integration
+
+Added `ProfileTargetDemandDeclaration::derive_environmental_source_deficits`, which takes the cross-domain aggregate demand from BCC132 and explicit per-material compatible T0/internal supply records, then returns only positive exact-form environmental deficits using BCC131 arithmetic. Every demanded material requires an explicit supply record; missing supply evidence is not silently treated as zero. Duplicate supply records, mixed quantity bases and arithmetic overflow fail closed.
+
+An integration unit regression derives 2 mol L-alanine and 3 mol D-alanine deficits from separate R3/PG demand and explicit seed/internal supplies. CI #47950259883 passed formatting, Clippy, all 348 workspace tests and GUI typecheck/build. The remaining gap is binding actual M1 target-demand, organism inventories and enabled D5/D6 route outputs to these records, then connecting positive deficits to exact source-specific D4 profile definitions.
