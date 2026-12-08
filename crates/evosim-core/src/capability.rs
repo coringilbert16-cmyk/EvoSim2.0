@@ -10,7 +10,7 @@ use crate::{
     environment::Patch,
     identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
-    quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre},
+    quantity::{AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval},
 };
 
 /// A profile-scoped evidence value. Unresolved values carry provenance but no
@@ -309,6 +309,113 @@ impl CompartmentFreeSubstrateState {
         self.material_id.is_some() && self.material_version.is_some()
             && self.amount.is_some() && self.phase_volume.is_some()
     }
+}
+
+/// Interval-valued free-substrate snapshot. Amount and represented volume
+/// remain independent evidence bounds; concentration is derived monotonically
+/// and is never treated as activity or inferred from total stock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CompartmentFreeSubstrateIntervalState {
+    compartment: SubstrateCompartment,
+    profile_id: ProfileId,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    amount: MaterialQuantityInterval,
+    volume: VolumeInterval,
+    amount_provenance: ParameterProvenance,
+    volume_provenance: ParameterProvenance,
+}
+
+impl CompartmentFreeSubstrateIntervalState {
+    pub fn new(
+        compartment: SubstrateCompartment,
+        profile_id: ProfileId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        amount: MaterialQuantityInterval,
+        volume: VolumeInterval,
+        amount_provenance: ParameterProvenance,
+        volume_provenance: ParameterProvenance,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if material_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        if amount_provenance.profile_scope() != &profile_id
+            || volume_provenance.profile_scope() != &profile_id {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if amount_provenance.unit_symbol() != "mol"
+            || volume_provenance.unit_symbol() != "m^3" {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        }
+        if !matches!(amount.minimum(), MaterialQuantity::Amount(_))
+            || !matches!(amount.maximum(), MaterialQuantity::Amount(_)) {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        }
+        Ok(Self { compartment, profile_id, material_id, material_version, amount, volume, amount_provenance, volume_provenance })
+    }
+
+    pub const fn compartment(&self) -> SubstrateCompartment { self.compartment }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn amount(&self) -> MaterialQuantityInterval { self.amount }
+    pub const fn volume(&self) -> VolumeInterval { self.volume }
+    pub fn amount_provenance(&self) -> &ParameterProvenance { &self.amount_provenance }
+    pub fn volume_provenance(&self) -> &ParameterProvenance { &self.volume_provenance }
+
+    pub fn concentration_interval(&self) -> Option<ConcentrationInterval> {
+        ConcentrationInterval::from_amount_and_volume_bounds(
+            self.amount, self.volume.minimum(), self.volume.maximum(),
+        ).ok()
+    }
+}
+
+/// Interval-valued external free-substrate observation bound to an exact
+/// patch snapshot. The upper free amount cannot exceed aqueous stock, and the
+/// represented volume cannot exceed the patch's aqueous phase volume.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PatchBoundExternalFreeSubstrateInterval {
+    patch_id: PatchId,
+    snapshot_revision: SnapshotId,
+    state: CompartmentFreeSubstrateIntervalState,
+}
+
+impl PatchBoundExternalFreeSubstrateInterval {
+    pub fn new(
+        patch: &Patch,
+        snapshot_revision: SnapshotId,
+        state: CompartmentFreeSubstrateIntervalState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if state.compartment() != SubstrateCompartment::ExternalAqueous {
+            return Err(CapabilityDefinitionError::FreeSubstrateCompartmentMismatch);
+        }
+        let phase_volumes = patch.phase_volumes()
+            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseVolumesUnresolved)?;
+        if state.volume().maximum().value() > phase_volumes.aqueous().value() {
+            return Err(CapabilityDefinitionError::ExternalAqueousVolumeMismatch);
+        }
+        let mut allocations = patch.aqueous_material_inventory()
+            .ok_or(CapabilityDefinitionError::ExternalPatchPhaseInventoryUnresolved)?;
+        let allocation = allocations.find(|entry| {
+            entry.material_id() == state.material_id()
+                && entry.material_version() == state.material_version()
+        }).ok_or(CapabilityDefinitionError::ExternalSubstrateNotInAqueousPhase)?;
+        let MaterialQuantity::Amount(stock) = allocation.quantity() else {
+            return Err(CapabilityDefinitionError::ExternalInventoryAmountBasisMismatch);
+        };
+        let MaterialQuantity::Amount(maximum_free) = state.amount().maximum() else {
+            return Err(CapabilityDefinitionError::FreeSubstrateUnitMismatch);
+        };
+        if maximum_free.value() > stock.value() {
+            return Err(CapabilityDefinitionError::FreeSubstrateExceedsAqueousInventory);
+        }
+        Ok(Self { patch_id: patch.id().clone(), snapshot_revision, state })
+    }
+
+    pub fn patch_id(&self) -> &PatchId { &self.patch_id }
+    pub fn snapshot_revision(&self) -> &SnapshotId { &self.snapshot_revision }
+    pub fn state(&self) -> &CompartmentFreeSubstrateIntervalState { &self.state }
 }
 
 /// External free-substrate evidence bound to one authoritative patch.
