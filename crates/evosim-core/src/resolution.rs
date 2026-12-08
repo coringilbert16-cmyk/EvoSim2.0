@@ -436,7 +436,7 @@ impl BoundedMixedResolutionPool {
             ResolutionIdentityAvailability::AggregateCompositionOnly,
             ResolutionInformationEffect::OperationalIdentitySuppressedJointConstraintsPreserved,
             self.evidence.clone(),
-        );
+        ).with_previous(Some(self.information.clone()));
         BoundedAggregatePool {
             total: self.source_total,
             characterization: self.characterization,
@@ -568,7 +568,7 @@ impl MixedResolutionPool {
             identified.len(), remainder_interval, characterization,
             ResolutionIdentityAvailability::IdentifiedConstituentsAddressable,
             ResolutionInformationEffect::UnresolvedRemainderPreserved, evidence.clone(),
-        );
+        ).with_previous(self.information.clone());
         Ok(Self { identified, unresolved_remainder, evidence, characterization, information })
     }
 
@@ -687,7 +687,7 @@ impl MixedResolutionPool {
             self.identified.len(), unresolved_interval, characterization,
             ResolutionIdentityAvailability::AggregateCompositionOnly,
             ResolutionInformationEffect::OperationalIdentitySuppressed, self.evidence.clone(),
-        );
+        ).with_previous(Some(self.information.clone()));
         let aggregate = AdaptiveMaterialPool::new_with_information(
             ResolutionLevel::AggregatePool,
             source_total,
@@ -825,7 +825,7 @@ impl AdaptiveMaterialPool {
             ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
             ResolutionInformationEffect::JointCompositionConstraintsPreserved,
             evidence.clone(),
-        );
+        ).with_previous(self.information.clone());
         Ok(BoundedMassRefinementProposal {
             source_total,
             allocations,
