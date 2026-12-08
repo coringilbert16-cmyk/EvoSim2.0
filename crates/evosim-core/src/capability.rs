@@ -487,6 +487,53 @@ impl ChemicalActivityGradientState {
     }
 }
 
+/// Profile- and material-pinned interval evidence for a chemical-activity
+/// gradient. Activity bounds remain dimensionless and are not derived from
+/// concentration without a profile-owned thermodynamic/activity model.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChemicalActivityGradientIntervalState {
+    profile_id: ProfileId,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    external_activity: EvidenceValue<crate::quantity::ChemicalActivityInterval>,
+    internal_activity: EvidenceValue<crate::quantity::ChemicalActivityInterval>,
+}
+
+impl ChemicalActivityGradientIntervalState {
+    pub fn new(
+        profile_id: ProfileId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        external_activity: EvidenceValue<crate::quantity::ChemicalActivityInterval>,
+        internal_activity: EvidenceValue<crate::quantity::ChemicalActivityInterval>,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if material_version == 0 { return Err(CapabilityDefinitionError::InvalidVersion); }
+        for evidence in [&external_activity, &internal_activity] {
+            if evidence.provenance().profile_scope() != &profile_id {
+                return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+            }
+            if evidence.provenance().unit_symbol() != "1" {
+                return Err(CapabilityDefinitionError::ActivityUnitMismatch);
+            }
+        }
+        Ok(Self { profile_id, material_id, material_version, external_activity, internal_activity })
+    }
+
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub fn external_activity(&self) -> &EvidenceValue<crate::quantity::ChemicalActivityInterval> { &self.external_activity }
+    pub fn internal_activity(&self) -> &EvidenceValue<crate::quantity::ChemicalActivityInterval> { &self.internal_activity }
+    pub const fn is_resolved(&self) -> bool {
+        self.external_activity.is_resolved() && self.internal_activity.is_resolved()
+    }
+    pub fn direction(&self) -> Option<crate::quantity::ActivityGradientDirection> {
+        Some(crate::quantity::ChemicalActivityGradientInterval::new(
+            *self.external_activity.value()?, *self.internal_activity.value()?,
+        ).direction())
+    }
+}
+
 /// Read-only D1 evaluation input pinned to one authoritative runtime snapshot.
 /// The evaluator never mutates state, invents missing evidence, or computes a
 /// transport rate. Eligible means prerequisites for rate evaluation are met.
@@ -500,6 +547,7 @@ pub struct D1EvaluationContext<'a> {
     pub external_source: Option<&'a PatchBoundExternalFreeSubstrate>,
     pub internal_source: Option<&'a SnapshotBoundInternalFreeSubstrate>,
     pub chemical_activity: Option<&'a ChemicalActivityGradientState>,
+    pub chemical_activity_interval: Option<&'a ChemicalActivityGradientIntervalState>,
     pub membrane_area: Option<&'a EvidenceValue<AreaSquareMetre>>,
     pub realizer: &'a FunctionalRealizerState,
 }
@@ -526,6 +574,7 @@ pub enum D1EvaluationReason {
     SubstrateNotAccepted,
     ActivityEvidenceUnresolved,
     ActivityGradientNotInward,
+    ActivityGradientIndeterminate,
     MembraneAreaUnresolved,
     MembraneAreaInvalid,
     ResponseLawUnresolved,
@@ -543,6 +592,7 @@ struct D1EvaluationBinding {
     external_source: Option<PatchBoundExternalFreeSubstrate>,
     internal_source: Option<SnapshotBoundInternalFreeSubstrate>,
     chemical_activity: Option<ChemicalActivityGradientState>,
+    chemical_activity_interval: Option<ChemicalActivityGradientIntervalState>,
     membrane_area: Option<EvidenceValue<AreaSquareMetre>>,
     realizer: FunctionalRealizerState,
 }
@@ -557,6 +607,7 @@ impl D1EvaluationBinding {
             external_source: context.external_source.cloned(),
             internal_source: context.internal_source.cloned(),
             chemical_activity: context.chemical_activity.cloned(),
+            chemical_activity_interval: context.chemical_activity_interval.cloned(),
             membrane_area: context.membrane_area.cloned(),
             realizer: context.realizer.clone(),
         }
@@ -570,6 +621,7 @@ impl D1EvaluationBinding {
             && self.external_source.as_ref() == context.external_source
             && self.internal_source.as_ref() == context.internal_source
             && self.chemical_activity.as_ref() == context.chemical_activity
+            && self.chemical_activity_interval.as_ref() == context.chemical_activity_interval
             && self.membrane_area.as_ref() == context.membrane_area
             && self.realizer == *context.realizer
     }
@@ -797,25 +849,50 @@ pub fn evaluate_d1(context: D1EvaluationContext<'_>) -> D1EvaluationResult {
     {
         return blocked(D1EvaluationReason::InternalSourceMismatch);
     }
-    let Some(activity) = context.chemical_activity else {
-        return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
-    };
-    if !activity.is_resolved()
-        || !activity.external_activity().is_execution_ready()
-        || !activity.internal_activity().is_execution_ready()
-        || activity.profile_id() != definition.profile_id()
-        || activity.material_id() != material_id
-        || Some(activity.material_version()) != context.free_substrate.external().material_version()
-        || context.free_substrate.internal().material_id() != Some(activity.material_id())
-        || Some(activity.material_version()) != context.free_substrate.internal().material_version()
-    {
-        return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
-    }
-    let Some(activity_difference) = activity.external_minus_internal() else {
-        return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
-    };
-    if activity_difference <= 0.0 {
-        return blocked(D1EvaluationReason::ActivityGradientNotInward);
+    if let Some(activity_bounds) = context.chemical_activity_interval {
+        if !activity_bounds.is_resolved()
+            || !activity_bounds.external_activity().is_execution_ready()
+            || !activity_bounds.internal_activity().is_execution_ready()
+            || activity_bounds.profile_id() != definition.profile_id()
+            || activity_bounds.material_id() != material_id
+            || Some(activity_bounds.material_version()) != context.free_substrate.external().material_version()
+            || context.free_substrate.internal().material_id() != Some(activity_bounds.material_id())
+            || Some(activity_bounds.material_version()) != context.free_substrate.internal().material_version()
+        {
+            return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+        }
+        match activity_bounds.direction() {
+            Some(crate::quantity::ActivityGradientDirection::DefinitelyInward) => {}
+            Some(crate::quantity::ActivityGradientDirection::DefinitelyOutward)
+            | Some(crate::quantity::ActivityGradientDirection::NoGradient) => {
+                return blocked(D1EvaluationReason::ActivityGradientNotInward);
+            }
+            Some(crate::quantity::ActivityGradientDirection::Indeterminate) => {
+                return unresolved(D1EvaluationReason::ActivityGradientIndeterminate);
+            }
+            None => return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved),
+        }
+    } else {
+        let Some(activity) = context.chemical_activity else {
+            return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+        };
+        if !activity.is_resolved()
+            || !activity.external_activity().is_execution_ready()
+            || !activity.internal_activity().is_execution_ready()
+            || activity.profile_id() != definition.profile_id()
+            || activity.material_id() != material_id
+            || Some(activity.material_version()) != context.free_substrate.external().material_version()
+            || context.free_substrate.internal().material_id() != Some(activity.material_id())
+            || Some(activity.material_version()) != context.free_substrate.internal().material_version()
+        {
+            return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+        }
+        let Some(activity_difference) = activity.external_minus_internal() else {
+            return unresolved(D1EvaluationReason::ActivityEvidenceUnresolved);
+        };
+        if activity_difference <= 0.0 {
+            return blocked(D1EvaluationReason::ActivityGradientNotInward);
+        }
     }
     let Some(area) = context.membrane_area else {
         return unresolved(D1EvaluationReason::MembraneAreaUnresolved);
