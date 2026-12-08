@@ -77,12 +77,22 @@ impl AdaptiveResolutionPolicy {
     pub const fn refinement_enabled(self) -> bool { self.refinement_enabled }
     pub const fn coarsening_enabled(self) -> bool { self.coarsening_enabled }
 
+    pub const fn permits_level(self, level: ResolutionLevel) -> bool {
+        level >= self.minimum_level && level <= self.maximum_level
+    }
+
     pub fn permits_refinement_from(self, current: ResolutionLevel, target: ResolutionLevel) -> bool {
-        self.refinement_enabled && target > current && target <= self.maximum_level
+        self.refinement_enabled
+            && self.permits_level(current)
+            && target > current
+            && target <= self.maximum_level
     }
 
     pub fn permits_coarsening_from(self, current: ResolutionLevel, target: ResolutionLevel) -> bool {
-        self.coarsening_enabled && target < current && target >= self.minimum_level
+        self.coarsening_enabled
+            && self.permits_level(current)
+            && target < current
+            && target >= self.minimum_level
     }
 }
 
@@ -262,6 +272,7 @@ impl MassRefinementProposal {
 #[derive(Debug, Clone, PartialEq)]
 pub enum RefinementError {
     RefinementNotPermitted,
+    CurrentResolutionOutsidePolicy,
     CompositionEvidenceRequired,
     UnsupportedQuantityBasis,
     UnknownMaterial {
@@ -433,6 +444,25 @@ mod tests {
             Err(AdaptivePoolError::CompositionRequiresMassQuantity),
         );
         let _ = catalog;
+    }
+
+
+    #[test]
+    fn pool_resolution_must_fall_within_policy_bounds() {
+        let (catalog, a, b) = catalog();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+            Some(composition(&a, &b, CompositionCharacterization::Complete)),
+        ).unwrap();
+        let policy = AdaptiveResolutionPolicy::new(
+            1, ResolutionLevel::FunctionalSubpool, ResolutionLevel::FunctionalSubpool,
+            ResolutionLevel::IdentifiedMaterial, true, true,
+        ).unwrap();
+        assert_eq!(
+            pool.propose_mass_refinement(policy, &catalog),
+            Err(RefinementError::CurrentResolutionOutsidePolicy),
+        );
     }
 
     #[test]
