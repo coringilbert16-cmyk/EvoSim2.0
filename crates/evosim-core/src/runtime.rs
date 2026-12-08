@@ -937,9 +937,13 @@ impl SimulationRuntimeState {
 
 
         let r6 = organism.materials().resources().pool(InternalResourceType::UsableCarbohydrates);
-        let mut destination_entries = match r6.contents() {
-            ResourcePoolContents::Present(entries) => entries.clone(),
-            ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
+        let (mut destination_entries, mixed_remainder) = match r6.contents() {
+            ResourcePoolContents::Present(entries) => (entries.clone(), None),
+            ResourcePoolContents::Mixed(mixed) => (
+                mixed.identified().to_vec(),
+                Some((mixed.unresolved_remainder(), mixed.evidence().clone())),
+            ),
+            ResourcePoolContents::ExplicitlyAbsent => (Vec::new(), None),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
             ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
@@ -969,9 +973,16 @@ impl SimulationRuntimeState {
             )?);
         }
 
+        let destination_contents = match mixed_remainder {
+            Some((remainder, evidence)) if remainder.value() > 0.0 =>
+                ResourcePoolContents::Mixed(MixedResolutionPool::new(destination_entries, remainder, evidence)
+                    .map_err(|error| RuntimeStateError::AdaptiveRefinement(format!("{error:?}")))?),
+            _ if destination_entries.is_empty() => ResourcePoolContents::ExplicitlyAbsent,
+            _ => ResourcePoolContents::Present(destination_entries),
+        };
         let resources = organism.materials().resources().with_pool_contents(
             InternalResourceType::UsableCarbohydrates,
-            ResourcePoolContents::Present(destination_entries),
+            destination_contents,
         )?;
         let atp_reserve_before = organism.materials().resources().atp_reserve().amount();
         let atp_reserve_after = resources.atp_reserve().amount();
@@ -1035,7 +1046,7 @@ impl SimulationRuntimeState {
             ResourcePoolContents::Present(entries) => entries.clone(),
             ResourcePoolContents::ExplicitlyAbsent => return Err(RuntimeStateError::SourceMaterialNotFound),
             ResourcePoolContents::Unresolved => return Err(RuntimeStateError::UnresolvedR6),
-            ResourcePoolContents::Adaptive(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
+            ResourcePoolContents::Adaptive(_) | ResourcePoolContents::Mixed(_) => return Err(RuntimeStateError::AdaptivePoolRequiresRefinement),
         };
         let input_index = r6_entries.iter().position(|entry| {
             entry.material_id() == input_material_id
