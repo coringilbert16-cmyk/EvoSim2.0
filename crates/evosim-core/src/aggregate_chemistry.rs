@@ -1,0 +1,432 @@
+//! Typed, non-executable contract records for aggregate-native chemistry.
+//!
+//! This first implementation increment defines the accounting boundary only.
+//! It deliberately does not claim to prove an operation over a bounded
+//! composition, stage inventory, or authorize runtime mutation. A separate
+//! verifier must establish the complete feasible-set mapping before any
+//! proposal built from these records can become executable.
+
+use crate::{
+    identity::{ProfileId, TransformationDefinitionId},
+    organism::MaterialDefinitionReference,
+    quantity::{
+        AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, MaterialQuantityBasis,
+        MaterialQuantityInterval,
+    },
+    transformation::{
+        TransformationPhaseVolumeDisposition, TransformationPhaseVolumeEffect,
+    },
+};
+
+/// Operation family is explicit so ownership partitioning cannot be mistaken
+/// for chemical conversion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateChemicalOperationKind {
+    ChemicalConversion,
+}
+
+/// Immutable identity and authorization scope for one aggregate chemical
+/// operation. Catalog membership and version pinning are runtime checks.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregateChemicalEffectDefinition {
+    definition_id: TransformationDefinitionId,
+    definition_version: u32,
+    profile_id: ProfileId,
+    operation_kind: AggregateChemicalOperationKind,
+}
+
+impl AggregateChemicalEffectDefinition {
+    pub fn new(
+        definition_id: TransformationDefinitionId,
+        definition_version: u32,
+        profile_id: ProfileId,
+        operation_kind: AggregateChemicalOperationKind,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        if definition_version == 0 {
+            return Err(AggregateChemicalEffectError::ZeroDefinitionVersion);
+        }
+        Ok(Self { definition_id, definition_version, profile_id, operation_kind })
+    }
+
+    pub fn definition_id(&self) -> &TransformationDefinitionId { &self.definition_id }
+    pub const fn definition_version(&self) -> u32 { self.definition_version }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub const fn operation_kind(&self) -> AggregateChemicalOperationKind { self.operation_kind }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateInputDisposition {
+    Consumed,
+    Transferred,
+    Retained,
+    Observed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateOutputDisposition {
+    Product,
+    Intermediate,
+    Coproduct,
+    RecoverableOutput,
+    Residual,
+    Waste,
+    StructuralIncorporation,
+}
+
+/// One fully identified input port effect. Quantity bounds remain intervals;
+/// no midpoint or independently spendable marginal maximum is selected here.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateChemicalInput {
+    port_id: String,
+    owner_ref: String,
+    material: MaterialDefinitionReference,
+    quantity: MaterialQuantityInterval,
+    disposition: AggregateInputDisposition,
+}
+
+impl AggregateChemicalInput {
+    pub fn new(
+        port_id: impl Into<String>,
+        owner_ref: impl Into<String>,
+        material: MaterialDefinitionReference,
+        quantity: MaterialQuantityInterval,
+        disposition: AggregateInputDisposition,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        let port_id = port_id.into();
+        let owner_ref = owner_ref.into();
+        if port_id.trim().is_empty() || owner_ref.trim().is_empty() {
+            return Err(AggregateChemicalEffectError::EmptyReference);
+        }
+        if !quantity.maximum().is_positive() {
+            return Err(AggregateChemicalEffectError::NonPositiveQuantity);
+        }
+        Ok(Self { port_id, owner_ref, material, quantity, disposition })
+    }
+
+    pub fn port_id(&self) -> &str { &self.port_id }
+    pub fn owner_ref(&self) -> &str { &self.owner_ref }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
+    pub const fn disposition(&self) -> AggregateInputDisposition { self.disposition }
+}
+
+/// One fully identified output port effect, including coproducts and residuals.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateChemicalOutput {
+    port_id: String,
+    owner_ref: String,
+    material: MaterialDefinitionReference,
+    quantity: MaterialQuantityInterval,
+    disposition: AggregateOutputDisposition,
+}
+
+impl AggregateChemicalOutput {
+    pub fn new(
+        port_id: impl Into<String>,
+        owner_ref: impl Into<String>,
+        material: MaterialDefinitionReference,
+        quantity: MaterialQuantityInterval,
+        disposition: AggregateOutputDisposition,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        let port_id = port_id.into();
+        let owner_ref = owner_ref.into();
+        if port_id.trim().is_empty() || owner_ref.trim().is_empty() {
+            return Err(AggregateChemicalEffectError::EmptyReference);
+        }
+        if !quantity.maximum().is_positive() {
+            return Err(AggregateChemicalEffectError::NonPositiveQuantity);
+        }
+        Ok(Self { port_id, owner_ref, material, quantity, disposition })
+    }
+
+    pub fn port_id(&self) -> &str { &self.port_id }
+    pub fn owner_ref(&self) -> &str { &self.owner_ref }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
+    pub const fn disposition(&self) -> AggregateOutputDisposition { self.disposition }
+}
+
+/// Energy is accounted separately from material mass/amount. A non-neutral
+/// effect requires an evidence reference; neutral must also be explicit.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateEnergyEffect {
+    consumed_joules: EnergyJoule,
+    produced_joules: EnergyJoule,
+    evidence_reference: String,
+}
+
+impl AggregateEnergyEffect {
+    pub fn new(
+        consumed_joules: EnergyJoule,
+        produced_joules: EnergyJoule,
+        evidence_reference: impl Into<String>,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        let evidence_reference = evidence_reference.into();
+        if consumed_joules.value() < 0.0 || produced_joules.value() < 0.0
+            || evidence_reference.trim().is_empty()
+        {
+            return Err(AggregateChemicalEffectError::InvalidSideEffect);
+        }
+        Ok(Self { consumed_joules, produced_joules, evidence_reference })
+    }
+
+    pub const fn consumed_joules(&self) -> EnergyJoule { self.consumed_joules }
+    pub const fn produced_joules(&self) -> EnergyJoule { self.produced_joules }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
+}
+
+/// Cofactor inventory effects are explicit material effects, but remain in a
+/// separate ledger from the principal reaction material dispositions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateCofactorDirection {
+    Consumed,
+    Produced,
+    Retained,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateCofactorEffect {
+    owner_ref: String,
+    material: MaterialDefinitionReference,
+    quantity: MaterialQuantityInterval,
+    direction: AggregateCofactorDirection,
+    evidence_reference: String,
+}
+
+impl AggregateCofactorEffect {
+    pub fn new(
+        owner_ref: impl Into<String>,
+        material: MaterialDefinitionReference,
+        quantity: MaterialQuantityInterval,
+        direction: AggregateCofactorDirection,
+        evidence_reference: impl Into<String>,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        let owner_ref = owner_ref.into();
+        let evidence_reference = evidence_reference.into();
+        if owner_ref.trim().is_empty() || evidence_reference.trim().is_empty()
+            || !quantity.maximum().is_positive()
+        {
+            return Err(AggregateChemicalEffectError::InvalidSideEffect);
+        }
+        Ok(Self { owner_ref, material, quantity, direction, evidence_reference })
+    }
+
+    pub fn owner_ref(&self) -> &str { &self.owner_ref }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
+    pub const fn direction(&self) -> AggregateCofactorDirection { self.direction }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
+}
+
+/// Evidence pointer describing a proposed proof. This is provenance only,
+/// not a proof token and not runtime authorization. In particular, a caller
+/// cannot make a proposal executable by setting descriptive booleans.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregateFeasibleSetEvidence {
+    source_snapshot_ref: String,
+    proof_reference: String,
+    method_reference: String,
+}
+
+impl AggregateFeasibleSetEvidence {
+    pub fn new(
+        source_snapshot_ref: impl Into<String>,
+        proof_reference: impl Into<String>,
+        method_reference: impl Into<String>,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        let source_snapshot_ref = source_snapshot_ref.into();
+        let proof_reference = proof_reference.into();
+        let method_reference = method_reference.into();
+        if source_snapshot_ref.trim().is_empty()
+            || proof_reference.trim().is_empty()
+            || method_reference.trim().is_empty()
+        {
+            return Err(AggregateChemicalEffectError::EmptyReference);
+        }
+        Ok(Self { source_snapshot_ref, proof_reference, method_reference })
+    }
+
+    pub fn source_snapshot_ref(&self) -> &str { &self.source_snapshot_ref }
+    pub fn proof_reference(&self) -> &str { &self.proof_reference }
+    pub fn method_reference(&self) -> &str { &self.method_reference }
+}
+
+/// Complete, but deliberately non-executable, aggregate chemical proposal.
+/// Construction validates structural completeness and dimensional bases only.
+/// A future feasible-set verifier and runtime coordinator must separately
+/// validate composition, conservation, catalog authorization and atomicity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateChemicalEffectProposal {
+    definition: AggregateChemicalEffectDefinition,
+    inputs: Vec<AggregateChemicalInput>,
+    outputs: Vec<AggregateChemicalOutput>,
+    energy: AggregateEnergyEffect,
+    cofactors: Vec<AggregateCofactorEffect>,
+    phase_volume_effects: Vec<TransformationPhaseVolumeEffect>,
+    feasible_set_evidence: AggregateFeasibleSetEvidence,
+}
+
+impl AggregateChemicalEffectProposal {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        definition: AggregateChemicalEffectDefinition,
+        inputs: Vec<AggregateChemicalInput>,
+        outputs: Vec<AggregateChemicalOutput>,
+        energy: AggregateEnergyEffect,
+        cofactors: Vec<AggregateCofactorEffect>,
+        phase_volume_effects: Vec<TransformationPhaseVolumeEffect>,
+        feasible_set_evidence: AggregateFeasibleSetEvidence,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        if inputs.is_empty() || outputs.is_empty() {
+            return Err(AggregateChemicalEffectError::MissingMaterialDisposition);
+        }
+        let mut input_ports = std::collections::HashSet::new();
+        for input in &inputs {
+            if !input_ports.insert(input.port_id()) {
+                return Err(AggregateChemicalEffectError::DuplicateInputPort);
+            }
+        }
+        let mut output_ports = std::collections::HashSet::new();
+        for output in &outputs {
+            if !output_ports.insert(output.port_id()) {
+                return Err(AggregateChemicalEffectError::DuplicateOutputPort);
+            }
+        }
+        let input_basis = inputs[0].quantity().minimum().basis();
+        if inputs.iter().any(|effect| effect.quantity().minimum().basis() != input_basis)
+            || outputs.iter().any(|effect| effect.quantity().minimum().basis() != input_basis)
+        {
+            return Err(AggregateChemicalEffectError::IncompatibleMaterialQuantityBasis);
+        }
+        if cofactors.iter().any(|effect| effect.quantity().minimum().basis()
+            != effect.quantity().maximum().basis())
+        {
+            return Err(AggregateChemicalEffectError::IncompatibleCofactorQuantityBasis);
+        }
+        if phase_volume_effects.iter().any(|effect| matches!(
+            effect.disposition(), TransformationPhaseVolumeDisposition::Unresolved { .. }
+        )) {
+            return Err(AggregateChemicalEffectError::UnresolvedPhaseVolumeEffect);
+        }
+        Ok(Self { definition, inputs, outputs, energy, cofactors, phase_volume_effects, feasible_set_evidence })
+    }
+
+    pub fn definition(&self) -> &AggregateChemicalEffectDefinition { &self.definition }
+    pub fn inputs(&self) -> &[AggregateChemicalInput] { &self.inputs }
+    pub fn outputs(&self) -> &[AggregateChemicalOutput] { &self.outputs }
+    pub fn energy(&self) -> &AggregateEnergyEffect { &self.energy }
+    pub fn cofactors(&self) -> &[AggregateCofactorEffect] { &self.cofactors }
+    pub fn phase_volume_effects(&self) -> &[TransformationPhaseVolumeEffect] { &self.phase_volume_effects }
+    pub fn feasible_set_evidence(&self) -> &AggregateFeasibleSetEvidence { &self.feasible_set_evidence }
+
+    /// This increment has no feasible-set verifier or commit adapter.
+    /// Returning false is intentional: structural validity is not proof.
+    pub const fn is_runtime_executable(&self) -> bool { false }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AggregateChemicalEffectError {
+    ZeroDefinitionVersion,
+    EmptyReference,
+    NonPositiveQuantity,
+    InvalidSideEffect,
+    MissingMaterialDisposition,
+    DuplicateInputPort,
+    DuplicateOutputPort,
+    IncompatibleMaterialQuantityBasis,
+    IncompatibleCofactorQuantityBasis,
+    UnresolvedPhaseVolumeEffect,
+    UnsupportedEnergyBasis,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        identity::{MaterialDefinitionId, ProfileId, TransformationDefinitionId},
+        organism::MaterialDefinitionReference,
+        quantity::{AmountOfSubstanceMol, MaterialQuantity},
+    };
+
+    fn amount_interval(minimum: f64, maximum: f64) -> MaterialQuantityInterval {
+        MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(minimum).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(maximum).unwrap()),
+        ).unwrap()
+    }
+
+    fn material(id: &str) -> MaterialDefinitionReference {
+        MaterialDefinitionReference::new(MaterialDefinitionId::new(id).unwrap(), 1).unwrap()
+    }
+
+    #[test]
+    fn proposal_records_all_disposition_ledgers_without_authorizing_execution() {
+        let definition = AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1,
+            ProfileId::new("profile:test").unwrap(),
+            AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let input = AggregateChemicalInput::new(
+            "substrate", "owner:source", material("material:substrate"),
+            amount_interval(1.0, 2.0), AggregateInputDisposition::Consumed,
+        ).unwrap();
+        let output = AggregateChemicalOutput::new(
+            "product", "owner:product", material("material:product"),
+            amount_interval(0.5, 1.0), AggregateOutputDisposition::Product,
+        ).unwrap();
+        let energy = AggregateEnergyEffect::new(
+            EnergyJoule::new(0.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
+            "evidence:neutral-energy",
+        ).unwrap();
+        let evidence = AggregateFeasibleSetEvidence::new(
+            "snapshot:1", "proof:pending", "method:pending",
+        ).unwrap();
+        let proposal = AggregateChemicalEffectProposal::new(
+            definition, vec![input], vec![output], energy, Vec::new(),
+            Vec::new(), evidence,
+        ).unwrap();
+
+        assert_eq!(proposal.inputs().len(), 1);
+        assert_eq!(proposal.outputs().len(), 1);
+        assert_eq!(proposal.energy().consumed_joules().value(), 0.0);
+        assert!(!proposal.is_runtime_executable());
+    }
+
+    #[test]
+    fn proposal_rejects_mixed_principal_quantity_bases() {
+        let definition = AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1,
+            ProfileId::new("profile:test").unwrap(),
+            AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let input = AggregateChemicalInput::new(
+            "substrate", "owner:source", material("material:substrate"),
+            amount_interval(1.0, 2.0), AggregateInputDisposition::Consumed,
+        ).unwrap();
+        let mass = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(crate::quantity::MassKg::new(1.0).unwrap()),
+            MaterialQuantity::Mass(crate::quantity::MassKg::new(2.0).unwrap()),
+        ).unwrap();
+        let output = AggregateChemicalOutput::new(
+            "product", "owner:product", material("material:product"),
+            mass, AggregateOutputDisposition::Product,
+        ).unwrap();
+        let energy = AggregateEnergyEffect::new(
+            EnergyJoule::new(0.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
+            "evidence:neutral-energy",
+        ).unwrap();
+        let evidence = AggregateFeasibleSetEvidence::new(
+            "snapshot:1", "proof:pending", "method:pending",
+        ).unwrap();
+
+        assert_eq!(
+            AggregateChemicalEffectProposal::new(
+                definition, vec![input], vec![output], energy, Vec::new(),
+                Vec::new(), evidence,
+            ),
+            Err(AggregateChemicalEffectError::IncompatibleMaterialQuantityBasis),
+        );
+    }
+}
