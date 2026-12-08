@@ -4221,4 +4221,160 @@ fn integrated_d1_uptake_feeds_d2_fermentation_through_mixed_r6_without_spending_
         request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
     );
+
+ 
+    // D3 now exports the exact lactate produced by D2. The gradient
+    // observation is refreshed against the D2 result snapshot, while the
+    // unchanged finite energy reserve persists from founder registration.
+    let d3_profile = ProfileId::new(PROFILE).unwrap();
+    let d3_definition = d3_transformation_definition(&d3_profile);
+    let d3_contract = d3_contract(&d3_profile);
+    let d3_basis = fixture.state.state_revision().clone();
+    let d3_resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:4").unwrap();
+    let d3_gradient = D3ProtonElectrochemicalGradientState::new(
+        d3_profile.clone(),
+        d3_basis.clone(),
+        CapabilitySubstrateReference::new(
+            MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+        ).unwrap(),
+        evidence(
+            &d3_profile, "J/mol", ParameterStatus::Approved, 20.0,
+        ),
+    ).unwrap();
+    let d3_extent = AmountOfSubstanceMol::new(0.5).unwrap();
+    let d3_quantity = MaterialQuantity::Amount(d3_extent);
+    let d3_lactate = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(LACTATE).unwrap(), 1,
+    ).unwrap();
+    let d3_proton = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new("material:proton-equivalent").unwrap(), 1,
+    ).unwrap();
+    let d3_request_id = OperationRequestId::new("request:integrated-d1-d2-d3-export").unwrap();
+    let d3_proposal = TransformationProposal::new_with_port_effects(
+        d3_request_id.clone(),
+        d3_definition.id().clone(),
+        d3_definition.version(),
+        d3_basis.clone(),
+        d3_quantity,
+        vec![
+            TransformationInputEffect::new(
+                "lactate-in", format!("{ORGANISM}/products"),
+                d3_lactate.clone(), d3_quantity,
+            ).unwrap(),
+            TransformationInputEffect::new(
+                "proton-in", format!("{ORGANISM}/cytosol"),
+                d3_proton.clone(), d3_quantity,
+            ).unwrap(),
+        ],
+        vec![
+            TransformationOutputEffect::new(
+                "lactate-out", PATCH, d3_lactate.clone(), d3_quantity,
+            ).unwrap(),
+            TransformationOutputEffect::new(
+                "proton-out", PATCH, d3_proton.clone(), d3_quantity,
+            ).unwrap(),
+        ],
+        Vec::new(), TransformationAtpEffect::neutral(),
+    ).unwrap();
+    let mut d3_operation_request = OperationRequest::new(
+        d3_request_id,
+        d3_definition.id().clone(),
+        d3_definition.version_label(),
+        OperationRequestOrigin::External {
+            context: "connected D1-D2-D3 mixed-resolution pathway regression".to_owned(),
+        },
+        vec![format!("{ORGANISM}/products"), format!("{ORGANISM}/cytosol")],
+        vec![PATCH.to_owned()],
+    ).unwrap();
+    let mut d3_execution = execution(
+        "execution:integrated-d1-d2-d3-export",
+        &d3_operation_request, &d3_basis,
+    );
+    let d3_transaction = Transaction::new(
+        TransactionId::new("transaction:integrated-d1-d2-d3-export").unwrap(),
+        &d3_operation_request,
+        &d3_execution,
+        vec![
+            CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap(),
+            CommitScopeReference::new(CommitScopeDomain::Environment, PATCH).unwrap(),
+        ],
+        d3_basis.as_str(),
+        vec![
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-lactate-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-proton-debit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-lactate-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:D3-proton-credit").unwrap(),
+            StateChangeReference::new(StateChangeDomain::Energy, "change:D3-gradient-energy-debit").unwrap(),
+        ],
+        vec![
+            "conservation:D3-lactate".to_owned(),
+            "conservation:D3-proton".to_owned(),
+            "conservation:D3-gradient-work".to_owned(),
+        ],
+        d3_resulting.as_str(),
+        "evidence:integrated-D1-D2-D3-test",
+        "order:integrated-D1-D2-D3-test",
+    ).unwrap();
+
+    let d3_work = fixture.state.commit_d3_transformation(
+        &d3_proposal,
+        d3_resulting.clone(),
+        &OrganismId::new(ORGANISM).unwrap(),
+        &d3_contract,
+        &d3_gradient,
+        d3_extent,
+        &mut d3_operation_request,
+        &mut d3_execution,
+        d3_transaction,
+    ).unwrap();
+    assert_eq!(d3_work, EnergyJoule::new(10.0).unwrap());
+
+    let final_organism = &fixture.state.runtime_state().organisms()[0];
+    let final_r6 = final_organism.materials().resources()
+        .pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Mixed(final_mixed) = final_r6.contents() else {
+        panic!("D3 export must preserve mixed R6");
+    };
+    assert_eq!(final_mixed.unresolved_remainder(), MassKg::new(1.0).unwrap());
+    assert_eq!(final_mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
+    assert_eq!(final_mixed.characterization(), crate::material::CompositionCharacterization::Partial);
+    assert_eq!(
+        final_organism.cytosol().unwrap().free_substrate_state(
+            &MaterialDefinitionId::new(GLUCOSE).unwrap(), 1,
+        ).unwrap().amount().unwrap().value(),
+        0.375,
+    );
+    assert!(matches!(
+        final_organism.materials().product_inventory().contents(),
+        crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent,
+    ));
+    assert!(matches!(
+        final_organism.materials().cytosolic_solutes().contents(),
+        crate::organism::OrganismProductInventoryContents::ExplicitlyAbsent,
+    ));
+    assert_eq!(
+        final_organism.materials().resources().atp_reserve().amount(),
+        AmountOfSubstanceMol::new(0.5).unwrap(),
+    );
+    assert_eq!(
+        final_organism.materials().d3_gradient_energy_reserve().unwrap().amount(),
+        EnergyJoule::new(90.0).unwrap(),
+    );
+    let final_patch = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    assert_eq!(
+        final_patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == LACTATE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+    );
+    assert_eq!(
+        final_patch.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == "material:proton-equivalent").unwrap().quantity(),
+        d3_quantity,
+    );
+    assert_eq!(fixture.state.state_revision(), &d3_resulting);
+    assert_eq!(fixture.state.transactions().transactions().len(), 4);
+    assert_eq!(
+        d3_operation_request.latest_outcome(),
+        Some(crate::request::OperationRequestOutcome::Committed),
+    );
 }
