@@ -1860,3 +1860,8 @@ SimulationState now exposes candidate-stage entry points for bounded refinement,
 ## ARF-1 process-policy candidate integration test — 2026-12-08
 
 A real adaptive R6 refinement now verifies process-level policy enforcement end to end: a process override disabling refinement is rejected without changing authoritative runtime state; an unrestricted process produces an isolated refined candidate and leaves authoritative state untouched. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083). This validates the new SimulationState policy-enforced candidate entry point; migration of all production call sites remains outstanding.
+
+
+## ARF-1 public adaptive policy bypass removed — 2026-12-08
+
+Low-level runtime mutation and VersionedState candidate methods for adaptive refinement/coarsening are now crate-private. Public callers must use SimulationState entry points that resolve the pinned run/state/process policy before candidate staging. Exact code head `5becb26e7245340363a6204e653a6df2c6ae18ea` passed CI [48184339055](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184339055). This removes the external bypass; internal call-site discipline remains required.
