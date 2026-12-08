@@ -75,3 +75,16 @@ Passing software tests establish conformance to the tested abstractions; they do
 
 
 **D5 shared-engine boundary:** BCC92 audits the shared constituent-balanced conversion engine: elemental balance is derived and verified across all ports, but currently only for molar quantities and chemically defined elemental stoichiometry. Mass/count and heterogeneous mass-fraction compositions fail closed. D5 route chemistry, residual/cofactor/energy and D6 handoff remain open. See BCC92.
+
+
+## Implementation status correction — 2026-12-08
+
+The original audit above predates the D4/D5 public integration work now present in `crates/evosim-core/src/d1_integration_tests.rs`. Update the operation-specific interpretation as follows:
+
+- **D4:** Two public finite-source acquisition proofs now exist: L-glutamate and L-glutamine. Both use demand-bound exact aqueous ID/version matching, exact accepted-substrate/capability checks, ATP debit and the shared atomic transaction path.
+- **D5:** Separate public L-glutamate→D-glutamate and L-aspartate→D-aspartate processing tests exist. A connected D4→D5 glutamate run proves finite source debit, acquired-material credit/debit, D-glutamate product credit and ATP accounting.
+- **D4/D5 limits:** These are exact-material transaction examples, not complete N/P/S processing families, not a selected production founder route, and not mixed-resolution R1–R10 integration proofs. Test-only material definitions remain test-only.
+- **D6–D7:** No complete executable PG precursor or structure assembly pathway. BCC141 now establishes the material/route closure gate; do not infer missing chemistry.
+- **D8:** Process-operation history remains a primitive, not a biological maintenance/repair cycle.
+
+The only current connected adaptive mixed-R6 pathway proof remains D1→D2→D3 (PR #23). D4/D5 must still be assessed for mixed-resolution interoperability where their effects touch R1–R10. The next M1 biological-pathway gate is D6 Gate 1 (profile-owned chemotype/target and exact material/source identity closure), not another generic transaction layer or a repeated D4 implementation.
