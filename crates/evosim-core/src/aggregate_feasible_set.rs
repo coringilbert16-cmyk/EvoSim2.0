@@ -931,6 +931,16 @@ mod tests {
             TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
         );
         let verified = proposal.bind_feasible_set_proof(proof).unwrap();
+        let transaction_record = crate::transaction::AggregateChemicalEffectRecord::from_verified_effect(
+            &verified, 1,
+        ).unwrap();
+        assert_eq!(transaction_record.definition_id(), "test.aggregate-conversion");
+        assert_eq!(transaction_record.profile_id(), "profile:test");
+        assert_eq!(transaction_record.profile_version(), 1);
+        assert_eq!(transaction_record.inputs().len(), 1);
+        assert_eq!(transaction_record.outputs().len(), 1);
+        assert_eq!(transaction_record.source_composition().len(), 1);
+        assert_eq!(transaction_record.derived_output_composition()[0].0, "product");
 
         let profile_id = ProfileId::new("profile:test").unwrap();
         let profile_definition = AggregateChemicalEffectDefinition::new(
