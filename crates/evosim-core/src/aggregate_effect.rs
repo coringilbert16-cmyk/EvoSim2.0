@@ -206,6 +206,97 @@ mod tests {
         MaterialQuantityInterval::new(minimum, maximum).unwrap()
     }
 
+    fn bounded_aggregate_fixture() -> BoundedAggregatePool {
+        use crate::{
+            identity::{CatalogVersionId, MaterialDefinitionId},
+            material::{BoundedConstituentFraction, BoundedMassFraction, MaterialCatalog, MaterialDefinition},
+            quantity::MassKg,
+            resolution::{
+                AdaptiveMaterialPool, AdaptiveResolutionPolicy, BoundedComposition,
+                BoundedMixedResolutionPool, CompositionEvidence, ResolutionLevel,
+            },
+        };
+        let a = MaterialDefinitionId::new("test.partition.a").unwrap();
+        let b = MaterialDefinitionId::new("test.partition.b").unwrap();
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("test.partition.catalog").unwrap(),
+            vec![
+                MaterialDefinition::new(a.clone(), 1, "A").unwrap(),
+                MaterialDefinition::new(b.clone(), 1, "B").unwrap(),
+            ],
+            vec![],
+        ).unwrap();
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(
+                    a, 1, BoundedMassFraction::new(0.2, 0.4).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    b, 1, BoundedMassFraction::new(0.3, 0.5).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = AdaptiveMaterialPool::new(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+            None,
+        ).unwrap();
+        let policy = AdaptiveResolutionPolicy::new(
+            1, ResolutionLevel::AggregatePool, ResolutionLevel::AggregatePool,
+            ResolutionLevel::DetailedChemicalSpecies, true, true,
+        ).unwrap();
+        let refined = pool.propose_bounded_mass_refinement(
+            policy,
+            &composition,
+            CompositionEvidence::new("test:partition-source", "aggregate partition fixture").unwrap(),
+            &catalog,
+        ).unwrap();
+        BoundedMixedResolutionPool::from_refinement_proposal(refined).unwrap().coarsen_to_aggregate()
+    }
+
+    #[test]
+    fn transaction_record_retains_shared_partition_lineage_and_two_owners() {
+        let source = bounded_aggregate_fixture();
+        let proposal = AggregatePartitionProposal::from_aggregate(
+            &source,
+            AggregatePartitionId::new("partition:test-01").unwrap(),
+            0.25,
+        ).unwrap();
+        let record = crate::transaction::AggregatePartitionRecord::new(
+            "inventory:destination-a",
+            "inventory:destination-b",
+            "change:aggregate-partition",
+            "conservation:aggregate-partition",
+            &proposal,
+        ).unwrap();
+        assert_eq!(record.partition_id(), "partition:test-01");
+        assert_eq!(record.first_owner_reference(), "inventory:destination-a");
+        assert_eq!(record.second_owner_reference(), "inventory:destination-b");
+        assert_eq!(record.state_change_reference(), "change:aggregate-partition");
+        assert_eq!(record.conservation_reference(), "conservation:aggregate-partition");
+    }
+
+    #[test]
+    fn transaction_record_rejects_duplicate_destination_owner() {
+        let source = bounded_aggregate_fixture();
+        let proposal = AggregatePartitionProposal::from_aggregate(
+            &source,
+            AggregatePartitionId::new("partition:test-02").unwrap(),
+            0.5,
+        ).unwrap();
+        assert_eq!(
+            crate::transaction::AggregatePartitionRecord::new(
+                "inventory:same",
+                "inventory:same",
+                "change:aggregate-partition",
+                "conservation:aggregate-partition",
+                &proposal,
+            ),
+            Err(crate::transaction::TransactionError::InvalidAggregatePartitionRecord),
+        );
+    }
+
     #[test]
     fn complementary_fractions_reconstruct_both_mass_interval_endpoints() {
         let source = interval(
