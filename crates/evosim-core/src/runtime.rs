@@ -92,6 +92,10 @@ impl From<TransformationOwnerResolutionError> for AggregateChemicalEffectResolut
 #[derive(Debug, Clone, PartialEq)]
 pub enum AggregateChemicalEffectStageError {
     UnauthorizedDefinition,
+    ProfileCatalogNotRetained,
+    ProfileVersionNotPinned,
+    MaterialCatalogNotRetained,
+    RunProfileMismatch,
     MaterialCatalogVersionMismatch,
     UnsupportedOperationKind,
     UnsupportedSideEffects,
