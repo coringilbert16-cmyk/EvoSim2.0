@@ -538,6 +538,14 @@ impl<S> VersionedState<S> {
     pub fn value(&self) -> &S { &self.value }
     pub fn transactions(&self) -> &TransactionRegistry { &self.transactions }
 
+    #[cfg(test)]
+    pub(crate) fn seed_transaction_for_test(
+        &mut self,
+        transaction: Transaction,
+    ) -> Result<(), TransactionError> {
+        self.transactions.register(transaction)
+    }
+
     /// Atomically replace the state value and append its authoritative commit
     /// record plus request/execution outcome history in this in-memory owner.
     ///
