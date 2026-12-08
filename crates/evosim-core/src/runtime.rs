@@ -2669,6 +2669,91 @@ mod tests {
     }
 
     #[test]
+    fn typed_bounded_pool_transfer_commit_is_atomic_and_preserves_exact_pool_record() {
+        use crate::{
+            material::CompositionCharacterization,
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence},
+            transaction::{BoundedPoolTransferRecord, CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference},
+        };
+        let (adaptive, catalog, a, b) = adaptive_pool_fixture(CompositionCharacterization::Partial);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(a, 1, BoundedMassFraction::new(0.20, 0.30).unwrap()).unwrap(),
+                BoundedConstituentFraction::new(b, 1, BoundedMassFraction::new(0.40, 0.50).unwrap()).unwrap(),
+            ],
+        ).unwrap();
+        let evidence = CompositionEvidence::new("fixture:bcc155", "typed transfer commit test").unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism(ResourcePoolContents::Adaptive(adaptive))).unwrap();
+        let organism_id = OrganismId::new("organism:1").unwrap();
+        let basis = SnapshotId::new("snapshot:bcc155-before").unwrap();
+        let resulting = SnapshotId::new("snapshot:bcc155-after").unwrap();
+        let versioned = VersionedState::new(basis.clone(), runtime);
+        let bounded = versioned.value().clone();
+        let mut candidate_runtime = bounded.clone();
+        let pool = candidate_runtime.stage_bounded_resource_pool_refinement(
+            &organism_id, InternalResourceType::UsableCarbohydrates, adaptive_policy(),
+            &composition, evidence, &catalog,
+        ).unwrap();
+        let mut versioned = VersionedState::new(basis.clone(), candidate_runtime);
+        let moved = versioned.value().organisms()[0].materials().resources()
+            .pool(InternalResourceType::UsableCarbohydrates).contents();
+        assert!(matches!(moved, ResourcePoolContents::Bounded(_)));
+        let state_change = "ownership:organism:1/R6->R2";
+        let conservation = "conservation:bounded-pool-whole-transfer";
+        let record = BoundedPoolTransferRecord::new(
+            organism_id.as_str(), InternalResourceType::UsableCarbohydrates.ordinal(),
+            InternalResourceType::AminoAcidBuildingBlocks.ordinal(),
+            "organism:1/R6", "organism:1/R2", state_change, conservation, &pool,
+        ).unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:bcc155").unwrap(),
+            TransformationDefinitionId::new("bounded.pool.transfer").unwrap(), "v1",
+            OperationRequestOrigin::External { context: "bounded-pool transfer test".to_owned() },
+            vec!["organism:1/R6".to_owned()], vec!["organism:1/R2".to_owned()],
+        ).unwrap();
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:bcc155").unwrap(), request.id().clone(),
+            None, basis.as_str(),
+        ).unwrap();
+        let make_transaction = |with_record: bool| {
+            let transaction = Transaction::new(
+                TransactionId::new(if with_record { "transaction:bcc155:success" } else { "transaction:bcc155:missing" }).unwrap(),
+                &request, &execution,
+                vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
+                basis.as_str(),
+                vec![StateChangeReference::new(StateChangeDomain::OwnershipAllocation, state_change).unwrap()],
+                vec![conservation.to_owned()], resulting.as_str(), "evidence:bcc155", "order:bcc155",
+            ).unwrap();
+            if with_record { transaction.with_bounded_pool_transfer(record.clone()) } else { transaction }
+        };
+        let before = versioned.value().clone();
+        assert_eq!(
+            versioned.commit_bounded_resource_pool_transfer_candidate(
+                &basis, resulting.clone(), &organism_id,
+                InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+                &mut request, &mut execution, make_transaction(false),
+            ),
+            Err(BoundedPoolTransferCommitError::MissingTypedTransferRecord),
+        );
+        assert_eq!(versioned.value(), &before);
+        assert!(versioned.transactions().transactions().is_empty());
+        versioned.commit_bounded_resource_pool_transfer_candidate(
+            &basis, resulting, &organism_id,
+            InternalResourceType::UsableCarbohydrates, InternalResourceType::AminoAcidBuildingBlocks,
+            &mut request, &mut execution, make_transaction(true),
+        ).unwrap();
+        let resources = versioned.value().organisms()[0].materials().resources();
+        assert!(matches!(resources.pool(InternalResourceType::UsableCarbohydrates).contents(), ResourcePoolContents::ExplicitlyAbsent));
+        assert!(matches!(resources.pool(InternalResourceType::AminoAcidBuildingBlocks).contents(), ResourcePoolContents::Bounded(_)));
+        let committed = versioned.transactions().for_request(request.id()).unwrap();
+        assert!(committed.bounded_pool_transfer().is_some());
+        assert_eq!(versioned.transactions().transactions().len(), 1);
+    }
+
+    #[test]
     fn runtime_refinement_replaces_complete_aggregate_pool_with_conserved_material_entries() {
         let (adaptive, catalog, a, b) = adaptive_pool_fixture(
             crate::material::CompositionCharacterization::Complete,
