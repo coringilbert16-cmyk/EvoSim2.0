@@ -230,4 +230,9 @@ Implemented on `feature/adaptive-resolution-runtime-integration`:
 
 **Tests added:** complete pool refinement and quantity conservation; partial composition rejection with exact state rollback; stale revision rejection and non-mutating candidate preparation.
 
-**Still open:** CI verification for PR #16; transaction-record integration tests proving publication through `VersionedState::commit`; representation of mixed identified-plus-unresolved remainder in a single R-pool; coarsening; availability/activity/capacity/uncertainty qualifiers; transformation resolution contracts; D1–D8 migration.
+**Completed in this increment:** CI verification for PR #16; transaction-record integration test proving publication through `VersionedState::commit`.
+
+**Still open:** representation of mixed identified-plus-unresolved remainder in a single R-pool; coarsening; availability/activity/capacity/uncertainty qualifiers; transformation resolution contracts; D1–D8 migration.
+
+
+**Merge and verification:** PR #16 merged as `9ca555dae57c9eeaa79086734d25576b049bbe1e`. PR CI passed on `65bcaf5c9739add81f5975932ee72f52cf457f9e` ([run 48092081112](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092081112), Rust + GUI). Post-merge CI is running as [48092214165](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48092214165).
