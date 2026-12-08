@@ -1603,8 +1603,17 @@ mod tests {
             .unwrap();
         let catalog_version = CatalogVersionId::new("catalog:v1").unwrap();
         let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
-        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION)
+        let unpinned_environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let pinned_metadata = unpinned_environment.metadata().clone()
             .with_profile_version(1).unwrap();
+        let environment = EnvironmentConfiguration::new(
+            pinned_metadata,
+            unpinned_environment.parameters().clone(),
+            unpinned_environment.initial_world().clone(),
+        )
+        .with_patch_condition_metadata(unpinned_environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(unpinned_environment.patch_phase_volume_metadata().to_vec())
+        .with_patch_material_inventory_metadata(unpinned_environment.patch_material_inventory_metadata().to_vec());
         let config = SimulationConfig::new(
             RunId::new("partition-coordinator-test").unwrap(), 17, &environment,
         ).unwrap().with_profile_catalog(profile_catalog).unwrap();
@@ -1677,7 +1686,7 @@ mod tests {
             resulting.as_str(), "evidence:simulation-state-partition", "order:simulation-state-partition",
         ).unwrap().with_aggregate_partition(record);
 
-        state.commit_bounded_resource_pool_partition_candidate(
+        state.commit_bounded_resource_pool_partition(
             &basis, resulting.clone(), candidate, &organism_id,
             InternalResourceType::UsableCarbohydrates,
             InternalResourceType::AminoAcidBuildingBlocks,
