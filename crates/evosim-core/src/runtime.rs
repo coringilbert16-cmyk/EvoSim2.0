@@ -3218,7 +3218,7 @@ mod tests {
         let second_transaction = Transaction::new(
             TransactionId::new("transaction:bcc161-partition").unwrap(),
             &second_request, &second_execution,
-            vec![CommitScopeReference::new(CommitScopeDomain::Organism, organism_id.as_str()).unwrap()],
+            vec![CommitScopeReference::new(CommitScopeDomain::Organism, second_organism_id.as_str()).unwrap()],
             second_basis.as_str(),
             vec![
                 StateChangeReference::new(StateChangeDomain::OwnershipAllocation, format!("partition:{duplicate_partition_id}:source-debit")).unwrap(),
@@ -3231,8 +3231,8 @@ mod tests {
         let before_failed_publish = versioned.value().clone();
         assert!(matches!(
             versioned.commit_bounded_resource_pool_partition_candidate(
-                &second_basis, second_resulting, second_candidate, &organism_id,
-                InternalResourceType::AminoAcidBuildingBlocks,
+                &second_basis, second_resulting, second_candidate, &second_organism_id,
+                InternalResourceType::UsableCarbohydrates,
                 InternalResourceType::LipidPrecursors,
                 InternalResourceType::FunctionalLipids,
                 &profile_catalog, &catalog_version, 1,
