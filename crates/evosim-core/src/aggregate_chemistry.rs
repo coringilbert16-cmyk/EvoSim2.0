@@ -386,7 +386,7 @@ mod tests {
     }
 
     #[test]
-    fn proposal_rejects_mixed_principal_quantity_bases() {
+    fn proposal_preserves_each_ports_explicit_quantity_basis() {
         let definition = AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
             1,
@@ -412,13 +412,15 @@ mod tests {
         let evidence = AggregateFeasibleSetEvidence::new(
             "snapshot:1", "proof:pending", "method:pending",
         ).unwrap();
+        let proposal = AggregateChemicalEffectProposal::new(
+            definition, vec![input], vec![output], energy, Vec::new(),
+            Vec::new(), evidence,
+        ).unwrap();
 
-        assert_eq!(
-            AggregateChemicalEffectProposal::new(
-                definition, vec![input], vec![output], energy, Vec::new(),
-                Vec::new(), evidence,
-            ),
-            Err(AggregateChemicalEffectError::IncompatibleMaterialQuantityBasis),
-        );
+        assert_eq!(proposal.inputs()[0].quantity().minimum().basis(),
+            crate::quantity::MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(proposal.outputs()[0].quantity().minimum().basis(),
+            crate::quantity::MaterialQuantityBasis::Mass);
+        assert!(!proposal.is_runtime_executable());
     }
 }
