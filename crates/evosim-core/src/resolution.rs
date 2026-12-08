@@ -624,12 +624,22 @@ impl MixedResolutionPool {
         };
         let composition = HeterogeneousComposition::new(characterization, fractions)
             .map_err(CoarseningError::MaterialDefinition)?;
-        let aggregate = AdaptiveMaterialPool::new(
+        let unresolved_interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Mass(remainder_mass), MaterialQuantity::Mass(remainder_mass),
+        ).map_err(CoarseningError::Quantity)?;
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::IdentifiedMaterial, ResolutionLevel::AggregatePool,
+            self.identified.len(), unresolved_interval, characterization,
+            ResolutionIdentityAvailability::AggregateCompositionOnly,
+            ResolutionInformationEffect::OperationalIdentitySuppressed, self.evidence.clone(),
+        );
+        let aggregate = AdaptiveMaterialPool::new_with_information(
             ResolutionLevel::AggregatePool,
             source_total,
             Some(EvidencedComposition::new(composition, self.evidence.clone())),
+            information.clone(),
         ).map_err(|_| CoarseningError::UnsupportedQuantityBasis)?;
-        Ok(CoarseningProposal { source_total, aggregate, evidence: self.evidence.clone() })
+        Ok(CoarseningProposal { source_total, aggregate, evidence: self.evidence.clone(), information })
     }
 }
 
@@ -638,12 +648,14 @@ pub struct CoarseningProposal {
     source_total: MaterialQuantity,
     aggregate: AdaptiveMaterialPool,
     evidence: CompositionEvidence,
+    information: ResolutionInformationRecord,
 }
 
 impl CoarseningProposal {
     pub const fn source_total(&self) -> MaterialQuantity { self.source_total }
     pub fn aggregate(&self) -> &AdaptiveMaterialPool { &self.aggregate }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+    pub fn information(&self) -> &ResolutionInformationRecord { &self.information }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -663,6 +675,7 @@ pub struct AdaptiveMaterialPool {
     resolution: ResolutionLevel,
     total_quantity: MaterialQuantity,
     composition: Option<EvidencedComposition>,
+    information: Option<ResolutionInformationRecord>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -679,12 +692,24 @@ impl AdaptiveMaterialPool {
         if composition.is_some() && total_quantity.basis() != MaterialQuantityBasis::Mass {
             return Err(AdaptivePoolError::CompositionRequiresMassQuantity);
         }
-        Ok(Self { resolution, total_quantity, composition })
+        Ok(Self { resolution, total_quantity, composition, information: None })
+    }
+
+    pub fn new_with_information(
+        resolution: ResolutionLevel,
+        total_quantity: MaterialQuantity,
+        composition: Option<EvidencedComposition>,
+        information: ResolutionInformationRecord,
+    ) -> Result<Self, AdaptivePoolError> {
+        let mut pool = Self::new(resolution, total_quantity, composition)?;
+        pool.information = Some(information);
+        Ok(pool)
     }
 
     pub const fn resolution(&self) -> ResolutionLevel { self.resolution }
     pub const fn total_quantity(&self) -> MaterialQuantity { self.total_quantity }
     pub fn composition(&self) -> Option<&EvidencedComposition> { self.composition.as_ref() }
+    pub fn information(&self) -> Option<&ResolutionInformationRecord> { self.information.as_ref() }
 
     /// Propose uncertainty-aware refinement from jointly feasible fraction
     /// bounds. This is a pure proposal: no inventory is mutated. Constituent
