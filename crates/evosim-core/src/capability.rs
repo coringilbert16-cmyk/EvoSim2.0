@@ -290,6 +290,21 @@ impl CompartmentFreeSubstrateState {
         concentration.is_finite().then_some(concentration)
     }
 
+    /// Interval form of the derived concentration. Exact state inputs produce
+    /// a point interval; callers with uncertain amount/volume observations use
+    /// ConcentrationInterval::from_amount_and_volume_bounds directly.
+    pub fn concentration_interval_mol_per_m3(&self) -> Option<crate::quantity::ConcentrationInterval> {
+        let amount = self.amount?;
+        let volume = self.phase_volume?;
+        let amount_interval = crate::quantity::MaterialQuantityInterval::new(
+            crate::quantity::MaterialQuantity::Amount(amount),
+            crate::quantity::MaterialQuantity::Amount(amount),
+        ).ok()?;
+        crate::quantity::ConcentrationInterval::from_amount_and_volume_bounds(
+            amount_interval, volume, volume,
+        ).ok()
+    }
+
     pub const fn is_resolved(&self) -> bool {
         self.material_id.is_some() && self.material_version.is_some()
             && self.amount.is_some() && self.phase_volume.is_some()
