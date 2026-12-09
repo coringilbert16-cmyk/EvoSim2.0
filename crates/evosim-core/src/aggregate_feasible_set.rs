@@ -665,6 +665,7 @@ pub enum AggregateFeasibleSetError {
     InvalidMolarIdentityTransfer,
     MolarIdentityTransferSnapshotMismatch,
     MolarIdentityTransferMaterialNotInCatalog,
+    MolarIdentityTransferOverlapsMassProof,
     DuplicateMolarIdentityTransferPort,
     Quantity(QuantityError),
 }
@@ -813,6 +814,11 @@ pub fn verify_aggregate_feasible_set_with_molar_identity_transfers(
             transfer.material().material_version(),
         ).is_none() {
             return Err(AggregateFeasibleSetError::MolarIdentityTransferMaterialNotInCatalog);
+        }
+        if proof.input_bounds().iter().any(|(material, _)| material == transfer.material())
+            || proof.output_bounds().iter().any(|bound| bound.material() == transfer.material())
+        {
+            return Err(AggregateFeasibleSetError::MolarIdentityTransferOverlapsMassProof);
         }
         if !port_ids.insert(transfer.input_port_id().to_owned())
             || !port_ids.insert(transfer.output_port_id().to_owned())
