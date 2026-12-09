@@ -1964,3 +1964,11 @@ The proof-backed output lifecycle now reaches `SimulationRuntimeState` for exact
 Validation passed on code head `a3723abfe85e925ee893140a988acf5fd964560c`: Rust formatting, Clippy, all 476 Rust tests, and GUI typecheck/build. CI runs [48303992778](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48303992778) and [48304004152](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48304004152) passed.
 
 **Remaining limits:** this integration covers exact realized outputs from the current narrow BCC163 path. Still-uncertain output polytopes are not yet spendable runtime inventory. Other direct inventory mutation paths must be audited and routed through the correlated guard before claiming universal enforcement. Energy/cofactor/phase-volume effects and broader multi-input/output topologies remain open.
+
+## ARF-1 process-history snapshot persistence — 2026-12-09
+
+SimulationState now retains ordered ProcessExecution records with stable-ID duplicate rejection and controlled replacement after attempts/operation records are updated. SimulationSnapshot persists and restores that history; the snapshot schema is now v4. Regression coverage verifies snapshot recovery and duplicate-ID rejection.
+
+Exact code head: e87b7b7c7641531175ee1d83b2f9bf4c24a07d59. Exact-head CI run [48307326140](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48307326140) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+This closes process-history storage/recovery only. Migration of remaining production adaptive-operation call sites and the remaining generalization/runtime acceptance gates are still open; no M1 readiness claim is made.
