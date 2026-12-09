@@ -846,7 +846,7 @@ impl<S> VersionedState<S> {
         }
         if let Some(record) = transaction.aggregate_chemical_effect() {
             if record.definition_id() != transaction.definition_id().as_str()
-                || record.definition_version().to_string() != transaction.definition_version()
+                || format!("v{}", record.definition_version()) != transaction.definition_version()
             {
                 return Err(AtomicCommitError::TransactionStateReferenceMismatch);
             }
