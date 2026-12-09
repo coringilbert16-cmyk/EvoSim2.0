@@ -220,14 +220,13 @@ impl ExactDerivedAggregateComposition {
 /// retain this set as the common lineage object; the marginal bounds exposed
 /// by each projection are not independent allocation permissions.
 #[derive(Debug, Clone, PartialEq)]
-#[derive(Debug, Clone, PartialEq)]
 pub struct CorrelatedAggregateOutputSet {
     proof: AggregateFeasibleSetProof,
 }
 
-/// Persistent accounting state for withdrawals from one shared output set.
-/// The cumulative vector follows the exact ordering of `outputs()`; sibling
-/// marginal bounds are never exposed as independent spendable balances.
+/// Persistent accounting state for atomic consumption of one shared output set.
+/// Each accepted vector settles the complete sibling output allocation;
+/// marginal projections are never exposed as independent spendable balances.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CorrelatedAggregateOutputLedger {
     outputs: CorrelatedAggregateOutputSet,
@@ -451,10 +450,11 @@ impl CorrelatedAggregateOutputLedger {
     pub fn outputs(&self) -> &CorrelatedAggregateOutputSet { &self.outputs }
     pub fn withdrawn_mass_kg(&self) -> &[f64] { &self.withdrawn_mass_kg }
 
-    /// Stage one atomic multi-output withdrawal. The cumulative vector must
-    /// still identify a feasible source allocation. Rejection leaves this
-    /// ledger untouched; underdetermined mappings fail closed.
-    pub fn stage_joint_withdrawal(
+    /// Stage one atomic complete-set consumption. The cumulative vector must
+    /// identify a feasible allocation for every sibling output; a partial
+    /// single-projection consumption is rejected. Rejection leaves this ledger
+    /// untouched; underdetermined mappings fail closed.
+    pub fn stage_joint_consumption(
         &self,
         withdrawal_mass_kg: &[f64],
     ) -> Result<Self, AggregateFeasibleSetError> {
@@ -1658,7 +1658,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn correlated_output_ledger_stages_only_jointly_feasible_withdrawals() {
+    fn correlated_output_ledger_stages_only_complete_joint_consumption() {
         let catalog = catalog(vec![
             material_definition("source-a", "element-e"),
             material_definition("source-b", "element-e"),
@@ -1699,15 +1699,17 @@ pub(crate) mod tests {
         let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
         let ledger = CorrelatedAggregateOutputLedger::new(shared);
 
-        let first = ledger.stage_joint_withdrawal(&[4.0, 3.0]).unwrap();
-        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 3.0]);
+        let first = ledger.stage_joint_consumption(&[4.0, 6.0]).unwrap();
+        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 6.0]);
         assert_eq!(
-            first.stage_joint_withdrawal(&[3.0, 2.0]).unwrap_err(),
+            first.stage_joint_consumption(&[1.0, 1.0]).unwrap_err(),
             AggregateFeasibleSetError::InfeasibleJointComposition,
         );
-        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 3.0]);
-        let second = first.stage_joint_withdrawal(&[1.0, 2.0]).unwrap();
-        assert_eq!(second.withdrawn_mass_kg(), &[5.0, 5.0]);
+        assert_eq!(
+            ledger.stage_joint_consumption(&[4.0, 0.0]).unwrap_err(),
+            AggregateFeasibleSetError::InfeasibleJointComposition,
+        );
+        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 6.0]);
     }
 
 
