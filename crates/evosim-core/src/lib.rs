@@ -663,7 +663,7 @@ impl<P: Clone> SimulationState<P> {
         if !transaction.matches_aggregate_chemical_effect(&expected_record)
             || transaction.aggregate_partition().is_some()
             || transaction.bounded_pool_transfer().is_some()
-            || !transaction.phase_volume_effects().is_empty()
+            || !transaction.matches_aggregate_chemical_phase_volume_effects(&expected_record)
             || !transaction.conservation_accounting_references().iter().any(|reference|
                 reference == expected_record.proof_reference()
             )
@@ -712,11 +712,63 @@ impl<P: Clone> SimulationState<P> {
                 return Err(AggregateChemicalEffectCommitError::MissingCommitScope { domain, reference });
             }
         }
-        if transaction.state_changes().iter().any(|change|
-            matches!(change.domain(), StateChangeDomain::Energy | StateChangeDomain::PhaseVolume)
-        )
-        {
-            return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+        let mut side_effect_scopes: Vec<(CommitScopeDomain, String)> = Vec::new();
+        let expected_atp_state_change = if let Some(atp) = proposal.atp_effect() {
+            if atp.is_neutral() {
+                None
+            } else {
+                let (organism_id, sublocation) = atp.owner_ref().split_once('/')
+                    .ok_or(AggregateChemicalEffectCommitError::TransactionRecordMismatch)?;
+                if sublocation != "atp"
+                    || !transaction.state_changes().iter().any(|change|
+                        change.domain() == StateChangeDomain::Energy
+                            && change.reference() == atp.state_change_reference()
+                    )
+                {
+                    return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+                }
+                side_effect_scopes.push((CommitScopeDomain::Organism, organism_id.to_owned()));
+                Some(atp.state_change_reference())
+            }
+        } else {
+            None
+        };
+
+        let mut supported_phase_state_changes = Vec::new();
+        for effect in proposal.phase_volume_effects() {
+            side_effect_scopes.push((
+                CommitScopeDomain::Environment,
+                effect.patch_owner_ref().to_owned(),
+            ));
+            if let crate::transformation::TransformationPhaseVolumeDisposition::Supported {
+                state_change_reference, ..
+            } = effect.disposition()
+            {
+                if !transaction.state_changes().iter().any(|change|
+                    change.domain() == StateChangeDomain::PhaseVolume
+                        && change.reference() == state_change_reference
+                ) {
+                    return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+                }
+                supported_phase_state_changes.push(state_change_reference.as_str());
+            }
+        }
+        if transaction.state_changes().iter().any(|change| {
+            (change.domain() == StateChangeDomain::Energy
+                && expected_atp_state_change != Some(change.reference()))
+                || (change.domain() == StateChangeDomain::PhaseVolume
+                    && !supported_phase_state_changes.contains(&change.reference()))
+        }) {
+            return Err(AggregateChemicalEffectCommitError::TransactionRecordMismatch);
+        }
+        for (domain, reference) in side_effect_scopes {
+            if !transaction.commit_scope().iter().any(|scope|
+                scope.domain() == domain && scope.reference() == reference
+            ) {
+                return Err(AggregateChemicalEffectCommitError::MissingCommitScope {
+                    domain, reference,
+                });
+            }
         }
 
         let candidate = self.stage_aggregate_chemical_effect_candidate(effect)
@@ -2473,9 +2525,19 @@ mod tests {
             outputs,
             proposal.energy().clone(),
             proposal.cofactors().to_vec(),
-            proposal.phase_volume_effects().to_vec(),
+            vec![crate::transformation::TransformationPhaseVolumeEffect::explicit_no_effect(
+                "patch:0",
+                crate::transformation::TransformationPhaseVolumeCategory::Aqueous,
+                "evidence:aggregate-no-phase-volume-change",
+            ).unwrap()],
             proposal.feasible_set_evidence().clone(),
-        ).unwrap();
+        ).unwrap().with_atp_effect(crate::aggregate_chemistry::AggregateAtpEffect::new(
+            "organism:1/atp",
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.25).unwrap(),
+            "state:aggregate-atp-credit",
+            "evidence:aggregate-atp-credit",
+        ).unwrap());
         let effect = proposal.bind_feasible_set_proof(proof).unwrap();
         let resulting = SnapshotId::new("aggregate-chemical-commit-test:result:1").unwrap();
         let base_proposal = effect.proposal();
@@ -2511,7 +2573,7 @@ mod tests {
                 TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
                 "v1",
                 OperationRequestOrigin::External {
-                    context: "BCC162 full commit integration test".to_owned(),
+                    context: "BCC164 aggregate side-effect atomic commit integration test".to_owned(),
                 },
                 vec!["patch:0".to_owned(), "patch:1".to_owned()],
                 vec!["organism:1/R6".to_owned(), "organism:1/R7".to_owned()],
@@ -2559,6 +2621,7 @@ mod tests {
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-1").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-2").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-3").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::Energy, "state:aggregate-atp-credit").unwrap(),
                 ],
                 vec![
                     "proof:test".to_owned(),
@@ -2567,7 +2630,8 @@ mod tests {
                 resulting.as_str(),
                 "evidence:bcc162-commit-integration",
                 "order:bcc162-commit-integration",
-            ).unwrap().with_aggregate_chemical_effect(record);
+            ).unwrap().with_aggregate_chemical_effect(record)
+                .with_phase_volume_effects(effect.proposal().phase_volume_effects());
             (request, execution, transaction)
         };
 
@@ -2626,6 +2690,10 @@ mod tests {
         assert_eq!(execution.events().len(), 1);
         assert!(state.world().patches().iter().all(|patch| patch.material_inventories().is_empty()));
         let resources = state.runtime_state().organisms()[0].materials().resources();
+        assert_eq!(
+            resources.atp_reserve().amount(),
+            AmountOfSubstanceMol::new(0.25).unwrap(),
+        );
         let ResourcePoolContents::Mixed(product_pool) = resources
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
             panic!("product output should preserve the mixed-resolution R6 pool");
