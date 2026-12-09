@@ -41,7 +41,6 @@ impl SimulationRuntimeState {
         // they are staged below with the material inventory changes.
         if proposal.energy().consumed_joules().value() != 0.0
             || proposal.energy().produced_joules().value() != 0.0
-            || !proposal.cofactors().is_empty()
         {
             return Err(AggregateChemicalEffectStageError::UnsupportedSideEffects);
         }
@@ -231,9 +230,43 @@ impl SimulationRuntimeState {
             outputs: runtime_outputs,
         });
 
+        // Cofactors use the same typed material-owner adapter as principal
+        // material effects, but remain separately identified in the transaction
+        // record. Only exact quantities and explicit consumed/produced
+        // directions are executable; retained or interval-valued effects need
+        // a stronger inventory-presence/feasibility contract.
+        for cofactor in proposal.cofactors() {
+            let location = cofactor.accounting_location()
+                .ok_or(AggregateChemicalEffectStageError::UnsupportedSideEffects)?;
+            let _owner = candidate.resolve_transformation_owner(location, cofactor.owner_ref())
+                .map_err(|error| AggregateChemicalEffectStageError::OwnerResolution(
+                    AggregateChemicalEffectResolutionError::Owner(error),
+                ))?;
+            let quantity = cofactor.quantity();
+            if quantity.minimum() != quantity.maximum() {
+                return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
+            }
+            let credit = match cofactor.direction() {
+                crate::aggregate_chemistry::AggregateCofactorDirection::Consumed => false,
+                crate::aggregate_chemistry::AggregateCofactorDirection::Produced => true,
+                crate::aggregate_chemistry::AggregateCofactorDirection::Retained => {
+                    return Err(AggregateChemicalEffectStageError::UnsupportedSideEffects);
+                }
+            };
+            candidate.apply_transformation_material_effect(
+                location,
+                cofactor.owner_ref(),
+                cofactor.material().material_id(),
+                cofactor.material().material_version(),
+                quantity.minimum(),
+                credit,
+            )?;
+        }
+
         // Apply every declared phase-volume effect to the same isolated
         // candidate. A missing ledger, underflow, capacity violation or
-        // unresolved effect rejects the entire material + volume operation.
+        // unresolved effect rejects the entire material + cofactor + volume
+        // operation.
         candidate.stage_transformation_phase_volume_effects(
             proposal.phase_volume_effects(),
         )?;
