@@ -2272,9 +2272,12 @@ mod tests {
 
         let profile_id = ProfileId::new("profile:test").unwrap();
         let catalog = aggregate_fixtures::catalog(vec![
-            aggregate_fixtures::material_definition("source", "element-e"),
-            aggregate_fixtures::material_definition("product", "element-e"),
-            aggregate_fixtures::material_definition("coproduct", "element-e"),
+            aggregate_fixtures::material_definition("source-a", "element-e"),
+            aggregate_fixtures::material_definition("source-b", "element-e"),
+            aggregate_fixtures::material_definition("product-a", "element-e"),
+            aggregate_fixtures::material_definition("coproduct-a", "element-e"),
+            aggregate_fixtures::material_definition("product-b", "element-e"),
+            aggregate_fixtures::material_definition("coproduct-b", "element-e"),
         ]);
         let profile_definition = crate::aggregate_chemistry::AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
@@ -2311,11 +2314,18 @@ mod tests {
         let patch = Patch::new(
             PatchId::new("patch:0").unwrap(),
             PatchCoordinate::new(0, 0),
-            vec![MaterialInventoryEntry::new(
-                MaterialDefinitionId::new("source").unwrap(),
-                1,
-                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
-            ).unwrap()],
+            vec![
+                MaterialInventoryEntry::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1,
+                    MaterialQuantity::Mass(MassKg::new(0.4).unwrap()),
+                ).unwrap(),
+                MaterialInventoryEntry::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1,
+                    MaterialQuantity::Mass(MassKg::new(0.6).unwrap()),
+                ).unwrap(),
+            ],
             EnvironmentalConditions::new(
                 TemperatureKelvin::new(293.15).unwrap(),
                 PhValue::new(7.2).unwrap(),
@@ -2340,31 +2350,53 @@ mod tests {
 
         let composition = BoundedComposition::new(
             CompositionCharacterization::Complete,
-            vec![BoundedConstituentFraction::new(
-                MaterialDefinitionId::new("source").unwrap(),
-                1,
-                BoundedMassFraction::new(1.0, 1.0).unwrap(),
-            ).unwrap()],
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1,
+                    BoundedMassFraction::new(0.4, 0.4).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1,
+                    BoundedMassFraction::new(0.6, 0.6).unwrap(),
+                ).unwrap(),
+            ],
         ).unwrap();
         let pool = aggregate_fixtures::aggregate_pool_with_source(
             composition, &catalog, 1.0, basis.as_str(),
         );
-        let rule = AggregateConstituentTransformation::new(
-            aggregate_fixtures::reference("source"),
+        let rule_a = AggregateConstituentTransformation::new(
+            aggregate_fixtures::reference("source-a"),
             vec![
                 AggregateChemicalYield::new(
-                    aggregate_fixtures::reference("product"),
+                    aggregate_fixtures::reference("product-a"),
                     0.4,
                     AggregateOutputDisposition::Product,
                 ).unwrap(),
                 AggregateChemicalYield::new(
-                    aggregate_fixtures::reference("coproduct"),
+                    aggregate_fixtures::reference("coproduct-a"),
                     0.6,
                     AggregateOutputDisposition::Coproduct,
                 ).unwrap(),
             ],
         ).unwrap();
-        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
+        let rule_b = AggregateConstituentTransformation::new(
+            aggregate_fixtures::reference("source-b"),
+            vec![
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("product-b"),
+                    0.5,
+                    AggregateOutputDisposition::Product,
+                ).unwrap(),
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("coproduct-b"),
+                    0.5,
+                    AggregateOutputDisposition::Coproduct,
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule_a, rule_b]).unwrap();
         let proposal = aggregate_fixtures::proposal_from_proof(
             &proof,
             false,
@@ -2375,16 +2407,18 @@ mod tests {
             TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
         );
         let mut outputs = proposal.outputs().to_vec();
-        let second = outputs.get(1).expect("proof should expose coproduct output");
-        outputs[1] = AggregateChemicalOutput::new(
-            second.port_id(),
-            "organism:1/R7",
-            second.material().clone(),
-            second.quantity(),
-            second.disposition(),
-        ).unwrap().with_accounting_location(
-            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::StoredCarbohydrates),
-        );
+        for output_index in [1usize, 3usize] {
+            let sibling = outputs.get(output_index).expect("proof should expose each coproduct output");
+            outputs[output_index] = AggregateChemicalOutput::new(
+                sibling.port_id(),
+                "organism:1/R7",
+                sibling.material().clone(),
+                sibling.quantity(),
+                sibling.disposition(),
+            ).unwrap().with_accounting_location(
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::StoredCarbohydrates),
+            );
+        }
         let proposal = AggregateChemicalEffectProposal::new(
             proposal.definition().clone(),
             proposal.inputs().to_vec(),
@@ -2471,8 +2505,11 @@ mod tests {
                 basis.as_str(),
                 vec![
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "input-0").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "input-1").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-0").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-1").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-2").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-3").unwrap(),
                 ],
                 vec![
                     "proof:test".to_owned(),
@@ -2540,16 +2577,28 @@ mod tests {
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
             panic!("product output should be committed as identified inventory");
         };
-        assert_eq!(product_entries.len(), 1);
-        assert_eq!(product_entries[0].material_id().as_str(), "product");
-        assert_eq!(product_entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(0.4).unwrap()));
+        assert_eq!(product_entries.len(), 2);
+        assert_eq!(
+            product_entries.iter().find(|entry| entry.material_id().as_str() == "product-a").unwrap().quantity(),
+            MaterialQuantity::Mass(MassKg::new(0.16).unwrap()),
+        );
+        assert_eq!(
+            product_entries.iter().find(|entry| entry.material_id().as_str() == "product-b").unwrap().quantity(),
+            MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
+        );
         let ResourcePoolContents::Present(coproduct_entries) = resources
             .pool(InternalResourceType::StoredCarbohydrates).contents() else {
             panic!("coproduct output should be committed to its separately declared pool");
         };
-        assert_eq!(coproduct_entries.len(), 1);
-        assert_eq!(coproduct_entries[0].material_id().as_str(), "coproduct");
-        assert_eq!(coproduct_entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(0.6).unwrap()));
+        assert_eq!(coproduct_entries.len(), 2);
+        assert_eq!(
+            coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-a").unwrap().quantity(),
+            MaterialQuantity::Mass(MassKg::new(0.24).unwrap()),
+        );
+        assert_eq!(
+            coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-b").unwrap().quantity(),
+            MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
+        );
 
         // The runtime retains one shared ledger for both owner pools. A
         // partial withdrawal changes the exact pool balance and ledger
@@ -2572,17 +2621,13 @@ mod tests {
             ),
             Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
         ));
-        assert_eq!(
-            inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(),
-            0.4,
-        );
-        assert_eq!(
-            inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap(),
-            0.6,
-        );
+        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(), 0.16);
+        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap(), 0.24);
+        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 2).unwrap(), 0.3);
+        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 3).unwrap(), 0.3);
         inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.1).unwrap();
         assert!(
-            (inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.3).abs()
+            (inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.06).abs()
                 < 1.0e-12,
         );
         let withdrawn_resources = inventory_candidate.organisms()[0].materials().resources();
@@ -2590,12 +2635,15 @@ mod tests {
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
             panic!("partial withdrawal should preserve identified product inventory");
         };
-        let MaterialQuantity::Mass(withdrawn_mass) = withdrawn_product_entries[0].quantity() else {
+        assert_eq!(withdrawn_product_entries.len(), 2);
+        let withdrawn_first = withdrawn_product_entries.iter()
+            .find(|entry| entry.material_id().as_str() == "product-a").unwrap();
+        let MaterialQuantity::Mass(withdrawn_mass) = withdrawn_first.quantity() else {
             panic!("correlated product withdrawal must remain mass-basis");
         };
-        assert!((withdrawn_mass.value() - 0.3).abs() < 1.0e-12);
+        assert!((withdrawn_mass.value() - 0.06).abs() < 1.0e-12);
         let before_overdraw = inventory_candidate.clone();
-        assert!(inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.31).is_err());
+        assert!(inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.07).is_err());
         assert_eq!(inventory_candidate, before_overdraw);
     }
 
