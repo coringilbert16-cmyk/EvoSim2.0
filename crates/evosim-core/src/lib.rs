@@ -69,7 +69,7 @@ pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION: u32 = 1;
 /// Supported schema for persisted simulation-state snapshots. This version is independent
 /// of the environment-configuration schema retained inside a snapshot.
-pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 3;
+pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SimulationError {
@@ -80,6 +80,8 @@ pub enum SimulationError {
     AtomicCommit(String),
     AdaptiveResolutionPolicyNotConfigured,
     InvalidAdaptiveResolutionPolicy(ResolutionPolicyError),
+    DuplicateProcessExecutionId,
+    UnknownProcessExecutionId,
 }
 
 impl fmt::Display for SimulationError {
@@ -101,6 +103,8 @@ impl fmt::Display for SimulationError {
             Self::InvalidAdaptiveResolutionPolicy(error) => {
                 write!(f, "adaptive-resolution policy override is invalid: {error:?}")
             }
+            Self::DuplicateProcessExecutionId => f.write_str("process execution ID is already retained in this run"),
+            Self::UnknownProcessExecutionId => f.write_str("process execution ID is not retained in this run"),
         }
     }
 }
@@ -382,6 +386,40 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
         self.adaptive_resolution_policy
     }
 
+    pub fn process_execution_history(&self) -> &[execution::ProcessExecution] {
+        &self.process_execution_history
+    }
+
+    /// Retained process invocations for this run. The history is included in snapshots.
+    pub fn process_execution_history(&self) -> &[execution::ProcessExecution] {
+        &self.process_execution_history
+    }
+
+    /// Retain a new process invocation under its stable process-execution identity.
+    pub fn record_process_execution(
+        &mut self,
+        process: execution::ProcessExecution,
+    ) -> Result<(), SimulationError> {
+        if self.process_execution_history.iter().any(|existing| existing.id() == process.id()) {
+            return Err(SimulationError::DuplicateProcessExecutionId);
+        }
+        self.process_execution_history.push(process);
+        Ok(())
+    }
+
+    /// Replace a retained invocation after appending attempts or operation records.
+    pub fn update_process_execution(
+        &mut self,
+        process: execution::ProcessExecution,
+    ) -> Result<(), SimulationError> {
+        let Some(existing) = self.process_execution_history.iter_mut()
+            .find(|existing| existing.id() == process.id()) else {
+            return Err(SimulationError::UnknownProcessExecutionId);
+        };
+        *existing = process;
+        Ok(())
+    }
+
     /// Retain a state-level override that applies to every process in this run
     /// unless a process supplies a further narrowing override.
     pub fn with_state_resolution_policy_override(
@@ -403,6 +441,7 @@ pub struct SimulationState<P> {
     material_catalog: Option<MaterialCatalog>,
     adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
     state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
+    process_execution_history: Vec<execution::ProcessExecution>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -420,6 +459,7 @@ impl<P: Clone> SimulationState<P> {
             material_catalog: config.material_catalog,
             adaptive_resolution_policy: config.adaptive_resolution_policy,
             state_resolution_policy_override: config.state_resolution_policy_override,
+            process_execution_history: Vec::new(),
             runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
@@ -1673,6 +1713,7 @@ impl<P: Clone> SimulationState<P> {
             material_catalog: self.material_catalog.clone(),
             adaptive_resolution_policy: self.adaptive_resolution_policy,
             state_resolution_policy_override: self.state_resolution_policy_override,
+            process_execution_history: self.process_execution_history.clone(),
             runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
@@ -1724,6 +1765,7 @@ impl<P: Clone> SimulationState<P> {
             material_catalog: snapshot.material_catalog,
             adaptive_resolution_policy: snapshot.adaptive_resolution_policy,
             state_resolution_policy_override: snapshot.state_resolution_policy_override,
+            process_execution_history: snapshot.process_execution_history,
             runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
@@ -1740,6 +1782,7 @@ pub struct SimulationSnapshot<P> {
     material_catalog: Option<MaterialCatalog>,
     adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
     state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
+    process_execution_history: Vec<execution::ProcessExecution>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -2731,6 +2774,30 @@ mod tests {
             state.resolve_adaptive_resolution_policy(None),
             Err(SimulationError::AdaptiveResolutionPolicyNotConfigured),
         );
+    }
+
+    #[test]
+    fn process_execution_history_survives_snapshot_restore_and_rejects_duplicate_ids() {
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let config = SimulationConfig::new(
+            RunId::new("process-history-snapshot-test").unwrap(),
+            9,
+            &environment,
+        ).unwrap();
+        let mut state = SimulationState::initialize(config);
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("process:history-1").unwrap(),
+            identity::ProcessDefinitionId::new("process-definition:maintenance").unwrap(),
+            "v1",
+            identity::OrganismId::new("organism:history-test").unwrap(),
+        ).unwrap();
+        state.record_process_execution(process.clone()).unwrap();
+        assert_eq!(
+            state.record_process_execution(process.clone()),
+            Err(SimulationError::DuplicateProcessExecutionId),
+        );
+        let restored = SimulationState::restore(state.snapshot()).unwrap();
+        assert_eq!(restored.process_execution_history(), &[process]);
     }
 
 }
