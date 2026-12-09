@@ -1448,6 +1448,7 @@ impl SimulationRuntimeState {
         policy: AdaptiveResolutionPolicy,
         catalog: &crate::material::MaterialCatalog,
     ) -> Result<MassRefinementProposal, RuntimeStateError> {
+        self.ensure_pool_not_correlated(organism_id, resource_type)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
