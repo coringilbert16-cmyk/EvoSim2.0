@@ -291,10 +291,11 @@ impl SimulationRuntimeState {
 
     /// Stage a proof-bound aggregate chemical conversion into an isolated
     /// candidate runtime. This first executable slice is deliberately narrow:
-    /// exact profile/definition and material-catalog versions, a bijective
-    /// unit-yield proof, point-valued mass ports, neutral energy, no cofactor
-    /// or phase-volume effects, and one organism R-pool destination. Outputs
-    /// remain in a bounded pool with their joint proof-derived composition.
+    /// exact profile/definition and material-catalog versions, point-valued
+    /// mass allocations, neutral energy, no cofactor or phase-volume effects,
+    /// and one organism R-pool destination. Multiple sibling products can be
+    /// materialized together; the transaction retains their shared proof and
+    /// source-to-output mapping. Non-point output sets still fail closed.
     pub fn stage_verified_aggregate_chemical_effect(
         &mut self,
         effect: &VerifiedAggregateChemicalEffect,
@@ -342,18 +343,15 @@ impl SimulationRuntimeState {
         }) {
             return Err(AggregateChemicalEffectStageError::UnsupportedInputTopology);
         }
-        let derived = effect.proof().derive_exact_output_composition()?;
-        let output_pool = BoundedMixedResolutionPool::from_exact_derived_composition(&derived)
-            .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
-
         let source_total = effect.proof().source_total();
         if source_total.minimum() != source_total.maximum()
             || source_total.minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
             || effect.proof().source_composition().constituents().iter().any(|constituent| {
                 constituent.fraction().minimum() != constituent.fraction().maximum()
             })
-            || output_pool.allocations().iter().any(|allocation| {
-                allocation.quantity().minimum() != allocation.quantity().maximum()
+            || effect.proof().output_bounds().iter().any(|output| {
+                output.quantity().minimum() != output.quantity().maximum()
+                    || output.quantity().minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
             })
         {
             return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
@@ -411,9 +409,37 @@ impl SimulationRuntimeState {
             organism.organism_id().as_str() == organism_id
         ).ok_or(AggregateChemicalEffectStageError::Runtime(RuntimeStateError::OrganismNotFound))?;
         let organism = &candidate.organisms[organism_index];
+        // Exact point-valued sibling outputs can be materialized together as
+        // one identified inventory update. Their common proof and complete
+        // source-to-output mapping remain attached to the transaction record.
+        let current_pool = organism.materials().resources().pool(resource_type).contents();
+        let mut output_entries = match current_pool {
+            ResourcePoolContents::Present(entries) => entries.clone(),
+            ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
+            _ => return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology),
+        };
+        for output in effect.proof().output_bounds() {
+            let quantity = output.quantity().minimum();
+            if let Some(existing) = output_entries.iter_mut().find(|entry| {
+                entry.material_id() == output.material().material_id()
+                    && entry.material_version() == output.material().material_version()
+            }) {
+                let combined = existing.quantity().checked_add(quantity)
+                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+                *existing = MaterialInventoryEntry::new(
+                    existing.material_id().clone(), existing.material_version(), combined,
+                ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            } else {
+                output_entries.push(MaterialInventoryEntry::new(
+                    output.material().material_id().clone(),
+                    output.material().material_version(),
+                    quantity,
+                ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?);
+            }
+        }
         let next_resources = organism.materials().resources().with_pool_contents(
             resource_type,
-            ResourcePoolContents::Bounded(output_pool),
+            ResourcePoolContents::Present(output_entries),
         ).map_err(RuntimeStateError::from)?;
         let next_materials = organism.materials().with_resources(next_resources)
             .map_err(RuntimeStateError::from)?;
