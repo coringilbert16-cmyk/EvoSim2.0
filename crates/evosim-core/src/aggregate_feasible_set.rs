@@ -15,7 +15,7 @@ use crate::{
     identity::{CatalogVersionId, MaterialDefinitionId},
     material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
     organism::MaterialDefinitionReference,
-    quantity::{MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
+    quantity::{MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, BoundedConstituentFraction, CompositionEvidence},
 };
 
@@ -278,6 +278,217 @@ impl<'a> CorrelatedAggregateOutputProjection<'a> {
     }
 }
 
+
+/// Result of checking one exact vector of sibling output masses against the
+/// shared source feasible set. Underdetermined mappings fail closed: this
+/// API never guesses a source allocation when outputs do not identify one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum JointOutputAllocationStatus {
+    Feasible { source_total_kg: f64 },
+    Infeasible,
+    Underdetermined,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum LinearFeasibilitySolution {
+    Unique(Vec<f64>),
+    Inconsistent,
+    Underdetermined,
+}
+
+impl CorrelatedAggregateOutputSet {
+    /// Classify an exact output-mass vector in the same order as
+    /// `outputs()`. A feasible result is returned only when the output
+    /// mapping identifies one source-constituent allocation and a common
+    /// source total satisfying every fraction/remainder bound.
+    ///
+    /// This is intentionally conservative: rank-deficient mappings return
+    /// `Underdetermined` even if some feasible allocations may exist.
+    pub fn classify_joint_output_allocation(
+        &self,
+        output_masses_kg: &[f64],
+    ) -> Result<JointOutputAllocationStatus, AggregateFeasibleSetError> {
+        let source_constituents = self.proof.source_composition.constituents();
+        let source_count = source_constituents.len();
+        let output_count = self.proof.output_bounds.len();
+        if output_masses_kg.len() != output_count
+            || output_masses_kg.iter().any(|value| !value.is_finite() || *value < 0.0)
+            || output_count == 0
+            || source_count == 0
+        {
+            return Err(AggregateFeasibleSetError::InvalidJointOutputVector);
+        }
+
+        // Each row is one output projection; each column is one identified
+        // source constituent. All rows share the same absolute source masses.
+        let mut equations = Vec::with_capacity(output_count);
+        for (output_index, output) in self.proof.output_bounds.iter().enumerate() {
+            let mut row = Vec::with_capacity(source_count + 1);
+            for constituent in source_constituents {
+                let source = MaterialDefinitionReference::new(
+                    constituent.material_id().clone(),
+                    constituent.material_version(),
+                ).map_err(|_| AggregateFeasibleSetError::NotExactlyRepresentable)?;
+                let rule = self.proof.transformations.iter()
+                    .find(|candidate| candidate.source() == &source)
+                    .ok_or(AggregateFeasibleSetError::MissingConstituentRule)?;
+                let yield_value = rule.outputs().iter()
+                    .find(|candidate| {
+                        candidate.material() == &output.material
+                            && candidate.disposition() == output.disposition
+                    })
+                    .map_or(0.0, AggregateChemicalYield::mass_yield_per_unit_source);
+                row.push(yield_value);
+            }
+            row.push(output_masses_kg[output_index]);
+            equations.push(row);
+        }
+
+        let source_masses = match solve_unique_linear_system(equations, source_count) {
+            LinearFeasibilitySolution::Unique(values) => values,
+            LinearFeasibilitySolution::Inconsistent => {
+                return Ok(JointOutputAllocationStatus::Infeasible);
+            }
+            LinearFeasibilitySolution::Underdetermined => {
+                return Ok(JointOutputAllocationStatus::Underdetermined);
+            }
+        };
+
+        let source_minimum = mass_quantity_kg(self.proof.source_total.minimum())?;
+        let source_maximum = mass_quantity_kg(self.proof.source_total.maximum())?;
+        let mut feasible_total_minimum = source_minimum;
+        let mut feasible_total_maximum = source_maximum;
+        let mut known_source_mass = 0.0;
+
+        for (constituent, mass) in source_constituents.iter().zip(source_masses.iter()) {
+            if *mass < -FEASIBILITY_TOLERANCE {
+                return Ok(JointOutputAllocationStatus::Infeasible);
+            }
+            let mass = mass.max(0.0);
+            known_source_mass += mass;
+            let lower_fraction = constituent.fraction().minimum();
+            let upper_fraction = constituent.fraction().maximum();
+
+            if upper_fraction <= FEASIBILITY_TOLERANCE {
+                if mass > FEASIBILITY_TOLERANCE {
+                    return Ok(JointOutputAllocationStatus::Infeasible);
+                }
+            } else {
+                feasible_total_minimum = feasible_total_minimum.max(mass / upper_fraction);
+            }
+
+            if lower_fraction > FEASIBILITY_TOLERANCE {
+                feasible_total_maximum = feasible_total_maximum.min(mass / lower_fraction);
+            }
+        }
+
+        let unresolved = self.proof.source_composition.unresolved_remainder_fraction()
+            .map_err(|_| AggregateFeasibleSetError::InfeasibleJointComposition)?;
+        let unresolved_minimum = unresolved.minimum();
+        let unresolved_maximum = unresolved.maximum();
+
+        if known_source_mass <= FEASIBILITY_TOLERANCE {
+            if unresolved_minimum > 1.0 + FEASIBILITY_TOLERANCE
+                || unresolved_maximum < 1.0 - FEASIBILITY_TOLERANCE
+            {
+                return Ok(JointOutputAllocationStatus::Infeasible);
+            }
+        } else {
+            if unresolved_minimum >= 1.0 - FEASIBILITY_TOLERANCE {
+                return Ok(JointOutputAllocationStatus::Infeasible);
+            }
+            feasible_total_minimum = feasible_total_minimum.max(
+                known_source_mass / (1.0 - unresolved_minimum),
+            );
+            if unresolved_maximum < 1.0 - FEASIBILITY_TOLERANCE {
+                feasible_total_maximum = feasible_total_maximum.min(
+                    known_source_mass / (1.0 - unresolved_maximum),
+                );
+            }
+        }
+
+        if feasible_total_minimum.is_finite()
+            && feasible_total_maximum.is_finite()
+            && feasible_total_minimum <= feasible_total_maximum + FEASIBILITY_TOLERANCE
+        {
+            Ok(JointOutputAllocationStatus::Feasible {
+                source_total_kg: feasible_total_minimum,
+            })
+        } else {
+            Ok(JointOutputAllocationStatus::Infeasible)
+        }
+    }
+}
+
+fn mass_quantity_kg(quantity: MaterialQuantity) -> Result<f64, AggregateFeasibleSetError> {
+    match quantity {
+        MaterialQuantity::Mass(value) => Ok(value.value()),
+        _ => Err(AggregateFeasibleSetError::UnsupportedQuantityBasis),
+    }
+}
+
+/// Reduced-row-echelon elimination for a small exact-output system. A unique
+/// source allocation is required; rank deficiency is not treated as proof.
+fn solve_unique_linear_system(
+    mut rows: Vec<Vec<f64>>,
+    variable_count: usize,
+) -> LinearFeasibilitySolution {
+    let mut pivot_row = 0usize;
+    let mut pivot_columns = Vec::new();
+
+    for column in 0..variable_count {
+        let selected = (pivot_row..rows.len())
+            .max_by(|left, right| {
+                rows[*left][column].abs().partial_cmp(&rows[*right][column].abs())
+                    .unwrap_or(Ordering::Equal)
+            });
+        let Some(selected) = selected else { break };
+        if rows[selected][column].abs() <= FEASIBILITY_TOLERANCE {
+            continue;
+        }
+        rows.swap(pivot_row, selected);
+
+        let pivot = rows[pivot_row][column];
+        for entry in column..=variable_count {
+            rows[pivot_row][entry] /= pivot;
+        }
+
+        for row_index in 0..rows.len() {
+            if row_index == pivot_row { continue; }
+            let factor = rows[row_index][column];
+            if factor.abs() <= FEASIBILITY_TOLERANCE { continue; }
+            for entry in column..=variable_count {
+                rows[row_index][entry] -= factor * rows[pivot_row][entry];
+            }
+        }
+
+        pivot_columns.push(column);
+        pivot_row += 1;
+        if pivot_row == rows.len() { break; }
+    }
+
+    for row in &rows {
+        let coefficients_zero = row[..variable_count].iter()
+            .all(|value| value.abs() <= FEASIBILITY_TOLERANCE);
+        if coefficients_zero && row[variable_count].abs() > FEASIBILITY_TOLERANCE {
+            return LinearFeasibilitySolution::Inconsistent;
+        }
+    }
+
+    if pivot_columns.len() != variable_count {
+        return LinearFeasibilitySolution::Underdetermined;
+    }
+
+    let mut solution = vec![0.0; variable_count];
+    for (row_index, column) in pivot_columns.into_iter().enumerate() {
+        solution[column] = rows[row_index][variable_count];
+    }
+    if solution.iter().any(|value| !value.is_finite()) {
+        return LinearFeasibilitySolution::Inconsistent;
+    }
+    LinearFeasibilitySolution::Unique(solution)
+}
+
 /// Fail-closed reasons for rejecting an aggregate mapping.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AggregateFeasibleSetError {
@@ -296,6 +507,7 @@ pub enum AggregateFeasibleSetError {
     UnsupportedMaterialComposition,
     ElementalMassNotConserved,
     NotExactlyRepresentable,
+    InvalidJointOutputVector,
     Quantity(QuantityError),
 }
 
@@ -1220,6 +1432,104 @@ pub(crate) mod tests {
         assert_eq!(outputs[0].shared_source_proof(), outputs[1].shared_source_proof());
         assert_eq!(shared.source_proof().transformations().len(), 2);
         assert_eq!(shared.source_proof().source_composition().constituents().len(), 2);
+    }
+
+    #[test]
+    fn joint_output_vector_rejects_independently_maximized_sibling_outputs() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("output-a", "element-e"),
+            material_definition("output-b", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1, BoundedMassFraction::new(0.0, 1.0).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1, BoundedMassFraction::new(0.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let transformations = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Coproduct,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &transformations).unwrap();
+        let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
+
+        assert!(matches!(
+            shared.classify_joint_output_allocation(&[10.0, 10.0]).unwrap(),
+            JointOutputAllocationStatus::Infeasible,
+        ));
+        assert!(matches!(
+            shared.classify_joint_output_allocation(&[6.0, 4.0]).unwrap(),
+            JointOutputAllocationStatus::Feasible { source_total_kg }
+                if (source_total_kg - 10.0).abs() < 1.0e-9,
+        ));
+    }
+
+    #[test]
+    fn joint_output_vector_fails_closed_when_mapping_is_underdetermined() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("shared-output", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1, BoundedMassFraction::new(0.0, 1.0).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1, BoundedMassFraction::new(0.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let transformations = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("shared-output"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("shared-output"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &transformations).unwrap();
+        let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
+
+        assert_eq!(
+            shared.classify_joint_output_allocation(&[10.0]).unwrap(),
+            JointOutputAllocationStatus::Underdetermined,
+        );
     }
 
 }
