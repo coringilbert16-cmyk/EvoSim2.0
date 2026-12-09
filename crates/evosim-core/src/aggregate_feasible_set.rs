@@ -1191,7 +1191,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn exact_profile_authorized_aggregate_effect_stages_outputs_without_publishing_source()
+    fn exact_profile_authorized_aggregate_effect_stages_outputs_without_publishing_source() {
         let catalog = catalog(vec![
             material_definition("source", "element-e"),
             material_definition("product", "element-e"),
