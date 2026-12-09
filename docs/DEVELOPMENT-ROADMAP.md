@@ -1907,3 +1907,9 @@ Exact code head: 6208315a4ac25401c12205350f48cb2a381ca33c. Exact-head CI run [48
 Removed the unnecessary single-input-owner restriction from the verified aggregate runtime adapter. Proof binding still requires exactly one matching input port per proof input bound; each port is independently resolved and debited from its declared owner, and the commit coordinator requires all resolved owner scopes. The end-to-end regression now sources two constituents from separate environmental patches, transforms them into four sibling outputs across two organism R-pools, and commits the complete operation atomically.
 
 Exact code head: 96d0576e76033d9f08c0e11585062984e02fbced. Exact-head CI run [48309830013](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48309830013) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+## Correlated multi-output execution across mixed-resolution pools — 2026-12-09
+
+The end-to-end generalized multi-owner conversion regression now starts with mixed R6 and R7 pools containing pre-existing identified material plus unresolved mass remainders. A two-input/four-output conversion credits both mixed pools while preserving their pre-existing entries and unresolved remainders. Correlated withdrawals update the selected identified entry without changing the unresolved remainder, and direct coarsening of a pool containing registered correlated outputs is rejected through the adaptive guard.
+
+Exact code head: 12056f379d852df3890e548bac7d708ea30846d2. Exact-head CI run [48310252539](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48310252539) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
