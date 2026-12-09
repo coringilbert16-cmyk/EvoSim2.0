@@ -581,4 +581,41 @@ mod tests {
             crate::quantity::MaterialQuantityBasis::Mass);
         assert!(!proposal.is_runtime_executable());
     }
+    #[test]
+    fn aggregate_atp_effect_is_explicitly_owned_and_separate_from_joules() {
+        let effect = AggregateAtpEffect::new(
+            "organism:1/atp",
+            AmountOfSubstanceMol::new(0.25).unwrap(),
+            AmountOfSubstanceMol::new(0.05).unwrap(),
+            "state-change:atp:reaction-1",
+            "evidence:atp-per-extent",
+        ).unwrap();
+
+        assert_eq!(effect.owner_ref(), "organism:1/atp");
+        assert_eq!(effect.consumed().value(), 0.25);
+        assert_eq!(effect.produced().value(), 0.05);
+        assert_eq!(effect.state_change_reference(), "state-change:atp:reaction-1");
+        assert!(!effect.is_neutral());
+    }
+
+    #[test]
+    fn cofactor_effect_requires_an_explicit_accounting_location_for_runtime_recording() {
+        let effect = AggregateCofactorEffect::new(
+            "organism:1/cytosol",
+            material("material:cofactor"),
+            amount_interval(0.1, 0.1),
+            AggregateCofactorDirection::Consumed,
+            "evidence:cofactor-stoichiometry",
+        ).unwrap();
+
+        assert_eq!(effect.accounting_location(), None);
+        let located = effect.with_accounting_location(
+            TransformationAccountingLocation::OrganismCytosolicSolutes,
+        );
+        assert_eq!(
+            located.accounting_location(),
+            Some(TransformationAccountingLocation::OrganismCytosolicSolutes),
+        );
+    }
+
 }
