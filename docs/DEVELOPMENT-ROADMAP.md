@@ -1928,3 +1928,8 @@ Code head `2dbea22998593c0e1a12a7ac309e8aa24afe79ed` passed CI [48322211545](htt
 The aggregate proof-bound runtime candidate now stages exact ATP effects through the mol-ATP reserve, exact point-valued cofactor debits/credits through typed owner locations and pinned material definitions, and supported phase-volume effects through the checked patch-volume adapter. Transaction records retain full cofactor and phase-volume details and require matching MaterialInventory, Energy, and PhaseVolume state-change references. A connected regression verifies material, ATP, cofactor and phase-volume changes together on one candidate.
 
 **ARF-3 status remains partial.** Non-neutral physical joule effects remain blocked in the generic aggregate adapter because they require an explicit physical-energy owner contract; no ATP conversion is inferred. Interval-valued/retained cofactor semantics and uncertain correlated output-polytope inventory remain gated. M1 remains paused.
+
+
+### BCC165 — physical joule owner integration (2026-12-09)
+
+A typed `AggregatePhysicalEnergyEffect` binds owner, Energy state-change reference and evidence. A dedicated versioned aggregate commit path debits the organism's D3 gradient reserve only when the owner/profile/snapshot/evidence pins match and the proposal's consumed joules exactly equal work derived from the D3 gradient contract. Joule production, joule-to-ATP conversion and unowned physical energy remain rejected. The normal aggregate candidate API still fails closed for non-neutral joules. The energy debit commits atomically with material, ATP, cofactor and phase-volume effects. CI and end-to-end acceptance coverage are pending; ARF-3 remains partial.
