@@ -202,16 +202,12 @@ mod tests {
 }
 
 
-//! Exact mDAP species selected for the first profile's MurE substrate.
-//!
-//! The selected species is the meso-2,6-diaminopimelic-acid dizwitterion
-//! (ChEBI:57791; PubChem CID 1549101), formula C7H14N2O4 and net formal
-//! charge 0. PubChem/ChEBI identifies this dizwitterionic form as the major
-//! species at pH 7.3. This is an exact material identity, not a pH-distribution
-//! model or a biosynthetic route declaration.
-//!
-//! Evidence and scope are recorded in
-//! docs/research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md.
+// Exact candidate mDAP species for the first profile's MurE substrate.
+    // The meso-2,6-diaminopimelic-acid dizwitterion (ChEBI:57791; PubChem
+    // CID 1549101) has formula C7H14N2O4 and net formal charge 0. PubChem/
+    // ChEBI identifies it as the major species at pH 7.3. This pins a
+    // chemically exact candidate, not the profile pH or a biosynthetic route.
+    // Evidence: docs/research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md.
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct MesoDapChemicalSpecies {
@@ -230,8 +226,8 @@ impl MesoDapChemicalSpecies {
     pub const fn formal_charge(&self) -> i8 { self.formal_charge }
 }
 
-/// The profile-selected meso-DAP dizwitterion, distinct from LL-DAP and the
-/// meso-DAP dianion. The identity is pinned; no route or quantity is implied.
+/// The candidate meso-DAP dizwitterion, distinct from LL-DAP and the
+/// meso-DAP dianion. The identity is pinned; no profile pH, route or quantity is implied.
 pub fn meso_dap_chemical_species() -> MesoDapChemicalSpecies {
     let elemental_stoichiometry = [
         ("C", 7.0), ("H", 14.0), ("N", 2.0), ("O", 4.0),
@@ -276,7 +272,7 @@ mod meso_dap_tests {
     use super::*;
 
     #[test]
-    fn selected_meso_dap_species_pins_stereochemistry_formula_and_charge() {
+    fn candidate_meso_dap_species_pins_stereochemistry_formula_and_charge() {
         let species = meso_dap_chemical_species();
         assert_eq!(species.chebi_id(), "57791");
         assert_eq!(species.pubchem_cid(), "1549101");
