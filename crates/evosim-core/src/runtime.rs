@@ -581,6 +581,17 @@ impl SimulationRuntimeState {
         self.correlated_output_groups.len()
     }
 
+    pub fn correlated_output_remaining_mass_kg(
+        &self,
+        group_index: usize,
+        output_index: usize,
+    ) -> Result<f64, RuntimeStateError> {
+        let group = self.correlated_output_groups.get(group_index)
+            .ok_or(RuntimeStateError::CorrelatedOutputGroupNotFound)?;
+        group.ledger.remaining_mass_kg().get(output_index).copied()
+            .ok_or(RuntimeStateError::CorrelatedOutputIndexNotFound)
+    }
+
     /// Resolve every proof-bound aggregate material port to its declared
     /// owner class in this exact candidate runtime. This is deliberately
     /// read-only: inventory validation and staging remain separate steps.
@@ -1026,15 +1037,28 @@ impl SimulationRuntimeState {
         credit: bool,
         correlated_group: Option<usize>,
     ) -> Result<(), RuntimeStateError> {
-        if !credit && self.correlated_output_groups.iter().enumerate().any(|(group_index, group)| {
-            group.outputs.iter().any(|output| {
-                output.owner_ref == owner_ref
-                    && output.location == location
-                    && output.material_id == *material_id
-                    && output.material_version == material_version
-            }) && Some(group_index) != correlated_group
-        }) {
-            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
+        if !credit {
+            if let Some(group_index) = correlated_group {
+                let authorized = self.correlated_output_groups.get(group_index)
+                    .is_some_and(|group| group.outputs.iter().any(|output| {
+                        output.owner_ref == owner_ref
+                            && output.location == location
+                            && output.material_id == *material_id
+                            && output.material_version == material_version
+                    }));
+                if !authorized {
+                    return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
+                }
+            } else if self.correlated_output_groups.iter().any(|group| {
+                group.outputs.iter().any(|output| {
+                    output.owner_ref == owner_ref
+                        && output.location == location
+                        && output.material_id == *material_id
+                        && output.material_version == material_version
+                })
+            }) {
+                return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
+            }
         }
         match location {
             TransformationAccountingLocation::EnvironmentalMaterial
