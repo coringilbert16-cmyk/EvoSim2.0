@@ -2011,3 +2011,8 @@ Exact code head: 0967d065b9651d2849f1d24d03e02c82e4e9caaa. Exact-head CI run [48
 Code head `2dbea22998593c0e1a12a7ac309e8aa24afe79ed` passed CI [48322211545](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48322211545). The aggregate proof-bound candidate path now stages exact mol-ATP effects, point-valued cofactor inventory effects with explicit owners and pinned material definitions, and supported phase-volume effects on the same isolated candidate. Durable transaction records retain the detailed cofactor/phase-volume effects and require matching Energy/PhaseVolume state-change references.
 
 This is an implementation increment, not scientific approval of any biological coefficient. Non-neutral physical joule effects remain blocked until a supported physical-energy owner contract exists; ATP is not used as a joule substitute. Interval-valued/retained cofactor effects and uncertain output-polytope inventories remain gated. ARF-3 remains partial and M1 remains paused.
+
+
+### BCC165 — explicit physical energy ownership (2026-12-09)
+
+Physical joules are not treated as ATP. The only currently supported aggregate physical-energy debit is the organism-owned, profile/snapshot-pinned D3 gradient reserve. Aggregate proposals must carry an explicit owner, Energy state-change reference and evidence; the dedicated versioned commit path verifies exact D3-derived work and publishes the reserve debit atomically with the other effects. Joule production, generic energy owners and inferred conversions remain fail-closed. ARF-3 remains partial pending CI and broader acceptance; M1 remains paused.
