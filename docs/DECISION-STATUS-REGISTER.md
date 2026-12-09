@@ -2037,3 +2037,9 @@ Defer uncertain output-polytope runtime inventory, interval cofactor execution, 
 Existing tests already cover Glm species identity/catalog extension and structural profile transformation definitions/handoffs; existing D4/D5 mixed-R2 tests cover detailed identified processing alongside unresolved aggregate remainder. Glm transformations are intentionally not executable yet. Do not add Glm runtime execution as a prerequisite for D6 Gate 1. Defer ARF-5 runtime compatibility until a selected M1 route requires it.
 
 Resume M1 planning at D6 Gate 1 (BCC141): close the profile-owned mDAP exact ionic/speciation identity and finite supply dependency. BCC146 records possible biosynthesis routes but does not select a route or organism enzyme manifest. No route is inferred; D6 chemistry remains blocked pending that evidence-backed profile choice.
+
+## BCC168 — explicit unresolved peptidoglycan supply route (2026-12-09)
+
+The profile target-demand schema now represents `PeptidoglycanSupplyRoute` as a peptidoglycan-only, profile-versioned descriptor slot. It can be explicitly unresolved without a value. The regression keeps the approved mDAP chemotype while leaving exact material identity and supply route unresolved; the profile remains non-executable until the required slots are evidenced.
+
+PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed. No mDAP species, ionic form, supply route or organism enzyme manifest is selected by this change.
