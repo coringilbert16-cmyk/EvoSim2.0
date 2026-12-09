@@ -129,3 +129,29 @@ The code includes regression tests for exact identity/formula/charge metadata, e
 
 This closes the production material-identity representation gap for the four Glm reactions. It does not yet pin a profile intracellular pH/speciation model, instantiate the combined catalog in a production run configuration, add Glm transformation definitions, or establish finite source/coproduct routes. The module deliberately does not claim reaction execution.
 \n\n## BCC145 — mDAP chemotype selected for first M1 prokaryotic profile\n\nThe first profile's MurE diamino-acid branch is now user-approved as **meso-2,6-diaminopimelate (mDAP)**. This supersedes the undecided branch selection for this profile only; L-lysine remains a supported alternative for other profiles.\n\nThe identity register already distinguishes PubChem CID 1549101 (parent formula C7H14N2O4) from CID 5460329 (C7H12N2O4²−). Neither record alone settles the configured intracellular species. Before adding mDAP to a production catalog, pin the profile's ionic/speciation convention and exact material ID/version, then independently validate the chosen formula/charge and its reaction participants under the same convention.\n\n**Supply blocker:** no finite mDAP environmental acquisition or complete biosynthetic route is yet established. D-aspartate is not a substitute and must not satisfy MurE demand. MurE remains non-executable until both mDAP supply and the complete upstream UDP-MurNAc-tripeptide reaction context are closed. See [BCC145](BALANCED-CLOSURE-CYCLE-145-APPROVED-MDAP-PROKARYOTIC-PROFILE-DECISION.md).\n
+
+## BCC169 — exact candidate identity for the mDAP MurE substrate
+
+The exact stereochemical candidate for the first profile's approved mDAP chemotype is the **meso-2,6-diaminopimelic-acid dizwitterion**:
+
+- ChEBI: CHEBI:57791
+- PubChem: CID 1549101
+- IUPAC: (2S,6R)-2,6-bis(azaniumyl)heptanedioate
+- Formula: C7H14N2O4
+- Net formal charge: 0
+- InChIKey: GMKMEZVLHJARHF-SYDPRGILSA-N
+- PubChem SMILES: `C(C[C@H](C(=O)[O-])[NH3+])C[C@@H](C(=O)[O-])[NH3+]`
+
+PubChem's ChEBI-sourced annotation identifies this dizwitterionic species as the major form at pH 7.3. That makes it the strongest current candidate for a near-neutral cytosolic convention. A recent bacterial physicochemical-homeostasis review describes internal pH in many cell types as being maintained around 7.0–7.5. The project has **not** yet selected a numeric intracellular pH, so the species is recorded as an exact candidate rather than silently treating pH 7.3 as an approved profile setting.
+
+This candidate must not be conflated with:
+- meso-DAP(2−), ChEBI:30308 / PubChem CID 5460329, formula C7H12N2O4, charge −2;
+- LL-DAP, which is a distinct stereoisomer and an intermediate in some biosynthetic variants;
+- D-aspartate, which is not a diamino-acid substitute.
+
+The core now exposes a version-1 chemically defined material candidate, `material:chebi-57791-meso-dap-dizwitterion`, with the exact formula, charge, stereochemical name, ChEBI/PubChem identifiers and InChIKey. Catalog extension is explicit and versioned; duplicate identities are rejected. This adds the chemical identity only. It does not select the profile's pH, biosynthetic variant, enzyme inventory, finite precursor source or executable MurE route.
+
+Evidence:
+- PubChem CID 1549101 / ChEBI CHEBI:57791: https://pubchem.ncbi.nlm.nih.gov/compound/1549101
+- PubChem CID 5460329 / ChEBI CHEBI:30308: https://pubchem.ncbi.nlm.nih.gov/compound/5460329
+- Poolman (2023), *Physicochemical homeostasis in bacteria*: https://pmc.ncbi.nlm.nih.gov/articles/PMC10368375/
