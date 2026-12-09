@@ -252,6 +252,9 @@ impl D3GradientEnergyReserve {
                 D3ContractError::Quantity(error)
             }
         })?;
+        if remaining.value() <= 0.0 {
+            return Err(D3ContractError::GradientEnergyReserveDepleted);
+        }
         Ok(Self {
             organism_id: self.organism_id.clone(),
             profile_id: self.profile_id.clone(),
@@ -283,6 +286,7 @@ pub enum D3ContractError {
     GradientReserveEvidenceNotReady,
     GradientReserveEvidenceMismatch,
     GradientEnergyReserveInsufficient,
+    GradientEnergyReserveDepleted,
     Quantity(QuantityError),
 }
 impl std::fmt::Display for D3ContractError {
@@ -301,6 +305,7 @@ impl std::fmt::Display for D3ContractError {
             Self::GradientReserveEvidenceNotReady => f.write_str("D3 gradient-energy reserve requires approved/derived evidence with an explicit value"),
             Self::GradientReserveEvidenceMismatch => f.write_str("D3 gradient-energy reserve evidence must use joules and match the selected profile"),
             Self::GradientEnergyReserveInsufficient => f.write_str("D3 gradient-energy reserve cannot cover the export work while retaining a positive balance"),
+            Self::GradientEnergyReserveDepleted => f.write_str("D3 gradient-energy reserve debit must leave a positive balance"),
             Self::Quantity(error) => write!(f, "D3 electrochemical work quantity is invalid: {error}"),
         }
     }
@@ -431,12 +436,12 @@ mod tests {
         ).unwrap();
         assert_eq!(remaining.amount(), EnergyJoule::new(60.0).unwrap());
         assert_eq!(remaining.snapshot_id(), &next_snapshot);
-        let exhausted = reserve.debit_for_export(
-            EnergyJoule::new(100.0).unwrap(), next_snapshot.clone(),
-        ).unwrap();
-        assert_eq!(exhausted.amount(), EnergyJoule::new(0.0).unwrap());
         assert_eq!(
-            exhausted.debit_for_export(EnergyJoule::new(1.0).unwrap(), next_snapshot.clone()),
+            reserve.debit_for_export(EnergyJoule::new(100.0).unwrap(), next_snapshot.clone()),
+            Err(D3ContractError::GradientEnergyReserveDepleted),
+        );
+        assert_eq!(
+            reserve.debit_for_export(EnergyJoule::new(101.0).unwrap(), next_snapshot.clone()),
             Err(D3ContractError::GradientEnergyReserveInsufficient),
         );
         assert_eq!(
