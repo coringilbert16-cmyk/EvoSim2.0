@@ -1527,6 +1527,143 @@
         }
     }
 
+
+    #[test]
+    fn aggregate_d3_energy_commit_rejects_unlinked_proton_extent_without_mutation() {
+        use crate::aggregate_chemistry::{
+            AggregateConstituentTransformation, AggregateEnergyEffect, AggregatePhysicalEnergyEffect,
+            AggregateChemicalEffectDefinition, AggregateChemicalOperationKind, AggregateChemicalEffectProposal,
+            AggregateChemicalYield, AggregateOutputDisposition,
+        };
+        use crate::aggregate_feasible_set::tests::{
+            aggregate_pool, catalog, material_definition, proposal_from_proof, reference,
+        };
+        use crate::material::{CompositionCharacterization, BoundedComposition, BoundedConstituentFraction, BoundedMassFraction};
+        use crate::profile::{ProfileCatalog, ProfileDefinition};
+        use crate::identity::{CatalogVersionId, TransformationDefinitionId};
+        use crate::aggregate_feasible_set::verify_aggregate_feasible_set;
+
+        let material_catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("product-a", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![BoundedConstituentFraction::new(
+                MaterialDefinitionId::new("source-a").unwrap(),
+                1, BoundedMassFraction::new(1.0, 1.0).unwrap(),
+            ).unwrap()],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &material_catalog, 1.0);
+        let rule = AggregateConstituentTransformation::new(
+            reference("source-a"),
+            vec![AggregateChemicalYield::new(
+                reference("product-a"), 1.0, AggregateOutputDisposition::Product,
+            ).unwrap()],
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &material_catalog, &[rule]).unwrap();
+        let proposal = proposal_from_proof(
+            &proof, false, true, "patch:0",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            "patch:0", TransformationAccountingLocation::EnvironmentalMaterial,
+        ).with_energy_effect(AggregateEnergyEffect::new(
+            EnergyJoule::new(10.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
+            "evidence:d3-gradient-work",
+        ).unwrap()).with_physical_energy_effect(AggregatePhysicalEnergyEffect::new(
+            "organism:1/d3-gradient",
+            "change:aggregate-gradient-energy",
+            "evidence:d3-gradient-work",
+        ).unwrap());
+        let verified = proposal.bind_feasible_set_proof(proof).unwrap();
+
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let profile_definition = AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1, profile_id.clone(), AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let profile_catalog = ProfileCatalog::new(
+            CatalogVersionId::new("profile-catalog:d3-aggregate-test").unwrap(),
+            vec![ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_aggregate_chemical_effect_definitions(vec![profile_definition]).unwrap()],
+        ).unwrap();
+
+        let current = SnapshotId::new("snapshot:aggregate-d3-current").unwrap();
+        let next = SnapshotId::new("snapshot:aggregate-d3-next").unwrap();
+        let source = MaterialDefinitionId::new("source-a").unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![MaterialInventoryEntry::new(
+                source, 1, MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(), PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let world = World::new(
+            WorldId::new("world:aggregate-d3-test").unwrap(),
+            WorldGeometry::new(
+                LengthMetre::new(1.0).unwrap(), LengthMetre::new(2.0).unwrap(),
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+            ).unwrap(),
+            BoundaryCondition::Closed, vec![patch],
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(organism_with_d3_gradient_reserve_for_profile(
+            100.0, &current, profile_id.clone(),
+        )).unwrap();
+        let mut state = VersionedState::new(current.clone(), runtime);
+        let definition_id = TransformationDefinitionId::new("test.aggregate-conversion").unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new("request:aggregate-d3-coupling").unwrap(),
+            definition_id, "v1",
+            OperationRequestOrigin::External { context: "aggregate/D3 coupling regression".to_owned() },
+            vec!["patch:0".to_owned()], vec!["patch:0".to_owned()],
+        ).unwrap();
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:aggregate-d3-coupling").unwrap(),
+            request.id().clone(), None, current.as_str(),
+        ).unwrap();
+        let record = crate::transaction::AggregateChemicalEffectRecord::from_verified_effect(
+            &verified, 1,
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:aggregate-d3-coupling").unwrap(),
+            &request, &execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+            ],
+            current.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:aggregate-input").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:aggregate-output").unwrap(),
+                StateChangeReference::new(StateChangeDomain::Energy, "change:aggregate-gradient-energy").unwrap(),
+            ],
+            vec!["conservation:aggregate-d3-coupling".to_owned()],
+            next.as_str(), "evidence:aggregate-d3-coupling", "order:aggregate-d3-coupling",
+        ).unwrap().with_aggregate_chemical_effect(record);
+
+        let contract = d3_test_contract_for_profile(profile_id.clone(), ParameterStatus::Approved);
+        let gradient = d3_test_gradient_for_profile(&current, profile_id);
+        let before = state.clone();
+        let request_before = request.clone();
+        let execution_before = execution.clone();
+        assert_eq!(
+            state.commit_verified_aggregate_chemical_effect_with_d3_energy(
+                &current, next, &verified, &profile_catalog, 1, &material_catalog,
+                &OrganismId::new("organism:1").unwrap(), &contract, &gradient,
+                AmountOfSubstanceMol::new(0.5).unwrap(), &mut request, &mut execution, transaction,
+            ),
+            Err(AggregateChemicalEffectCommitError::PhysicalEnergyProtonCouplingMismatch),
+        );
+        assert_eq!(state, before);
+        assert_eq!(request, request_before);
+        assert_eq!(execution, execution_before);
+    }
+
     #[test]
     fn d3_gradient_debit_stages_with_material_candidate_and_rejects_insufficient_reserve() {
         let current = SnapshotId::new("snapshot:d3-runtime-current").unwrap();
