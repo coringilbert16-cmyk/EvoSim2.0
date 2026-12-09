@@ -2200,7 +2200,7 @@ mod tests {
     fn aggregate_chemical_effect_commit_is_end_to_end_stale_safe_and_failure_atomic() {
         use crate::{
             aggregate_chemistry::{
-                AggregateChemicalEffectProposal, AggregateEnergyEffect,
+                AggregateChemicalEffectProposal, AggregateChemicalOutput, AggregateEnergyEffect,
                 AggregateOutputDisposition,
             },
             aggregate_feasible_set::{
@@ -2234,6 +2234,7 @@ mod tests {
         let catalog = aggregate_fixtures::catalog(vec![
             aggregate_fixtures::material_definition("source", "element-e"),
             aggregate_fixtures::material_definition("product", "element-e"),
+            aggregate_fixtures::material_definition("coproduct", "element-e"),
         ]);
         let profile_definition = crate::aggregate_chemistry::AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
@@ -2310,11 +2311,18 @@ mod tests {
         );
         let rule = AggregateConstituentTransformation::new(
             aggregate_fixtures::reference("source"),
-            vec![AggregateChemicalYield::new(
-                aggregate_fixtures::reference("product"),
-                1.0,
-                AggregateOutputDisposition::Product,
-            ).unwrap()],
+            vec![
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("product"),
+                    0.4,
+                    AggregateOutputDisposition::Product,
+                ).unwrap(),
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("coproduct"),
+                    0.6,
+                    AggregateOutputDisposition::Coproduct,
+                ).unwrap(),
+            ],
         ).unwrap();
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
         let proposal = aggregate_fixtures::proposal_from_proof(
@@ -2326,6 +2334,26 @@ mod tests {
             "organism:1/R6",
             TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
         );
+        let mut outputs = proposal.outputs().to_vec();
+        let second = outputs.get(1).expect("proof should expose coproduct output");
+        outputs[1] = AggregateChemicalOutput::new(
+            second.port_id(),
+            "organism:1/R7",
+            second.material().clone(),
+            second.quantity(),
+            second.disposition(),
+        ).unwrap().with_accounting_location(
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::StoredCarbohydrates),
+        );
+        let proposal = AggregateChemicalEffectProposal::new(
+            proposal.definition().clone(),
+            proposal.inputs().to_vec(),
+            outputs,
+            proposal.energy().clone(),
+            proposal.cofactors().to_vec(),
+            proposal.phase_volume_effects().to_vec(),
+            proposal.feasible_set_evidence().clone(),
+        ).unwrap();
         let effect = proposal.bind_feasible_set_proof(proof).unwrap();
         let resulting = SnapshotId::new("aggregate-chemical-commit-test:result:1").unwrap();
         let base_proposal = effect.proposal();
@@ -2364,7 +2392,7 @@ mod tests {
                     context: "BCC162 full commit integration test".to_owned(),
                 },
                 vec!["patch:0".to_owned()],
-                vec!["organism:1/R6".to_owned()],
+                vec!["organism:1/R6".to_owned(), "organism:1/R7".to_owned()],
             ).unwrap();
             let execution = OperationExecution::new(
                 OperationExecutionId::new(execution_id).unwrap(),
@@ -2404,6 +2432,7 @@ mod tests {
                 vec![
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "input-0").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-0").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-1").unwrap(),
                 ],
                 vec![
                     "proof:test".to_owned(),
@@ -2466,14 +2495,21 @@ mod tests {
         assert_eq!(request.outcome_history(), &[OperationRequestOutcome::Committed]);
         assert_eq!(execution.events().len(), 1);
         assert!(state.world().patches()[0].material_inventories().is_empty());
-        let output = state.runtime_state().organisms()[0].materials().resources()
-            .pool(InternalResourceType::UsableCarbohydrates).contents();
-        let ResourcePoolContents::Present(entries) = output else {
-            panic!("point-valued aggregate output should be committed as identified inventory");
+        let resources = state.runtime_state().organisms()[0].materials().resources();
+        let ResourcePoolContents::Present(product_entries) = resources
+            .pool(InternalResourceType::UsableCarbohydrates).contents() else {
+            panic!("product output should be committed as identified inventory");
         };
-        assert_eq!(entries.len(), 1);
-        assert_eq!(entries[0].material_id().as_str(), "product");
-        assert_eq!(entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
+        assert_eq!(product_entries.len(), 1);
+        assert_eq!(product_entries[0].material_id().as_str(), "product");
+        assert_eq!(product_entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(0.4).unwrap()));
+        let ResourcePoolContents::Present(coproduct_entries) = resources
+            .pool(InternalResourceType::StoredCarbohydrates).contents() else {
+            panic!("coproduct output should be committed to its separately declared pool");
+        };
+        assert_eq!(coproduct_entries.len(), 1);
+        assert_eq!(coproduct_entries[0].material_id().as_str(), "coproduct");
+        assert_eq!(coproduct_entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(0.6).unwrap()));
     }
 
     #[test]
