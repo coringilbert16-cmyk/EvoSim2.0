@@ -177,3 +177,35 @@ The participant formulas and charges conserve atoms and net charge. The core now
 These are the canonical ionic participants of the curated reaction, not a declaration that they are the only species present at every pH. No profile pH is selected. This identity increment does not make LysC executable: finite L-aspartate source membership/stock, ATP bootstrap allocation, Mg/catalytic capability evidence, reaction transaction wiring and quantitative feasibility remain open.
 
 Evidence: RHEA:23776, https://www.rhea-db.org/rhea/23776.
+
+## BCC179 — exact Asd, DapA and DapB common-spine identities
+
+The next three reactions in the selected mDAP succinylase common spine now have exact participant identities, formulae and formal charges registered from Rhea/ChEBI. The proton participant reuses the existing Glm catalog definition `material:chebi-15378-proton`; it is not duplicated.
+
+| Participant | ChEBI | Formula | Formal charge | Material ID |
+|---|---:|---|---:|---|
+| NADPH | 57783 | C21H26N7O17P3 | −4 | `material:chebi-57783-nadph` |
+| L-aspartate 4-semialdehyde | 537519 | C4H7NO3 | 0 | `material:chebi-537519-l-aspartate-4-semialdehyde` |
+| phosphate | 43474 | HO4P | −2 | `material:chebi-43474-phosphate` |
+| NADP+ | 58349 | C21H25N7O17P3 | −3 | `material:chebi-58349-nadp-plus` |
+| pyruvate | 15361 | C3H3O3 | −1 | `material:chebi-15361-pyruvate` |
+| (2S,4S)-4-hydroxy-2,3,4,5-tetrahydrodipicolinate (HTPA) | 67139 | C7H7NO5 | −2 | `material:chebi-67139-htpa` |
+| water | 15377 | H2O | 0 | `material:chebi-15377-water` |
+| (S)-2,3,4,5-tetrahydrodipicolinate (THDPA) | 16845 | C7H7NO4 | −2 | `material:chebi-16845-s-tetrahydrodipicolinate` |
+
+The selected biological reaction directions are:
+
+1. **Asd / RHEA:24286:** 4-phospho-L-aspartate + NADPH + H+ → L-aspartate 4-semialdehyde + phosphate + NADP+.
+2. **DapA / RHEA:34171:** L-aspartate 4-semialdehyde + pyruvate → HTPA + H2O + H+.
+3. **DapB:** HTPA + NADPH + H+ → THDPA + NADP+ + H2O. RHEA:35331 displays the reverse direction; the biological reductase direction is selected from the DapB enzyme evidence and remains distinct from the database master orientation.
+
+Formula and formal-charge balance tests now cover all three directions. The core exposes the eight additional version-1 material definitions through an explicit catalog extension layered after the existing Glm and LysC identities. Duplicate identities are rejected.
+
+This closes participant identity and reaction-balance evidence only. It does not make the reactions executable, establish kinetics/capacity, supply NADPH regeneration, or create finite precursor stocks. No profile pH or intracellular speciation distribution is selected.
+
+Evidence:
+- RHEA:24286, aspartate-semialdehyde dehydrogenase: https://www.rhea-db.org/rhea/24286
+- RHEA:34171, 4-hydroxy-tetrahydrodipicolinate synthase: https://www.rhea-db.org/rhea/34171
+- RHEA:35331, 4-hydroxy-tetrahydrodipicolinate reductase: https://www.rhea-db.org/rhea/35331
+- UniProt DapB enzyme records supporting the NADPH-dependent reductase realization: https://www.uniprot.org/uniprot/O86836
+
