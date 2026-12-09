@@ -17,6 +17,7 @@ use crate::{
     organism::MaterialDefinitionReference,
     quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, BoundedConstituentFraction, CompositionEvidence},
+    transformation::TransformationAccountingLocation,
 };
 
 const CONSERVATION_TOLERANCE: f64 = 1.0e-9;
@@ -1004,7 +1005,7 @@ fn optimize_simplex(
 pub(crate) mod tests {
     use super::*;
     use crate::{
-        aggregate_chemistry::{AggregateAtpEffect, AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateCofactorDirection, AggregateCofactorEffect, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
+        aggregate_chemistry::{AggregateAtpEffect, AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateCofactorDirection, AggregateCofactorEffect, AggregateEnergyEffect, AggregateInputDisposition, AggregateOutputDisposition, AggregateFeasibleSetEvidence},
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialCatalog, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
         quantity::{AmountOfSubstanceMol, EnergyJoule, MassKg, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre},
@@ -1985,8 +1986,8 @@ pub(crate) mod tests {
             TransformationAccountingLocation::OrganismProductInventory,
         );
         let bound = proposal.bind_feasible_set_proof(proof.clone()).unwrap();
-        assert_eq!(bound.inputs().len(), proof.input_bounds().len() + 1);
-        assert_eq!(bound.outputs().len(), proof.output_bounds().len() + 1);
+        assert_eq!(bound.proposal().inputs().len(), proof.input_bounds().len() + 1);
+        assert_eq!(bound.proposal().outputs().len(), proof.output_bounds().len() + 1);
 
         let wrong_snapshot = AggregateMolarIdentityTransferEvidence::new(
             "proton-in",
