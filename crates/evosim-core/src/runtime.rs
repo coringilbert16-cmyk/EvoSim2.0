@@ -311,6 +311,10 @@ impl SimulationRuntimeState {
     }
 
 }
+
+
+/// Whether an organism currently has the exact D1 host as an intact,
+/// functional cytoplasmic membrane. This is a runtime prerequisite, not a
 /// substitute for the profile-pinned transport evidence evaluator.
 fn has_functional_d1_membrane_host(
     organism: &OrganismStateAggregate,
@@ -359,6 +363,7 @@ pub enum BoundedPoolPartitionCommitError {
     AtomicCommit(AtomicCommitError),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TransformationCommitError {
     RequestDefinitionMismatch,
     D3ContractNotExecutionReady,

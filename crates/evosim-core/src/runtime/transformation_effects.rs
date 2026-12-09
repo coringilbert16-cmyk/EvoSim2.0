@@ -2,6 +2,7 @@
 
 use super::*;
 
+impl SimulationRuntimeState {
     /// Stage a proof-bound aggregate chemical conversion into an isolated
     /// candidate runtime. This first executable slice is deliberately narrow:
     /// exact profile/definition and material-catalog versions, point-valued
@@ -1005,3 +1006,4 @@ use super::*;
             }
         }
     }
+}

@@ -2,6 +2,7 @@
 
 use super::*;
 
+impl SimulationRuntimeState {
     /// Stage an equal-quantity transfer from an explicitly aqueous local patch
     /// allocation into the organism's R6 pool. The organism must occupy the
     /// source patch, the complete phase partition must be present, and the
@@ -344,7 +345,4 @@ use super::*;
         })
     }
 }
-
-
-/// Whether an organism currently has the exact D1 host as an intact,
-/// functional cytoplasmic membrane. This is a runtime prerequisite, not a
+}

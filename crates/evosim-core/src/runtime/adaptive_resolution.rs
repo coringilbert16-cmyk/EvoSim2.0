@@ -2,6 +2,7 @@
 
 use super::*;
 
+impl SimulationRuntimeState {
     /// Refine an aggregate R-pool into a persistent bounded mixed-resolution
     /// owner. The proposal is derived from this exact candidate pool and is
     /// installed only after the complete organism owner validates.
@@ -232,3 +233,4 @@ use super::*;
         *self = staged;
         Ok(proposal)
     }
+}

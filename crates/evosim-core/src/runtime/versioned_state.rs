@@ -711,4 +711,3 @@ impl VersionedState<SimulationRuntimeState> {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
