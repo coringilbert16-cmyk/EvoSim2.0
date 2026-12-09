@@ -124,6 +124,7 @@ pub enum AggregateChemicalEffectStageError {
     NonPointMaterialQuantity,
     UnsupportedOutputTopology,
     UnsupportedOutputLocation,
+    CofactorMaterialNotInCatalog,
     NotExactlyRepresentable,
     OwnerResolution(AggregateChemicalEffectResolutionError),
     Runtime(RuntimeStateError),
