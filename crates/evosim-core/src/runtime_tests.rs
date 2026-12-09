@@ -1531,17 +1531,20 @@
     #[test]
     fn aggregate_d3_energy_commit_rejects_unlinked_proton_extent_without_mutation() {
         use crate::aggregate_chemistry::{
-            AggregateConstituentTransformation, AggregateEnergyEffect, AggregatePhysicalEnergyEffect,
-            AggregateChemicalEffectDefinition, AggregateChemicalOperationKind, AggregateChemicalEffectProposal,
-            AggregateChemicalYield, AggregateOutputDisposition,
+            AggregateEnergyEffect, AggregatePhysicalEnergyEffect,
+            AggregateChemicalEffectDefinition, AggregateChemicalOperationKind,
+            AggregateOutputDisposition,
+        };
+        use crate::aggregate_feasible_set::{
+            AggregateConstituentTransformation, AggregateChemicalYield, verify_aggregate_feasible_set,
         };
         use crate::aggregate_feasible_set::tests::{
             aggregate_pool, catalog, material_definition, proposal_from_proof, reference,
         };
-        use crate::material::{CompositionCharacterization, BoundedComposition, BoundedConstituentFraction, BoundedMassFraction};
+        use crate::material::CompositionCharacterization;
+        use crate::resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction};
         use crate::profile::{ProfileCatalog, ProfileDefinition};
         use crate::identity::{CatalogVersionId, TransformationDefinitionId};
-        use crate::aggregate_feasible_set::verify_aggregate_feasible_set;
 
         let material_catalog = catalog(vec![
             material_definition("source-a", "element-e"),
@@ -1567,7 +1570,7 @@
             TransformationAccountingLocation::EnvironmentalMaterial,
             "patch:0", TransformationAccountingLocation::EnvironmentalMaterial,
         ).with_energy_effect(AggregateEnergyEffect::new(
-            EnergyJoule::new(10.0).unwrap(), EnergyJoule::new(0.0).unwrap(),
+            crate::quantity::EnergyJoule::new(10.0).unwrap(), crate::quantity::EnergyJoule::new(0.0).unwrap(),
             "evidence:d3-gradient-work",
         ).unwrap()).with_physical_energy_effect(AggregatePhysicalEnergyEffect::new(
             "organism:1/d3-gradient",
