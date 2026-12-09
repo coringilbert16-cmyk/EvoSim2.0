@@ -1350,6 +1350,10 @@ pub(crate) mod tests {
         assert_eq!(transaction_record.source_to_output_mapping()[1].output_material_id(), "coproduct");
         assert_eq!(transaction_record.cofactor_effects().len(), 1);
         assert_eq!(transaction_record.cofactor_effects()[0].material_id(), "cofactor");
+        assert_eq!(
+            transaction_record.cofactor_effects()[0].state_change_reference(),
+            "state-change:aggregate-cofactor",
+        );
         assert_eq!(transaction_record.atp_owner_reference(), Some("organism:1/atp"));
         assert_eq!(transaction_record.atp_produced_mol(), Some(0.2));
         assert_eq!(transaction_record.phase_volume_effects().len(), 1);
