@@ -1,0 +1,68 @@
+# BCC171 — finite-source reconciliation for the approved mDAP succinylase route
+
+Date: 2026-12-09  
+Status: source audit completed; multiple required dependencies remain open  
+Scope: first M1 prokaryotic profile's `biosynthesis:mdap:succinylase:v1` route only
+
+## Decision boundary
+
+BCC170 selects the profile-owned succinylase route. This audit maps its required inputs against the existing M1 source and D1–D5 work. It does not create sources, promote synthetic test materials into production chemistry, or make any D6 reaction executable.
+
+The route requires the common LysC → Asd → DapA → DapB sequence and the DapD → succinyl-DAP aminotransferase → DapE → DapF branch. The aminotransferase is one functional role with DapC and ArgD as alternative realizations; neither both enzymes nor a named organism is implied.
+
+## Input-to-source reconciliation
+
+| Required input | Existing M1 evidence | Closure status |
+|---|---|---|
+| L-aspartate | BCC2 identifies environmental uptake or internal biosynthesis as candidates. BCC136 proves a RacD-like L-Asp → D-Asp processing mechanism only; it explicitly leaves actual M1 source membership, availability and production identity open. | **Open.** No production-pinned finite source or T0 allocation. |
+| ATP | BCC119 requires a positive explicit T0 ATP reserve. BCC123 demonstrates glucose → lactate + ATP in an integrated D1/D2 test, but its quantities and material chemistry are synthetic. | **Partial.** A reserve gate and mechanism test exist; no production-profile quantity or D6 route budget is established. |
+| NADPH | BCC2 identifies internally generated reducing equivalents as required and explicitly leaves the regeneration route open. | **Open.** No finite production route or NADPH/NADP+ pool integration is established. ATP is not a substitute. |
+| Pyruvate | BCC2 identifies glucose-derived central-carbon metabolism as a candidate source and names pyruvate as a required intermediate. BCC123's tested D1/D2 endpoint is lactate, not a production-pinned pyruvate supply. | **Open.** No exact production identity, finite allocation or route handoff is established. |
+| Succinyl-CoA | The approved route requires it at DapD. Existing source inventory identifies glucose-derived acetyl-CoA as a candidate but does not close a succinyl-CoA production route. | **Open.** No exact material, producer route, finite stock or regeneration path. |
+| L-glutamate | BCC130 approves an ATP-coupled GlnPQ-like acquisition direction. BCC137 connects D4 acquisition to D5 MurI conversion, but its source amount, material identity/speciation and ATP coefficient are synthetic test values. DapC/ArgD also consumes L-glutamate as its amino donor. | **Partial.** Mechanism-level acquisition exists; exact M1 stock/route and shared demand allocation across D5, D6 and R3 remain unresolved. |
+| Water | The M1 source inventory recognizes the environmental aqueous phase as the water source. BCC146 identifies water as a DapE participant. | **Source class identified.** Exact participant identity/speciation and finite phase/quantity binding must be pinned with the reaction catalog. |
+
+## Required coproduct accounting
+
+The selected sequence must retain all reaction coproducts in the same accounting system. At minimum, curate and assign destinations for CoA, 2-oxoglutarate, succinate, NADP+, ADP and phosphate where present in the exact reaction equations. These are not assumed to be automatically regenerated or harmless waste. Reuse is allowed only through an explicit finite producer/consumer route and ordinary transaction accounting.
+
+## Machinery requirements
+
+The profile needs functional machinery for LysC, Asd, DapA, DapB, DapD, one succinyl-DAP aminotransferase realization (DapC or ArgD), DapE and DapF. This is a functional-role list, not a claim that a particular genome or named organism has been selected. Exact profile capability definitions, catalytic state, capacity/response evidence and replacement support remain open.
+
+## Immediate implementation order
+
+1. Pin exact production material identities for the substrates, intermediates, products and coproducts using one consistent participant convention. Keep the mDAP dizwitterion as a candidate until the profile's pH/speciation convention is explicitly selected; do not silently set pH 7.3.
+2. Reconcile L-aspartate, ATP, NADPH, pyruvate, succinyl-CoA and L-glutamate against exact finite T0 stocks or enabled producer/acquisition routes. A missing source is a blocker, not a zero-cost or unlimited pool.
+3. Close and balance the earliest common-spine reaction (LysC) with its ATP/ADP accounting before implementing downstream steps. Continue sequentially; do not skip an intermediate.
+4. Add profile-pinned capability and transformation definitions only when their exact material participants, balances, source dependencies and coproduct destinations are closed.
+5. Verify each reaction with finite debit/credit, exact-version resolution, constituent conservation, cofactor/energy effects, stale-snapshot rejection and atomic rollback.
+
+Do not reopen D1–D5 or generalization/adaptive-resolution work. Reuse their verified contracts, but do not treat synthetic integration fixtures as production source inventories.
+
+## Existing project records
+
+- BCC2 — M1 source and precursor candidate inventory.
+- BCC119 — positive T0 ATP reserve gate.
+- BCC123 — integrated D1/D2 carbon-energy pathway.
+- BCC130 — approved M1 D4 source strategy.
+- BCC131–133 — demand-derived source-deficit accounting.
+- BCC136 — RacD aspartate processing vertical slice.
+- BCC137–138 — D4/D5 glutamate and glutamine acquisition vertical slices.
+- BCC141 — D6 precursor material/dependency closure audit.
+- BCC146 — mDAP biosynthesis dependency manifest.
+- BCC170 — approved first-profile succinylase route.
+
+## References
+
+- Hudson et al. (2008), DAP pathway variants and distribution: https://pmc.ncbi.nlm.nih.gov/articles/PMC2347407/
+- Rhea RHEA:23776, L-aspartate + ATP → 4-phospho-L-aspartate + ADP: https://www.rhea-db.org/rhea/23776
+- Rhea RHEA:24286, 4-phospho-L-aspartate + NADPH + H+ → L-aspartate 4-semialdehyde + phosphate + NADP+: https://www.rhea-db.org/rhea/24286
+- Rhea RHEA:11960, succinyl-DAP aminotransferase reaction: https://www.rhea-db.org/rhea/11960
+- Rhea RHEA:22608, N-succinyl-DAP hydrolysis: https://www.rhea-db.org/rhea/22608
+- Rhea RHEA:15393, LL-DAP ↔ meso-DAP epimerization: https://www.rhea-db.org/rhea/15393
+- UniProt/HAMAP DapD catalytic activity and Rhea RHEA:17325: https://hamap.expasy.org/rule/MF_00811
+
+## Acceptance boundary
+
+This audit establishes which inputs have existing mechanism-level support and which remain finite-source blockers. It does not close exact production chemistry, pH/speciation, source quantities, route flux, enzyme kinetics, executable D6 reactions, MurE or the complete D6-to-D7 pathway.
