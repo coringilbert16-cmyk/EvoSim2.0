@@ -369,6 +369,7 @@ pub struct AggregateChemicalCofactorRecord {
     accounting_location: TransformationAccountingLocation,
     direction: AggregateCofactorDirection,
     quantity: BoundedQuantitySnapshot,
+    state_change_reference: String,
     evidence_reference: String,
 }
 
@@ -384,6 +385,9 @@ impl AggregateChemicalCofactorRecord {
                 .ok_or(TransactionError::InvalidAggregateChemicalEffectRecord)?,
             direction: effect.direction(),
             quantity: BoundedQuantitySnapshot::from_interval(effect.quantity()),
+            state_change_reference: effect.state_change_reference()
+                .ok_or(TransactionError::InvalidAggregateChemicalEffectRecord)?
+                .to_owned(),
             evidence_reference: effect.evidence_reference().to_owned(),
         })
     }
@@ -396,6 +400,7 @@ impl AggregateChemicalCofactorRecord {
     }
     pub const fn direction(&self) -> AggregateCofactorDirection { self.direction }
     pub const fn quantity(&self) -> BoundedQuantitySnapshot { self.quantity }
+    pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
     pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
 }
 
@@ -911,6 +916,14 @@ impl<S> VersionedState<S> {
             if !transaction.state_changes().iter().any(|change| {
                 change.domain() == StateChangeDomain::Energy
                     && change.reference() == reference
+            }) {
+                return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
+            }
+        }
+        for effect in expected_record.cofactor_effects() {
+            if !transaction.state_changes().iter().any(|change| {
+                change.domain() == StateChangeDomain::MaterialInventory
+                    && change.reference() == effect.state_change_reference()
             }) {
                 return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
             }
