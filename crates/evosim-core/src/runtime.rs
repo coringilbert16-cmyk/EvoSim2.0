@@ -139,6 +139,7 @@ impl From<AggregateChemicalEffectResolutionError> for AggregateChemicalEffectSta
 pub enum AggregateChemicalEffectCommitError {
     MissingPhysicalEnergyOwner,
     PhysicalEnergyOwnerMismatch,
+    PhysicalEnergyProtonCouplingMismatch,
     PhysicalEnergyAmountMismatch,
     StaleSnapshot,
     Stage(AggregateChemicalEffectStageError),
