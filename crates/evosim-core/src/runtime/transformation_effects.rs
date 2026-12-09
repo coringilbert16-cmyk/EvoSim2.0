@@ -17,6 +17,31 @@ impl SimulationRuntimeState {
         profile_version: u32,
         material_catalog: &MaterialCatalog,
     ) -> Result<(), AggregateChemicalEffectStageError> {
+        self.stage_verified_aggregate_chemical_effect_inner(
+            effect, profile_catalog, profile_version, material_catalog, false,
+        )
+    }
+
+    pub(super) fn stage_verified_aggregate_chemical_effect_with_physical_energy(
+        &mut self,
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_catalog: &ProfileCatalog,
+        profile_version: u32,
+        material_catalog: &MaterialCatalog,
+    ) -> Result<(), AggregateChemicalEffectStageError> {
+        self.stage_verified_aggregate_chemical_effect_inner(
+            effect, profile_catalog, profile_version, material_catalog, true,
+        )
+    }
+
+    fn stage_verified_aggregate_chemical_effect_inner(
+        &mut self,
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_catalog: &ProfileCatalog,
+        profile_version: u32,
+        material_catalog: &MaterialCatalog,
+        allow_physical_energy: bool,
+    ) -> Result<(), AggregateChemicalEffectStageError> {
         let proposal = effect.proposal();
         let definition = proposal.definition();
 
@@ -35,12 +60,14 @@ impl SimulationRuntimeState {
         if definition.operation_kind() != AggregateChemicalOperationKind::ChemicalConversion {
             return Err(AggregateChemicalEffectStageError::UnsupportedOperationKind);
         }
-        // Physical joule effects and cofactors still require their own
-        // explicit runtime owner contracts. Phase-volume effects already have
-        // a typed patch owner, evidence contract and checked candidate adapter;
-        // they are staged below with the material inventory changes.
-        if proposal.energy().consumed_joules().value() != 0.0
-            || proposal.energy().produced_joules().value() != 0.0
+        // Physical joules are admitted only through the dedicated commit
+        // path that debits the profile/snapshot-pinned D3 reserve. Production
+        // is not supported by that finite reserve adapter.
+        if (proposal.energy().consumed_joules().value() != 0.0
+            || proposal.energy().produced_joules().value() != 0.0)
+            && (!allow_physical_energy
+                || proposal.physical_energy_effect().is_none()
+                || proposal.energy().produced_joules().value() != 0.0)
         {
             return Err(AggregateChemicalEffectStageError::UnsupportedSideEffects);
         }
