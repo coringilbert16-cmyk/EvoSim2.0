@@ -133,3 +133,64 @@ This approval fixes the source strategy and reserve-sizing rule; it does **not**
 - finite ATP regeneration and its handoff condition.
 
 LysC remains non-executable until its L-aspartate source, ATP allocation and Mg/catalytic capability evidence are all pinned. Do not set pH, invent stocks or quantities, or reopen D1–D5/generalization work.
+
+
+## BCC175 — environmental dissolved L-aspartate evidence and D4 compatibility
+
+Research follow-up to the approved BCC174 environmental-uptake decision.
+
+### Environmental evidence
+
+Freshwater studies support dissolved free aspartate as a plausible, biologically used environmental amino-acid source:
+
+- Krempaska et al. (2021) measured dissolved free amino acids in the upper epilimnion of Lake Zurich over 14 campaigns. Aspartate was among the consistently important dissolved free amino acids and was disproportionately represented in local high-DFAA samples. Across three tracer campaigns, reported aspartate averaged about 2 nM and reached 12–18 nM in peak samples. The study also found strong centimetre-to-metre scale heterogeneity and cautions against extrapolating its surface-layer observations to the whole water column.
+- Horňák et al. (2016) measured total dissolved free amino acids in Lake Zurich at 30–330 nM and found that amino-acid composition varied spatially; aspartate contributed materially to that compositional variability.
+
+These observations establish plausibility and useful scale context, not a universal freshwater concentration or an approved M1 numeric value. They come from specific Lake Zurich sampling periods and conditions. The existing freshwater dataset register also does not approve a representative DFAA estimator or concentration baseline.
+
+### M1 source representation
+
+For the first profile, represent the selected source as **free dissolved L-aspartate in the patch aqueous inventory**, using the exact registered identity material:chebi-29991-l-aspartate, version 1. It belongs to R2 after acquisition. Source presence, free aqueous availability, transport capability and internal ownership remain separate facts.
+
+The evidence supports allowing patch-to-patch variation and localized availability rather than assuming a uniform, unlimited dissolved amino-acid pool. The observed low-nanomolar values are candidates for profile calibration only; no concentration, patch volume, source amount, uptake rate or hotspot frequency is selected by this research note.
+
+### Existing D4 boundary reused
+
+The existing D4AqueousSourceMatch already:
+- matches only the exact material ID/version in the patch aqueous-phase inventory;
+- excludes non-aqueous phase stock from available uptake;
+- caps the match at both finite source stock and derived demand;
+- retains unmet demand explicitly; and
+- authorizes only a positive acquisition amount within the matched source bound.
+
+This remains a source-inventory authorization, not a transport law or committed transfer. The D4 module explicitly leaves free fraction, activity, transporter compatibility, uptake kinetics and energy coupling as separate evidence gates. BCC175 adds no special L-aspartate transport mechanism and does not convert the existing RacD processing test into uptake evidence.
+
+### Implementation disposition
+
+A focused regression now exercises the existing D4 matcher with the exact L-aspartate catalog identity, a finite aqueous amount, additional non-aqueous stock and a different aqueous material. It verifies that only the exact L-aspartate aqueous amount is matched and that unmet demand remains explicit.
+
+Still required before L-aspartate uptake can execute:
+- an approved first-profile concentration/stock and patch-volume binding;
+- a profile-owned amino-acid acquisition capability accepting the exact L-aspartate identity;
+- its supported transport response and energy-coupling evidence; and
+- the atomic patch-debit/R2-credit transaction integration.
+
+### References
+
+- Krempaska, N. et al. (2021), *Spatial microheterogeneity and selective microbial consumption of dissolved free amino acids in an oligomesotrophic lake*, Limnology and Oceanography 66(10):3728–3739. https://doi.org/10.1002/lno.11912
+- Horňák, K. et al. (2016), *High-throughput determination of dissolved free amino acids in unconcentrated freshwater by ion-pairing liquid chromatography and mass spectrometry*, Journal of Chromatography A 1440:85–93. https://doi.org/10.1016/j.chroma.2016.02.045
+
+
+## BCC176 — T0 ATP reserve boundary reconciled to the approved D1/D2 contract
+
+The quantitative reserve must follow the **currently approved operation effects**, not a more detailed glycolysis model that M1 has not selected.
+
+- D1 whole-glucose acquisition has an explicit direct ATP delta of zero.
+- The current D2 abstract homolactic conversion consumes zero ATP and credits the approved net +2 ATP per glucose-equivalent extent. This is the narrow approved MVS boundary, not a complete biochemical glycolysis ledger.
+- Therefore, do not add an assumed gross 2-ATP investment debit to D2 or require T0 ATP to fund that unmodeled debit. BCC99 explicitly leaves the complete D2 biochemical co-input/cofactor/redox boundary open and forbids expanding the abstract net-yield rule into an assumed full biochemical ledger.
+- The initial reserve must cover the maximum cumulative ATP deficit of required operations that actually occur **before the first successful D2 ATP credit**, plus the declared safety margin and positive-reserve gate. Count only explicit, profile-pinned ATP debits and credits in that sequence. An unknown required debit remains a blocker; it is not zero.
+- ATP-consuming operations that can validly occur after D2 has begun producing ATP are budgeted against the same growing finite ATP reserve at their execution time. They do not need to be prepaid at T0 unless the dependency order requires them before the first D2 credit.
+
+This keeps the startup reserve sufficient without arbitrarily inflating it or double-counting ATP investment that is absent from the approved D2 abstraction. If a future profile deliberately replaces the abstract D2 operation with a full biochemical reaction, its gross ATP investment and generation must be separately sourced, balanced and approved before the reserve calculation changes.
+
+References: BCC30 §4; BCC119; BCC123; BCC99 §§3–4. The D1/D2 synthetic integration quantities remain test-only and are not production reserve values.
