@@ -1940,3 +1940,15 @@ A typed `AggregatePhysicalEnergyEffect` binds owner, Energy state-change referen
 D3 gradient reserve debits now require a strictly positive remainder; exact depletion is distinct from overdraw and fails without mutation. The aggregate/D3 commit gate additionally requires an exact consumed proton input on the proposal, matching the D3 contract's material ID/version, organism cytosol owner, and molar extent used for the physical work calculation. Failure-atomic regression coverage confirms unlinked conversions cannot debit D3 energy or publish state/request/execution history.
 
 The current aggregate feasible-set proof remains mass-basis and therefore cannot yet prove the required molar proton port. A successful aggregate+D3 commit remains intentionally unavailable until the proof model can carry that exact molar port (or an equally strong coupled proof certificate). No molecular-weight or mass/mole conversion is inferred. CI passed [48328823320](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48328823320). ARF-3 remains partial.
+
+## Superseding checkpoint — 2026-12-09: generalized accounting merged
+
+PR #38 (BCC162), PR #50 (BCC164), and PR #53 (BCC167) are merged into `implementation/step-0-foundation`. Final merge commit: `b3c0ac347257f782297985aa6ff64cfb60acc716`. Post-merge CI [48351442779](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48351442779) passed.
+
+The combined aggregate + D3 path now has a successful end-to-end commit regression. Its exact catalog-pinned molar proton identity transfer is represented separately from the mass-basis aggregate proof; no cross-basis conversion is inferred. Material, D3 energy and supported side effects publish atomically.
+
+**ARF-1 correction:** process history is persisted in snapshot schema v4; public adaptive candidate APIs resolve run → state → process policy; low-level refinement/coarsening mutation and candidate APIs are crate-private. A source audit of all 38 Rust files found no production adaptive-operation call sites outside the API implementation; direct low-level calls are tests/internal implementation. No production call-site migration is currently required. New callers must use the policy-enforced SimulationState APIs.
+
+**Remaining scope:** uncertain correlated-output runtime inventories and interval-valued cofactor execution remain unsupported, but are deferred unless a concrete M1 pathway requires them. Amount-basis refinement is proposal-only; count-basis execution remains fail-closed. Do not implement universal conversions.
+
+**M1 sequence:** D1–D3 mixed-R6 is validated; D4/D5 mixed-R2 migration is recorded in issue #14; D6–D8 remain. The only pre-M1 compatibility gate retained is a focused aggregate/detailed Glm coexistence test. Population-scale benchmarks are deferred. After Glm compatibility and status synchronization, resume D6 Gate 1 (BCC141), closing the profile-owned PG target and precursor/dependency manifest before D6 chemistry.
