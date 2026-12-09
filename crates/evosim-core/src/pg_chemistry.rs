@@ -317,6 +317,65 @@ pub fn extend_material_catalog_with_dap_lys_c_magnesium_candidate(
     MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
 }
 
+
+
+/// Exact additional participant identities for the Asd → DapA → DapB common-spine steps.
+/// Proton is deliberately reused from the Glm catalog's existing ChEBI:15378 entry;
+/// this extension does not create a second definition for the same material.
+pub fn dap_asd_dapa_dapb_chemical_species() -> Vec<DapCommonSpineChemicalSpecies> {
+    vec![
+        dap_common_spine_species(
+            "material:chebi-57783-nadph", "NADPH", "57783", "C21H26N7O17P3", -4,
+            &[("C",21.0),("H",26.0),("N",7.0),("O",17.0),("P",3.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-537519-l-aspartate-4-semialdehyde",
+            "L-aspartate 4-semialdehyde", "537519", "C4H7NO3", 0,
+            &[("C",4.0),("H",7.0),("N",1.0),("O",3.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-43474-phosphate", "phosphate", "43474", "HO4P", -2,
+            &[("H",1.0),("O",4.0),("P",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-58349-nadp-plus", "NADP+", "58349", "C21H25N7O17P3", -3,
+            &[("C",21.0),("H",25.0),("N",7.0),("O",17.0),("P",3.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-15361-pyruvate", "pyruvate", "15361", "C3H3O3", -1,
+            &[("C",3.0),("H",3.0),("O",3.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-67139-htpa", "(2S,4S)-4-hydroxy-2,3,4,5-tetrahydrodipicolinate",
+            "67139", "C7H7NO5", -2,
+            &[("C",7.0),("H",7.0),("N",1.0),("O",5.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-15377-water", "water", "15377", "H2O", 0,
+            &[("H",2.0),("O",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-16845-s-tetrahydrodipicolinate",
+            "(S)-2,3,4,5-tetrahydrodipicolinate", "16845", "C7H7NO4", -2,
+            &[("C",7.0),("H",7.0),("N",1.0),("O",4.0)],
+        ),
+    ]
+}
+
+/// Extend a catalog that already contains the Glm and LysC participant identities.
+/// The common proton definition is reused from the Glm catalog; all newly added
+/// identities are version 1 and conflicting definitions are rejected.
+pub fn extend_material_catalog_with_dap_asd_dapa_dapb(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.extend(
+        dap_asd_dapa_dapb_chemical_species().into_iter().map(|species| species.material),
+    );
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -557,5 +616,134 @@ mod tests {
             Err(MaterialCatalogError::DuplicateDefinition { .. }),
         ));
     }
+
+    fn formula_totals(entries: &[(&str, i8)]) -> (std::collections::BTreeMap<String, i32>, i32) {
+        let mut atoms = std::collections::BTreeMap::new();
+        let mut charge = 0;
+        for (formula, formal_charge) in entries {
+            charge += i32::from(*formal_charge);
+            let mut element = String::new();
+            let mut count = String::new();
+            let flush = |element: &mut String, count: &mut String,
+                         atoms: &mut std::collections::BTreeMap<String, i32>| {
+                if !element.is_empty() {
+                    let amount = if count.is_empty() { 1 } else { count.parse::<i32>().unwrap() };
+                    *atoms.entry(element.clone()).or_insert(0) += amount;
+                    element.clear();
+                    count.clear();
+                }
+            };
+            for ch in formula.chars() {
+                if ch.is_ascii_uppercase() {
+                    flush(&mut element, &mut count, &mut atoms);
+                    element.push(ch);
+                } else if ch.is_ascii_lowercase() {
+                    element.push(ch);
+                } else if ch.is_ascii_digit() {
+                    count.push(ch);
+                }
+            }
+            flush(&mut element, &mut count, &mut atoms);
+        }
+        (atoms, charge)
+    }
+
+    #[test]
+    fn asd_dapa_and_dapb_species_pin_exact_rhea_identities() {
+        let species = dap_asd_dapa_dapb_chemical_species();
+        assert_eq!(species.len(), 8);
+        let by_chebi = |id: &str| species.iter().find(|entry| entry.chebi_id() == id).unwrap();
+        assert_eq!(by_chebi("57783").formula(), "C21H26N7O17P3");
+        assert_eq!(by_chebi("57783").formal_charge(), -4);
+        assert_eq!(by_chebi("537519").formula(), "C4H7NO3");
+        assert_eq!(by_chebi("537519").formal_charge(), 0);
+        assert_eq!(by_chebi("43474").formula(), "HO4P");
+        assert_eq!(by_chebi("43474").formal_charge(), -2);
+        assert_eq!(by_chebi("58349").formula(), "C21H25N7O17P3");
+        assert_eq!(by_chebi("58349").formal_charge(), -3);
+        assert_eq!(by_chebi("15361").formula(), "C3H3O3");
+        assert_eq!(by_chebi("15361").formal_charge(), -1);
+        assert_eq!(by_chebi("67139").formula(), "C7H7NO5");
+        assert_eq!(by_chebi("67139").formal_charge(), -2);
+        assert_eq!(by_chebi("15377").formula(), "H2O");
+        assert_eq!(by_chebi("15377").formal_charge(), 0);
+        assert_eq!(by_chebi("16845").formula(), "C7H7NO4");
+        assert_eq!(by_chebi("16845").formal_charge(), -2);
+        for entry in &species {
+            assert_eq!(entry.material().version(), 1);
+            let Some(MaterialComposition::ChemicallyDefined(composition)) =
+                entry.material().composition() else {
+                    panic!("common-spine participants must have chemically defined identities");
+                };
+            assert!(composition.identity().contains(&format!("ChEBI:{}", entry.chebi_id())));
+            assert!(composition.identity().contains(&format!("formula={}", entry.formula())));
+            assert!(composition.identity().contains(&format!("formal_charge={}", entry.formal_charge())));
+        }
+    }
+
+    #[test]
+    fn asd_dapa_and_dapb_reaction_participants_balance_formula_and_charge() {
+        let asd_reactants = formula_totals(&[
+            ("C4H6NO7P", -2), ("C21H26N7O17P3", -4), ("H", 1),
+        ]);
+        let asd_products = formula_totals(&[
+            ("C4H7NO3", 0), ("HO4P", -2), ("C21H25N7O17P3", -3),
+        ]);
+        assert_eq!(asd_reactants, asd_products);
+
+        let dapa_reactants = formula_totals(&[("C4H7NO3", 0), ("C3H3O3", -1)]);
+        let dapa_products = formula_totals(&[("C7H7NO5", -2), ("H2O", 0), ("H", 1)]);
+        assert_eq!(dapa_reactants, dapa_products);
+
+        let dapb_reactants = formula_totals(&[
+            ("C7H7NO5", -2), ("C21H26N7O17P3", -4), ("H", 1),
+        ]);
+        let dapb_products = formula_totals(&[
+            ("C7H7NO4", -2), ("C21H25N7O17P3", -3), ("H2O", 0),
+        ]);
+        assert_eq!(dapb_reactants, dapb_products);
+    }
+
+    #[test]
+    fn asd_dapa_dapb_catalog_extension_is_versioned_and_rejects_duplicates() {
+        let glm = glm_material_catalog().unwrap();
+        let lys_c = extend_material_catalog_with_dap_lys_c(
+            &glm, CatalogVersionId::new("catalog:glm-lys-c-v1").unwrap(),
+        ).unwrap();
+        let combined = extend_material_catalog_with_dap_asd_dapa_dapb(
+            &lys_c, CatalogVersionId::new("catalog:glm-dap-common-spine-v1").unwrap(),
+        ).unwrap();
+        assert_eq!(glm.definitions().len(), 12);
+        assert_eq!(lys_c.definitions().len(), 16);
+        assert_eq!(combined.definitions().len(), 24);
+        for id in [
+            "material:chebi-57783-nadph",
+            "material:chebi-537519-l-aspartate-4-semialdehyde",
+            "material:chebi-43474-phosphate",
+            "material:chebi-58349-nadp-plus",
+            "material:chebi-15361-pyruvate",
+            "material:chebi-67139-htpa",
+            "material:chebi-15377-water",
+            "material:chebi-16845-s-tetrahydrodipicolinate",
+        ] {
+            assert!(combined.resolve_definition(&MaterialDefinitionId::new(id).unwrap(), 1).is_some());
+            assert!(combined.resolve_definition(&MaterialDefinitionId::new(id).unwrap(), 2).is_none());
+        }
+
+        let conflict = dap_asd_dapa_dapb_chemical_species().into_iter().next().unwrap().material;
+        let conflicting_base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:base-with-nadph").unwrap(),
+            vec![conflict],
+            Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_dap_asd_dapa_dapb(
+                &conflicting_base,
+                CatalogVersionId::new("catalog:duplicate-nadph").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
+
 
 }
