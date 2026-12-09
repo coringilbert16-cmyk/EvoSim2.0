@@ -83,3 +83,14 @@ The implementation adds a distinct profile-versioned target-demand parameter:
 This is deliberately separate from `PeptidoglycanSupplyRoute`: route selection and enzyme cofactor realization are independent profile decisions. The new slot is explicit, evidence-bearing, and unresolved until supplied by a profile declaration. A regression verifies an approved NADPH value is retained by the profile declaration.
 
 The selected biological reaction direction is HTPA + NADPH + H+ → THDPA + NADP+ + H2O. RHEA:35331's master equation is displayed in the reverse orientation; reviewed UniProt DapB annotations identify the reductive conversion of HTPA to THDPA and list the NADP(H)-dependent reaction. NADPH regeneration remains an open finite-source dependency.
+
+
+## BCC173 — first common-spine reaction identity pinned
+
+RHEA:23776 supplies exact participants for the first common-spine step, LysC:
+
+`L-aspartate + ATP → 4-phospho-L-aspartate + ADP`
+
+The core now defines the exact ChEBI species (L-aspartate CHEBI:29991, ATP CHEBI:30616, 4-phospho-L-aspartate CHEBI:57535, ADP CHEBI:456216) with formulas, formal charges and elemental stoichiometry, plus explicit versioned catalog extension and duplicate rejection tests.
+
+This does not yet permit execution. The production profile still lacks a finite L-aspartate source/stock and a quantitative ATP budget for this route. The canonical Rhea participant species are pinned without selecting a cytosolic pH. Next: close the finite input allocations and profile capability evidence before wiring the LysC transaction.
