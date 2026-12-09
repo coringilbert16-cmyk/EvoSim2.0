@@ -135,3 +135,17 @@ Reaction references:
 - DapA: RHEA:34171 — https://www.rhea-db.org/rhea/34171
 - DapB NADP(H)-dependent: RHEA:35331 — https://www.rhea-db.org/rhea/35331
 - DapB NAD(H)-dependent alternative: RHEA:35323 — https://www.rhea-db.org/rhea/35323
+
+
+### BCC171 — explicit first-profile DapB cofactor selection
+
+The first profile now separately pins the DapB cofactor realization in the profile-versioned target-demand declaration:
+
+- Parameter: `pg:mdap:dapb-cofactor`
+- Kind: `PeptidoglycanDapBCofactor`
+- Approved value: `cofactor:nadph`
+- Evidence reference: RHEA:35331, used in the biological reductase direction HTPA + NADPH + H+ → THDPA + NADP+ + H2O.
+
+This is a profile-owned machinery realization, separate from the succinylase route variant. It does not establish a finite NADPH regeneration source or pool quantity. NADPH remains a finite dependency that must be supplied and accounted for. The NADH-dependent alternative remains available for other profiles; it is not selected for this one.
+
+The Rhea reaction page presents its master equation in the opposite orientation; the selected DapB enzyme activity is the reductive HTPA-to-THDPA direction. See https://www.rhea-db.org/rhea/35331 and reviewed UniProt DapB catalytic annotations at https://www.uniprot.org/uniprot/P58209.
