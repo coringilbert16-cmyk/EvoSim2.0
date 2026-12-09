@@ -245,16 +245,14 @@ impl D3GradientEnergyReserve {
         work: EnergyJoule,
         resulting_snapshot: SnapshotId,
     ) -> Result<Self, D3ContractError> {
-        let remaining = self.amount.checked_sub(work).map_err(|error| {
-            if error == QuantityError::Negative {
-                D3ContractError::GradientEnergyReserveInsufficient
-            } else {
-                D3ContractError::Quantity(error)
-            }
-        })?;
-        if remaining.value() <= 0.0 {
+        if work.value() > self.amount.value() {
+            return Err(D3ContractError::GradientEnergyReserveInsufficient);
+        }
+        if work.value() == self.amount.value() {
             return Err(D3ContractError::GradientEnergyReserveDepleted);
         }
+        let remaining = self.amount.checked_sub(work)
+            .map_err(D3ContractError::Quantity)?;
         Ok(Self {
             organism_id: self.organism_id.clone(),
             profile_id: self.profile_id.clone(),
