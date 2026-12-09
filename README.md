@@ -10,7 +10,7 @@ The live developmental specification and decision board is maintained in [tldraw
 
 ## Development roadmap
 
-The milestone plan and master checklist are maintained in [docs/DEVELOPMENT-ROADMAP.md](docs/DEVELOPMENT-ROADMAP.md). Each task must link to its governing decision ID, board card, repository contract, implementation and verification evidence. Completed tasks are marked only after implementation, verification and cross-reference reconciliation. The current active milestone is Step 0.1 — Executable software foundation.
+The milestone plan and master checklist are maintained in [docs/DEVELOPMENT-ROADMAP.md](docs/DEVELOPMENT-ROADMAP.md). Each task must link to its governing decision ID, board card, repository contract, implementation and verification evidence. Completed tasks are marked only after implementation, verification and cross-reference reconciliation. Current active implementation scope and acceptance gates are maintained in the Development Roadmap and Adaptive-Resolution Foundation Plan; do not infer completion from historical milestone labels.
 
 ## Project traceability
 
@@ -64,6 +64,4 @@ pip install -e ".[dev]"
 
 ## Current implementation status
 
-Step 0.1 establishes the repository/toolchain foundation and executable primitives: typed persistent identifiers and SI quantities; versioned material identity and inventory entries; a finite axial-hex world with six edge-neighbors; twelve distinct organism headings; independent Cartesian position and explicit patch footprints with occupancy/path-sample validation; and typed, versioned environment configuration/run identity with provenance. These are foundation contracts, not a complete simulation. Full material/energy ledgers, environmental redistribution, physical movement execution, biological transformations and organism state, reproduction, and evolutionary processes are not implemented yet.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the software boundaries and design constraints.
+The Rust core now includes the adaptive-resolution foundation and D1/D2/D3 mixed-resolution integration, typed resource ownership and bounded transfers, generalized transformation evaluation, and atomic runtime staging. The BCC162 aggregate chemical-effect work adds a typed contract for correlated multi-output effects and the currently supported point-valued mass execution path. These are substantial simulation-engine foundations, not a claim that M1 is complete or that every uncertain output, energy/cofactor effect, or side-effect topology is supported. Use the [Development Roadmap](docs/DEVELOPMENT-ROADMAP.md) and [Adaptive-Resolution Foundation Plan](docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md) for current acceptance gates and verified status.
