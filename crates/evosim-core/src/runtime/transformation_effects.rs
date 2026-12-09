@@ -236,6 +236,12 @@ impl SimulationRuntimeState {
         // directions are executable; retained or interval-valued effects need
         // a stronger inventory-presence/feasibility contract.
         for cofactor in proposal.cofactors() {
+            if material_catalog.resolve_definition(
+                cofactor.material().material_id(),
+                cofactor.material().material_version(),
+            ).is_none() {
+                return Err(AggregateChemicalEffectStageError::CofactorMaterialNotInCatalog);
+            }
             let location = cofactor.accounting_location()
                 .ok_or(AggregateChemicalEffectStageError::UnsupportedSideEffects)?;
             let _owner = candidate.resolve_transformation_owner(location, cofactor.owner_ref())
