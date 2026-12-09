@@ -2043,3 +2043,8 @@ Resume M1 planning at D6 Gate 1 (BCC141): close the profile-owned mDAP exact ion
 The profile target-demand schema now represents `PeptidoglycanSupplyRoute` as a peptidoglycan-only, profile-versioned descriptor slot. It can be explicitly unresolved without a value. The regression keeps the approved mDAP chemotype while leaving exact material identity and supply route unresolved; the profile remains non-executable until the required slots are evidenced.
 
 PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed. No mDAP species, ionic form, supply route or organism enzyme manifest is selected by this change.
+
+
+### BCC169 — exact mDAP material candidate (2026-12-09)
+
+The approved first-profile mDAP chemotype now has a version-1 production material candidate for the meso-2,6-diaminopimelic-acid dizwitterion (ChEBI:57791; PubChem CID 1549101; formula C7H14N2O4; net formal charge 0; (2S,6R); InChIKey GMKMEZVLHJARHF-SYDPRGILSA-N). It is the major species at pH 7.3 according to PubChem's ChEBI-sourced annotation. Since the profile has not pinned a numeric intracellular pH, the candidate is not yet treated as an approved profile species convention. PR #55 merged as 09e88b3f7fea71f813f99c0a3da1186e4e482dfa; CI 48360662151 passed. The finite mDAP supply route and profile machinery remain open; no D6 reaction is executable.
