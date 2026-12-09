@@ -883,12 +883,12 @@ fn optimize_simplex(
 pub(crate) mod tests {
     use super::*;
     use crate::{
-        aggregate_chemistry::{AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
+        aggregate_chemistry::{AggregateAtpEffect, AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateCofactorDirection, AggregateCofactorEffect, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialCatalog, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
-        quantity::{EnergyJoule, MassKg, MaterialQuantity},
-        transformation::TransformationAccountingLocation,
-        environment::{BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, World, WorldGeometry, WorldOrigin},
+        quantity::{AmountOfSubstanceMol, EnergyJoule, MassKg, MaterialQuantity, VolumeCubicMetre},
+        transformation::{TransformationAccountingLocation, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeEffect},
+        environment::{BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, PatchPhaseVolumes, World, WorldGeometry, WorldOrigin},
         identity::{PatchId, WorldId},
         quantity::{LengthMetre, PhValue, PressurePascal, TemperatureKelvin},
         runtime::{AggregateChemicalEffectResolutionError, SimulationRuntimeState, TransformationOwnerResolutionError},
@@ -1276,6 +1276,7 @@ pub(crate) mod tests {
             material_definition("source", "element-e"),
             material_definition("product", "element-e"),
             material_definition("coproduct", "element-e"),
+            material_definition("cofactor", "element-e"),
         ]);
         let composition = BoundedComposition::new(
             CompositionCharacterization::Complete,
@@ -1304,7 +1305,36 @@ pub(crate) mod tests {
             TransformationAccountingLocation::EnvironmentalMaterial,
             "organism:1/R6",
             TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
-        );
+        ).with_atp_effect(AggregateAtpEffect::new(
+            "organism:1/atp",
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+            AmountOfSubstanceMol::new(0.2).unwrap(),
+            "state-change:aggregate-atp",
+            "evidence:aggregate-atp",
+        ).unwrap()).with_cofactor_effect(
+            AggregateCofactorEffect::new(
+                "organism:1/acquired",
+                reference("cofactor"),
+                crate::quantity::MaterialQuantityInterval::new(
+                    MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+                    MaterialQuantity::Mass(MassKg::new(0.1).unwrap()),
+                ).unwrap(),
+                AggregateCofactorDirection::Produced,
+                "evidence:aggregate-cofactor",
+            ).unwrap().with_accounting_location(
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+            ),
+        ).with_phase_volume_effects(vec![
+            TransformationPhaseVolumeEffect::supported(
+                "patch:0",
+                TransformationPhaseVolumeCategory::Aqueous,
+                TransformationPhaseVolumeDirection::Increase,
+                VolumeCubicMetre::new(0.01).unwrap(),
+                "state-change:aggregate-phase-volume",
+                "synthetic test volume basis",
+                "synthetic test evidence",
+            ).unwrap(),
+        ]);
         let verified = proposal.bind_feasible_set_proof(proof).unwrap();
         let transaction_record = crate::transaction::AggregateChemicalEffectRecord::from_verified_effect(
             &verified, 1,
@@ -1318,6 +1348,11 @@ pub(crate) mod tests {
         assert_eq!(transaction_record.source_to_output_mapping().len(), 2);
         assert_eq!(transaction_record.source_to_output_mapping()[0].output_material_id(), "product");
         assert_eq!(transaction_record.source_to_output_mapping()[1].output_material_id(), "coproduct");
+        assert_eq!(transaction_record.cofactor_effects().len(), 1);
+        assert_eq!(transaction_record.cofactor_effects()[0].material_id(), "cofactor");
+        assert_eq!(transaction_record.atp_owner_reference(), Some("organism:1/atp"));
+        assert_eq!(transaction_record.atp_produced_mol(), Some(0.2));
+        assert_eq!(transaction_record.phase_volume_effects().len(), 1);
 
         let profile_id = ProfileId::new("profile:test").unwrap();
         let profile_definition = AggregateChemicalEffectDefinition::new(
@@ -1343,7 +1378,13 @@ pub(crate) mod tests {
                 PhValue::new(7.0).unwrap(),
                 Some(PressurePascal::new(101_325.0).unwrap()),
             ),
-        ).unwrap();
+        ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(0.2).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            VolumeCubicMetre::new(0.05).unwrap(),
+            VolumeCubicMetre::new(0.1).unwrap(),
+            Some(VolumeCubicMetre::new(0.2).unwrap()),
+        ).unwrap());
         let world = World::new(
             WorldId::new("world:aggregate-stage-test").unwrap(),
             WorldGeometry::new(
@@ -1377,6 +1418,18 @@ pub(crate) mod tests {
         assert_eq!(mass_value(output_entries[0].quantity()), 0.4);
         assert_eq!(output_entries[1].material_id().as_str(), "coproduct");
         assert_eq!(mass_value(output_entries[1].quantity()), 0.6);
+
+        let organism_after = &candidate.organisms()[0];
+        assert_eq!(organism_after.materials().resources().atp_reserve().amount().value(), 0.2);
+        let acquired = organism_after.materials().acquired_material().contents();
+        let crate::organism::AcquiredMaterialContents::Present(acquired_entries) = acquired else {
+            panic!("cofactor production must update the acquired-material owner");
+        };
+        assert!(acquired_entries.iter().any(|entry| {
+            entry.material_id().as_str() == "cofactor"
+                && mass_value(entry.quantity()) == 0.1
+        }));
+        assert!((candidate.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 0.21).abs() < 1.0e-9);
     }
 
     #[test]
