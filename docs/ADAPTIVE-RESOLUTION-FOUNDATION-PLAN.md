@@ -1047,3 +1047,12 @@ Added `CorrelatedAggregateOutputSet` and borrowed `CorrelatedAggregateOutputProj
 A regression uses two source constituents constrained by one complete simplex. Each output has a 10 kg marginal maximum although the source total is 10 kg; the test verifies both projections share the exact same source proof and that the marginal maxima cannot be interpreted as two independently available 10 kg pools. Exact code commit: `037e79cce659997221dbe70d3cdf25ff5f21accc`. CI run [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued at this checkpoint; do not record it as passed until completion.
 
 **Scope remains intentionally incomplete:** this increment retains shared lineage but does not yet provide a general joint-output allocation/feasibility query, materialize sibling runtime pools, or authorize execution. Next: add a joint-output feasibility operation over the shared source simplex and test explicit infeasible output vectors before any runtime integration.
+
+
+### BCC163 implementation increment 2 — conservative joint-output vector check
+
+Added `classify_joint_output_allocation` to the shared correlated output set. It constructs the output-by-source yield matrix from the retained proof, solves only full-column-rank systems, and checks the recovered source constituent masses against the common source-total interval, constituent fraction bounds and coupled unresolved-remainder bounds. A requested vector is classified as feasible, infeasible, or underdetermined. Rank-deficient mappings return `Underdetermined`; the verifier does not guess among possible source allocations.
+
+Tests cover rejection of two independently maximized 10 kg outputs from one 10 kg source, acceptance of a jointly feasible 6 kg + 4 kg vector, and fail-closed handling of a rank-deficient mapping. Code commit: `d97fee483b5573b8be56028d3ae23f37318a9e13`. GUI CI passed; Rust CI attempts [48206644583](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206644583) and [48206652041](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206652041) failed during rustup/toolchain download, before compiler diagnostics. A third retry is queued. Do not record the Rust checks as passed.
+
+**Remaining proof limits:** the joint vector check is conservative and only returns a feasible result when the output matrix uniquely identifies source constituent masses. Rank-deficient mappings remain indeterminate even if some feasible allocation may exist. No runtime staging or transaction authorization is added.
