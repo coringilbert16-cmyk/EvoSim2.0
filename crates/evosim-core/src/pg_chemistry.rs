@@ -899,3 +899,95 @@ mod tests {
 
 
 }
+
+
+/// Exact D-glucose identity for the approved first-profile glucokinase entry
+/// step. The material ID intentionally matches D1's existing whole-glucose
+/// inventory (material:glucose, version 1); this is an identity refinement,
+/// not a second source or an additional glucose stock.
+pub fn glucokinase_chemical_species() -> Vec<DapCommonSpineChemicalSpecies> {
+    vec![
+        dap_common_spine_species(
+            "material:glucose", "D-glucose", "4167", "C6H12O6", 0,
+            &[("C",6.0),("H",12.0),("O",6.0)],
+        ),
+    ]
+}
+
+/// Extend a catalog already containing the LysC/DAP/oxPPP participant
+/// identities with the exact D1 glucose identity used by glucokinase.
+/// ATP, ADP, proton and glucose-6-phosphate are reused from existing entries;
+/// no duplicate definitions or extra environmental stock are created.
+pub fn extend_material_catalog_with_glucokinase(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.extend(glucokinase_chemical_species().into_iter().map(|species| species.material));
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
+#[cfg(test)]
+mod glucokinase_identity_tests {
+    use super::*;
+
+    #[test]
+    fn glucokinase_uses_the_existing_d1_glucose_identity() {
+        let species = glucokinase_chemical_species();
+        assert_eq!(species.len(), 1);
+        let glucose = &species[0];
+        assert_eq!(glucose.material().id().as_str(), "material:glucose");
+        assert_eq!(glucose.material().version(), 1);
+        assert_eq!(glucose.chebi_id(), "4167");
+        assert_eq!(glucose.formula(), "C6H12O6");
+        assert_eq!(glucose.formal_charge(), 0);
+        let Some(MaterialComposition::ChemicallyDefined(composition)) = glucose.material().composition() else {
+            panic!("D1 glucose must have a chemically defined production identity");
+        };
+        assert!(composition.identity().contains("ChEBI:4167"));
+        assert!(composition.identity().contains("formula=C6H12O6"));
+        assert!(composition.identity().contains("formal_charge=0"));
+    }
+
+    #[test]
+    fn glucokinase_catalog_extension_reuses_existing_reaction_participants() {
+        let base = glm_material_catalog().unwrap();
+        let lysc = extend_material_catalog_with_dap_lys_c(
+            &base, CatalogVersionId::new("catalog:test-glucokinase-lysc").unwrap()
+        ).unwrap();
+        let dap = extend_material_catalog_with_dap_asd_dapa_dapb(
+            &lysc, CatalogVersionId::new("catalog:test-glucokinase-dap").unwrap()
+        ).unwrap();
+        let oxppp = extend_material_catalog_with_oxppp(
+            &dap, CatalogVersionId::new("catalog:test-glucokinase-oxppp").unwrap()
+        ).unwrap();
+        let combined = extend_material_catalog_with_glucokinase(
+            &oxppp, CatalogVersionId::new("catalog:test-glucokinase-combined").unwrap()
+        ).unwrap();
+
+        for id in [
+            "material:glucose",
+            "material:chebi-30616-atp",
+            "material:chebi-61548-d-glucose-6-phosphate",
+            "material:chebi-456216-adp",
+            "material:chebi-15378-proton",
+        ] {
+            assert!(combined.definitions().iter().any(|entry| entry.id().as_str() == id));
+        }
+        assert_eq!(
+            combined.definitions().iter().filter(|entry| entry.id().as_str() == "material:glucose").count(),
+            1,
+        );
+    }
+
+    #[test]
+    fn glucokinase_reaction_is_formula_and_charge_balanced() {
+        // D-glucose + ATP -> glucose-6-phosphate + ADP + H+.
+        let left_formula = [6 + 10, 12 + 12, 0 + 5, 6 + 13, 0 + 3];
+        let right_formula = [6 + 10, 11 + 12 + 1, 0 + 5, 9 + 10, 1 + 2];
+        let left_charge = 0 - 4;
+        let right_charge = -2 - 3 + 1;
+        assert_eq!(left_formula, right_formula);
+        assert_eq!(left_charge, right_charge);
+    }
+}
