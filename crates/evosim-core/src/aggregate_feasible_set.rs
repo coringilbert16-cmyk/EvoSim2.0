@@ -449,8 +449,8 @@ fn solve_unique_linear_system(
         rows.swap(pivot_row, selected);
 
         let pivot = rows[pivot_row][column];
-        for entry in column..=variable_count {
-            rows[pivot_row][entry] /= pivot;
+        for value in rows[pivot_row].iter_mut().skip(column) {
+            *value /= pivot;
         }
 
         for row_index in 0..rows.len() {
