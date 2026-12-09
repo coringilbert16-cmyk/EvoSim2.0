@@ -75,3 +75,17 @@ The shared profile target-demand schema now includes `PeptidoglycanSupplyRoute`,
 Implementation: [PR #54](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/54), merged as `69a50f0602c42aa84d432f518567681fd833ef81`. Post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed formatting, Clippy, workspace tests and GUI checks.
 
 This closes only the representation gap. It does not select the mDAP ionic/speciation form, a biosynthesis variant, an environmental source or an organism enzyme manifest. Those remain profile-specific Gate 1 evidence decisions; no route is executable from an unresolved declaration.
+
+
+## BCC169 — exact mDAP material candidate recorded (2026-12-09)
+
+The first profile's approved mDAP chemotype now has an exact, source-traceable candidate material identity: the meso-2,6-diaminopimelic-acid dizwitterion (ChEBI:57791; PubChem CID 1549101; formula C7H14N2O4; net formal charge 0; InChIKey GMKMEZVLHJARHF-SYDPRGILSA-N). PubChem's ChEBI-sourced annotation identifies this as the major species at pH 7.3.
+
+The candidate is distinct from meso-DAP(2−) and LL-DAP. The project has not yet pinned a numeric intracellular pH, so this closes the exact identity candidate but does not silently approve pH 7.3 as a profile setting. The production material definition is available at version 1 and can be added to a run-pinned catalog through an explicit catalog extension. It does not establish the supply route or make any D6 reaction executable.
+
+**Next route decision:** choose a finite internal biosynthesis route or an evidence-backed finite environmental acquisition route. For internal synthesis, the succinylase branch is the strongest default candidate because it has the widest reported prokaryotic distribution; it still requires an explicit profile machinery set and finite upstream supplies. DapL, Ddh and acetylase remain alternative profile variants, not interchangeable reactions. No route is selected by this note.
+
+Evidence:
+- PubChem/ChEBI mDAP dizwitterion: https://pubchem.ncbi.nlm.nih.gov/compound/1549101
+- Bacterial cytoplasmic pH homeostasis: https://pmc.ncbi.nlm.nih.gov/articles/PMC10368375/
+- Hudson et al. (2008), DAP pathway variants and distribution: https://pmc.ncbi.nlm.nih.gov/articles/PMC2347407/
