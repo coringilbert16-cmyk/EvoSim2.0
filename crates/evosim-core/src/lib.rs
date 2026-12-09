@@ -2240,8 +2240,8 @@ mod tests {
     fn aggregate_chemical_effect_commit_is_end_to_end_stale_safe_and_failure_atomic() {
         use crate::{
             aggregate_chemistry::{
-                AggregateChemicalEffectProposal, AggregateChemicalOutput, AggregateEnergyEffect,
-                AggregateOutputDisposition,
+                AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput,
+                AggregateEnergyEffect, AggregateInputDisposition, AggregateOutputDisposition,
             },
             aggregate_feasible_set::{
                 verify_aggregate_feasible_set, tests as aggregate_fixtures,
@@ -2320,12 +2320,21 @@ mod tests {
                     1,
                     MaterialQuantity::Mass(MassKg::new(0.4).unwrap()),
                 ).unwrap(),
-                MaterialInventoryEntry::new(
-                    MaterialDefinitionId::new("source-b").unwrap(),
-                    1,
-                    MaterialQuantity::Mass(MassKg::new(0.6).unwrap()),
-                ).unwrap(),
             ],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.2).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let patch_b = Patch::new(
+            PatchId::new("patch:1").unwrap(),
+            PatchCoordinate::new(0, 1),
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("source-b").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.6).unwrap()),
+            ).unwrap()],
             EnvironmentalConditions::new(
                 TemperatureKelvin::new(293.15).unwrap(),
                 PhValue::new(7.2).unwrap(),
@@ -2340,7 +2349,7 @@ mod tests {
                 WorldOrigin::new(0.0, 0.0).unwrap(),
             ).unwrap(),
             BoundaryCondition::Closed,
-            vec![patch],
+            vec![patch, patch_b],
         ).unwrap();
         let mut runtime = SimulationRuntimeState::new(world);
         runtime.register_organism(crate::runtime::tests::organism(
@@ -2406,6 +2415,15 @@ mod tests {
             "organism:1/R6",
             TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
         );
+        let mut inputs = proposal.inputs().to_vec();
+        let second_input = inputs.get(1).expect("proof should expose second input constituent");
+        inputs[1] = AggregateChemicalInput::new(
+            second_input.port_id(),
+            "patch:1",
+            second_input.material().clone(),
+            second_input.quantity(),
+            AggregateInputDisposition::Consumed,
+        ).unwrap().with_accounting_location(TransformationAccountingLocation::EnvironmentalMaterial);
         let mut outputs = proposal.outputs().to_vec();
         for output_index in [1usize, 3usize] {
             let sibling = outputs.get(output_index).expect("proof should expose each coproduct output");
@@ -2421,7 +2439,7 @@ mod tests {
         }
         let proposal = AggregateChemicalEffectProposal::new(
             proposal.definition().clone(),
-            proposal.inputs().to_vec(),
+            inputs,
             outputs,
             proposal.energy().clone(),
             proposal.cofactors().to_vec(),
@@ -2465,7 +2483,7 @@ mod tests {
                 OperationRequestOrigin::External {
                     context: "BCC162 full commit integration test".to_owned(),
                 },
-                vec!["patch:0".to_owned()],
+                vec!["patch:0".to_owned(), "patch:1".to_owned()],
                 vec!["organism:1/R6".to_owned(), "organism:1/R7".to_owned()],
             ).unwrap();
             let execution = OperationExecution::new(
@@ -2500,6 +2518,7 @@ mod tests {
                 &execution,
                 vec![
                     CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
+                    CommitScopeReference::new(CommitScopeDomain::Environment, "patch:1").unwrap(),
                     CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
                 ],
                 basis.as_str(),
@@ -2571,7 +2590,7 @@ mod tests {
         assert_eq!(state.transactions().transactions().len(), 1);
         assert_eq!(request.outcome_history(), &[OperationRequestOutcome::Committed]);
         assert_eq!(execution.events().len(), 1);
-        assert!(state.world().patches()[0].material_inventories().is_empty());
+        assert!(state.world().patches().iter().all(|patch| patch.material_inventories().is_empty()));
         let resources = state.runtime_state().organisms()[0].materials().resources();
         let ResourcePoolContents::Present(product_entries) = resources
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
