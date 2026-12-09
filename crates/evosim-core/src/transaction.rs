@@ -798,6 +798,7 @@ impl<S> VersionedState<S> {
     /// Internal aggregate-chemistry publication path. The domain staging
     /// layer must validate and materialize every correlated sibling output
     /// before it can submit the matching proof-bound transaction record here.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn commit_aggregate_chemical_effect(
         &mut self,
         expected_basis: &SnapshotId,
