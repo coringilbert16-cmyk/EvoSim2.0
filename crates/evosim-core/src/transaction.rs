@@ -935,6 +935,7 @@ impl fmt::Display for AtomicCommitError {
             Self::ExecutionLinkMismatch => f.write_str("transaction and OperationExecution do not link to the supplied OperationRequest"),
             Self::SpecializedCommitRequired => f.write_str("typed bounded-pool transfers and aggregate partitions must use their specialized candidate validator"),
             Self::AggregatePartitionRecordMismatch => f.write_str("aggregate partition transaction evidence does not match the staged partition record"),
+            Self::AggregateChemicalEffectRecordMismatch => f.write_str("aggregate chemical transaction evidence does not match the staged effect record"),
             Self::Transaction(error) => write!(f, "transaction registration failed: {error}"),
             Self::RequestOutcome(error) => write!(f, "request outcome update failed: {error}"),
             Self::ExecutionHistory(error) => write!(f, "execution history update failed: {error}"),
