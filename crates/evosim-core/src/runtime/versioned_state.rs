@@ -277,6 +277,74 @@ impl VersionedState<SimulationRuntimeState> {
         Ok(candidate)
     }
 
+    /// Commit an aggregate chemical transformation whose physical joule
+    /// debit is backed by the organism's profile/snapshot-pinned D3 reserve.
+    /// The joule debit, material/cofactor/ATP/phase effects and transaction
+    /// record are published together through the aggregate commit boundary.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_verified_aggregate_chemical_effect_with_d3_energy(
+        &mut self,
+        expected_snapshot: &SnapshotId,
+        resulting_revision: SnapshotId,
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_catalog: &ProfileCatalog,
+        profile_version: u32,
+        material_catalog: &MaterialCatalog,
+        organism_id: &OrganismId,
+        contract: &D3ProtonCoupledExportContract,
+        gradient: &D3ProtonElectrochemicalGradientState,
+        proton_amount: AmountOfSubstanceMol,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<EnergyJoule, AggregateChemicalEffectCommitError> {
+        let proposal = effect.proposal();
+        let energy_binding = proposal.physical_energy_effect()
+            .ok_or(AggregateChemicalEffectCommitError::MissingPhysicalEnergyOwner)?;
+        let expected_owner = format!("{}/d3-gradient", organism_id.as_str());
+        if energy_binding.owner_ref() != expected_owner
+            || proposal.definition().profile_id() != contract.profile_id()
+            || proposal.energy().produced_joules().value() != 0.0
+            || request.id() != proposal.definition().request_id()
+        {
+            return Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch);
+        }
+        if self.revision() != expected_snapshot
+            || proposal.feasible_set_evidence().source_snapshot_ref() != expected_snapshot.as_str()
+        {
+            return Err(AggregateChemicalEffectCommitError::StaleSnapshot);
+        }
+
+        let mut candidate = self.value().clone();
+        candidate.stage_verified_aggregate_chemical_effect_with_physical_energy(
+            effect, profile_catalog, profile_version, material_catalog,
+        ).map_err(AggregateChemicalEffectCommitError::Stage)?;
+        let work = candidate.stage_d3_gradient_energy_debit(
+            organism_id,
+            contract,
+            gradient,
+            expected_snapshot,
+            resulting_revision.clone(),
+            proton_amount,
+        ).map_err(AggregateChemicalEffectCommitError::Runtime)?;
+        if work != proposal.energy().consumed_joules() {
+            return Err(AggregateChemicalEffectCommitError::PhysicalEnergyAmountMismatch);
+        }
+
+        let record = AggregateChemicalEffectRecord::from_verified_effect(effect, profile_version)
+            .map_err(AggregateChemicalEffectCommitError::Transaction)?;
+        self.commit_aggregate_chemical_effect(
+            expected_snapshot,
+            resulting_revision,
+            candidate,
+            request,
+            execution,
+            transaction,
+            &record,
+        ).map_err(AggregateChemicalEffectCommitError::Commit)?;
+        Ok(work)
+    }
+
     /// Build a bounded refinement candidate against the exact authoritative
     /// revision. The authoritative state remains untouched until normal commit.
     #[allow(clippy::too_many_arguments)]
