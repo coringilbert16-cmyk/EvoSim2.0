@@ -9,7 +9,7 @@ use std::fmt;
 
 use crate::{
     aggregate_chemistry::{AggregateChemicalOperationKind, AggregateOutputDisposition, VerifiedAggregateChemicalEffect},
-    aggregate_feasible_set::AggregateFeasibleSetError,
+    aggregate_feasible_set::{AggregateFeasibleSetError, CorrelatedAggregateOutputLedger, CorrelatedAggregateOutputSet},
     d3::{D3ContractError, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState},
     capability::{CapabilityDefinitionError, D1AcquisitionProposal, PatchBoundExternalFreeSubstrate},
     environment::{EnvironmentError, Patch, PatchCoordinate, PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry, SpatialOccupancy, World},
@@ -42,6 +42,21 @@ pub struct SimulationRuntimeState {
     world: World,
     organisms: Vec<OrganismStateAggregate>,
     spatial_occupancy: SpatialOccupancy,
+    correlated_output_groups: Vec<CorrelatedRuntimeOutputGroup>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct CorrelatedRuntimeOutput {
+    owner_ref: String,
+    location: TransformationAccountingLocation,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct CorrelatedRuntimeOutputGroup {
+    ledger: CorrelatedAggregateOutputLedger,
+    outputs: Vec<CorrelatedRuntimeOutput>,
 }
 
 /// A resolved, authoritative owner for one transformation accounting port.
@@ -185,6 +200,7 @@ impl SimulationRuntimeState {
             world,
             organisms: Vec::new(),
             spatial_occupancy: SpatialOccupancy::new(),
+            correlated_output_groups: Vec::new(),
         }
     }
 
@@ -481,8 +497,88 @@ impl SimulationRuntimeState {
             )?;
         }
 
+        let shared_outputs = CorrelatedAggregateOutputSet::from_verified_proof(
+            effect.proof().clone(),
+        ).map_err(AggregateChemicalEffectStageError::from)?;
+        let mut realized_mass_kg = Vec::with_capacity(shared_outputs.output_count());
+        let mut runtime_outputs = Vec::with_capacity(shared_outputs.output_count());
+        for projection in shared_outputs.outputs() {
+            let actual = output_edges.iter().find(|(id, version, disposition, _)| {
+                id == projection.material().material_id()
+                    && *version == projection.material().material_version()
+                    && *disposition == projection.disposition()
+            }).map(|edge| edge.3)
+                .ok_or(AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            let kg = match actual {
+                MaterialQuantity::Mass(value) => value.value(),
+                _ => return Err(AggregateChemicalEffectStageError::NotExactlyRepresentable),
+            };
+            let proposal_output = proposal.outputs().iter().find(|output| {
+                output.material() == projection.material()
+                    && output.disposition() == projection.disposition()
+            }).ok_or(AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            let location = proposal_output.accounting_location()
+                .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            runtime_outputs.push(CorrelatedRuntimeOutput {
+                owner_ref: proposal_output.owner_ref().to_owned(),
+                location,
+                material_id: projection.material().material_id().clone(),
+                material_version: projection.material().material_version(),
+            });
+            realized_mass_kg.push(kg);
+        }
+        let ledger = CorrelatedAggregateOutputLedger::from_realized_outputs(
+            shared_outputs, realized_mass_kg,
+        ).map_err(AggregateChemicalEffectStageError::from)?;
+        candidate.correlated_output_groups.push(CorrelatedRuntimeOutputGroup {
+            ledger,
+            outputs: runtime_outputs,
+        });
+
         *self = candidate;
         Ok(())
+    }
+
+    /// Atomically withdraw from one realized sibling output. Ordinary
+    /// material-effect debits are blocked for registered correlated outputs;
+    /// this path updates the shared ledger and the exact owner inventory on
+    /// one cloned runtime, publishing neither change unless both succeed.
+    pub fn stage_correlated_output_withdrawal(
+        &mut self,
+        group_index: usize,
+        output_index: usize,
+        mass_kg: f64,
+    ) -> Result<(), RuntimeStateError> {
+        if !mass_kg.is_finite() || mass_kg <= 0.0 {
+            return Err(RuntimeStateError::CorrelatedOutputQuantityInvalid);
+        }
+        let group = self.correlated_output_groups.get(group_index)
+            .ok_or(RuntimeStateError::CorrelatedOutputGroupNotFound)?;
+        let output = group.outputs.get(output_index)
+            .ok_or(RuntimeStateError::CorrelatedOutputIndexNotFound)?;
+        let mut delta = vec![0.0; group.outputs.len()];
+        delta[output_index] = mass_kg;
+        let ledger = group.ledger.stage_joint_withdrawal(&delta)
+            .map_err(|_| RuntimeStateError::CorrelatedOutputQuantityInvalid)?;
+
+        let mut candidate = self.clone();
+        let quantity = MaterialQuantity::Mass(crate::quantity::MassKg::new(mass_kg)?);
+        candidate.apply_transformation_material_effect_inner(
+            output.location,
+            &output.owner_ref,
+            &output.material_id,
+            output.material_version,
+            quantity,
+            false,
+            Some(group_index),
+        )?;
+        candidate.correlated_output_groups[group_index].ledger = ledger;
+        *self = candidate;
+        Ok(())
+    }
+
+    pub fn correlated_output_group_count(&self) -> usize {
+        self.correlated_output_groups.len()
     }
 
     /// Resolve every proof-bound aggregate material port to its declared
@@ -905,6 +1001,41 @@ impl SimulationRuntimeState {
         quantity: MaterialQuantity,
         credit: bool,
     ) -> Result<(), RuntimeStateError> {
+        if !credit && self.correlated_output_groups.iter().any(|group| {
+            group.outputs.iter().any(|output| {
+                output.owner_ref == owner_ref
+                    && output.location == location
+                    && output.material_id == *material_id
+                    && output.material_version == material_version
+            })
+        }) {
+            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
+        }
+        self.apply_transformation_material_effect_inner(
+            location, owner_ref, material_id, material_version, quantity, credit, None,
+        )
+    }
+
+    fn apply_transformation_material_effect_inner(
+        &mut self,
+        location: TransformationAccountingLocation,
+        owner_ref: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        credit: bool,
+        correlated_group: Option<usize>,
+    ) -> Result<(), RuntimeStateError> {
+        if !credit && self.correlated_output_groups.iter().enumerate().any(|(group_index, group)| {
+            group.outputs.iter().any(|output| {
+                output.owner_ref == owner_ref
+                    && output.location == location
+                    && output.material_id == *material_id
+                    && output.material_version == material_version
+            }) && Some(group_index) != correlated_group
+        }) {
+            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
+        }
         match location {
             TransformationAccountingLocation::EnvironmentalMaterial
             | TransformationAccountingLocation::EnvironmentalOutput => {
@@ -2666,6 +2797,10 @@ pub enum RuntimeStateError {
     AdaptivePoolRequiresRefinement,
     AdaptiveRefinementRequiresCompleteComposition,
     AdaptiveRefinement(String),
+    CorrelatedOutputRequiresLedger,
+    CorrelatedOutputGroupNotFound,
+    CorrelatedOutputIndexNotFound,
+    CorrelatedOutputQuantityInvalid,
 }
 
 impl From<EnvironmentError> for RuntimeStateError {
@@ -2733,6 +2868,10 @@ impl fmt::Display for RuntimeStateError {
             Self::AdaptivePoolRequiresRefinement => f.write_str("the selected R-pool is represented adaptively and must be refined before material-specific effects"),
             Self::AdaptiveRefinementRequiresCompleteComposition => f.write_str("runtime replacement requires complete composition; a partial aggregate must retain its unresolved remainder"),
             Self::AdaptiveRefinement(error) => write!(f, "adaptive resource-pool refinement failed: {error}"),
+            Self::CorrelatedOutputRequiresLedger => f.write_str("correlated output inventory must be withdrawn through its shared output ledger"),
+            Self::CorrelatedOutputGroupNotFound => f.write_str("correlated output group does not exist in runtime state"),
+            Self::CorrelatedOutputIndexNotFound => f.write_str("correlated output index does not exist in its shared group"),
+            Self::CorrelatedOutputQuantityInvalid => f.write_str("correlated output withdrawal must be a positive finite mass quantity"),
         }
     }
 }
