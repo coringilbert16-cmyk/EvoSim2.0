@@ -16,7 +16,7 @@ The route requires the common LysC → Asd → DapA → DapB sequence and the Da
 |---|---|---|
 | L-aspartate | BCC2 identifies environmental uptake or internal biosynthesis as candidates. BCC136 proves a RacD-like L-Asp → D-Asp processing mechanism only; it explicitly leaves actual M1 source membership, availability and production identity open. | **Open.** No production-pinned finite source or T0 allocation. |
 | ATP | BCC119 requires a positive explicit T0 ATP reserve. BCC123 demonstrates glucose → lactate + ATP in an integrated D1/D2 test, but its quantities and material chemistry are synthetic. | **Partial.** A reserve gate and mechanism test exist; no production-profile quantity or D6 route budget is established. |
-| NADPH / NADH | Asd consumes NADPH. DapB has curated NADP(H)- and NAD(H)-dependent realizations; the first profile's DapB cofactor variant is not selected. BCC2 leaves reducing-equivalent regeneration open. | **Open.** No finite production route or NAD(P)H pool integration is established. Pin the DapB realization; ATP is not a substitute. |
+| NADPH | Asd and the approved NADPH-dependent DapB realization consume NADPH. The profile now explicitly pins DapB as `cofactor:nadph`; the NADH-dependent DapB alternative is not selected. BCC2 leaves reducing-equivalent regeneration open. | **Open.** Cofactor realization selected, but no finite NADPH production/regeneration route or pool integration is established. ATP is not a substitute. |
 | Pyruvate | BCC2 identifies glucose-derived central-carbon metabolism as a candidate source and names pyruvate as a required intermediate. BCC123's tested D1/D2 endpoint is lactate, not a production-pinned pyruvate supply. | **Open.** No exact production identity, finite allocation or route handoff is established. |
 | Succinyl-CoA | The approved route requires it at DapD. Existing source inventory identifies glucose-derived acetyl-CoA as a candidate but does not close a succinyl-CoA production route. | **Open.** No exact material, producer route, finite stock or regeneration path. |
 | L-glutamate | BCC130 approves an ATP-coupled GlnPQ-like acquisition direction. BCC137 connects D4 acquisition to D5 MurI conversion, but its source amount, material identity/speciation and ATP coefficient are synthetic test values. DapC/ArgD also consumes L-glutamate as its amino donor. | **Partial.** Mechanism-level acquisition exists; exact M1 stock/route and shared demand allocation across D5, D6 and R3 remain unresolved. |
@@ -34,7 +34,7 @@ The profile needs functional machinery for LysC, Asd, DapA, DapB, DapD, one succ
 
 1. Pin exact production material identities for the substrates, intermediates, products and coproducts using one consistent participant convention. Keep the mDAP dizwitterion as a candidate until the profile's pH/speciation convention is explicitly selected; do not silently set pH 7.3.
 2. Reconcile L-aspartate, ATP, NADPH, pyruvate, succinyl-CoA and L-glutamate against exact finite T0 stocks or enabled producer/acquisition routes. A missing source is a blocker, not a zero-cost or unlimited pool.
-3. Pin the DapB cofactor realization (NADPH- or NADH-dependent) and exact ionic species for the common spine. Close and balance LysC first with ATP/ADP accounting, then proceed sequentially through Asd, DapA (HTPA product) and DapB (THDPA product). Do not skip an intermediate.
+3. The first profile's DapB cofactor realization is approved and profile-pinned as `cofactor:nadph`. Pin exact ionic species for the common spine. Close and balance LysC first with ATP/ADP accounting, then proceed sequentially through Asd, DapA (HTPA product) and DapB (THDPA product). Do not skip an intermediate.
 4. Add profile-pinned capability and transformation definitions only when their exact material participants, balances, source dependencies and coproduct destinations are closed.
 5. Verify each reaction with finite debit/credit, exact-version resolution, constituent conservation, cofactor/energy effects, stale-snapshot rejection and atomic rollback.
 
@@ -68,3 +68,18 @@ Do not reopen D1–D5 or generalization/adaptive-resolution work. Reuse their ve
 ## Acceptance boundary
 
 This audit establishes which inputs have existing mechanism-level support and which remain finite-source blockers. It does not close exact production chemistry, pH/speciation, source quantities, route flux, enzyme kinetics, executable D6 reactions, MurE or the complete D6-to-D7 pathway.
+
+
+## BCC172 — DapB NADPH realization approved and profile-pinned
+
+Approval received 2026-12-09. The first M1 profile uses the NADPH-dependent DapB machinery realization.
+
+The implementation adds a distinct profile-versioned target-demand parameter:
+- ID: `pg:mdap:dapb-cofactor`
+- Kind: `PeptidoglycanDapBCofactor`
+- Value: `cofactor:nadph`
+- Domain: `PeptidoglycanSupport`
+
+This is deliberately separate from `PeptidoglycanSupplyRoute`: route selection and enzyme cofactor realization are independent profile decisions. The new slot is explicit, evidence-bearing, and unresolved until supplied by a profile declaration. A regression verifies an approved NADPH value is retained by the profile declaration.
+
+The selected biological reaction direction is HTPA + NADPH + H+ → THDPA + NADP+ + H2O. RHEA:35331's master equation is displayed in the reverse orientation; reviewed UniProt DapB annotations identify the reductive conversion of HTPA to THDPA and list the NADP(H)-dependent reaction. NADPH regeneration remains an open finite-source dependency.
