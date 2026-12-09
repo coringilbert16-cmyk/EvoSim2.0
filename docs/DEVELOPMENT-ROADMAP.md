@@ -1952,3 +1952,9 @@ The combined aggregate + D3 path now has a successful end-to-end commit regressi
 **Remaining scope:** uncertain correlated-output runtime inventories and interval-valued cofactor execution remain unsupported, but are deferred unless a concrete M1 pathway requires them. Amount-basis refinement is proposal-only; count-basis execution remains fail-closed. Do not implement universal conversions.
 
 **M1 sequence:** D1–D3 mixed-R6 is validated; D4/D5 mixed-R2 migration is recorded in issue #14; D6–D8 remain. The only pre-M1 compatibility gate retained is a focused aggregate/detailed Glm coexistence test. Population-scale benchmarks are deferred. After Glm compatibility and status synchronization, resume D6 Gate 1 (BCC141), closing the profile-owned PG target and precursor/dependency manifest before D6 chemistry.
+
+## Sequencing correction — 2026-12-09: D6 Gate 1 can begin without Glm execution
+
+The current Glm tests cover exact species/catalog identity, four structural transformation definitions and three handoffs. The Glm route is not executable yet. D4/D5 mixed-R2 tests separately establish detailed identified-material processing while preserving unresolved aggregate remainder. A new Glm runtime pathway is not required before starting D6 Gate 1; making it a prerequisite would expand scope. Defer Glm runtime compatibility until the selected M1 route needs it.
+
+**Next M1 work:** D6 Gate 1 (BCC141) only — close the profile-owned mDAP target's exact ionic/speciation identity and finite supply dependency. BCC146 lists alternative mDAP routes but has not selected one; no organism enzyme manifest or route is to be invented. D6 chemistry remains blocked until that profile-owned choice is evidence-backed.
