@@ -1217,3 +1217,11 @@ BCC167 proves a successful combined aggregate-conversion + D3 commit. The exact 
 ### Return-to-M1 stopping rule
 
 After the focused Glm coexistence acceptance passes and project status is synchronized, resume M1 at D6 Gate 1 (BCC141): close the profile-owned peptidoglycan target/precursor identity and dependency manifest before implementing D6 chemistry. Do not reopen completed D1–D5 work or add uncertain-inventory, count-basis, universal-conversion or population-scale projects as prerequisites without a demonstrated D6–D8 dependency.
+
+## Sequencing correction — 2026-12-09: do not make Glm execution a pre-D6 gate
+
+The focused Glm review found that current coverage already validates (a) exact production Glm species identities/catalog extension, (b) the four profile-scoped Glm transformation definitions and three intermediate handoffs, and (c) detailed identified-material processing in mixed-resolution R2 through the existing D4/D5 pathway tests. The Glm reaction definitions themselves are intentionally structural only; finite substrate sourcing, machinery state, kinetics and runtime execution remain future work.
+
+Requiring a Glm runtime coexistence test before D6 would therefore force Glm execution work into the foundation exit gate. That is not necessary to begin D6 Gate 1 and would expand scope. **Defer Glm runtime integration until the selected M1 route actually requires it.** ARF-5 remains an eventual compatibility/stress-test gate, not a prerequisite for D6 Gate 1.
+
+Proceed to D6 Gate 1 (BCC141): reconcile the already-approved mDAP profile target with exact ionic/speciation identity and a finite, profile-owned supply dependency. BCC146 documents the alternative mDAP biosynthesis routes but does not select one; do not invent an organism enzyme manifest or silently choose a route. Keep D6 chemistry blocked until the profile's route/source choice is evidence-backed.
