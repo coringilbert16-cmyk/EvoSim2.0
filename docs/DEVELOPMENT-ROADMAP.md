@@ -1813,3 +1813,10 @@ Other gates remain open: amount-basis runtime refinement; count integer-lattice 
 Added a proof-owning `CorrelatedAggregateOutputSet` with borrowed sibling output projections in `aggregate_feasible_set.rs`. All projections retain the same source proof, simplex, evidence and mapping; no independent output pools are constructed. Regression: two 10 kg marginal maxima cannot be interpreted as two independent allocations from one 10 kg source. Code commit `037e79cce659997221dbe70d3cdf25ff5f21accc`; CI [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued when recorded.
 
 Next: implement and test joint-output vector feasibility over the shared source constraints. This is still pure proof work. Runtime materialization/commit, side-effect accounting and broad transformation support remain blocked until that feasibility contract is complete.
+
+
+### BCC163 implementation increment 2 — joint output allocation classifier
+
+Added a conservative classifier for exact sibling-output mass vectors. It reconstructs the shared output/source yield matrix, solves only uniquely identifiable source allocations, and checks all recovered amounts against the common source-total, fraction and unknown-remainder bounds. Regression coverage includes infeasible independent maxima, a feasible 6 kg + 4 kg allocation, and underdetermined mappings.
+
+Code commit `d97fee483b5573b8be56028d3ae23f37318a9e13`. GUI CI passed; Rust CI attempts failed during toolchain download before compilation and a retry is queued. Do not mark this increment validated until Rust CI completes. This remains pure proof work; no runtime staging or transaction support is widened.
