@@ -14,10 +14,10 @@ This manifest separates the common upstream route from the lineage-dependent con
 
 The reviewed literature describes a common sequence:
 
-1. L-aspartate → L-aspartyl-phosphate (LysC; ATP-dependent phosphorylation).
-2. L-aspartyl-phosphate → L-aspartate-semialdehyde (Asd; NADPH-dependent reduction).
-3. L-aspartate-semialdehyde + pyruvate → L-2,3-dihydrodipicolinate (DapA).
-4. L-2,3-dihydrodipicolinate → L-2,3,4,5-tetrahydrodipicolinate / THDPA (DapB; NADPH-dependent reduction).
+1. L-aspartate + ATP → 4-phospho-L-aspartate + ADP (LysC; ATP-dependent phosphorylation).
+2. 4-phospho-L-aspartate + NADPH + H+ → L-aspartate 4-semialdehyde + phosphate + NADP+ (Asd; NADPH-dependent reduction).
+3. L-aspartate 4-semialdehyde + pyruvate → (2S,4S)-4-hydroxy-2,3,4,5-tetrahydrodipicolinate / HTPA + H2O + H+ (DapA).
+4. HTPA + NADPH + H+ → (S)-2,3,4,5-tetrahydrodipicolinate / THDPA + NADP+ + H2O (DapB; one curated realization). DapB also has an NADH-dependent realization; the first profile's cofactor variant must be explicitly selected before execution.
 
 Each step still needs exact ionic participant identities, formula/charge-balanced reaction equations, finite substrates/cofactors, enzyme capability/state, kinetic/capacity evidence, profile material IDs/versions, and atomic transaction tests. The commonality of the route does not make these reactions executable.
 
@@ -123,3 +123,15 @@ The exact participant species and balanced equations must be curated under one e
 This closes the first-profile pathway-variant decision and the profile declaration test. It does **not** close finite precursor supply, enzyme-state/capacity evidence, exact reaction participant identities, reaction balances, kinetics or atomic execution. The next increment is a bounded dependency-to-source reconciliation against existing D1–D5 work, followed by the earliest fully closed reaction. Do not reopen generalization/adaptive-resolution work or D4/D5.
 
 Evidence for pathway structure and distribution: Hudson et al. (2008), https://pmc.ncbi.nlm.nih.gov/articles/PMC2347407/; Otten et al. (2018), https://pmc.ncbi.nlm.nih.gov/articles/PMC5814848/.
+
+
+### BCC171 chemistry correction — common-spine intermediates and DapB cofactor
+
+The common-spine sequence above is corrected against the curated Rhea equations. DapA's selected reference product is (2S,4S)-4-hydroxy-2,3,4,5-tetrahydrodipicolinate (HTPA), not the earlier generic L-2,3-dihydrodipicolinate label. DapB then reduces HTPA to THDPA. Curated DapB reactions include both NADP(H)- and NAD(H)-dependent variants; the first profile must pin one enzyme/cofactor realization rather than silently treating NADPH as universal.
+
+Reaction references:
+- LysC: RHEA:23776 — https://www.rhea-db.org/rhea/23776
+- Asd: RHEA:24286 — https://www.rhea-db.org/rhea/24286
+- DapA: RHEA:34171 — https://www.rhea-db.org/rhea/34171
+- DapB NADP(H)-dependent: RHEA:35331 — https://www.rhea-db.org/rhea/35331
+- DapB NAD(H)-dependent alternative: RHEA:35323 — https://www.rhea-db.org/rhea/35323
