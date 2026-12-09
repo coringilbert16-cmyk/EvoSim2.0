@@ -181,9 +181,16 @@
     }
 
     fn organism_with_d3_gradient_reserve(amount_j: f64, snapshot: &SnapshotId) -> OrganismStateAggregate {
+        organism_with_d3_gradient_reserve_for_profile(
+            amount_j, snapshot, ProfileId::new("profile:d3-runtime-test").unwrap(),
+        )
+    }
+
+    fn organism_with_d3_gradient_reserve_for_profile(
+        amount_j: f64, snapshot: &SnapshotId, profile_id: ProfileId,
+    ) -> OrganismStateAggregate {
         let base = organism(ResourcePoolContents::ExplicitlyAbsent);
         let organism_id = base.organism_id().clone();
-        let profile_id = ProfileId::new("profile:d3-runtime-test").unwrap();
         let mut pools = base.materials().resources().pools().to_vec();
         pools[9] = ResourcePoolState::new(
             InternalResourceType::HeritableInformationMaterial,
@@ -245,7 +252,14 @@
     }
 
     fn d3_test_contract_with_status(status: ParameterStatus) -> D3ProtonCoupledExportContract {
-        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
+        d3_test_contract_for_profile(
+            ProfileId::new("profile:d3-runtime-test").unwrap(), status,
+        )
+    }
+
+    fn d3_test_contract_for_profile(
+        profile: ProfileId, status: ParameterStatus,
+    ) -> D3ProtonCoupledExportContract {
         D3ProtonCoupledExportContract::new(
             profile.clone(),
             CapabilityId::new("capability:d3-export").unwrap(),
@@ -262,7 +276,12 @@
     }
 
     fn d3_test_gradient(snapshot: &SnapshotId) -> D3ProtonElectrochemicalGradientState {
-        let profile = ProfileId::new("profile:d3-runtime-test").unwrap();
+        d3_test_gradient_for_profile(snapshot, ProfileId::new("profile:d3-runtime-test").unwrap())
+    }
+
+    fn d3_test_gradient_for_profile(
+        snapshot: &SnapshotId, profile: ProfileId,
+    ) -> D3ProtonElectrochemicalGradientState {
         let evidence = EvidenceValue::new(
             ParameterStatus::Approved, Some(20.0),
             ParameterProvenance::new("J/mol", "evidence:d3-gradient", "D3 runtime test gradient", profile.clone()).unwrap(),
