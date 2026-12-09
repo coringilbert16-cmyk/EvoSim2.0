@@ -1898,3 +1898,10 @@ Current related gates remain open: amount-basis runtime staging; count-basis int
 Code commit `037e79cce659997221dbe70d3cdf25ff5f21accc` adds `CorrelatedAggregateOutputSet`, which owns one verifier-created feasible-set proof and exposes sibling output bounds only as borrowed views retaining that common proof. A regression demonstrates two 10 kg marginal maxima from one 10 kg source and verifies both views share one source proof. CI [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued at the time of this record.
 
 This is a representation/lineage increment, not a complete joint-output feasibility solver and not a runtime transaction. The next required increment is a query that verifies whether a requested vector of sibling output allocations is jointly feasible under the source simplex and mapping. Until that exists, no output marginal may be treated as independently spendable and no runtime adapter is widened.
+
+
+### BCC163 implementation increment 2 — joint output feasibility
+
+Code commit `d97fee483b5573b8be56028d3ae23f37318a9e13` adds a conservative exact-vector feasibility classifier over the shared output proof. It reconstructs the output-by-source yield matrix, solves only full-column-rank systems, and checks a common source total against constituent fraction and unresolved-remainder bounds. Tests cover an impossible pair of marginal maxima, a feasible 6 kg + 4 kg vector, and rank-deficient fail-closed behavior.
+
+GUI CI passed. Rust CI attempts [48206644583](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206644583) and [48206652041](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206652041) failed during rustup/toolchain download before compilation; retry is queued. Validation is therefore pending. Rank-deficient mappings remain `Underdetermined`; no approximate source allocation or runtime mutation is authorized.
