@@ -108,12 +108,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn identifiers_reject_empty_and_whitespace_values() {
-        assert!(RunId::new("").is_err());
-        assert!(RunId::new("  \t ").is_err());
-    }
-
-    #[test]
     fn every_persistent_identifier_domain_rejects_blank_values() {
         macro_rules! assert_blank_rejected {
             ($($identifier:ident),+ $(,)?) => {
