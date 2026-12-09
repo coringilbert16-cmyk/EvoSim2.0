@@ -1536,6 +1536,15 @@
         );
         assert_eq!(
             error,
+            Err(RuntimeStateError::D3GradientReserve(D3ContractError::GradientEnergyReserveDepleted)),
+        );
+        assert_eq!(runtime, before);
+        assert_eq!(
+            runtime.stage_d3_gradient_energy_debit(
+                &organism_id, &contract, &refreshed_gradient, &next,
+                SnapshotId::new("snapshot:d3-runtime-overdraw-attempt").unwrap(),
+                AmountOfSubstanceMol::new(5.5).unwrap(),
+            ),
             Err(RuntimeStateError::D3GradientReserve(D3ContractError::GradientEnergyReserveInsufficient)),
         );
         assert_eq!(runtime, before);
