@@ -317,7 +317,7 @@ impl VersionedState<SimulationRuntimeState> {
             || proposal.definition().profile_id() != contract.profile_id()
             || proposal.energy().produced_joules().value() != 0.0
             || request.definition_id() != proposal.definition().definition_id()
-            || request.definition_version() != proposal.definition().definition_version().to_string()
+            || request.definition_version() != format!("v{}", proposal.definition().definition_version())
         {
             return Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch);
         }
