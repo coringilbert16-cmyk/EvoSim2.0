@@ -1018,3 +1018,23 @@ Added `BoundedQuantityComposition`, `BoundedQuantityConstituentFraction` and `Bo
 Added `AdaptiveMaterialPool::propose_amount_refinement` for evidence-backed amount-of-substance compositions. It requires an amount-basis pool total and amount-basis joint composition, resolves exact material ID/version definitions from the catalog, derives constituent amount intervals from the shared simplex, and computes the coupled unresolved-remainder interval. The pure `BoundedQuantityRefinementProposal` retains the source total, every bounded allocation, remainder, composition and evidence. Tests verify interval calculations and prove count-basis refinement still fails closed pending a discrete integer-lattice solver. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907), Rust fmt/Clippy/workspace tests and GUI typecheck/build.
 
 This is a pure proposal, not a runtime mutation or transaction. Amount-basis runtime staging/commit, count-lattice feasibility and stoichiometric chemical transformation proofs remain open.
+
+
+## BCC163 — correlated multi-output feasible-set representation (2026-12-08)
+
+**Starting checkpoint:** PR #38 code head `c5fc86d9fb6a2a0d3cf6248233c8b869b2b70c48`; exact-head CI run [48185845830](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185845830) passed. Documentation-sync CI run [48185838812](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185838812) passed. PR #38 remains open and draft.
+
+**Why this is the next gate:** the current verifier can optimize output projections over the shared bounded-composition simplex, but exact persistent output-pool materialization is restricted to bijective one-to-one unit-mass-yield relabeling. General split/multi-output transformations can create correlations between sibling outputs that cannot safely be reconstructed from independent marginal intervals.
+
+**Required BCC163 contract:**
+- Retain the exact source feasible set, evidence, catalog version, transformation mapping and unresolved remainder in one immutable proof object.
+- Represent sibling outputs as projections of that same shared proof; do not turn marginal extrema into independently spendable quantities.
+- Expose a projection only when its bounds are jointly feasible under the retained source constraints and mapping.
+- Preserve explicit material identity/version and output disposition for every output, including coproduct, residual and waste.
+- Validate total mass and directly evidenced elemental-mass conservation over the complete feasible set.
+- Reject unsupported quantity bases, incomplete composition evidence, non-conservative mappings and any output representation that cannot preserve the required correlations.
+- Keep the first increment pure: verifier and proof representation only. Do not authorize runtime mutation or widen the executable adapter until output-owner staging, side-effect accounting and atomic rollback are separately proven.
+
+**Acceptance tests:** multi-output split with a shared source uncertainty; jointly infeasible combination of individually feasible output maxima; complete and partial source composition; unresolved remainder preservation; duplicate/missing output disposition; material catalog version mismatch; mass/elemental conservation failure; unsupported basis; deterministic proof serialization/equality. Every rejected case must leave runtime untouched because this increment has no runtime mutation API.
+
+**Out of scope for this first increment:** energy-coupled conversion, cofactor turnover, phase-volume effects, count-lattice refinement and general owner-topology runtime commits. These remain explicit later gates. BCC147 sequencing remains controlling: adaptive/general foundation first, M1 pathway expansion paused.
