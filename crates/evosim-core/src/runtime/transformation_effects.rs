@@ -35,10 +35,13 @@ impl SimulationRuntimeState {
         if definition.operation_kind() != AggregateChemicalOperationKind::ChemicalConversion {
             return Err(AggregateChemicalEffectStageError::UnsupportedOperationKind);
         }
+        // Physical joule effects and cofactors still require their own
+        // explicit runtime owner contracts. Phase-volume effects already have
+        // a typed patch owner, evidence contract and checked candidate adapter;
+        // they are staged below with the material inventory changes.
         if proposal.energy().consumed_joules().value() != 0.0
             || proposal.energy().produced_joules().value() != 0.0
             || !proposal.cofactors().is_empty()
-            || !proposal.phase_volume_effects().is_empty()
         {
             return Err(AggregateChemicalEffectStageError::UnsupportedSideEffects);
         }
@@ -227,6 +230,13 @@ impl SimulationRuntimeState {
             ledger,
             outputs: runtime_outputs,
         });
+
+        // Apply every declared phase-volume effect to the same isolated
+        // candidate. A missing ledger, underflow, capacity violation or
+        // unresolved effect rejects the entire material + volume operation.
+        candidate.stage_transformation_phase_volume_effects(
+            proposal.phase_volume_effects(),
+        )?;
 
         *self = candidate;
         Ok(())
