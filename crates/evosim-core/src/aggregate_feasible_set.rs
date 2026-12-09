@@ -1925,4 +1925,81 @@ pub(crate) mod tests {
     }
 
 
+    #[test]
+    fn molar_identity_transfer_is_snapshot_pinned_and_bound_to_exact_proposal_ports() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("product-a", "element-e"),
+            material_definition("product-b", "element-e"),
+            material_definition("proton", "hydrogen"),
+        ]);
+        let pool = aggregate_pool(complete_two_material_composition(), &catalog, 10.0);
+        let rules = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("product-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("product-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let transfer = AggregateMolarIdentityTransferEvidence::new(
+            "proton-in",
+            "proton-out",
+            reference("proton"),
+            "organism:1/cytosol",
+            "patch:0",
+            TransformationAccountingLocation::OrganismCytosolicSolutes,
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+            pool.evidence().source_reference(),
+            "evidence:exact-proton-transfer",
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set_with_molar_identity_transfers(
+            &pool, &catalog, &rules, vec![transfer.clone()],
+        ).unwrap();
+        assert_eq!(proof.molar_identity_transfers(), &[transfer]);
+        assert!(proof.method().contains("exact-molar-identity-transfers"));
+
+        let proposal = proposal_from_proof(
+            &proof,
+            false,
+            true,
+            "owner:aggregate-source",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "owner:aggregate-product",
+            TransformationAccountingLocation::OrganismProductInventory,
+        );
+        let bound = proposal.bind_feasible_set_proof(proof.clone()).unwrap();
+        assert_eq!(bound.inputs().len(), proof.input_bounds().len() + 1);
+        assert_eq!(bound.outputs().len(), proof.output_bounds().len() + 1);
+
+        let wrong_snapshot = AggregateMolarIdentityTransferEvidence::new(
+            "proton-in",
+            "proton-out",
+            reference("proton"),
+            "organism:1/cytosol",
+            "patch:0",
+            TransformationAccountingLocation::OrganismCytosolicSolutes,
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+            "snapshot:wrong",
+            "evidence:wrong-snapshot",
+        ).unwrap();
+        assert_eq!(
+            verify_aggregate_feasible_set_with_molar_identity_transfers(
+                &pool, &catalog, &rules, vec![wrong_snapshot],
+            ),
+            Err(AggregateFeasibleSetError::MolarIdentityTransferSnapshotMismatch),
+        );
+    }
+
 }
