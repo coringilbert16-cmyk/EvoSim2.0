@@ -141,7 +141,6 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::PeptidoglycanChemotype
                 | TargetDemandParameterKind::PeptidoglycanSupplyRoute
                 | TargetDemandParameterKind::PeptidoglycanDapBCofactor
-        | TargetDemandParameterKind::PeptidoglycanLysCCofactor
                 | TargetDemandParameterKind::PeptidoglycanLysCCofactor
                 | TargetDemandParameterKind::BridgeDescriptor
                 | TargetDemandParameterKind::ConstituentMaterial
@@ -177,6 +176,7 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::PeptidoglycanChemotype
         | TargetDemandParameterKind::PeptidoglycanSupplyRoute
         | TargetDemandParameterKind::PeptidoglycanDapBCofactor
+        | TargetDemandParameterKind::PeptidoglycanLysCCofactor
         | TargetDemandParameterKind::BridgeDescriptor => !has_subject,
     }
 }
