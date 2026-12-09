@@ -349,12 +349,79 @@ impl SimulationRuntimeState {
             || effect.proof().source_composition().constituents().iter().any(|constituent| {
                 constituent.fraction().minimum() != constituent.fraction().maximum()
             })
-            || effect.proof().output_bounds().iter().any(|output| {
-                output.quantity().minimum() != output.quantity().maximum()
-                    || output.quantity().minimum().basis() != crate::quantity::MaterialQuantityBasis::Mass
-            })
         {
             return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
+        }
+
+        // With point-valued source total and composition, compute every
+        // sibling product from the common source allocation and its yield.
+        // Do not use independent marginal maxima as actual output amounts.
+        let mut output_edges: Vec<(MaterialDefinitionId, u32, crate::aggregate_chemistry::AggregateOutputDisposition, MaterialQuantity)> = Vec::new();
+        for rule in effect.proof().transformations() {
+            let source = effect.proof().source_composition().constituents().iter()
+                .find(|constituent| {
+                    constituent.material_id() == rule.source().material_id()
+                        && constituent.material_version() == rule.source().material_version()
+                }).ok_or(AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            let source_quantity = source_total.minimum().checked_scale_fraction(source.fraction().minimum())
+                .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            for output in rule.outputs() {
+                let quantity = source_quantity.checked_scale_fraction(output.mass_yield_per_unit_source())
+                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+                if let Some(existing) = output_edges.iter_mut().find(|(id, version, disposition, _)| {
+                    id == output.material().material_id()
+                        && *version == output.material().material_version()
+                        && *disposition == output.disposition()
+                }) {
+                    existing.3 = existing.3.checked_add(quantity)
+                        .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+                } else {
+                    output_edges.push((
+                        output.material().material_id().clone(),
+                        output.material().material_version(),
+                        output.disposition(),
+                        quantity,
+                    ));
+                }
+            }
+        }
+        if output_edges.len() != effect.proof().output_bounds().len() {
+            return Err(AggregateChemicalEffectStageError::NotExactlyRepresentable);
+        }
+        for bound in effect.proof().output_bounds() {
+            let actual = output_edges.iter().find(|(id, version, disposition, _)| {
+                id == bound.material().material_id()
+                    && *version == bound.material().material_version()
+                    && *disposition == bound.disposition()
+            }).map(|entry| entry.3)
+                .ok_or(AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            let (actual, minimum, maximum) = match (
+                actual,
+                bound.quantity().minimum(),
+                bound.quantity().maximum(),
+            ) {
+                (MaterialQuantity::Mass(actual), MaterialQuantity::Mass(minimum), MaterialQuantity::Mass(maximum)) =>
+                    (actual.value(), minimum.value(), maximum.value()),
+                _ => return Err(AggregateChemicalEffectStageError::NotExactlyRepresentable),
+            };
+            if actual < minimum - 1.0e-9 || actual > maximum + 1.0e-9 {
+                return Err(AggregateChemicalEffectStageError::NotExactlyRepresentable);
+            }
+        }
+        let mut derived_output_entries: Vec<MaterialInventoryEntry> = Vec::new();
+        for (material_id, material_version, _, quantity) in output_edges {
+            if let Some(existing) = derived_output_entries.iter_mut().find(|entry| {
+                entry.material_id() == &material_id && entry.material_version() == material_version
+            }) {
+                let combined = existing.quantity().checked_add(quantity)
+                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+                *existing = MaterialInventoryEntry::new(material_id, material_version, combined)
+                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            } else {
+                derived_output_entries.push(MaterialInventoryEntry::new(
+                    material_id, material_version, quantity,
+                ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?);
+            }
         }
 
         let first_output = proposal.outputs().first()
@@ -418,23 +485,18 @@ impl SimulationRuntimeState {
             ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
             _ => return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology),
         };
-        for output in effect.proof().output_bounds() {
-            let quantity = output.quantity().minimum();
+        for output in derived_output_entries {
             if let Some(existing) = output_entries.iter_mut().find(|entry| {
-                entry.material_id() == output.material().material_id()
-                    && entry.material_version() == output.material().material_version()
+                entry.material_id() == output.material_id()
+                    && entry.material_version() == output.material_version()
             }) {
-                let combined = existing.quantity().checked_add(quantity)
+                let combined = existing.quantity().checked_add(output.quantity())
                     .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
                 *existing = MaterialInventoryEntry::new(
                     existing.material_id().clone(), existing.material_version(), combined,
                 ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
             } else {
-                output_entries.push(MaterialInventoryEntry::new(
-                    output.material().material_id().clone(),
-                    output.material().material_version(),
-                    quantity,
-                ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?);
+                output_entries.push(output);
             }
         }
         let next_resources = organism.materials().resources().with_pool_contents(
