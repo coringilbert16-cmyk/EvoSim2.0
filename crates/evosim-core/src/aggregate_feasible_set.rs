@@ -220,8 +220,18 @@ impl ExactDerivedAggregateComposition {
 /// retain this set as the common lineage object; the marginal bounds exposed
 /// by each projection are not independent allocation permissions.
 #[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CorrelatedAggregateOutputSet {
     proof: AggregateFeasibleSetProof,
+}
+
+/// Persistent accounting state for withdrawals from one shared output set.
+/// The cumulative vector follows the exact ordering of `outputs()`; sibling
+/// marginal bounds are never exposed as independent spendable balances.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CorrelatedAggregateOutputLedger {
+    outputs: CorrelatedAggregateOutputSet,
+    withdrawn_mass_kg: Vec<f64>,
 }
 
 /// A borrowed view of one output projection. Its lifetime is tied to the
@@ -317,6 +327,18 @@ impl CorrelatedAggregateOutputSet {
             || source_count == 0
         {
             return Err(AggregateFeasibleSetError::InvalidJointOutputVector);
+        }
+
+        // Enforce each verifier-declared marginal interval as well as the
+        // joint source constraints checked below.
+        for (output, mass) in self.proof.output_bounds.iter().zip(output_masses_kg) {
+            let minimum = mass_quantity_kg(output.quantity().minimum())?;
+            let maximum = mass_quantity_kg(output.quantity().maximum())?;
+            if *mass < minimum - FEASIBILITY_TOLERANCE
+                || *mass > maximum + FEASIBILITY_TOLERANCE
+            {
+                return Ok(JointOutputAllocationStatus::Infeasible);
+            }
         }
 
         // Each row is one output projection; each column is one identified
@@ -416,6 +438,46 @@ impl CorrelatedAggregateOutputSet {
             })
         } else {
             Ok(JointOutputAllocationStatus::Infeasible)
+        }
+    }
+}
+
+impl CorrelatedAggregateOutputLedger {
+    pub fn new(outputs: CorrelatedAggregateOutputSet) -> Self {
+        let withdrawn_mass_kg = vec![0.0; outputs.output_count()];
+        Self { outputs, withdrawn_mass_kg }
+    }
+
+    pub fn outputs(&self) -> &CorrelatedAggregateOutputSet { &self.outputs }
+    pub fn withdrawn_mass_kg(&self) -> &[f64] { &self.withdrawn_mass_kg }
+
+    /// Stage one atomic multi-output withdrawal. The cumulative vector must
+    /// still identify a feasible source allocation. Rejection leaves this
+    /// ledger untouched; underdetermined mappings fail closed.
+    pub fn stage_joint_withdrawal(
+        &self,
+        withdrawal_mass_kg: &[f64],
+    ) -> Result<Self, AggregateFeasibleSetError> {
+        if withdrawal_mass_kg.len() != self.withdrawn_mass_kg.len()
+            || withdrawal_mass_kg.iter().any(|value| !value.is_finite() || *value < 0.0)
+        {
+            return Err(AggregateFeasibleSetError::InvalidJointOutputVector);
+        }
+        let cumulative = self.withdrawn_mass_kg.iter()
+            .zip(withdrawal_mass_kg)
+            .map(|(prior, delta)| prior + delta)
+            .collect::<Vec<_>>();
+        if cumulative.iter().any(|value| !value.is_finite()) {
+            return Err(AggregateFeasibleSetError::InvalidJointOutputVector);
+        }
+        match self.outputs.classify_joint_output_allocation(&cumulative)? {
+            JointOutputAllocationStatus::Feasible { .. } => Ok(Self {
+                outputs: self.outputs.clone(),
+                withdrawn_mass_kg: cumulative,
+            }),
+            JointOutputAllocationStatus::Infeasible
+            | JointOutputAllocationStatus::Underdetermined =>
+                Err(AggregateFeasibleSetError::InfeasibleJointComposition),
         }
     }
 }
@@ -1594,5 +1656,59 @@ pub(crate) mod tests {
             JointOutputAllocationStatus::Underdetermined,
         );
     }
+
+    #[test]
+    fn correlated_output_ledger_stages_only_jointly_feasible_withdrawals() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("output-a", "element-e"),
+            material_definition("output-b", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1, BoundedMassFraction::new(0.2, 0.8).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1, BoundedMassFraction::new(0.2, 0.8).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let transformations = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Coproduct,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &transformations).unwrap();
+        let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
+        let ledger = CorrelatedAggregateOutputLedger::new(shared);
+
+        let first = ledger.stage_joint_withdrawal(&[4.0, 3.0]).unwrap();
+        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 3.0]);
+        assert_eq!(
+            first.stage_joint_withdrawal(&[3.0, 2.0]).unwrap_err(),
+            AggregateFeasibleSetError::InfeasibleJointComposition,
+        );
+        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 3.0]);
+        let second = first.stage_joint_withdrawal(&[1.0, 2.0]).unwrap();
+        assert_eq!(second.withdrawn_mass_kg(), &[5.0, 5.0]);
+    }
+
 
 }
