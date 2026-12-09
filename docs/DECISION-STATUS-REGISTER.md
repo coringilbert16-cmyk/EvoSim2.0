@@ -1972,3 +1972,11 @@ SimulationState now retains ordered ProcessExecution records with stable-ID dupl
 Exact code head: e87b7b7c7641531175ee1d83b2f9bf4c24a07d59. Exact-head CI run [48307326140](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48307326140) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
 
 This closes process-history storage/recovery only. Migration of remaining production adaptive-operation call sites and the remaining generalization/runtime acceptance gates are still open; no M1 readiness claim is made.
+
+## Correlated-output inventory pathway guards — 2026-12-09
+
+The runtime guard now covers both debits and credits against registered correlated outputs. Adaptive refinement/coarsening and bounded-pool ownership transitions reject pools containing registered outputs; the direct D1 R6-transfer credit and legacy R6-to-product debit paths also reject changes to a registered sibling output. A regression verifies that the legacy R6 conversion cannot debit a registered correlated output outside the shared ledger. The authorized atomic correlated-withdrawal path remains the only supported withdrawal route.
+
+Exact code head: 44f53a9ec820611d0f740c62b81c24463dd84b38. Exact-head CI run [48308084284](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48308084284) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+This closes the identified direct-mutation pathways for the currently supported exact realized R-pool output representation. It does not claim support for uncertain output-polytope runtime inventory or broader side-effect classes.
