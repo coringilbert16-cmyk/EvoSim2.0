@@ -251,6 +251,7 @@ pub struct AggregateCofactorEffect {
     quantity: MaterialQuantityInterval,
     direction: AggregateCofactorDirection,
     accounting_location: Option<TransformationAccountingLocation>,
+    state_change_reference: Option<String>,
     evidence_reference: String,
 }
 
@@ -271,7 +272,7 @@ impl AggregateCofactorEffect {
         }
         Ok(Self {
             owner_ref, material, quantity, direction,
-            accounting_location: None, evidence_reference,
+            accounting_location: None, state_change_reference: None, evidence_reference,
         })
     }
 
@@ -291,6 +292,13 @@ impl AggregateCofactorEffect {
     pub const fn direction(&self) -> AggregateCofactorDirection { self.direction }
     pub const fn accounting_location(&self) -> Option<TransformationAccountingLocation> {
         self.accounting_location
+    }
+    pub fn with_state_change_reference(mut self, reference: impl Into<String>) -> Self {
+        self.state_change_reference = Some(reference.into());
+        self
+    }
+    pub fn state_change_reference(&self) -> Option<&str> {
+        self.state_change_reference.as_deref()
     }
     pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
 }
