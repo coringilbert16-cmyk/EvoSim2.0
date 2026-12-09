@@ -2556,6 +2556,22 @@ mod tests {
         // together; an overdraw leaves the candidate untouched.
         let mut inventory_candidate = state.runtime_state().clone();
         assert_eq!(inventory_candidate.correlated_output_group_count(), 1);
+
+        // The legacy R6 conversion primitive must not debit a registered
+        // correlated output without updating its shared output ledger.
+        assert!(matches!(
+            inventory_candidate.stage_r6_to_product_inventory_conversion(
+                &OrganismId::new("organism:1").unwrap(),
+                &MaterialDefinitionId::new("product").unwrap(),
+                1,
+                AmountOfSubstanceMol::new(0.1).unwrap(),
+                &MaterialDefinitionId::new("downstream-product").unwrap(),
+                1,
+                AmountOfSubstanceMol::new(0.1).unwrap(),
+                TransformationAtpEffect::neutral(),
+            ),
+            Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
+        ));
         assert_eq!(
             inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(),
             0.4,
