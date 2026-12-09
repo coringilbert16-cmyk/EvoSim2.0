@@ -1843,3 +1843,10 @@ Validation at head `0758c439272a8b4b76afac4d0a212419ec96ea56`: CI [48209052617](
 The aggregate-chemistry runtime candidate now routes each exact point-valued sibling output through its own declared organism R-pool accounting location, rather than requiring all output ports to target one resource pool. Every debit and credit is applied to one isolated candidate runtime; any invalid destination or late failure discards the whole candidate. The verifier-derived source-to-output mapping remains the authority for each material/disposition quantity, and duplicate output material/disposition ports are rejected because the proof currently exposes one joint bound for that aggregate output rather than an independently justified per-owner split.
 
 This expands the executable topology only for complete, point-valued mass source composition, neutral energy, no cofactors or phase-volume effects, one common input owner, and organism R-pool output destinations. Bounded interval-valued output storage, multi-owner input staging, cross-owner correlated inventory lifecycle/withdrawal, and broader side-effect accounting remain open. CI for code head `4d5057a88a37e3a95829d900dc004da237d3be94` is running; do not treat this increment as validated until it passes.
+
+
+### BCC163 follow-up — distinct R-pool destinations proven (2026-12-09)
+
+The end-to-end stale-safe atomic-commit regression now exercises one source split into a 0.4 kg product and a 0.6 kg coproduct, with the product routed to organism R6 and the coproduct to organism R7. Both destinations are published through one aggregate chemical transaction. Code head `43f4cff1889207bc82a942f57f6289725793a4ff` passed CI run [48289166519](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48289166519), including Rust formatting, Clippy, workspace tests and GUI checks.
+
+Scope remains point-valued outputs only. The next major step is a persistent shared correlated-output runtime representation for bounded intervals, with joint withdrawal/consumption checks and atomic updates across all referenced owners. M1 remains paused.
