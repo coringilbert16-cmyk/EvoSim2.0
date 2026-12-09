@@ -2016,3 +2016,8 @@ This is an implementation increment, not scientific approval of any biological c
 ### BCC165 — explicit physical energy ownership (2026-12-09)
 
 Physical joules are not treated as ATP. The only currently supported aggregate physical-energy debit is the organism-owned, profile/snapshot-pinned D3 gradient reserve. Aggregate proposals must carry an explicit owner, Energy state-change reference and evidence; the dedicated versioned commit path verifies exact D3-derived work and publishes the reserve debit atomically with the other effects. Joule production, generic energy owners and inferred conversions remain fail-closed. CI passed [48326137576](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48326137576); a full end-to-end aggregate+D3 transaction regression and broader acceptance remain open. ARF-3 remains partial and M1 remains paused.
+
+
+### BCC166 — fail-closed aggregate/D3 coupling decision (2026-12-09)
+
+A physical joule debit may not be attached to an aggregate transformation merely by supplying an organism D3 reserve and a proton amount separately. The verified aggregate proposal must itself prove the exact consumed proton material, catalog version, cytosol owner and molar extent used by the D3 work calculation. Exact reserve exhaustion is also rejected; a successful debit leaves a positive balance. The current aggregate proof is mass-basis and cannot yet meet the molar-port requirement, so the combined path remains fail-closed. Add exact molar substrate evidence to the proof model before enabling a successful combined commit; never infer molecular weights or conversions. CI passed [48328823320](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48328823320). M1 remains paused.
