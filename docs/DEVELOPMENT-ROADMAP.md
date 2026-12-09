@@ -1964,3 +1964,8 @@ The current Glm tests cover exact species/catalog identity, four structural tran
 PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed. The profile target-demand schema now has a peptidoglycan-only supply-route slot that can remain explicitly unresolved. Its regression pins mDAP as the approved chemotype while leaving exact material identity and supply route unresolved, and confirms the profile is not execution-ready.
 
 Next: resolve the profile's exact mDAP ionic/speciation identity and finite supply route from evidence. Do not invent a route or enzyme manifest. This is D6 Gate 1; no D6 reaction implementation begins before it closes.
+
+
+## BCC169 — exact mDAP species candidate (2026-12-09)
+
+Added a version-1 production material candidate for the meso-DAP dizwitterion (ChEBI:57791; PubChem CID 1549101; C7H14N2O4; net charge 0; (2S,6R); InChIKey GMKMEZVLHJARHF-SYDPRGILSA-N). The species is annotated as the major form at pH 7.3, but no numeric profile cytosolic pH has been silently selected. Explicit catalog extension and duplicate rejection are tested. PR #55 merged (09e88b3f7fea71f813f99c0a3da1186e4e482dfa); CI 48360662151 passed. This closes the exact chemical identity candidate only. Next D6 Gate 1 decision is the finite profile-owned mDAP supply route; no pathway variant is selected yet.
