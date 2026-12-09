@@ -1935,3 +1935,17 @@ This expands the executable topology only for complete, point-valued mass source
 The end-to-end stale-safe atomic-commit regression now exercises one source split into a 0.4 kg product and a 0.6 kg coproduct, with the product routed to organism R6 and the coproduct to organism R7. Both destinations are published through one aggregate chemical transaction. Code head `43f4cff1889207bc82a942f57f6289725793a4ff` passed CI run [48289166519](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48289166519), including Rust formatting, Clippy, workspace tests and GUI checks.
 
 Scope remains point-valued outputs only. The next major step is a persistent shared correlated-output runtime representation for bounded intervals, with joint withdrawal/consumption checks and atomic updates across all referenced owners. M1 remains paused.
+
+
+## Correlated output realization boundary — 2026-12-09
+
+The shared output ledger now distinguishes two different states that must not be conflated:
+
+1. **Proof-space bounds:** the verifier retains one correlated set of possible sibling outputs. Marginal intervals are not independently spendable balances.
+2. **Realized runtime inventory:** a concrete output vector is selected and accepted only if `CorrelatedAggregateOutputSet::classify_joint_output_allocation` verifies it against the common source proof. The resulting `CorrelatedAggregateOutputLedger` retains the proof, the selected exact output vector, and cumulative withdrawals.
+
+Partial withdrawals are now supported *after* realization, independently bounded by each selected exact output quantity. A proposed batch is checked together and returns a replacement ledger; overdraw is rejected without changing the prior ledger. This corrects the earlier overly restrictive API that treated consumption deltas as if they were a complete output realization.
+
+The regression covers a jointly verified 4 kg / 6 kg sibling realization, a partial withdrawal from one sibling, further withdrawals across both siblings, and rejection of overdraw. CI passed on code head `6e04b03e0629b533bf06075e6e6e89a261f6b64e` (runs [48298404264](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48298404264) and [48298415244](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48298415244)).
+
+**Still open:** this ledger is not yet attached to runtime resource-pool entries; the runtime still needs a persistent group registry and guarded multi-owner debit path. It also does not yet represent a still-uncertain output polytope as consumable inventory. Runtime integration must preserve this distinction rather than silently choosing marginal bounds.
