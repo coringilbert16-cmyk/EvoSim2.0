@@ -1820,3 +1820,8 @@ Next: implement and test joint-output vector feasibility over the shared source 
 Added a conservative classifier for exact sibling-output mass vectors. It reconstructs the shared output/source yield matrix, solves only uniquely identifiable source allocations, and checks all recovered amounts against the common source-total, fraction and unknown-remainder bounds. Regression coverage includes infeasible independent maxima, a feasible 6 kg + 4 kg allocation, and underdetermined mappings.
 
 Code commit `d97fee483b5573b8be56028d3ae23f37318a9e13`. GUI CI passed; Rust CI attempts failed during toolchain download before compilation and a retry is queued. Do not mark this increment validated until Rust CI completes. This remains pure proof work; no runtime staging or transaction support is widened.
+
+
+### BCC163 increment 2 validation correction — 2026-12-09
+
+The joint-output vector feasibility increment is now validated at code head `a2a9f88f66d1c759edad117dd0254729fae19966`. Initial Rust CI exposed one Clippy `needless_range_loop` warning in the row-reduction solver; the solver was rewritten with iterator-based row operations. Final CI run [48207330653](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48207330653) passed GUI typecheck/build, `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` (474 passed, 0 failed). This validates the proof/classifier increment only. Runtime staging, materialization and transaction publication remain unimplemented; rank-deficient cases remain explicitly `Underdetermined`. The tldraw status card could not be read back after the latest attempt, so no synchronization claim is made; ARF-7 remains open.
