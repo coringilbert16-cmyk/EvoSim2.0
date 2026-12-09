@@ -2300,8 +2300,8 @@ mod tests {
                 AggregateChemicalYield, AggregateConstituentTransformation,
             },
             environment::{
-                BoundaryCondition, EnvironmentalConditions, Patch, World, WorldGeometry,
-                WorldOrigin,
+                BoundaryCondition, EnvironmentalConditions, Patch, PatchPhaseVolumes, World,
+                WorldGeometry, WorldOrigin,
             },
             identity::{
                 OperationExecutionId, OperationRequestId, SnapshotId, TransactionId,
@@ -2319,7 +2319,7 @@ mod tests {
                 StateChangeDomain, StateChangeReference, Transaction, VersionedState,
             },
             transformation::TransformationAccountingLocation,
-            quantity::{EnergyJoule, LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin},
+            quantity::{EnergyJoule, LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
         };
 
         let profile_id = ProfileId::new("profile:test").unwrap();
@@ -2378,7 +2378,13 @@ mod tests {
                 PhValue::new(7.2).unwrap(),
                 Some(PressurePascal::new(101_325.0).unwrap()),
             ),
-        ).unwrap();
+        ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
+            VolumeCubicMetre::new(1.0e-18).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            VolumeCubicMetre::new(0.0).unwrap(),
+            None,
+        ).unwrap());
         let patch_b = Patch::new(
             PatchId::new("patch:1").unwrap(),
             PatchCoordinate::new(0, 1),
@@ -2525,10 +2531,14 @@ mod tests {
             outputs,
             proposal.energy().clone(),
             proposal.cofactors().to_vec(),
-            vec![crate::transformation::TransformationPhaseVolumeEffect::explicit_no_effect(
+            vec![crate::transformation::TransformationPhaseVolumeEffect::supported(
                 "patch:0",
                 crate::transformation::TransformationPhaseVolumeCategory::Aqueous,
-                "evidence:aggregate-no-phase-volume-change",
+                crate::transformation::TransformationPhaseVolumeDirection::Increase,
+                VolumeCubicMetre::new(1.0e-19).unwrap(),
+                "state:aggregate-phase-volume",
+                "m^3",
+                "evidence:aggregate-phase-volume",
             ).unwrap()],
             proposal.feasible_set_evidence().clone(),
         ).unwrap().with_atp_effect(crate::aggregate_chemistry::AggregateAtpEffect::new(
@@ -2622,6 +2632,7 @@ mod tests {
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-2").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-3").unwrap(),
                     StateChangeReference::new(StateChangeDomain::Energy, "state:aggregate-atp-credit").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::PhaseVolume, "state:aggregate-phase-volume").unwrap(),
                 ],
                 vec![
                     "proof:test".to_owned(),
@@ -2689,6 +2700,10 @@ mod tests {
         assert_eq!(request.outcome_history(), &[OperationRequestOutcome::Committed]);
         assert_eq!(execution.events().len(), 1);
         assert!(state.world().patches().iter().all(|patch| patch.material_inventories().is_empty()));
+        assert!(
+            (state.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 1.1e-18).abs()
+                < 1.0e-30,
+        );
         let resources = state.runtime_state().organisms()[0].materials().resources();
         assert_eq!(
             resources.atp_reserve().amount(),
