@@ -1795,3 +1795,14 @@ Added an evidence-backed basis-explicit composition slot to AdaptiveMaterialPool
 ## Adaptive-resolution checkpoint — amount-basis refinement proposal (2026-12-08)
 
 Added a pure amount-of-substance refinement proposal from a basis-matched joint composition. It resolves exact material catalog versions, derives bounded amount allocations and the coupled unknown remainder, and retains composition/evidence. Count-based refinement remains fail-closed until discrete integer-lattice feasibility is available. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907). This does not yet stage or publish a runtime state transition.
+
+
+## BCC163 — correlated multi-output aggregate proof (2026-12-08)
+
+**Verified starting point:** PR #38 code head `c5fc86d9fb6a2a0d3cf6248233c8b869b2b70c48`; CI [48185845830](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185845830) passed. Documentation sync CI [48185838812](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185838812) passed. PR #38 remains draft/open.
+
+**Next:** implement BCC163 as a pure, proof-carrying representation for multiple correlated outputs from one bounded aggregate source. All sibling outputs must remain projections of the same source feasible set and transformation mapping. No independent marginal allocation, guessed chemistry, or silent outer approximation is allowed. Preserve unresolved remainder, exact material versions, output dispositions and mass/elemental conservation evidence. Reject non-exact or unsupported cases.
+
+**Acceptance:** test shared uncertainty across outputs, infeasible combinations of marginal maxima, partial/unknown remainder, catalog/version mismatch, missing/duplicate dispositions, conservation failure and unsupported bases. This increment must not mutate runtime. Only after exact derived-set representation is established should owner staging, energy/cofactor/phase-volume integration and atomic commit be widened.
+
+Other gates remain open: amount-basis runtime refinement; count integer-lattice feasibility; adaptive policy call-site migration/process-history recovery; Glm; D6–D8; population scaling. M1 pathway expansion remains paused per BCC147.
