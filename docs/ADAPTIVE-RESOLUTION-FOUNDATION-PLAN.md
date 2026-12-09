@@ -1038,3 +1038,12 @@ This is a pure proposal, not a runtime mutation or transaction. Amount-basis run
 **Acceptance tests:** multi-output split with a shared source uncertainty; jointly infeasible combination of individually feasible output maxima; complete and partial source composition; unresolved remainder preservation; duplicate/missing output disposition; material catalog version mismatch; mass/elemental conservation failure; unsupported basis; deterministic proof serialization/equality. Every rejected case must leave runtime untouched because this increment has no runtime mutation API.
 
 **Out of scope for this first increment:** energy-coupled conversion, cofactor turnover, phase-volume effects, count-lattice refinement and general owner-topology runtime commits. These remain explicit later gates. BCC147 sequencing remains controlling: adaptive/general foundation first, M1 pathway expansion paused.
+
+
+### BCC163 implementation increment 1 — shared correlated output set
+
+Added `CorrelatedAggregateOutputSet` and borrowed `CorrelatedAggregateOutputProjection` views in `aggregate_feasible_set.rs`. The set owns one verifier-created `AggregateFeasibleSetProof`; every sibling output projection is borrowed from that same proof and retains access to the common source simplex, evidence and full constituent-to-output mapping. The API does not construct independent output pools from marginal intervals.
+
+A regression uses two source constituents constrained by one complete simplex. Each output has a 10 kg marginal maximum although the source total is 10 kg; the test verifies both projections share the exact same source proof and that the marginal maxima cannot be interpreted as two independently available 10 kg pools. Exact code commit: `037e79cce659997221dbe70d3cdf25ff5f21accc`. CI run [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued at this checkpoint; do not record it as passed until completion.
+
+**Scope remains intentionally incomplete:** this increment retains shared lineage but does not yet provide a general joint-output allocation/feasibility query, materialize sibling runtime pools, or authorize execution. Next: add a joint-output feasibility operation over the shared source simplex and test explicit infeasible output vectors before any runtime integration.
