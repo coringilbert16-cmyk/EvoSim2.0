@@ -1323,7 +1323,7 @@ pub(crate) mod tests {
                 "evidence:aggregate-cofactor",
             ).unwrap().with_accounting_location(
                 TransformationAccountingLocation::OrganismAcquiredMaterial,
-            ),
+            ).with_state_change_reference("state-change:aggregate-cofactor"),
         ).with_phase_volume_effects(vec![
             TransformationPhaseVolumeEffect::supported(
                 "patch:0",
