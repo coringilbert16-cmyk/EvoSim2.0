@@ -2541,21 +2541,25 @@ mod tests {
             (request, execution, transaction)
         };
 
+        let staging_probe = state.stage_aggregate_chemical_effect_candidate(&effect);
+        assert!(staging_probe.is_ok(), "multi-owner aggregate staging failed: {staging_probe:?}");
+
         // A late failure in AUD-089 must leave every authoritative record untouched.
         let (mut rejected_request, mut rejected_execution, rejected_transaction) =
             make_commit("request:late-failure", "execution:late-failure", "transaction:late-failure");
         rejected_request.record_outcome(OperationRequestOutcome::Committed).unwrap();
         let before_failure = state.clone();
         let execution_before_failure = rejected_execution.clone();
+        let rejected_result = state.commit_aggregate_chemical_effect(
+            &effect, resulting.clone(), &mut rejected_request,
+            &mut rejected_execution, rejected_transaction,
+        );
         assert!(matches!(
-            state.commit_aggregate_chemical_effect(
-                &effect, resulting.clone(), &mut rejected_request,
-                &mut rejected_execution, rejected_transaction,
-            ),
+            rejected_result,
             Err(AggregateChemicalEffectCommitError::AtomicCommit(
                 AtomicCommitError::RequestOutcome(_),
             )),
-        ));
+        ), "unexpected multi-owner commit rejection: {rejected_result:?}");
         assert_eq!(state, before_failure);
         assert_eq!(rejected_execution, execution_before_failure);
         assert_eq!(rejected_request.outcome_history(), &[OperationRequestOutcome::Committed]);
