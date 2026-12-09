@@ -1958,3 +1958,9 @@ The combined aggregate + D3 path now has a successful end-to-end commit regressi
 The current Glm tests cover exact species/catalog identity, four structural transformation definitions and three handoffs. The Glm route is not executable yet. D4/D5 mixed-R2 tests separately establish detailed identified-material processing while preserving unresolved aggregate remainder. A new Glm runtime pathway is not required before starting D6 Gate 1; making it a prerequisite would expand scope. Defer Glm runtime compatibility until the selected M1 route needs it.
 
 **Next M1 work:** D6 Gate 1 (BCC141) only — close the profile-owned mDAP target's exact ionic/speciation identity and finite supply dependency. BCC146 lists alternative mDAP routes but has not selected one; no organism enzyme manifest or route is to be invented. D6 chemistry remains blocked until that profile-owned choice is evidence-backed.
+
+## BCC168 — profile-owned peptidoglycan supply route (2026-12-09)
+
+PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed. The profile target-demand schema now has a peptidoglycan-only supply-route slot that can remain explicitly unresolved. Its regression pins mDAP as the approved chemotype while leaving exact material identity and supply route unresolved, and confirms the profile is not execution-ready.
+
+Next: resolve the profile's exact mDAP ionic/speciation identity and finite supply route from evidence. Do not invent a route or enzyme manifest. This is D6 Gate 1; no D6 reaction implementation begins before it closes.
