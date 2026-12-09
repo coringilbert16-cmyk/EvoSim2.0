@@ -1487,6 +1487,58 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn joint_output_vector_respects_partial_composition_and_unknown_remainder() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("output-a", "element-e"),
+            material_definition("output-b", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1, BoundedMassFraction::new(0.2, 0.5).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1, BoundedMassFraction::new(0.1, 0.4).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let transformations = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Coproduct,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &transformations).unwrap();
+        let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
+
+        assert!(matches!(
+            shared.classify_joint_output_allocation(&[4.0, 3.0]).unwrap(),
+            JointOutputAllocationStatus::Feasible { source_total_kg }
+                if (source_total_kg - 10.0).abs() < 1.0e-9,
+        ));
+        assert_eq!(
+            shared.classify_joint_output_allocation(&[2.0, 3.0]).unwrap(),
+            JointOutputAllocationStatus::Infeasible,
+        );
+    }
+
+    #[test]
     fn joint_output_vector_fails_closed_when_mapping_is_underdetermined() {
         let catalog = catalog(vec![
             material_definition("source-a", "element-e"),
