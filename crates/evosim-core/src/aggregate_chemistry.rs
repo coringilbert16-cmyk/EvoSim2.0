@@ -439,6 +439,19 @@ impl AggregateChemicalEffectProposal {
         self
     }
 
+    pub fn with_cofactor_effect(mut self, effect: AggregateCofactorEffect) -> Self {
+        self.cofactors.push(effect);
+        self
+    }
+
+    pub fn with_phase_volume_effects(
+        mut self,
+        effects: Vec<TransformationPhaseVolumeEffect>,
+    ) -> Self {
+        self.phase_volume_effects = effects;
+        self
+    }
+
     pub fn definition(&self) -> &AggregateChemicalEffectDefinition { &self.definition }
     pub fn atp_effect(&self) -> Option<&AggregateAtpEffect> { self.atp_effect.as_ref() }
     pub fn inputs(&self) -> &[AggregateChemicalInput] { &self.inputs }
