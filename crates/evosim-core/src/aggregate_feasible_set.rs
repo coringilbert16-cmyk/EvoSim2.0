@@ -224,12 +224,13 @@ pub struct CorrelatedAggregateOutputSet {
     proof: AggregateFeasibleSetProof,
 }
 
-/// Persistent accounting state for atomic consumption of one shared output set.
-/// Each accepted vector settles the complete sibling output allocation;
-/// marginal projections are never exposed as independent spendable balances.
+/// Persistent accounting state for a realized output vector selected from one
+/// shared proof. Once a concrete realization is verified, individual outputs
+/// may be consumed independently up to that realization's remaining balance.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CorrelatedAggregateOutputLedger {
     outputs: CorrelatedAggregateOutputSet,
+    realized_mass_kg: Vec<f64>,
     withdrawn_mass_kg: Vec<f64>,
 }
 
@@ -442,19 +443,37 @@ impl CorrelatedAggregateOutputSet {
 }
 
 impl CorrelatedAggregateOutputLedger {
-    pub fn new(outputs: CorrelatedAggregateOutputSet) -> Self {
-        let withdrawn_mass_kg = vec![0.0; outputs.output_count()];
-        Self { outputs, withdrawn_mass_kg }
+    /// Select and verify one concrete realization from the shared bounded
+    /// output set. This is the boundary between uncertain proof-space outputs
+    /// and exact runtime inventory quantities.
+    pub fn from_realized_outputs(
+        outputs: CorrelatedAggregateOutputSet,
+        realized_mass_kg: Vec<f64>,
+    ) -> Result<Self, AggregateFeasibleSetError> {
+        match outputs.classify_joint_output_allocation(&realized_mass_kg)? {
+            JointOutputAllocationStatus::Feasible { .. } => {
+                let withdrawn_mass_kg = vec![0.0; outputs.output_count()];
+                Ok(Self { outputs, realized_mass_kg, withdrawn_mass_kg })
+            }
+            JointOutputAllocationStatus::Infeasible
+            | JointOutputAllocationStatus::Underdetermined =>
+                Err(AggregateFeasibleSetError::InfeasibleJointComposition),
+        }
     }
 
     pub fn outputs(&self) -> &CorrelatedAggregateOutputSet { &self.outputs }
+    pub fn realized_mass_kg(&self) -> &[f64] { &self.realized_mass_kg }
     pub fn withdrawn_mass_kg(&self) -> &[f64] { &self.withdrawn_mass_kg }
+    pub fn remaining_mass_kg(&self) -> Vec<f64> {
+        self.realized_mass_kg.iter().zip(&self.withdrawn_mass_kg)
+            .map(|(realized, withdrawn)| (realized - withdrawn).max(0.0))
+            .collect()
+    }
 
-    /// Stage one atomic complete-set consumption. The cumulative vector must
-    /// identify a feasible allocation for every sibling output; a partial
-    /// single-projection consumption is rejected. Rejection leaves this ledger
-    /// untouched; underdetermined mappings fail closed.
-    pub fn stage_joint_consumption(
+    /// Stage a partial or complete withdrawal from a verified realization.
+    /// All deltas are checked together before a replacement ledger is returned;
+    /// the source proof and selected realization remain attached throughout.
+    pub fn stage_joint_withdrawal(
         &self,
         withdrawal_mass_kg: &[f64],
     ) -> Result<Self, AggregateFeasibleSetError> {
@@ -467,18 +486,17 @@ impl CorrelatedAggregateOutputLedger {
             .zip(withdrawal_mass_kg)
             .map(|(prior, delta)| prior + delta)
             .collect::<Vec<_>>();
-        if cumulative.iter().any(|value| !value.is_finite()) {
-            return Err(AggregateFeasibleSetError::InvalidJointOutputVector);
+        if cumulative.iter().zip(&self.realized_mass_kg)
+            .any(|(withdrawn, realized)| !withdrawn.is_finite()
+                || *withdrawn > *realized + FEASIBILITY_TOLERANCE)
+        {
+            return Err(AggregateFeasibleSetError::InfeasibleJointComposition);
         }
-        match self.outputs.classify_joint_output_allocation(&cumulative)? {
-            JointOutputAllocationStatus::Feasible { .. } => Ok(Self {
-                outputs: self.outputs.clone(),
-                withdrawn_mass_kg: cumulative,
-            }),
-            JointOutputAllocationStatus::Infeasible
-            | JointOutputAllocationStatus::Underdetermined =>
-                Err(AggregateFeasibleSetError::InfeasibleJointComposition),
-        }
+        Ok(Self {
+            outputs: self.outputs.clone(),
+            realized_mass_kg: self.realized_mass_kg.clone(),
+            withdrawn_mass_kg: cumulative,
+        })
     }
 }
 
@@ -1697,19 +1715,23 @@ pub(crate) mod tests {
         ];
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &transformations).unwrap();
         let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
-        let ledger = CorrelatedAggregateOutputLedger::new(shared);
+        let ledger = CorrelatedAggregateOutputLedger::from_realized_outputs(
+            shared, vec![4.0, 6.0],
+        ).unwrap();
 
-        let first = ledger.stage_joint_consumption(&[4.0, 6.0]).unwrap();
-        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 6.0]);
+        // The exact realization was jointly checked against the source proof.
+        // After realization, partial withdrawals are valid but cannot exceed
+        // either sibling's selected quantity.
+        let first = ledger.stage_joint_withdrawal(&[1.0, 0.0]).unwrap();
+        assert_eq!(first.withdrawn_mass_kg(), &[1.0, 0.0]);
+        assert_eq!(first.remaining_mass_kg(), vec![3.0, 6.0]);
+        let second = first.stage_joint_withdrawal(&[2.0, 4.0]).unwrap();
+        assert_eq!(second.remaining_mass_kg(), vec![1.0, 2.0]);
         assert_eq!(
-            first.stage_joint_consumption(&[1.0, 1.0]).unwrap_err(),
+            second.stage_joint_withdrawal(&[2.0, 0.0]).unwrap_err(),
             AggregateFeasibleSetError::InfeasibleJointComposition,
         );
-        assert_eq!(
-            ledger.stage_joint_consumption(&[4.0, 0.0]).unwrap_err(),
-            AggregateFeasibleSetError::InfeasibleJointComposition,
-        );
-        assert_eq!(first.withdrawn_mass_kg(), &[4.0, 6.0]);
+        assert_eq!(first.withdrawn_mass_kg(), &[1.0, 0.0]);
     }
 
 
