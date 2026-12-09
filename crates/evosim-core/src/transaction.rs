@@ -403,7 +403,7 @@ pub struct AggregateChemicalEffectRecord {
     energy_produced_joules_bits: u64,
     energy_evidence_reference: String,
     cofactor_effect_references: Vec<String>,
-    phase_volume_effect_count: usize,
+    phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
 }
 
 impl AggregateChemicalEffectRecord {
@@ -458,7 +458,8 @@ impl AggregateChemicalEffectRecord {
             energy_evidence_reference: proposal.energy().evidence_reference().to_owned(),
             cofactor_effect_references: proposal.cofactors().iter()
                 .map(|effect| effect.evidence_reference().to_owned()).collect(),
-            phase_volume_effect_count: proposal.phase_volume_effects().len(),
+            phase_volume_effects: proposal.phase_volume_effects().iter()
+                .map(PhaseVolumeEffectRecord::from_effect).collect(),
         })
     }
 
@@ -480,7 +481,7 @@ impl AggregateChemicalEffectRecord {
     pub fn energy_produced_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_produced_joules_bits)).expect("stored energy is valid") }
     pub fn energy_evidence_reference(&self) -> &str { &self.energy_evidence_reference }
     pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
-    pub const fn phase_volume_effect_count(&self) -> usize { self.phase_volume_effect_count }
+    pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
 }
 
 /// Immutable typed proof of a whole bounded-pool ownership transfer.
@@ -656,6 +657,12 @@ impl Transaction {
     pub fn matches_aggregate_chemical_effect(&self, record: &AggregateChemicalEffectRecord) -> bool {
         self.aggregate_chemical_effect.as_ref() == Some(record)
     }
+    pub fn matches_aggregate_chemical_phase_volume_effects(
+        &self,
+        record: &AggregateChemicalEffectRecord,
+    ) -> bool {
+        self.phase_volume_effects == record.phase_volume_effects
+    }
     pub fn with_aggregate_partition(mut self, record: AggregatePartitionRecord) -> Self {
         self.aggregate_partition = Some(record);
         self
@@ -809,8 +816,25 @@ impl<S> VersionedState<S> {
         transaction: Transaction,
         expected_record: &AggregateChemicalEffectRecord,
     ) -> Result<(), AtomicCommitError> {
-        if !transaction.matches_aggregate_chemical_effect(expected_record) {
+        if !transaction.matches_aggregate_chemical_effect(expected_record)
+            || !transaction.matches_aggregate_chemical_phase_volume_effects(expected_record)
+        {
             return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
+        }
+        // Every supported occupancy delta must be represented by its exact
+        // PhaseVolume state-change reference in the same transaction.
+        for effect in expected_record.phase_volume_effects() {
+            if let PhaseVolumeEffectRecordDisposition::Supported {
+                state_change_reference, ..
+            } = effect.disposition()
+            {
+                if !transaction.state_changes().iter().any(|change| {
+                    change.domain() == StateChangeDomain::PhaseVolume
+                        && change.reference() == state_change_reference
+                }) {
+                    return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
+                }
+            }
         }
         self.commit_inner(
             expected_basis, resulting_revision, candidate_value, request, execution,
