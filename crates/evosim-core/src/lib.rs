@@ -2514,7 +2514,7 @@ mod tests {
         // The runtime retains one shared ledger for both owner pools. A
         // partial withdrawal changes the exact pool balance and ledger
         // together; an overdraw leaves the candidate untouched.
-        let mut inventory_candidate = state.runtime_state().value().clone();
+        let mut inventory_candidate = state.runtime_state().clone();
         assert_eq!(inventory_candidate.correlated_output_group_count(), 1);
         assert_eq!(
             inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(),
