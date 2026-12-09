@@ -480,6 +480,11 @@ impl AggregateChemicalEffectProposal {
         self
     }
 
+    pub fn with_energy_effect(mut self, effect: AggregateEnergyEffect) -> Self {
+        self.energy = effect;
+        self
+    }
+
     pub fn with_physical_energy_effect(
         mut self,
         effect: AggregatePhysicalEnergyEffect,
