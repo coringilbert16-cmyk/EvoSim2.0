@@ -983,8 +983,15 @@ mod glucokinase_identity_tests {
     #[test]
     fn glucokinase_reaction_is_formula_and_charge_balanced() {
         // D-glucose + ATP -> glucose-6-phosphate + ADP + H+.
-        let left_formula = [6 + 10, 12 + 12, 0 + 5, 6 + 13, 0 + 3];
-        let right_formula = [6 + 10, 11 + 12 + 1, 0 + 5, 9 + 10, 1 + 2];
+        let glucose = [6_i32, 12, 0, 6, 0];
+        let atp = [10_i32, 12, 5, 13, 3];
+        let glucose_6_phosphate = [6_i32, 11, 0, 9, 1];
+        let adp = [10_i32, 12, 5, 10, 2];
+        let proton = [0_i32, 1, 0, 0, 0];
+        let left_formula = std::array::from_fn::<_, 5, _>(|i| glucose[i] + atp[i]);
+        let right_formula = std::array::from_fn::<_, 5, _>(|i| {
+            glucose_6_phosphate[i] + adp[i] + proton[i]
+        });
         let left_charge = 0 - 4;
         let right_charge = -2 - 3 + 1;
         assert_eq!(left_formula, right_formula);
