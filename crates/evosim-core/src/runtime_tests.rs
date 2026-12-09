@@ -1660,7 +1660,7 @@
                 &OrganismId::new("organism:1").unwrap(), &contract, &gradient,
                 AmountOfSubstanceMol::new(0.5).unwrap(), &mut request, &mut execution, transaction,
             ),
-            Err(AggregateChemicalEffectCommitError::PhysicalEnergyProtonCouplingMismatch),
+            Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch),
         );
         assert_eq!(state, before);
         assert_eq!(request, request_before);
@@ -1691,7 +1691,7 @@
         let error = runtime.stage_d3_gradient_energy_debit(
             &organism_id, &contract, &refreshed_gradient, &next,
             SnapshotId::new("snapshot:d3-runtime-after-failure").unwrap(),
-            AmountOfSubstanceMol::new(5.0).unwrap(),
+            AmountOfSubstanceMol::new(4.5).unwrap(),
         );
         assert_eq!(
             error,
@@ -1702,7 +1702,7 @@
             runtime.stage_d3_gradient_energy_debit(
                 &organism_id, &contract, &refreshed_gradient, &next,
                 SnapshotId::new("snapshot:d3-runtime-overdraw-attempt").unwrap(),
-                AmountOfSubstanceMol::new(5.5).unwrap(),
+                AmountOfSubstanceMol::new(4.75).unwrap(),
             ),
             Err(RuntimeStateError::D3GradientReserve(D3ContractError::GradientEnergyReserveInsufficient)),
         );
