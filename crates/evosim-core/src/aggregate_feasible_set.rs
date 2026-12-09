@@ -1195,6 +1195,7 @@ pub(crate) mod tests {
         let catalog = catalog(vec![
             material_definition("source", "element-e"),
             material_definition("product", "element-e"),
+            material_definition("coproduct", "element-e"),
         ]);
         let composition = BoundedComposition::new(
             CompositionCharacterization::Complete,
@@ -1206,10 +1207,16 @@ pub(crate) mod tests {
         let pool = aggregate_pool(composition, &catalog, 1.0);
         let rule = AggregateConstituentTransformation::new(
             reference("source"),
-            vec![AggregateChemicalYield::new(
-                reference("product"), 1.0,
-                super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
-            ).unwrap()],
+            vec![
+                AggregateChemicalYield::new(
+                    reference("product"), 0.4,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap(),
+                AggregateChemicalYield::new(
+                    reference("coproduct"), 0.6,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Coproduct,
+                ).unwrap(),
+            ],
         ).unwrap();
         let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule]).unwrap();
         let proposal = proposal_from_proof(
@@ -1226,9 +1233,11 @@ pub(crate) mod tests {
         assert_eq!(transaction_record.profile_id(), "profile:test");
         assert_eq!(transaction_record.profile_version(), 1);
         assert_eq!(transaction_record.inputs().len(), 1);
-        assert_eq!(transaction_record.outputs().len(), 1);
+        assert_eq!(transaction_record.outputs().len(), 2);
         assert_eq!(transaction_record.source_composition().len(), 1);
+        assert_eq!(transaction_record.source_to_output_mapping().len(), 2);
         assert_eq!(transaction_record.source_to_output_mapping()[0].output_material_id(), "product");
+        assert_eq!(transaction_record.source_to_output_mapping()[1].output_material_id(), "coproduct");
 
         let profile_id = ProfileId::new("profile:test").unwrap();
         let profile_definition = AggregateChemicalEffectDefinition::new(
@@ -1283,9 +1292,11 @@ pub(crate) mod tests {
         let crate::organism::ResourcePoolContents::Present(output_entries) = output_pool else {
             panic!("point-valued aggregate outputs must materialize as identified inventory");
         };
-        assert_eq!(output_entries.len(), 1);
+        assert_eq!(output_entries.len(), 2);
         assert_eq!(output_entries[0].material_id().as_str(), "product");
-        assert_eq!(mass_value(output_entries[0].quantity()), 1.0);
+        assert_eq!(mass_value(output_entries[0].quantity()), 0.4);
+        assert_eq!(output_entries[1].material_id().as_str(), "coproduct");
+        assert_eq!(mass_value(output_entries[1].quantity()), 0.6);
     }
 
     #[test]
