@@ -27,6 +27,8 @@ use crate::transformation::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StateChangeDomain {
     MaterialInventory,
+    /// Read-only proof that a retained cofactor is present in the declared owner.
+    CofactorAvailability,
     Constituent,
     Energy,
     Structure,
@@ -947,8 +949,13 @@ impl<S> VersionedState<S> {
             }
         }
         for effect in expected_record.cofactor_effects() {
+            let expected_domain = if effect.direction() == AggregateCofactorDirection::Retained {
+                StateChangeDomain::CofactorAvailability
+            } else {
+                StateChangeDomain::MaterialInventory
+            };
             if !transaction.state_changes().iter().any(|change| {
-                change.domain() == StateChangeDomain::MaterialInventory
+                change.domain() == expected_domain
                     && change.reference() == effect.state_change_reference()
             }) {
                 return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
