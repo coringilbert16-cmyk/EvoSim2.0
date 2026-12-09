@@ -31,3 +31,10 @@
 The repository CI workflow runs Rust formatting, Clippy with warnings denied, all workspace tests, and GUI install/build checks. The structural/documentation commit passed CI run [48312914472](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48312914472). The subsequent quantity-predicate consolidation passed CI run [48313533451](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48313533451). Both Rust formatting, Clippy with warnings denied, all workspace tests, and GUI build succeeded.
 
 A passing result verifies the cleanup against the selected baseline only. It does not certify that the wider project is M1-complete or close any adaptive-resolution/generalization gate not already recorded in the roadmap.
+
+## Pass 4 — Runtime module decomposition
+
+- Split the 2,932-line runtime module into four responsibility-focused implementation modules: transformation/aggregate effects, adaptive-resolution pool operations, material transfer/conversion, and revision-pinned candidate/commit operations.
+- Kept the state root, owner resolution, shared error types, receipts and the existing public API in `runtime.rs`.
+- Preserved method bodies and signatures; private implementation methods moved to child modules are exposed only as `pub(super)` so sibling implementation modules and the existing test module can share them. No new public crate API is introduced by this decomposition.
+- This is a structural refactor, not an attempt to merge distinct transaction paths. Full formatting, lint, workspace-test and GUI CI gates are required before acceptance.
