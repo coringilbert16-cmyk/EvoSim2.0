@@ -1880,3 +1880,14 @@ AdaptiveMaterialPool now retains an evidence-backed `BoundedQuantityComposition`
 ## ARF-2 amount-basis refinement proposal checkpoint — 2026-12-08
 
 Added a pure amount-of-substance refinement proposal that preserves exact source total, joint constituent intervals, unresolved remainder and evidence while resolving exact catalog material versions. Count-basis refinement remains rejected pending integer-lattice feasibility. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907). Runtime staging and transaction publication remain open.
+
+
+## BCC163 — next aggregate-transformation proof gate (2026-12-08)
+
+PR #38 exact code head `c5fc86d9fb6a2a0d3cf6248233c8b869b2b70c48` passed CI [48185845830](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185845830); documentation synchronization passed [48185838812](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185838812). PR #38 remains open/draft.
+
+The next implementation target is **BCC163: a proof-carrying derived feasible-set representation for split/multi-output aggregate transformations**. The current executable path remains narrow (bijective one-to-one, unit-mass-yield, point-valued mass ports, energy-neutral, no cofactor/phase-volume effects, one organism R-pool output). Do not broaden it by reconstructing sibling outputs from marginal intervals.
+
+BCC163 must retain one shared source feasible set and transformation mapping across sibling output projections, preserve unknown remainder and material/version/disposition evidence, and prove complete-feasible-set mass plus directly evidenced elemental-mass conservation. A combination of output maxima that is not jointly feasible must not be spendable. First increment is pure proof/verifier work; runtime publication remains blocked until exact output representation, owner staging, side-effect accounting and atomic rollback are separately verified.
+
+Current related gates remain open: amount-basis runtime staging; count-basis integer-lattice feasibility; production adaptive-operation call-site migration and process-history recovery; general energy/cofactor/phase-volume effects; Glm interoperability; D6–D8; population scaling. M1 remains paused under BCC147.
