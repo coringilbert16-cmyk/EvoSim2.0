@@ -7,6 +7,8 @@
 use std::fmt;
 
 pub mod aggregate_effect;
+pub mod aggregate_chemistry;
+pub mod aggregate_feasible_set;
 pub mod capability;
 pub mod d3;
 pub mod d4_source;
@@ -43,9 +45,12 @@ use identity::{CapabilityId, MaterialDefinitionId, OrganismId, ProfileId, RunId,
 use profile::ProfileCatalog;
 use operation_execution::OperationExecution;
 use request::OperationRequest;
-use runtime::{D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
+use runtime::{AggregateChemicalEffectStageError, D1ProposalApplicationError, MaterialConversionReceipt, MaterialTransferReceipt, ResolvedTransformationOwner, RuntimeStateError, SimulationRuntimeState, TransformationCommitError, TransformationEffectResolutionError, BoundedPoolPartitionCommitError};
 use material::MaterialCatalog;
 use organism::{InternalResourceType, MaterialDefinitionReference};
+use resolution::{
+    AdaptiveResolutionPolicy, AdaptiveResolutionPolicyOverride, ResolutionPolicyError,
+};
 use quantity::{EnergyJoule, MaterialQuantity, AmountOfSubstanceMol};
 use transformation::{
     TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpEffect,
@@ -57,14 +62,14 @@ use transformation::{
 use capability::D1AcquisitionProposal;
 use d3::{D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState};
 use environment::PatchCoordinate;
-use transaction::{AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, TransactionRegistry, VersionedState};
+use transaction::{AggregateChemicalEffectRecord, AtomicCommitError, CommitScopeDomain, StateChangeDomain, Transaction, TransactionError, TransactionRegistry, VersionedState};
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Supported schema for immutable environment-configuration records.
 pub const ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION: u32 = 1;
 /// Supported schema for persisted simulation-state snapshots. This version is independent
 /// of the environment-configuration schema retained inside a snapshot.
-pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 2;
+pub const SIMULATION_SNAPSHOT_SCHEMA_VERSION: u32 = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SimulationError {
@@ -73,6 +78,10 @@ pub enum SimulationError {
     InvalidConfiguration(ConfigurationError),
     InvalidSnapshot(String),
     AtomicCommit(String),
+    AdaptiveResolutionPolicyNotConfigured,
+    InvalidAdaptiveResolutionPolicy(ResolutionPolicyError),
+    DuplicateProcessExecutionId,
+    UnknownProcessExecutionId,
 }
 
 impl fmt::Display for SimulationError {
@@ -88,11 +97,35 @@ impl fmt::Display for SimulationError {
             }
             Self::InvalidSnapshot(message) => write!(f, "invalid snapshot: {message}"),
             Self::AtomicCommit(message) => write!(f, "simulation atomic commit failed: {message}"),
+            Self::AdaptiveResolutionPolicyNotConfigured => {
+                f.write_str("run has no adaptive-resolution policy pin")
+            }
+            Self::InvalidAdaptiveResolutionPolicy(error) => {
+                write!(f, "adaptive-resolution policy override is invalid: {error:?}")
+            }
+            Self::DuplicateProcessExecutionId => f.write_str("process execution ID is already retained in this run"),
+            Self::UnknownProcessExecutionId => f.write_str("process execution ID is not retained in this run"),
         }
     }
 }
 
 impl std::error::Error for SimulationError {}
+
+/// Failure while resolving the run/state/process policy or staging an
+/// adaptive-resolution candidate against the authoritative runtime revision.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdaptiveResolutionCandidateError {
+    Policy(SimulationError),
+    Runtime(RuntimeStateError),
+}
+
+impl From<SimulationError> for AdaptiveResolutionCandidateError {
+    fn from(error: SimulationError) -> Self { Self::Policy(error) }
+}
+
+impl From<RuntimeStateError> for AdaptiveResolutionCandidateError {
+    fn from(error: RuntimeStateError) -> Self { Self::Runtime(error) }
+}
 
 /// Failure while staging or atomically committing a D1 acquisition.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -239,6 +272,38 @@ impl fmt::Display for TransformationExecutionCommitError {
 }
 impl std::error::Error for TransformationExecutionCommitError {}
 
+/// Failure while validating and atomically publishing a proof-bound
+/// aggregate chemical effect through the active run's pinned catalogs.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AggregateChemicalEffectCommitError {
+    RequestProposalMismatch,
+    ExecutionContextMismatch,
+    TransactionRecordMismatch,
+    OwnerResolution(runtime::AggregateChemicalEffectResolutionError),
+    MissingCommitScope { domain: CommitScopeDomain, reference: String },
+    MissingMaterialStateChanges,
+    Staging(AggregateChemicalEffectStageError),
+    AtomicCommit(AtomicCommitError),
+    Transaction(TransactionError),
+}
+
+impl fmt::Display for AggregateChemicalEffectCommitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::RequestProposalMismatch => f.write_str("aggregate chemical request does not match the proof-bound operation definition"),
+            Self::ExecutionContextMismatch => f.write_str("aggregate chemical execution context does not match the proof source snapshot"),
+            Self::TransactionRecordMismatch => f.write_str("aggregate chemical transaction does not retain the exact proof, ports, source composition, derived output and side-effect ledger"),
+            Self::OwnerResolution(error) => write!(f, "aggregate chemical owner resolution failed: {error:?}"),
+            Self::MissingCommitScope { domain, reference } => write!(f, "aggregate chemical commit scope is missing {domain:?} owner {reference}"),
+            Self::MissingMaterialStateChanges => f.write_str("aggregate chemical transaction lacks material inventory state-change references for all consumed ports and the bounded output pool"),
+            Self::Staging(error) => write!(f, "aggregate chemical candidate staging failed: {error:?}"),
+            Self::AtomicCommit(error) => write!(f, "aggregate chemical atomic publication failed: {error}"),
+            Self::Transaction(error) => write!(f, "aggregate chemical transaction record is invalid: {error}"),
+        }
+    }
+}
+impl std::error::Error for AggregateChemicalEffectCommitError {}
+
 /// Validated run setup. Its environment and version pins are copied from one
 /// immutable environment configuration.
 #[derive(Debug, Clone, PartialEq)]
@@ -248,6 +313,8 @@ pub struct SimulationConfig<P> {
     initial_world: World,
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
+    adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
+    state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
 }
 
 impl<P: RunParameterSet + Clone> SimulationConfig<P> {
@@ -270,6 +337,8 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
             initial_world: environment.initial_world().clone(),
             profile_catalog: None,
             material_catalog: None,
+            adaptive_resolution_policy: None,
+            state_resolution_policy_override: None,
         })
     }
 
@@ -302,6 +371,31 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
         self.material_catalog = Some(catalog);
         Ok(self)
     }
+    
+    /// Pin the run-level adaptive-resolution policy. State and process
+    /// overrides are resolved against this immutable upper/lower envelope.
+    pub fn with_adaptive_resolution_policy(
+        mut self,
+        policy: AdaptiveResolutionPolicy,
+    ) -> Self {
+        self.adaptive_resolution_policy = Some(policy);
+        self
+    }
+
+    pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
+        self.adaptive_resolution_policy
+    }
+
+
+    /// Retain a state-level override that applies to every process in this run
+    /// unless a process supplies a further narrowing override.
+    pub fn with_state_resolution_policy_override(
+        mut self,
+        policy_override: AdaptiveResolutionPolicyOverride,
+    ) -> Self {
+        self.state_resolution_policy_override = Some(policy_override);
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -312,6 +406,9 @@ pub struct SimulationState<P> {
     environment_configuration: EnvironmentConfiguration<P>,
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
+    adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
+    state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
+    process_execution_history: Vec<execution::ProcessExecution>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -327,6 +424,9 @@ impl<P: Clone> SimulationState<P> {
             environment_configuration: config.environment_configuration,
             profile_catalog: config.profile_catalog,
             material_catalog: config.material_catalog,
+            adaptive_resolution_policy: config.adaptive_resolution_policy,
+            state_resolution_policy_override: config.state_resolution_policy_override,
+            process_execution_history: Vec::new(),
             runtime_state: VersionedState::new(revision, SimulationRuntimeState::new(config.initial_world)),
             tick: 0,
         }
@@ -361,6 +461,276 @@ impl<P: Clone> SimulationState<P> {
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
+
+    pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
+        self.adaptive_resolution_policy
+    }
+
+    /// Retained process invocations for this run. The history is included in snapshots.
+    pub fn process_execution_history(&self) -> &[execution::ProcessExecution] {
+        &self.process_execution_history
+    }
+
+    /// Retain a new process invocation under its stable process-execution identity.
+    pub fn record_process_execution(
+        &mut self,
+        process: execution::ProcessExecution,
+    ) -> Result<(), SimulationError> {
+        if self.process_execution_history.iter().any(|existing| existing.id() == process.id()) {
+            return Err(SimulationError::DuplicateProcessExecutionId);
+        }
+        self.process_execution_history.push(process);
+        Ok(())
+    }
+
+    /// Replace a retained invocation after appending attempts or operation records.
+    pub fn update_process_execution(
+        &mut self,
+        process: execution::ProcessExecution,
+    ) -> Result<(), SimulationError> {
+        let Some(existing) = self.process_execution_history.iter_mut()
+            .find(|existing| existing.id() == process.id()) else {
+            return Err(SimulationError::UnknownProcessExecutionId);
+        };
+        *existing = process;
+        Ok(())
+    }
+
+    /// Resolve state then process overrides against the immutable run policy.
+    /// Each layer may narrow the parent's level envelope or disable transitions,
+    /// but cannot widen the run's bounds or re-enable a disabled transition.
+    pub fn resolve_adaptive_resolution_policy(
+        &self,
+        process_override: Option<AdaptiveResolutionPolicyOverride>,
+    ) -> Result<AdaptiveResolutionPolicy, SimulationError> {
+        let mut effective = self.adaptive_resolution_policy
+            .ok_or(SimulationError::AdaptiveResolutionPolicyNotConfigured)?;
+        if let Some(state_override) = self.state_resolution_policy_override {
+            effective = state_override.apply_to(effective)
+                .map_err(SimulationError::InvalidAdaptiveResolutionPolicy)?;
+        }
+        if let Some(process_override) = process_override {
+            effective = process_override.apply_to(effective)
+                .map_err(SimulationError::InvalidAdaptiveResolutionPolicy)?;
+        }
+        Ok(effective)
+    }
+
+    /// Resolve the retained run and state policies with the override attached
+    /// to this exact process invocation.
+    pub fn resolve_adaptive_resolution_policy_for_process(
+        &self,
+        process: &execution::ProcessExecution,
+    ) -> Result<AdaptiveResolutionPolicy, SimulationError> {
+        self.resolve_adaptive_resolution_policy(process.adaptive_resolution_policy_override())
+    }
+
+    /// Stage bounded mass refinement using the policy chain retained by
+    /// this run and the exact process invocation.
+    #[allow(clippy::too_many_arguments)]
+    pub fn stage_bounded_resource_pool_refinement_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        composition: &resolution::BoundedComposition,
+        evidence: resolution::CompositionEvidence,
+        catalog: &MaterialCatalog,
+        process: &execution::ProcessExecution,
+    ) -> Result<(SimulationRuntimeState, resolution::BoundedMixedResolutionPool), AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_bounded_resource_pool_refinement_candidate(
+            expected_basis, organism_id, resource_type, policy, composition, evidence, catalog,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage exact identified-material refinement through the authoritative
+    /// run → state → process policy chain.
+    pub fn stage_adaptive_resource_pool_refinement_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        catalog: &MaterialCatalog,
+        process: &execution::ProcessExecution,
+    ) -> Result<SimulationRuntimeState, AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_adaptive_resource_pool_refinement_candidate(
+            expected_basis, organism_id, resource_type, policy, catalog,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage mixed-pool coarsening through the authoritative policy chain.
+    pub fn stage_mixed_resource_pool_coarsening_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        process: &execution::ProcessExecution,
+    ) -> Result<SimulationRuntimeState, AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_mixed_resource_pool_coarsening_candidate(
+            expected_basis, organism_id, resource_type, policy,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage identified-pool coarsening through the authoritative policy chain.
+    pub fn stage_identified_resource_pool_coarsening_candidate_for_process(
+        &self,
+        expected_basis: &SnapshotId,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+        evidence: resolution::CompositionEvidence,
+        process: &execution::ProcessExecution,
+    ) -> Result<SimulationRuntimeState, AdaptiveResolutionCandidateError> {
+        let policy = self.resolve_adaptive_resolution_policy_for_process(process)?;
+        self.runtime_state.stage_identified_resource_pool_coarsening_candidate(
+            expected_basis, organism_id, resource_type, policy, evidence,
+        ).map_err(AdaptiveResolutionCandidateError::Runtime)
+    }
+
+    /// Stage an aggregate chemical effect using only this run's retained
+    /// profile and material catalogs. Callers cannot substitute a different
+    /// profile version or material catalog at the SimulationState boundary.
+    /// The returned runtime is an isolated candidate and is not yet published.
+    pub fn stage_aggregate_chemical_effect_candidate(
+        &self,
+        effect: &aggregate_chemistry::VerifiedAggregateChemicalEffect,
+    ) -> Result<SimulationRuntimeState, runtime::AggregateChemicalEffectStageError> {
+        let definition = effect.proposal().definition();
+        if definition.profile_id() != self.run_configuration.profile_id() {
+            return Err(runtime::AggregateChemicalEffectStageError::RunProfileMismatch);
+        }
+        let profile_version = self.run_configuration.profile_version().ok_or(
+            runtime::AggregateChemicalEffectStageError::ProfileVersionNotPinned,
+        )?;
+        let profile_catalog = self.profile_catalog.as_ref().ok_or(
+            runtime::AggregateChemicalEffectStageError::ProfileCatalogNotRetained,
+        )?;
+        if profile_catalog.resolve_profile(self.run_configuration.profile_id(), profile_version).is_none() {
+            return Err(runtime::AggregateChemicalEffectStageError::ProfileCatalogNotRetained);
+        }
+        let material_catalog = self.material_catalog.as_ref().ok_or(
+            runtime::AggregateChemicalEffectStageError::MaterialCatalogNotRetained,
+        )?;
+        self.runtime_state.stage_verified_aggregate_chemical_effect_candidate(
+            self.runtime_state.revision(),
+            effect,
+            profile_catalog,
+            profile_version,
+            material_catalog,
+        )
+    }
+
+    /// Validate the typed proof/port transaction record, derive all required
+    /// owner scopes, stage against this run's pinned catalogs and publish the
+    /// resulting candidate through the shared AUD-089 atomic commit boundary.
+    pub fn commit_aggregate_chemical_effect(
+        &mut self,
+        effect: &aggregate_chemistry::VerifiedAggregateChemicalEffect,
+        resulting_revision: SnapshotId,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AggregateChemicalEffectCommitError> {
+        let expected_snapshot = self.runtime_state.revision().clone();
+        let proposal = effect.proposal();
+        let definition = proposal.definition();
+        let profile_version = self.run_configuration.profile_version().ok_or(
+            AggregateChemicalEffectCommitError::Staging(AggregateChemicalEffectStageError::ProfileVersionNotPinned),
+        )?;
+
+        if request.id() != execution.request_id()
+            || request.definition_id() != definition.definition_id()
+            || request.definition_version() != format!("v{}", definition.definition_version())
+            || transaction.request_id() != request.id()
+            || transaction.operation_execution_id() != execution.id()
+            || transaction.definition_id() != definition.definition_id()
+            || transaction.definition_version() != format!("v{}", definition.definition_version())
+        {
+            return Err(AggregateChemicalEffectCommitError::RequestProposalMismatch);
+        }
+        if proposal.feasible_set_evidence().source_snapshot_ref() != expected_snapshot.as_str()
+            || execution.evaluation_context_reference() != expected_snapshot.as_str()
+            || transaction.state_basis_reference() != expected_snapshot.as_str()
+            || transaction.resulting_state_reference() != resulting_revision.as_str()
+        {
+            return Err(AggregateChemicalEffectCommitError::ExecutionContextMismatch);
+        }
+
+        let expected_record = AggregateChemicalEffectRecord::from_verified_effect(effect, profile_version)
+            .map_err(AggregateChemicalEffectCommitError::Transaction)?;
+        if !transaction.matches_aggregate_chemical_effect(&expected_record)
+            || transaction.aggregate_partition().is_some()
+            || transaction.bounded_pool_transfer().is_some()
+            || !transaction.phase_volume_effects().is_empty()
+            || !transaction.conservation_accounting_references().iter().any(|reference|
+                reference == expected_record.proof_reference()
+            )
+            || !transaction.conservation_accounting_references().iter().any(|reference|
+                reference == expected_record.method_reference()
+            )
+            || transaction.commit_scope().is_empty()
+        {
+            return Err(AggregateChemicalEffectCommitError::TransactionRecordMismatch);
+        }
+        let has_port_state_change = |port: &transaction::AggregateChemicalPortRecord| {
+            transaction.state_changes().iter().any(|change|
+                change.domain() == StateChangeDomain::MaterialInventory
+                    && change.reference() == port.port_id()
+            )
+        };
+        if expected_record.inputs().iter().any(|port| !has_port_state_change(port))
+            || expected_record.outputs().iter().any(|port| !has_port_state_change(port))
+        {
+            return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+        }
+
+        let resolved = self.runtime_state.value()
+            .resolve_aggregate_chemical_effect_owners(effect)
+            .map_err(AggregateChemicalEffectCommitError::OwnerResolution)?;
+        let owner_scope = |owner: ResolvedTransformationOwner<'_>| -> (CommitScopeDomain, String) {
+            match owner {
+                ResolvedTransformationOwner::EnvironmentalPatch(patch) =>
+                    (CommitScopeDomain::Environment, patch.id().as_str().to_owned()),
+                ResolvedTransformationOwner::Organism(organism) =>
+                    (CommitScopeDomain::Organism, organism.organism_id().as_str().to_owned()),
+                ResolvedTransformationOwner::Structure { organism, .. } =>
+                    (CommitScopeDomain::Organism, organism.organism_id().as_str().to_owned()),
+            }
+        };
+        let mut required_scopes: Vec<(CommitScopeDomain, String)> = Vec::new();
+        let mut add_scope = |scope: (CommitScopeDomain, String)| {
+            if !required_scopes.contains(&scope) { required_scopes.push(scope); }
+        };
+        for (_, owner) in &resolved.inputs { add_scope(owner_scope(*owner)); }
+        for (_, owner) in &resolved.outputs { add_scope(owner_scope(*owner)); }
+        for (domain, reference) in required_scopes {
+            if !transaction.commit_scope().iter().any(|scope|
+                scope.domain() == domain && scope.reference() == reference
+            ) {
+                return Err(AggregateChemicalEffectCommitError::MissingCommitScope { domain, reference });
+            }
+        }
+        if transaction.state_changes().iter().any(|change|
+            matches!(change.domain(), StateChangeDomain::Energy | StateChangeDomain::PhaseVolume)
+        )
+        {
+            return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+        }
+
+        let candidate = self.stage_aggregate_chemical_effect_candidate(effect)
+            .map_err(AggregateChemicalEffectCommitError::Staging)?;
+        self.runtime_state.commit_aggregate_chemical_effect(
+            &expected_snapshot,
+            resulting_revision,
+            candidate,
+            request,
+            execution,
+            transaction,
+            &expected_record,
+        ).map_err(AggregateChemicalEffectCommitError::AtomicCommit)
+    }
 
     /// Assess a founder batch against this run's authoritative world,
     /// occupancy projection, the supplied material catalog and exact pinned
@@ -1338,6 +1708,9 @@ impl<P: Clone> SimulationState<P> {
             environment_configuration: self.environment_configuration.clone(),
             profile_catalog: self.profile_catalog.clone(),
             material_catalog: self.material_catalog.clone(),
+            adaptive_resolution_policy: self.adaptive_resolution_policy,
+            state_resolution_policy_override: self.state_resolution_policy_override,
+            process_execution_history: self.process_execution_history.clone(),
             runtime_state: self.runtime_state.clone(),
             tick: self.tick,
         }
@@ -1387,6 +1760,9 @@ impl<P: Clone> SimulationState<P> {
             environment_configuration: snapshot.environment_configuration,
             profile_catalog: snapshot.profile_catalog,
             material_catalog: snapshot.material_catalog,
+            adaptive_resolution_policy: snapshot.adaptive_resolution_policy,
+            state_resolution_policy_override: snapshot.state_resolution_policy_override,
+            process_execution_history: snapshot.process_execution_history,
             runtime_state: snapshot.runtime_state,
             tick: snapshot.tick,
         })
@@ -1401,6 +1777,9 @@ pub struct SimulationSnapshot<P> {
     environment_configuration: EnvironmentConfiguration<P>,
     profile_catalog: Option<ProfileCatalog>,
     material_catalog: Option<MaterialCatalog>,
+    adaptive_resolution_policy: Option<AdaptiveResolutionPolicy>,
+    state_resolution_policy_override: Option<AdaptiveResolutionPolicyOverride>,
+    process_execution_history: Vec<execution::ProcessExecution>,
     runtime_state: VersionedState<SimulationRuntimeState>,
     tick: u64,
 }
@@ -1421,6 +1800,13 @@ impl<P> SimulationSnapshot<P> {
     pub fn profile_catalog(&self) -> Option<&ProfileCatalog> { self.profile_catalog.as_ref() }
 
     pub fn material_catalog(&self) -> Option<&MaterialCatalog> { self.material_catalog.as_ref() }
+
+    pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
+        self.adaptive_resolution_policy
+    }
+    pub const fn state_resolution_policy_override(&self) -> Option<AdaptiveResolutionPolicyOverride> {
+        self.state_resolution_policy_override
+    }
 
     pub fn world(&self) -> &World {
         self.runtime_state.value().world()
@@ -1849,4 +2235,709 @@ mod tests {
         assert_eq!(state.step(), Err(SimulationError::TickOverflow));
         assert_eq!(state, before);
     }
+
+    #[test]
+    fn aggregate_chemical_effect_commit_is_end_to_end_stale_safe_and_failure_atomic() {
+        use crate::{
+            aggregate_chemistry::{
+                AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput,
+                AggregateEnergyEffect, AggregateInputDisposition, AggregateOutputDisposition,
+            },
+            aggregate_feasible_set::{
+                verify_aggregate_feasible_set, tests as aggregate_fixtures,
+                AggregateChemicalYield, AggregateConstituentTransformation,
+            },
+            environment::{
+                BoundaryCondition, EnvironmentalConditions, Patch, World, WorldGeometry,
+                WorldOrigin,
+            },
+            identity::{
+                OperationExecutionId, OperationRequestId, SnapshotId, TransactionId,
+                TransformationDefinitionId, MaterialDefinitionId, PatchId, WorldId,
+            },
+            material::{CompositionCharacterization, MaterialInventoryEntry},
+            operation_execution::OperationExecution,
+            organism::{InternalResourceType, ResourcePoolContents},
+            profile::{ProfileCatalog, ProfileDefinition},
+            request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence, MixedResolutionPool},
+            runtime::{AggregateChemicalEffectStageError, SimulationRuntimeState},
+            transaction::{
+                AggregateChemicalEffectRecord, CommitScopeDomain, CommitScopeReference,
+                StateChangeDomain, StateChangeReference, Transaction, VersionedState,
+            },
+            transformation::TransformationAccountingLocation,
+            quantity::{EnergyJoule, LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin},
+        };
+
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let catalog = aggregate_fixtures::catalog(vec![
+            aggregate_fixtures::material_definition("source-a", "element-e"),
+            aggregate_fixtures::material_definition("source-b", "element-e"),
+            aggregate_fixtures::material_definition("product-a", "element-e"),
+            aggregate_fixtures::material_definition("coproduct-a", "element-e"),
+            aggregate_fixtures::material_definition("product-b", "element-e"),
+            aggregate_fixtures::material_definition("coproduct-b", "element-e"),
+        ]);
+        let profile_definition = crate::aggregate_chemistry::AggregateChemicalEffectDefinition::new(
+            TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+            1,
+            profile_id.clone(),
+            crate::aggregate_chemistry::AggregateChemicalOperationKind::ChemicalConversion,
+        ).unwrap();
+        let profile_catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:v1").unwrap(),
+            vec![ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_aggregate_chemical_effect_definitions(vec![profile_definition]).unwrap()],
+        ).unwrap();
+
+        let base_environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let pinned_metadata = base_environment.metadata().clone().with_profile_version(1).unwrap();
+        let environment = EnvironmentConfiguration::new(
+            pinned_metadata,
+            base_environment.parameters().clone(),
+            base_environment.initial_world().clone(),
+        )
+        .with_patch_condition_metadata(base_environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(base_environment.patch_phase_volume_metadata().to_vec())
+        .with_patch_material_inventory_metadata(base_environment.patch_material_inventory_metadata().to_vec());
+        let config = SimulationConfig::new(
+            RunId::new("aggregate-chemical-commit-test").unwrap(),
+            41,
+            &environment,
+        ).unwrap()
+            .with_profile_catalog(profile_catalog.clone()).unwrap()
+            .with_material_catalog(catalog.clone()).unwrap();
+        let mut state = SimulationState::initialize(config);
+        let basis = state.state_revision().clone();
+
+        let patch = Patch::new(
+            PatchId::new("patch:0").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![
+                MaterialInventoryEntry::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1,
+                    MaterialQuantity::Mass(MassKg::new(0.4).unwrap()),
+                ).unwrap(),
+            ],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.2).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let patch_b = Patch::new(
+            PatchId::new("patch:1").unwrap(),
+            PatchCoordinate::new(0, 1),
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("source-b").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.6).unwrap()),
+            ).unwrap()],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.2).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let world = World::new(
+            WorldId::new("world:aggregate-chemical-commit-test").unwrap(),
+            WorldGeometry::new(
+                LengthMetre::new(0.5e-6).unwrap(),
+                LengthMetre::new(5.0e-6).unwrap(),
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+            ).unwrap(),
+            BoundaryCondition::Closed,
+            vec![patch, patch_b],
+        ).unwrap();
+        let r6_evidence = CompositionEvidence::new(
+            "fixture:r6-mixed-output",
+            "pre-existing identified R6 material with unresolved remainder",
+        ).unwrap();
+        let r7_evidence = CompositionEvidence::new(
+            "fixture:r7-mixed-output",
+            "pre-existing identified R7 material with unresolved remainder",
+        ).unwrap();
+        let r6_mixed = MixedResolutionPool::new(
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("background-r6").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.2).unwrap()),
+            ).unwrap()],
+            MassKg::new(0.5).unwrap(),
+            r6_evidence,
+        ).unwrap();
+        let r7_mixed = MixedResolutionPool::new(
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("background-r7").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
+            ).unwrap()],
+            MassKg::new(0.7).unwrap(),
+            r7_evidence,
+        ).unwrap();
+        let base_organism = crate::runtime::tests::organism(ResourcePoolContents::Mixed(r6_mixed));
+        let resources = base_organism.materials().resources()
+            .with_pool_contents(InternalResourceType::StoredCarbohydrates, ResourcePoolContents::Mixed(r7_mixed))
+            .unwrap();
+        let materials = base_organism.materials().with_resources(resources).unwrap();
+        let organism = base_organism.with_materials(materials).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(organism).unwrap();
+        state.runtime_state = VersionedState::new(basis.clone(), runtime);
+
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1,
+                    BoundedMassFraction::new(0.4, 0.4).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1,
+                    BoundedMassFraction::new(0.6, 0.6).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = aggregate_fixtures::aggregate_pool_with_source(
+            composition, &catalog, 1.0, basis.as_str(),
+        );
+        let rule_a = AggregateConstituentTransformation::new(
+            aggregate_fixtures::reference("source-a"),
+            vec![
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("product-a"),
+                    0.4,
+                    AggregateOutputDisposition::Product,
+                ).unwrap(),
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("coproduct-a"),
+                    0.6,
+                    AggregateOutputDisposition::Coproduct,
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let rule_b = AggregateConstituentTransformation::new(
+            aggregate_fixtures::reference("source-b"),
+            vec![
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("product-b"),
+                    0.5,
+                    AggregateOutputDisposition::Product,
+                ).unwrap(),
+                AggregateChemicalYield::new(
+                    aggregate_fixtures::reference("coproduct-b"),
+                    0.5,
+                    AggregateOutputDisposition::Coproduct,
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &[rule_a, rule_b]).unwrap();
+        let proposal = aggregate_fixtures::proposal_from_proof(
+            &proof,
+            false,
+            true,
+            "patch:0",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            "organism:1/R6",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+        );
+        let mut inputs = proposal.inputs().to_vec();
+        let second_input = inputs.get(1).expect("proof should expose second input constituent");
+        inputs[1] = AggregateChemicalInput::new(
+            second_input.port_id(),
+            "patch:1",
+            second_input.material().clone(),
+            second_input.quantity(),
+            AggregateInputDisposition::Consumed,
+        ).unwrap().with_accounting_location(TransformationAccountingLocation::EnvironmentalMaterial);
+        let mut outputs = proposal.outputs().to_vec();
+        for output_index in [1usize, 3usize] {
+            let sibling = outputs.get(output_index).expect("proof should expose each coproduct output");
+            outputs[output_index] = AggregateChemicalOutput::new(
+                sibling.port_id(),
+                "organism:1/R7",
+                sibling.material().clone(),
+                sibling.quantity(),
+                sibling.disposition(),
+            ).unwrap().with_accounting_location(
+                TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::StoredCarbohydrates),
+            );
+        }
+        let proposal = AggregateChemicalEffectProposal::new(
+            proposal.definition().clone(),
+            inputs,
+            outputs,
+            proposal.energy().clone(),
+            proposal.cofactors().to_vec(),
+            proposal.phase_volume_effects().to_vec(),
+            proposal.feasible_set_evidence().clone(),
+        ).unwrap();
+        let effect = proposal.bind_feasible_set_proof(proof).unwrap();
+        let resulting = SnapshotId::new("aggregate-chemical-commit-test:result:1").unwrap();
+        let base_proposal = effect.proposal();
+        let non_neutral_proposal = AggregateChemicalEffectProposal::new(
+            base_proposal.definition().clone(),
+            base_proposal.inputs().to_vec(),
+            base_proposal.outputs().to_vec(),
+            AggregateEnergyEffect::new(
+                EnergyJoule::new(1.0).unwrap(),
+                EnergyJoule::new(0.0).unwrap(),
+                "evidence:unmodeled-energy",
+            ).unwrap(),
+            base_proposal.cofactors().to_vec(),
+            base_proposal.phase_volume_effects().to_vec(),
+            base_proposal.feasible_set_evidence().clone(),
+        ).unwrap();
+        let non_neutral_effect = non_neutral_proposal
+            .bind_feasible_set_proof(effect.proof().clone()).unwrap();
+        let mut unsupported_candidate = state.runtime_state.value().clone();
+        let unsupported_before = unsupported_candidate.clone();
+        assert_eq!(
+            unsupported_candidate.stage_verified_aggregate_chemical_effect(
+                &non_neutral_effect, &profile_catalog, 1, &catalog,
+            ),
+            Err(AggregateChemicalEffectStageError::UnsupportedSideEffects),
+        );
+        assert_eq!(unsupported_candidate, unsupported_before);
+
+
+        let make_commit = |request_id: &str, execution_id: &str, transaction_id: &str| {
+            let request = OperationRequest::new(
+                OperationRequestId::new(request_id).unwrap(),
+                TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
+                "v1",
+                OperationRequestOrigin::External {
+                    context: "BCC162 full commit integration test".to_owned(),
+                },
+                vec!["patch:0".to_owned(), "patch:1".to_owned()],
+                vec!["organism:1/R6".to_owned(), "organism:1/R7".to_owned()],
+            ).unwrap();
+            let execution = OperationExecution::new(
+                OperationExecutionId::new(execution_id).unwrap(),
+                request.id().clone(),
+                None,
+                basis.as_str(),
+            ).unwrap();
+            let record = AggregateChemicalEffectRecord::from_verified_effect(&effect, 1).unwrap();
+        assert_eq!(record.inputs()[0].accounting_location(), TransformationAccountingLocation::EnvironmentalMaterial);
+        assert_eq!(
+            record.inputs()[0].disposition(),
+            crate::transaction::AggregateChemicalPortDisposition::Input(
+                crate::aggregate_chemistry::AggregateInputDisposition::Consumed,
+            ),
+        );
+        assert_eq!(
+            record.outputs()[0].accounting_location(),
+            TransformationAccountingLocation::OrganismResourcePool(
+                InternalResourceType::UsableCarbohydrates,
+            ),
+        );
+        assert_eq!(
+            record.outputs()[0].disposition(),
+            crate::transaction::AggregateChemicalPortDisposition::Output(
+                AggregateOutputDisposition::Product,
+            ),
+        );
+            let transaction = Transaction::new(
+                TransactionId::new(transaction_id).unwrap(),
+                &request,
+                &execution,
+                vec![
+                    CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
+                    CommitScopeReference::new(CommitScopeDomain::Environment, "patch:1").unwrap(),
+                    CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+                ],
+                basis.as_str(),
+                vec![
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "input-0").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "input-1").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-0").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-1").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-2").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-3").unwrap(),
+                ],
+                vec![
+                    "proof:test".to_owned(),
+                    effect.proof().method().to_owned(),
+                ],
+                resulting.as_str(),
+                "evidence:bcc162-commit-integration",
+                "order:bcc162-commit-integration",
+            ).unwrap().with_aggregate_chemical_effect(record);
+            (request, execution, transaction)
+        };
+
+        let staging_probe = state.stage_aggregate_chemical_effect_candidate(&effect);
+        assert!(staging_probe.is_ok(), "multi-owner aggregate staging failed: {staging_probe:?}");
+
+        // A late failure in AUD-089 must leave every authoritative record untouched.
+        let (mut rejected_request, mut rejected_execution, rejected_transaction) =
+            make_commit("request:late-failure", "execution:late-failure", "transaction:late-failure");
+        rejected_request.record_outcome(OperationRequestOutcome::Committed).unwrap();
+        let before_failure = state.clone();
+        let execution_before_failure = rejected_execution.clone();
+        let rejected_result = state.commit_aggregate_chemical_effect(
+            &effect, resulting.clone(), &mut rejected_request,
+            &mut rejected_execution, rejected_transaction,
+        );
+        assert!(matches!(
+            rejected_result,
+            Err(AggregateChemicalEffectCommitError::AtomicCommit(
+                AtomicCommitError::RequestOutcome(_),
+            )),
+        ), "unexpected multi-owner commit rejection: {rejected_result:?}");
+        assert_eq!(state, before_failure);
+        assert_eq!(rejected_execution, execution_before_failure);
+        assert_eq!(rejected_request.outcome_history(), &[OperationRequestOutcome::Committed]);
+
+        // A source proof from an older snapshot is rejected without publishing.
+        let (mut stale_request, mut stale_execution, stale_transaction) =
+            make_commit("request:stale", "execution:stale", "transaction:stale");
+        let current_runtime = state.runtime_state.value().clone();
+        let stale_revision = SnapshotId::new("aggregate-chemical-commit-test:stale-revision").unwrap();
+        state.runtime_state = VersionedState::new(stale_revision, current_runtime);
+        let before_stale = state.clone();
+        assert_eq!(
+            state.commit_aggregate_chemical_effect(
+                &effect, resulting.clone(), &mut stale_request,
+                &mut stale_execution, stale_transaction,
+            ),
+            Err(AggregateChemicalEffectCommitError::ExecutionContextMismatch),
+        );
+        assert_eq!(state, before_stale);
+        assert!(stale_request.outcome_history().is_empty());
+        assert!(stale_execution.events().is_empty());
+
+        // Restore the exact proof basis and verify a complete successful publication.
+        state.runtime_state = before_failure.runtime_state.clone();
+        let (mut request, mut execution, transaction) =
+            make_commit("request:success", "execution:success", "transaction:success");
+        state.commit_aggregate_chemical_effect(
+            &effect, resulting.clone(), &mut request, &mut execution, transaction,
+        ).unwrap();
+
+        assert_eq!(state.state_revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.outcome_history(), &[OperationRequestOutcome::Committed]);
+        assert_eq!(execution.events().len(), 1);
+        assert!(state.world().patches().iter().all(|patch| patch.material_inventories().is_empty()));
+        let resources = state.runtime_state().organisms()[0].materials().resources();
+        let ResourcePoolContents::Mixed(product_pool) = resources
+            .pool(InternalResourceType::UsableCarbohydrates).contents() else {
+            panic!("product output should preserve the mixed-resolution R6 pool");
+        };
+        let product_entries = product_pool.identified();
+        assert_eq!(product_entries.len(), 3);
+        assert_eq!(product_pool.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
+        assert!(product_entries.iter().any(|entry| entry.material_id().as_str() == "background-r6"));
+        assert!(matches!(
+            product_entries.iter().find(|entry| entry.material_id().as_str() == "product-a").unwrap().quantity(),
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.16).abs() < 1.0e-12
+        ));
+        assert!(matches!(
+            product_entries.iter().find(|entry| entry.material_id().as_str() == "product-b").unwrap().quantity(),
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.3).abs() < 1.0e-12
+        ));
+        let ResourcePoolContents::Mixed(coproduct_pool) = resources
+            .pool(InternalResourceType::StoredCarbohydrates).contents() else {
+            panic!("coproduct output should preserve the mixed-resolution R7 pool");
+        };
+        let coproduct_entries = coproduct_pool.identified();
+        assert_eq!(coproduct_entries.len(), 3);
+        assert_eq!(coproduct_pool.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(0.7).unwrap()));
+        assert!(coproduct_entries.iter().any(|entry| entry.material_id().as_str() == "background-r7"));
+        assert!(matches!(
+            coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-a").unwrap().quantity(),
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.24).abs() < 1.0e-12
+        ));
+        assert!(matches!(
+            coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-b").unwrap().quantity(),
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.3).abs() < 1.0e-12
+        ));
+
+        // The runtime retains one shared ledger for both owner pools. A
+        // partial withdrawal changes the exact pool balance and ledger
+        // together; an overdraw leaves the candidate untouched.
+        let mut inventory_candidate = state.runtime_state().clone();
+        assert_eq!(inventory_candidate.correlated_output_group_count(), 1);
+
+        // The legacy R6 conversion primitive must not debit a registered
+        // correlated output without updating its shared output ledger.
+        assert!(matches!(
+            inventory_candidate.stage_r6_to_product_inventory_conversion(
+                &OrganismId::new("organism:1").unwrap(),
+                &MaterialDefinitionId::new("product-a").unwrap(),
+                1,
+                AmountOfSubstanceMol::new(0.1).unwrap(),
+                &MaterialDefinitionId::new("downstream-product").unwrap(),
+                1,
+                AmountOfSubstanceMol::new(0.1).unwrap(),
+                TransformationAtpEffect::neutral(),
+            ),
+            Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
+        ));
+        assert!(matches!(
+            inventory_candidate.stage_material_transfer_to_r6(
+                PatchCoordinate::new(0, 0),
+                &OrganismId::new("organism:1").unwrap(),
+                &MaterialDefinitionId::new("product-a").unwrap(),
+                1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.1).unwrap()),
+            ),
+            Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
+        ));
+        assert!(matches!(
+            inventory_candidate.stage_mixed_resource_pool_coarsening(
+                &OrganismId::new("organism:1").unwrap(),
+                InternalResourceType::UsableCarbohydrates,
+                crate::runtime::tests::adaptive_policy(),
+            ),
+            Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
+        ));
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.16).abs() < 1.0e-12);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap() - 0.24).abs() < 1.0e-12);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 2).unwrap() - 0.3).abs() < 1.0e-12);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 3).unwrap() - 0.3).abs() < 1.0e-12);
+        inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.1).unwrap();
+        assert!(
+            (inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.06).abs()
+                < 1.0e-12,
+        );
+        let withdrawn_resources = inventory_candidate.organisms()[0].materials().resources();
+        let ResourcePoolContents::Mixed(withdrawn_product_pool) = withdrawn_resources
+            .pool(InternalResourceType::UsableCarbohydrates).contents() else {
+            panic!("partial withdrawal should preserve the mixed-resolution R6 pool");
+        };
+        let withdrawn_product_entries = withdrawn_product_pool.identified();
+        assert_eq!(withdrawn_product_entries.len(), 3);
+        assert_eq!(withdrawn_product_pool.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
+        let withdrawn_first = withdrawn_product_entries.iter()
+            .find(|entry| entry.material_id().as_str() == "product-a").unwrap();
+        let MaterialQuantity::Mass(withdrawn_mass) = withdrawn_first.quantity() else {
+            panic!("correlated product withdrawal must remain mass-basis");
+        };
+        assert!((withdrawn_mass.value() - 0.06).abs() < 1.0e-12);
+        let before_overdraw = inventory_candidate.clone();
+        assert!(inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.07).is_err());
+        assert_eq!(inventory_candidate, before_overdraw);
+    }
+
+    #[test]
+    fn simulation_pins_run_resolution_policy_and_applies_state_then_process_overrides() {
+        use resolution::ResolutionLevel;
+
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let run_policy = AdaptiveResolutionPolicy::new(
+            1,
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::FunctionalSubpool,
+            ResolutionLevel::DetailedChemicalSpecies,
+            true,
+            true,
+        ).unwrap();
+        let state_override = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-policy-override-test").unwrap(),
+            7,
+            &environment,
+        ).unwrap()
+            .with_adaptive_resolution_policy(run_policy)
+            .with_state_resolution_policy_override(state_override);
+        let state = SimulationState::initialize(config);
+
+        assert_eq!(state.adaptive_resolution_policy(), Some(run_policy));
+        let restored = SimulationState::restore(state.snapshot()).unwrap();
+        assert_eq!(restored.adaptive_resolution_policy(), Some(run_policy));
+        assert_eq!(
+            restored.resolve_adaptive_resolution_policy(None),
+            Ok(state_override.apply_to(run_policy).unwrap()),
+        );
+        assert_eq!(
+            state.resolve_adaptive_resolution_policy(None),
+            Ok(state_override.apply_to(run_policy).unwrap()),
+        );
+
+        let process_override = AdaptiveResolutionPolicyOverride::new()
+            .with_default_level(ResolutionLevel::FunctionalSubpool)
+            .with_refinement_enabled(false);
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-policy-process").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-policy").unwrap(),
+            "v1",
+            OrganismId::new("organism:adaptive-policy").unwrap(),
+        ).unwrap().with_adaptive_resolution_policy_override(process_override);
+        assert_eq!(process.adaptive_resolution_policy_override(), Some(process_override));
+        let effective = state.resolve_adaptive_resolution_policy_for_process(&process).unwrap();
+        assert_eq!(effective.maximum_level(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(effective.default_level(), ResolutionLevel::FunctionalSubpool);
+        assert!(!effective.refinement_enabled());
+
+        let widening = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::DetailedChemicalSpecies);
+        assert_eq!(
+            state.resolve_adaptive_resolution_policy(Some(widening)),
+            Err(SimulationError::InvalidAdaptiveResolutionPolicy(
+                ResolutionPolicyError::OverrideWidensParent,
+            )),
+        );
+    }
+
+    #[test]
+    fn adaptive_refinement_candidate_obeys_process_override_and_keeps_authoritative_state_unchanged() {
+        use resolution::ResolutionLevel;
+
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let run_policy = AdaptiveResolutionPolicy::new(
+            1,
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::DetailedChemicalSpecies,
+            true,
+            true,
+        ).unwrap();
+        let state_override = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-refinement-policy-test").unwrap(),
+            10,
+            &environment,
+        ).unwrap()
+            .with_adaptive_resolution_policy(run_policy)
+            .with_state_resolution_policy_override(state_override);
+        let mut state = SimulationState::initialize(config);
+        let basis = state.state_revision().clone();
+
+        let (adaptive_pool, catalog, _, _) = crate::runtime::tests::adaptive_pool_fixture(
+            crate::material::CompositionCharacterization::Complete,
+        );
+        let mut runtime = SimulationRuntimeState::new(environment.initial_world().clone());
+        runtime.register_organism(crate::runtime::tests::organism(
+            crate::organism::ResourcePoolContents::Adaptive(adaptive_pool),
+        )).unwrap();
+        state.runtime_state = VersionedState::new(basis.clone(), runtime);
+        let before = state.runtime_state.value().clone();
+        let organism_id = state.runtime_state.value().organisms()[0].organism_id().clone();
+
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-refinement-process").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-refinement").unwrap(),
+            "v1",
+            organism_id.clone(),
+        ).unwrap().with_adaptive_resolution_policy_override(
+            AdaptiveResolutionPolicyOverride::new().with_refinement_enabled(false),
+        );
+        assert_eq!(
+            state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+                &basis,
+                &organism_id,
+                InternalResourceType::UsableCarbohydrates,
+                &catalog,
+                &process,
+            ),
+            Err(AdaptiveResolutionCandidateError::Runtime(
+                RuntimeStateError::AdaptiveRefinement("RefinementNotPermitted".to_owned()),
+            )),
+        );
+        assert_eq!(state.runtime_state.value(), &before);
+
+        let process_without_override = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-refinement-process-enabled").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-refinement").unwrap(),
+            "v1",
+            organism_id.clone(),
+        ).unwrap();
+        let candidate = state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+            &basis,
+            &organism_id,
+            InternalResourceType::UsableCarbohydrates,
+            &catalog,
+            &process_without_override,
+        ).unwrap();
+        assert_eq!(state.runtime_state.value(), &before);
+        assert_ne!(&candidate, &before);
+        assert!(matches!(
+            candidate.organisms()[0].materials().resources()
+                .pool(InternalResourceType::UsableCarbohydrates).contents(),
+            crate::organism::ResourcePoolContents::Present(_),
+        ));
+    }
+
+    #[test]
+    fn adaptive_candidate_entry_point_requires_the_run_pinned_policy() {
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-candidate-policy-required").unwrap(),
+            9,
+            &environment,
+        ).unwrap();
+        let state = SimulationState::initialize(config);
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("adaptive-candidate-process").unwrap(),
+            identity::ProcessDefinitionId::new("process:adaptive-candidate").unwrap(),
+            "v1",
+            OrganismId::new("organism:adaptive-candidate").unwrap(),
+        ).unwrap();
+        let catalog = MaterialCatalog::new(
+            identity::CatalogVersionId::new("adaptive-candidate-catalog").unwrap(),
+            Vec::new(),
+            Vec::new(),
+        ).unwrap();
+        assert_eq!(
+            state.stage_adaptive_resource_pool_refinement_candidate_for_process(
+                state.state_revision(),
+                &OrganismId::new("organism:adaptive-candidate").unwrap(),
+                InternalResourceType::UsableCarbohydrates,
+                &catalog,
+                &process,
+            ),
+            Err(AdaptiveResolutionCandidateError::Policy(
+                SimulationError::AdaptiveResolutionPolicyNotConfigured,
+            )),
+        );
+    }
+
+    #[test]
+    fn simulation_requires_a_run_resolution_policy_before_resolving_overrides() {
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let config = SimulationConfig::new(
+            RunId::new("adaptive-policy-missing-test").unwrap(),
+            8,
+            &environment,
+        ).unwrap();
+        let state = SimulationState::initialize(config);
+        assert_eq!(
+            state.resolve_adaptive_resolution_policy(None),
+            Err(SimulationError::AdaptiveResolutionPolicyNotConfigured),
+        );
+    }
+
+    #[test]
+    fn process_execution_history_survives_snapshot_restore_and_rejects_duplicate_ids() {
+        let environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let config = SimulationConfig::new(
+            RunId::new("process-history-snapshot-test").unwrap(),
+            9,
+            &environment,
+        ).unwrap();
+        let mut state = SimulationState::initialize(config);
+        let process = execution::ProcessExecution::new(
+            identity::ProcessExecutionId::new("process:history-1").unwrap(),
+            identity::ProcessDefinitionId::new("process-definition:maintenance").unwrap(),
+            "v1",
+            identity::OrganismId::new("organism:history-test").unwrap(),
+        ).unwrap();
+        state.record_process_execution(process.clone()).unwrap();
+        assert_eq!(
+            state.record_process_execution(process.clone()),
+            Err(SimulationError::DuplicateProcessExecutionId),
+        );
+        let restored = SimulationState::restore(state.snapshot()).unwrap();
+        assert_eq!(restored.process_execution_history(), &[process]);
+    }
+
 }

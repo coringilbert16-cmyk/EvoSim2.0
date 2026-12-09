@@ -7,6 +7,7 @@
 //! Traceability: docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md (ARF-1/ARF-2).
 
 use crate::{
+    aggregate_feasible_set::ExactDerivedAggregateComposition,
     material::{
         CompositionCharacterization, HeterogeneousComposition, MaterialCatalog,
         MaterialCatalogError, MaterialConstituentFraction, MaterialDefinitionError,
@@ -42,6 +43,7 @@ pub enum ResolutionPolicyError {
     ZeroSchemaVersion,
     DefaultExceedsMaximum,
     MinimumExceedsDefault,
+    OverrideWidensParent,
 }
 
 impl AdaptiveResolutionPolicy {
@@ -98,6 +100,82 @@ impl AdaptiveResolutionPolicy {
     }
 }
 
+/// Optional state- or process-scoped changes to an inherited run policy.
+/// Overrides may narrow the run's allowed resolution envelope, never widen it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct AdaptiveResolutionPolicyOverride {
+    minimum_level: Option<ResolutionLevel>,
+    default_level: Option<ResolutionLevel>,
+    maximum_level: Option<ResolutionLevel>,
+    refinement_enabled: Option<bool>,
+    coarsening_enabled: Option<bool>,
+}
+
+impl AdaptiveResolutionPolicyOverride {
+    pub const fn new() -> Self {
+        Self {
+            minimum_level: None,
+            default_level: None,
+            maximum_level: None,
+            refinement_enabled: None,
+            coarsening_enabled: None,
+        }
+    }
+
+    pub const fn with_minimum_level(mut self, level: ResolutionLevel) -> Self {
+        self.minimum_level = Some(level);
+        self
+    }
+
+    pub const fn with_default_level(mut self, level: ResolutionLevel) -> Self {
+        self.default_level = Some(level);
+        self
+    }
+
+    pub const fn with_maximum_level(mut self, level: ResolutionLevel) -> Self {
+        self.maximum_level = Some(level);
+        self
+    }
+
+    pub const fn with_refinement_enabled(mut self, enabled: bool) -> Self {
+        self.refinement_enabled = Some(enabled);
+        self
+    }
+
+    pub const fn with_coarsening_enabled(mut self, enabled: bool) -> Self {
+        self.coarsening_enabled = Some(enabled);
+        self
+    }
+
+    /// Resolve this override over an inherited policy. A child scope cannot
+    /// re-enable a disabled transition or escape the parent's level bounds.
+    pub fn apply_to(
+        self,
+        inherited: AdaptiveResolutionPolicy,
+    ) -> Result<AdaptiveResolutionPolicy, ResolutionPolicyError> {
+        let minimum = self.minimum_level.unwrap_or(inherited.minimum_level);
+        let maximum = self.maximum_level.unwrap_or(inherited.maximum_level);
+        let refinement = self.refinement_enabled.unwrap_or(inherited.refinement_enabled);
+        let coarsening = self.coarsening_enabled.unwrap_or(inherited.coarsening_enabled);
+
+        if minimum < inherited.minimum_level || maximum > inherited.maximum_level
+            || (refinement && !inherited.refinement_enabled)
+            || (coarsening && !inherited.coarsening_enabled)
+        {
+            return Err(ResolutionPolicyError::OverrideWidensParent);
+        }
+
+        AdaptiveResolutionPolicy::new(
+            inherited.schema_version,
+            minimum,
+            self.default_level.unwrap_or(inherited.default_level),
+            maximum,
+            refinement,
+            coarsening,
+        )
+    }
+}
+
 /// Provenance for a characterized composition. Fractions without a source and
 /// context are not sufficient evidence for an adaptive refinement operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -149,6 +227,26 @@ impl EvidencedComposition {
     }
 
     pub fn composition(&self) -> &HeterogeneousComposition { &self.composition }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
+}
+
+/// Evidence-backed basis-explicit composition. Its basis must match the
+/// aggregate pool's absolute total quantity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EvidencedQuantityComposition {
+    composition: BoundedQuantityComposition,
+    evidence: CompositionEvidence,
+}
+
+impl EvidencedQuantityComposition {
+    pub fn new(
+        composition: BoundedQuantityComposition,
+        evidence: CompositionEvidence,
+    ) -> Self {
+        Self { composition, evidence }
+    }
+
+    pub fn composition(&self) -> &BoundedQuantityComposition { &self.composition }
     pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
@@ -251,6 +349,98 @@ impl BoundedComposition {
         let lower: f64 = self.constituents.iter().map(|c| c.fraction.minimum()).sum();
         let upper: f64 = self.constituents.iter().map(|c| c.fraction.maximum()).sum();
         BoundedMassFraction::new((1.0 - upper).max(0.0), (1.0 - lower).max(0.0))
+    }
+}
+
+/// A dimensionless constituent fraction whose conserved basis is explicit.
+/// The fraction is relative to amount, mass, or count; no cross-basis
+/// conversion is implied by this representation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BoundedQuantityFraction {
+    minimum: f64,
+    maximum: f64,
+}
+
+impl BoundedQuantityFraction {
+    pub fn new(minimum: f64, maximum: f64) -> Result<Self, BoundedCompositionError> {
+        if !minimum.is_finite() || !maximum.is_finite()
+            || minimum < 0.0 || maximum > 1.0 || minimum > maximum
+        {
+            return Err(BoundedCompositionError::InvalidFractionBounds);
+        }
+        Ok(Self { minimum, maximum })
+    }
+
+    pub const fn minimum(self) -> f64 { self.minimum }
+    pub const fn maximum(self) -> f64 { self.maximum }
+}
+
+/// Exact material identity plus a fraction on one declared quantity basis.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedQuantityConstituentFraction {
+    material_id: crate::identity::MaterialDefinitionId,
+    material_version: u32,
+    fraction: BoundedQuantityFraction,
+}
+
+impl BoundedQuantityConstituentFraction {
+    pub fn new(
+        material_id: crate::identity::MaterialDefinitionId,
+        material_version: u32,
+        fraction: BoundedQuantityFraction,
+    ) -> Result<Self, BoundedCompositionError> {
+        if material_version == 0 { return Err(BoundedCompositionError::ZeroMaterialVersion); }
+        Ok(Self { material_id, material_version, fraction })
+    }
+
+    pub fn material_id(&self) -> &crate::identity::MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn fraction(&self) -> BoundedQuantityFraction { self.fraction }
+}
+
+/// Jointly feasible composition fractions on an explicit conserved quantity
+/// basis. This is a representation contract only: refinement and conversion
+/// require basis-specific conservation proofs and are not inferred here.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedQuantityComposition {
+    basis: MaterialQuantityBasis,
+    characterization: CompositionCharacterization,
+    constituents: Vec<BoundedQuantityConstituentFraction>,
+}
+
+impl BoundedQuantityComposition {
+    pub fn new(
+        basis: MaterialQuantityBasis,
+        characterization: CompositionCharacterization,
+        constituents: Vec<BoundedQuantityConstituentFraction>,
+    ) -> Result<Self, BoundedCompositionError> {
+        if constituents.is_empty() { return Err(BoundedCompositionError::EmptyComposition); }
+        let mut seen = HashSet::with_capacity(constituents.len());
+        let lower: f64 = constituents.iter().map(|c| c.fraction.minimum()).sum();
+        let upper: f64 = constituents.iter().map(|c| c.fraction.maximum()).sum();
+        if constituents.iter().any(|c| !seen.insert((c.material_id.clone(), c.material_version))) {
+            return Err(BoundedCompositionError::DuplicateMaterialVersion);
+        }
+        if !lower.is_finite() || !upper.is_finite() || lower > 1.0 + 1e-9 {
+            return Err(BoundedCompositionError::InfeasiblePartialComposition);
+        }
+        if characterization == CompositionCharacterization::Complete && upper < 1.0 - 1e-9 {
+            return Err(BoundedCompositionError::InfeasibleCompleteComposition);
+        }
+        Ok(Self { basis, characterization, constituents })
+    }
+
+    pub const fn basis(&self) -> MaterialQuantityBasis { self.basis }
+    pub const fn characterization(&self) -> CompositionCharacterization { self.characterization }
+    pub fn constituents(&self) -> &[BoundedQuantityConstituentFraction] { &self.constituents }
+
+    pub fn unresolved_remainder_fraction(&self) -> Result<BoundedQuantityFraction, BoundedCompositionError> {
+        if self.characterization == CompositionCharacterization::Complete {
+            return Ok(BoundedQuantityFraction { minimum: 0.0, maximum: 0.0 });
+        }
+        let lower: f64 = self.constituents.iter().map(|c| c.fraction.minimum()).sum();
+        let upper: f64 = self.constituents.iter().map(|c| c.fraction.maximum()).sum();
+        BoundedQuantityFraction::new((1.0 - upper).max(0.0), (1.0 - lower).max(0.0))
     }
 }
 
@@ -418,9 +608,74 @@ pub enum BoundedMixedPoolError {
     EmptyPool,
     UnsupportedQuantityBasis,
     InvalidCompleteRemainder,
+    Quantity(QuantityError),
 }
 
 impl BoundedMixedResolutionPool {
+    /// Materialize a verifier-derived exact composition as a persistent
+    /// bounded pool. This path preserves the original source total, every
+    /// bounded constituent fraction, the shared simplex, characterization,
+    /// and unresolved remainder. It is intentionally available only for the
+    /// exact derived-composition proof type, never arbitrary caller intervals.
+    pub fn from_exact_derived_composition(
+        derived: &ExactDerivedAggregateComposition,
+    ) -> Result<Self, BoundedMixedPoolError> {
+        let source_total = derived.source_total();
+        if source_total.minimum().basis() != MaterialQuantityBasis::Mass
+            || source_total.maximum().basis() != MaterialQuantityBasis::Mass
+        {
+            return Err(BoundedMixedPoolError::UnsupportedQuantityBasis);
+        }
+
+        let composition = derived.composition();
+        let allocations = composition.constituents().iter().map(|constituent| {
+            let fraction = constituent.fraction();
+            let quantity = source_total.checked_scale_fraction_interval(
+                fraction.minimum(), fraction.maximum(),
+            ).map_err(BoundedMixedPoolError::Quantity)?;
+            Ok(BoundedMaterialAllocation {
+                material_id: constituent.material_id().clone(),
+                material_version: constituent.material_version(),
+                quantity,
+            })
+        }).collect::<Result<Vec<_>, BoundedMixedPoolError>>()?;
+
+        let remainder_fraction = composition.unresolved_remainder_fraction()
+            .map_err(|_| BoundedMixedPoolError::InvalidCompleteRemainder)?;
+        let unresolved_remainder = source_total.checked_scale_fraction_interval(
+            remainder_fraction.minimum(), remainder_fraction.maximum(),
+        ).map_err(BoundedMixedPoolError::Quantity)?;
+
+        let evidence = CompositionEvidence::new(
+            derived.source_evidence().source_reference(),
+            format!(
+                "exact proof-carrying aggregate output composition; catalog {}; method {}",
+                derived.proof().catalog_version().as_str(),
+                derived.proof().method(),
+            ),
+        ).map_err(|_| BoundedMixedPoolError::InvalidCompleteRemainder)?;
+        let information = ResolutionInformationRecord::new(
+            ResolutionLevel::AggregatePool,
+            ResolutionLevel::IdentifiedMaterial,
+            allocations.len(),
+            unresolved_remainder,
+            composition.characterization(),
+            ResolutionIdentityAvailability::JointlyBoundedConstituentsNonOperational,
+            ResolutionInformationEffect::JointCompositionConstraintsPreserved,
+            evidence.clone(),
+        );
+
+        Self::from_refinement_proposal(BoundedMassRefinementProposal {
+            source_total,
+            allocations,
+            unresolved_remainder,
+            characterization: composition.characterization(),
+            joint_composition: composition.clone(),
+            evidence,
+            information,
+        })
+    }
+
     pub fn from_refinement_proposal(
         proposal: BoundedMassRefinementProposal,
     ) -> Result<Self, BoundedMixedPoolError> {
@@ -876,6 +1131,7 @@ pub struct AdaptiveMaterialPool {
     resolution: ResolutionLevel,
     total_quantity: MaterialQuantity,
     composition: Option<EvidencedComposition>,
+    quantity_composition: Option<EvidencedQuantityComposition>,
     information: Option<ResolutionInformationRecord>,
 }
 
@@ -884,6 +1140,7 @@ pub enum AdaptivePoolError {
     CompositionRequiresMassQuantity,
     InformationResolutionMismatch,
     InformationQuantityBasisMismatch,
+    QuantityCompositionBasisMismatch,
 }
 
 impl AdaptiveMaterialPool {
@@ -895,7 +1152,29 @@ impl AdaptiveMaterialPool {
         if composition.is_some() && total_quantity.basis() != MaterialQuantityBasis::Mass {
             return Err(AdaptivePoolError::CompositionRequiresMassQuantity);
         }
-        Ok(Self { resolution, total_quantity, composition, information: None })
+        Ok(Self {
+            resolution, total_quantity, composition,
+            quantity_composition: None, information: None,
+        })
+    }
+
+    /// Construct an aggregate pool with amount-, mass- or count-basis
+    /// composition. No conversion is inferred from the selected basis.
+    pub fn new_with_quantity_composition(
+        resolution: ResolutionLevel,
+        total_quantity: MaterialQuantity,
+        composition: EvidencedQuantityComposition,
+    ) -> Result<Self, AdaptivePoolError> {
+        if composition.composition().basis() != total_quantity.basis() {
+            return Err(AdaptivePoolError::QuantityCompositionBasisMismatch);
+        }
+        Ok(Self {
+            resolution,
+            total_quantity,
+            composition: None,
+            quantity_composition: Some(composition),
+            information: None,
+        })
     }
 
     pub fn new_with_information(
@@ -919,7 +1198,68 @@ impl AdaptiveMaterialPool {
     pub const fn resolution(&self) -> ResolutionLevel { self.resolution }
     pub const fn total_quantity(&self) -> MaterialQuantity { self.total_quantity }
     pub fn composition(&self) -> Option<&EvidencedComposition> { self.composition.as_ref() }
+    pub fn quantity_composition(&self) -> Option<&EvidencedQuantityComposition> {
+        self.quantity_composition.as_ref()
+    }
     pub fn information(&self) -> Option<&ResolutionInformationRecord> { self.information.as_ref() }
+
+    /// Propose amount-of-substance refinement from a basis-matched joint
+    /// composition. Count-basis refinement remains unavailable until discrete
+    /// integer-lattice feasibility is implemented.
+    pub fn propose_amount_refinement(
+        &self,
+        policy: AdaptiveResolutionPolicy,
+        catalog: &MaterialCatalog,
+    ) -> Result<BoundedQuantityRefinementProposal, BoundedRefinementError> {
+        if !policy.permits_level(self.resolution) {
+            return Err(BoundedRefinementError::CurrentResolutionOutsidePolicy);
+        }
+        if !policy.permits_refinement_from(self.resolution, ResolutionLevel::IdentifiedMaterial) {
+            return Err(BoundedRefinementError::RefinementNotPermitted);
+        }
+        let composition = self.quantity_composition.as_ref()
+            .ok_or(BoundedRefinementError::MissingQuantityComposition)?;
+        if composition.composition().basis() != MaterialQuantityBasis::AmountOfSubstance {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        }
+        let MaterialQuantity::Amount(total) = self.total_quantity else {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        };
+        let source_total = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(total),
+            MaterialQuantity::Amount(total),
+        ).map_err(BoundedRefinementError::Quantity)?;
+        let mut allocations = Vec::with_capacity(composition.composition().constituents().len());
+        for constituent in composition.composition().constituents() {
+            catalog.resolve_definition(constituent.material_id(), constituent.material_version())
+                .ok_or_else(|| BoundedRefinementError::UnknownMaterial {
+                    material_id: constituent.material_id().clone(),
+                    material_version: constituent.material_version(),
+                })?;
+            let fraction = constituent.fraction();
+            let quantity = source_total.checked_scale_fraction_interval(
+                fraction.minimum(), fraction.maximum(),
+            ).map_err(BoundedRefinementError::Quantity)?;
+            allocations.push(BoundedMaterialAllocation {
+                material_id: constituent.material_id().clone(),
+                material_version: constituent.material_version(),
+                quantity,
+            });
+        }
+        let remainder_fraction = composition.composition()
+            .unresolved_remainder_fraction()
+            .map_err(BoundedRefinementError::Composition)?;
+        let unresolved_remainder = source_total.checked_scale_fraction_interval(
+            remainder_fraction.minimum(), remainder_fraction.maximum(),
+        ).map_err(BoundedRefinementError::Quantity)?;
+        Ok(BoundedQuantityRefinementProposal {
+            source_total,
+            allocations,
+            unresolved_remainder,
+            composition: composition.composition().clone(),
+            evidence: composition.evidence().clone(),
+        })
+    }
 
     /// Propose uncertainty-aware refinement from jointly feasible fraction
     /// bounds. This is a pure proposal: no inventory is mutated. Constituent
@@ -931,6 +1271,9 @@ impl AdaptiveMaterialPool {
         evidence: CompositionEvidence,
         catalog: &MaterialCatalog,
     ) -> Result<BoundedMassRefinementProposal, BoundedRefinementError> {
+        if self.quantity_composition.is_some() {
+            return Err(BoundedRefinementError::UnsupportedQuantityBasis);
+        }
         if !policy.permits_level(self.resolution) {
             return Err(BoundedRefinementError::CurrentResolutionOutsidePolicy);
         }
@@ -991,6 +1334,9 @@ impl AdaptiveMaterialPool {
         policy: AdaptiveResolutionPolicy,
         catalog: &MaterialCatalog,
     ) -> Result<MassRefinementProposal, RefinementError> {
+        if self.quantity_composition.is_some() {
+            return Err(RefinementError::UnsupportedQuantityBasis);
+        }
         if !policy.permits_level(self.resolution) {
             return Err(RefinementError::CurrentResolutionOutsidePolicy);
         }
@@ -1095,6 +1441,27 @@ pub enum BoundedRefinementError {
     UnknownMaterial { material_id: crate::identity::MaterialDefinitionId, material_version: u32 },
     Quantity(QuantityError),
     Composition(BoundedCompositionError),
+    MissingQuantityComposition,
+}
+
+/// Pure, amount-of-substance refinement proposal. Constituent and remainder
+/// intervals share one joint composition simplex and are not independently
+/// spendable without a downstream allocation proof.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundedQuantityRefinementProposal {
+    source_total: MaterialQuantityInterval,
+    allocations: Vec<BoundedMaterialAllocation>,
+    unresolved_remainder: MaterialQuantityInterval,
+    composition: BoundedQuantityComposition,
+    evidence: CompositionEvidence,
+}
+
+impl BoundedQuantityRefinementProposal {
+    pub const fn source_total(&self) -> MaterialQuantityInterval { self.source_total }
+    pub fn allocations(&self) -> &[BoundedMaterialAllocation] { &self.allocations }
+    pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval { self.unresolved_remainder }
+    pub fn composition(&self) -> &BoundedQuantityComposition { &self.composition }
+    pub fn evidence(&self) -> &CompositionEvidence { &self.evidence }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1644,6 +2011,238 @@ mod tests {
     }
 
     #[test]
+    fn bounded_quantity_composition_preserves_amount_and_count_bases_without_conversion() {
+        use crate::quantity::MaterialQuantityBasis;
+
+        let amount = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::AmountOfSubstance,
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("molecule:a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(0.2, 0.4).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        assert_eq!(amount.basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(
+            amount.unresolved_remainder_fraction().unwrap(),
+            BoundedQuantityFraction::new(0.6, 0.8).unwrap(),
+        );
+
+        let count = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.75).unwrap(),
+                ).unwrap(),
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:b").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.75).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        assert_eq!(count.basis(), MaterialQuantityBasis::Count);
+        assert_eq!(
+            count.unresolved_remainder_fraction().unwrap(),
+            BoundedQuantityFraction::new(0.0, 0.0).unwrap(),
+        );
+    }
+
+    #[test]
+    fn amount_basis_refinement_proposal_preserves_joint_allocations_and_remainder() {
+        let (catalog, a, b) = catalog();
+        let composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::AmountOfSubstance,
+            CompositionCharacterization::Partial,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    a,
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.5).unwrap(),
+                ).unwrap(),
+                BoundedQuantityConstituentFraction::new(
+                    b,
+                    1,
+                    BoundedQuantityFraction::new(0.25, 0.5).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+            EvidencedQuantityComposition::new(
+                composition,
+                CompositionEvidence::new("fixture:amount-refinement", "amount basis refinement").unwrap(),
+            ),
+        ).unwrap();
+
+        let proposal = pool.propose_amount_refinement(policy(), &catalog).unwrap();
+        assert_eq!(
+            proposal.source_total().minimum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0).unwrap()),
+        );
+        assert_eq!(proposal.allocations().len(), 2);
+        assert_eq!(
+            proposal.allocations()[0].quantity().minimum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap()),
+        );
+        assert_eq!(
+            proposal.allocations()[0].quantity().maximum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        );
+        assert_eq!(
+            proposal.unresolved_remainder().minimum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        );
+        assert_eq!(
+            proposal.unresolved_remainder().maximum(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(5.0).unwrap()),
+        );
+        assert_eq!(proposal.composition().basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(proposal.evidence().source_reference(), "fixture:amount-refinement");
+    }
+
+    #[test]
+    fn count_basis_refinement_remains_fail_closed_without_integer_lattice_solver() {
+        let composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:count-refinement").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Count(10),
+            EvidencedQuantityComposition::new(
+                composition,
+                CompositionEvidence::new("fixture:count-refinement", "discrete count").unwrap(),
+            ),
+        ).unwrap();
+        assert_eq!(
+            pool.propose_amount_refinement(policy(), &catalog().0),
+            Err(BoundedRefinementError::UnsupportedQuantityBasis),
+        );
+    }
+
+    #[test]
+    fn adaptive_pool_retains_basis_explicit_composition_without_cross_basis_conversion() {
+        let amount_composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::AmountOfSubstance,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("molecule:pool-a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let amount_pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            EvidencedQuantityComposition::new(
+                amount_composition,
+                CompositionEvidence::new("fixture:amount-pool", "amount-basis composition").unwrap(),
+            ),
+        ).unwrap();
+        assert_eq!(amount_pool.total_quantity().basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(
+            amount_pool.quantity_composition().unwrap().composition().basis(),
+            MaterialQuantityBasis::AmountOfSubstance,
+        );
+        assert_eq!(
+            amount_pool.propose_mass_refinement(policy(), &catalog().0),
+            Err(RefinementError::UnsupportedQuantityBasis),
+        );
+
+        let count_composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:pool-a").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let count_pool = AdaptiveMaterialPool::new_with_quantity_composition(
+            ResolutionLevel::AggregatePool,
+            MaterialQuantity::Count(12),
+            EvidencedQuantityComposition::new(
+                count_composition,
+                CompositionEvidence::new("fixture:count-pool", "count-basis composition").unwrap(),
+            ),
+        ).unwrap();
+        assert_eq!(count_pool.total_quantity(), MaterialQuantity::Count(12));
+        assert_eq!(
+            count_pool.quantity_composition().unwrap().composition().basis(),
+            MaterialQuantityBasis::Count,
+        );
+    }
+
+    #[test]
+    fn adaptive_pool_rejects_quantity_composition_basis_mismatch() {
+        let composition = BoundedQuantityComposition::new(
+            MaterialQuantityBasis::Count,
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedQuantityConstituentFraction::new(
+                    MaterialDefinitionId::new("particle:mismatch").unwrap(),
+                    1,
+                    BoundedQuantityFraction::new(1.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        assert_eq!(
+            AdaptiveMaterialPool::new_with_quantity_composition(
+                ResolutionLevel::AggregatePool,
+                MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+                EvidencedQuantityComposition::new(
+                    composition,
+                    CompositionEvidence::new("fixture:basis-mismatch", "basis mismatch").unwrap(),
+                ),
+            ),
+            Err(AdaptivePoolError::QuantityCompositionBasisMismatch),
+        );
+    }
+
+    #[test]
+    fn bounded_quantity_composition_rejects_infeasible_simplex_and_duplicate_materials() {
+        let id = MaterialDefinitionId::new("molecule:duplicate").unwrap();
+        let fraction = BoundedQuantityFraction::new(0.2, 0.3).unwrap();
+        let first = BoundedQuantityConstituentFraction::new(id.clone(), 1, fraction).unwrap();
+        let duplicate = BoundedQuantityConstituentFraction::new(id, 1, fraction).unwrap();
+        assert_eq!(
+            BoundedQuantityComposition::new(
+                MaterialQuantityBasis::AmountOfSubstance,
+                CompositionCharacterization::Complete,
+                vec![first.clone()],
+            ),
+            Err(BoundedCompositionError::InfeasibleCompleteComposition),
+        );
+        assert_eq!(
+            BoundedQuantityComposition::new(
+                MaterialQuantityBasis::AmountOfSubstance,
+                CompositionCharacterization::Partial,
+                vec![first, duplicate],
+            ),
+            Err(BoundedCompositionError::DuplicateMaterialVersion),
+        );
+    }
+
+    #[test]
     fn policy_rejects_default_above_maximum() {
         assert_eq!(
             AdaptiveResolutionPolicy::new(
@@ -1653,4 +2252,65 @@ mod tests {
             Err(ResolutionPolicyError::DefaultExceedsMaximum),
         );
     }
+    #[test]
+    fn policy_override_inherits_unspecified_values_and_can_narrow_child_scope() {
+        let parent = policy();
+        let child = AdaptiveResolutionPolicyOverride::new()
+            .with_minimum_level(ResolutionLevel::FunctionalSubpool)
+            .with_default_level(ResolutionLevel::IdentifiedMaterial)
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial)
+            .with_coarsening_enabled(false)
+            .apply_to(parent)
+            .unwrap();
+        assert_eq!(child.schema_version(), parent.schema_version());
+        assert_eq!(child.minimum_level(), ResolutionLevel::FunctionalSubpool);
+        assert_eq!(child.default_level(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(child.maximum_level(), ResolutionLevel::IdentifiedMaterial);
+        assert!(child.refinement_enabled());
+        assert!(!child.coarsening_enabled());
+    }
+
+    #[test]
+    fn policy_override_cannot_widen_parent_bounds_or_reenable_disabled_transitions() {
+        let parent = AdaptiveResolutionPolicy::new(
+            3,
+            ResolutionLevel::FunctionalSubpool,
+            ResolutionLevel::IdentifiedMaterial,
+            ResolutionLevel::DetailedChemicalSpecies,
+            false,
+            false,
+        ).unwrap();
+        for override_policy in [
+            AdaptiveResolutionPolicyOverride::new()
+                .with_minimum_level(ResolutionLevel::AggregatePool),
+            AdaptiveResolutionPolicyOverride::new()
+                .with_maximum_level(ResolutionLevel::DetailedChemicalSpecies)
+                .with_refinement_enabled(true),
+            AdaptiveResolutionPolicyOverride::new()
+                .with_coarsening_enabled(true),
+        ] {
+            assert_eq!(
+                override_policy.apply_to(parent),
+                Err(ResolutionPolicyError::OverrideWidensParent),
+            );
+        }
+    }
+
+    #[test]
+    fn nested_state_then_process_overrides_cannot_escape_run_policy() {
+        let run = policy();
+        let state = AdaptiveResolutionPolicyOverride::new()
+            .with_maximum_level(ResolutionLevel::IdentifiedMaterial)
+            .apply_to(run)
+            .unwrap();
+        let process = AdaptiveResolutionPolicyOverride::new()
+            .with_default_level(ResolutionLevel::FunctionalSubpool)
+            .with_refinement_enabled(false)
+            .apply_to(state)
+            .unwrap();
+        assert_eq!(process.maximum_level(), ResolutionLevel::IdentifiedMaterial);
+        assert_eq!(process.default_level(), ResolutionLevel::FunctionalSubpool);
+        assert!(!process.refinement_enabled());
+    }
+
 }

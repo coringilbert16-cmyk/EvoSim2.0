@@ -1739,3 +1739,285 @@ Future configurations must be able to represent, without replacing the core tran
 
 
 **ARF-4 D1→D2 mixed-resolution proof (2026-12-08):** PR #21 merged as `6eedd807b0f70a01360823e643f8411377a5f7cc`. D1 acquisition feeds D2 fermentation through mixed R6. D2 consumes only identified glucose, preserves unknown remainder/evidence, updates cytosolic free glucose, and retains lactate/ATP accounting. PR CI [48099664649](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48099664649) passed Rust + GUI; post-merge CI pending. D3–D8 integration remains open.
+
+
+## Adaptive-resolution status reconciliation — 2026-12-08 (PR #38 exact head)
+
+This section supersedes earlier adaptive-resolution status snapshots in this roadmap. The current source of truth for implementation detail is `docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md` on branch `implementation/bcc162-aggregate-chemical-effects` (blob `aa83ead9ddc23415cac396d34af2755c70613983`). Do not use older status snapshots below to infer current completion.
+
+### Verified current state
+
+- **BCC156 / D4–D5:** merged and CI-verified. D4 glutamate/glutamine acquisition and D5 glutamate/aspartate racemization operate on identified constituents within mixed R2; the connected D4→D5 glutamate path preserves the unresolved molar remainder and accounts for source/ATP debits. This closes the old claim that D4/D5 mixed-resolution migration is wholly outstanding. It does not close D6–D8.
+- **BCC157–160:** merged foundation increments for concentration/activity and availability/capacity intervals, uncertain compartment/source snapshots, phase-volume ledgers, and explicit resolution information retention/loss. ARF-2 remains partial; end-to-end uncertainty/free-substrate execution semantics and broader edge/property coverage remain.
+- **BCC161:** narrow aggregate ownership-partition operation merged and post-merge CI-verified. It is not chemical conversion and does not close ARF-3.
+- **BCC162 / PR #37:** typed aggregate chemical-effect contract approved and merged as design/typed records. **PR #38 remains open and draft**; its pure feasible-set verifier and proof-to-proposal binding are implemented but remain non-executable.
+- **PR #38 exact head:** `93ac71b0ca849451b073ab4a60d75f7b7fde3d92`. Exact-head PR CI run [48165007861](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48165007861) and push CI run [48164993497](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48164993497) both passed Rust engine and GUI typecheck/build.
+- **Verifier limits:** mass-basis joint-simplex proof only; requires explicit version-pinned constituent rules; checks elemental mass conservation from directly characterized or complete catalog-expanded composition; preserves unknown remainder. It is not bound to executable proposals or port ledgers, is not yet authorized against the run-pinned profile/catalog at runtime, and does not stage/publish through the atomic transaction coordinator. Energy/cofactor/phase-volume proof integration and stale-state/rollback tests remain.
+- **D1–D3:** connected mixed-R6 chain proven. **D4–D5:** mixed-R2 migration proven as above. **D6–D8:** not complete. D6 precursor identity/source/energy closure, D7 carrier/translocation, and D8 actual maintenance/repair cycle remain deferred until adaptive foundation gates close.
+- **Glm:** aggregate/detailed interoperability stress test not yet proven; remains gated.
+- **Population scaling:** hundreds/thousands-of-cells benchmark not yet completed.
+
+### Current gate disposition
+
+- ARF-1: partial — policy/levels/mixed owner exist; inheritance/overrides and complete transition/provenance contract remain.
+- ARF-2: partial — substantial mass-basis and interval semantics exist; generic end-to-end uncertainty/information-loss and broader quantity-basis/property coverage remain.
+- ARF-3: partial — resolution guards, partition slice and pure feasible-set verifier exist; executable aggregate chemical effects, complete port/side-effect ledgers and atomic runtime integration remain.
+- ARF-4: partial — D1→D2→D3 mixed R6 and D4→D5 mixed R2 proofs exist; D6–D8 remain.
+- ARF-5: not started — Glm aggregate/detailed stress test.
+- ARF-6: not started — population scaling benchmarks.
+- ARF-7: in progress — this roadmap/register/Issue #14 reconciliation is being applied; tldraw board still requires a fresh read/write verification.
+
+### Next implementation order
+
+1. Bind the PR #38 feasible-set proof to aggregate effect proposals and reconcile it with declared input/output ports and correlated joint material ledgers.
+2. Integrate energy, cofactors and phase-volume effects with the same proof boundary; enforce run-pinned profile/catalog authorization.
+3. Stage and publish through the existing atomic transaction coordinator; test stale revision, failure rollback, and no partial state/history mutation.
+4. Only after that executable boundary is proven, run the connected Glm aggregate/detailed stress test.
+5. Close remaining ARF-1/2 semantics and then D6–D8 migration; complete population-scale benchmarks before returning to broad M1 work.
+
+**Sequencing decision BCC147 remains controlling: adaptive/general foundation first; M1 pathway expansion remains paused.**
+
+
+### BCC162 proof-to-proposal binding — latest verified code checkpoint
+
+PR #38 now binds the verifier-created feasible-set proof to a `VerifiedAggregateChemicalEffect` wrapper. Binding checks exact source snapshot and proof-method references, requires one-to-one correspondence between nonzero source material ports and proof input bounds, requires consumed input dispositions, and checks one-to-one output material/disposition ports against proof output bounds. Missing, extra, duplicate or quantity-mismatched ports fail closed. Zero-quantity projections are excluded from required ports.
+
+This is still a **non-executable** proposal wrapper. It does not yet validate energy/cofactor/phase-volume effects against the selected operation, authorize against the run-pinned profile/catalog, resolve authoritative owners, stage candidate state, or publish through the atomic coordinator. Stale-state and rollback proofs remain open. Exact-head CI run [48166132154](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48166132154) passed on the code checkpoint before the subsequent documentation-only clarification; PR-head CI is being rerun after synchronization.
+
+
+## BCC162 status update — typed accounting locations (2026-12-08)
+
+Proof-bound aggregate chemistry ports now declare typed `TransformationAccountingLocation` values; proof binding fails closed when any input/output location is absent. CI passed on exact commit `a5eb4dd3c06eb37ffee2118a7da03d9df1da7501` (Rust and GUI jobs, push run 48167802211 and pull-request run 48167818176). This does not authorize or execute a transformation. Runtime owner resolution, run-pinned profile/catalog checks, exact derived feasible-set retention, energy/cofactor/phase-volume staging, atomic publication and rollback remain unresolved. M1 remains paused.
+
+
+## BCC162 status update — candidate-runtime owner resolution (2026-12-08)
+
+Proof-bound aggregate input/output ports now resolve read-only to authoritative runtime owners using typed accounting locations. A mismatched owner class is rejected, with tests for success and rejection. Exact commit `62ed47db4981614fdb88b51aab24f7170a95a6e3` passed push CI run 48168755254 (Rust engine and GUI typecheck/build). This does not stage or publish effects. Exact inventory stock/quantity validation, run-pinned profile/catalog authorization, derived joint-feasible-set representation, energy/cofactor/phase-volume validation, candidate mutation and atomic rollback remain unresolved. M1 remains paused.
+
+
+## BCC162 status update — exact derived-composition class (2026-12-08)
+
+A proof-carrying exact derived-composition path now exists for one-to-one, bijective mappings with exact unit mass yield and unique output identities. It preserves the original bounded simplex and correlations by relabeling constituent identities; it preserves partial unknown remainder unchanged. Non-bijective/split/colliding mappings fail closed with `NotExactlyRepresentable`. Exact commit `64b6bd841fb48f98accfc6b167b7085997f8a68d` passed push and pull-request CI runs 48169309031 and 48169324335 (Rust engine and GUI typecheck/build). This does not yet materialize a runtime pool or enable execution. M1 remains paused.
+
+
+## BCC162 status update — exact output-pool materialization (2026-12-08)
+
+An exact proof-derived output composition can now be materialized as a persistent bounded mixed-resolution pool. The constructor accepts only the verifier-created exact-derived type and preserves total, fractions, joint constraints, characterization, unknown remainder and provenance. Complete and partial cases are tested. Exact commit `02e85213a682da8417f3f36d283b8e215a5485e1` passed push and pull-request CI 48170212877 and 48170230332. No authoritative runtime inventory has yet been mutated; operation authorization, stock validation, complete side-effect staging and atomic rollback remain unresolved. M1 remains paused.
+
+
+## BCC162 status update — profile authorization and candidate staging (2026-12-08)
+
+Aggregate chemical operation definitions are now registered and resolved through exact profile/definition versions; cross-profile and duplicate definitions fail closed. A narrow VersionedState candidate path validates proof source snapshot, exact material-catalog version, profile-owned definition, point-valued mass inputs/outputs, neutral energy, no cofactor/phase-volume effects, and a single organism R-pool output. It debits consumed inputs on a clone and installs a proof-derived bounded pool, retaining joint composition and unknown remainder. CI passed on commits 2934994a (run 48171183415) and 6306123f (run 48171836136). Candidate is not yet committed; run-pin source integration, complete side-effect validation, aggregate transaction record/atomic commit, and rollback/stale-race tests remain open. M1 remains paused.
+
+
+## BCC162 status update — end-to-end candidate proof (2026-12-08)
+
+End-to-end candidate staging is now tested for an exact environmental source to organism R6 bounded-pool conversion. The test proves source mass is debited only on the candidate, output pool retains its exact joint composition, and original runtime remains unchanged. Debits derive from exact source simplex fractions and total, not widened LP marginal projections. CI passed on `67d47bf5ceffe84fe2943e07814b17b164593c49` (48172761256). Still not published: run-pinned configuration integration, aggregate transaction/commit coordinator, rollback and stale-race/multi-owner tests remain required. M1 remains paused.
+
+
+## BCC162 status update — run-pinned candidate staging (2026-12-08)
+
+Aggregate candidate staging is now exposed through SimulationState and uses only its retained run-pinned profile catalog, profile version and material catalog. It rejects profile mismatch and missing pins and stages against the exact proof snapshot. CI passed on `a578483afacbde8fe5be00d4cd5a507a1175ae74` (48173126956). This remains a candidate, not a committed state transition. Aggregate-specific transaction/proof record, commit-scope validation, AUD-089 publication, stale rejection and rollback tests remain outstanding. M1 remains paused.
+
+
+## BCC162 status update — typed transaction and commit integration (2026-12-08)
+
+Typed `AggregateChemicalEffectRecord` and transaction attachment/matching now retain proof provenance, source/derived joint composition, material ports, exact quantity intervals and side-effect ledger. `SimulationState::commit_aggregate_chemical_effect` validates request/execution/definition/snapshot, proof/method conservation references, all owner scopes and a material state-change reference per port; it stages from run-pinned catalogs and publishes through AUD-089. CI passed on 4efa621 (48174132629) and 19455c8 (48174318002). Full commit, stale-snapshot and late-failure rollback tests are still outstanding; candidate staging is the only end-to-end-proven path. M1 remains paused.
+
+
+## BCC162 status update — full commit, stale rejection and rollback verified (2026-12-08)
+
+The current narrow BCC162 execution class now has a full `SimulationState::commit_aggregate_chemical_effect` integration test. It uses run-pinned profile/material catalogs and validates proof-bound source snapshot, input/output port records, material state-change references, environment/organism commit scopes and AUD-089 publication. Three cases pass: successful environmental debit plus organism bounded R6 credit with request/execution/transaction history; stale proof snapshot rejected before publication; and late request-outcome failure after candidate staging with runtime, transaction registry and execution history unchanged. Exact head `72d6dc1d334f7f7a5457a9a581fa1953084f7470` passed CI [48179722063](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48179722063) (Rust fmt, Clippy, workspace tests, GUI typecheck/build).
+
+This closes the immediate full-commit/stale/rollback test gap for the supported narrow operation class. It does not close BCC162 for general chemistry: non-bijective/split output mappings, non-neutral energy, cofactors, phase-volume effects, broader owner topologies and adaptive cross-resolution stress tests remain outstanding. M1 remains paused.
+
+
+## BCC162 typed port semantics hardening — 2026-12-08
+
+`AggregateChemicalPortRecord` now retains `TransformationAccountingLocation` directly and stores disposition as the direction-tagged enum `AggregateChemicalPortDisposition::{Input, Output}`. This removes lossy/debug-string serialization from the in-memory transaction audit record. Commit integration assertions verify `EnvironmentalMaterial + Input(Consumed)` for the source and `OrganismResourcePool(UsableCarbohydrates) + Output(Product)` for the destination. Exact commit `8e769c9f556ee6e795b4b8472b46659ebf1e3524` passed CI run [48180679834](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48180679834) (Rust fmt, Clippy, workspace tests, GUI typecheck/build). Scope remains unchanged; no additional transformation topologies or side effects are claimed.
+
+
+## BCC162 unsupported energy-effect rejection test — 2026-12-08
+
+A proof-bound aggregate conversion proposal with a non-zero energy debit is now explicitly tested at candidate staging. The runtime returns `UnsupportedSideEffects` and leaves the candidate runtime unchanged. Exact commit `e3abc49862e429fedf316e3e86713b0efb8f3049` passed CI [48181295805](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48181295805). This verifies fail-closed behavior; energy-coupled execution remains unsupported until its owner, evidence and atomic commit ledger are implemented.
+
+
+## ARF-1 adaptive policy ownership checkpoint — 2026-12-08
+
+The active run may now retain an explicit `AdaptiveResolutionPolicy` through `SimulationConfig` and `SimulationState`; snapshots persist it under schema version 3. State/process override resolution inherits unspecified fields, permits narrowing only, and rejects any attempt to widen run bounds or re-enable disabled refinement/coarsening. Tests cover nested overlays and snapshot round-trip. Exact commit `48decf6ed4829e58882368792b69ada5ea9a96b2` passed CI [48182073445](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182073445). This is a partial ARF-1 closure only: persistent override ownership at individual states/process definitions and routing all adaptive operations through the run resolver remain open.
+
+
+## ARF-1 state/process policy ownership follow-through — 2026-12-08
+
+A state-level policy override can now be retained through `SimulationConfig`/`SimulationState` and survives SimulationSnapshot schema v3. A process-level override is retained directly on `ProcessExecution`. The new process resolver applies run → state → process in order and preserves the no-widening/no-reenable rule. Exact code head `87a89803e5a866d807d0507c716184c944f03bb9` passed CI [48182669278](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48182669278). Remaining: route every adaptive operation through the resolver and integrate process execution history into durable snapshot/recovery semantics.
+
+
+## ARF-1 policy-enforced candidate API checkpoint — 2026-12-08
+
+SimulationState now exposes candidate-stage entry points for bounded refinement, identified refinement, mixed coarsening and identified coarsening. They require the exact ProcessExecution and resolve the pinned run policy plus retained state/process overrides before delegating to snapshot-pinned runtime candidate builders. A regression verifies missing run policy blocks adaptive candidate staging. Exact code head `a4659c5df16c0232d7807817c3db13cb3145693a` passed CI [48183221184](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183221184). This establishes the authoritative path; migration of all production call sites and durable process-history recovery remain open.
+
+
+## ARF-1 process-policy candidate integration test — 2026-12-08
+
+A real adaptive R6 refinement now verifies process-level policy enforcement end to end: a process override disabling refinement is rejected without changing authoritative runtime state; an unrestricted process produces an isolated refined candidate and leaves authoritative state untouched. Exact code head `da3e9a34a44648d0607c6bae09f77d904b451aef` passed CI [48183821083](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48183821083). This validates the new SimulationState policy-enforced candidate entry point; migration of all production call sites remains outstanding.
+
+
+## ARF-1 public adaptive policy bypass removed — 2026-12-08
+
+Low-level runtime mutation and VersionedState candidate methods for adaptive refinement/coarsening are now crate-private. Public callers must use SimulationState entry points that resolve the pinned run/state/process policy before candidate staging. Exact code head `5becb26e7245340363a6204e653a6df2c6ae18ea` passed CI [48184339055](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184339055). This removes the external bypass; internal call-site discipline remains required.
+
+
+## ARF-2 explicit quantity-basis composition checkpoint — 2026-12-08
+
+Added a separate `BoundedQuantityComposition` representation carrying `MaterialQuantityBasis`, exact constituent identity/version, joint fraction bounds, characterization and unresolved remainder. Amount/count cases and simplex validation are tested. It does not infer cross-basis conversion and is not yet executable through the mass-based feasible-set or transaction path. Exact code head `d04e390efe5d8f3d76e5c2ca703875101a7eee7e` passed CI [48184790073](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48184790073). Basis-specific conservation and operational pathways remain open.
+
+
+## ARF-2 adaptive-pool basis retention checkpoint — 2026-12-08
+
+AdaptiveMaterialPool now retains an evidence-backed `BoundedQuantityComposition` for amount/mass/count basis only when its basis matches the pool's total quantity. Existing mass refinement rejects this representation rather than converting or ignoring it. Amount/count pool retention, mismatch and fail-closed behavior pass CI [48185218024](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185218024) on code head `4e8d4fd5b6833b8e8df18247dd1746d1ba70b167`. Executable non-mass pathways remain open.
+
+
+## ARF-2 amount-basis refinement proposal checkpoint — 2026-12-08
+
+Added a pure amount-of-substance refinement proposal that preserves exact source total, joint constituent intervals, unresolved remainder and evidence while resolving exact catalog material versions. Count-basis refinement remains rejected pending integer-lattice feasibility. Exact code head `ccf25ff19b1b006358a60a1d7ad1325ce5d32f8c` passed CI [48185694907](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185694907). Runtime staging and transaction publication remain open.
+
+
+## BCC163 — next aggregate-transformation proof gate (2026-12-08)
+
+PR #38 exact code head `c5fc86d9fb6a2a0d3cf6248233c8b869b2b70c48` passed CI [48185845830](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185845830); documentation synchronization passed [48185838812](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48185838812). PR #38 remains open/draft.
+
+The next implementation target is **BCC163: a proof-carrying derived feasible-set representation for split/multi-output aggregate transformations**. The current executable path remains narrow (bijective one-to-one, unit-mass-yield, point-valued mass ports, energy-neutral, no cofactor/phase-volume effects, one organism R-pool output). Do not broaden it by reconstructing sibling outputs from marginal intervals.
+
+BCC163 must retain one shared source feasible set and transformation mapping across sibling output projections, preserve unknown remainder and material/version/disposition evidence, and prove complete-feasible-set mass plus directly evidenced elemental-mass conservation. A combination of output maxima that is not jointly feasible must not be spendable. First increment is pure proof/verifier work; runtime publication remains blocked until exact output representation, owner staging, side-effect accounting and atomic rollback are separately verified.
+
+Current related gates remain open: amount-basis runtime staging; count-basis integer-lattice feasibility; production adaptive-operation call-site migration and process-history recovery; general energy/cofactor/phase-volume effects; Glm interoperability; D6–D8; population scaling. M1 remains paused under BCC147.
+
+
+### BCC163 implementation checkpoint — shared output lineage
+
+Code commit `037e79cce659997221dbe70d3cdf25ff5f21accc` adds `CorrelatedAggregateOutputSet`, which owns one verifier-created feasible-set proof and exposes sibling output bounds only as borrowed views retaining that common proof. A regression demonstrates two 10 kg marginal maxima from one 10 kg source and verifies both views share one source proof. CI [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued at the time of this record.
+
+This is a representation/lineage increment, not a complete joint-output feasibility solver and not a runtime transaction. The next required increment is a query that verifies whether a requested vector of sibling output allocations is jointly feasible under the source simplex and mapping. Until that exists, no output marginal may be treated as independently spendable and no runtime adapter is widened.
+
+
+### BCC163 implementation increment 2 — joint output feasibility
+
+Code commit `d97fee483b5573b8be56028d3ae23f37318a9e13` adds a conservative exact-vector feasibility classifier over the shared output proof. It reconstructs the output-by-source yield matrix, solves only full-column-rank systems, and checks a common source total against constituent fraction and unresolved-remainder bounds. Tests cover an impossible pair of marginal maxima, a feasible 6 kg + 4 kg vector, and rank-deficient fail-closed behavior.
+
+GUI CI passed. Rust CI attempts [48206644583](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206644583) and [48206652041](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206652041) failed during rustup/toolchain download before compilation; retry is queued. Validation is therefore pending. Rank-deficient mappings remain `Underdetermined`; no approximate source allocation or runtime mutation is authorized.
+
+
+### BCC163 increment 2 validation correction — 2026-12-09
+
+The joint-output vector feasibility increment is now validated at code head `a2a9f88f66d1c759edad117dd0254729fae19966`. Initial Rust CI exposed one Clippy `needless_range_loop` warning in the row-reduction solver; the solver was rewritten with iterator-based row operations. Final CI run [48207330653](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48207330653) passed GUI typecheck/build, `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` (474 passed, 0 failed). This validates the proof/classifier increment only. Runtime staging, materialization and transaction publication remain unimplemented; rank-deficient cases remain explicitly `Underdetermined`. The tldraw status card could not be read back after the latest attempt, so no synchronization claim is made; ARF-7 remains open.
+
+
+### BCC163 — correlated output transaction and runtime staging increment (2026-12-09)
+
+The aggregate chemical transaction ledger now retains the complete source-to-output mapping (source/output material IDs and versions, mass yields, and dispositions) instead of requiring the proof to collapse to a single derived output composition. The transaction coordinator has a specialized aggregate-chemistry commit gate that checks the transaction record against the verifier-derived record before atomic publication; the SimulationState aggregate-chemistry path now uses that gate.
+
+Runtime staging now supports one source constituent splitting into multiple exact, point-valued mass outputs (for example product plus coproduct) at one organism R-pool destination. Each output amount is derived from the same source allocation and yield matrix, reconciled against the verifier's output bounds, and merged into the destination inventory as one candidate update. The integration regression exercises a 1 kg source split into 0.4 kg product and 0.6 kg coproduct, and the end-to-end SimulationState commit test now checks the identified inventory result.
+
+Validation at head `0758c439272a8b4b76afac4d0a212419ec96ea56`: CI [48209052617](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48209052617) passed both Rust checks and GUI typecheck/build. Earlier failed runs during this increment were caused by compile/test integration issues and have been corrected; they are superseded by this passing head.
+
+**Remaining boundary:** runtime staging still requires complete, point-valued mass composition, neutral energy, no cofactor or phase-volume effects, and all outputs to one organism R-pool destination. General bounded multi-output pools, cross-owner correlated output lifecycle, broader side-effect accounting and fully generalized transaction materialization remain the main work. M1 remains paused until the adaptive foundation is complete. The tldraw status-card read-back remains unavailable; ARF-7 remains open and the board is not claimed synchronized to this code head.
+
+
+## BCC163 — exact sibling outputs across multiple runtime owners (2026-12-09)
+
+The aggregate-chemistry runtime candidate now routes each exact point-valued sibling output through its own declared organism R-pool accounting location, rather than requiring all output ports to target one resource pool. Every debit and credit is applied to one isolated candidate runtime; any invalid destination or late failure discards the whole candidate. The verifier-derived source-to-output mapping remains the authority for each material/disposition quantity, and duplicate output material/disposition ports are rejected because the proof currently exposes one joint bound for that aggregate output rather than an independently justified per-owner split.
+
+This expands the executable topology only for complete, point-valued mass source composition, neutral energy, no cofactors or phase-volume effects, one common input owner, and organism R-pool output destinations. Bounded interval-valued output storage, multi-owner input staging, cross-owner correlated inventory lifecycle/withdrawal, and broader side-effect accounting remain open. CI for code head `4d5057a88a37e3a95829d900dc004da237d3be94` is running; do not treat this increment as validated until it passes.
+
+
+### BCC163 follow-up — distinct R-pool destinations proven (2026-12-09)
+
+The end-to-end stale-safe atomic-commit regression now exercises one source split into a 0.4 kg product and a 0.6 kg coproduct, with the product routed to organism R6 and the coproduct to organism R7. Both destinations are published through one aggregate chemical transaction. Code head `43f4cff1889207bc82a942f57f6289725793a4ff` passed CI run [48289166519](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48289166519), including Rust formatting, Clippy, workspace tests and GUI checks.
+
+Scope remains point-valued outputs only. The next major step is a persistent shared correlated-output runtime representation for bounded intervals, with joint withdrawal/consumption checks and atomic updates across all referenced owners. M1 remains paused.
+
+
+## Correlated output realization boundary — 2026-12-09
+
+The shared output ledger now distinguishes two different states that must not be conflated:
+
+1. **Proof-space bounds:** the verifier retains one correlated set of possible sibling outputs. Marginal intervals are not independently spendable balances.
+2. **Realized runtime inventory:** a concrete output vector is selected and accepted only if `CorrelatedAggregateOutputSet::classify_joint_output_allocation` verifies it against the common source proof. The resulting `CorrelatedAggregateOutputLedger` retains the proof, the selected exact output vector, and cumulative withdrawals.
+
+Partial withdrawals are now supported *after* realization, independently bounded by each selected exact output quantity. A proposed batch is checked together and returns a replacement ledger; overdraw is rejected without changing the prior ledger. This corrects the earlier overly restrictive API that treated consumption deltas as if they were a complete output realization.
+
+The regression covers a jointly verified 4 kg / 6 kg sibling realization, a partial withdrawal from one sibling, further withdrawals across both siblings, and rejection of overdraw. CI passed on code head `6e04b03e0629b533bf06075e6e6e89a261f6b64e` (runs [48298404264](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48298404264) and [48298415244](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48298415244)).
+
+**Still open:** this ledger is not yet attached to runtime resource-pool entries; the runtime still needs a persistent group registry and guarded multi-owner debit path. It also does not yet represent a still-uncertain output polytope as consumable inventory. Runtime integration must preserve this distinction rather than silently choosing marginal bounds.
+
+
+## Runtime registration of correlated output inventory — 2026-12-09
+
+The proof-backed output lifecycle now reaches `SimulationRuntimeState` for exact point-valued aggregate chemical conversions:
+
+- Each committed conversion registers one runtime-owned correlated output group. The group retains the common verifier proof, the concrete realized output vector, and one owner/material link per verifier-ordered output projection.
+- Ordinary material-effect debits are rejected when they target a registered correlated output. This prevents a transformation from silently spending a sibling balance without updating its shared ledger.
+- `stage_correlated_output_withdrawal` stages one output withdrawal against the group ledger and the exact owner inventory on a cloned runtime. Both changes publish together, or neither does.
+- The runtime integration regression verifies a 0.4 kg / 0.6 kg two-owner conversion, a 0.1 kg partial withdrawal from the first owner, matching inventory/ledger balances, and failure-atomic rejection of a 0.31 kg overdraw.
+- Because the group registry is part of `SimulationRuntimeState`, it is carried by runtime clones and the existing versioned snapshot state.
+
+Validation passed on code head `a3723abfe85e925ee893140a988acf5fd964560c`: Rust formatting, Clippy, all 476 Rust tests, and GUI typecheck/build. CI runs [48303992778](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48303992778) and [48304004152](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48304004152) passed.
+
+**Remaining limits:** this integration covers exact realized outputs from the current narrow BCC163 path. Still-uncertain output polytopes are not yet spendable runtime inventory. Other direct inventory mutation paths must be audited and routed through the correlated guard before claiming universal enforcement. Energy/cofactor/phase-volume effects and broader multi-input/output topologies remain open.
+
+## ARF-1 process-history snapshot persistence — 2026-12-09
+
+SimulationState now retains ordered ProcessExecution records with stable-ID duplicate rejection and controlled replacement after attempts/operation records are updated. SimulationSnapshot persists and restores that history; the snapshot schema is now v4. Regression coverage verifies snapshot recovery and duplicate-ID rejection.
+
+Exact code head: e87b7b7c7641531175ee1d83b2f9bf4c24a07d59. Exact-head CI run [48307326140](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48307326140) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+This closes process-history storage/recovery only. Migration of remaining production adaptive-operation call sites and the remaining generalization/runtime acceptance gates are still open; no M1 readiness claim is made.
+
+## Correlated-output inventory pathway guards — 2026-12-09
+
+The runtime guard now covers both debits and credits against registered correlated outputs. Adaptive refinement/coarsening and bounded-pool ownership transitions reject pools containing registered outputs; the direct D1 R6-transfer credit and legacy R6-to-product debit paths also reject changes to a registered sibling output. A regression verifies that the legacy R6 conversion cannot debit a registered correlated output outside the shared ledger. The authorized atomic correlated-withdrawal path remains the only supported withdrawal route.
+
+Exact code head: 44f53a9ec820611d0f740c62b81c24463dd84b38. Exact-head CI run [48308084284](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48308084284) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+This closes the identified direct-mutation pathways for the currently supported exact realized R-pool output representation. It does not claim support for uncertain output-polytope runtime inventory or broader side-effect classes.
+
+## Generalized multi-input/multi-output runtime regression — 2026-12-09
+
+The end-to-end aggregate-chemical runtime/commit regression now exercises two distinct source constituents and input ports, each with its own transformation mapping, producing four sibling outputs across two organism R-pool owners in one atomic transaction. It verifies the exact output quantities, shared correlated-output registration, owner-specific inventories, and a ledger-authorized partial withdrawal. This is the currently supported complete, point-valued mass execution class; it does not widen support to uncertain runtime output polytopes or non-neutral side effects.
+
+Exact code head: 6208315a4ac25401c12205350f48cb2a381ca33c. Exact-head CI run [48308959171](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48308959171) passed formatting, Clippy, all 477 workspace tests, and GUI typecheck/build.
+
+## Multi-owner aggregate input staging — 2026-12-09
+
+Removed the unnecessary single-input-owner restriction from the verified aggregate runtime adapter. Proof binding still requires exactly one matching input port per proof input bound; each port is independently resolved and debited from its declared owner, and the commit coordinator requires all resolved owner scopes. The end-to-end regression now sources two constituents from separate environmental patches, transforms them into four sibling outputs across two organism R-pools, and commits the complete operation atomically.
+
+Exact code head: 96d0576e76033d9f08c0e11585062984e02fbced. Exact-head CI run [48309830013](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48309830013) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+## Correlated multi-output execution across mixed-resolution pools — 2026-12-09
+
+The end-to-end generalized multi-owner conversion regression now starts with mixed R6 and R7 pools containing pre-existing identified material plus unresolved mass remainders. A two-input/four-output conversion credits both mixed pools while preserving their pre-existing entries and unresolved remainders. Correlated withdrawals update the selected identified entry without changing the unresolved remainder, and direct coarsening of a pool containing registered correlated outputs is rejected through the adaptive guard.
+
+Exact code head: 12056f379d852df3890e548bac7d708ea30846d2. Exact-head CI run [48310252539](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48310252539) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+## Final correlated-pool transition guard coverage — 2026-12-09
+
+Extended the correlated-output guard to both source and destination pools for bounded-pool transfers and partitions. This prevents a transfer from adding material into, or moving material out of, a pool whose identified entries are still governed by a shared correlated-output ledger.
+
+Exact code head: 0967d065b9651d2849f1d24d03e02c82e4e9caaa. Exact-head CI run [48310820248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48310820248) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+
+### BCC164 — aggregate transformation side-effect integration (2026-12-09)
+
+Code head `2dbea22998593c0e1a12a7ac309e8aa24afe79ed` passed CI [48322211545](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48322211545). The aggregate proof-bound candidate path now stages exact mol-ATP effects, point-valued cofactor inventory effects with explicit owners and pinned material definitions, and supported phase-volume effects on the same isolated candidate. Durable transaction records retain the detailed cofactor/phase-volume effects and require matching Energy/PhaseVolume state-change references.
+
+This is an implementation increment, not scientific approval of any biological coefficient. Non-neutral physical joule effects remain blocked until a supported physical-energy owner contract exists; ATP is not used as a joule substitute. Interval-valued/retained cofactor effects and uncertain output-polytope inventories remain gated. ARF-3 remains partial and M1 remains paused.
+
+
+### BCC165 — explicit physical energy ownership (2026-12-09)
+
+Physical joules are not treated as ATP. The only currently supported aggregate physical-energy debit is the organism-owned, profile/snapshot-pinned D3 gradient reserve. Aggregate proposals must carry an explicit owner, Energy state-change reference and evidence; the dedicated versioned commit path verifies exact D3-derived work and publishes the reserve debit atomically with the other effects. Joule production, generic energy owners and inferred conversions remain fail-closed. CI passed [48326137576](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48326137576); a full end-to-end aggregate+D3 transaction regression and broader acceptance remain open. ARF-3 remains partial and M1 remains paused.
+
+
+### BCC166 — fail-closed aggregate/D3 coupling decision (2026-12-09)
+
+A physical joule debit may not be attached to an aggregate transformation merely by supplying an organism D3 reserve and a proton amount separately. The verified aggregate proposal must itself prove the exact consumed proton material, catalog version, cytosol owner and molar extent used by the D3 work calculation. Exact reserve exhaustion is also rejected; a successful debit leaves a positive balance. The current aggregate proof is mass-basis and cannot yet meet the molar-port requirement, so the combined path remains fail-closed. Add exact molar substrate evidence to the proof model before enabling a successful combined commit; never infer molecular weights or conversions. CI passed [48328823320](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48328823320). M1 remains paused.
