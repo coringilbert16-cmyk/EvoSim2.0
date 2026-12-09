@@ -518,8 +518,8 @@ impl TransformationMaterialTransfer {
         {
             return Err(TransformationProposalError::EmptyReference);
         }
-        if !material_quantity_is_positive(input_quantity)
-            || !material_quantity_is_positive(output_quantity)
+        if !input_quantity.is_positive()
+            || !output_quantity.is_positive()
         {
             return Err(TransformationProposalError::NonPositiveQuantity);
         }
@@ -565,7 +565,7 @@ impl TransformationInputEffect {
         if port_id.trim().is_empty() || owner_ref.trim().is_empty() {
             return Err(TransformationProposalError::EmptyReference);
         }
-        if !material_quantity_is_positive(quantity) {
+        if !quantity.is_positive() {
             return Err(TransformationProposalError::NonPositiveQuantity);
         }
         Ok(Self { port_id, owner_ref, material, quantity })
@@ -598,7 +598,7 @@ impl TransformationOutputEffect {
         if port_id.trim().is_empty() || owner_ref.trim().is_empty() {
             return Err(TransformationProposalError::EmptyReference);
         }
-        if !material_quantity_is_positive(quantity) {
+        if !quantity.is_positive() {
             return Err(TransformationProposalError::NonPositiveQuantity);
         }
         Ok(Self { port_id, owner_ref, material, quantity })
@@ -737,7 +737,7 @@ impl TransformationProposal {
         if definition_version == 0 {
             return Err(TransformationProposalError::ZeroDefinitionVersion);
         }
-        if !material_quantity_is_positive(extent) {
+        if !extent.is_positive() {
             return Err(TransformationProposalError::NonPositiveQuantity);
         }
         if material_transfers.is_empty() {
@@ -777,7 +777,7 @@ impl TransformationProposal {
         if definition_version == 0 {
             return Err(TransformationProposalError::ZeroDefinitionVersion);
         }
-        if !material_quantity_is_positive(extent) {
+        if !extent.is_positive() {
             return Err(TransformationProposalError::NonPositiveQuantity);
         }
         if input_effects.is_empty() || output_effects.is_empty() {
@@ -1984,13 +1984,6 @@ fn validate_elemental_constituent_ledger_from_ports(
     Ok(())
 }
 
-fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
-    match quantity {
-        MaterialQuantity::Amount(value) => value.value().is_finite() && value.value() > 0.0,
-        MaterialQuantity::Mass(value) => value.value().is_finite() && value.value() > 0.0,
-        MaterialQuantity::Count(value) => value > 0,
-    }
-}
 
 #[cfg(test)]
 #[path = "transformation_tests.rs"]

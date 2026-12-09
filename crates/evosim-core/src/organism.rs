@@ -24,13 +24,6 @@ use crate::{
     },
 };
 
-fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
-    match quantity {
-        MaterialQuantity::Amount(amount) => amount.value() > 0.0,
-        MaterialQuantity::Mass(mass) => mass.value() > 0.0,
-        MaterialQuantity::Count(count) => count > 0,
-    }
-}
 
 /// The ten approved internal functional resource categories.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -338,7 +331,7 @@ impl AcquiredMaterialInventory {
         match &self.contents {
             AcquiredMaterialContents::Present(entries) => entries
                 .iter()
-                .any(|entry| material_quantity_is_positive(entry.quantity())),
+                .any(|entry| entry.quantity().is_positive()),
             AcquiredMaterialContents::ExplicitlyAbsent
             | AcquiredMaterialContents::Unresolved => false,
         }
@@ -905,7 +898,7 @@ impl StructureState {
         match &self.composition {
             StructureComposition::Present(entries) => entries
                 .iter()
-                .any(|entry| material_quantity_is_positive(entry.quantity())),
+                .any(|entry| entry.quantity().is_positive()),
             StructureComposition::Unresolved => false,
         }
     }
@@ -989,7 +982,7 @@ impl PeptidoglycanCarrierPool {
 
     pub fn has_positive_total(&self) -> bool {
         self.total()
-            .map(material_quantity_is_positive)
+            .map(MaterialQuantity::is_positive)
             .unwrap_or(false)
     }
 }
@@ -1327,7 +1320,7 @@ impl OrganismMachineryState {
                                 StructureComposition::Present(entries) => entries.iter().any(|entry| {
                                     entry.material_id() == reference.material_id()
                                         && entry.material_version() == reference.material_version()
-                                        && material_quantity_is_positive(entry.quantity())
+                                        && entry.quantity().is_positive()
                                 }),
                                 StructureComposition::Unresolved => false,
                             };
@@ -1599,7 +1592,7 @@ impl OrganismInformationState {
                             && entry.material_version() == reference.material_version()
                     })
                     .ok_or(InformationStateError::R10CarrierNotPresent)?;
-                if !material_quantity_is_positive(carrier.quantity()) {
+                if !carrier.quantity().is_positive() {
                     return Err(InformationStateError::R10CarrierQuantityNotPositive);
                 }
             }

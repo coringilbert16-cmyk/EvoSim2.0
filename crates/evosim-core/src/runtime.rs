@@ -840,7 +840,7 @@ impl SimulationRuntimeState {
             } else {
                 allocations[index].quantity().checked_sub(quantity)?
             };
-            if material_quantity_is_zero(updated) {
+            if updated.is_zero() {
                 allocations.remove(index);
             } else {
                 allocations[index] = PhaseMaterialInventoryEntry::new(
@@ -1105,7 +1105,7 @@ impl SimulationRuntimeState {
                         return Err(RuntimeStateError::MaterialVersionMismatch);
                     }
                     let remaining = phase.quantity().checked_sub(quantity)?;
-                    if material_quantity_is_zero(remaining) {
+                    if remaining.is_zero() {
                         allocations.remove(phase_index);
                     } else {
                         allocations[phase_index] = PhaseMaterialInventoryEntry::new(
@@ -1560,7 +1560,7 @@ impl SimulationRuntimeState {
         material_version: u32,
         quantity: MaterialQuantity,
     ) -> Result<MaterialTransferReceipt, RuntimeStateError> {
-        if !material_quantity_is_positive(quantity) {
+        if !quantity.is_positive() {
             return Err(RuntimeStateError::NonPositiveTransfer);
         }
         let r6_owner = format!("{}/R{}", organism_id.as_str(), InternalResourceType::UsableCarbohydrates.ordinal());
@@ -1618,7 +1618,7 @@ impl SimulationRuntimeState {
         let source_quantity_before = source_entry.quantity();
         let source_remainder = source_quantity_before.checked_sub(quantity)?;
         let mut source_entries = patch.material_inventories().to_vec();
-        if material_quantity_is_zero(source_remainder) {
+        if source_remainder.is_zero() {
             source_entries.remove(source_index);
         } else {
             source_entries[source_index] = MaterialInventoryEntry::new(
@@ -1629,7 +1629,7 @@ impl SimulationRuntimeState {
         }
         let phase_remainder = phase_entry.quantity().checked_sub(quantity)?;
         let mut next_phase_allocations = phase_allocations.to_vec();
-        if material_quantity_is_zero(phase_remainder) {
+        if phase_remainder.is_zero() {
             next_phase_allocations.remove(phase_index);
         } else {
             next_phase_allocations[phase_index] = PhaseMaterialInventoryEntry::new(
@@ -1708,7 +1708,7 @@ impl SimulationRuntimeState {
             material_version,
             quantity,
             source_quantity_before,
-            source_quantity_after: if material_quantity_is_zero(source_remainder) { None } else { Some(source_remainder) },
+            source_quantity_after: if source_remainder.is_zero() { None } else { Some(source_remainder) },
             destination_quantity_before,
             destination_quantity_after,
             atp_reserve_before,
@@ -2779,7 +2779,7 @@ fn adjust_material_inventory(
         } else {
             entries[index].quantity().checked_sub(quantity)?
         };
-        if material_quantity_is_zero(updated) {
+        if updated.is_zero() {
             entries.remove(index);
         } else {
             entries[index] = MaterialInventoryEntry::new(
@@ -2796,21 +2796,6 @@ fn adjust_material_inventory(
     Ok(())
 }
 
-fn material_quantity_is_positive(quantity: MaterialQuantity) -> bool {
-    match quantity {
-        MaterialQuantity::Amount(value) => value.value() > 0.0,
-        MaterialQuantity::Mass(value) => value.value() > 0.0,
-        MaterialQuantity::Count(value) => value > 0,
-    }
-}
-
-fn material_quantity_is_zero(quantity: MaterialQuantity) -> bool {
-    match quantity {
-        MaterialQuantity::Amount(value) => value.value() == 0.0,
-        MaterialQuantity::Mass(value) => value.value() == 0.0,
-        MaterialQuantity::Count(value) => value == 0,
-    }
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuntimeStateError {
