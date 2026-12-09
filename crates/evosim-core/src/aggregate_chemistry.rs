@@ -207,6 +207,7 @@ pub struct AggregateCofactorEffect {
     material: MaterialDefinitionReference,
     quantity: MaterialQuantityInterval,
     direction: AggregateCofactorDirection,
+    accounting_location: Option<TransformationAccountingLocation>,
     evidence_reference: String,
 }
 
@@ -225,13 +226,29 @@ impl AggregateCofactorEffect {
         {
             return Err(AggregateChemicalEffectError::InvalidSideEffect);
         }
-        Ok(Self { owner_ref, material, quantity, direction, evidence_reference })
+        Ok(Self {
+            owner_ref, material, quantity, direction,
+            accounting_location: None, evidence_reference,
+        })
+    }
+
+    /// Cofactor ownership is explicit and must resolve to this exact runtime
+    /// accounting domain before the effect can be staged.
+    pub fn with_accounting_location(
+        mut self,
+        location: TransformationAccountingLocation,
+    ) -> Self {
+        self.accounting_location = Some(location);
+        self
     }
 
     pub fn owner_ref(&self) -> &str { &self.owner_ref }
     pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
     pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
     pub const fn direction(&self) -> AggregateCofactorDirection { self.direction }
+    pub const fn accounting_location(&self) -> Option<TransformationAccountingLocation> {
+        self.accounting_location
+    }
     pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
 }
 
