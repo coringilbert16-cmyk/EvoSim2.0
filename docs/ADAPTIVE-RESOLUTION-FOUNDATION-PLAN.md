@@ -1231,3 +1231,8 @@ Proceed to D6 Gate 1 (BCC141): reconcile the already-approved mDAP profile targe
 Added the profile-owned `PeptidoglycanSupplyRoute` target-demand slot. It is valid only for peptidoglycan support and supports an explicit unresolved state. The regression records the approved mDAP chemotype while retaining unresolved exact material identity and supply route; the required-slot assessment remains non-executable until those values are evidenced. PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed.
 
 This is the first D6 Gate 1 profile-contract increment only. The next real gap is resolving the exact mDAP species/speciation and a finite profile-owned supply route. Do not choose a route or organism enzyme manifest by default. Glm runtime execution remains deferred until the selected M1 route requires it; it is not a pre-D6 foundation gate.
+
+
+## BCC169 — mDAP exact chemical identity candidate (2026-12-09)
+
+The first profile's approved mDAP chemotype now has a version-1 production material candidate for the meso-2,6-diaminopimelic-acid dizwitterion: ChEBI:57791 / PubChem CID 1549101, formula C7H14N2O4, net formal charge 0, stereochemistry (2S,6R), and InChIKey GMKMEZVLHJARHF-SYDPRGILSA-N. PubChem identifies this as the major species at pH 7.3. The profile has not yet pinned its numeric cytosolic pH, so this is an exact candidate identity, not an implicit pH decision. Catalog extension is explicit and versioned; duplicate identities are rejected. PR #55 merged as 09e88b3f7fea71f813f99c0a3da1186e4e482dfa; CI 48360662151 passed. The finite mDAP supply route and profile machinery remain unresolved; no D6 reaction is executable.
