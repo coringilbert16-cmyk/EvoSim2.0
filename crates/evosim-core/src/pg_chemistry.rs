@@ -266,10 +266,8 @@ mod tests {
     }
 
 
-    use super::*;
-    
-        #[test]
-        fn candidate_meso_dap_species_pins_stereochemistry_formula_and_charge() {
+    #[test]
+    fn candidate_meso_dap_species_pins_stereochemistry_formula_and_charge() {
             let species = meso_dap_chemical_species();
             assert_eq!(species.chebi_id(), "57791");
             assert_eq!(species.pubchem_cid(), "1549101");
@@ -289,9 +287,9 @@ mod tests {
                 4,
             );
         }
-    
-        #[test]
-        fn meso_dap_catalog_extension_is_explicit_versioned_and_non_mutating() {
+
+    #[test]
+    fn meso_dap_catalog_extension_is_explicit_versioned_and_non_mutating() {
             let base = glm_material_catalog().unwrap();
             let combined = extend_material_catalog_with_meso_dap(
                 &base,
@@ -310,7 +308,7 @@ mod tests {
         }
     
         #[test]
-        fn meso_dap_catalog_extension_rejects_duplicate_exact_identity() {
+    fn meso_dap_catalog_extension_rejects_duplicate_exact_identity() {
             let mdap = meso_dap_chemical_species().material;
             let base = MaterialCatalog::new(
                 CatalogVersionId::new("catalog:base-with-mdap").unwrap(),
