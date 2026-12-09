@@ -67,3 +67,11 @@ The current project has not selected a named bacterial species or supplied a gen
 ## Acceptance boundary
 
 This manifest closes the product-versus-route distinction and the common/alternative dependency map. It does not close the first profile's enzyme variant, exact material catalog, reaction stoichiometry, finite mDAP source, executable biosynthesis, MurE, D6-to-D7 transfer, or adaptive-resolution migration.
+
+## BCC168 — profile-owned unresolved PG supply-route slot (2026-12-09)
+
+The shared profile target-demand schema now includes `PeptidoglycanSupplyRoute`, valid only in the `PeptidoglycanSupport` domain. It is a profile-versioned scalar descriptor slot and can remain explicitly unresolved without carrying a guessed value. The regression records the approved mDAP chemotype while leaving both exact stem-diamino-acid material identity and supply route unresolved; required-slot assessment reports those gaps rather than treating the profile as execution-ready.
+
+Implementation: [PR #54](https://github.com/coringilbert16-cmyk/EvoSim2.0/pull/54), merged as `69a50f0602c42aa84d432f518567681fd833ef81`. Post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed formatting, Clippy, workspace tests and GUI checks.
+
+This closes only the representation gap. It does not select the mDAP ionic/speciation form, a biosynthesis variant, an environmental source or an organism enzyme manifest. Those remain profile-specific Gate 1 evidence decisions; no route is executable from an unresolved declaration.
