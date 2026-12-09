@@ -386,39 +386,6 @@ impl<P: RunParameterSet + Clone> SimulationConfig<P> {
         self.adaptive_resolution_policy
     }
 
-    pub fn process_execution_history(&self) -> &[execution::ProcessExecution] {
-        &self.process_execution_history
-    }
-
-    /// Retained process invocations for this run. The history is included in snapshots.
-    pub fn process_execution_history(&self) -> &[execution::ProcessExecution] {
-        &self.process_execution_history
-    }
-
-    /// Retain a new process invocation under its stable process-execution identity.
-    pub fn record_process_execution(
-        &mut self,
-        process: execution::ProcessExecution,
-    ) -> Result<(), SimulationError> {
-        if self.process_execution_history.iter().any(|existing| existing.id() == process.id()) {
-            return Err(SimulationError::DuplicateProcessExecutionId);
-        }
-        self.process_execution_history.push(process);
-        Ok(())
-    }
-
-    /// Replace a retained invocation after appending attempts or operation records.
-    pub fn update_process_execution(
-        &mut self,
-        process: execution::ProcessExecution,
-    ) -> Result<(), SimulationError> {
-        let Some(existing) = self.process_execution_history.iter_mut()
-            .find(|existing| existing.id() == process.id()) else {
-            return Err(SimulationError::UnknownProcessExecutionId);
-        };
-        *existing = process;
-        Ok(())
-    }
 
     /// Retain a state-level override that applies to every process in this run
     /// unless a process supplies a further narrowing override.
@@ -497,6 +464,36 @@ impl<P: Clone> SimulationState<P> {
 
     pub const fn adaptive_resolution_policy(&self) -> Option<AdaptiveResolutionPolicy> {
         self.adaptive_resolution_policy
+    }
+
+    /// Retained process invocations for this run. The history is included in snapshots.
+    pub fn process_execution_history(&self) -> &[execution::ProcessExecution] {
+        &self.process_execution_history
+    }
+
+    /// Retain a new process invocation under its stable process-execution identity.
+    pub fn record_process_execution(
+        &mut self,
+        process: execution::ProcessExecution,
+    ) -> Result<(), SimulationError> {
+        if self.process_execution_history.iter().any(|existing| existing.id() == process.id()) {
+            return Err(SimulationError::DuplicateProcessExecutionId);
+        }
+        self.process_execution_history.push(process);
+        Ok(())
+    }
+
+    /// Replace a retained invocation after appending attempts or operation records.
+    pub fn update_process_execution(
+        &mut self,
+        process: execution::ProcessExecution,
+    ) -> Result<(), SimulationError> {
+        let Some(existing) = self.process_execution_history.iter_mut()
+            .find(|existing| existing.id() == process.id()) else {
+            return Err(SimulationError::UnknownProcessExecutionId);
+        };
+        *existing = process;
+        Ok(())
     }
 
     /// Resolve state then process overrides against the immutable run policy.
