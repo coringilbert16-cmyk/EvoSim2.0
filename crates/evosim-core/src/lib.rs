@@ -2525,19 +2525,19 @@ mod tests {
             0.6,
         );
         inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.1).unwrap();
-        assert_eq!(
-            inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(),
-            0.3,
+        assert!(
+            (inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.3).abs()
+                < 1.0e-12,
         );
         let withdrawn_resources = inventory_candidate.organisms()[0].materials().resources();
         let ResourcePoolContents::Present(withdrawn_product_entries) = withdrawn_resources
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
             panic!("partial withdrawal should preserve identified product inventory");
         };
-        assert_eq!(
-            withdrawn_product_entries[0].quantity(),
-            MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
-        );
+        let MaterialQuantity::Mass(withdrawn_mass) = withdrawn_product_entries[0].quantity() else {
+            panic!("correlated product withdrawal must remain mass-basis");
+        };
+        assert!((withdrawn_mass.value() - 0.3).abs() < 1.0e-12);
         let before_overdraw = inventory_candidate.clone();
         assert!(inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.31).is_err());
         assert_eq!(inventory_candidate, before_overdraw);
