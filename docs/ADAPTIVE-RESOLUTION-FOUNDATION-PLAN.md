@@ -1225,3 +1225,9 @@ The focused Glm review found that current coverage already validates (a) exact p
 Requiring a Glm runtime coexistence test before D6 would therefore force Glm execution work into the foundation exit gate. That is not necessary to begin D6 Gate 1 and would expand scope. **Defer Glm runtime integration until the selected M1 route actually requires it.** ARF-5 remains an eventual compatibility/stress-test gate, not a prerequisite for D6 Gate 1.
 
 Proceed to D6 Gate 1 (BCC141): reconcile the already-approved mDAP profile target with exact ionic/speciation identity and a finite, profile-owned supply dependency. BCC146 documents the alternative mDAP biosynthesis routes but does not select one; do not invent an organism enzyme manifest or silently choose a route. Keep D6 chemistry blocked until the profile's route/source choice is evidence-backed.
+
+## BCC168 — M1 D6 Gate 1 profile route slot (2026-12-09)
+
+Added the profile-owned `PeptidoglycanSupplyRoute` target-demand slot. It is valid only for peptidoglycan support and supports an explicit unresolved state. The regression records the approved mDAP chemotype while retaining unresolved exact material identity and supply route; the required-slot assessment remains non-executable until those values are evidenced. PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [48353672634](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48353672634) passed.
+
+This is the first D6 Gate 1 profile-contract increment only. The next real gap is resolving the exact mDAP species/speciation and a finite profile-owned supply route. Do not choose a route or organism enzyme manifest by default. Glm runtime execution remains deferred until the selected M1 route requires it; it is not a pre-D6 foundation gate.
