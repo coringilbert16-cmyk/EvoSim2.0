@@ -149,3 +149,16 @@ The first profile now separately pins the DapB cofactor realization in the profi
 This is a profile-owned machinery realization, separate from the succinylase route variant. It does not establish a finite NADPH regeneration source or pool quantity. NADPH remains a finite dependency that must be supplied and accounted for. The NADH-dependent alternative remains available for other profiles; it is not selected for this one.
 
 The Rhea reaction page presents its master equation in the opposite orientation; the selected DapB enzyme activity is the reductive HTPA-to-THDPA direction. See https://www.rhea-db.org/rhea/35331 and reviewed UniProt DapB catalytic annotations at https://www.uniprot.org/uniprot/P58209.
+
+## BCC178 — first-profile LysC magnesium cofactor approved (2026-12-09)
+
+The first M1 profile selects magnesium(2+) as the **retained catalytic cofactor** for its LysC/aspartokinase realization:
+
+- Target-demand parameter: `pg:lys-c:cofactor`
+- Kind: `PeptidoglycanLysCCofactor`
+- Domain: `PeptidoglycanSupport`
+- Approved descriptor: `cofactor:mg2+`
+- Exact material identity: `material:chebi-18420-magnesium-2-plus`, version 1 (ChEBI:18420).
+
+This is a profile-owned cofactor choice, not a net reaction participant or consumed stoichiometric input. It does not establish a magnesium pool, catalytic quantity, ATP:Mg ratio, pH-dependent speciation, environmental concentration, uptake route, or executable LysC kinetics. Those remain separate evidence and supply gates. The profile declaration records the approved choice without inventing any of those values.
+
