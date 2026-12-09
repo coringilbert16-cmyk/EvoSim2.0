@@ -1891,3 +1891,10 @@ The next implementation target is **BCC163: a proof-carrying derived feasible-se
 BCC163 must retain one shared source feasible set and transformation mapping across sibling output projections, preserve unknown remainder and material/version/disposition evidence, and prove complete-feasible-set mass plus directly evidenced elemental-mass conservation. A combination of output maxima that is not jointly feasible must not be spendable. First increment is pure proof/verifier work; runtime publication remains blocked until exact output representation, owner staging, side-effect accounting and atomic rollback are separately verified.
 
 Current related gates remain open: amount-basis runtime staging; count-basis integer-lattice feasibility; production adaptive-operation call-site migration and process-history recovery; general energy/cofactor/phase-volume effects; Glm interoperability; D6–D8; population scaling. M1 remains paused under BCC147.
+
+
+### BCC163 implementation checkpoint — shared output lineage
+
+Code commit `037e79cce659997221dbe70d3cdf25ff5f21accc` adds `CorrelatedAggregateOutputSet`, which owns one verifier-created feasible-set proof and exposes sibling output bounds only as borrowed views retaining that common proof. A regression demonstrates two 10 kg marginal maxima from one 10 kg source and verifies both views share one source proof. CI [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued at the time of this record.
+
+This is a representation/lineage increment, not a complete joint-output feasibility solver and not a runtime transaction. The next required increment is a query that verifies whether a requested vector of sibling output allocations is jointly feasible under the source simplex and mapping. Until that exists, no output marginal may be treated as independently spendable and no runtime adapter is widened.
