@@ -1029,4 +1029,43 @@ mod tests {
         assert!(route.value().is_none());
     }
 
+    #[test]
+    fn peptidoglycan_profile_can_explicitly_select_the_succinylase_mdap_supply_route() {
+        let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let route = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:supply-route").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::PeptidoglycanSupplyRoute,
+            None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::Descriptor(
+                "biosynthesis:mdap:succinylase:v1".to_owned(),
+            )),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![route.clone()],
+        ).unwrap();
+        let configured = crate::profile::ProfileDefinition::new(
+            profile, 1, Vec::new(),
+        ).unwrap()
+            .with_required_target_demand_slots(vec![
+                TargetDemandSlot::new(
+                    TargetDemandDomain::PeptidoglycanSupport,
+                    TargetDemandParameterKind::PeptidoglycanSupplyRoute,
+                    None,
+                ).unwrap(),
+            ]).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+
+        assert!(route.is_execution_ready());
+        assert_eq!(route.value(), Some(&TargetDemandValue::Descriptor(
+            "biosynthesis:mdap:succinylase:v1".to_owned(),
+        )));
+        assert_eq!(declaration.unresolved_parameters().count(), 0);
+        assert!(declaration.all_declared_parameters_execution_ready());
+        assert_eq!(configured.target_demand_declaration(), Some(&declaration));
+    }
+
 }
