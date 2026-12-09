@@ -1895,3 +1895,9 @@ The runtime guard now covers both debits and credits against registered correlat
 Exact code head: 44f53a9ec820611d0f740c62b81c24463dd84b38. Exact-head CI run [48308084284](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48308084284) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
 
 This closes the identified direct-mutation pathways for the currently supported exact realized R-pool output representation. It does not claim support for uncertain output-polytope runtime inventory or broader side-effect classes.
+
+## Generalized multi-input/multi-output runtime regression — 2026-12-09
+
+The end-to-end aggregate-chemical runtime/commit regression now exercises two distinct source constituents and input ports, each with its own transformation mapping, producing four sibling outputs across two organism R-pool owners in one atomic transaction. It verifies the exact output quantities, shared correlated-output registration, owner-specific inventories, and a ledger-authorized partial withdrawal. This is the currently supported complete, point-valued mass execution class; it does not widen support to uncertain runtime output polytopes or non-neutral side effects.
+
+Exact code head: 6208315a4ac25401c12205350f48cb2a381ca33c. Exact-head CI run [48308959171](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48308959171) passed formatting, Clippy, all 477 workspace tests, and GUI typecheck/build.
