@@ -2578,27 +2578,27 @@ mod tests {
             panic!("product output should be committed as identified inventory");
         };
         assert_eq!(product_entries.len(), 2);
-        assert_eq!(
+        assert!(matches!(
             product_entries.iter().find(|entry| entry.material_id().as_str() == "product-a").unwrap().quantity(),
-            MaterialQuantity::Mass(MassKg::new(0.16).unwrap()),
-        );
-        assert_eq!(
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.16).abs() < 1.0e-12
+        ));
+        assert!(matches!(
             product_entries.iter().find(|entry| entry.material_id().as_str() == "product-b").unwrap().quantity(),
-            MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
-        );
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.3).abs() < 1.0e-12
+        ));
         let ResourcePoolContents::Present(coproduct_entries) = resources
             .pool(InternalResourceType::StoredCarbohydrates).contents() else {
             panic!("coproduct output should be committed to its separately declared pool");
         };
         assert_eq!(coproduct_entries.len(), 2);
-        assert_eq!(
+        assert!(matches!(
             coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-a").unwrap().quantity(),
-            MaterialQuantity::Mass(MassKg::new(0.24).unwrap()),
-        );
-        assert_eq!(
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.24).abs() < 1.0e-12
+        ));
+        assert!(matches!(
             coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-b").unwrap().quantity(),
-            MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
-        );
+            MaterialQuantity::Mass(mass) if (mass.value() - 0.3).abs() < 1.0e-12
+        ));
 
         // The runtime retains one shared ledger for both owner pools. A
         // partial withdrawal changes the exact pool balance and ledger
@@ -2631,10 +2631,10 @@ mod tests {
             ),
             Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
         ));
-        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(), 0.16);
-        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap(), 0.24);
-        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 2).unwrap(), 0.3);
-        assert_eq!(inventory_candidate.correlated_output_remaining_mass_kg(0, 3).unwrap(), 0.3);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.16).abs() < 1.0e-12);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap() - 0.24).abs() < 1.0e-12);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 2).unwrap() - 0.3).abs() < 1.0e-12);
+        assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 3).unwrap() - 0.3).abs() < 1.0e-12);
         inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.1).unwrap();
         assert!(
             (inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.06).abs()
