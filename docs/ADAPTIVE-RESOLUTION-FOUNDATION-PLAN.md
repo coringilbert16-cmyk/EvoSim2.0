@@ -1155,3 +1155,22 @@ Exact code head: 12056f379d852df3890e548bac7d708ea30846d2. Exact-head CI run [48
 Extended the correlated-output guard to both source and destination pools for bounded-pool transfers and partitions. This prevents a transfer from adding material into, or moving material out of, a pool whose identified entries are still governed by a shared correlated-output ledger.
 
 Exact code head: 0967d065b9651d2849f1d24d03e02c82e4e9caaa. Exact-head CI run [48310820248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48310820248) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+
+## BCC164 — generalized aggregate transformation side-effect integration (2026-12-09)
+
+**Code head:** `dabb20b802171361cc34b83770e66c5b7e6dfabf`  
+**CI:** [48322211545](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48322211545) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+The proof-bound aggregate chemical candidate path now stages the following on one isolated runtime candidate:
+
+- Principal material inputs and all proof-derived sibling outputs, retaining the correlated output proof/ledger.
+- Exact ATP production/consumption through the existing organism-owned ATP reserve, denominated in mol ATP and linked to an explicit Energy state-change reference.
+- Exact point-valued cofactor consumption/production through explicit accounting locations. Cofactor material IDs/versions must resolve in the pinned material catalog; owner, direction, quantity bounds and evidence are retained in the transaction record.
+- Supported phase-volume effects through the existing checked patch-volume adapter. The complete effect (patch, category, direction, magnitude, state-change reference, physical basis and provenance) is retained and must match the transaction's PhaseVolume record and exact state-change reference.
+
+A connected regression stages material conversion, ATP production, cofactor production and a phase-volume increase together, then verifies all four changes in the candidate. Failed candidate staging still leaves the authoritative runtime untouched.
+
+**Important boundary:** physical energy measured in joules remains separate from ATP and is still rejected when non-neutral by this generic adapter. It cannot be converted to ATP or applied to a generic energy owner that does not exist. The profile/snapshot-pinned D3 gradient reserve remains a specialized physical-energy path. Interval-valued cofactors and retained-cofactor inventory-presence semantics remain fail-closed. Aggregate chemical runtime execution remains limited to the verified point-valued mass realization; uncertain output polytopes are not yet consumable inventory.
+
+**ARF-3 remains partial.** Remaining work is the explicit physical-energy owner/adapter contract where scientifically supported, uncertainty-aware cofactor/output execution, full direct-inventory-mutation audit, and broad multi-input/output and cross-resolution acceptance. M1 remains paused; this checkpoint does not close Glm, D6–D8, or population scaling.
