@@ -10,10 +10,24 @@
 use std::collections::HashSet;
 
 mod validation;
-use validation::{
-    validate_input_resolution_requirements, validate_output_resolution_requirements,
-    validate_proposal, validate_required_capabilities, CapabilityValidationFailure,
+pub(super) use validation::{
     ResolutionValidationFailure,
+    CapabilityValidationFailure,
+    validate_input_resolution_requirements,
+    validate_output_resolution_requirements,
+    validate_resource_pool_output_resolution,
+    validate_resource_pool_resolution,
+    validate_required_capabilities,
+    validate_paired_port_effects,
+    validate_independent_port_effects,
+    validate_proposal,
+    validate_mass_fraction_constituent_ledger,
+    validate_elemental_mass_fraction_ledger,
+    validate_declared_mass_constituent_totals,
+    validate_elemental_constituent_ledger,
+    validate_elemental_constituent_ledger_from_ports,
+    validate_runtime_resource_pool_output_resolution,
+    validate_runtime_resource_pool_resolution,
 };
 
 
