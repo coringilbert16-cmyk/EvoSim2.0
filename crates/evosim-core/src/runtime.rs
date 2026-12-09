@@ -34,7 +34,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, BoundedQuantitySnapshot, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AggregateChemicalEffectRecord, AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, BoundedQuantitySnapshot, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1925,10 +1925,51 @@ impl VersionedState<SimulationRuntimeState> {
     }
 }
 
+/// Fail-closed reasons why a proof-bound aggregate chemical effect cannot
+/// be published with its staged runtime candidate.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AggregateChemicalEffectCommitError {
+    Candidate(AggregateChemicalEffectStageError),
+    InvalidEffectRecord,
+    TransactionRecordMismatch,
+    AtomicCommit(AtomicCommitError),
+}
+
 /// Stage a D1 proposal against the exact VersionedState snapshot it evaluated.
 /// The proposal's environmental and internal evidence is revalidated against
 /// the current authoritative owners before a candidate is returned.
 impl VersionedState<SimulationRuntimeState> {
+    /// Stage and atomically publish a proof-bound aggregate chemical effect.
+    /// The transaction must carry the exact source-to-output mapping, shared
+    /// source composition and sibling output ledger derived from this proof.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_verified_aggregate_chemical_effect_candidate(
+        &mut self,
+        expected_snapshot: &SnapshotId,
+        resulting_revision: SnapshotId,
+        effect: &VerifiedAggregateChemicalEffect,
+        profile_catalog: &ProfileCatalog,
+        profile_version: u32,
+        material_catalog: &MaterialCatalog,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+    ) -> Result<(), AggregateChemicalEffectCommitError> {
+        let expected_record = AggregateChemicalEffectRecord::from_verified_effect(
+            effect, profile_version,
+        ).map_err(|_| AggregateChemicalEffectCommitError::InvalidEffectRecord)?;
+        if !transaction.matches_aggregate_chemical_effect(&expected_record) {
+            return Err(AggregateChemicalEffectCommitError::TransactionRecordMismatch);
+        }
+        let candidate = self.stage_verified_aggregate_chemical_effect_candidate(
+            expected_snapshot, effect, profile_catalog, profile_version, material_catalog,
+        ).map_err(AggregateChemicalEffectCommitError::Candidate)?;
+        self.commit_aggregate_chemical_effect(
+            expected_snapshot, resulting_revision, candidate, request, execution,
+            transaction, &expected_record,
+        ).map_err(AggregateChemicalEffectCommitError::AtomicCommit)
+    }
+
     /// Build a proof-bound aggregate chemistry candidate only from the exact
     /// snapshot that supplied the proof. The caller still publishes through
     /// the shared transaction coordinator; stale state is rejected before
