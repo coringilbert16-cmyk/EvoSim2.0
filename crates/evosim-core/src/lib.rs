@@ -2468,7 +2468,12 @@ mod tests {
         assert!(state.world().patches()[0].material_inventories().is_empty());
         let output = state.runtime_state().organisms()[0].materials().resources()
             .pool(InternalResourceType::UsableCarbohydrates).contents();
-        assert!(matches!(output, ResourcePoolContents::Bounded(_)));
+        let ResourcePoolContents::Present(entries) = output else {
+            panic!("point-valued aggregate output should be committed as identified inventory");
+        };
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].material_id().as_str(), "product");
+        assert_eq!(entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
     }
 
     #[test]
