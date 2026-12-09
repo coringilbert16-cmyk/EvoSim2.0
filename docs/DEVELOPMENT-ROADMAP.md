@@ -1806,3 +1806,10 @@ Added a pure amount-of-substance refinement proposal from a basis-matched joint 
 **Acceptance:** test shared uncertainty across outputs, infeasible combinations of marginal maxima, partial/unknown remainder, catalog/version mismatch, missing/duplicate dispositions, conservation failure and unsupported bases. This increment must not mutate runtime. Only after exact derived-set representation is established should owner staging, energy/cofactor/phase-volume integration and atomic commit be widened.
 
 Other gates remain open: amount-basis runtime refinement; count integer-lattice feasibility; adaptive policy call-site migration/process-history recovery; Glm; D6–D8; population scaling. M1 pathway expansion remains paused per BCC147.
+
+
+### BCC163 implementation checkpoint — shared correlated output set
+
+Added a proof-owning `CorrelatedAggregateOutputSet` with borrowed sibling output projections in `aggregate_feasible_set.rs`. All projections retain the same source proof, simplex, evidence and mapping; no independent output pools are constructed. Regression: two 10 kg marginal maxima cannot be interpreted as two independent allocations from one 10 kg source. Code commit `037e79cce659997221dbe70d3cdf25ff5f21accc`; CI [48206148248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48206148248) was queued when recorded.
+
+Next: implement and test joint-output vector feasibility over the shared source constraints. This is still pure proof work. Runtime materialization/commit, side-effect accounting and broad transformation support remain blocked until that feasibility contract is complete.
