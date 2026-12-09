@@ -443,6 +443,11 @@ pub struct AggregateChemicalEffectRecord {
     energy_consumed_joules_bits: u64,
     energy_produced_joules_bits: u64,
     energy_evidence_reference: String,
+    atp_owner_reference: Option<String>,
+    atp_consumed_mol_bits: Option<u64>,
+    atp_produced_mol_bits: Option<u64>,
+    atp_state_change_reference: Option<String>,
+    atp_evidence_reference: Option<String>,
     cofactor_effect_references: Vec<String>,
     cofactor_effects: Vec<AggregateChemicalCofactorRecord>,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
@@ -498,6 +503,13 @@ impl AggregateChemicalEffectRecord {
             energy_consumed_joules_bits: proposal.energy().consumed_joules().value().to_bits(),
             energy_produced_joules_bits: proposal.energy().produced_joules().value().to_bits(),
             energy_evidence_reference: proposal.energy().evidence_reference().to_owned(),
+            atp_owner_reference: proposal.atp_effect().map(|effect| effect.owner_ref().to_owned()),
+            atp_consumed_mol_bits: proposal.atp_effect().map(|effect| effect.consumed().value().to_bits()),
+            atp_produced_mol_bits: proposal.atp_effect().map(|effect| effect.produced().value().to_bits()),
+            atp_state_change_reference: proposal.atp_effect()
+                .map(|effect| effect.state_change_reference().to_owned()),
+            atp_evidence_reference: proposal.atp_effect()
+                .map(|effect| effect.evidence_reference().to_owned()),
             cofactor_effect_references: proposal.cofactors().iter()
                 .map(|effect| effect.evidence_reference().to_owned()).collect(),
             cofactor_effects: proposal.cofactors().iter()
@@ -525,6 +537,19 @@ impl AggregateChemicalEffectRecord {
     pub fn energy_consumed_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_consumed_joules_bits)).expect("stored energy is valid") }
     pub fn energy_produced_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_produced_joules_bits)).expect("stored energy is valid") }
     pub fn energy_evidence_reference(&self) -> &str { &self.energy_evidence_reference }
+    pub fn atp_owner_reference(&self) -> Option<&str> { self.atp_owner_reference.as_deref() }
+    pub fn atp_consumed_mol(&self) -> Option<f64> {
+        self.atp_consumed_mol_bits.map(f64::from_bits)
+    }
+    pub fn atp_produced_mol(&self) -> Option<f64> {
+        self.atp_produced_mol_bits.map(f64::from_bits)
+    }
+    pub fn atp_state_change_reference(&self) -> Option<&str> {
+        self.atp_state_change_reference.as_deref()
+    }
+    pub fn atp_evidence_reference(&self) -> Option<&str> {
+        self.atp_evidence_reference.as_deref()
+    }
     pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
     pub fn cofactor_effects(&self) -> &[AggregateChemicalCofactorRecord] { &self.cofactor_effects }
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
@@ -880,6 +905,14 @@ impl<S> VersionedState<S> {
                 }) {
                     return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
                 }
+            }
+        }
+        if let Some(reference) = expected_record.atp_state_change_reference() {
+            if !transaction.state_changes().iter().any(|change| {
+                change.domain() == StateChangeDomain::Energy
+                    && change.reference() == reference
+            }) {
+                return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
             }
         }
         self.commit_inner(
