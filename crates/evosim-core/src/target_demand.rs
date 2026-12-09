@@ -1026,7 +1026,7 @@ mod tests {
         assert_eq!(completeness.unresolved_slots().len(), 2);
         assert!(completeness.unresolved_slots().contains(&required[1]));
         assert!(completeness.unresolved_slots().contains(&required[2]));
-        assert!(matches!(route.value(), None));
+        assert!(route.value().is_none());
     }
 
 }
