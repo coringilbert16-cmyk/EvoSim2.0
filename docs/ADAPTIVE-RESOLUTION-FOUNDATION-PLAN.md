@@ -1159,7 +1159,7 @@ Exact code head: 0967d065b9651d2849f1d24d03e02c82e4e9caaa. Exact-head CI run [48
 
 ## BCC164 — generalized aggregate transformation side-effect integration (2026-12-09)
 
-**Code head:** `dabb20b802171361cc34b83770e66c5b7e6dfabf`  
+**Code head:** `2dbea22998593c0e1a12a7ac309e8aa24afe79ed`  
 **CI:** [48322211545](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48322211545) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
 
 The proof-bound aggregate chemical candidate path now stages the following on one isolated runtime candidate:
