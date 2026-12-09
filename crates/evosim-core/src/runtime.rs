@@ -408,40 +408,32 @@ impl SimulationRuntimeState {
                 return Err(AggregateChemicalEffectStageError::NotExactlyRepresentable);
             }
         }
-        let mut derived_output_entries: Vec<MaterialInventoryEntry> = Vec::new();
-        for (material_id, material_version, _, quantity) in output_edges {
-            if let Some(existing) = derived_output_entries.iter_mut().find(|entry| {
-                entry.material_id() == &material_id && entry.material_version() == material_version
-            }) {
-                let combined = existing.quantity().checked_add(quantity)
-                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
-                *existing = MaterialInventoryEntry::new(material_id, material_version, combined)
-                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
-            } else {
-                derived_output_entries.push(MaterialInventoryEntry::new(
-                    material_id, material_version, quantity,
-                ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?);
-            }
+        if proposal.outputs().len() != output_edges.len() {
+            return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
         }
-
-        let first_output = proposal.outputs().first()
-            .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputTopology)?;
-        let output_location = first_output.accounting_location()
-            .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
-        let TransformationAccountingLocation::OrganismResourcePool(resource_type) = output_location else {
-            return Err(AggregateChemicalEffectStageError::UnsupportedOutputLocation);
-        };
-        if proposal.outputs().iter().any(|output| {
-            output.accounting_location() != Some(output_location)
-                || output.owner_ref() != first_output.owner_ref()
+        for (index, output) in proposal.outputs().iter().enumerate() {
+            let location = output.accounting_location()
+                .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            if !matches!(location, TransformationAccountingLocation::OrganismResourcePool(_))
                 || !matches!(
                     output.disposition(),
                     AggregateOutputDisposition::Product
                         | AggregateOutputDisposition::Intermediate
                         | AggregateOutputDisposition::Coproduct
                 )
-        }) {
-            return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
+            {
+                return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
+            }
+            if proposal.outputs()[..index].iter().any(|prior| {
+                prior.material().material_id() == output.material().material_id()
+                    && prior.material().material_version() == output.material().material_version()
+                    && prior.disposition() == output.disposition()
+            }) {
+                // The proof exposes one aggregate bound per material/disposition.
+                // Splitting that bound across owners requires an explicit joint
+                // allocation and is not inferred from marginal intervals.
+                return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
+            }
         }
 
         let mut candidate = self.clone();
@@ -467,46 +459,27 @@ impl SimulationRuntimeState {
             )?;
         }
 
-        let (organism_id, sublocation) = first_output.owner_ref().split_once('/')
-            .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
-        if sublocation != format!("R{}", resource_type.ordinal()) {
-            return Err(AggregateChemicalEffectStageError::UnsupportedOutputLocation);
+        // Publish each identified sibling output to its own declared R-pool
+        // owner. Every credit is applied to the same isolated candidate, so a
+        // failure at any destination discards all prior debits and credits.
+        for output in proposal.outputs() {
+            let location = output.accounting_location()
+                .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            let actual = output_edges.iter().find(|(id, version, disposition, _)| {
+                id == output.material().material_id()
+                    && *version == output.material().material_version()
+                    && *disposition == output.disposition()
+            }).map(|edge| edge.3)
+                .ok_or(AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
+            candidate.apply_transformation_material_effect(
+                location,
+                output.owner_ref(),
+                output.material().material_id(),
+                output.material().material_version(),
+                actual,
+                true,
+            )?;
         }
-        let organism_index = candidate.organisms.iter().position(|organism|
-            organism.organism_id().as_str() == organism_id
-        ).ok_or(AggregateChemicalEffectStageError::Runtime(RuntimeStateError::OrganismNotFound))?;
-        let organism = &candidate.organisms[organism_index];
-        // Exact point-valued sibling outputs can be materialized together as
-        // one identified inventory update. Their common proof and complete
-        // source-to-output mapping remain attached to the transaction record.
-        let current_pool = organism.materials().resources().pool(resource_type).contents();
-        let mut output_entries = match current_pool {
-            ResourcePoolContents::Present(entries) => entries.clone(),
-            ResourcePoolContents::ExplicitlyAbsent => Vec::new(),
-            _ => return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology),
-        };
-        for output in derived_output_entries {
-            if let Some(existing) = output_entries.iter_mut().find(|entry| {
-                entry.material_id() == output.material_id()
-                    && entry.material_version() == output.material_version()
-            }) {
-                let combined = existing.quantity().checked_add(output.quantity())
-                    .map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
-                *existing = MaterialInventoryEntry::new(
-                    existing.material_id().clone(), existing.material_version(), combined,
-                ).map_err(|_| AggregateChemicalEffectStageError::NotExactlyRepresentable)?;
-            } else {
-                output_entries.push(output);
-            }
-        }
-        let next_resources = organism.materials().resources().with_pool_contents(
-            resource_type,
-            ResourcePoolContents::Present(output_entries),
-        ).map_err(RuntimeStateError::from)?;
-        let next_materials = organism.materials().with_resources(next_resources)
-            .map_err(RuntimeStateError::from)?;
-        candidate.organisms[organism_index] = organism.with_materials(next_materials)
-            .map_err(RuntimeStateError::from)?;
 
         *self = candidate;
         Ok(())
