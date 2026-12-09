@@ -302,6 +302,16 @@ impl VersionedState<SimulationRuntimeState> {
         let energy_binding = proposal.physical_energy_effect()
             .ok_or(AggregateChemicalEffectCommitError::MissingPhysicalEnergyOwner)?;
         let expected_owner = format!("{}/d3-gradient", organism_id.as_str());
+        let expected_proton_owner = format!("{}/cytosol", organism_id.as_str());
+        let proton_quantity = crate::quantity::MaterialQuantity::Amount(proton_amount);
+        let proposal_has_exact_proton_input = proposal.inputs().iter().any(|input| {
+            input.owner_ref() == expected_proton_owner
+                && input.material().material_id() == contract.proton().material_id()
+                && input.material().version() == contract.proton().version()
+                && input.disposition() == crate::aggregate_chemistry::AggregateInputDisposition::Consumed
+                && input.quantity().minimum() == proton_quantity
+                && input.quantity().maximum() == proton_quantity
+        });
         if energy_binding.owner_ref() != expected_owner
             || energy_binding.evidence_reference() != proposal.energy().evidence_reference()
             || proposal.definition().profile_id() != contract.profile_id()
@@ -310,6 +320,9 @@ impl VersionedState<SimulationRuntimeState> {
             || request.definition_version() != proposal.definition().definition_version().to_string()
         {
             return Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch);
+        }
+        if !proposal_has_exact_proton_input {
+            return Err(AggregateChemicalEffectCommitError::PhysicalEnergyProtonCouplingMismatch);
         }
         if self.revision() != expected_snapshot
             || proposal.feasible_set_evidence().source_snapshot_ref() != expected_snapshot.as_str()
