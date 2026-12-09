@@ -94,3 +94,42 @@ RHEA:23776 supplies exact participants for the first common-spine step, LysC:
 The core now defines the exact ChEBI species (L-aspartate CHEBI:29991, ATP CHEBI:30616, 4-phospho-L-aspartate CHEBI:57535, ADP CHEBI:456216) with formulas, formal charges and elemental stoichiometry, plus explicit versioned catalog extension and duplicate rejection tests.
 
 This does not yet permit execution. The production profile still lacks a finite L-aspartate source/stock and a quantitative ATP budget for this route. The canonical Rhea participant species are pinned without selecting a cytosolic pH. Next: close the finite input allocations and profile capability evidence before wiring the LysC transaction.
+
+
+## BCC174 — approved first-profile L-aspartate source and ATP bootstrap policy
+
+Approval received 2026-12-09.
+
+### L-aspartate source
+
+The first M1 profile will obtain L-aspartate through **finite environmental uptake**. Internal L-aspartate biosynthesis remains a future profile-configurable alternative and is not part of this first D6 implementation.
+
+Implementation constraints:
+- The environmental source must be an explicit, finite, profile-pinned stock of the exact L-aspartate material identity already registered for LysC (ChEBI:29991; `material:chebi-29991-l-aspartate`).
+- Uptake requires explicit organism acquisition/transport capability and an authorized source-to-organism transfer. A source stock is not automatically intracellular substrate.
+- Source debit, organism credit, transport/processing costs, and any coproducts must be accounted for atomically using the existing transaction contracts.
+- No amount, concentration, uptake rate, transporter identity, or pH/speciation is inferred by this approval. These remain evidence-backed profile/source values to be pinned before execution.
+- The RacD processing test remains a processing test; it is not promoted into evidence of environmental source membership or uptake.
+
+### T0 ATP bootstrap reserve
+
+The first M1 organism begins with a **finite ATP startup reserve** sufficient to activate the complete, required startup sequence and bridge the organism until its ATP-regeneration pathway is operating.
+
+The reserve is not an arbitrary fixed allowance and is not an unlimited energy source. Its quantity must be derived from the actual startup dependency graph:
+1. enumerate the functions that must operate before ATP regeneration is available;
+2. include the ATP cost of each required startup operation, including acquisition/transport and the first metabolic steps;
+3. account for any ATP produced before the regeneration system becomes self-sustaining;
+4. size the initial reserve to cover the maximum cumulative startup deficit, with an explicitly declared safety margin;
+5. debit every use from the same finite ATP inventory, and demonstrate that the post-bootstrap system can regenerate ATP from finite environmental inputs.
+
+The calculation must use compatible ATP quantity bases and exact material identity. Do not reuse synthetic D1/D2 fixture quantities as production values. Do not count ATP generated after the regeneration handoff as part of the initial reserve. The reserve must not be sized to cover every conceivable future function—only the defined, necessary startup sequence.
+
+### Closure status
+
+This approval fixes the source strategy and reserve-sizing rule; it does **not** yet establish an executable uptake route or a numeric ATP reserve. The remaining implementation evidence is:
+- a finite, exact-version environmental L-aspartate stock and source context;
+- the first profile's acquisition machinery/capability and atomic uptake contract;
+- the required startup dependency/cost inventory and resulting quantitative ATP reserve;
+- finite ATP regeneration and its handoff condition.
+
+LysC remains non-executable until its L-aspartate source, ATP allocation and Mg/catalytic capability evidence are all pinned. Do not set pH, invent stocks or quantities, or reopen D1–D5/generalization work.
