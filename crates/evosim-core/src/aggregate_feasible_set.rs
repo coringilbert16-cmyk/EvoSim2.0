@@ -211,6 +211,73 @@ impl ExactDerivedAggregateComposition {
     pub fn source_evidence(&self) -> &CompositionEvidence { &self.proof.source_evidence }
 }
 
+
+/// A single immutable aggregate result whose sibling output projections all
+/// retain the same source feasible set and transformation mapping.
+///
+/// This is deliberately not a collection of independently materializable
+/// bounded pools. Consumers that need to reason about several outputs must
+/// retain this set as the common lineage object; the marginal bounds exposed
+/// by each projection are not independent allocation permissions.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CorrelatedAggregateOutputSet {
+    proof: AggregateFeasibleSetProof,
+}
+
+/// A borrowed view of one output projection. Its lifetime is tied to the
+/// shared output set, so the projection is never created as a standalone
+/// proof or pool by this API.
+pub struct CorrelatedAggregateOutputProjection<'a> {
+    proof: &'a AggregateFeasibleSetProof,
+    output: &'a AggregateChemicalOutputBound,
+}
+
+impl CorrelatedAggregateOutputSet {
+    pub fn from_verified_proof(
+        proof: AggregateFeasibleSetProof,
+    ) -> Result<Self, AggregateFeasibleSetError> {
+        if proof.output_bounds.is_empty() {
+            return Err(AggregateFeasibleSetError::MissingOutputDisposition);
+        }
+        Ok(Self { proof })
+    }
+
+    /// The common source proof and complete constituent-to-output mapping.
+    pub fn source_proof(&self) -> &AggregateFeasibleSetProof {
+        &self.proof
+    }
+
+    /// Every sibling output is exposed as a view over the same retained proof.
+    /// No API here converts a projection into an independently spendable pool.
+    pub fn outputs(&self) -> impl Iterator<Item = CorrelatedAggregateOutputProjection<'_>> {
+        self.proof.output_bounds.iter().map(|output| {
+            CorrelatedAggregateOutputProjection { proof: &self.proof, output }
+        })
+    }
+
+    pub fn output_count(&self) -> usize {
+        self.proof.output_bounds.len()
+    }
+}
+
+impl<'a> CorrelatedAggregateOutputProjection<'a> {
+    pub fn shared_source_proof(&self) -> &'a AggregateFeasibleSetProof {
+        self.proof
+    }
+
+    pub fn material(&self) -> &'a MaterialDefinitionReference {
+        self.output.material()
+    }
+
+    pub const fn disposition(&self) -> super::aggregate_chemistry::AggregateOutputDisposition {
+        self.output.disposition()
+    }
+
+    pub const fn quantity_bounds(&self) -> MaterialQuantityInterval {
+        self.output.quantity()
+    }
+}
+
 /// Fail-closed reasons for rejecting an aggregate mapping.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AggregateFeasibleSetError {
@@ -1094,4 +1161,65 @@ pub(crate) mod tests {
             Err(AggregateFeasibleSetError::MissingElementalMassComposition),
         );
     }
+    #[test]
+    fn multi_output_projections_retain_one_shared_source_feasible_set() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("output-a", "element-e"),
+            material_definition("output-b", "element-e"),
+        ]);
+        let composition = BoundedComposition::new(
+            CompositionCharacterization::Complete,
+            vec![
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-a").unwrap(),
+                    1, BoundedMassFraction::new(0.0, 1.0).unwrap(),
+                ).unwrap(),
+                BoundedConstituentFraction::new(
+                    MaterialDefinitionId::new("source-b").unwrap(),
+                    1, BoundedMassFraction::new(0.0, 1.0).unwrap(),
+                ).unwrap(),
+            ],
+        ).unwrap();
+        let pool = aggregate_pool(composition, &catalog, 10.0);
+        let transformations = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("output-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Coproduct,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+
+        let proof = verify_aggregate_feasible_set(&pool, &catalog, &transformations).unwrap();
+        let shared = CorrelatedAggregateOutputSet::from_verified_proof(proof).unwrap();
+        let outputs: Vec<_> = shared.outputs().collect();
+
+        assert_eq!(shared.output_count(), 2);
+        assert_eq!(outputs.len(), 2);
+        assert_eq!(outputs[0].material().material_id().as_str(), "output-a");
+        assert_eq!(outputs[1].material().material_id().as_str(), "output-b");
+        assert!((mass_value(outputs[0].quantity_bounds().maximum()) - 10.0).abs() < 1.0e-9);
+        assert!((mass_value(outputs[1].quantity_bounds().maximum()) - 10.0).abs() < 1.0e-9);
+
+        // Both marginal maxima cannot be allocated together: their sum is
+        // greater than the single 10 kg source total. The API retains one
+        // shared proof/mapping rather than materializing two independent pools.
+        let marginal_maxima_sum = mass_value(outputs[0].quantity_bounds().maximum())
+            + mass_value(outputs[1].quantity_bounds().maximum());
+        assert!(marginal_maxima_sum > mass_value(shared.source_proof().source_total().maximum()));
+        assert_eq!(outputs[0].shared_source_proof(), outputs[1].shared_source_proof());
+        assert_eq!(shared.source_proof().transformations().len(), 2);
+        assert_eq!(shared.source_proof().source_composition().constituents().len(), 2);
+    }
+
 }
