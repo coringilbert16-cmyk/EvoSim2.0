@@ -2004,3 +2004,10 @@ Exact code head: 12056f379d852df3890e548bac7d708ea30846d2. Exact-head CI run [48
 Extended the correlated-output guard to both source and destination pools for bounded-pool transfers and partitions. This prevents a transfer from adding material into, or moving material out of, a pool whose identified entries are still governed by a shared correlated-output ledger.
 
 Exact code head: 0967d065b9651d2849f1d24d03e02c82e4e9caaa. Exact-head CI run [48310820248](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48310820248) passed Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+
+### BCC164 — aggregate transformation side-effect integration (2026-12-09)
+
+Code head `dabb20b802171361cc34b83770e66c5b7e6dfabf` passed CI [48322211545](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48322211545). The aggregate proof-bound candidate path now stages exact mol-ATP effects, point-valued cofactor inventory effects with explicit owners and pinned material definitions, and supported phase-volume effects on the same isolated candidate. Durable transaction records retain the detailed cofactor/phase-volume effects and require matching Energy/PhaseVolume state-change references.
+
+This is an implementation increment, not scientific approval of any biological coefficient. Non-neutral physical joule effects remain blocked until a supported physical-energy owner contract exists; ATP is not used as a joule substitute. Interval-valued/retained cofactor effects and uncertain output-polytope inventories remain gated. ARF-3 remains partial and M1 remains paused.
