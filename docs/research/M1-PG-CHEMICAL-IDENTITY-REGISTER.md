@@ -155,3 +155,25 @@ Evidence:
 - PubChem CID 1549101 / ChEBI CHEBI:57791: https://pubchem.ncbi.nlm.nih.gov/compound/1549101
 - PubChem CID 5460329 / ChEBI CHEBI:30308: https://pubchem.ncbi.nlm.nih.gov/compound/5460329
 - Poolman (2023), *Physicochemical homeostasis in bacteria*: https://pmc.ncbi.nlm.nih.gov/articles/PMC10368375/
+
+
+## BCC173 — exact LysC common-spine participant identities
+
+The first common-spine reaction is pinned to the exact ChEBI participant identities in RHEA:23776:
+
+| Participant | ChEBI | Formula | Formal charge | Material ID |
+|---|---:|---|---:|---|
+| L-aspartate | 29991 | C4H6NO4 | −1 | `material:chebi-29991-l-aspartate` |
+| ATP | 30616 | C10H12N5O13P3 | −4 | `material:chebi-30616-atp` |
+| 4-phospho-L-aspartate | 57535 | C4H6NO7P | −2 | `material:chebi-57535-4-phospho-l-aspartate` |
+| ADP | 456216 | C10H12N5O10P2 | −3 | `material:chebi-456216-adp` |
+
+The curated reaction is:
+
+`L-aspartate + ATP → 4-phospho-L-aspartate + ADP`
+
+The participant formulas and charges conserve atoms and net charge. The core now exposes these as version-1 chemically defined material records and an explicit catalog-extension function. Catalog extension is non-mutating, version-pinned and rejects duplicate identities.
+
+These are the canonical ionic participants of the curated reaction, not a declaration that they are the only species present at every pH. No profile pH is selected. This identity increment does not make LysC executable: finite L-aspartate source membership/stock, ATP bootstrap allocation, Mg/catalytic capability evidence, reaction transaction wiring and quantitative feasibility remain open.
+
+Evidence: RHEA:23776, https://www.rhea-db.org/rhea/23776.
