@@ -135,6 +135,18 @@ impl From<AggregateChemicalEffectResolutionError> for AggregateChemicalEffectSta
         Self::OwnerResolution(error)
     }
 }
+#[derive(Debug, Clone, PartialEq)]
+pub enum AggregateChemicalEffectCommitError {
+    MissingPhysicalEnergyOwner,
+    PhysicalEnergyOwnerMismatch,
+    PhysicalEnergyAmountMismatch,
+    StaleSnapshot,
+    Stage(AggregateChemicalEffectStageError),
+    Runtime(RuntimeStateError),
+    Transaction(crate::transaction::TransactionError),
+    Commit(AtomicCommitError),
+}
+
 
 impl From<RuntimeStateError> for AggregateChemicalEffectStageError {
     fn from(error: RuntimeStateError) -> Self { Self::Runtime(error) }
