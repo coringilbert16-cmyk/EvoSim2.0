@@ -1192,3 +1192,28 @@ The D3 reserve debit now rejects exact exhaustion (a successful debit must leave
 The aggregate/D3 commit path now also requires the aggregate proposal itself to contain an exact consumed proton input: same material ID and catalog version as the D3 contract, owned by the organism cytosol, and with a point-valued molar quantity equal to the proton extent used to derive joule work. A regression verifies an unlinked aggregate conversion is rejected before publication and leaves versioned state, request outcome and execution history unchanged.
 
 **Important remaining schema gap:** the current aggregate feasible-set proof is mass-basis. It cannot yet prove a molar D3 proton input, so the new guard correctly fails closed; there is not yet a positive end-to-end aggregate+D3 commit. The next implementation must carry an exact, catalog-pinned molar substrate port through the same proof and transaction, or provide an equivalently strong D3 coupling certificate bound to that verified transformation. Do not relax the guard or infer a mass↔mole conversion. CI passed on code head `bc79fd975fdd7dadf628b5f1838ba8db5eb33643` [48328823320](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48328823320). ARF-3 remains partial; M1 remains paused.
+
+## Superseding integration checkpoint — 2026-12-09 (BCC162–BCC167 merged)
+
+The generalized accounting stack is merged into `implementation/step-0-foundation`:
+- PR #38 (BCC162 / ARF-1/2 foundation): merge `cc8d815150391b209f8570a4383ed5f9ab32113c`.
+- PR #50 (BCC164 transaction effects): merge `691106b24388156c163a80878f5b9668c7d576ac`.
+- PR #53 (BCC167 molar identity-transfer proof and D3 coupling): merge `b3c0ac347257f782297985aa6ff64cfb60acc716`.
+- Post-merge CI [48351442779](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48351442779) passed.
+
+BCC167 proves a successful combined aggregate-conversion + D3 commit. The exact catalog-pinned molar proton identity transfer is carried as its own evidence-backed port alongside the mass-basis aggregate proof. No mass↔mole conversion is inferred. The D3 debit, material effects and other supported transaction effects publish atomically.
+
+### Corrected remaining gates
+
+- **ARF-1 — sufficient for the current foundation:** run/state/process policy inheritance and monotonic overrides are retained; process execution history is persisted in snapshot schema v4; the four public adaptive candidate APIs resolve the exact process policy; low-level refinement/coarsening mutation and candidate APIs are crate-private. A source audit of all 38 Rust files found no production call sites bypassing the policy-enforced SimulationState APIs; direct low-level uses are implementation internals or tests. There is therefore no production call-site migration to invent before a real biological operation needs refinement/coarsening. Future callers must use the process-scoped SimulationState APIs.
+- **ARF-2 — partial, not a current M1 blocker:** mass-basis refinement/coarsening and explicit amount/mass/count representation exist; amount-basis refinement is proposal-only and count refinement remains fail-closed. Do not add universal conversions. Implement another basis only when a selected M1 pathway requires it.
+- **ARF-3 — supported executable class validated:** proof-bound point-valued mass transformations support multiple inputs/outputs, multiple owners, mixed R-pool destinations, persistent correlated-output groups and ledger-authorized withdrawals. Exact ATP, point-valued cofactor effects, retained cofactor availability, supported phase-volume effects and the specialized D3 physical-energy debit share the atomic transaction boundary. The D3 proton identity transfer is explicit and separate from the mass simplex.
+- **ARF-3 remaining limits:** uncertain output-polytope runtime inventories and interval-valued cofactor execution remain unsupported. These are deferred unless a required M1 operation needs them; they are not blanket prerequisites for returning to M1.
+- **ARF-4:** D1→D2→D3 mixed-R6 integration is validated. D4/D5 mixed-R2 migration is recorded in M1 acceptance issue #14. D6–D8 remain the next pathway work.
+- **ARF-5:** focused aggregate/detailed Glm coexistence acceptance remains. Keep this to a compatibility test, not a Glm chemistry expansion.
+- **ARF-6:** population-scale benchmarks are deferred; they do not block M1 restart.
+- **ARF-7:** GitHub plan/register/roadmap and tldraw status must be reconciled to this checkpoint.
+
+### Return-to-M1 stopping rule
+
+After the focused Glm coexistence acceptance passes and project status is synchronized, resume M1 at D6 Gate 1 (BCC141): close the profile-owned peptidoglycan target/precursor identity and dependency manifest before implementing D6 chemistry. Do not reopen completed D1–D5 work or add uncertain-inventory, count-basis, universal-conversion or population-scale projects as prerequisites without a demonstrated D6–D8 dependency.
