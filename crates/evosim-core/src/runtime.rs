@@ -1027,6 +1027,10 @@ impl SimulationRuntimeState {
         )
     }
 
+    // This private adapter carries the existing six accounting inputs plus
+    // the optional ledger authorization token; keep the public call surface
+    // narrow rather than introducing a one-use request wrapper.
+    #[allow(clippy::too_many_arguments)]
     fn apply_transformation_material_effect_inner(
         &mut self,
         location: TransformationAccountingLocation,
