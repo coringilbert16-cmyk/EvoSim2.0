@@ -1001,7 +1001,7 @@ pub(crate) mod tests {
         aggregate_chemistry::{AggregateAtpEffect, AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateCofactorDirection, AggregateCofactorEffect, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialCatalog, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
-        quantity::{AmountOfSubstanceMol, EnergyJoule, MassKg, MaterialQuantity, VolumeCubicMetre},
+        quantity::{AmountOfSubstanceMol, EnergyJoule, MassKg, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre},
         transformation::{TransformationAccountingLocation, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeEffect},
         environment::{BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, PatchPhaseVolumes, World, WorldGeometry, WorldOrigin},
         identity::{PatchId, WorldId},
@@ -1085,14 +1085,14 @@ pub(crate) mod tests {
         output_owner_ref: &str,
         output_location: TransformationAccountingLocation,
     ) -> AggregateChemicalEffectProposal {
-        let inputs = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
+        let mut inputs: Vec<AggregateChemicalInput> = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
             let input = AggregateChemicalInput::new(
                 format!("input-{index}"), input_owner_ref,
                 material.clone(), *quantity, AggregateInputDisposition::Consumed,
             ).unwrap();
             if declare_locations { input.with_accounting_location(input_location) } else { input }
         }).collect();
-        let outputs = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
+        let mut outputs: Vec<AggregateChemicalOutput> = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
             let quantity = if corrupt_output_quantity && index == 0 {
                 MaterialQuantityInterval::new(
                     MaterialQuantity::Mass(MassKg::new(9.0).unwrap()),
@@ -1107,6 +1107,24 @@ pub(crate) mod tests {
             ).unwrap();
             if declare_locations { output.with_accounting_location(output_location) } else { output }
         }).collect();
+        for transfer in proof.molar_identity_transfers() {
+            let quantity = MaterialQuantity::Amount(transfer.quantity());
+            let interval = MaterialQuantityInterval::new(quantity, quantity).unwrap();
+            inputs.push(AggregateChemicalInput::new(
+                transfer.input_port_id(),
+                transfer.input_owner_ref(),
+                transfer.material().clone(),
+                interval,
+                AggregateInputDisposition::Consumed,
+            ).unwrap().with_accounting_location(transfer.input_location()));
+            outputs.push(AggregateChemicalOutput::new(
+                transfer.output_port_id(),
+                transfer.output_owner_ref(),
+                transfer.material().clone(),
+                interval,
+                AggregateOutputDisposition::Coproduct,
+            ).unwrap().with_accounting_location(transfer.output_location()));
+        }
         let definition = AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
             1, ProfileId::new("profile:test").unwrap(),
