@@ -30,7 +30,6 @@ pub(super) use validation::{
     validate_runtime_resource_pool_resolution,
 };
 
-
 use crate::{
     configuration::ParameterStatus,
     environment::PatchMaterialPhase,
