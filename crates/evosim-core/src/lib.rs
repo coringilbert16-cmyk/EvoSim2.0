@@ -2611,13 +2611,23 @@ mod tests {
         assert!(matches!(
             inventory_candidate.stage_r6_to_product_inventory_conversion(
                 &OrganismId::new("organism:1").unwrap(),
-                &MaterialDefinitionId::new("product").unwrap(),
+                &MaterialDefinitionId::new("product-a").unwrap(),
                 1,
                 AmountOfSubstanceMol::new(0.1).unwrap(),
                 &MaterialDefinitionId::new("downstream-product").unwrap(),
                 1,
                 AmountOfSubstanceMol::new(0.1).unwrap(),
                 TransformationAtpEffect::neutral(),
+            ),
+            Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
+        ));
+        assert!(matches!(
+            inventory_candidate.stage_material_transfer_to_r6(
+                PatchCoordinate::new(0, 0),
+                &OrganismId::new("organism:1").unwrap(),
+                &MaterialDefinitionId::new("product-a").unwrap(),
+                1,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.1).unwrap()),
             ),
             Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
         ));
