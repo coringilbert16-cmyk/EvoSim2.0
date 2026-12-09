@@ -89,3 +89,37 @@ Evidence:
 - PubChem/ChEBI mDAP dizwitterion: https://pubchem.ncbi.nlm.nih.gov/compound/1549101
 - Bacterial cytoplasmic pH homeostasis: https://pmc.ncbi.nlm.nih.gov/articles/PMC10368375/
 - Hudson et al. (2008), DAP pathway variants and distribution: https://pmc.ncbi.nlm.nih.gov/articles/PMC2347407/
+
+
+## BCC170 — first-profile succinylase route approved (2026-12-09)
+
+The first M1 prokaryotic profile now selects the **succinylase mDAP biosynthesis variant** as its profile-owned supply route:
+
+`biosynthesis:mdap:succinylase:v1`
+
+This is a configurable pathway choice for the first profile only. It does not select a named organism, make the pathway universal, or imply that every reaction is already executable. The profile's `PeptidoglycanSupplyRoute` target-demand slot is the authoritative versioned declaration; an unresolved slot remains non-executable.
+
+### Required functional sequence
+
+- Common upstream spine: LysC → Asd → DapA → DapB, producing THDPA.
+- Succinylase branch: DapD → succinylated keto intermediate; one succinyl-DAP aminotransferase activity → N-succinyl-LL-DAP; DapE → LL-DAP; DapF → meso-DAP.
+
+The aminotransferase is one functional machinery role. DapC and ArgD are documented alternative enzyme realizations; the profile must not require both or assume a particular gene without a selected organism/genome. The route declaration selects the pathway variant, not the exact gene-level realization.
+
+### Finite dependency closure still required
+
+Before any reaction is made executable, map each input to an existing finite source or an explicitly approved finite T0 stock. The dependency set is:
+
+- Common spine: L-aspartate, ATP, NADPH, pyruvate.
+- Succinylase branch: succinyl-CoA, L-glutamate, water.
+- Explicit coproduct/recycling destinations: CoA, 2-oxoglutarate, succinate, NADP+ and ATP-derived products, as required by the exact curated participant equations.
+
+No input is assumed to exist merely because it appears in another pathway or a general pool. In particular, ATP/NADPH availability, succinyl-CoA supply and L-glutamate supply must be reconciled against existing D1–D5 inventories and source routes before implementation. Missing finite sources remain blockers; no hidden source, free cofactor regeneration or unbounded seed is permitted.
+
+The exact participant species and balanced equations must be curated under one explicit ionic convention before reaction definitions are added. The mDAP dizwitterion from BCC169 remains a candidate species; this route decision does not silently set intracellular pH to 7.3.
+
+### Scope and next step
+
+This closes the first-profile pathway-variant decision and the profile declaration test. It does **not** close finite precursor supply, enzyme-state/capacity evidence, exact reaction participant identities, reaction balances, kinetics or atomic execution. The next increment is a bounded dependency-to-source reconciliation against existing D1–D5 work, followed by the earliest fully closed reaction. Do not reopen generalization/adaptive-resolution work or D4/D5.
+
+Evidence for pathway structure and distribution: Hudson et al. (2008), https://pmc.ncbi.nlm.nih.gov/articles/PMC2347407/; Otten et al. (2018), https://pmc.ncbi.nlm.nih.gov/articles/PMC5814848/.
