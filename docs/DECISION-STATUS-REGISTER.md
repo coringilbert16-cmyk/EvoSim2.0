@@ -2031,3 +2031,9 @@ Decision: preserve explicit quantity bases and evidence. Do not infer mass↔mol
 ARF-1 is sufficient for current foundation use: policy inheritance/overrides, process ownership, snapshot-v4 process-history persistence, and policy-enforced SimulationState adaptive APIs are present; lower-level adaptive mutation APIs are crate-private. A 38-file Rust source audit found no production adaptive call sites outside implementation/tests, so no speculative call-site migration or orchestration layer is required. New production callers must use the policy-enforced APIs.
 
 Defer uncertain output-polytope runtime inventory, interval cofactor execution, count-basis refinement, universal conversions and population-scale benchmarks unless a specific M1 operation demonstrates the need. Keep a focused Glm aggregate/detailed coexistence test as the remaining compatibility gate. Then resume M1 at D6 Gate 1 (BCC141); D1–D3 mixed-R6 and D4/D5 mixed-R2 work are retained, not repeated.
+
+## Sequencing correction — 2026-12-09: defer Glm runtime gate
+
+Existing tests already cover Glm species identity/catalog extension and structural profile transformation definitions/handoffs; existing D4/D5 mixed-R2 tests cover detailed identified processing alongside unresolved aggregate remainder. Glm transformations are intentionally not executable yet. Do not add Glm runtime execution as a prerequisite for D6 Gate 1. Defer ARF-5 runtime compatibility until a selected M1 route requires it.
+
+Resume M1 planning at D6 Gate 1 (BCC141): close the profile-owned mDAP exact ionic/speciation identity and finite supply dependency. BCC146 records possible biosynthesis routes but does not select a route or organism enzyme manifest. No route is inferred; D6 chemistry remains blocked pending that evidence-backed profile choice.
