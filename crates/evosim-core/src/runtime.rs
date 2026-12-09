@@ -34,7 +34,7 @@ use crate::{
     },
     operation_execution::OperationExecution,
     request::OperationRequest,
-    transaction::{AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, BoundedQuantitySnapshot, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
+    transaction::{AggregateChemicalEffectRecord, AggregatePartitionRecord, AtomicCommitError, BoundedPoolTransferRecord, BoundedQuantitySnapshot, CommitScopeDomain, StateChangeDomain, Transaction, VersionedState},
 };
 
 mod adaptive_resolution;
