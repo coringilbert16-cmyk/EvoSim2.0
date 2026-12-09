@@ -1003,6 +1003,40 @@ impl SimulationRuntimeState {
         Ok(())
     }
 
+    fn is_registered_correlated_output(
+        &self,
+        location: TransformationAccountingLocation,
+        owner_ref: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+    ) -> bool {
+        self.correlated_output_groups.iter().any(|group| {
+            group.outputs.iter().any(|output| {
+                output.owner_ref == owner_ref
+                    && output.location == location
+                    && output.material_id == *material_id
+                    && output.material_version == material_version
+            })
+        })
+    }
+
+    fn ensure_pool_not_correlated(
+        &self,
+        organism_id: &OrganismId,
+        resource_type: InternalResourceType,
+    ) -> Result<(), RuntimeStateError> {
+        let owner_ref = format!("{}/R{}", organism_id.as_str(), resource_type.ordinal());
+        if self.correlated_output_groups.iter().any(|group| {
+            group.outputs.iter().any(|output| {
+                output.owner_ref == owner_ref
+                    && output.location == TransformationAccountingLocation::OrganismResourcePool(resource_type)
+            })
+        }) {
+            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
+        }
+        Ok(())
+    }
+
     fn apply_transformation_material_effect(
         &mut self,
         location: TransformationAccountingLocation,
@@ -1012,16 +1046,6 @@ impl SimulationRuntimeState {
         quantity: MaterialQuantity,
         credit: bool,
     ) -> Result<(), RuntimeStateError> {
-        if !credit && self.correlated_output_groups.iter().any(|group| {
-            group.outputs.iter().any(|output| {
-                output.owner_ref == owner_ref
-                    && output.location == location
-                    && output.material_id == *material_id
-                    && output.material_version == material_version
-            })
-        }) {
-            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
-        }
         self.apply_transformation_material_effect_inner(
             location, owner_ref, material_id, material_version, quantity, credit, None,
         )
@@ -1041,28 +1065,21 @@ impl SimulationRuntimeState {
         credit: bool,
         correlated_group: Option<usize>,
     ) -> Result<(), RuntimeStateError> {
-        if !credit {
-            if let Some(group_index) = correlated_group {
-                let authorized = self.correlated_output_groups.get(group_index)
-                    .is_some_and(|group| group.outputs.iter().any(|output| {
-                        output.owner_ref == owner_ref
-                            && output.location == location
-                            && output.material_id == *material_id
-                            && output.material_version == material_version
-                    }));
-                if !authorized {
-                    return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
-                }
-            } else if self.correlated_output_groups.iter().any(|group| {
-                group.outputs.iter().any(|output| {
+        if let Some(group_index) = correlated_group {
+            let authorized = !credit && self.correlated_output_groups.get(group_index)
+                .is_some_and(|group| group.outputs.iter().any(|output| {
                     output.owner_ref == owner_ref
                         && output.location == location
                         && output.material_id == *material_id
                         && output.material_version == material_version
-                })
-            }) {
+                }));
+            if !authorized {
                 return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
             }
+        } else if self.is_registered_correlated_output(
+            location, owner_ref, material_id, material_version,
+        ) {
+            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
         }
         match location {
             TransformationAccountingLocation::EnvironmentalMaterial
@@ -1309,6 +1326,7 @@ impl SimulationRuntimeState {
         evidence: CompositionEvidence,
         catalog: &crate::material::MaterialCatalog,
     ) -> Result<BoundedMixedResolutionPool, RuntimeStateError> {
+        self.ensure_pool_not_correlated(organism_id, resource_type)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
@@ -1345,6 +1363,7 @@ impl SimulationRuntimeState {
         if source == destination {
             return Err(RuntimeStateError::InvalidOwnerReference);
         }
+        self.ensure_pool_not_correlated(organism_id, source)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
@@ -1387,6 +1406,7 @@ impl SimulationRuntimeState {
         {
             return Err(RuntimeStateError::InvalidOwnerReference);
         }
+        self.ensure_pool_not_correlated(organism_id, source)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
@@ -1465,6 +1485,7 @@ impl SimulationRuntimeState {
         resource_type: InternalResourceType,
         policy: AdaptiveResolutionPolicy,
     ) -> Result<CoarseningProposal, RuntimeStateError> {
+        self.ensure_pool_not_correlated(organism_id, resource_type)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
@@ -1495,6 +1516,7 @@ impl SimulationRuntimeState {
         policy: AdaptiveResolutionPolicy,
         evidence: crate::resolution::CompositionEvidence,
     ) -> Result<CoarseningProposal, RuntimeStateError> {
+        self.ensure_pool_not_correlated(organism_id, resource_type)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
@@ -1541,6 +1563,13 @@ impl SimulationRuntimeState {
     ) -> Result<MaterialTransferReceipt, RuntimeStateError> {
         if !material_quantity_is_positive(quantity) {
             return Err(RuntimeStateError::NonPositiveTransfer);
+        }
+        let r6_owner = format!("{}/R{}", organism_id.as_str(), InternalResourceType::UsableCarbohydrates.ordinal());
+        if self.is_registered_correlated_output(
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+            &r6_owner, material_id, material_version,
+        ) {
+            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
         }
 
         let organism_index = self.organisms.iter()
@@ -1714,6 +1743,13 @@ impl SimulationRuntimeState {
             || !output_quantity.value().is_finite() || output_quantity.value() <= 0.0
         {
             return Err(RuntimeStateError::NonPositiveTransfer);
+        }
+        let r6_owner = format!("{}/R{}", organism_id.as_str(), InternalResourceType::UsableCarbohydrates.ordinal());
+        if self.is_registered_correlated_output(
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+            &r6_owner, input_material_id, input_material_version,
+        ) {
+            return Err(RuntimeStateError::CorrelatedOutputRequiresLedger);
         }
         let organism_index = self.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
