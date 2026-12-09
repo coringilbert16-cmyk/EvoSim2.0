@@ -43,6 +43,8 @@ pub enum TargetDemandParameterKind {
     PeptidoglycanLysCCofactor,
     /// Profile-owned NADPH regeneration route required by the selected mDAP pathway.
     PeptidoglycanNadphRegenerationRoute,
+    /// Profile-owned glucose-6-phosphate entry route for the selected mDAP pathway.
+    PeptidoglycanG6pEntryRoute,
     BridgeDescriptor,
     LipidClass,
 }
@@ -145,6 +147,7 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::PeptidoglycanDapBCofactor
                 | TargetDemandParameterKind::PeptidoglycanLysCCofactor
                 | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
+                | TargetDemandParameterKind::PeptidoglycanG6pEntryRoute
                 | TargetDemandParameterKind::BridgeDescriptor
                 | TargetDemandParameterKind::ConstituentMaterial
                 | TargetDemandParameterKind::ConstituentRequiredAmount),
@@ -181,6 +184,7 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::PeptidoglycanDapBCofactor
         | TargetDemandParameterKind::PeptidoglycanLysCCofactor
         | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
+        | TargetDemandParameterKind::PeptidoglycanG6pEntryRoute
         | TargetDemandParameterKind::BridgeDescriptor => !has_subject,
     }
 }
@@ -225,6 +229,7 @@ fn validate_payload(
         | (TargetDemandParameterKind::PeptidoglycanDapBCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanLysCCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanG6pEntryRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::BridgeDescriptor, TargetDemandValue::Descriptor(value)) => {
             unit == "1" && !has_subject && !value.trim().is_empty()
         }

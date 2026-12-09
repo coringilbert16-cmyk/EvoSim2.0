@@ -247,3 +247,38 @@ Evidence:
 - Bacterial NADPH-generation review (oxPPP as a major source; alternative routes are species/context-dependent): https://pmc.ncbi.nlm.nih.gov/articles/PMC4518329/
 - EcoSal Plus pathway review: https://journals.asm.org/doi/full/10.1128/ecosalplus.3.5.1
 
+
+
+## BCC181 — approved glucokinase entry to the oxPPP glucose-6-phosphate pool
+
+The first M1 profile selects an ATP-dependent **glucokinase** step to convert D1-acquired whole glucose into the glucose-6-phosphate required by the approved oxPPP NADPH-regeneration route.
+
+Profile declaration:
+- Parameter: `pg:mdap:g6p-entry-route`
+- Kind: `PeptidoglycanG6pEntryRoute`
+- Domain: `PeptidoglycanSupport`
+- Approved descriptor: `route:atp-dependent-glucokinase`
+
+Selected reaction (RHEA:17825):
+`D-glucose + ATP → D-glucose 6-phosphate + ADP + H+`
+
+Exact participants:
+| Participant | ChEBI | Formula | Formal charge | Material ID |
+|---|---:|---|---:|---|
+| D-glucose | 4167 | C6H12O6 | 0 | `material:glucose` (existing D1 identity) |
+| ATP | 30616 | C10H12N5O13P3 | −4 | `material:chebi-30616-atp` |
+| D-glucose 6-phosphate | 61548 | C6H11O9P | −2 | `material:chebi-61548-d-glucose-6-phosphate` |
+| ADP | 456216 | C10H12N5O10P2 | −3 | `material:chebi-456216-adp` |
+| proton | 15378 | H | +1 | `material:chebi-15378-proton` |
+
+The reaction is balanced: both sides contain C16H24N5O19P3 and net charge −4. The ATP debit is one ATP per glucose phosphorylated, with one ADP and one proton accounted as products.
+
+The D-glucose production identity is deliberately registered under the existing D1 material ID/version (`material:glucose`, version 1). This refines the identity of the already-acquired whole-glucose inventory; it does not create a second glucose source, duplicate stock, or change D1's passive, identity-preserving uptake. PTS/group translocation is not selected.
+
+The glucose-6-phosphate product reuses the exact identity already registered for oxPPP. ATP, ADP and proton likewise reuse the existing catalog entries. No new copies of those materials are introduced.
+
+**Boundary:** this increment selects and registers the entry chemistry and its stoichiometric ATP debit. It does not make glucokinase executable by itself. Finite D1 glucose acquisition remains governed by the existing D1 source and uptake gates; ATP must be available in the shared finite ATP pool at the point of conversion. The D2 abstract homolactic +2 ATP boundary is unchanged, and a glucose molecule allocated to glucokinase/oxPPP cannot also be spent by D2. Enzyme machinery, operating conditions, quantitative flux and atomic runtime execution remain separate implementation gates.
+
+Evidence:
+- RHEA:17825, glucokinase reaction and exact participant identities: https://www.rhea-db.org/rhea/17825
+- ChEBI:4167, D-glucose: https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:4167
