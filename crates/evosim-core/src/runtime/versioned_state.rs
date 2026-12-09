@@ -307,7 +307,7 @@ impl VersionedState<SimulationRuntimeState> {
         let proposal_has_exact_proton_input = proposal.inputs().iter().any(|input| {
             input.owner_ref() == expected_proton_owner
                 && input.material().material_id() == contract.proton().material_id()
-                && input.material().version() == contract.proton().version()
+                && input.material().material_version() == contract.proton().material_version()
                 && input.disposition() == crate::aggregate_chemistry::AggregateInputDisposition::Consumed
                 && input.quantity().minimum() == proton_quantity
                 && input.quantity().maximum() == proton_quantity
