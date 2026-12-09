@@ -705,6 +705,26 @@ impl<P: Clone> SimulationState<P> {
         };
         for (_, owner) in &resolved.inputs { add_scope(owner_scope(*owner)); }
         for (_, owner) in &resolved.outputs { add_scope(owner_scope(*owner)); }
+        for cofactor in proposal.cofactors() {
+            let location = cofactor.accounting_location().ok_or(
+                AggregateChemicalEffectCommitError::TransactionRecordMismatch,
+            )?;
+            let owner = self.runtime_state.value()
+                .resolve_transformation_owner(location, cofactor.owner_ref())
+                .map_err(|error| AggregateChemicalEffectCommitError::OwnerResolution(
+                    runtime::AggregateChemicalEffectResolutionError::Owner(error),
+                ))?;
+            add_scope(owner_scope(owner));
+            let state_change_reference = cofactor.state_change_reference().ok_or(
+                AggregateChemicalEffectCommitError::TransactionRecordMismatch,
+            )?;
+            if !transaction.state_changes().iter().any(|change|
+                change.domain() == StateChangeDomain::MaterialInventory
+                    && change.reference() == state_change_reference
+            ) {
+                return Err(AggregateChemicalEffectCommitError::MissingMaterialStateChanges);
+            }
+        }
         for (domain, reference) in required_scopes {
             if !transaction.commit_scope().iter().any(|scope|
                 scope.domain() == domain && scope.reference() == reference
@@ -2330,6 +2350,7 @@ mod tests {
             aggregate_fixtures::material_definition("coproduct-a", "element-e"),
             aggregate_fixtures::material_definition("product-b", "element-e"),
             aggregate_fixtures::material_definition("coproduct-b", "element-e"),
+            aggregate_fixtures::material_definition("cofactor", "element-e"),
         ]);
         let profile_definition = crate::aggregate_chemistry::AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
@@ -2541,13 +2562,26 @@ mod tests {
                 "evidence:aggregate-phase-volume",
             ).unwrap()],
             proposal.feasible_set_evidence().clone(),
-        ).unwrap().with_atp_effect(crate::aggregate_chemistry::AggregateAtpEffect::new(
-            "organism:1/atp",
-            AmountOfSubstanceMol::new(0.0).unwrap(),
-            AmountOfSubstanceMol::new(0.25).unwrap(),
-            "state:aggregate-atp-credit",
-            "evidence:aggregate-atp-credit",
-        ).unwrap());
+        ).unwrap()
+            .with_atp_effect(crate::aggregate_chemistry::AggregateAtpEffect::new(
+                "organism:1/atp",
+                AmountOfSubstanceMol::new(0.0).unwrap(),
+                AmountOfSubstanceMol::new(0.25).unwrap(),
+                "state:aggregate-atp-credit",
+                "evidence:aggregate-atp-credit",
+            ).unwrap())
+            .with_cofactor_effect(crate::aggregate_chemistry::AggregateCofactorEffect::new(
+                "organism:1/cytosol",
+                aggregate_fixtures::reference("cofactor"),
+                crate::quantity::MaterialQuantityInterval::new(
+                    MaterialQuantity::Mass(MassKg::new(0.05).unwrap()),
+                    MaterialQuantity::Mass(MassKg::new(0.05).unwrap()),
+                ).unwrap(),
+                crate::aggregate_chemistry::AggregateCofactorDirection::Produced,
+                "evidence:aggregate-cofactor-credit",
+            ).unwrap()
+                .with_accounting_location(TransformationAccountingLocation::OrganismCytosolicSolutes)
+                .with_state_change_reference("state:aggregate-cofactor-credit"));
         let effect = proposal.bind_feasible_set_proof(proof).unwrap();
         let resulting = SnapshotId::new("aggregate-chemical-commit-test:result:1").unwrap();
         let base_proposal = effect.proposal();
@@ -2632,6 +2666,7 @@ mod tests {
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-2").unwrap(),
                     StateChangeReference::new(StateChangeDomain::MaterialInventory, "output-3").unwrap(),
                     StateChangeReference::new(StateChangeDomain::Energy, "state:aggregate-atp-credit").unwrap(),
+                    StateChangeReference::new(StateChangeDomain::MaterialInventory, "state:aggregate-cofactor-credit").unwrap(),
                     StateChangeReference::new(StateChangeDomain::PhaseVolume, "state:aggregate-phase-volume").unwrap(),
                 ],
                 vec![
@@ -2704,11 +2739,20 @@ mod tests {
             (state.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 1.1e-30).abs()
                 < 1.0e-42,
         );
-        let resources = state.runtime_state().organisms()[0].materials().resources();
+        let organism = &state.runtime_state().organisms()[0];
+        let resources = organism.materials().resources();
         assert_eq!(
             resources.atp_reserve().amount(),
             AmountOfSubstanceMol::new(0.25).unwrap(),
         );
+        let crate::organism::OrganismProductInventoryContents::Present(cofactor_entries) =
+            organism.materials().cytosolic_solutes().contents() else {
+            panic!("produced cofactor should be committed to the declared cytosolic owner");
+        };
+        assert!(cofactor_entries.iter().any(|entry|
+            entry.material_id().as_str() == "cofactor"
+                && entry.quantity() == MaterialQuantity::Mass(MassKg::new(0.05).unwrap())
+        ));
         let ResourcePoolContents::Mixed(product_pool) = resources
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
             panic!("product output should preserve the mixed-resolution R6 pool");
