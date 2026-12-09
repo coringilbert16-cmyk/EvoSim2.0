@@ -1933,3 +1933,10 @@ The aggregate proof-bound runtime candidate now stages exact ATP effects through
 ### BCC165 — physical joule owner integration (2026-12-09)
 
 A typed `AggregatePhysicalEnergyEffect` binds owner, Energy state-change reference and evidence. A dedicated versioned aggregate commit path debits the organism's D3 gradient reserve only when the owner/profile/snapshot/evidence pins match and the proposal's consumed joules exactly equal work derived from the D3 gradient contract. Joule production, joule-to-ATP conversion and unowned physical energy remain rejected. The normal aggregate candidate API still fails closed for non-neutral joules. The energy debit commits atomically with material, ATP, cofactor and phase-volume effects. Rust checks, workspace tests, GUI build/typecheck and docs synchronization passed CI [48326137576](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48326137576). A full end-to-end aggregate+D3 transaction regression remains outstanding; ARF-3 remains partial.
+
+
+### BCC166 — atomic D3 coupling acceptance boundary (2026-12-09)
+
+D3 gradient reserve debits now require a strictly positive remainder; exact depletion is distinct from overdraw and fails without mutation. The aggregate/D3 commit gate additionally requires an exact consumed proton input on the proposal, matching the D3 contract's material ID/version, organism cytosol owner, and molar extent used for the physical work calculation. Failure-atomic regression coverage confirms unlinked conversions cannot debit D3 energy or publish state/request/execution history.
+
+The current aggregate feasible-set proof remains mass-basis and therefore cannot yet prove the required molar proton port. A successful aggregate+D3 commit remains intentionally unavailable until the proof model can carry that exact molar port (or an equally strong coupled proof certificate). No molecular-weight or mass/mole conversion is inferred. CI passed [48328823320](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48328823320). ARF-3 remains partial.
