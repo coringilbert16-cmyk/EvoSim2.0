@@ -34,6 +34,9 @@ pub enum TargetDemandParameterKind {
     RenewalMode,
     MachineryClass,
     PeptidoglycanChemotype,
+    /// Profile-owned source/supply route for the selected peptidoglycan chemotype.
+    /// An unresolved parameter records that no route has been selected yet.
+    PeptidoglycanSupplyRoute,
     BridgeDescriptor,
     LipidClass,
 }
@@ -132,6 +135,7 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::CompositionBasis
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::PeptidoglycanChemotype
+                | TargetDemandParameterKind::PeptidoglycanSupplyRoute
                 | TargetDemandParameterKind::BridgeDescriptor
                 | TargetDemandParameterKind::ConstituentMaterial
                 | TargetDemandParameterKind::ConstituentRequiredAmount),
@@ -164,6 +168,7 @@ fn subject_is_valid_for_role(
         TargetDemandParameterKind::CompositionBasis
         | TargetDemandParameterKind::RenewalMode
         | TargetDemandParameterKind::PeptidoglycanChemotype
+        | TargetDemandParameterKind::PeptidoglycanSupplyRoute
         | TargetDemandParameterKind::BridgeDescriptor => !has_subject,
     }
 }
@@ -204,6 +209,7 @@ fn validate_payload(
         (TargetDemandParameterKind::CompositionBasis, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::RenewalMode, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanChemotype, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanSupplyRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::BridgeDescriptor, TargetDemandValue::Descriptor(value)) => {
             unit == "1" && !has_subject && !value.trim().is_empty()
         }
@@ -964,6 +970,63 @@ mod tests {
             declaration.validate_against_material_catalog(&different_version_catalog),
             Err(TargetDemandError::MaterialReferenceNotFound),
         );
+    }
+
+    #[test]
+    fn peptidoglycan_profile_can_pin_mdap_while_leaving_its_supply_route_explicitly_unresolved() {
+        use crate::profile::ProfileDefinition;
+
+        let profile = ProfileId::new("profile:m1-mdap-route-gate").unwrap();
+        let parameter = |id: &str, kind, subject: Option<&str>, status, value, unit: &str| {
+            TargetDemandParameter::new(
+                ParameterId::new(id).unwrap(),
+                TargetDemandDomain::PeptidoglycanSupport,
+                kind,
+                subject.map(str::to_owned),
+                status,
+                value,
+                provenance(&profile, unit),
+                &profile,
+            ).unwrap()
+        };
+        let chemotype = parameter(
+            "pg:chemotype", TargetDemandParameterKind::PeptidoglycanChemotype, None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::Descriptor("mDAP".to_owned())), "1",
+        );
+        let route = parameter(
+            "pg:mdap:supply-route", TargetDemandParameterKind::PeptidoglycanSupplyRoute, None,
+            ParameterStatus::Unresolved, None, "1",
+        );
+        let material = parameter(
+            "pg:mdap:material", TargetDemandParameterKind::ConstituentMaterial,
+            Some("stem-diamino-acid"), ParameterStatus::Unresolved, None, "1",
+        );
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![chemotype, route.clone(), material],
+        ).unwrap();
+        let required = vec![
+            TargetDemandSlot::new(TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanChemotype, None).unwrap(),
+            TargetDemandSlot::new(TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanSupplyRoute, None).unwrap(),
+            TargetDemandSlot::new(TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::ConstituentMaterial,
+                Some("stem-diamino-acid".to_owned())).unwrap(),
+        ];
+        let configured = ProfileDefinition::new(profile.clone(), 1, Vec::new()).unwrap()
+            .with_required_target_demand_slots(required.clone()).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+
+        assert_eq!(configured.target_demand_declaration(), Some(&declaration));
+        assert_eq!(declaration.unresolved_parameters().count(), 2);
+        assert!(!declaration.all_declared_parameters_execution_ready());
+        let completeness = declaration.assess_completeness_against(&required);
+        assert!(completeness.missing_slots().is_empty());
+        assert_eq!(completeness.unresolved_slots().len(), 2);
+        assert!(completeness.unresolved_slots().contains(&required[1]));
+        assert!(completeness.unresolved_slots().contains(&required[2]));
+        assert!(route.value().is_none());
     }
 
 }
