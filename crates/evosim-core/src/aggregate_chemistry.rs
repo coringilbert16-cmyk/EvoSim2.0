@@ -461,6 +461,8 @@ impl AggregateChemicalEffectProposal {
                 || outputs.len() != 1
                 || inputs[0].owner_ref() != transfer.input_owner_ref()
                 || outputs[0].owner_ref() != transfer.output_owner_ref()
+                || inputs[0].accounting_location() != Some(transfer.input_location())
+                || outputs[0].accounting_location() != Some(transfer.output_location())
                 || inputs[0].material() != transfer.material()
                 || outputs[0].material() != transfer.material()
                 || inputs[0].disposition() != AggregateInputDisposition::Consumed
