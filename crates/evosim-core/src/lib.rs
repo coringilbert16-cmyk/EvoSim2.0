@@ -684,13 +684,14 @@ impl<P: Clone> SimulationState<P> {
 
         let candidate = self.stage_aggregate_chemical_effect_candidate(effect)
             .map_err(AggregateChemicalEffectCommitError::Staging)?;
-        self.runtime_state.commit(
+        self.runtime_state.commit_aggregate_chemical_effect(
             &expected_snapshot,
             resulting_revision,
             candidate,
             request,
             execution,
             transaction,
+            &expected_record,
         ).map_err(AggregateChemicalEffectCommitError::AtomicCommit)
     }
 
