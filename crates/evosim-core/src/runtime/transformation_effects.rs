@@ -279,12 +279,35 @@ impl SimulationRuntimeState {
             if quantity.minimum() != quantity.maximum() {
                 return Err(AggregateChemicalEffectStageError::NonPointMaterialQuantity);
             }
+            if cofactor.direction()
+                == crate::aggregate_chemistry::AggregateCofactorDirection::Retained
+            {
+                // Retention is a read-only availability contract. Probe the
+                // exact owner inventory on a disposable clone; do not publish
+                // a debit/credit pair or claim a material state change.
+                let mut availability_probe = candidate.clone();
+                availability_probe.apply_transformation_material_effect(
+                    location,
+                    cofactor.owner_ref(),
+                    cofactor.material().material_id(),
+                    cofactor.material().material_version(),
+                    quantity.minimum(),
+                    false,
+                )?;
+                availability_probe.apply_transformation_material_effect(
+                    location,
+                    cofactor.owner_ref(),
+                    cofactor.material().material_id(),
+                    cofactor.material().material_version(),
+                    quantity.minimum(),
+                    true,
+                )?;
+                continue;
+            }
             let credit = match cofactor.direction() {
                 crate::aggregate_chemistry::AggregateCofactorDirection::Consumed => false,
                 crate::aggregate_chemistry::AggregateCofactorDirection::Produced => true,
-                crate::aggregate_chemistry::AggregateCofactorDirection::Retained => {
-                    return Err(AggregateChemicalEffectStageError::UnsupportedSideEffects);
-                }
+                crate::aggregate_chemistry::AggregateCofactorDirection::Retained => unreachable!(),
             };
             candidate.apply_transformation_material_effect(
                 location,
