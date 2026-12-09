@@ -8,7 +8,8 @@ use std::collections::HashSet;
 use std::fmt;
 
 use crate::aggregate_chemistry::{
-    AggregateInputDisposition, AggregateOutputDisposition, VerifiedAggregateChemicalEffect,
+    AggregateCofactorDirection, AggregateInputDisposition, AggregateOutputDisposition,
+    VerifiedAggregateChemicalEffect,
 };
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
@@ -358,6 +359,46 @@ impl AggregateChemicalPortRecord {
     pub const fn quantity(&self) -> BoundedQuantitySnapshot { self.quantity }
 }
 
+/// Exact, owner-resolved cofactor effect retained in the aggregate
+/// chemistry transaction. Quantities are stored as bit-exact bounded values.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregateChemicalCofactorRecord {
+    owner_reference: String,
+    material_id: String,
+    material_version: u32,
+    accounting_location: TransformationAccountingLocation,
+    direction: AggregateCofactorDirection,
+    quantity: BoundedQuantitySnapshot,
+    evidence_reference: String,
+}
+
+impl AggregateChemicalCofactorRecord {
+    fn from_effect(
+        effect: &crate::aggregate_chemistry::AggregateCofactorEffect,
+    ) -> Result<Self, TransactionError> {
+        Ok(Self {
+            owner_reference: effect.owner_ref().to_owned(),
+            material_id: effect.material().material_id().as_str().to_owned(),
+            material_version: effect.material().material_version(),
+            accounting_location: effect.accounting_location()
+                .ok_or(TransactionError::InvalidAggregateChemicalEffectRecord)?,
+            direction: effect.direction(),
+            quantity: BoundedQuantitySnapshot::from_interval(effect.quantity()),
+            evidence_reference: effect.evidence_reference().to_owned(),
+        })
+    }
+
+    pub fn owner_reference(&self) -> &str { &self.owner_reference }
+    pub fn material_id(&self) -> &str { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn accounting_location(&self) -> TransformationAccountingLocation {
+        self.accounting_location
+    }
+    pub const fn direction(&self) -> AggregateCofactorDirection { self.direction }
+    pub const fn quantity(&self) -> BoundedQuantitySnapshot { self.quantity }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
+}
+
 /// One exact source-to-output edge retained in the transaction ledger.
 /// This preserves the transformation mapping instead of flattening sibling
 /// outputs into an independently spendable marginal composition.
@@ -403,6 +444,7 @@ pub struct AggregateChemicalEffectRecord {
     energy_produced_joules_bits: u64,
     energy_evidence_reference: String,
     cofactor_effect_references: Vec<String>,
+    cofactor_effects: Vec<AggregateChemicalCofactorRecord>,
     phase_volume_effects: Vec<PhaseVolumeEffectRecord>,
 }
 
@@ -458,6 +500,9 @@ impl AggregateChemicalEffectRecord {
             energy_evidence_reference: proposal.energy().evidence_reference().to_owned(),
             cofactor_effect_references: proposal.cofactors().iter()
                 .map(|effect| effect.evidence_reference().to_owned()).collect(),
+            cofactor_effects: proposal.cofactors().iter()
+                .map(AggregateChemicalCofactorRecord::from_effect)
+                .collect::<Result<Vec<_>, _>>()?,
             phase_volume_effects: proposal.phase_volume_effects().iter()
                 .map(PhaseVolumeEffectRecord::from_effect).collect(),
         })
@@ -481,6 +526,7 @@ impl AggregateChemicalEffectRecord {
     pub fn energy_produced_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_produced_joules_bits)).expect("stored energy is valid") }
     pub fn energy_evidence_reference(&self) -> &str { &self.energy_evidence_reference }
     pub fn cofactor_effect_references(&self) -> &[String] { &self.cofactor_effect_references }
+    pub fn cofactor_effects(&self) -> &[AggregateChemicalCofactorRecord] { &self.cofactor_effects }
     pub fn phase_volume_effects(&self) -> &[PhaseVolumeEffectRecord] { &self.phase_volume_effects }
 }
 
