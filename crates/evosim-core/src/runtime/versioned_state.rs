@@ -305,7 +305,7 @@ impl VersionedState<SimulationRuntimeState> {
         if energy_binding.owner_ref() != expected_owner
             || proposal.definition().profile_id() != contract.profile_id()
             || proposal.energy().produced_joules().value() != 0.0
-            || request.id() != proposal.definition().request_id()
+            || request.definition_id() != proposal.definition().definition_id()
         {
             return Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch);
         }
