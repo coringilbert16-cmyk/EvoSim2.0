@@ -2260,7 +2260,7 @@ mod tests {
             organism::{InternalResourceType, ResourcePoolContents},
             profile::{ProfileCatalog, ProfileDefinition},
             request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
-            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction},
+            resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction, CompositionEvidence, MixedResolutionPool},
             runtime::{AggregateChemicalEffectStageError, SimulationRuntimeState},
             transaction::{
                 AggregateChemicalEffectRecord, CommitScopeDomain, CommitScopeReference,
@@ -2351,10 +2351,40 @@ mod tests {
             BoundaryCondition::Closed,
             vec![patch, patch_b],
         ).unwrap();
+        let r6_evidence = CompositionEvidence::new(
+            "fixture:r6-mixed-output",
+            "pre-existing identified R6 material with unresolved remainder",
+        ).unwrap();
+        let r7_evidence = CompositionEvidence::new(
+            "fixture:r7-mixed-output",
+            "pre-existing identified R7 material with unresolved remainder",
+        ).unwrap();
+        let r6_mixed = MixedResolutionPool::new(
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("background-r6").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.2).unwrap()),
+            ).unwrap()],
+            MassKg::new(0.5).unwrap(),
+            r6_evidence,
+        ).unwrap();
+        let r7_mixed = MixedResolutionPool::new(
+            vec![MaterialInventoryEntry::new(
+                MaterialDefinitionId::new("background-r7").unwrap(),
+                1,
+                MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
+            ).unwrap()],
+            MassKg::new(0.7).unwrap(),
+            r7_evidence,
+        ).unwrap();
+        let base_organism = crate::runtime::tests::organism(ResourcePoolContents::Mixed(r6_mixed));
+        let resources = base_organism.materials().resources()
+            .with_pool_contents(InternalResourceType::StoredCarbohydrates, ResourcePoolContents::Mixed(r7_mixed))
+            .unwrap();
+        let materials = base_organism.materials().with_resources(resources).unwrap();
+        let organism = base_organism.with_materials(materials).unwrap();
         let mut runtime = SimulationRuntimeState::new(world);
-        runtime.register_organism(crate::runtime::tests::organism(
-            ResourcePoolContents::ExplicitlyAbsent,
-        )).unwrap();
+        runtime.register_organism(organism).unwrap();
         state.runtime_state = VersionedState::new(basis.clone(), runtime);
 
         let composition = BoundedComposition::new(
@@ -2596,11 +2626,14 @@ mod tests {
         assert_eq!(execution.events().len(), 1);
         assert!(state.world().patches().iter().all(|patch| patch.material_inventories().is_empty()));
         let resources = state.runtime_state().organisms()[0].materials().resources();
-        let ResourcePoolContents::Present(product_entries) = resources
+        let ResourcePoolContents::Mixed(product_pool) = resources
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
-            panic!("product output should be committed as identified inventory");
+            panic!("product output should preserve the mixed-resolution R6 pool");
         };
-        assert_eq!(product_entries.len(), 2);
+        let product_entries = product_pool.identified();
+        assert_eq!(product_entries.len(), 3);
+        assert_eq!(product_pool.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
+        assert!(product_entries.iter().any(|entry| entry.material_id().as_str() == "background-r6"));
         assert!(matches!(
             product_entries.iter().find(|entry| entry.material_id().as_str() == "product-a").unwrap().quantity(),
             MaterialQuantity::Mass(mass) if (mass.value() - 0.16).abs() < 1.0e-12
@@ -2609,11 +2642,14 @@ mod tests {
             product_entries.iter().find(|entry| entry.material_id().as_str() == "product-b").unwrap().quantity(),
             MaterialQuantity::Mass(mass) if (mass.value() - 0.3).abs() < 1.0e-12
         ));
-        let ResourcePoolContents::Present(coproduct_entries) = resources
+        let ResourcePoolContents::Mixed(coproduct_pool) = resources
             .pool(InternalResourceType::StoredCarbohydrates).contents() else {
-            panic!("coproduct output should be committed to its separately declared pool");
+            panic!("coproduct output should preserve the mixed-resolution R7 pool");
         };
-        assert_eq!(coproduct_entries.len(), 2);
+        let coproduct_entries = coproduct_pool.identified();
+        assert_eq!(coproduct_entries.len(), 3);
+        assert_eq!(coproduct_pool.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(0.7).unwrap()));
+        assert!(coproduct_entries.iter().any(|entry| entry.material_id().as_str() == "background-r7"));
         assert!(matches!(
             coproduct_entries.iter().find(|entry| entry.material_id().as_str() == "coproduct-a").unwrap().quantity(),
             MaterialQuantity::Mass(mass) if (mass.value() - 0.24).abs() < 1.0e-12
@@ -2654,6 +2690,14 @@ mod tests {
             ),
             Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
         ));
+        assert!(matches!(
+            inventory_candidate.stage_mixed_resource_pool_coarsening(
+                &OrganismId::new("organism:1").unwrap(),
+                InternalResourceType::UsableCarbohydrates,
+                crate::runtime::tests::adaptive_policy(),
+            ),
+            Err(RuntimeStateError::CorrelatedOutputRequiresLedger),
+        ));
         assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap() - 0.16).abs() < 1.0e-12);
         assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap() - 0.24).abs() < 1.0e-12);
         assert!((inventory_candidate.correlated_output_remaining_mass_kg(0, 2).unwrap() - 0.3).abs() < 1.0e-12);
@@ -2664,11 +2708,13 @@ mod tests {
                 < 1.0e-12,
         );
         let withdrawn_resources = inventory_candidate.organisms()[0].materials().resources();
-        let ResourcePoolContents::Present(withdrawn_product_entries) = withdrawn_resources
+        let ResourcePoolContents::Mixed(withdrawn_product_pool) = withdrawn_resources
             .pool(InternalResourceType::UsableCarbohydrates).contents() else {
-            panic!("partial withdrawal should preserve identified product inventory");
+            panic!("partial withdrawal should preserve the mixed-resolution R6 pool");
         };
-        assert_eq!(withdrawn_product_entries.len(), 2);
+        let withdrawn_product_entries = withdrawn_product_pool.identified();
+        assert_eq!(withdrawn_product_entries.len(), 3);
+        assert_eq!(withdrawn_product_pool.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(0.5).unwrap()));
         let withdrawn_first = withdrawn_product_entries.iter()
             .find(|entry| entry.material_id().as_str() == "product-a").unwrap();
         let MaterialQuantity::Mass(withdrawn_mass) = withdrawn_first.quantity() else {
