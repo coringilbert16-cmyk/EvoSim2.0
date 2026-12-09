@@ -303,9 +303,11 @@ impl VersionedState<SimulationRuntimeState> {
             .ok_or(AggregateChemicalEffectCommitError::MissingPhysicalEnergyOwner)?;
         let expected_owner = format!("{}/d3-gradient", organism_id.as_str());
         if energy_binding.owner_ref() != expected_owner
+            || energy_binding.evidence_reference() != proposal.energy().evidence_reference()
             || proposal.definition().profile_id() != contract.profile_id()
             || proposal.energy().produced_joules().value() != 0.0
             || request.definition_id() != proposal.definition().definition_id()
+            || request.definition_version() != proposal.definition().definition_version().to_string()
         {
             return Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch);
         }
