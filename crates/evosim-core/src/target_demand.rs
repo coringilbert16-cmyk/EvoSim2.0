@@ -37,6 +37,8 @@ pub enum TargetDemandParameterKind {
     /// Profile-owned source/supply route for the selected peptidoglycan chemotype.
     /// An unresolved parameter records that no route has been selected yet.
     PeptidoglycanSupplyRoute,
+    /// Profile-owned cofactor realization for the selected DapB machinery.
+    PeptidoglycanDapBCofactor,
     BridgeDescriptor,
     LipidClass,
 }
@@ -136,6 +138,7 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::RenewalMode
                 | TargetDemandParameterKind::PeptidoglycanChemotype
                 | TargetDemandParameterKind::PeptidoglycanSupplyRoute
+                | TargetDemandParameterKind::PeptidoglycanDapBCofactor
                 | TargetDemandParameterKind::BridgeDescriptor
                 | TargetDemandParameterKind::ConstituentMaterial
                 | TargetDemandParameterKind::ConstituentRequiredAmount),
@@ -169,6 +172,7 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::RenewalMode
         | TargetDemandParameterKind::PeptidoglycanChemotype
         | TargetDemandParameterKind::PeptidoglycanSupplyRoute
+        | TargetDemandParameterKind::PeptidoglycanDapBCofactor
         | TargetDemandParameterKind::BridgeDescriptor => !has_subject,
     }
 }
@@ -210,6 +214,7 @@ fn validate_payload(
         | (TargetDemandParameterKind::RenewalMode, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanChemotype, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanSupplyRoute, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanDapBCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::BridgeDescriptor, TargetDemandValue::Descriptor(value)) => {
             unit == "1" && !has_subject && !value.trim().is_empty()
         }
@@ -1062,6 +1067,43 @@ mod tests {
         assert!(route.is_execution_ready());
         assert_eq!(route.value(), Some(&TargetDemandValue::Descriptor(
             "biosynthesis:mdap:succinylase:v1".to_owned(),
+        )));
+        assert_eq!(declaration.unresolved_parameters().count(), 0);
+        assert!(declaration.all_declared_parameters_execution_ready());
+        assert_eq!(configured.target_demand_declaration(), Some(&declaration));
+    }
+
+    #[test]
+    fn peptidoglycan_profile_can_pin_nadph_dependent_dapb_cofactor_realization() {
+        let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let cofactor = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:dapb-cofactor").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::PeptidoglycanDapBCofactor,
+            None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::Descriptor("cofactor:nadph".to_owned())),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![cofactor.clone()],
+        ).unwrap();
+        let configured = crate::profile::ProfileDefinition::new(
+            profile, 1, Vec::new(),
+        ).unwrap()
+            .with_required_target_demand_slots(vec![
+                TargetDemandSlot::new(
+                    TargetDemandDomain::PeptidoglycanSupport,
+                    TargetDemandParameterKind::PeptidoglycanDapBCofactor,
+                    None,
+                ).unwrap(),
+            ]).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+
+        assert!(cofactor.is_execution_ready());
+        assert_eq!(cofactor.value(), Some(&TargetDemandValue::Descriptor(
+            "cofactor:nadph".to_owned(),
         )));
         assert_eq!(declaration.unresolved_parameters().count(), 0);
         assert!(declaration.all_declared_parameters_execution_ready());
