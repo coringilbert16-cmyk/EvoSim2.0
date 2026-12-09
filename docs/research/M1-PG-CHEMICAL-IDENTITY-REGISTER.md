@@ -209,3 +209,41 @@ Evidence:
 - RHEA:35331, 4-hydroxy-tetrahydrodipicolinate reductase: https://www.rhea-db.org/rhea/35331
 - UniProt DapB enzyme records supporting the NADPH-dependent reductase realization: https://www.uniprot.org/uniprot/O86836
 
+## BCC180 — approved oxidative pentose phosphate NADPH regeneration route
+
+The first M1 profile now selects the **oxidative pentose phosphate pathway (oxPPP)** as its NADPH regeneration route for the selected mDAP succinylase pathway. This is a profile-owned route choice, not a universal engine pathway.
+
+Profile declaration:
+- Parameter: `pg:mdap:nadph-regeneration-route`
+- Kind: `PeptidoglycanNadphRegenerationRoute`
+- Domain: `PeptidoglycanSupport`
+- Approved descriptor: `route:oxidative-pentose-phosphate`
+
+The selected oxidative sequence is the three-step core:
+
+1. **Zwf / glucose-6-phosphate dehydrogenase — RHEA:15844:** D-glucose 6-phosphate + NADP+ → 6-phospho-D-glucono-1,5-lactone + NADPH + H+.
+2. **Pgl / 6-phosphogluconolactonase — RHEA:12557:** 6-phospho-D-glucono-1,5-lactone + H2O → 6-phospho-D-gluconate + H+.
+3. **Gnd / 6-phosphogluconate dehydrogenase — RHEA:10116:** 6-phospho-D-gluconate + NADP+ → D-ribulose 5-phosphate + CO2 + NADPH.
+
+The combined oxidative sequence therefore consumes one glucose-6-phosphate, two NADP+, and one water; it produces one D-ribulose-5-phosphate, one CO2, two NADPH, and two protons. Both NADP(H) species are reused from the existing common-spine catalog rather than duplicated.
+
+New exact version-1 identities registered:
+| Participant | ChEBI | Formula | Formal charge | Material ID |
+|---|---:|---|---:|---|
+| D-glucose 6-phosphate | 61548 | C6H11O9P | −2 | `material:chebi-61548-d-glucose-6-phosphate` |
+| 6-phospho-D-glucono-1,5-lactone | 57955 | C6H9O9P | −2 | `material:chebi-57955-6-phospho-d-glucono-1-5-lactone` |
+| 6-phospho-D-gluconate | 58759 | C6H10O10P | −3 | `material:chebi-58759-6-phospho-d-gluconate` |
+| D-ribulose 5-phosphate | 58121 | C5H9O8P | −2 | `material:chebi-58121-d-ribulose-5-phosphate` |
+| carbon dioxide | 16526 | CO2 | 0 | `material:chebi-16526-carbon-dioxide` |
+
+Formula and formal-charge balance regressions cover Zwf, Pgl, Gnd and the combined oxidative sequence. Catalog tests verify the exact species versions, reuse of existing NADP(H)/water/proton definitions, and duplicate rejection.
+
+**Still unresolved before oxPPP can execute:** a finite source and acquisition route for glucose-6-phosphate; a finite NADP+ pool or biosynthesis/replenishment route; enzyme machinery/capacity and operating conditions. NADPH remains a finite recyclable pool, not a free source. The route produces ribulose-5-phosphate and CO2 as accounted outputs; downstream ribulose-phosphate use is not prescribed. This does not alter the approved D2 abstract homolactic ATP boundary or imply that D2 supplies glucose-6-phosphate.
+
+Evidence:
+- RHEA:15844, Zwf: https://www.rhea-db.org/rhea/15844
+- RHEA:12557, Pgl: https://www.rhea-db.org/rhea/12557
+- RHEA:10116, Gnd: https://www.rhea-db.org/rhea/10116
+- Bacterial NADPH-generation review (oxPPP as a major source; alternative routes are species/context-dependent): https://pmc.ncbi.nlm.nih.gov/articles/PMC4518329/
+- EcoSal Plus pathway review: https://journals.asm.org/doi/full/10.1128/ecosalplus.3.5.1
+
