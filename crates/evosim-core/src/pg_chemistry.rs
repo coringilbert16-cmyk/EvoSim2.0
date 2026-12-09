@@ -236,7 +236,7 @@ pub fn meso_dap_chemical_species() -> MesoDapChemicalSpecies {
             .expect("static mDAP elemental formula is valid"))
         .collect();
     let composition = ChemicalComposition::new(
-        "ChEBI:57791; PubChem CID 1549101; IUPAC=(2S,6R)-2,6-bis(azaniumyl)heptanedioate; formula=C7H14N2O4; formal_charge=0; species=meso-2,6-diaminopimelic-acid-dizwitterion",
+        "ChEBI:57791; PubChem CID 1549101; IUPAC=(2S,6R)-2,6-bis(azaniumyl)heptanedioate; formula=C7H14N2O4; formal_charge=0; InChIKey=GMKMEZVLHJARHF-SYDPRGILSA-N; species=meso-2,6-diaminopimelic-acid-dizwitterion",
         Some(elemental_stoichiometry),
     ).expect("static mDAP chemical identity is valid");
     let material = MaterialDefinition::new(
@@ -286,6 +286,7 @@ mod meso_dap_tests {
             };
         assert!(composition.identity().contains("(2S,6R)"));
         assert!(composition.identity().contains("dizwitterion"));
+        assert!(composition.identity().contains("GMKMEZVLHJARHF-SYDPRGILSA-N"));
         assert_eq!(
             composition.elemental_stoichiometry().unwrap().len(),
             4,
