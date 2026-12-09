@@ -1536,10 +1536,13 @@
             AggregateOutputDisposition,
         };
         use crate::aggregate_feasible_set::{
-            AggregateConstituentTransformation, AggregateChemicalYield, verify_aggregate_feasible_set,
+            AggregateConstituentTransformation, AggregateChemicalYield,
+            AggregateMolarIdentityTransferEvidence, verify_aggregate_feasible_set,
+            verify_aggregate_feasible_set_with_molar_identity_transfers,
         };
         use crate::aggregate_feasible_set::tests::{
-            aggregate_pool, catalog, material_definition, proposal_from_proof, reference,
+            aggregate_pool, aggregate_pool_with_source, catalog, material_definition,
+            proposal_from_proof, reference,
         };
         use crate::material::CompositionCharacterization;
         use crate::resolution::{BoundedComposition, BoundedConstituentFraction, BoundedMassFraction};
@@ -1549,6 +1552,7 @@
         let material_catalog = catalog(vec![
             material_definition("source-a", "element-e"),
             material_definition("product-a", "element-e"),
+            material_definition("material:proton-equivalent", "hydrogen"),
         ]);
         let composition = BoundedComposition::new(
             CompositionCharacterization::Complete,
@@ -1557,14 +1561,14 @@
                 1, BoundedMassFraction::new(1.0, 1.0).unwrap(),
             ).unwrap()],
         ).unwrap();
-        let pool = aggregate_pool(composition, &material_catalog, 1.0);
+        let pool = aggregate_pool(composition.clone(), &material_catalog, 1.0);
         let rule = AggregateConstituentTransformation::new(
             reference("source-a"),
             vec![AggregateChemicalYield::new(
                 reference("product-a"), 1.0, AggregateOutputDisposition::Product,
             ).unwrap()],
         ).unwrap();
-        let proof = verify_aggregate_feasible_set(&pool, &material_catalog, &[rule]).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &material_catalog, std::slice::from_ref(&rule)).unwrap();
         let proposal = proposal_from_proof(
             &proof, false, true, "patch:0",
             TransformationAccountingLocation::EnvironmentalMaterial,
@@ -1622,7 +1626,8 @@
             OperationRequestId::new("request:aggregate-d3-coupling").unwrap(),
             definition_id, "v1",
             OperationRequestOrigin::External { context: "aggregate/D3 coupling regression".to_owned() },
-            vec!["patch:0".to_owned()], vec!["patch:0".to_owned()],
+            vec!["patch:0".to_owned(), "organism:1/cytosol".to_owned()],
+            vec!["organism:1/R6".to_owned(), "patch:0".to_owned()],
         ).unwrap();
         let mut request = request;
         let mut execution = OperationExecution::new(
@@ -1656,7 +1661,7 @@
         let execution_before = execution.clone();
         assert_eq!(
             state.commit_verified_aggregate_chemical_effect_with_d3_energy(
-                &current, next, &verified, &profile_catalog, 1, &material_catalog,
+                &current, next.clone(), &verified, &profile_catalog, 1, &material_catalog,
                 &OrganismId::new("organism:1").unwrap(), &contract, &gradient,
                 AmountOfSubstanceMol::new(0.5).unwrap(), &mut request, &mut execution, transaction,
             ),
@@ -1665,6 +1670,116 @@
         assert_eq!(state, before);
         assert_eq!(request, request_before);
         assert_eq!(execution, execution_before);
+
+        // A second proof explicitly carries the molar identity transfer for
+        // the proton substrate. The mass simplex remains mass-only; the proton
+        // amount is independently evidenced and pinned to the same snapshot.
+        let pool_with_snapshot = aggregate_pool_with_source(
+            composition,
+            &material_catalog,
+            1.0,
+            "snapshot:aggregate-d3-current",
+        );
+        let proton_transfer = AggregateMolarIdentityTransferEvidence::new(
+            "proton-in",
+            "proton-out",
+            reference("material:proton-equivalent"),
+            "organism:1/cytosol",
+            "patch:0",
+            TransformationAccountingLocation::OrganismCytosolicSolutes,
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+            pool_with_snapshot.evidence().source_reference(),
+            "evidence:d3-proton-transfer",
+        ).unwrap();
+        let proof_with_transfer = verify_aggregate_feasible_set_with_molar_identity_transfers(
+            &pool_with_snapshot,
+            &material_catalog,
+            &[rule],
+            vec![proton_transfer],
+        ).unwrap();
+        let proposal_with_transfer = proposal_from_proof(
+            &proof_with_transfer,
+            false,
+            true,
+            "patch:0",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            "organism:1/R6",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+        ).with_energy_effect(AggregateEnergyEffect::new(
+            EnergyJoule::new(10.0).unwrap(),
+            EnergyJoule::new(0.0).unwrap(),
+            "evidence:d3-gradient-work",
+        ).unwrap()).with_physical_energy_effect(AggregatePhysicalEnergyEffect::new(
+            "organism:1/d3-gradient",
+            "change:aggregate-gradient-energy",
+            "evidence:d3-gradient-work",
+        ).unwrap());
+        let verified_with_transfer = proposal_with_transfer
+            .bind_feasible_set_proof(proof_with_transfer).unwrap();
+        let record = crate::transaction::AggregateChemicalEffectRecord::from_verified_effect(
+            &verified_with_transfer, 1,
+        ).unwrap();
+        let transaction_with_transfer = Transaction::new(
+            TransactionId::new("transaction:aggregate-d3-coupled-success").unwrap(),
+            &request,
+            &execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+            ],
+            current.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:aggregate-input").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:aggregate-output").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:aggregate-proton-debit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "change:aggregate-proton-credit").unwrap(),
+                StateChangeReference::new(StateChangeDomain::Energy, "change:aggregate-gradient-energy").unwrap(),
+            ],
+            vec!["conservation:aggregate-d3-coupling".to_owned()],
+            next.as_str(),
+            "evidence:aggregate-d3-coupling",
+            "order:aggregate-d3-coupling",
+        ).unwrap().with_aggregate_chemical_effect(record);
+
+        let work = state.commit_verified_aggregate_chemical_effect_with_d3_energy(
+            &current,
+            next.clone(),
+            &verified_with_transfer,
+            &profile_catalog,
+            1,
+            &material_catalog,
+            &OrganismId::new("organism:1").unwrap(),
+            &contract,
+            &gradient,
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+            &mut request,
+            &mut execution,
+            transaction_with_transfer,
+        ).unwrap();
+        assert_eq!(work, EnergyJoule::new(10.0).unwrap());
+        assert_eq!(state.revision(), &next);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        let organism = &state.value().organisms()[0];
+        assert_eq!(
+            organism.materials().d3_gradient_energy_reserve().unwrap().amount(),
+            EnergyJoule::new(90.0).unwrap(),
+        );
+        let OrganismProductInventoryContents::Present(cytosol) =
+            organism.materials().cytosolic_solutes().contents() else {
+            panic!("proton source inventory should remain explicitly identified");
+        };
+        assert_eq!(
+            cytosol.iter().find(|entry| entry.material_id().as_str() == "material:proton-equivalent").unwrap().quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
+        let patch = &state.value().world().patches()[0];
+        assert_eq!(
+            patch.material_inventories().iter()
+                .find(|entry| entry.material_id().as_str() == "material:proton-equivalent")
+                .unwrap().quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+        );
     }
 
     #[test]

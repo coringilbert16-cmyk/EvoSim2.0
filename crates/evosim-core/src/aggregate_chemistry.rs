@@ -10,7 +10,7 @@ use crate::{
     aggregate_feasible_set::AggregateFeasibleSetProof,
     identity::{ProfileId, TransformationDefinitionId},
     organism::MaterialDefinitionReference,
-    quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantityInterval},
+    quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval},
     transformation::{
         TransformationAccountingLocation, TransformationPhaseVolumeDisposition,
         TransformationPhaseVolumeEffect,
@@ -406,14 +406,32 @@ impl AggregateChemicalEffectProposal {
             return Err(AggregateChemicalEffectError::FeasibleSetProofEvidenceMismatch);
         }
 
-        if self.inputs.len() != proof.input_bounds().len()
-            || self.outputs.len() != proof.output_bounds().len()
+        let mass_inputs: Vec<_> = self.inputs.iter().filter(|input|
+            input.quantity().minimum().basis() == MaterialQuantityBasis::Mass
+                && input.quantity().maximum().basis() == MaterialQuantityBasis::Mass
+        ).collect();
+        let mass_outputs: Vec<_> = self.outputs.iter().filter(|output|
+            output.quantity().minimum().basis() == MaterialQuantityBasis::Mass
+                && output.quantity().maximum().basis() == MaterialQuantityBasis::Mass
+        ).collect();
+        let molar_inputs: Vec<_> = self.inputs.iter().filter(|input|
+            input.quantity().minimum().basis() == MaterialQuantityBasis::AmountOfSubstance
+                && input.quantity().maximum().basis() == MaterialQuantityBasis::AmountOfSubstance
+        ).collect();
+        let molar_outputs: Vec<_> = self.outputs.iter().filter(|output|
+            output.quantity().minimum().basis() == MaterialQuantityBasis::AmountOfSubstance
+                && output.quantity().maximum().basis() == MaterialQuantityBasis::AmountOfSubstance
+        ).collect();
+        if mass_inputs.len() != proof.input_bounds().len()
+            || mass_outputs.len() != proof.output_bounds().len()
+            || molar_inputs.len() != proof.molar_identity_transfers().len()
+            || molar_outputs.len() != proof.molar_identity_transfers().len()
         {
             return Err(AggregateChemicalEffectError::FeasibleSetProofPortMismatch);
         }
 
         for (material, quantity) in proof.input_bounds() {
-            let matches: Vec<_> = self.inputs.iter().filter(|input| input.material() == material).collect();
+            let matches: Vec<_> = mass_inputs.iter().filter(|input| input.material() == material).collect();
             if matches.len() != 1
                 || matches[0].disposition() != AggregateInputDisposition::Consumed
                 || matches[0].quantity() != *quantity
@@ -423,11 +441,41 @@ impl AggregateChemicalEffectProposal {
         }
 
         for bound in proof.output_bounds() {
-            let matches: Vec<_> = self.outputs.iter().filter(|output| {
+            let matches: Vec<_> = mass_outputs.iter().filter(|output| {
                 output.material() == bound.material() && output.disposition() == bound.disposition()
             }).collect();
             if matches.len() != 1 || matches[0].quantity() != bound.quantity() {
                 return Err(AggregateChemicalEffectError::FeasibleSetProofOutputMismatch);
+            }
+        }
+
+        for transfer in proof.molar_identity_transfers() {
+            let inputs: Vec<_> = molar_inputs.iter().filter(|input|
+                input.port_id() == transfer.input_port_id()
+            ).collect();
+            let outputs: Vec<_> = molar_outputs.iter().filter(|output|
+                output.port_id() == transfer.output_port_id()
+            ).collect();
+            let expected_quantity = MaterialQuantity::Amount(transfer.quantity());
+            if inputs.len() != 1
+                || outputs.len() != 1
+                || inputs[0].owner_ref() != transfer.input_owner_ref()
+                || outputs[0].owner_ref() != transfer.output_owner_ref()
+                || inputs[0].accounting_location() != Some(transfer.input_location())
+                || outputs[0].accounting_location() != Some(transfer.output_location())
+                || inputs[0].material() != transfer.material()
+                || outputs[0].material() != transfer.material()
+                || inputs[0].disposition() != AggregateInputDisposition::Consumed
+                || inputs[0].quantity().minimum() != expected_quantity
+                || inputs[0].quantity().maximum() != expected_quantity
+                || outputs[0].quantity().minimum() != expected_quantity
+                || outputs[0].quantity().maximum() != expected_quantity
+                || !matches!(
+                    outputs[0].disposition(),
+                    AggregateOutputDisposition::Product | AggregateOutputDisposition::Coproduct
+                )
+            {
+                return Err(AggregateChemicalEffectError::FeasibleSetProofInputMismatch);
             }
         }
 

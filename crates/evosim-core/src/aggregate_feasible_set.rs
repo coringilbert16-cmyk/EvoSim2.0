@@ -15,8 +15,9 @@ use crate::{
     identity::{CatalogVersionId, MaterialDefinitionId},
     material::{CompositionCharacterization, MaterialCatalog, MaterialComposition},
     organism::MaterialDefinitionReference,
-    quantity::{MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, QuantityError},
     resolution::{BoundedAggregatePool, BoundedComposition, BoundedConstituentFraction, CompositionEvidence},
+    transformation::TransformationAccountingLocation,
 };
 
 const CONSERVATION_TOLERANCE: f64 = 1.0e-9;
@@ -109,6 +110,76 @@ impl AggregateChemicalOutputBound {
     pub const fn quantity(&self) -> MaterialQuantityInterval { self.quantity }
 }
 
+/// An explicitly evidenced molar identity-preserving transfer alongside the
+/// mass-basis aggregate conversion. It carries no inferred mass conversion:
+/// the exact molar quantity, material version, owners and snapshot are supplied
+/// as independent source evidence and bound to concrete proposal ports.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateMolarIdentityTransferEvidence {
+    input_port_id: String,
+    output_port_id: String,
+    material: MaterialDefinitionReference,
+    input_owner_ref: String,
+    output_owner_ref: String,
+    input_location: TransformationAccountingLocation,
+    output_location: TransformationAccountingLocation,
+    quantity: AmountOfSubstanceMol,
+    source_snapshot_ref: String,
+    evidence_reference: String,
+}
+
+impl AggregateMolarIdentityTransferEvidence {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        input_port_id: impl Into<String>,
+        output_port_id: impl Into<String>,
+        material: MaterialDefinitionReference,
+        input_owner_ref: impl Into<String>,
+        output_owner_ref: impl Into<String>,
+        input_location: TransformationAccountingLocation,
+        output_location: TransformationAccountingLocation,
+        quantity: AmountOfSubstanceMol,
+        source_snapshot_ref: impl Into<String>,
+        evidence_reference: impl Into<String>,
+    ) -> Result<Self, AggregateFeasibleSetError> {
+        let input_port_id = input_port_id.into();
+        let output_port_id = output_port_id.into();
+        let input_owner_ref = input_owner_ref.into();
+        let output_owner_ref = output_owner_ref.into();
+        let source_snapshot_ref = source_snapshot_ref.into();
+        let evidence_reference = evidence_reference.into();
+        if input_port_id.trim().is_empty()
+            || output_port_id.trim().is_empty()
+            || input_port_id == output_port_id
+            || input_owner_ref.trim().is_empty()
+            || output_owner_ref.trim().is_empty()
+            || input_owner_ref == output_owner_ref
+            || !quantity.value().is_finite()
+            || quantity.value() <= 0.0
+            || source_snapshot_ref.trim().is_empty()
+            || evidence_reference.trim().is_empty()
+        {
+            return Err(AggregateFeasibleSetError::InvalidMolarIdentityTransfer);
+        }
+        Ok(Self {
+            input_port_id, output_port_id, material, input_owner_ref,
+            output_owner_ref, input_location, output_location, quantity,
+            source_snapshot_ref, evidence_reference,
+        })
+    }
+
+    pub fn input_port_id(&self) -> &str { &self.input_port_id }
+    pub fn output_port_id(&self) -> &str { &self.output_port_id }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub fn input_owner_ref(&self) -> &str { &self.input_owner_ref }
+    pub fn output_owner_ref(&self) -> &str { &self.output_owner_ref }
+    pub const fn input_location(&self) -> TransformationAccountingLocation { self.input_location }
+    pub const fn output_location(&self) -> TransformationAccountingLocation { self.output_location }
+    pub const fn quantity(&self) -> AmountOfSubstanceMol { self.quantity }
+    pub fn source_snapshot_ref(&self) -> &str { &self.source_snapshot_ref }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
+}
+
 /// A verifier-created proof record. Its fields are private and there is no
 /// public constructor: callers cannot turn descriptive evidence into proof.
 #[derive(Debug, Clone, PartialEq)]
@@ -119,6 +190,7 @@ pub struct AggregateFeasibleSetProof {
     source_evidence: CompositionEvidence,
     input_bounds: Vec<(MaterialDefinitionReference, MaterialQuantityInterval)>,
     output_bounds: Vec<AggregateChemicalOutputBound>,
+    molar_identity_transfers: Vec<AggregateMolarIdentityTransferEvidence>,
     unresolved_remainder: MaterialQuantityInterval,
     transformations: Vec<AggregateConstituentTransformation>,
     method: &'static str,
@@ -186,6 +258,9 @@ impl AggregateFeasibleSetProof {
         &self.input_bounds
     }
     pub fn output_bounds(&self) -> &[AggregateChemicalOutputBound] { &self.output_bounds }
+    pub fn molar_identity_transfers(&self) -> &[AggregateMolarIdentityTransferEvidence] {
+        &self.molar_identity_transfers
+    }
     pub const fn unresolved_remainder(&self) -> MaterialQuantityInterval {
         self.unresolved_remainder
     }
@@ -588,6 +663,11 @@ pub enum AggregateFeasibleSetError {
     ElementalMassNotConserved,
     NotExactlyRepresentable,
     InvalidJointOutputVector,
+    InvalidMolarIdentityTransfer,
+    MolarIdentityTransferSnapshotMismatch,
+    MolarIdentityTransferMaterialNotInCatalog,
+    MolarIdentityTransferOverlapsMassProof,
+    DuplicateMolarIdentityTransferPort,
     Quantity(QuantityError),
 }
 
@@ -706,10 +786,52 @@ pub fn verify_aggregate_feasible_set(
         source_evidence: pool.evidence().clone(),
         input_bounds,
         output_bounds,
+        molar_identity_transfers: Vec::new(),
         unresolved_remainder: pool.unresolved_remainder(),
         transformations: transformations.to_vec(),
         method: "bounded-simplex-linear-extrema-with-elemental-mass-balance-v1",
     })
+}
+
+/// Verify the mass-basis aggregate conversion and bind separately evidenced,
+/// exact molar identity-preserving transfers to the same source snapshot.
+/// These transfers are not converted to mass or included in the aggregate
+/// simplex; their input/output material ports are validated independently.
+pub fn verify_aggregate_feasible_set_with_molar_identity_transfers(
+    pool: &BoundedAggregatePool,
+    catalog: &MaterialCatalog,
+    transformations: &[AggregateConstituentTransformation],
+    transfers: Vec<AggregateMolarIdentityTransferEvidence>,
+) -> Result<AggregateFeasibleSetProof, AggregateFeasibleSetError> {
+    let mut proof = verify_aggregate_feasible_set(pool, catalog, transformations)?;
+    let expected_snapshot = pool.evidence().source_reference();
+    let mut port_ids = HashSet::new();
+    for transfer in &transfers {
+        if transfer.source_snapshot_ref() != expected_snapshot {
+            return Err(AggregateFeasibleSetError::MolarIdentityTransferSnapshotMismatch);
+        }
+        if catalog.resolve_definition(
+            transfer.material().material_id(),
+            transfer.material().material_version(),
+        ).is_none() {
+            return Err(AggregateFeasibleSetError::MolarIdentityTransferMaterialNotInCatalog);
+        }
+        if proof.input_bounds().iter().any(|(material, _)| material == transfer.material())
+            || proof.output_bounds().iter().any(|bound| bound.material() == transfer.material())
+        {
+            return Err(AggregateFeasibleSetError::MolarIdentityTransferOverlapsMassProof);
+        }
+        if !port_ids.insert(transfer.input_port_id().to_owned())
+            || !port_ids.insert(transfer.output_port_id().to_owned())
+        {
+            return Err(AggregateFeasibleSetError::DuplicateMolarIdentityTransferPort);
+        }
+    }
+    proof.molar_identity_transfers = transfers;
+    if !proof.molar_identity_transfers.is_empty() {
+        proof.method = "bounded-simplex-linear-extrema-with-elemental-mass-balance-and-exact-molar-identity-transfers-v1";
+    }
+    Ok(proof)
 }
 
 /// Resolve only directly characterized elemental mass composition. Missing
@@ -883,10 +1005,10 @@ fn optimize_simplex(
 pub(crate) mod tests {
     use super::*;
     use crate::{
-        aggregate_chemistry::{AggregateAtpEffect, AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateCofactorDirection, AggregateCofactorEffect, AggregateEnergyEffect, AggregateInputDisposition, AggregateFeasibleSetEvidence},
+        aggregate_chemistry::{AggregateAtpEffect, AggregateChemicalEffectDefinition, AggregateChemicalEffectProposal, AggregateChemicalInput, AggregateChemicalOutput, AggregateCofactorDirection, AggregateCofactorEffect, AggregateEnergyEffect, AggregateInputDisposition, AggregateOutputDisposition, AggregateFeasibleSetEvidence},
         identity::{CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
         material::{ChemicalComposition, CompositionCharacterization, ElementalMassComposition, ElementalMassFraction, MaterialCatalog, MaterialDefinition, MaterialInventoryEntry, MaterialMassFraction},
-        quantity::{AmountOfSubstanceMol, EnergyJoule, MassKg, MaterialQuantity, VolumeCubicMetre},
+        quantity::{AmountOfSubstanceMol, EnergyJoule, MassKg, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre},
         transformation::{TransformationAccountingLocation, TransformationPhaseVolumeCategory, TransformationPhaseVolumeDirection, TransformationPhaseVolumeEffect},
         environment::{BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate, PatchPhaseVolumes, World, WorldGeometry, WorldOrigin},
         identity::{PatchId, WorldId},
@@ -970,14 +1092,14 @@ pub(crate) mod tests {
         output_owner_ref: &str,
         output_location: TransformationAccountingLocation,
     ) -> AggregateChemicalEffectProposal {
-        let inputs = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
+        let mut inputs: Vec<AggregateChemicalInput> = proof.input_bounds().iter().enumerate().map(|(index, (material, quantity))| {
             let input = AggregateChemicalInput::new(
                 format!("input-{index}"), input_owner_ref,
                 material.clone(), *quantity, AggregateInputDisposition::Consumed,
             ).unwrap();
             if declare_locations { input.with_accounting_location(input_location) } else { input }
         }).collect();
-        let outputs = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
+        let mut outputs: Vec<AggregateChemicalOutput> = proof.output_bounds().iter().enumerate().map(|(index, bound)| {
             let quantity = if corrupt_output_quantity && index == 0 {
                 MaterialQuantityInterval::new(
                     MaterialQuantity::Mass(MassKg::new(9.0).unwrap()),
@@ -992,6 +1114,24 @@ pub(crate) mod tests {
             ).unwrap();
             if declare_locations { output.with_accounting_location(output_location) } else { output }
         }).collect();
+        for transfer in proof.molar_identity_transfers() {
+            let quantity = MaterialQuantity::Amount(transfer.quantity());
+            let interval = MaterialQuantityInterval::new(quantity, quantity).unwrap();
+            inputs.push(AggregateChemicalInput::new(
+                transfer.input_port_id(),
+                transfer.input_owner_ref(),
+                transfer.material().clone(),
+                interval,
+                AggregateInputDisposition::Consumed,
+            ).unwrap().with_accounting_location(transfer.input_location()));
+            outputs.push(AggregateChemicalOutput::new(
+                transfer.output_port_id(),
+                transfer.output_owner_ref(),
+                transfer.material().clone(),
+                interval,
+                AggregateOutputDisposition::Coproduct,
+            ).unwrap().with_accounting_location(transfer.output_location()));
+        }
         let definition = AggregateChemicalEffectDefinition::new(
             TransformationDefinitionId::new("test.aggregate-conversion").unwrap(),
             1, ProfileId::new("profile:test").unwrap(),
@@ -1791,5 +1931,82 @@ pub(crate) mod tests {
         assert_eq!(first.withdrawn_mass_kg(), &[1.0, 0.0]);
     }
 
+
+    #[test]
+    fn molar_identity_transfer_is_snapshot_pinned_and_bound_to_exact_proposal_ports() {
+        let catalog = catalog(vec![
+            material_definition("source-a", "element-e"),
+            material_definition("source-b", "element-e"),
+            material_definition("product-a", "element-e"),
+            material_definition("product-b", "element-e"),
+            material_definition("proton", "hydrogen"),
+        ]);
+        let pool = aggregate_pool(complete_two_material_composition(), &catalog, 10.0);
+        let rules = vec![
+            AggregateConstituentTransformation::new(
+                reference("source-a"),
+                vec![AggregateChemicalYield::new(
+                    reference("product-a"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+            AggregateConstituentTransformation::new(
+                reference("source-b"),
+                vec![AggregateChemicalYield::new(
+                    reference("product-b"), 1.0,
+                    super::super::aggregate_chemistry::AggregateOutputDisposition::Product,
+                ).unwrap()],
+            ).unwrap(),
+        ];
+        let transfer = AggregateMolarIdentityTransferEvidence::new(
+            "proton-in",
+            "proton-out",
+            reference("proton"),
+            "organism:1/cytosol",
+            "patch:0",
+            TransformationAccountingLocation::OrganismCytosolicSolutes,
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+            pool.evidence().source_reference(),
+            "evidence:exact-proton-transfer",
+        ).unwrap();
+        let proof = verify_aggregate_feasible_set_with_molar_identity_transfers(
+            &pool, &catalog, &rules, vec![transfer.clone()],
+        ).unwrap();
+        assert_eq!(proof.molar_identity_transfers(), &[transfer]);
+        assert!(proof.method().contains("exact-molar-identity-transfers"));
+
+        let proposal = proposal_from_proof(
+            &proof,
+            false,
+            true,
+            "owner:aggregate-source",
+            TransformationAccountingLocation::OrganismAcquiredMaterial,
+            "owner:aggregate-product",
+            TransformationAccountingLocation::OrganismProductInventory,
+        );
+        let bound = proposal.bind_feasible_set_proof(proof.clone()).unwrap();
+        assert_eq!(bound.proposal().inputs().len(), proof.input_bounds().len() + 1);
+        assert_eq!(bound.proposal().outputs().len(), proof.output_bounds().len() + 1);
+
+        let wrong_snapshot = AggregateMolarIdentityTransferEvidence::new(
+            "proton-in",
+            "proton-out",
+            reference("proton"),
+            "organism:1/cytosol",
+            "patch:0",
+            TransformationAccountingLocation::OrganismCytosolicSolutes,
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            AmountOfSubstanceMol::new(0.5).unwrap(),
+            "snapshot:wrong",
+            "evidence:wrong-snapshot",
+        ).unwrap();
+        assert_eq!(
+            verify_aggregate_feasible_set_with_molar_identity_transfers(
+                &pool, &catalog, &rules, vec![wrong_snapshot],
+            ),
+            Err(AggregateFeasibleSetError::MolarIdentityTransferSnapshotMismatch),
+        );
+    }
 
 }

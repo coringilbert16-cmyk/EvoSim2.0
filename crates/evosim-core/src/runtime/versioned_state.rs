@@ -312,6 +312,12 @@ impl VersionedState<SimulationRuntimeState> {
                 && input.quantity().minimum() == proton_quantity
                 && input.quantity().maximum() == proton_quantity
         });
+        let proof_has_exact_proton_transfer = effect.proof().molar_identity_transfers().iter().any(|transfer| {
+            transfer.input_owner_ref() == expected_proton_owner
+                && transfer.material().material_id() == contract.proton().material_id()
+                && transfer.material().material_version() == contract.proton().material_version()
+                && transfer.quantity() == proton_amount
+        });
         if energy_binding.owner_ref() != expected_owner
             || energy_binding.evidence_reference() != proposal.energy().evidence_reference()
             || proposal.definition().profile_id() != contract.profile_id()
@@ -321,7 +327,7 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(AggregateChemicalEffectCommitError::PhysicalEnergyOwnerMismatch);
         }
-        if !proposal_has_exact_proton_input {
+        if !proposal_has_exact_proton_input || !proof_has_exact_proton_transfer {
             return Err(AggregateChemicalEffectCommitError::PhysicalEnergyProtonCouplingMismatch);
         }
         if self.revision() != expected_snapshot

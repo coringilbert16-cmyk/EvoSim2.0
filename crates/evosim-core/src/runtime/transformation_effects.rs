@@ -78,7 +78,9 @@ impl SimulationRuntimeState {
         {
             return Err(AggregateChemicalEffectStageError::UnsupportedPartialComposition);
         }
-        if proposal.inputs().len() != effect.proof().input_bounds().len() {
+        if proposal.inputs().len()
+            != effect.proof().input_bounds().len() + effect.proof().molar_identity_transfers().len()
+        {
             return Err(AggregateChemicalEffectStageError::UnsupportedInputTopology);
         }
         let source_total = effect.proof().source_total();
@@ -146,13 +148,26 @@ impl SimulationRuntimeState {
                 return Err(AggregateChemicalEffectStageError::NotExactlyRepresentable);
             }
         }
-        if proposal.outputs().len() != output_edges.len() {
+        if proposal.outputs().len()
+            != output_edges.len() + effect.proof().molar_identity_transfers().len()
+        {
             return Err(AggregateChemicalEffectStageError::UnsupportedOutputTopology);
         }
         for (index, output) in proposal.outputs().iter().enumerate() {
             let location = output.accounting_location()
                 .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
-            if !matches!(location, TransformationAccountingLocation::OrganismResourcePool(_))
+            let is_molar_identity_transfer = effect.proof().molar_identity_transfers().iter()
+                .any(|transfer| transfer.output_port_id() == output.port_id());
+            let supported_location = if is_molar_identity_transfer {
+                matches!(
+                    location,
+                    TransformationAccountingLocation::EnvironmentalMaterial
+                        | TransformationAccountingLocation::EnvironmentalMaterialInPhase(_)
+                )
+            } else {
+                matches!(location, TransformationAccountingLocation::OrganismResourcePool(_))
+            };
+            if !supported_location
                 || !matches!(
                     output.disposition(),
                     AggregateOutputDisposition::Product
@@ -178,6 +193,19 @@ impl SimulationRuntimeState {
         for input in proposal.inputs() {
             let location = input.accounting_location()
                 .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            if let Some(transfer) = effect.proof().molar_identity_transfers().iter()
+                .find(|transfer| transfer.input_port_id() == input.port_id())
+            {
+                candidate.apply_transformation_material_effect(
+                    location,
+                    input.owner_ref(),
+                    input.material().material_id(),
+                    input.material().material_version(),
+                    MaterialQuantity::Amount(transfer.quantity()),
+                    false,
+                )?;
+                continue;
+            }
             let source_constituent = effect.proof().source_composition().constituents()
                 .iter().find(|constituent| {
                     constituent.material_id() == input.material().material_id()
@@ -203,6 +231,19 @@ impl SimulationRuntimeState {
         for output in proposal.outputs() {
             let location = output.accounting_location()
                 .ok_or(AggregateChemicalEffectStageError::UnsupportedOutputLocation)?;
+            if let Some(transfer) = effect.proof().molar_identity_transfers().iter()
+                .find(|transfer| transfer.output_port_id() == output.port_id())
+            {
+                candidate.apply_transformation_material_effect(
+                    location,
+                    output.owner_ref(),
+                    output.material().material_id(),
+                    output.material().material_version(),
+                    MaterialQuantity::Amount(transfer.quantity()),
+                    true,
+                )?;
+                continue;
+            }
             let actual = output_edges.iter().find(|(id, version, disposition, _)| {
                 id == output.material().material_id()
                     && *version == output.material().material_version()
