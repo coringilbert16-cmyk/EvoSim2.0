@@ -309,4 +309,57 @@ mod tests {
         assert_eq!(matched.matched_amount().value(), 0.0);
         assert_eq!(matched.unmet_amount().value(), 0.5);
     }
+
+    #[test]
+    fn matches_only_exact_environmental_l_aspartate_aqueous_stock() {
+        let aspartate = MaterialDefinitionId::new(
+            "material:chebi-29991-l-aspartate",
+        ).unwrap();
+        let other = MaterialDefinitionId::new("material:other-amino-acid").unwrap();
+        let base = Patch::new(
+            crate::identity::PatchId::new("patch:d4-l-aspartate").unwrap(),
+            PatchCoordinate::new(0, 0),
+            vec![
+                MaterialInventoryEntry::new(
+                    aspartate.clone(), 1,
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.20000001).unwrap()),
+                ).unwrap(),
+                MaterialInventoryEntry::new(
+                    other.clone(), 1,
+                    MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+                ).unwrap(),
+            ],
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(298.15).unwrap(),
+                PhValue::new(7.0).unwrap(), None,
+            ),
+        ).unwrap();
+        let patch = base.with_phase_material_inventories(vec![
+            PhaseMaterialInventoryEntry::new(
+                aspartate.clone(), 1, PatchMaterialPhase::Aqueous,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-8).unwrap()),
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                aspartate.clone(), 1, PatchMaterialPhase::MineralSolid,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.2).unwrap()),
+            ).unwrap(),
+            PhaseMaterialInventoryEntry::new(
+                other, 1, PatchMaterialPhase::Aqueous,
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+            ).unwrap(),
+        ]).unwrap();
+        let deficit = derive_environmental_source_deficit(
+            MaterialDefinitionReference::new(aspartate, 1).unwrap(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0e-8).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        ).unwrap().unwrap();
+
+        let matched = D4AqueousSourceMatch::derive(&patch, &deficit).unwrap();
+        assert_eq!(matched.aqueous_stock().value(), 1.0e-8);
+        assert_eq!(matched.matched_amount().value(), 1.0e-8);
+        assert_eq!(matched.unmet_amount().value(), 1.0e-8);
+        assert!(!matched.is_fully_sourced());
+    }
+
 }
