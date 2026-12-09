@@ -15,7 +15,8 @@
 
 - Audited the largest Rust modules and their function-name inventory.
 - Repeated names such as `new`, `id`, `fmt`, `material`, and `world` are methods on distinct types/traits, not evidence of duplicate implementations.
-- No production-code block was deleted on name similarity alone. The runtime and transformation paths encode distinct ownership, revision, atomicity, and resolution invariants; removing them without a call-graph and behavioral proof would be unsafe.
+- Centralized the duplicated positive/zero material-quantity predicates on the existing `MaterialQuantity::is_positive` and `MaterialQuantity::is_zero` methods. This removes four local helper implementations across runtime, transformation and organism modules (about 1.4 KB of repeated code) while preserving the canonical type's existing semantics.
+- No other production-code block was deleted on name similarity alone. The runtime and transformation paths encode distinct ownership, revision, atomicity, and resolution invariants; removing them without a call-graph and behavioral proof would be unsafe.
 - The test extraction reduces production-module noise and makes the executable implementation easier to inspect. Further production refactoring is gated on compiler/test evidence and explicit call-graph proof.
 
 ## Pass 3 — Documentation consolidation
@@ -27,6 +28,6 @@
 
 ## Verification gates
 
-The repository CI workflow runs Rust formatting, Clippy with warnings denied, all workspace tests, and GUI install/build checks. This branch must pass those checks before its cleanup is considered verified or eligible for merge.
+The repository CI workflow runs Rust formatting, Clippy with warnings denied, all workspace tests, and GUI install/build checks. The structural/documentation commit passed CI run [48312914472](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48312914472). The subsequent quantity-predicate consolidation passed CI run [48313533451](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48313533451). Both Rust formatting, Clippy with warnings denied, all workspace tests, and GUI build succeeded.
 
 A passing result verifies the cleanup against the selected baseline only. It does not certify that the wider project is M1-complete or close any adaptive-resolution/generalization gate not already recorded in the roadmap.
