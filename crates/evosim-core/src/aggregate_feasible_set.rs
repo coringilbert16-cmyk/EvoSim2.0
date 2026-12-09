@@ -1533,7 +1533,7 @@ pub(crate) mod tests {
                 if (source_total_kg - 10.0).abs() < 1.0e-9,
         ));
         assert_eq!(
-            shared.classify_joint_output_allocation(&[2.0, 3.0]).unwrap(),
+            shared.classify_joint_output_allocation(&[6.0, 3.0]).unwrap(),
             JointOutputAllocationStatus::Infeasible,
         );
     }
