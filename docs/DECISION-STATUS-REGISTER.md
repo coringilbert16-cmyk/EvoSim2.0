@@ -2021,3 +2021,13 @@ Physical joules are not treated as ATP. The only currently supported aggregate p
 ### BCC166 — fail-closed aggregate/D3 coupling decision (2026-12-09)
 
 A physical joule debit may not be attached to an aggregate transformation merely by supplying an organism D3 reserve and a proton amount separately. The verified aggregate proposal must itself prove the exact consumed proton material, catalog version, cytosol owner and molar extent used by the D3 work calculation. Exact reserve exhaustion is also rejected; a successful debit leaves a positive balance. The current aggregate proof is mass-basis and cannot yet meet the molar-port requirement, so the combined path remains fail-closed. Add exact molar substrate evidence to the proof model before enabling a successful combined commit; never infer molecular weights or conversions. CI passed [48328823320](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48328823320). M1 remains paused.
+
+## Superseding decision/status checkpoint — 2026-12-09 (BCC162–BCC167)
+
+The BCC162–BCC167 implementation stack is merged into `implementation/step-0-foundation`; final merge `b3c0ac347257f782297985aa6ff64cfb60acc716`; post-merge CI [48351442779](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48351442779) passed.
+
+Decision: preserve explicit quantity bases and evidence. Do not infer mass↔mole or joule↔ATP conversions. The D3 proton identity transfer is a catalog-pinned molar port alongside the mass-basis aggregate proof, and the combined aggregate/D3 transaction is now positively validated.
+
+ARF-1 is sufficient for current foundation use: policy inheritance/overrides, process ownership, snapshot-v4 process-history persistence, and policy-enforced SimulationState adaptive APIs are present; lower-level adaptive mutation APIs are crate-private. A 38-file Rust source audit found no production adaptive call sites outside implementation/tests, so no speculative call-site migration or orchestration layer is required. New production callers must use the policy-enforced APIs.
+
+Defer uncertain output-polytope runtime inventory, interval cofactor execution, count-basis refinement, universal conversions and population-scale benchmarks unless a specific M1 operation demonstrates the need. Keep a focused Glm aggregate/detailed coexistence test as the remaining compatibility gate. Then resume M1 at D6 Gate 1 (BCC141); D1–D3 mixed-R6 and D4/D5 mixed-R2 work are retained, not repeated.
