@@ -192,6 +192,38 @@ impl AggregateEnergyEffect {
     pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
 }
 
+/// Physical joule effects are not ATP. This binding identifies the finite,
+/// profile-scoped owner and state-change record that must be staged separately.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregatePhysicalEnergyEffect {
+    owner_ref: String,
+    state_change_reference: String,
+    evidence_reference: String,
+}
+
+impl AggregatePhysicalEnergyEffect {
+    pub fn new(
+        owner_ref: impl Into<String>,
+        state_change_reference: impl Into<String>,
+        evidence_reference: impl Into<String>,
+    ) -> Result<Self, AggregateChemicalEffectError> {
+        let owner_ref = owner_ref.into();
+        let state_change_reference = state_change_reference.into();
+        let evidence_reference = evidence_reference.into();
+        if owner_ref.trim().is_empty()
+            || state_change_reference.trim().is_empty()
+            || evidence_reference.trim().is_empty()
+        {
+            return Err(AggregateChemicalEffectError::InvalidSideEffect);
+        }
+        Ok(Self { owner_ref, state_change_reference, evidence_reference })
+    }
+
+    pub fn owner_ref(&self) -> &str { &self.owner_ref }
+    pub fn state_change_reference(&self) -> &str { &self.state_change_reference }
+    pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
+}
+
 /// ATP is the model's spendable intracellular energy currency and is
 /// intentionally distinct from physical energy measured in joules.
 #[derive(Debug, Clone, PartialEq)]
@@ -347,6 +379,7 @@ pub struct AggregateChemicalEffectProposal {
     outputs: Vec<AggregateChemicalOutput>,
     energy: AggregateEnergyEffect,
     atp_effect: Option<AggregateAtpEffect>,
+    physical_energy_effect: Option<AggregatePhysicalEnergyEffect>,
     cofactors: Vec<AggregateCofactorEffect>,
     phase_volume_effects: Vec<TransformationPhaseVolumeEffect>,
     feasible_set_evidence: AggregateFeasibleSetEvidence,
@@ -437,13 +470,21 @@ impl AggregateChemicalEffectProposal {
             return Err(AggregateChemicalEffectError::UnresolvedPhaseVolumeEffect);
         }
         Ok(Self {
-            definition, inputs, outputs, energy, atp_effect: None, cofactors,
+            definition, inputs, outputs, energy, atp_effect: None, physical_energy_effect: None, cofactors,
             phase_volume_effects, feasible_set_evidence,
         })
     }
 
     pub fn with_atp_effect(mut self, effect: AggregateAtpEffect) -> Self {
         self.atp_effect = Some(effect);
+        self
+    }
+
+    pub fn with_physical_energy_effect(
+        mut self,
+        effect: AggregatePhysicalEnergyEffect,
+    ) -> Self {
+        self.physical_energy_effect = Some(effect);
         self
     }
 
@@ -462,6 +503,7 @@ impl AggregateChemicalEffectProposal {
 
     pub fn definition(&self) -> &AggregateChemicalEffectDefinition { &self.definition }
     pub fn atp_effect(&self) -> Option<&AggregateAtpEffect> { self.atp_effect.as_ref() }
+    pub fn physical_energy_effect(&self) -> Option<&AggregatePhysicalEnergyEffect> { self.physical_energy_effect.as_ref() }
     pub fn inputs(&self) -> &[AggregateChemicalInput] { &self.inputs }
     pub fn outputs(&self) -> &[AggregateChemicalOutput] { &self.outputs }
     pub fn energy(&self) -> &AggregateEnergyEffect { &self.energy }
