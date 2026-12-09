@@ -351,12 +351,7 @@ impl SimulationRuntimeState {
         {
             return Err(AggregateChemicalEffectStageError::UnsupportedPartialComposition);
         }
-        let first_input = proposal.inputs().first()
-            .ok_or(AggregateChemicalEffectStageError::UnsupportedInputTopology)?;
-        if proposal.inputs().iter().any(|input| {
-            input.owner_ref() != first_input.owner_ref()
-                || input.accounting_location() != first_input.accounting_location()
-        }) {
+        if proposal.inputs().len() != effect.proof().input_bounds().len() {
             return Err(AggregateChemicalEffectStageError::UnsupportedInputTopology);
         }
         let source_total = effect.proof().source_total();
