@@ -681,4 +681,18 @@ mod tests {
         );
     }
 
+    #[test]
+    fn physical_energy_binding_requires_owner_state_change_and_evidence() {
+        let binding = AggregatePhysicalEnergyEffect::new(
+            "organism:1/d3-gradient",
+            "state-change:aggregate-gradient-energy",
+            "evidence:d3-gradient-work",
+        ).unwrap();
+        assert_eq!(binding.owner_ref(), "organism:1/d3-gradient");
+        assert_eq!(binding.state_change_reference(), "state-change:aggregate-gradient-energy");
+        assert_eq!(binding.evidence_reference(), "evidence:d3-gradient-work");
+        assert!(AggregatePhysicalEnergyEffect::new("", "state-change:energy", "evidence:energy").is_err());
+        assert!(AggregatePhysicalEnergyEffect::new("organism:1/d3-gradient", "", "evidence:energy").is_err());
+    }
+
 }
