@@ -1568,7 +1568,7 @@
                 reference("product-a"), 1.0, AggregateOutputDisposition::Product,
             ).unwrap()],
         ).unwrap();
-        let proof = verify_aggregate_feasible_set(&pool, &material_catalog, &[rule.clone()]).unwrap();
+        let proof = verify_aggregate_feasible_set(&pool, &material_catalog, std::slice::from_ref(&rule)).unwrap();
         let proposal = proposal_from_proof(
             &proof, false, true, "patch:0",
             TransformationAccountingLocation::EnvironmentalMaterial,
