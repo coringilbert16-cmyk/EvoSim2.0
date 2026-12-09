@@ -376,6 +376,52 @@ pub fn extend_material_catalog_with_dap_asd_dapa_dapb(
     MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
 }
 
+
+
+/// Exact additional participant identities for the selected oxidative pentose
+/// phosphate route. NADP+, NADPH, water and proton are reused from the existing
+/// DAP/Glm catalog; only the five pathway-specific species are added here.
+pub fn oxppp_chemical_species() -> Vec<DapCommonSpineChemicalSpecies> {
+    vec![
+        dap_common_spine_species(
+            "material:chebi-61548-d-glucose-6-phosphate", "D-glucose 6-phosphate",
+            "61548", "C6H11O9P", -2,
+            &[("C",6.0),("H",11.0),("O",9.0),("P",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-57955-6-phospho-d-glucono-1-5-lactone",
+            "6-phospho-D-glucono-1,5-lactone", "57955", "C6H9O9P", -2,
+            &[("C",6.0),("H",9.0),("O",9.0),("P",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-58759-6-phospho-d-gluconate",
+            "6-phospho-D-gluconate", "58759", "C6H10O10P", -3,
+            &[("C",6.0),("H",10.0),("O",10.0),("P",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-58121-d-ribulose-5-phosphate",
+            "D-ribulose 5-phosphate", "58121", "C5H9O8P", -2,
+            &[("C",5.0),("H",9.0),("O",8.0),("P",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-16526-carbon-dioxide", "carbon dioxide",
+            "16526", "CO2", 0,
+            &[("C",1.0),("O",2.0)],
+        ),
+    ]
+}
+
+/// Extend a catalog already containing the Glm, LysC and DAP common-spine
+/// participants. Shared NADP(H), water and proton identities are not duplicated.
+pub fn extend_material_catalog_with_oxppp(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.extend(oxppp_chemical_species().into_iter().map(|species| species.material));
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -740,6 +786,112 @@ mod tests {
             extend_material_catalog_with_dap_asd_dapa_dapb(
                 &conflicting_base,
                 CatalogVersionId::new("catalog:duplicate-nadph").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
+
+
+    #[test]
+    fn oxppp_species_pin_exact_rhea_chemical_identities() {
+        let species = oxppp_chemical_species();
+        assert_eq!(species.len(), 5);
+        let by_chebi = |id: &str| species.iter().find(|entry| entry.chebi_id() == id).unwrap();
+        assert_eq!(by_chebi("61548").formula(), "C6H11O9P");
+        assert_eq!(by_chebi("61548").formal_charge(), -2);
+        assert_eq!(by_chebi("57955").formula(), "C6H9O9P");
+        assert_eq!(by_chebi("57955").formal_charge(), -2);
+        assert_eq!(by_chebi("58759").formula(), "C6H10O10P");
+        assert_eq!(by_chebi("58759").formal_charge(), -3);
+        assert_eq!(by_chebi("58121").formula(), "C5H9O8P");
+        assert_eq!(by_chebi("58121").formal_charge(), -2);
+        assert_eq!(by_chebi("16526").formula(), "CO2");
+        assert_eq!(by_chebi("16526").formal_charge(), 0);
+        for entry in &species {
+            assert_eq!(entry.material().version(), 1);
+            let Some(MaterialComposition::ChemicallyDefined(composition)) =
+                entry.material().composition() else {
+                    panic!("oxPPP participants must have chemically defined identities");
+                };
+            assert!(composition.identity().contains(&format!("ChEBI:{}", entry.chebi_id())));
+            assert!(composition.identity().contains(&format!("formula={}", entry.formula())));
+            assert!(composition.identity().contains(&format!("formal_charge={}", entry.formal_charge())));
+        }
+    }
+
+    #[test]
+    fn oxppp_zwf_pgl_and_gnd_reactions_balance_formula_and_charge() {
+        let zwf_reactants = formula_totals(&[
+            ("C6H11O9P", -2), ("C21H25N7O17P3", -3),
+        ]);
+        let zwf_products = formula_totals(&[
+            ("C6H9O9P", -2), ("C21H26N7O17P3", -4), ("H", 1),
+        ]);
+        assert_eq!(zwf_reactants, zwf_products);
+
+        let pgl_reactants = formula_totals(&[("C6H9O9P", -2), ("H2O", 0)]);
+        let pgl_products = formula_totals(&[("C6H10O10P", -3), ("H", 1)]);
+        assert_eq!(pgl_reactants, pgl_products);
+
+        let gnd_reactants = formula_totals(&[
+            ("C6H10O10P", -3), ("C21H25N7O17P3", -3),
+        ]);
+        let gnd_products = formula_totals(&[
+            ("C5H9O8P", -2), ("CO2", 0), ("C21H26N7O17P3", -4),
+        ]);
+        assert_eq!(gnd_reactants, gnd_products);
+
+        let overall_reactants = formula_totals(&[
+            ("C6H11O9P", -2), ("C21H25N7O17P3", -3),
+            ("C21H25N7O17P3", -3), ("H2O", 0),
+        ]);
+        let overall_products = formula_totals(&[
+            ("C5H9O8P", -2), ("CO2", 0),
+            ("C21H26N7O17P3", -4), ("C21H26N7O17P3", -4),
+            ("H", 1), ("H", 1),
+        ]);
+        assert_eq!(overall_reactants, overall_products);
+    }
+
+    #[test]
+    fn oxppp_catalog_extension_reuses_shared_cofactors_and_rejects_duplicates() {
+        let glm = glm_material_catalog().unwrap();
+        let lys_c = extend_material_catalog_with_dap_lys_c(
+            &glm, CatalogVersionId::new("catalog:glm-lys-c-v1").unwrap(),
+        ).unwrap();
+        let dap = extend_material_catalog_with_dap_asd_dapa_dapb(
+            &lys_c, CatalogVersionId::new("catalog:glm-dap-common-spine-v1").unwrap(),
+        ).unwrap();
+        let combined = extend_material_catalog_with_oxppp(
+            &dap, CatalogVersionId::new("catalog:glm-dap-oxppp-v1").unwrap(),
+        ).unwrap();
+        assert_eq!(dap.definitions().len(), 24);
+        assert_eq!(combined.definitions().len(), 29);
+        for id in [
+            "material:chebi-61548-d-glucose-6-phosphate",
+            "material:chebi-57955-6-phospho-d-glucono-1-5-lactone",
+            "material:chebi-58759-6-phospho-d-gluconate",
+            "material:chebi-58121-d-ribulose-5-phosphate",
+            "material:chebi-16526-carbon-dioxide",
+            "material:chebi-57783-nadph",
+            "material:chebi-58349-nadp-plus",
+            "material:chebi-15377-water",
+            "material:chebi-15378-proton",
+        ] {
+            assert!(combined.resolve_definition(&MaterialDefinitionId::new(id).unwrap(), 1).is_some());
+            assert!(combined.resolve_definition(&MaterialDefinitionId::new(id).unwrap(), 2).is_none());
+        }
+
+        let conflict = oxppp_chemical_species().into_iter().next().unwrap().material;
+        let conflicting_base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:base-with-g6p").unwrap(),
+            vec![conflict],
+            Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_oxppp(
+                &conflicting_base,
+                CatalogVersionId::new("catalog:duplicate-g6p").unwrap(),
             ),
             Err(MaterialCatalogError::DuplicateDefinition { .. }),
         ));

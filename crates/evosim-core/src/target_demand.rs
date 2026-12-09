@@ -41,6 +41,8 @@ pub enum TargetDemandParameterKind {
     PeptidoglycanDapBCofactor,
     /// Profile-owned retained catalytic cofactor for the LysC/aspartokinase step.
     PeptidoglycanLysCCofactor,
+    /// Profile-owned NADPH regeneration route required by the selected mDAP pathway.
+    PeptidoglycanNadphRegenerationRoute,
     BridgeDescriptor,
     LipidClass,
 }
@@ -142,6 +144,7 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::PeptidoglycanSupplyRoute
                 | TargetDemandParameterKind::PeptidoglycanDapBCofactor
                 | TargetDemandParameterKind::PeptidoglycanLysCCofactor
+                | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
                 | TargetDemandParameterKind::BridgeDescriptor
                 | TargetDemandParameterKind::ConstituentMaterial
                 | TargetDemandParameterKind::ConstituentRequiredAmount),
@@ -177,6 +180,7 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::PeptidoglycanSupplyRoute
         | TargetDemandParameterKind::PeptidoglycanDapBCofactor
         | TargetDemandParameterKind::PeptidoglycanLysCCofactor
+        | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
         | TargetDemandParameterKind::BridgeDescriptor => !has_subject,
     }
 }
@@ -220,6 +224,7 @@ fn validate_payload(
         | (TargetDemandParameterKind::PeptidoglycanSupplyRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanDapBCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanLysCCofactor, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::BridgeDescriptor, TargetDemandValue::Descriptor(value)) => {
             unit == "1" && !has_subject && !value.trim().is_empty()
         }
@@ -1146,6 +1151,43 @@ mod tests {
         assert!(cofactor.is_execution_ready());
         assert_eq!(cofactor.value(), Some(&TargetDemandValue::Descriptor(
             "cofactor:mg2+".to_owned(),
+        )));
+        assert_eq!(declaration.unresolved_parameters().count(), 0);
+        assert!(declaration.all_declared_parameters_execution_ready());
+        assert_eq!(configured.target_demand_declaration(), Some(&declaration));
+    }
+
+    #[test]
+    fn peptidoglycan_profile_can_pin_oxppp_as_nadph_regeneration_route() {
+        let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let route = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:nadph-regeneration-route").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute,
+            None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::Descriptor("route:oxidative-pentose-phosphate".to_owned())),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![route.clone()],
+        ).unwrap();
+        let configured = crate::profile::ProfileDefinition::new(
+            profile, 1, Vec::new(),
+        ).unwrap()
+            .with_required_target_demand_slots(vec![
+                TargetDemandSlot::new(
+                    TargetDemandDomain::PeptidoglycanSupport,
+                    TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute,
+                    None,
+                ).unwrap(),
+            ]).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+
+        assert!(route.is_execution_ready());
+        assert_eq!(route.value(), Some(&TargetDemandValue::Descriptor(
+            "route:oxidative-pentose-phosphate".to_owned(),
         )));
         assert_eq!(declaration.unresolved_parameters().count(), 0);
         assert!(declaration.all_declared_parameters_execution_ready());
