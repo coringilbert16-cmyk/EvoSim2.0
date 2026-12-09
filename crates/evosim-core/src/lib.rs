@@ -2379,7 +2379,7 @@ mod tests {
                 Some(PressurePascal::new(101_325.0).unwrap()),
             ),
         ).unwrap().with_phase_volumes(PatchPhaseVolumes::new(
-            VolumeCubicMetre::new(1.0e-18).unwrap(),
+            VolumeCubicMetre::new(1.0e-30).unwrap(),
             VolumeCubicMetre::new(0.0).unwrap(),
             VolumeCubicMetre::new(0.0).unwrap(),
             VolumeCubicMetre::new(0.0).unwrap(),
@@ -2535,7 +2535,7 @@ mod tests {
                 "patch:0",
                 crate::transformation::TransformationPhaseVolumeCategory::Aqueous,
                 crate::transformation::TransformationPhaseVolumeDirection::Increase,
-                VolumeCubicMetre::new(1.0e-19).unwrap(),
+                VolumeCubicMetre::new(1.0e-31).unwrap(),
                 "state:aggregate-phase-volume",
                 "m^3",
                 "evidence:aggregate-phase-volume",
@@ -2701,8 +2701,8 @@ mod tests {
         assert_eq!(execution.events().len(), 1);
         assert!(state.world().patches().iter().all(|patch| patch.material_inventories().is_empty()));
         assert!(
-            (state.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 1.1e-18).abs()
-                < 1.0e-30,
+            (state.world().patches()[0].phase_volumes().unwrap().aqueous().value() - 1.1e-30).abs()
+                < 1.0e-42,
         );
         let resources = state.runtime_state().organisms()[0].materials().resources();
         assert_eq!(
