@@ -120,6 +120,8 @@ pub struct AggregateMolarIdentityTransferEvidence {
     material: MaterialDefinitionReference,
     input_owner_ref: String,
     output_owner_ref: String,
+    input_location: TransformationAccountingLocation,
+    output_location: TransformationAccountingLocation,
     quantity: AmountOfSubstanceMol,
     source_snapshot_ref: String,
     evidence_reference: String,
@@ -133,6 +135,8 @@ impl AggregateMolarIdentityTransferEvidence {
         material: MaterialDefinitionReference,
         input_owner_ref: impl Into<String>,
         output_owner_ref: impl Into<String>,
+        input_location: TransformationAccountingLocation,
+        output_location: TransformationAccountingLocation,
         quantity: AmountOfSubstanceMol,
         source_snapshot_ref: impl Into<String>,
         evidence_reference: impl Into<String>,
@@ -158,7 +162,8 @@ impl AggregateMolarIdentityTransferEvidence {
         }
         Ok(Self {
             input_port_id, output_port_id, material, input_owner_ref,
-            output_owner_ref, quantity, source_snapshot_ref, evidence_reference,
+            output_owner_ref, input_location, output_location, quantity,
+            source_snapshot_ref, evidence_reference,
         })
     }
 
@@ -167,6 +172,8 @@ impl AggregateMolarIdentityTransferEvidence {
     pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
     pub fn input_owner_ref(&self) -> &str { &self.input_owner_ref }
     pub fn output_owner_ref(&self) -> &str { &self.output_owner_ref }
+    pub const fn input_location(&self) -> TransformationAccountingLocation { self.input_location }
+    pub const fn output_location(&self) -> TransformationAccountingLocation { self.output_location }
     pub const fn quantity(&self) -> AmountOfSubstanceMol { self.quantity }
     pub fn source_snapshot_ref(&self) -> &str { &self.source_snapshot_ref }
     pub fn evidence_reference(&self) -> &str { &self.evidence_reference }
