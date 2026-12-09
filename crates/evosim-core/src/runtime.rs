@@ -1359,6 +1359,7 @@ impl SimulationRuntimeState {
             return Err(RuntimeStateError::InvalidOwnerReference);
         }
         self.ensure_pool_not_correlated(organism_id, source)?;
+        self.ensure_pool_not_correlated(organism_id, destination)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
@@ -1402,6 +1403,8 @@ impl SimulationRuntimeState {
             return Err(RuntimeStateError::InvalidOwnerReference);
         }
         self.ensure_pool_not_correlated(organism_id, source)?;
+        self.ensure_pool_not_correlated(organism_id, first_destination)?;
+        self.ensure_pool_not_correlated(organism_id, second_destination)?;
         let mut staged = self.clone();
         let organism_index = staged.organisms.iter()
             .position(|organism| organism.organism_id() == organism_id)
