@@ -194,3 +194,26 @@ The quantitative reserve must follow the **currently approved operation effects*
 This keeps the startup reserve sufficient without arbitrarily inflating it or double-counting ATP investment that is absent from the approved D2 abstraction. If a future profile deliberately replaces the abstract D2 operation with a full biochemical reaction, its gross ATP investment and generation must be separately sourced, balanced and approved before the reserve calculation changes.
 
 References: BCC30 §4; BCC119; BCC123; BCC99 §§3–4. The D1/D2 synthetic integration quantities remain test-only and are not production reserve values.
+
+
+## BCC177 — LysC catalytic magnesium candidate identity
+
+The LysC/aspartokinase reaction uses ATP to phosphorylate L-aspartate. Evidence supports magnesium-bound nucleotide as a plausible catalytic realization:
+
+- The IUBMB EC 2.7.2.4 record confirms the aspartate-kinase reaction identity: ATP + L-aspartate → ADP + 4-phospho-L-aspartate.
+- The E. coli aspartokinase III crystallization study reports the enzyme with its natural substrate and Mg-ADP.
+- The BRENDA EC 2.7.2.4 evidence record reports Mg2+ as essential for aspartokinase activity in Pseudomonas aeruginosa, with partial replacement by Mn2+ and Fe2+ reported for that enzyme. This is species-specific evidence, not a universal rule for every aspartokinase.
+
+The leading candidate for the first M1 LysC realization is therefore **Mg2+ associated with ATP as MgATP**, with magnesium treated as a retained catalytic cofactor rather than a net-consumed LysC reaction substrate. This is a profile-level candidate, not yet an approved M1 cofactor selection. No Mg2+ concentration, intracellular amount, ATP:Mg ratio, pH-dependent speciation or environmental uptake route is selected.
+
+The core now registers the exact candidate species:
+- ChEBI:18420; formula Mg; formal charge +2.
+- Material ID: material:chebi-18420-magnesium-2-plus; version 1.
+- Explicit versioned material-catalog extension with duplicate-identity rejection.
+
+This catalog addition does not assert that magnesium is present in the patch or founder, does not create a magnesium pool, and does not add Mg2+ as a stoichiometric reactant or product. The first profile still needs an explicit cofactor-realization decision and sufficient available magnesium state before LysC can execute.
+
+References:
+- IUBMB EC 2.7.2.4, aspartate kinase reaction: https://iubmb.qmul.ac.uk/enzyme/EC2/7/2/4.html
+- Blanco & Viola (2002), *Purification, crystallization and preliminary X-ray analysis of aspartokinase III from Escherichia coli*: https://doi.org/10.1107/s0907444901020728
+- BRENDA EC 2.7.2.4, magnesium requirement and metal-ion alternatives: https://www.brenda-enzymes.org/enzyme.php?ecno=2.7.2.4

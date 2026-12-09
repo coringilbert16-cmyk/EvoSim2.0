@@ -263,6 +263,60 @@ pub fn extend_material_catalog_with_dap_lys_c(
     MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
 }
 
+
+/// Candidate exact catalytic-cofactor identity for the LysC/aspartokinase step.
+/// This registers Mg2+ as a chemical species only; it does not select Mg2+ as
+/// the profile cofactor, define a catalytic quantity, or add it as a net
+/// stoichiometric reaction participant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DapLysCCatalyticCofactorCandidate {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl DapLysCCatalyticCofactorCandidate {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+/// Exact Mg2+ identity (ChEBI:18420), retained as a candidate for the
+/// MgATP-dependent LysC catalytic realization. The profile-level cofactor
+/// choice and its available intracellular pool remain separate decisions.
+pub fn dap_lys_c_magnesium_cofactor_candidate() -> DapLysCCatalyticCofactorCandidate {
+    let composition = ChemicalComposition::new(
+        "ChEBI:18420; formula=Mg; formal_charge=2",
+        Some(vec![
+            ElementalStoichiometricAmount::new("Mg", 1.0)
+                .expect("static magnesium elemental formula is valid"),
+        ]),
+    ).expect("static magnesium chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:chebi-18420-magnesium-2-plus")
+            .expect("static magnesium material ID is valid"),
+        1,
+        "magnesium(2+) ion",
+    ).expect("static magnesium material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    DapLysCCatalyticCofactorCandidate {
+        material, chebi_id: "18420", formula: "Mg", formal_charge: 2,
+    }
+}
+
+/// Extend a run-pinned catalog with the exact Mg2+ candidate identity.
+/// This does not declare it present in the environment or organism.
+pub fn extend_material_catalog_with_dap_lys_c_magnesium_candidate(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.push(dap_lys_c_magnesium_cofactor_candidate().material);
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -453,5 +507,55 @@ mod tests {
         assert!(matches!(error, MaterialCatalogError::DuplicateDefinition { .. }));
     }
 
+
+    #[test]
+    fn lys_c_magnesium_candidate_pins_exact_ionic_identity_without_selecting_usage() {
+        let candidate = dap_lys_c_magnesium_cofactor_candidate();
+        assert_eq!(candidate.chebi_id(), "18420");
+        assert_eq!(candidate.formula(), "Mg");
+        assert_eq!(candidate.formal_charge(), 2);
+        assert_eq!(
+            candidate.material().id().as_str(),
+            "material:chebi-18420-magnesium-2-plus",
+        );
+        assert_eq!(candidate.material().version(), 1);
+        let Some(MaterialComposition::ChemicallyDefined(composition)) =
+            candidate.material().composition() else {
+                panic!("Mg2+ candidate must have a chemically defined identity");
+            };
+        assert!(composition.identity().contains("ChEBI:18420"));
+        assert!(composition.identity().contains("formal_charge=2"));
+        assert_eq!(composition.elemental_stoichiometry().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn lys_c_magnesium_candidate_catalog_extension_is_explicit_and_rejects_duplicates() {
+        let base = glm_material_catalog().unwrap();
+        let combined = extend_material_catalog_with_dap_lys_c_magnesium_candidate(
+            &base, CatalogVersionId::new("catalog:glm-lys-c-mg-candidate-v1").unwrap(),
+        ).unwrap();
+        assert_eq!(base.definitions().len(), 12);
+        assert_eq!(combined.definitions().len(), 13);
+        assert!(combined.resolve_definition(
+            &MaterialDefinitionId::new("material:chebi-18420-magnesium-2-plus").unwrap(), 1,
+        ).is_some());
+        assert!(combined.resolve_definition(
+            &MaterialDefinitionId::new("material:chebi-18420-magnesium-2-plus").unwrap(), 2,
+        ).is_none());
+
+        let conflict = dap_lys_c_magnesium_cofactor_candidate().material;
+        let conflicting_base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:base-with-magnesium-candidate").unwrap(),
+            vec![conflict],
+            Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_dap_lys_c_magnesium_candidate(
+                &conflicting_base,
+                CatalogVersionId::new("catalog:duplicate-magnesium-candidate").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
 
 }
