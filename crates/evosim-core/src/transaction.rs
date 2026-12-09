@@ -358,6 +358,28 @@ impl AggregateChemicalPortRecord {
     pub const fn quantity(&self) -> BoundedQuantitySnapshot { self.quantity }
 }
 
+/// One exact source-to-output edge retained in the transaction ledger.
+/// This preserves the transformation mapping instead of flattening sibling
+/// outputs into an independently spendable marginal composition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggregateChemicalMappingRecord {
+    source_material_id: String,
+    source_material_version: u32,
+    output_material_id: String,
+    output_material_version: u32,
+    mass_yield_bits: u64,
+    disposition: AggregateOutputDisposition,
+}
+
+impl AggregateChemicalMappingRecord {
+    pub fn source_material_id(&self) -> &str { &self.source_material_id }
+    pub const fn source_material_version(&self) -> u32 { self.source_material_version }
+    pub fn output_material_id(&self) -> &str { &self.output_material_id }
+    pub const fn output_material_version(&self) -> u32 { self.output_material_version }
+    pub fn mass_yield_per_unit_source(&self) -> f64 { f64::from_bits(self.mass_yield_bits) }
+    pub const fn disposition(&self) -> AggregateOutputDisposition { self.disposition }
+}
+
 /// Typed provenance and complete material/uncertainty ledger for one
 /// verifier-bound aggregate chemical effect. This record is attached to the
 /// transaction so commit validation can compare it with the staged proposal.
@@ -374,7 +396,7 @@ pub struct AggregateChemicalEffectRecord {
     source_total: BoundedQuantitySnapshot,
     source_composition: Vec<(String, u32, u64, u64)>,
     unresolved_remainder: BoundedQuantitySnapshot,
-    derived_output_composition: Vec<(String, u32, u64, u64)>,
+    source_to_output_mapping: Vec<AggregateChemicalMappingRecord>,
     inputs: Vec<AggregateChemicalPortRecord>,
     outputs: Vec<AggregateChemicalPortRecord>,
     energy_consumed_joules_bits: u64,
@@ -394,15 +416,17 @@ impl AggregateChemicalEffectRecord {
         }
         let proposal = effect.proposal();
         let proof = effect.proof();
-        let derived = proof.derive_exact_output_composition()
-            .map_err(|_| TransactionError::InvalidAggregateChemicalEffectRecord)?;
+        let source_to_output_mapping = proof.transformations().iter().flat_map(|rule| {
+            rule.outputs().iter().map(move |output| AggregateChemicalMappingRecord {
+                source_material_id: rule.source().material_id().as_str().to_owned(),
+                source_material_version: rule.source().material_version(),
+                output_material_id: output.material().material_id().as_str().to_owned(),
+                output_material_version: output.material().material_version(),
+                mass_yield_bits: output.mass_yield_per_unit_source().to_bits(),
+                disposition: output.disposition(),
+            })
+        }).collect();
         let source_composition = proof.source_composition().constituents().iter().map(|constituent| (
-            constituent.material_id().as_str().to_owned(),
-            constituent.material_version(),
-            constituent.fraction().minimum().to_bits(),
-            constituent.fraction().maximum().to_bits(),
-        )).collect();
-        let derived_output_composition = derived.composition().constituents().iter().map(|constituent| (
             constituent.material_id().as_str().to_owned(),
             constituent.material_version(),
             constituent.fraction().minimum().to_bits(),
@@ -426,7 +450,7 @@ impl AggregateChemicalEffectRecord {
             source_total: BoundedQuantitySnapshot::from_interval(proof.source_total()),
             source_composition,
             unresolved_remainder: BoundedQuantitySnapshot::from_interval(proof.unresolved_remainder()),
-            derived_output_composition,
+            source_to_output_mapping,
             inputs,
             outputs,
             energy_consumed_joules_bits: proposal.energy().consumed_joules().value().to_bits(),
@@ -449,7 +473,7 @@ impl AggregateChemicalEffectRecord {
     pub const fn source_total(&self) -> BoundedQuantitySnapshot { self.source_total }
     pub fn source_composition(&self) -> &[(String, u32, u64, u64)] { &self.source_composition }
     pub const fn unresolved_remainder(&self) -> BoundedQuantitySnapshot { self.unresolved_remainder }
-    pub fn derived_output_composition(&self) -> &[(String, u32, u64, u64)] { &self.derived_output_composition }
+    pub fn source_to_output_mapping(&self) -> &[AggregateChemicalMappingRecord] { &self.source_to_output_mapping }
     pub fn inputs(&self) -> &[AggregateChemicalPortRecord] { &self.inputs }
     pub fn outputs(&self) -> &[AggregateChemicalPortRecord] { &self.outputs }
     pub fn energy_consumed_joules(&self) -> EnergyJoule { EnergyJoule::new(f64::from_bits(self.energy_consumed_joules_bits)).expect("stored energy is valid") }
