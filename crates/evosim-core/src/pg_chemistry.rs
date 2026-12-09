@@ -120,6 +120,71 @@ pub fn extend_material_catalog_with_glm_species(
     MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
 }
 
+// Exact candidate mDAP species for the first profile's MurE substrate.
+    // The meso-2,6-diaminopimelic-acid dizwitterion (ChEBI:57791; PubChem
+    // CID 1549101) has formula C7H14N2O4 and net formal charge 0. PubChem/
+    // ChEBI identifies it as the major species at pH 7.3. This pins a
+    // chemically exact candidate, not the profile pH or a biosynthetic route.
+    // Evidence: docs/research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md.
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MesoDapChemicalSpecies {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    pubchem_cid: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl MesoDapChemicalSpecies {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn pubchem_cid(&self) -> &'static str { self.pubchem_cid }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+/// The candidate meso-DAP dizwitterion, distinct from LL-DAP and the
+/// meso-DAP dianion. The identity is pinned; no profile pH, route or quantity is implied.
+pub fn meso_dap_chemical_species() -> MesoDapChemicalSpecies {
+    let elemental_stoichiometry = [
+        ("C", 7.0), ("H", 14.0), ("N", 2.0), ("O", 4.0),
+    ].into_iter()
+        .map(|(symbol, amount)| ElementalStoichiometricAmount::new(symbol, amount)
+            .expect("static mDAP elemental formula is valid"))
+        .collect();
+    let composition = ChemicalComposition::new(
+        "ChEBI:57791; PubChem CID 1549101; IUPAC=(2S,6R)-2,6-bis(azaniumyl)heptanedioate; formula=C7H14N2O4; formal_charge=0; InChIKey=GMKMEZVLHJARHF-SYDPRGILSA-N; species=meso-2,6-diaminopimelic-acid-dizwitterion",
+        Some(elemental_stoichiometry),
+    ).expect("static mDAP chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:chebi-57791-meso-dap-dizwitterion")
+            .expect("static mDAP material ID is valid"),
+        1,
+        "meso-2,6-diaminopimelate dizwitterion",
+    ).expect("static mDAP material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    MesoDapChemicalSpecies {
+        material,
+        chebi_id: "57791",
+        pubchem_cid: "1549101",
+        formula: "C7H14N2O4",
+        formal_charge: 0,
+    }
+}
+
+/// Extend a run-pinned production catalog with the exact mDAP species.
+/// The caller supplies the new catalog version; existing catalogs are not
+/// mutated and duplicate identities are rejected.
+pub fn extend_material_catalog_with_meso_dap(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.push(meso_dap_chemical_species().material);
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -199,133 +264,65 @@ mod tests {
         ).unwrap_err();
         assert!(matches!(error, MaterialCatalogError::DuplicateDefinition { .. }));
     }
-}
 
 
-// Exact candidate mDAP species for the first profile's MurE substrate.
-    // The meso-2,6-diaminopimelic-acid dizwitterion (ChEBI:57791; PubChem
-    // CID 1549101) has formula C7H14N2O4 and net formal charge 0. PubChem/
-    // ChEBI identifies it as the major species at pH 7.3. This pins a
-    // chemically exact candidate, not the profile pH or a biosynthetic route.
-    // Evidence: docs/research/M1-PG-CHEMICAL-IDENTITY-REGISTER.md.
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct MesoDapChemicalSpecies {
-    material: MaterialDefinition,
-    chebi_id: &'static str,
-    pubchem_cid: &'static str,
-    formula: &'static str,
-    formal_charge: i8,
-}
-
-impl MesoDapChemicalSpecies {
-    pub fn material(&self) -> &MaterialDefinition { &self.material }
-    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
-    pub const fn pubchem_cid(&self) -> &'static str { self.pubchem_cid }
-    pub const fn formula(&self) -> &'static str { self.formula }
-    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
-}
-
-/// The candidate meso-DAP dizwitterion, distinct from LL-DAP and the
-/// meso-DAP dianion. The identity is pinned; no profile pH, route or quantity is implied.
-pub fn meso_dap_chemical_species() -> MesoDapChemicalSpecies {
-    let elemental_stoichiometry = [
-        ("C", 7.0), ("H", 14.0), ("N", 2.0), ("O", 4.0),
-    ].into_iter()
-        .map(|(symbol, amount)| ElementalStoichiometricAmount::new(symbol, amount)
-            .expect("static mDAP elemental formula is valid"))
-        .collect();
-    let composition = ChemicalComposition::new(
-        "ChEBI:57791; PubChem CID 1549101; IUPAC=(2S,6R)-2,6-bis(azaniumyl)heptanedioate; formula=C7H14N2O4; formal_charge=0; InChIKey=GMKMEZVLHJARHF-SYDPRGILSA-N; species=meso-2,6-diaminopimelic-acid-dizwitterion",
-        Some(elemental_stoichiometry),
-    ).expect("static mDAP chemical identity is valid");
-    let material = MaterialDefinition::new(
-        MaterialDefinitionId::new("material:chebi-57791-meso-dap-dizwitterion")
-            .expect("static mDAP material ID is valid"),
-        1,
-        "meso-2,6-diaminopimelate dizwitterion",
-    ).expect("static mDAP material definition is valid")
-        .with_composition(MaterialComposition::ChemicallyDefined(composition));
-    MesoDapChemicalSpecies {
-        material,
-        chebi_id: "57791",
-        pubchem_cid: "1549101",
-        formula: "C7H14N2O4",
-        formal_charge: 0,
-    }
-}
-
-/// Extend a run-pinned production catalog with the exact mDAP species.
-/// The caller supplies the new catalog version; existing catalogs are not
-/// mutated and duplicate identities are rejected.
-pub fn extend_material_catalog_with_meso_dap(
-    base: &MaterialCatalog,
-    combined_version: CatalogVersionId,
-) -> Result<MaterialCatalog, MaterialCatalogError> {
-    let mut definitions = base.definitions().to_vec();
-    definitions.push(meso_dap_chemical_species().material);
-    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
-}
-
-#[cfg(test)]
-mod meso_dap_tests {
     use super::*;
-
-    #[test]
-    fn candidate_meso_dap_species_pins_stereochemistry_formula_and_charge() {
-        let species = meso_dap_chemical_species();
-        assert_eq!(species.chebi_id(), "57791");
-        assert_eq!(species.pubchem_cid(), "1549101");
-        assert_eq!(species.formula(), "C7H14N2O4");
-        assert_eq!(species.formal_charge(), 0);
-        assert_eq!(species.material().id().as_str(), "material:chebi-57791-meso-dap-dizwitterion");
-        assert_eq!(species.material().version(), 1);
-        let Some(MaterialComposition::ChemicallyDefined(composition)) =
-            species.material().composition() else {
-                panic!("mDAP must have a chemically defined identity");
-            };
-        assert!(composition.identity().contains("(2S,6R)"));
-        assert!(composition.identity().contains("dizwitterion"));
-        assert!(composition.identity().contains("GMKMEZVLHJARHF-SYDPRGILSA-N"));
-        assert_eq!(
-            composition.elemental_stoichiometry().unwrap().len(),
-            4,
-        );
-    }
-
-    #[test]
-    fn meso_dap_catalog_extension_is_explicit_versioned_and_non_mutating() {
-        let base = glm_material_catalog().unwrap();
-        let combined = extend_material_catalog_with_meso_dap(
-            &base,
-            CatalogVersionId::new("catalog:glm-mdap-v1").unwrap(),
-        ).unwrap();
-        assert_eq!(base.definitions().len(), 12);
-        assert_eq!(combined.definitions().len(), 13);
-        assert!(combined.resolve_definition(
-            &MaterialDefinitionId::new("material:chebi-57791-meso-dap-dizwitterion").unwrap(),
-            1,
-        ).is_some());
-        assert!(combined.resolve_definition(
-            &MaterialDefinitionId::new("material:chebi-57791-meso-dap-dizwitterion").unwrap(),
-            2,
-        ).is_none());
-    }
-
-    #[test]
-    fn meso_dap_catalog_extension_rejects_duplicate_exact_identity() {
-        let mdap = meso_dap_chemical_species().material;
-        let base = MaterialCatalog::new(
-            CatalogVersionId::new("catalog:base-with-mdap").unwrap(),
-            vec![mdap],
-            Vec::new(),
-        ).unwrap();
-        assert!(matches!(
-            extend_material_catalog_with_meso_dap(
+    
+        #[test]
+        fn candidate_meso_dap_species_pins_stereochemistry_formula_and_charge() {
+            let species = meso_dap_chemical_species();
+            assert_eq!(species.chebi_id(), "57791");
+            assert_eq!(species.pubchem_cid(), "1549101");
+            assert_eq!(species.formula(), "C7H14N2O4");
+            assert_eq!(species.formal_charge(), 0);
+            assert_eq!(species.material().id().as_str(), "material:chebi-57791-meso-dap-dizwitterion");
+            assert_eq!(species.material().version(), 1);
+            let Some(MaterialComposition::ChemicallyDefined(composition)) =
+                species.material().composition() else {
+                    panic!("mDAP must have a chemically defined identity");
+                };
+            assert!(composition.identity().contains("(2S,6R)"));
+            assert!(composition.identity().contains("dizwitterion"));
+            assert!(composition.identity().contains("GMKMEZVLHJARHF-SYDPRGILSA-N"));
+            assert_eq!(
+                composition.elemental_stoichiometry().unwrap().len(),
+                4,
+            );
+        }
+    
+        #[test]
+        fn meso_dap_catalog_extension_is_explicit_versioned_and_non_mutating() {
+            let base = glm_material_catalog().unwrap();
+            let combined = extend_material_catalog_with_meso_dap(
                 &base,
-                CatalogVersionId::new("catalog:duplicate-mdap").unwrap(),
-            ),
-            Err(MaterialCatalogError::DuplicateDefinition { .. }),
-        ));
-    }
+                CatalogVersionId::new("catalog:glm-mdap-v1").unwrap(),
+            ).unwrap();
+            assert_eq!(base.definitions().len(), 12);
+            assert_eq!(combined.definitions().len(), 13);
+            assert!(combined.resolve_definition(
+                &MaterialDefinitionId::new("material:chebi-57791-meso-dap-dizwitterion").unwrap(),
+                1,
+            ).is_some());
+            assert!(combined.resolve_definition(
+                &MaterialDefinitionId::new("material:chebi-57791-meso-dap-dizwitterion").unwrap(),
+                2,
+            ).is_none());
+        }
+    
+        #[test]
+        fn meso_dap_catalog_extension_rejects_duplicate_exact_identity() {
+            let mdap = meso_dap_chemical_species().material;
+            let base = MaterialCatalog::new(
+                CatalogVersionId::new("catalog:base-with-mdap").unwrap(),
+                vec![mdap],
+                Vec::new(),
+            ).unwrap();
+            assert!(matches!(
+                extend_material_catalog_with_meso_dap(
+                    &base,
+                    CatalogVersionId::new("catalog:duplicate-mdap").unwrap(),
+                ),
+                Err(MaterialCatalogError::DuplicateDefinition { .. }),
+            ));
+        }
 }
