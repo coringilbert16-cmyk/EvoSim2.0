@@ -185,6 +185,84 @@ pub fn extend_material_catalog_with_meso_dap(
     MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
 }
 
+
+/// Exact ChEBI participant identities for the first common-spine reaction,
+/// aspartate kinase (LysC / RHEA:23776). These are canonical curated reaction
+/// species, not a claim about the full pH-dependent distribution in the cell.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DapCommonSpineChemicalSpecies {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl DapCommonSpineChemicalSpecies {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+fn dap_common_spine_species(
+    material_id: &'static str,
+    display_name: &'static str,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+    elements: &[(&'static str, f64)],
+) -> DapCommonSpineChemicalSpecies {
+    let elemental_stoichiometry = elements.iter()
+        .map(|(symbol, amount)| ElementalStoichiometricAmount::new(*symbol, *amount)
+            .expect("static DAP common-spine elemental formula is valid"))
+        .collect();
+    let identity = format!(
+        "ChEBI:{chebi_id}; formula={formula}; formal_charge={formal_charge}"
+    );
+    let composition = ChemicalComposition::new(identity, Some(elemental_stoichiometry))
+        .expect("static DAP common-spine chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new(material_id).expect("static material ID is valid"),
+        1,
+        display_name,
+    ).expect("static material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    DapCommonSpineChemicalSpecies { material, chebi_id, formula, formal_charge }
+}
+
+/// Exact participant set for LysC: L-aspartate + ATP → 4-phospho-L-aspartate + ADP.
+/// Species and formula/charge values follow RHEA:23776.
+pub fn dap_lys_c_chemical_species() -> Vec<DapCommonSpineChemicalSpecies> {
+    vec![
+        dap_common_spine_species(
+            "material:chebi-29991-l-aspartate", "L-aspartate", "29991", "C4H6NO4", -1,
+            &[("C",4.0),("H",6.0),("N",1.0),("O",4.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-30616-atp", "ATP", "30616", "C10H12N5O13P3", -4,
+            &[("C",10.0),("H",12.0),("N",5.0),("O",13.0),("P",3.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-57535-4-phospho-l-aspartate", "4-phospho-L-aspartate", "57535", "C4H6NO7P", -2,
+            &[("C",4.0),("H",6.0),("N",1.0),("O",7.0),("P",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-456216-adp", "ADP", "456216", "C10H12N5O10P2", -3,
+            &[("C",10.0),("H",12.0),("N",5.0),("O",10.0),("P",2.0)],
+        ),
+    ]
+}
+
+/// Extend an existing run-pinned catalog with exact LysC participants.
+pub fn extend_material_catalog_with_dap_lys_c(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.extend(dap_lys_c_chemical_species().into_iter().map(|species| species.material));
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -323,4 +401,57 @@ mod tests {
                 Err(MaterialCatalogError::DuplicateDefinition { .. }),
             ));
         }
+    #[test]
+    fn lys_c_participants_pin_exact_chemical_identity_and_balanced_formula() {
+        let species = dap_lys_c_chemical_species();
+        assert_eq!(species.len(), 4);
+        let by_chebi = |id: &str| species.iter().find(|entry| entry.chebi_id() == id).unwrap();
+        assert_eq!(by_chebi("29991").formal_charge(), -1);
+        assert_eq!(by_chebi("30616").formal_charge(), -4);
+        assert_eq!(by_chebi("57535").formal_charge(), -2);
+        assert_eq!(by_chebi("456216").formal_charge(), -3);
+        assert_eq!(by_chebi("29991").formula(), "C4H6NO4");
+        assert_eq!(by_chebi("30616").formula(), "C10H12N5O13P3");
+        assert_eq!(by_chebi("57535").formula(), "C4H6NO7P");
+        assert_eq!(by_chebi("456216").formula(), "C10H12N5O10P2");
+        for entry in &species {
+            assert_eq!(entry.material().version(), 1);
+            let Some(MaterialComposition::ChemicallyDefined(composition)) =
+                entry.material().composition() else {
+                    panic!("LysC participants must have chemically defined identities");
+                };
+            assert!(composition.identity().contains(&format!("ChEBI:{}", entry.chebi_id())));
+            assert!(composition.identity().contains(&format!("formula={}", entry.formula())));
+            assert!(composition.identity().contains(&format!("formal_charge={}", entry.formal_charge())));
+        }
+    }
+
+    #[test]
+    fn lys_c_catalog_extension_is_versioned_non_mutating_and_rejects_duplicates() {
+        let base = glm_material_catalog().unwrap();
+        let combined = extend_material_catalog_with_dap_lys_c(
+            &base, CatalogVersionId::new("catalog:glm-dap-lys-c-v1").unwrap(),
+        ).unwrap();
+        assert_eq!(base.definitions().len(), 12);
+        assert_eq!(combined.definitions().len(), 16);
+        assert!(combined.resolve_definition(
+            &MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap(), 1,
+        ).is_some());
+        assert!(combined.resolve_definition(
+            &MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap(), 2,
+        ).is_none());
+
+        let conflict = dap_lys_c_chemical_species().into_iter().next().unwrap().material;
+        let conflicting_base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:base-with-lys-c-conflict").unwrap(),
+            vec![conflict],
+            Vec::new(),
+        ).unwrap();
+        let error = extend_material_catalog_with_dap_lys_c(
+            &conflicting_base, CatalogVersionId::new("catalog:combined-lys-c-conflict").unwrap(),
+        ).unwrap_err();
+        assert!(matches!(error, MaterialCatalogError::DuplicateDefinition { .. }));
+    }
+
+
 }
