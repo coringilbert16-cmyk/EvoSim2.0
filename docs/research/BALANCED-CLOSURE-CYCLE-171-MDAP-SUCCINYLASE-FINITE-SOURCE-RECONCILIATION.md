@@ -179,3 +179,18 @@ Still required before L-aspartate uptake can execute:
 
 - Krempaska, N. et al. (2021), *Spatial microheterogeneity and selective microbial consumption of dissolved free amino acids in an oligomesotrophic lake*, Limnology and Oceanography 66(10):3728–3739. https://doi.org/10.1002/lno.11912
 - Horňák, K. et al. (2016), *High-throughput determination of dissolved free amino acids in unconcentrated freshwater by ion-pairing liquid chromatography and mass spectrometry*, Journal of Chromatography A 1440:85–93. https://doi.org/10.1016/j.chroma.2016.02.045
+
+
+## BCC176 — T0 ATP reserve boundary reconciled to the approved D1/D2 contract
+
+The quantitative reserve must follow the **currently approved operation effects**, not a more detailed glycolysis model that M1 has not selected.
+
+- D1 whole-glucose acquisition has an explicit direct ATP delta of zero.
+- The current D2 abstract homolactic conversion consumes zero ATP and credits the approved net +2 ATP per glucose-equivalent extent. This is the narrow approved MVS boundary, not a complete biochemical glycolysis ledger.
+- Therefore, do not add an assumed gross 2-ATP investment debit to D2 or require T0 ATP to fund that unmodeled debit. BCC99 explicitly leaves the complete D2 biochemical co-input/cofactor/redox boundary open and forbids expanding the abstract net-yield rule into an assumed full biochemical ledger.
+- The initial reserve must cover the maximum cumulative ATP deficit of required operations that actually occur **before the first successful D2 ATP credit**, plus the declared safety margin and positive-reserve gate. Count only explicit, profile-pinned ATP debits and credits in that sequence. An unknown required debit remains a blocker; it is not zero.
+- ATP-consuming operations that can validly occur after D2 has begun producing ATP are budgeted against the same growing finite ATP reserve at their execution time. They do not need to be prepaid at T0 unless the dependency order requires them before the first D2 credit.
+
+This keeps the startup reserve sufficient without arbitrarily inflating it or double-counting ATP investment that is absent from the approved D2 abstraction. If a future profile deliberately replaces the abstract D2 operation with a full biochemical reaction, its gross ATP investment and generation must be separately sourced, balanced and approved before the reserve calculation changes.
+
+References: BCC30 §4; BCC119; BCC123; BCC99 §§3–4. The D1/D2 synthetic integration quantities remain test-only and are not production reserve values.
