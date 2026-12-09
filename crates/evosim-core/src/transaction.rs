@@ -763,7 +763,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, false, false)
     }
 
     /// Internal coordinator entry point reserved for the domain-specific bounded
@@ -777,7 +777,7 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, true, false, false)
     }
 
     /// Internal aggregate-partition publication path. Runtime callers may
@@ -792,7 +792,29 @@ impl<S> VersionedState<S> {
         execution: &mut OperationExecution,
         transaction: Transaction,
     ) -> Result<(), AtomicCommitError> {
-        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true)
+        self.commit_inner(expected_basis, resulting_revision, candidate_value, request, execution, transaction, false, true, false)
+    }
+
+    /// Internal aggregate-chemistry publication path. The domain staging
+    /// layer must validate and materialize every correlated sibling output
+    /// before it can submit the matching proof-bound transaction record here.
+    pub(crate) fn commit_aggregate_chemical_effect(
+        &mut self,
+        expected_basis: &SnapshotId,
+        resulting_revision: SnapshotId,
+        candidate_value: S,
+        request: &mut OperationRequest,
+        execution: &mut OperationExecution,
+        transaction: Transaction,
+        expected_record: &AggregateChemicalEffectRecord,
+    ) -> Result<(), AtomicCommitError> {
+        if !transaction.matches_aggregate_chemical_effect(expected_record) {
+            return Err(AtomicCommitError::AggregateChemicalEffectRecordMismatch);
+        }
+        self.commit_inner(
+            expected_basis, resulting_revision, candidate_value, request, execution,
+            transaction, false, false, true,
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -806,6 +828,7 @@ impl<S> VersionedState<S> {
         transaction: Transaction,
         allow_bounded_pool_transfer: bool,
         allow_aggregate_partition: bool,
+        allow_aggregate_chemical_effect: bool,
     ) -> Result<(), AtomicCommitError> {
         if let Some(record) = transaction.aggregate_partition() {
             if record.definition_id() != transaction.definition_id().as_str()
@@ -819,6 +842,16 @@ impl<S> VersionedState<S> {
         }
         if transaction.bounded_pool_transfer().is_some() && !allow_bounded_pool_transfer {
             return Err(AtomicCommitError::SpecializedCommitRequired);
+        }
+        if let Some(record) = transaction.aggregate_chemical_effect() {
+            if record.definition_id() != transaction.definition_id().as_str()
+                || record.definition_version().to_string() != transaction.definition_version()
+            {
+                return Err(AtomicCommitError::TransactionStateReferenceMismatch);
+            }
+            if !allow_aggregate_chemical_effect {
+                return Err(AtomicCommitError::SpecializedCommitRequired);
+            }
         }
         if expected_basis != &self.revision {
             return Err(AtomicCommitError::StaleStateBasis);
@@ -876,6 +909,7 @@ pub enum AtomicCommitError {
     ExecutionLinkMismatch,
     SpecializedCommitRequired,
     AggregatePartitionRecordMismatch,
+    AggregateChemicalEffectRecordMismatch,
     Transaction(TransactionError),
     RequestOutcome(OperationRequestError),
     ExecutionHistory(OperationExecutionError),
