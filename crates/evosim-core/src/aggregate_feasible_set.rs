@@ -1191,7 +1191,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn exact_profile_authorized_aggregate_effect_stages_to_bounded_r_pool_without_publishing_source() {
+    fn exact_profile_authorized_aggregate_effect_stages_outputs_without_publishing_source()
         let catalog = catalog(vec![
             material_definition("source", "element-e"),
             material_definition("product", "element-e"),
@@ -1280,12 +1280,12 @@ pub(crate) mod tests {
         assert!(candidate.world().patches()[0].material_inventories().is_empty());
         let output_pool = candidate.organisms()[0].materials().resources()
             .pool(InternalResourceType::UsableCarbohydrates).contents();
-        let crate::organism::ResourcePoolContents::Bounded(output_pool) = output_pool else {
-            panic!("aggregate output must retain its bounded composition");
+        let crate::organism::ResourcePoolContents::Present(output_entries) = output_pool else {
+            panic!("point-valued aggregate outputs must materialize as identified inventory");
         };
-        assert_eq!(output_pool.joint_composition().constituents()[0].material_id().as_str(), "product");
-        assert_eq!(mass_value(output_pool.source_total().minimum()), 1.0);
-        assert_eq!(mass_value(output_pool.unresolved_remainder().maximum()), 0.0);
+        assert_eq!(output_entries.len(), 1);
+        assert_eq!(output_entries[0].material_id().as_str(), "product");
+        assert_eq!(mass_value(output_entries[0].quantity()), 1.0);
     }
 
     #[test]
