@@ -1228,7 +1228,7 @@ pub(crate) mod tests {
         assert_eq!(transaction_record.inputs().len(), 1);
         assert_eq!(transaction_record.outputs().len(), 1);
         assert_eq!(transaction_record.source_composition().len(), 1);
-        assert_eq!(transaction_record.derived_output_composition()[0].0, "product");
+        assert_eq!(transaction_record.source_to_output_mapping()[0].output_material_id(), "product");
 
         let profile_id = ProfileId::new("profile:test").unwrap();
         let profile_definition = AggregateChemicalEffectDefinition::new(
