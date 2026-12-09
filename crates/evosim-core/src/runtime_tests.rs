@@ -1561,7 +1561,7 @@
                 1, BoundedMassFraction::new(1.0, 1.0).unwrap(),
             ).unwrap()],
         ).unwrap();
-        let pool = aggregate_pool(composition, &material_catalog, 1.0);
+        let pool = aggregate_pool(composition.clone(), &material_catalog, 1.0);
         let rule = AggregateConstituentTransformation::new(
             reference("source-a"),
             vec![AggregateChemicalYield::new(
@@ -1661,7 +1661,7 @@
         let execution_before = execution.clone();
         assert_eq!(
             state.commit_verified_aggregate_chemical_effect_with_d3_energy(
-                &current, next, &verified, &profile_catalog, 1, &material_catalog,
+                &current, next.clone(), &verified, &profile_catalog, 1, &material_catalog,
                 &OrganismId::new("organism:1").unwrap(), &contract, &gradient,
                 AmountOfSubstanceMol::new(0.5).unwrap(), &mut request, &mut execution, transaction,
             ),
