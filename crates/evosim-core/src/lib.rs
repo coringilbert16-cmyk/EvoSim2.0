@@ -2510,6 +2510,37 @@ mod tests {
         assert_eq!(coproduct_entries.len(), 1);
         assert_eq!(coproduct_entries[0].material_id().as_str(), "coproduct");
         assert_eq!(coproduct_entries[0].quantity(), MaterialQuantity::Mass(MassKg::new(0.6).unwrap()));
+
+        // The runtime retains one shared ledger for both owner pools. A
+        // partial withdrawal changes the exact pool balance and ledger
+        // together; an overdraw leaves the candidate untouched.
+        let mut inventory_candidate = state.runtime_state().value().clone();
+        assert_eq!(inventory_candidate.correlated_output_group_count(), 1);
+        assert_eq!(
+            inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(),
+            0.4,
+        );
+        assert_eq!(
+            inventory_candidate.correlated_output_remaining_mass_kg(0, 1).unwrap(),
+            0.6,
+        );
+        inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.1).unwrap();
+        assert_eq!(
+            inventory_candidate.correlated_output_remaining_mass_kg(0, 0).unwrap(),
+            0.3,
+        );
+        let withdrawn_resources = inventory_candidate.organisms()[0].materials().resources();
+        let ResourcePoolContents::Present(withdrawn_product_entries) = withdrawn_resources
+            .pool(InternalResourceType::UsableCarbohydrates).contents() else {
+            panic!("partial withdrawal should preserve identified product inventory");
+        };
+        assert_eq!(
+            withdrawn_product_entries[0].quantity(),
+            MaterialQuantity::Mass(MassKg::new(0.3).unwrap()),
+        );
+        let before_overdraw = inventory_candidate.clone();
+        assert!(inventory_candidate.stage_correlated_output_withdrawal(0, 0, 0.31).is_err());
+        assert_eq!(inventory_candidate, before_overdraw);
     }
 
     #[test]
