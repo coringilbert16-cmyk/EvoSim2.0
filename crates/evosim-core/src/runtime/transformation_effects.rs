@@ -263,6 +263,18 @@ impl SimulationRuntimeState {
             )?;
         }
 
+        // ATP is staged through its existing organism-owned reserve. This
+        // remains a mol-ATP ledger and is never inferred from physical joules.
+        if let Some(atp) = proposal.atp_effect() {
+            candidate.apply_transformation_atp_effect(
+                atp.owner_ref(),
+                crate::transformation::TransformationAtpEffect::new(
+                    atp.consumed(),
+                    atp.produced(),
+                ),
+            )?;
+        }
+
         // Apply every declared phase-volume effect to the same isolated
         // candidate. A missing ledger, underflow, capacity violation or
         // unresolved effect rejects the entire material + cofactor + volume
