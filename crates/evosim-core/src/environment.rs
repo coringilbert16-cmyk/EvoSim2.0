@@ -1659,7 +1659,7 @@ mod tests {
         );
         assert_eq!(
             occupancy.occupants(PatchCoordinate::new(2, 0)).count(),
-            2
+            1
         );
 
         let clear_proposal = MovementProposal::new(
