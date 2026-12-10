@@ -168,3 +168,22 @@ The current production M1 world therefore does **not** yet contain configured fi
 - demand-derived additional amino-acid sources rather than a universal amino-acid recipe.
 
 These are source-strategy decisions, not finite patch quantities, exact source realizers, or enabled transfers. The D1–D5 integrated acceptance (Issue #66) uses synthetic fixtures and must not be mistaken for a production source profile. The next source-closure pass must add exact identities, finite patch allocations, source provenance and transporter/response evidence only where supported. No concentration or stock is introduced by this addendum.
+
+
+## Glucose source evidence screen — 2026-12-10
+
+The approved initial carbon-source class is glucose, but no numeric M1 glucose field has been selected or implemented. Recent and historical freshwater evidence gives a plausible low-nanomolar dissolved-free-glucose range, while emphasizing rapid turnover and spatial/temporal variability:
+
+- Horňák & Pernthaler (2020), mesotrophic Lake Zurich, sampled epilimnetic water during March–April 2014. Reported dissolved free glucose concentrations varied around 4–10 nM in the study samples, with rapid consumption and release; this is not a high-productivity lake calibration and does not establish a 721-patch field. DOI: https://doi.org/10.1002/lno.11360.
+- Jørgensen & Jensen (1994), freshwater lake-water carbohydrate study using PAD-HPLC, found individual free saccharides typically at 5–50 nM; glucose was among the dominant DFCHO species. Total DFCHO was 67–224 nM. The 5–50 nM range is for individual saccharides, not a glucose-only range. DOI: https://doi.org/10.1111/j.1574-6941.1994.tb00093.x.
+- Meon & Jüttner (1999), shallow eutrophic Lake Au, reported total dissolved aldo-/ketohexoses <1–48 nM (mean 13 nM). The method did not resolve glucose separately from other hexoses; this is an aggregate upper-context observation, not a glucose concentration. DOI: https://doi.org/10.3354/ame016281.
+
+### Finite-stock arithmetic for candidate concentrations
+
+At the approved 1.0 nL aqueous volume per patch, a uniform concentration (C) across 721 patches would imply (n=C\times 1.0\,\mathrm{nL}\times721). For the Lake Zurich 4–10 nM candidate range, this is 4e-18–1e-17 mol per patch and 2.884e-15–7.21e-15 mol total. These are derived candidate totals only; no glucose field is approved or populated.
+
+### Decision boundary
+
+No glucose concentration, hotspot fraction, patch distribution or production stock is selected by this evidence screen. The Lake Zurich observations are mesotrophic, while Lake Au's eutrophic study reports unresolved total hexoses. Do not combine them into a synthetic glucose value or infer that a high-productivity profile should simply use the highest observed value. A future M1 source decision must explicitly choose whether to use a measured mesotrophic reference range, a separately evidenced eutrophic glucose species, or an approved synthetic scenario.
+
+The D1 source-transfer contract remains unchanged: zero direct ATP effect, with the exact non-group-translocating realizer, concentration response and kinetic/capacity evidence still open. A plausible concentration does not establish transporter compatibility or usable carbon flux.
