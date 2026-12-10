@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     body_geometry::{BodyGeometryError, OrganismBodyGeometry},
+    body_footprint::{project_capsule_footprint, BodyFootprintError},
     d3::D3GradientEnergyReserve,
     compartment::{CompartmentTopology, CompartmentTopologyError},
     configuration::{ParameterProvenance, ParameterStatus},
@@ -2494,6 +2495,8 @@ pub enum OrganismStateAggregateError {
     MissingStructureSurfaceState(StructureKind),
     UnknownStructureSurfaceRegion(String),
     InvalidBodyGeometry(BodyGeometryError),
+    BodyGeometryNotAttached,
+    BodyFootprintProjection(BodyFootprintError),
     InvalidStructureState(StructureStateError),
     InvalidMachineryState(FunctionalMachineryError),
     InvalidInformationState(InformationStateError),
@@ -2514,6 +2517,8 @@ impl std::fmt::Display for OrganismStateAggregateError {
             Self::MissingStructureSurfaceState(kind) => write!(f, "profile-required structure {kind:?} has no localized surface state"),
             Self::UnknownStructureSurfaceRegion(region) => write!(f, "structure surface state references region {region} absent from the organism body geometry"),
             Self::InvalidBodyGeometry(error) => write!(f, "organism body geometry is invalid: {error:?}"),
+            Self::BodyGeometryNotAttached => f.write_str("body-to-footprint validation requires attached profile geometry"),
+            Self::BodyFootprintProjection(error) => write!(f, "organism body-to-footprint validation failed: {error}"),
             Self::InvalidStructureState(error) => {
                 write!(f, "organism structure validation failed: {error}")
             }
@@ -2641,6 +2646,46 @@ impl OrganismStateAggregate {
         }
         self.body_geometry = Some(geometry);
         Ok(self)
+    }
+
+    /// Validate the aggregate's explicit environmental footprint against its
+    /// attached analytic body geometry and the supplied finite world.
+    /// This method is pure and never rewrites the stored footprint.
+    pub fn validate_body_footprint(
+        &self,
+        world: &crate::environment::World,
+    ) -> Result<(), OrganismStateAggregateError> {
+        let geometry = self.body_geometry.as_ref()
+            .ok_or(OrganismStateAggregateError::BodyGeometryNotAttached)?;
+        let coordinates = world.patches().iter().map(|patch| patch.coordinate()).collect::<Vec<_>>();
+        let expected = project_capsule_footprint(
+            geometry,
+            self.spatial_state.position(),
+            self.spatial_state.heading(),
+            world.geometry(),
+            &coordinates,
+        ).map_err(OrganismStateAggregateError::BodyFootprintProjection)?;
+        if expected != *self.spatial_state.footprint() {
+            return Err(OrganismStateAggregateError::BodyFootprintProjection(
+                BodyFootprintError::InvalidProjectionGeometry,
+            ));
+        }
+        Ok(())
+    }
+
+    /// Return a replacement aggregate with a new spatial state only when its
+    /// explicit footprint agrees with the body's projection in this world.
+    /// The caller still commits the matching SpatialOccupancy update through
+    /// its existing transaction boundary.
+    pub fn with_validated_spatial_state(
+        &self,
+        spatial_state: crate::environment::OrganismSpatialState,
+        world: &crate::environment::World,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let mut replacement = self.clone();
+        replacement.spatial_state = spatial_state;
+        replacement.validate_body_footprint(world)?;
+        Ok(replacement)
     }
 
     pub fn materials(&self) -> &OrganismMaterialState {
