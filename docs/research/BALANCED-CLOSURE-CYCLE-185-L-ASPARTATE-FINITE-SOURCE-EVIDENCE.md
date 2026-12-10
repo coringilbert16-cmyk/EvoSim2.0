@@ -50,6 +50,18 @@ This is the recommended evidence-backed calibration range, not yet an adopted M1
 
 `d4_source.rs` now exposes `molar_amount_from_nanomolar_concentration`, which converts an explicitly supplied nM concentration and aqueous volume in m³ into absolute moles. Its regression checks the 2, 12 and 18 nM cases for an explicit 1 µL volume and rejects negative/nonfinite concentrations. The 1 µL value is a unit-test fixture only; it is not the selected M1 patch volume and does not seed a production source inventory.
 
+## Recommended geometry candidate — not yet adopted
+
+For a first M1 microenvironment, a useful candidate is centre spacing `d = 100 µm` and effective depth `h = 100 µm`. Under the approved hex formula this gives:
+- Planar patch area: `8.660254 × 10^-9 m²`.
+- Geometric patch volume: `8.660254 × 10^-13 m³ = 0.866025 nL`.
+- At 2 nM L-aspartate: `1.73205 × 10^-18 mol` per full-aqueous patch.
+- At 12–18 nM hotspot concentration: `1.03923 × 10^-17` to `1.55885 × 10^-17 mol` per full-aqueous patch.
+
+This is a scale proposal, not an empirical claim or an approved configuration. It is roughly 50 times the provisional 2 µm cell length in centre spacing and provides about 10^6 provisional cell volumes of aqueous habitat per patch. A 10 µm patch would be more cell-local but contains only about 10^3 aspartate molecules at the 2 nM background; a 1 mm patch is much coarser and contains about 10^9 molecules. The 100 µm candidate is a middle-ground microhabitat scale. Actual aqueous volume will be lower if solids/particles displace water.
+
+The board's EVO-WORLD-001/EVO-CONFIG-001 calibration gate still governs: do not implement this candidate as a default until approved.
+
 ## Remaining gates
 
 1. Pin production M1 patch geometry and aqueous phase volume (not test fixture values).
