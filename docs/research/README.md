@@ -178,3 +178,5 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 - [BCC189 — M1 finite-world topology reconciliation](BALANCED-CLOSURE-CYCLE-189-WORLD-TOPOLOGY-RECONCILIATION.md) — reconciles BCC186 geometry with the still-undecided finite axial-hex patch set; does not infer a 40×40 world or invent hotspot placement.
 - [BCC190 — M1 radius-15 finite hex world approval](BALANCED-CLOSURE-CYCLE-190-M1-RADIUS-15-HEX-WORLD.md) — records the 721-patch axial-hex footprint and its remaining vertical/material-allocation gates.
 - [BCC192 — user-approved synthetic L-aspartate initial field](./BALANCED-CLOSURE-CYCLE-192-USER-APPROVED-SYNTHETIC-L-ASPARTATE-INITIAL-FIELD.md) — 721-patch 2/15 nM concentration assignment and deterministic Rust contract.
+
+- [BCC194 — M1 reference World materialization](BALANCED-CLOSURE-CYCLE-194-M1-REFERENCE-WORLD-MATERIALIZATION.md): constructs the 721-patch engine World with exact-version finite L-aspartate stocks and explicit T0 phase allocations; production catalog/run admission remains open.

@@ -58,3 +58,10 @@ This record closes the scenario choice, not the renderer or runtime implementati
 ## Source
 
 Krempaska, M. et al. (2021). “Spatial microheterogeneity and selective microbial consumption of dissolved free amino acids in an oligomesotrophic lake.” *Limnology and Oceanography*, 66, 3728–3739. https://doi.org/10.1002/lno.11912.
+
+
+## BCC194 implementation update — finite World constructor
+
+The approved field is no longer limited to standalone coordinate/concentration assignments. `crates/evosim-core/src/m1_world.rs` now provides `build_m1_reference_world`, which materializes all 721 assignments into engine `Patch` values and a validated `World`. It writes exact-version finite molar inventories, complete aqueous phase-material allocations, and BCC193 T0 phase-volume ledgers. The constructor requires a supplied catalog definition whose chemical composition identity is CHEBI:29991, along with an explicit version, world ID/origin, boundary and environmental conditions.
+
+This is a constructor and fixture-tested integration layer, not proof that a production material catalog contains the required entry or that a configured simulation run has been admitted. Versioned EnvironmentConfiguration metadata/provenance and run-pinned catalog validation remain open.

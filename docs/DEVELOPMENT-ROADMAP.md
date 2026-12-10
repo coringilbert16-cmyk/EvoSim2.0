@@ -1997,3 +1997,10 @@ The Rust core now contains `m1_initial_field`, which deterministically generates
 ## M1 reference geometry standard — 2026-12-10
 
 The first M1 reference profile now uses 100 µm world-uniform patch depth and 1.0 nL geometric capacity per patch. For regular pointy-top hexes this fixes patch area at 10,000 µm² and derives centre spacing as 107.4569931823542 µm. The radius-15 disk remains 721 patches; total geometric capacity and T0 aqueous volume are 721 nL. BCC192's L-aspartate concentrations and spatial assignments are unchanged, while finite stocks are recalculated to 2.0e-18 mol per 2 nM background patch and 1.5e-17 mol per 15 nM hotspot patch; total field inventory is 2.196e-15 mol. This supersedes the former 100 µm centre spacing / 0.8660254 nL geometry. Runtime world seeding, exact material catalog pin, environmental conditions, renderer/map and patch export remain outstanding.
+
+
+## M1 finite reference World materialization — BCC194 (2026-12-10)
+
+The approved BCC192 L-aspartate field is now materialized by an engine API, `build_m1_reference_world`, into an actual finite `World`: 721 patches, exact-version patch inventories, reconciled aqueous phase allocations, and explicit T0 phase-volume ledgers using BCC193 geometry. The builder derives absolute molar stocks from each concentration and the geometry's own patch volume. It requires explicit world identity, origin, boundary, environmental conditions, exact material ID/version, and an immutable catalog. The exact catalog definition must carry chemical identity CHEBI:29991. No default conditions or latest-version fallback are supplied.
+
+The new in-memory test fixture validates construction and rejection behavior, but is not a production catalog entry. Remaining: admit the exact aspartate definition/version to the run-pinned production catalog; construct and validate the versioned EnvironmentConfiguration with full patch metadata/provenance; decide production environmental conditions and boundary; generate map/export; close remaining D6 budgets; continue D6–D8 and M1 viability.
