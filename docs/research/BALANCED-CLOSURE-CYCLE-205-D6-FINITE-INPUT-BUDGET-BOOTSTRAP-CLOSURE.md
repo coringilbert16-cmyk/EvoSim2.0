@@ -68,7 +68,7 @@ Consequently, the route can be expressed symbolically, but the source budget can
 
 ## 5. Closure sequence
 
-1. Complete Issue #94's compact authoritative envelope-to-structure geometry and wall coverage/quantity-basis contract. Preserve the approved capsule; do not infer wall mass from body area.
+1. Complete Issue #94's aggregate-level geometry/footprint binding regressions and snapshot/restore round-trip acceptance. The profile-pinned capsule geometry, 2D hex-footprint projection, movement-pose projection and structure-region ID cross-check already exist in `body_geometry.rs`, `body_footprint.rs` and `OrganismStateAggregate`; do not reimplement them. Preserve the approved capsule and do not infer wall mass from body area.
 2. Define the first production damage operation's exact region/material/quantity effect and ensure it is causally recorded by the regional structure transaction contract. Keep fixture quantities test-only.
 3. Derive the exact regional repair deficit from that damage record; this is the target vector for D6 and D7, not a guessed maintenance rate.
 4. Close the first-profile D6 common spine in order: LysC → Asd → DapA → DapB, with finite substrate, ATP/redox and coproduct ownership. Then close DapD → DapC/selected aminotransferase → DapE → DapF.
