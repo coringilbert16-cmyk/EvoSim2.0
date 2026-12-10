@@ -1,0 +1,86 @@
+# BCC201 — M1 nanomolar L-aspartate transporter compatibility audit
+
+**Date:** 2026-12-10  
+**Status:** Nanomolar-affinity candidate identified; no profile-compatible execution-ready transporter established  
+**Scope:** Compare the strongest newly found candidate against the approved M1 environment and first-profile decisions. This is an evidence audit, not a transporter selection or model change.
+
+## 1. M1 constraints that a transporter must satisfy
+
+- External L-aspartate remains the approved finite field: 2 nM background and 15 nM hotspot patches.
+- Temperature is 20 °C, pH 7.2, pressure 101.325 kPa.
+- The world is finite and closed. No hidden replenishment or intracellular stock is introduced.
+- The first profile is a generalized prokaryotic configuration with mDAP-based peptidoglycan chemistry. BCC145 explicitly does not select a named species or a particular envelope architecture.
+- BCC130 selects an L. lactis-supported GlnPQ-like uptake direction for glutamine/glutamate source strategy, but does not select L. lactis as the organism species or establish AcaP as a founder capability.
+- No external or intracellular sodium concentration/gradient has been approved as part of the initial M1 environment. A pH value does not imply a sodium motive force.
+
+## 2. Strongest concentration match: GltPh from Pyrococcus horikoshii
+
+Ryan, Compton and Mindell (2009) characterized purified GltPh reconstituted into liposomes. Under an inward Na+ gradient, the initial L-aspartate uptake rate followed a fitted response with:
+- apparent Km = 120 ± 30 nM;
+- Vmax = 3.7 ± 0.3 nmol mg protein−1 min−1;
+- Hill coefficient = 1.0 ± 0.1.
+
+The study identifies GltPh as highly selective for aspartate and shows transport coupled to at least two Na+ ions per aspartate. H+ and K+ are not coupled to the transport step. The assay used 100 mM external NaCl, an inwardly directed Na+ gradient, pH 7.5, and 30 °C for the principal transport conditions. In separate sodium-dependence measurements, the apparent Na+ Km was 2.2 ± 0.5 mM at 30 °C (and 3.4 ± 0.4 mM at 40 °C); these are sodium-response measurements, not aspartate Km values. (Ryan et al., 2009, JBC 284:17540–17548, DOI 10.1074/jbc.M109.005926; PMCID PMC2719393: https://pmc.ncbi.nlm.nih.gov/articles/PMC2719393/)
+
+This is the first direct transporter kinetic evidence found in this audit whose apparent Km is in the same nanomolar order as the M1 field. Under the reported assay conditions, the fitted Michaelis-Menten fraction of Vmax would be approximately:
+- 1.6% at 2 nM (using Km 120 nM);
+- 11.1% at 15 nM (using Km 120 nM).
+
+These fractions are arithmetic illustrations of the published fitted curve, not predicted M1 uptake rates. They cannot be converted into a founder flux without transporter abundance, compatible membrane context, actual ion gradients, and temperature-specific capacity.
+
+### Why GltPh is not yet M1-compatible
+
+1. **Ion gradient not established.** GltPh requires an inward Na+ gradient and couples at least two Na+ ions to each aspartate. The experiment's external 100 mM NaCl is not a universal environmental requirement, but it is the tested condition; neither external sodium concentration nor an intracellular sodium gradient exists in the approved M1 initial conditions. Adding sodium or a sodium-pumping mechanism would be a separate model decision and would require finite ion accounting.
+2. **Temperature mismatch.** The source organism, *Pyrococcus horikoshii*, is a hyperthermophilic archaeon with a physiological temperature above 90 °C. The paper reports minimal GltPh uptake at the low end of its measured 0–40 °C range, with activity rising roughly linearly between 20 and 40 °C and Q10 ≈ 3.7. Its 120 nM Km and Vmax were measured under the principal 30 °C assay conditions, not demonstrated as an execution-ready 20 °C M1 response law.
+3. **Profile/lineage mismatch.** The first M1 profile is intentionally not assigned to *P. horikoshii*. BCC145 selects mDAP-based PG chemistry but explicitly does not choose a named organism. A transporter from a hyperthermophilic archaeon cannot be silently inserted into the current generic prokaryotic founder profile.
+4. **Membrane context and abundance unresolved.** The paper used purified protein reconstituted into artificial liposomes. It does not establish the amount, localization, expression, membrane compatibility, or in-cell capacity of GltPh in the M1 founder.
+5. **Transport energy route unresolved.** At least two Na+ ions enter per aspartate. The M1 founder would need a finite, explicit source of the sodium electrochemical gradient and a mechanism/cost to maintain it. No ATP-per-extent coefficient or pump capability is provided by the aspartate transporter study.
+
+**Disposition:** GltPh is a useful nanomolar-kinetics research reference, not an approved M1 realizer. Do not add it to the M1 profile, enable D4 uptake, or infer sodium/ATP costs from the substrate Km.
+
+## 3. Additional mesophilic lead to investigate: Streptomyces hydrogenans system I
+
+Ring et al. (1977) reported two saturable L-aspartate transport components in *Streptomyces hydrogenans* at pH 6.5. Their system I is described as high-affinity and prefers anionic L-aspartate/L-glutamate; uptake against a concentration gradient is inhibited by proton conductors. This is potentially more relevant to a mesophilic bacterial profile than hyperthermophilic GltPh and may fit the broad PMF-driven transport direction used elsewhere in M1. However, the accessible abstract does not expose the system-I aspartate Km/Vmax, the transporter gene/protein identity is not pinned, and no exact strain, 20 °C kinetics, or expression/capacity data are available. The pH optimum reported is 6.5, not the M1 pH 7.2. Treat it as a research lead only; do not infer a nanomolar Km from the term “high-affinity.”
+
+Evidence: Ring et al. (1977), *Journal of General Microbiology* 103:307–317, DOI 10.1099/00221287-103-2-307; https://pubmed.ncbi.nlm.nih.gov/23409/ and https://www.microbiologyresearch.org/content/journal/micro/10.1099/00221287-103-2-307.
+
+A separate 1983 *S. hydrogenans* study reports a high-affinity glutamate transport carrier (apparent Km 0.081 μM) and L-aspartate as a competitive inhibitor (Ki 0.164 μM). That is evidence of high-affinity interaction with aspartate, not proof that the glutamate carrier transports aspartate. It must not be used as an L-aspartate transport Km. See DOI 10.1515/znc-1983-7-820.
+
+## 4. Other candidates and why they do not close the gate
+
+| Candidate | Organism / evidence | Reported L-aspartate result | M1 assessment |
+|---|---|---|---|
+| AcaP (YlcA) | *Lactococcus lactis*; whole-cell uptake and deletion evidence | Uptake assay at 2.2 μM; no execution-ready Km/response law at 2–15 nM | More relevant to the selected lactic-acid-bacteria source strategy, but insufficient concentration-range kinetics |
+| GltT | *Bacillus subtilis*; whole-cell uptake | Km 41 ± 9 μM; kinetic series 2–100 μM | Mesophilic bacterial precedent, but far too low affinity for the M1 nM field |
+| YveA | *Bacillus subtilis*; whole-cell uptake | Apparent Km 25 ± 3 μM; assay at 20 μM | Proton-motive-force driven; concentration mismatch remains large |
+| AatJ/AatJQMP | *Pseudomonas putida*; binding protein and ABC uptake system | AatJ affinity constant about 1.5 μM for L-aspartate | Gram-negative periplasmic/ABC architecture and micromolar binding; not selected for M1 |
+| GltIJKL | *Escherichia coli* K-12; glutamate/aspartate ABC importer | GltI binding protein Kd 1.2 μM for aspartate in the classic binding study | Binding affinity is not a transport Km; micromolar affinity and Gram-negative periplasmic context do not close M1 |
+| DcuA | *Escherichia coli* | Km 43.3 μM | Much too low affinity; alternative dicarboxylate/nitrogen shuttle context |
+| *Streptomyces hydrogenans* system I | Mesophilic actinomycete; historical whole-cell kinetics | Described as high-affinity anionic L-aspartate uptake at pH 6.5; numerical Km/Vmax not exposed in accessible abstract | Worth retrieving/identifying, but cannot be assumed nanomolar or assigned to a molecular realizer yet |
+
+Sources:
+- AcaP: Trip et al. (2013), J Bacteriol, DOI 10.1128/JB.01948-12; https://pmc.ncbi.nlm.nih.gov/articles/PMC3553839/
+- GltT: Klewing et al. (2015), Appl Environ Microbiol, DOI 10.1128/AEM.02797-14; https://pmc.ncbi.nlm.nih.gov/articles/PMC4272716/
+- YveA: Lorca et al. (2003), J Bacteriol, DOI 10.1128/JB.185.10.3218-3222.2003; https://pmc.ncbi.nlm.nih.gov/articles/PMC154055/
+- AatJ: AatJ/AatJQMP characterization in *Pseudomonas putida* KT2440, summarized in https://pmc.ncbi.nlm.nih.gov/articles/PMC7962211/
+- GltI: Willis and Furlong (1975), J Biol Chem 250:2574–2580, PMID 1091635; https://pubmed.ncbi.nlm.nih.gov/1091635/
+- DcuA: https://onlinelibrary.wiley.com/doi/10.1111/mmi.14074
+
+Binding Kd, transport Km, and whole-cell initial-rate measurements are distinct observables. They must not be treated as interchangeable. In particular, the GltI binding-protein Kd is not an ABC transporter's measured whole-cell uptake Km.
+
+## 5. Decision
+
+**No transporter is currently approved for M1 L-aspartate uptake.** GltPh is the strongest concentration-range lead but fails the current profile/environment compatibility gate. AcaP remains the more relevant lineage lead but lacks kinetic evidence at the M1 nM range.
+
+Keep the 2 nM / 15 nM field, 20 °C, pH 7.2 and closed-world boundary unchanged. Keep D4 acquisition disabled for this substrate. The engine may continue to calculate finite source matches and unmet demand, but the founder must not acquire L-aspartate until a profile-owned transporter capability is evidence-complete.
+
+## 6. Next evidence task
+
+The highest-value next research increment is not to tune a rate. It is to find either:
+1. a transporter already compatible with a mesophilic, mDAP-bearing prokaryotic profile and measured at 2–15 nM L-aspartate (including retrieval and molecular identification of the *S. hydrogenans* system-I lead); or
+2. an experimentally characterized high-affinity transporter that can be explicitly selected as part of a revised named-founder profile, with measured activity at 20 °C and a fully specified finite sodium/PMF/ATP maintenance route.
+
+If neither exists, preserve the scientifically honest outcome: environmental L-aspartate is present but inaccessible to this founder at T0. The source inventory remains finite and visible; no artificial uptake is granted.
+
+
+**Retrieval limitation:** The publisher and PubMed records expose the 1977 *S. hydrogenans* abstract and bibliographic details, but the full numerical system-I aspartate kinetic table was not accessible in this review. No value is reconstructed from figures or inferred from the qualitative “high-affinity” label. This remains a concrete literature-retrieval task before the lead can be evaluated quantitatively.

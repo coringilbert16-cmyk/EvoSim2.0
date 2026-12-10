@@ -2088,7 +2088,7 @@ The geometry/field materialization layer is therefore implemented and testable, 
 **Implementation status update:** BCC194 is merged via PR #80 at `dbd988f4b01982581372e7c0d5e572186fb24619`; exact-head CI run 48591338549 passed Rust formatting, Clippy, all workspace tests and GUI typecheck/build. No separate post-merge push run had appeared at update time. The decision remains open only for production catalog admission and complete environment/run configuration, not for the finite World-construction API.
 
 
-**M1 configuration progress (2026-12-10):** PR #83 is merged at `fe80ac1b9bced86c0f4bf1c88808685185c62417`; exact-head CI #48596543296 passed. It adds a builder for a complete versioned M1 environment configuration using caller-supplied exact catalog/material pins, with per-patch provenance and run/catalog validation. PR #82 closed-boundary enforcement is also merged and CI passed. PR #84 adds the canonical material catalog and end-to-end integration regression; its CI is pending.
+**M1 configuration progress (2026-12-10):** PR #83 is merged at `fe80ac1b9bced86c0f4bf1c88808685185c62417`; exact-head CI #48596543296 passed. It adds a builder for a complete versioned M1 environment configuration using caller-supplied exact catalog/material pins, with per-patch provenance and run/catalog validation. PR #82 closed-boundary enforcement is also merged and CI passed. PR #84 merged at `3c368860271914421aaa1493d2e1ca58cf1e393b`; exact-head CI #48599420969 and post-merge CI #48599579648 passed. PR #85 (BCC200 uptake evidence audit) also merged; exact-head CI #48600264549 and post-merge CI #48600402854 passed.
 
 
 ## BCC198 — M1 reference material catalog
@@ -2103,3 +2103,10 @@ PR #84 merged at `3c368860271914421aaa1493d2e1ca58cf1e393b`; exact-head CI #4859
 ## BCC200 — L-aspartate D4 uptake evidence gate
 
 AcaP (YlcA) is a direct L-aspartate uptake candidate in *Lactococcus lactis*, but published uptake evidence is at 2.2 μM, approximately 147× above the M1 hotspot concentration and 1,100× above the background concentration. No execution-ready AcaP response law at M1 nanomolar concentrations is established. Do not enable D4 acquisition or invent kinetics. Keep the approved field unchanged while searching for compatible nanomolar uptake evidence. See `docs/research/BALANCED-CLOSURE-CYCLE-200-M1-ASPARTATE-D4-UPTAKE-EVIDENCE-GATE.md`.
+
+## BCC201 — Nanomolar transporter compatibility audit (2026-12-10)
+
+A new candidate, archaeal GltPh from *Pyrococcus horikoshii*, has a published apparent L-aspartate transport Km of 120 ± 30 nM and Vmax 3.7 ± 0.3 nmol mg protein−1 min−1. This is the first direct kinetic curve found in the M1 concentration order. It is **not** an M1-approved transporter: the assay requires an inward Na+ gradient (at least two Na+ cotransported), used 100 mM external NaCl and 30 °C, while M1 is 20 °C with no Na+ concentration/gradient or sodium-maintenance machinery specified. The source organism is a hyperthermophilic archaeon, and the first M1 profile deliberately has no selected named species. The paper reports minimal uptake at the low end of 0–40 °C and Q10 ≈ 3.7 between 20 and 40 °C. Keep D4 uptake disabled and the approved field unchanged. See BCC201.
+
+
+**BCC201 refinement:** GltPh is not the only research lead. Ring et al. (1977) describe a high-affinity, proton-conductor-sensitive L-aspartate uptake component (system I) in *Streptomyces hydrogenans* at pH 6.5. The accessible abstract does not provide its aspartate Km/Vmax or molecular transporter identity, so it cannot yet be considered a nanomolar transporter or an execution-ready capability. A separate 1983 paper's 0.081 μM value is for glutamate transport, with aspartate only reported as a competitive inhibitor (Ki 0.164 μM); it is not an aspartate transport Km. This is a more relevant mesophilic lead to investigate, not a basis to enable D4. See BCC201.
