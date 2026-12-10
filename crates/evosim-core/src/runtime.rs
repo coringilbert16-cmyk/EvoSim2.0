@@ -383,6 +383,7 @@ pub enum BoundedPoolPartitionCommitError {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TransformationCommitError {
     RequestDefinitionMismatch,
+    RegionalStructureTransactionRecordMismatch,
     D3ContractNotExecutionReady,
     D3DefinitionMismatch,
     Candidate(RuntimeStateError),
@@ -393,6 +394,7 @@ impl fmt::Display for TransformationCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::RequestDefinitionMismatch => f.write_str("operation request, proposal and transformation definition identities do not match"),
+            Self::RegionalStructureTransactionRecordMismatch => f.write_str("AUD-089 transaction regional structure effect record does not exactly match the transformation proposal"),
             Self::D3ContractNotExecutionReady => f.write_str("D3 commit requires an execution-ready evidence contract scoped to the transformation profile"),
             Self::D3DefinitionMismatch => f.write_str("D3 commit requires paired profile-pinned lactate/proton transfers to one local aqueous phase and a declared energy/organism commit scope"),
             Self::Candidate(error) => write!(f, "transformation candidate staging failed: {error}"),
