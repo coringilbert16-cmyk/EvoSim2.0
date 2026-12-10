@@ -282,3 +282,10 @@ The glucose-6-phosphate product reuses the exact identity already registered for
 Evidence:
 - RHEA:17825, glucokinase reaction and exact participant identities: https://www.rhea-db.org/rhea/17825
 - ChEBI:4167, D-glucose: https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:4167
+
+
+## BCC182 — mDAP succinylase participant identities
+
+The first-profile mDAP branch now has exact version-1 ChEBI participant definitions for the DapD–DapF succinylase steps in `crates/evosim-core/src/pg_chemistry.rs`. The new species are succinyl-CoA (CHEBI:57292), N-succinyl-2-amino-6-oxoheptanedioate (CHEBI:15685), 2-oxoglutarate (CHEBI:16810), N-succinyl-LL-DAP (CHEBI:58087), LL-DAP (CHEBI:57609), and succinate (CHEBI:30031). Existing THDPA (CHEBI:16845), CoA (CHEBI:57287), water (CHEBI:15377), L-glutamate (CHEBI:29985), and meso-DAP (CHEBI:57791) are reused.
+
+Formula and formal-charge regression tests cover DapD (RHEA:17325), DapC (RHEA:11960, with the route operating in the reverse direction of the Rhea master equation), DapE (RHEA:22608), and DapF (RHEA:15393). This is reaction participant identity/balance closure only. It does not make the pathway executable or establish finite sources, enzyme machinery, PLP/metal catalytic support, kinetics, pH distribution or runtime flux.
