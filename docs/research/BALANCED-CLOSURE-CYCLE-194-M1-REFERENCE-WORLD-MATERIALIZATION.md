@@ -26,7 +26,7 @@ The per-patch molar inventory is calculated from the field concentration and the
 
 ## Explicit catalog and environmental gates
 
-The constructor requires the caller to supply world identity, origin, boundary condition, material catalog, material ID, and material version. The approved initial-MVS environmental conditions are applied uniformly to all 721 patches: 20 °C (293.15 K), pH 7.2, and 101.325 kPa (101325 Pa). The finite-world boundary remains explicitly supplied as `Closed` by the M1 initialization call; no catalog or material-version default is selected.
+The constructor requires the caller to supply world identity, origin, boundary condition, material catalog, material ID, and material version. The approved initial-MVS environmental conditions are applied uniformly to all 721 patches: 20 °C (293.15 K), pH 7.2, and 101.325 kPa (101325 Pa). The M1 constructor applies `BoundaryCondition::Closed` directly; no catalog or material-version default is selected.
 
 The exact material definition must resolve in the supplied immutable catalog at the supplied version and carry chemically defined identity `CHEBI:29991`. No latest-version fallback is allowed. The ChEBI identity is a chemical identity gate; it does not imply uptake capability or biochemical usability.
 
@@ -71,3 +71,6 @@ PR #80 merged into `implementation/step-0-foundation` at `dbd988f4b01982581372e7
 ## BCC195 implementation and merge
 
 PR #81 merged into `implementation/step-0-foundation` at `9cb7438108a65ce6db83998488fc25b9eb7c6b5e`. Exact-head CI run [48595135746](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48595135746) passed Rust formatting, Clippy, all workspace tests, and GUI typecheck/build. A separate post-merge push run had not appeared at the time of this update. The production material catalog/version and fully validated `EnvironmentConfiguration`/run pin remain open.
+
+
+**Closed-boundary enforcement follow-up:** the M1 constructor now applies the approved `Closed` boundary internally rather than requiring a caller to supply it. A regression test asserts the resulting `World` boundary. This closes the last user-approved initial-MVS environment selection at the World layer; it does not close the production catalog or full configuration/run gates.

@@ -87,7 +87,6 @@ impl std::error::Error for M1ReferenceWorldError {}
 pub fn build_m1_reference_world(
     world_id: WorldId,
     origin: WorldOrigin,
-    boundary: BoundaryCondition,
     aspartate_material_id: MaterialDefinitionId,
     aspartate_material_version: u32,
     material_catalog: &MaterialCatalog,
@@ -189,7 +188,7 @@ pub fn build_m1_reference_world(
         patches.push(patch);
     }
 
-    World::new(world_id, geometry, boundary, patches)
+    World::new(world_id, geometry, BoundaryCondition::Closed, patches)
         .map_err(|error| M1ReferenceWorldError::InvalidWorld(error.to_string()))
 }
 
@@ -223,11 +222,17 @@ mod tests {
         build_m1_reference_world(
             WorldId::new("world:m1-reference-test").unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
-            BoundaryCondition::Closed,
             id,
             version,
             catalog,
         )
+    }
+
+    #[test]
+    fn applies_approved_closed_finite_world_boundary() {
+        let (catalog, id) = catalog_with_aspartate(M1_ASPARTATE_CHEMICAL_IDENTITY);
+        let world = build(&catalog, id, 1).unwrap();
+        assert_eq!(world.boundary(), &BoundaryCondition::Closed);
     }
 
     #[test]
