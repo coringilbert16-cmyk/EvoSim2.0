@@ -48,7 +48,7 @@ Existing exact catalog entries are reused for THDPA (ChEBI:16845), CoA (57287), 
 3. **Redox supply:** the selected oxPPP route and glucokinase entry identities exist, but finite NADP(H) availability, glucose allocation, operating capacity and executable reactions remain separate gates.
 4. **Succinyl-CoA supply:** DapD requires finite succinyl-CoA and produces CoA. Its production/replenishment route and shared carbon/energy allocation are not closed.
 5. **Transamination support:** DapC uses 2-oxoglutarate and L-glutamate. BCC183 selects its retained PLP(2-) cofactor identity; finite PLP pool/renewal and finite substrate/co-product availability are not declared executable.
-6. **DapE metal support:** the enzyme is metal-activated in characterized systems, but the first profile has not selected a specific retained metal, occupancy or pool. Do not reuse the LysC Mg2+ choice as evidence for DapE.
+6. **DapE metal support:** the enzyme is metal-activated in characterized systems, but BCC184 selects Zn2+ as the first-profile metal identity; occupancy and pool remain unresolved. Do not reuse the LysC Mg2+ choice as evidence for DapE.
 7. **DapF and catalytic machinery:** no DapD–DapF capability/turnover or catalytic-state renewal contracts are yet wired into the profile.
 8. **Downstream precursor assembly:** MurE requires the complete UDP-MurNAc-tripeptide context, exact ATP→ADP+Pi reaction, divalent-cation dependency and complete products. MurF, lipid I/II, carrier recycling, translocation, D7 assembly and D8 renewal remain open.
 9. **Speciation:** the ChEBI/Rhea participant set is a consistent curated reaction convention. It does not define a complete intracellular pH/speciation distribution for the organism.
