@@ -172,3 +172,5 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 - Do not use an archived proposal as approval when the current decision register or board says otherwise.
 
 - [M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT](./M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT.md) — current D6 input, cofactor, energy, coproduct and phase-volume dependency ledger; no quantities or D6 execution claimed.
+
+- [BCC188 — approved M1 T0 aqueous-volume convention](./BALANCED-CLOSURE-CYCLE-188-APPROVED-M1-T0-AQUEOUS-VOLUME-CONVENTION.md) — user-approved first-profile starting phase policy and derived full-aqueous per-patch volume; suspended phases remain supported for later inputs.
