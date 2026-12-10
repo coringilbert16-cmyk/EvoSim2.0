@@ -4131,6 +4131,24 @@ fn staged_r6_product_conversion_rejects_a_stale_snapshot() {
 }
 
 
+fn assert_latest_integrated_transaction(
+    state: &TestState,
+    expected_id: &str,
+    resulting_revision: &SnapshotId,
+    expected_owners: &[&str],
+) {
+    let record = state.transactions().transactions().last()
+        .expect("each successful integrated operation records a transaction");
+    assert_eq!(record.id().as_str(), expected_id);
+    assert_eq!(record.resulting_state_reference(), resulting_revision.as_str());
+    for owner in expected_owners {
+        assert!(
+            record.commit_scope().iter().any(|scope| scope.reference() == *owner),
+            "transaction {expected_id} must include owner {owner}",
+        );
+    }
+}
+
 #[test]
 fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_history() {
     // One run, one founder, one environment: D1 commits identified glucose into mixed R6,
@@ -4154,10 +4172,27 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         })
     ));
     let d1_source = fixture.state.world().patch_at(fixture.source_coordinate).unwrap();
+    let d1_source_glucose = d1_source.material_inventories().iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap();
+    assert_eq!(d1_source_glucose.material_version(), 1);
     assert_eq!(
-        d1_source.material_inventories().iter()
-            .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap().quantity(),
+        d1_source_glucose.quantity(),
         MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()),
+    );
+    let d1_organism = &fixture.state.runtime_state().organisms()[0];
+    let ResourcePoolContents::Mixed(d1_r6) = d1_organism.materials().resources()
+        .pool(InternalResourceType::UsableCarbohydrates).contents() else {
+        panic!("D1 credits the identified glucose constituent without coarsening R6");
+    };
+    let d1_glucose = d1_r6.identified().iter()
+        .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap();
+    assert_eq!(d1_glucose.material_version(), 1);
+    assert_eq!(d1_glucose.quantity(), mol(0.625));
+    assert_eq!(d1_r6.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
+    assert_eq!(d1_r6.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
+    assert_latest_integrated_transaction(
+        &fixture.state, "transaction:d1-glucose-uptake", &fixture.resulting_revision,
+        &[PATCH, ORGANISM],
     );
 
     let profile = ProfileId::new(PROFILE).unwrap();
@@ -4259,7 +4294,12 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     let lactate = products.iter()
         .find(|entry| entry.material_id().as_str() == LACTATE)
         .expect("D2 lactate product is credited");
+    assert_eq!(lactate.material_version(), 1);
     assert_eq!(lactate.quantity(), mol(0.5));
+    assert_latest_integrated_transaction(
+        &fixture.state, "transaction:integrated-d1-d2-fermentation", &resulting,
+        &[ORGANISM],
+    );
 
     assert_eq!(
         organism.materials().resources().atp_reserve().amount(),
@@ -4435,6 +4475,10 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     );
     assert_eq!(fixture.state.state_revision(), &d3_resulting);
     assert_eq!(fixture.state.transactions().transactions().len(), 4);
+    assert_latest_integrated_transaction(
+        &fixture.state, "transaction:integrated-d1-d2-d3-export", &d3_resulting,
+        &[ORGANISM, PATCH],
+    );
     assert_eq!(
         d3_operation_request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
@@ -4526,6 +4570,10 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(d4_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.state_revision(), &d4_revision);
     assert_eq!(fixture.state.transactions().transactions().len(), 5);
+    assert_latest_integrated_transaction(
+        &fixture.state, "transaction:d4-glnpq-glutamate", &d4_revision,
+        &[PATCH, ORGANISM],
+    );
     assert!(matches!(
         d4_execution.events().last().map(|event| event.kind()),
         Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
@@ -4615,6 +4663,10 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(fixture.state.state_revision(), &d5_revision);
     assert_eq!(d5_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.transactions().transactions().len(), 6);
+    assert_latest_integrated_transaction(
+        &fixture.state, "transaction:d5-murI-after-d4", &d5_revision,
+        &[ORGANISM],
+    );
     assert!(matches!(
         d5_execution.events().last().map(|event| event.kind()),
         Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
