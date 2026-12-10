@@ -1236,3 +1236,10 @@ This is the first D6 Gate 1 profile-contract increment only. The next real gap i
 ## BCC169 — mDAP exact chemical identity candidate (2026-12-09)
 
 The first profile's approved mDAP chemotype now has a version-1 production material candidate for the meso-2,6-diaminopimelic-acid dizwitterion: ChEBI:57791 / PubChem CID 1549101, formula C7H14N2O4, net formal charge 0, stereochemistry (2S,6R), and InChIKey GMKMEZVLHJARHF-SYDPRGILSA-N. PubChem identifies this as the major species at pH 7.3. The profile has not yet pinned its numeric cytosolic pH, so this is an exact candidate identity, not an implicit pH decision. Catalog extension is explicit and versioned; duplicate identities are rejected. PR #55 merged as 09e88b3f7fea71f813f99c0a3da1186e4e482dfa; CI 48360662151 passed. The finite mDAP supply route and profile machinery remain unresolved; no D6 reaction is executable.
+
+
+## BCC182 — M1 sequencing and adaptive-resolution status correction (2026-12-09)
+
+The older return-to-M1 snapshots are superseded for execution sequencing. Merged PR #38/BCC162, PR #50/BCC164 and PR #53/BCC167 plus post-merge CI 48351442779 establish the current supported aggregate accounting checkpoint. ARF-1 policy-enforced candidate APIs and process-history snapshot schema v4 are implemented; ARF-2 amount/count and uncertainty semantics remain partial; ARF-3 uncertain correlated-output inventories and interval-valued cofactor execution remain unsupported. These limitations are deferred unless a concrete M1 operation requires them.
+
+D1→D2→D3 mixed-R6 and D4→D5 mixed-R2 connected proofs exist separately. The next acceptance is Issue #66, which requires both in one founder/environment run and a continuous revision chain with full positive and negative atomicity assertions. M1 work is active; M1 viability is not demonstrated. After Issue #66, continue D6 (approved profile-owned mDAP succinylase route and finite-source/execution closure), D7, D8 and Issue #67's engine-backed renderer. Do not treat synthetic fixtures as calibrated biological defaults or broaden foundational work without a demonstrated dependency.
