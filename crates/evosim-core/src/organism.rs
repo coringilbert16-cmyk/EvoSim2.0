@@ -2765,6 +2765,27 @@ mod regional_pg_accounting_tests {
     }
 
     #[test]
+    fn generic_composition_replacement_preserves_local_surface_condition() {
+        let updated = pg_structure().with_composition(
+            StructureComposition::Present(vec![entry("material:pg-test", 12.0)]),
+        ).unwrap();
+        assert_eq!(updated.surface_regions().unwrap().len(), 2);
+        assert_eq!(updated.composition(), &StructureComposition::Present(vec![entry("material:pg-test", 12.0)]));
+    }
+
+    #[test]
+    fn generic_composition_replacement_rejects_regional_pg_accounting() {
+        let accounted = pg_structure().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:pg-test", 4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:b", vec![entry("material:pg-test", 6.0)]).unwrap(),
+        ]).unwrap();
+        let updated = accounted.with_composition(
+            StructureComposition::Present(vec![entry("material:pg-test", 11.0)]),
+        );
+        assert_eq!(updated.unwrap_err(), StructureStateError::RegionalAccountingRequiresRegionalOperation);
+    }
+
+    #[test]
     fn regional_pg_allocations_reject_non_pg_structures() {
         let membrane = StructureState::new(
             StructureId::new("structure:membrane-regional-test").unwrap(),
