@@ -254,3 +254,21 @@ Neither PR creates inventory. The catalog remains an identity registry, and the 
 ### T0 startup accounting guardrail
 
 Do not add an arbitrary ATP seed or reverse-engineer gross glycolytic investment from the abstract D2 result. The positive T0 ATP reserve must be derived from the actual dependency graph needed before the first D2 transaction can complete. D1's approved direct ATP effect remains zero; D2's approved abstract net effect remains +2 ATP per glucose-equivalent. No extra gross ATP ledger is authorized by those two contracts.
+
+
+### High-productivity eutrophic-lake dissolved amino-acid context
+
+Jørgensen et al. (1983), studying two eutrophic Danish lakes, measured total dissolved free amino acids (DFAA) at a mean of 275 nM with peaks to 783 nM in Frederiksborg Slotsø, and a mean of 592 nM with a peak of 1,161 nM in Lake Mossø. The five most abundant DFAA included glutamic acid, serine, glycine, alanine and ornithine; the accessible abstract does not report an individual glutamate concentration. The observations also show strong diel variability and rapid turnover (mean pool turnover times 3.2 h and 39 h in the two lakes). Citation: Jørgensen, N.O.G., Søndergaard, M., Hansen, H.J., Bosselmann, S. & Riemann, B. (1983), *Hydrobiologia* 107:107–122.
+
+This is a better trophic-context comparator than mesotrophic Lake Zurich for total DFAA availability, but it does not support a glutamate-specific stock or a static uniform M1 concentration. The total DFAA pool must not be assigned to L-glutamate or L-glutamine. Individual amino-acid composition and the short turnover times reinforce that concentration and bioavailable flux are distinct quantities.
+
+A later study of four productive Swedish lakes found total DFAA values varying by lake/date (approximately 1.9–16.5 µg/L in the reported table), while arginine remained individually low; it likewise supports high productivity and strong community variability, not a glutamate-specific amount (Bertilsson et al. 2007, DOI: https://doi.org/10.1038/ismej.2007.64).
+
+### Source-profile implication
+
+Current evidence supports three separate levels, which must not be collapsed:
+1. **M1 approved field:** the synthetic L-aspartate 2 nM / 15 nM field with Lake Zurich provenance remains unchanged.
+2. **Eutrophic reference context:** Lake Au total hexoses/SRP and Danish-lake total DFAA measurements are useful high-productivity comparisons, but neither resolves all required molecular source species.
+3. **Species-specific source fields:** glucose, glutamine, glutamate and orthophosphate each still require analyte-specific quantities/speciation and a chosen spatial scenario before production fields can be populated.
+
+A source-specific synthetic M1 evidence scenario is a viable future choice if the user prefers not to bind all materials to one natural lake. Such a scenario must state its mixed-site provenance explicitly; it is not a single natural-water sample or a claim that all listed values co-occurred.
