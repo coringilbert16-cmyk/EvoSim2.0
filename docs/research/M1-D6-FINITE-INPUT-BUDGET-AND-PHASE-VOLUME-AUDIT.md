@@ -281,3 +281,15 @@ Gocke, Dawson & Liebezeit (1981), *Marine Biology* 62:209–216, DOI 10.1007/BF0
 This is stronger trophic-context evidence for a glucose-specific eutrophic-lake stock than Lake Au's combined dissolved-hexose measurement. It is still one historical sample, not a representative M1 profile or an M1-founder uptake law. The paper found no simple correlation between glucose concentration and trophic character across its five biotopes.
 
 At 100 nM uniformly over 721 × 1.0 nL patches, the arithmetic total would be 7.21e-14 mol. This is a candidate scenario total only; no spatial distribution or production concentration is selected. Environmental glucose stock and biologically accessible glucose remain separate quantities.
+
+
+### Orthophosphate evidence correction — dissolved bioavailable Pi is not SRP
+
+Hudson, Taylor & Schindler (2000), *Nature* 406:54–56, DOI 10.1038/35017531, used a steady-state radiobioassay across 56 North American lakes. The reported dissolved phosphate range was 27–885 pM (mean 174 pM), approximately 2–3 orders of magnitude below conventional soluble-reactive-phosphorus (SRP) estimates. The authors found phosphate increased with total phosphorus, but its fraction of total phosphorus decreased from oligotrophic to eutrophic lakes. A contemporaneous News & Views summary by Karl (2000) reports the same 27–885 pM range and mean.
+
+This changes the interpretation of prior candidates:
+- The Lake Zurich 1.6 µg P/L mean (converted to ~51.6 nM phosphate-equivalents) is an elemental-P mass conversion, **not a direct orthophosphate measurement**. It must not be used as the M1 orthophosphate source concentration.
+- Lake Au SRP <0.03–6.6 µM is an operational analytical fraction, not the same as steady-state bioavailable Pi; conventional SRP may substantially overestimate ambient free phosphate.
+- The 27–885 pM range is a cross-lake evidence envelope, not a eutrophic-only or M1-specific concentration. It cannot be assigned directly to the M1 founder without profile matching and transport evidence.
+
+**D6 decision:** orthophosphate source quantity remains unresolved. Do not materialize a 51.6 nM or SRP-derived field. The current chemistry catalog's phosphate identity (HPO4²⁻ form) is a chemical definition only; at pH 7.2, species distribution and transporter substrate compatibility still require explicit treatment. Environmental phosphate amount, biological availability and uptake flux remain separate.
