@@ -35,7 +35,7 @@ PLP is a retained catalytic cofactor, not a net stoichiometric reactant or a per
 1. Quantitative PLP occupancy/reserve for the DapC machinery target.
 2. Finite T0/abiotic or internal PLP supply and renewal/recycling route.
 3. Exact profile-level pH/speciation model beyond the selected Rhea species convention.
-4. DapE's divalent-metal requirement: characterized enzymes prefer Zn2+ or Co2+, but this profile has not selected one, an occupancy or a finite pool.
+4. DapE's divalent-metal requirement: BCC184 selects Zn2+ for the first profile; occupancy and a finite pool remain unresolved. Co2+ remains an alternative-profile choice.
 5. DapD–DapF enzyme capability, catalytic turnover and atomic runtime transactions.
 6. Finite L-aspartate, pyruvate, succinyl-CoA, ATP and NADPH budgets remain separate D6 dependencies.
 
