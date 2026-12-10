@@ -200,7 +200,7 @@ mod tests {
         environment::PatchMaterialPhase,
         identity::CatalogVersionId,
         material::{ChemicalComposition, MaterialDefinition},
-        quantity::{AmountOfSubstanceMol, PhValue, TemperatureKelvin},
+        quantity::AmountOfSubstanceMol,
     };
 
     fn catalog_with_aspartate(identity: &str) -> (MaterialCatalog, MaterialDefinitionId) {
