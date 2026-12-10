@@ -77,3 +77,16 @@ Do not implement D6 reaction execution yet. The highest-leverage next action is 
 - BCC187 — suspended-phase evidence and 2026-12-10 site-provenance correction.
 - Pronk et al. (2006), DOI: 10.2166/ws.2006.004.
 - Wieland et al. (2001), DOI: 10.1007/PL00001347.
+
+
+## 2026-12-10 decision update — initial suspended-mineral omission approved
+
+The user approved omitting suspended mineral solids from the initial M1 environment. This is scoped to the T0 starting condition only; suspended-phase representation and later environmental addition remain supported. Therefore, for the selected initial profile, the suspended mineral-solid phase-volume contribution is explicitly set to zero by policy, not inferred from an unmeasured concentration. This does not remove mineral solids from the simulation model.
+
+The approved reference geometry remains d = 100 µm, h = 100 µm, giving V_g = (√3/2)d²h = 8.660254… × 10⁻¹³ m³ = 0.8660254… nL per patch. The aqueous-volume equation for the selected T0 policy is now:
+
+V_aq = V_g − V_organic − V_organism/structure − V_other.
+
+This is a conditional accounting identity, not yet a numeric aqueous-volume result. Source inspection confirms PatchPhaseVolumes stores explicit phase volumes and validates represented volume against geometry, while SpatialOccupancy records patch membership/collision only. No authoritative mapping currently converts organism footprint or structure state into per-patch occupied volume. Nor does the approval to omit suspended minerals establish a measured zero for every organic-particle or other-occupied category. Accordingly, the geometric capacity is closed; the exact per-patch aqueous volume remains unresolved until the initial organic/other occupancy policy and organism/structure volumetric ownership are specified with a non-overlap rule.
+
+Do not substitute V_aq = V_g, infer cell volume from footprint, or seed a guessed other_occupied value. The BCC88 occupancy gap remains active. D6 finite L-aspartate amounts and D6 execution remain blocked on explicit per-patch V_aq and the remaining finite-input/capability gates.
