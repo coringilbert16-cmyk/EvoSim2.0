@@ -2050,3 +2050,24 @@ A nanomolar-affinity lead was found: GltPh from hyperthermophilic *Pyrococcus ho
 
 
 **BCC202 merged:** PR #87 records the potassium and membrane-potential evidence for *S. hydrogenans* system-I aspartate uptake. Exact-head CI #48603987972 passed. The ion-coupling law remains unresolved; do not assume simple proton symport or add an unapproved K+/Na+ gradient. Numeric system-I aspartate kinetics and molecular transporter identity are still missing. D4 remains disabled. Post-merge CI pending.
+
+
+## Superseding M1 integration checkpoint — 2026-12-10
+
+**Integration head:** `implementation/step-0-foundation` @ `fd5215199a754d0e3b393464d68f7ed210299c0f`. All pull requests are closed (zero open PRs); the branch has 74 remote branches requiring separate hygiene work. Issue #66 is closed as completed. Post-merge push CI #48604220029 passed on the integration head. PR #87/BCC202 post-merge CI #48604220029 also passed.
+
+### Current M1 status
+
+- **Environment:** production configuration/run pin and finite 721-patch world are implemented; 100 µm depth, 1.0 nL aqueous volume per patch, 2 nM background / 15 nM synthetic L-aspartate hotspots, 20 °C, pH 7.2, 101.325 kPa, closed boundary. T0 suspended mineral solids are explicitly omitted by approved profile policy.
+- **D1–D5:** combined founder/environment integration and failure rollback acceptance completed in PR #76; Issue #66 closed. This verifies software transactions and finite-source test fixtures, not calibrated biology.
+- **D4 L-aspartate:** remains disabled. AcaP lacks kinetics at the approved nanomolar field; GltPh is not compatible with the selected profile/temperature/ion conditions; *S. hydrogenans* system I lacks accessible numeric L-aspartate Km/Vmax and molecular transporter identity. Keep the field unchanged.
+- **D6:** mDAP succinylase participant identities and PLP/Zn cofactor identities are established. Finite source/amount/availability, ATP and NADPH budgets, pyruvate and succinyl-CoA supply, glutamate allocation, retained cofactor inventory, coproduct disposition and executable route closure remain open.
+- **D7/D8:** structural assembly and post-T0 maintenance remain open.
+- **Renderer:** Issue #67 remains open; the UI is not yet connected to authoritative committed Rust state.
+- **Viability:** not demonstrated.
+
+### Next work
+
+Return to the organism, not another foundation expansion. First reconcile the D6 finite-input audit with the approved geometry/aqueous-volume decisions and explicit T0 suspended-mineral omission. Then close source accessibility and the finite D6 ledger before implementing route-specific operations. Preserve the existing generalized transformation/atomic transaction APIs; do not build a parallel chemistry subsystem or invent transport, stoichiometry, energy or source quantities.
+
+Older roadmap entries describing 0.866025 nL patches, unresolved suspended-mineral policy, pending Issue #66, or pending BCC202 post-merge CI are historical snapshots and are superseded by this checkpoint.
