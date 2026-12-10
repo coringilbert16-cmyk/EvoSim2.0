@@ -6,6 +6,7 @@
 
 use std::fmt;
 
+pub mod body_geometry;
 pub mod aggregate_effect;
 pub mod aggregate_chemistry;
 pub mod aggregate_feasible_set;
