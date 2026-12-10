@@ -2094,3 +2094,12 @@ The geometry/field materialization layer is therefore implemented and testable, 
 ## BCC198 — M1 reference material catalog
 
 The code now exposes a canonical M1 reference material-catalog builder over the existing version-1 ChEBI identities for L-aspartate, ATP, 4-phospho-L-aspartate and ADP. Catalog revision is caller-pinned, not invented by the builder. End-to-end configuration/run-pin regression is included; CI pending. Catalog definition membership does not imply finite environmental stock or reaction execution. Remaining gates include persistent catalog revision selection, uptake authorization, ATP bootstrap and D6 execution.
+
+
+## BCC198/BCC199 — M1 material catalog and identity integration (2026-12-10)
+
+PR #84 merged at `3c368860271914421aaa1493d2e1ca58cf1e393b`; exact-head CI #48599420969 and post-merge CI #48599579648 passed Rust fmt, Clippy, all workspace tests, and GUI typecheck/build. The canonical M1 reference catalog assembles version-1 ChEBI definitions for L-aspartate, ATP, 4-phospho-L-aspartate and ADP under a caller-supplied catalog revision. The 721-patch environment configuration and RunConfiguration pin are tested end-to-end. The M1 world validator accepts the exact CHEBI:29991 accession as a delimited token while preserving formula/charge descriptors. This closes catalog species definition and configuration/run-pin integration, not uptake or D6 execution.
+
+## BCC200 — L-aspartate D4 uptake evidence gate
+
+AcaP (YlcA) is a direct L-aspartate uptake candidate in *Lactococcus lactis*, but published uptake evidence is at 2.2 μM, approximately 147× above the M1 hotspot concentration and 1,100× above the background concentration. No execution-ready AcaP response law at M1 nanomolar concentrations is established. Do not enable D4 acquisition or invent kinetics. Keep the approved field unchanged while searching for compatible nanomolar uptake evidence. See `docs/research/BALANCED-CLOSURE-CYCLE-200-M1-ASPARTATE-D4-UPTAKE-EVIDENCE-GATE.md`.
