@@ -138,7 +138,7 @@ impl M1AqueousMaterialField {
         material_id: MaterialDefinitionId,
         material_version: u32,
         quantity_basis: MaterialQuantityBasis,
-        source_class: M1MaterialSourceClass,
+        source_class: MaterialSourceClass,
         source_reference: impl Into<String>,
         rationale: impl Into<String>,
         status: ParameterStatus,
@@ -205,7 +205,7 @@ impl M1AqueousMaterialField {
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
     pub const fn quantity_basis(&self) -> MaterialQuantityBasis { self.quantity_basis }
-    pub const fn source_class(&self) -> M1MaterialSourceClass { self.source_class }
+    pub const fn source_class(&self) -> MaterialSourceClass { self.source_class }
     pub fn source_reference(&self) -> &str { &self.source_reference }
     pub fn rationale(&self) -> &str { &self.rationale }
     pub const fn status(&self) -> ParameterStatus { self.status }
@@ -281,7 +281,7 @@ pub fn m1_reference_aspartate_material_field(
         material_id,
         material_version,
         MaterialQuantityBasis::AmountOfSubstance,
-        M1MaterialSourceClass::EnvironmentalStock,
+        MaterialSourceClass::EnvironmentalStock,
         "derived:BCC192-field-and-BCC193-patch-volume",
         "Finite molar inventory derived from the approved synthetic nM field multiplied by the exact 1.0 nL geometric patch volume; hotspot concentrations remain scenario assumptions.",
         ParameterStatus::Derived,
