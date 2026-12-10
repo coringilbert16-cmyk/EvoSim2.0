@@ -2044,3 +2044,6 @@ A nanomolar-affinity lead was found: GltPh from hyperthermophilic *Pyrococcus ho
 
 
 **BCC201 merged status:** PR #86 is merged. The research audit keeps the 2 nM / 15 nM field and 20 °C M1 conditions unchanged, and does not enable D4. GltPh is too mismatched on sodium coupling, temperature and source organism; *Streptomyces hydrogenans* system I is the next research lead, pending recovery of numeric aspartate kinetics and molecular transporter identity. Post-merge CI for the merge commit is pending.
+
+
+**BCC202 — Streptomyces ion-coupling refinement:** historical follow-up studies show K+ and membrane-potential effects on *S. hydrogenans* aspartate uptake: K+/Rb+ stimulate, Na+ inhibits, and a short hyperpolarization is followed by secondary K+ influx. The literature does not establish stoichiometry or a quantitative ion/energy law. Do not model this as simple proton symport. M1 has no approved K+/Na+ gradients or maintenance route. Keep D4 disabled; retrieve the system-I aspartate Km/Vmax and identify its transporter before further implementation. See BCC201/BCC202.
