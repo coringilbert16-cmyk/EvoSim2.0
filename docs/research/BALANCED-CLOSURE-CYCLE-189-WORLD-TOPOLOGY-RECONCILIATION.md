@@ -36,3 +36,7 @@ The user-approved horizontal reference layout is a regular pointy-top axial-hex 
 The horizontal patch set is now fixed for the first M1 reference world: all integer axial coordinates (q,r) satisfying max(|q|, |r|, |q+r|) ≤ 15. This gives 721 patches. Under BCC188, the summed T0 aqueous volume is 624.4043 nL if all 721 horizontal patches have one aqueous layer; additional vertical layers must be counted explicitly and are not assumed here. Next assign BCC185's 2 nM background and 12–18 nM localized hotspot values only to explicitly selected patches. Calculate total L-aspartate as the sum of each patch's concentration multiplied by its aqueous volume. Preserve the distinction between a reference-world configuration and the engine's ability to accept other finite user-authored worlds.
 
 The horizontal layout is now explicit, but the hotspot count/locations and vertical stack membership remain open. Therefore the global L-aspartate stock remains open; do not execute D6 reactions until the remaining finite inputs are closed.
+
+## BCC193 supersession — geometry and T0 volume
+
+This record's BCC186 geometry figures are historical and superseded for the first M1 reference profile. BCC193 fixes h = 100 µm, V_g = 1.0 nL per patch, A = 10,000 µm², and d = 107.4569931823542 µm. BCC188's T0 occupancy convention is unchanged, so V_aq = 1.0 nL per patch. The 721-patch one-layer world totals 721 nL, not 624.4043 nL. The radius-15 topology and one-layer decision are unchanged.

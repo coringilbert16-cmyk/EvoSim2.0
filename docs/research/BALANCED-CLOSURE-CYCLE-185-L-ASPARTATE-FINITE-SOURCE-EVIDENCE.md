@@ -93,3 +93,10 @@ These are per-patch conversions only. They do not define how many patches are ba
 ## BCC191 follow-up — spatial-scale qualification
 
 The subsequent source-to-grid audit in [BCC191](./BALANCED-CLOSURE-CYCLE-191-L-ASPARTATE-HOTSPOT-SPATIAL-SCALE-COMPATIBILITY.md) confirms that the study's 2 cm sample spacing is 200 times the approved 100 µm M1 patch spacing. The 2 nM mean and 12–18 nM peak range remain valid evidence, but the study does not provide georeferenced per-sample L-aspartate concentrations or hotspot coordinates. Do not translate the phrase “localized peaks” into specific M1 axial cells or a hotspot count. The 40-sample peak range is from the three incorporation-experiment dates; it is not a world-wide or per-campaign spatial allocation.
+
+
+## BCC193 supersession — 1.0 nL M1 patch volume (2026-12-10)
+
+The earlier geometry candidate and BCC186 geometry calculations above are superseded for the first M1 reference profile by BCC193. The approved standard is h = 100 µm and V_g = 1.0 nL per patch, which requires A = 10,000 µm² and regular-hex centre spacing d = 107.4569931823542 µm. Under the BCC188 T0 occupancy convention, V_aq = V_g = 1.0 nL per patch.
+
+The BCC192 synthetic field keeps its approved concentrations and coordinate assignments: 663 background patches at 2 nM and 58 hotspots at 15 nM. Recalculated stocks are 2.0e-18 mol per background patch, 1.5e-17 mol per hotspot patch, 1.326e-15 mol background total, 8.7e-16 mol hotspot total, and 2.196e-15 mol total (~1.322462111e9 molecules). The 12–18 nM empirical range remains evidence context; 15 nM is the user-approved synthetic scenario value.

@@ -62,3 +62,10 @@ D6 remains non-executable until finite pyruvate, ATP/ADP/Pi, NADPH/NADP+, glucos
 - BCC186 — approved 100 µm × 100 µm reference geometry.
 - BCC187 — suspended-phase evidence and source-site correction.
 - Levin & Angert (2015), “Small but Mighty: Cell Size and Bacteria,” doi:10.1101/cshperspect.a019216. The cited 0.4–3.0 fL values are comparison evidence for several common bacterial models, not a universal bacterial size bound or a measured M1 founder volume. BCC188's sub-grid treatment is an explicit modelling convention, not an inference that all bacteria fall in that range.
+
+
+## BCC193 supersession — updated geometric and aqueous volume
+
+BCC193 supersedes the BCC186 numerical geometry in this historical decision record. The 100 µm uniform depth remains approved, while the required area is now 10,000 µm² and centre spacing is 107.4569931823542 µm, yielding 1.0 nL geometric capacity per patch. The BCC188 T0 occupancy convention itself is unchanged: the founder is sub-grid for environmental patch accounting; no suspended mineral solids, suspended organic particles or other non-aqueous occupancy are initialized. Thus V_aq(T0) = V_g = 1.0 nL per patch. All older 0.8660254 nL and associated L-aspartate stock calculations in this document are historical and superseded.
+
+Under the unchanged BCC192 field, 2 nM corresponds to 2.0e-18 mol per background patch; 15 nM corresponds to 1.5e-17 mol per synthetic hotspot patch. The 721-patch world totals 721 nL aqueous volume.
