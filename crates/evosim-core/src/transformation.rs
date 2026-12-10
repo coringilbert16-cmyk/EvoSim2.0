@@ -920,6 +920,7 @@ impl std::fmt::Display for TransformationProposalError {
             Self::MissingMaterialTransfers => f.write_str("transformation proposal requires at least one material transfer"),
             Self::InvalidStoichiometricResult => f.write_str("stoichiometric result is outside the valid amount domain"),
             Self::InvalidPhaseVolumeEffect => f.write_str("phase-volume effects require exact patch ownership and nonblank physical basis/provenance"),
+            Self::InvalidRegionalStructureEffect => f.write_str("regional structure effects require exact structure/region/material references and a positive typed quantity"),
         }
     }
 }
