@@ -177,7 +177,7 @@ Reference: *Transcriptional Regulation of Fatty Acid Biosynthesis in Lactococcus
 | Shared dependency | New evidence | What remains unresolved |
 |---|---|---|
 | Glucose import ↔ energy | PTS, proton-coupled GlcU and permease/kinase alternatives have different coupling and conversion boundaries | Selected transport architecture; energy carrier representation; D1/D2 atomic mapping |
-| First-profile mDAP ↔ precursor supply ↔ ATP/redox | Aspartate-derived common spine (LysC/Asd/DapA/DapB) plus DapD/DapC/DapE/DapF succinylase steps; MurE later incorporates mDAP | Finite L-Asp/pyruvate/succinyl-CoA, ATP/NADPH budgets, L-glutamate/2-oxoglutarate, PLP/metal support, complete MurE context |
+| First-profile mDAP ↔ precursor supply ↔ ATP/redox | Aspartate-derived common spine (LysC/Asd/DapA/DapB) plus DapD/DapC/DapE/DapF succinylase steps; MurE later incorporates mDAP | Finite L-Asp/pyruvate/succinyl-CoA, ATP/NADPH budgets, L-glutamate/2-oxoglutarate, PLP(2-) cofactor selected for DapC by BCC183; finite PLP pool/renewal, DapE metal support, complete MurE context |
 | Amino acids ↔ founder/profile ↔ environmental recipe | Defined-medium requirements vary by strain | Chosen reference profile and uptake-versus-biosynthesis disposition for each required amino acid |
 | Membrane ↔ carbon/reducing power ↔ assembly | Fatty-acid synthesis requires acetyl-CoA, malonyl-CoA, ACP and reducing power | Full phospholipid route, energy/reducing-equivalent ledger, assembly/insertion mechanism |
 | All routes ↔ transaction/schema | Every coupled conversion and carrier/intermediate state needs one authoritative owner and atomic commit | Exact operation decomposition and canonical schema binding |
@@ -380,9 +380,9 @@ BCC26 also defines PG demand semantics: a configured target amount (q_{PG}) with
 
 The [BCC27 PG stereochemical precursor contract](BALANCED-CLOSURE-CYCLE-27-PG-STEREOCHEMICAL-PRECURSOR-ROUTES.md) remains an alternative L-Lys/D-Asp-bridge profile reference. BCC145 supersedes it for the first profile: mDAP is selected at MurE; D-Asp remains a separate D5 product and no AslA bridge is selected. D-Ala supply/D-Ala-D-Ala formation and D-Glu production remain separate precursor requirements.
 
-**Evidence-backed distinctions:** characterized alanine racemases are PLP-dependent; MurI glutamate racemase is PLP-independent; Ddl uses ATP to form D-Ala-D-Ala with ADP and inorganic phosphate. RacD/AslA remain an alternative D-Asp-bridge route, not a first-profile dependency. The first profile's DapC PLP state and DapE metal support remain unresolved under BCC182.
+**Evidence-backed distinctions:** characterized alanine racemases are PLP-dependent; MurI glutamate racemase is PLP-independent; Ddl uses ATP to form D-Ala-D-Ala with ADP and inorganic phosphate. RacD/AslA remain an alternative D-Asp-bridge route, not a first-profile dependency. BCC183 pins DapC's retained PLP(2-) cofactor identity; finite PLP pool/renewal remains open. DapE metal support remains unresolved.
 
-**Still open:** target basis and downstream cross-link architecture; finite mDAP source and succinyl-CoA route; DapC PLP/DapE metal support; MurE/MurF chemistry; nucleotide precursor/carrier supply; PG assembly and cross-linking; shared finite amino-acid/energy budget; executable D8 maintenance. AslA is an alternative-profile dependency only. No M1 viability claim.
+**Still open:** target basis and downstream cross-link architecture; finite mDAP source and succinyl-CoA route; PLP pool/renewal and DapE metal support; MurE/MurF chemistry; nucleotide precursor/carrier supply; PG assembly and cross-linking; shared finite amino-acid/energy budget; executable D8 maintenance. AslA is an alternative-profile dependency only. No M1 viability claim.
 
 
 ### 11.10 BCC28 — machinery and membrane/fermentation resource comparison (2026-12-04)
