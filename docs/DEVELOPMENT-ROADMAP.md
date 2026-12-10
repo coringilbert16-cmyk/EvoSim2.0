@@ -2012,3 +2012,11 @@ BCC194 implementation is merged as PR #80 at `dbd988f4b01982581372e7c0d5e572186f
 ## M1 initial environment condition decision — 2026-12-10
 
 The user approved applying the existing initial-MVS overlay to the M1 reference world: 20 °C (293.15 K), pH 7.2 and 101.325 kPa (101325 Pa), uniformly across all 721 patches; the finite-world boundary remains closed. Implemented in `m1_world.rs` and merged via PR #81 (`9cb7438108a65ce6db83998488fc25b9eb7c6b5e`). Exact-head CI #48595135746 passed Rust formatting, Clippy, all workspace tests and GUI typecheck/build. This resolves only the M1 initial-condition selection, not a universal lake-like profile. Production L-aspartate catalog admission/version and full `EnvironmentConfiguration`/run pinning remain open. M1 remains NOT DEMONSTRATED.
+
+
+## M1 next integration step — 2026-12-10
+
+- **Merged:** PR #82 makes the M1 world constructor enforce the approved closed finite-world boundary; exact-head and post-merge CI passed.
+- **In review:** PR #83 builds the complete versioned M1 `EnvironmentConfiguration`, including 2,163 condition metadata records, 3,605 phase-volume metadata records, and 721 material-inventory metadata records. It validates exact catalog pins and `RunConfiguration` construction in tests. CI run #48596419384 is pending.
+- **Still a hard prerequisite:** admit an exact L-aspartate definition/version into the production material catalog. The fixture catalog in tests is not production data and is not promoted.
+- **After catalog admission:** instantiate the real M1 configuration from the production catalog, attach it to a run, then proceed to the remaining finite D6 inputs and chemistry. M1 is not yet demonstrated.
