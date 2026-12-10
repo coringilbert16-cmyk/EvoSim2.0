@@ -23,7 +23,8 @@ use crate::{
     material::MaterialCatalog,
     m1_world::{
         build_m1_reference_world_with_material_fields, m1_reference_aspartate_material_field,
-        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1ReferenceWorldError,
+        M1AqueousMaterialField, M1AqueousMaterialPatchAssignment,
+        M1AqueousMaterialPatchState, M1ReferenceWorldError,
     },
     quantity::MaterialQuantityBasis,
 };
@@ -219,8 +220,10 @@ pub fn build_m1_reference_environment_configuration_with_material_fields(
 mod tests {
     use super::*;
     use crate::{
+        environment::PatchCoordinate,
         identity::{CatalogVersionId, RunId},
         material::{ChemicalComposition, MaterialComposition, MaterialDefinition},
+        quantity::{AmountOfSubstanceMol, MaterialQuantity},
     };
 
     fn fixture_catalog() -> (MaterialCatalog, MaterialDefinitionId) {
@@ -320,6 +323,83 @@ mod tests {
             &configuration,
         ).unwrap();
         assert_eq!(run.catalog_version_id(), catalog.version_id());
+    }
+
+    #[test]
+    fn supports_multiple_aqueous_material_fields_and_explicit_absence() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("test:m1-multifield-catalog-v1").unwrap(),
+        ).unwrap();
+        let origin = WorldOrigin::new(0.0, 0.0).unwrap();
+        let aspartate_id = MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap();
+        let aspartate = m1_reference_aspartate_material_field(
+            aspartate_id,
+            1,
+            origin,
+            &catalog,
+        ).unwrap();
+
+        // Synthetic ATP fixture: present in one patch, explicitly absent in
+        // every other patch. This tests field plumbing, not a production stock.
+        let atp_id = MaterialDefinitionId::new("material:chebi-30616-atp").unwrap();
+        let atp_assignments = crate::m1_initial_field::m1_reference_aspartate_initial_field()
+            .into_iter()
+            .map(|entry| {
+                if entry.coordinate() == PatchCoordinate::new(0, 0) {
+                    M1AqueousMaterialPatchAssignment::present(
+                        entry.coordinate(),
+                        MaterialQuantity::Amount(
+                            AmountOfSubstanceMol::new(1.0e-18).unwrap(),
+                        ),
+                    )
+                } else {
+                    M1AqueousMaterialPatchAssignment::explicitly_absent(entry.coordinate())
+                }
+            })
+            .collect();
+        let atp = M1AqueousMaterialField::new(
+            atp_id.clone(),
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            "test:synthetic-atp-field",
+            "Synthetic test-only ATP inventory used to verify multiple material fields and explicit absence.",
+            ParameterStatus::Derived,
+            false,
+            atp_assignments,
+        ).unwrap();
+
+        let configuration = build_m1_reference_environment_configuration_with_material_fields(
+            WorldId::new("world:m1-multifield-test").unwrap(),
+            origin,
+            ConfigurationId::new("environment:m1-multifield-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-multifield-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            &[aspartate, atp],
+            &catalog,
+        ).unwrap();
+
+        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
+        let atp_present = configuration.patch_material_inventory_metadata().iter()
+            .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Present)
+            .count();
+        let atp_absent = configuration.patch_material_inventory_metadata().iter()
+            .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::ExplicitlyAbsent)
+            .count();
+        assert_eq!(atp_present, 1);
+        assert_eq!(atp_absent, 720);
+
+        let world = configuration.initial_world();
+        let populated_patch = world.patches().iter()
+            .find(|patch| patch.coordinate() == PatchCoordinate::new(0, 0))
+            .unwrap();
+        let absent_patch = world.patches().iter()
+            .find(|patch| patch.coordinate() == PatchCoordinate::new(1, 0))
+            .unwrap();
+        assert_eq!(populated_patch.material_inventories().len(), 2);
+        assert_eq!(absent_patch.material_inventories().len(), 1);
+        configuration.validate_for_run().unwrap();
+        configuration.validate_against_catalog(&catalog).unwrap();
     }
 
 }
