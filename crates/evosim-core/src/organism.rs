@@ -2195,6 +2195,7 @@ pub struct OrganismStateAggregate {
 pub enum OrganismStateAggregateError {
     BodyGeometryRequiresProfileBinding,
     BodyGeometryProfileMismatch,
+    BodyGeometryProfileVersionMismatch,
     InvalidBodyGeometry(BodyGeometryError),
     InvalidStructureState(StructureStateError),
     InvalidMachineryState(FunctionalMachineryError),
@@ -2212,6 +2213,7 @@ impl std::fmt::Display for OrganismStateAggregateError {
         match self {
             Self::BodyGeometryRequiresProfileBinding => f.write_str("organism body geometry requires an explicit genome/profile binding"),
             Self::BodyGeometryProfileMismatch => f.write_str("organism body geometry profile does not match the organism's bound profile"),
+            Self::BodyGeometryProfileVersionMismatch => f.write_str("organism body geometry version does not match the exact profile version supplied by the run"),
             Self::InvalidBodyGeometry(error) => write!(f, "organism body geometry is invalid: {error:?}"),
             Self::InvalidStructureState(error) => {
                 write!(f, "organism structure validation failed: {error}")
@@ -2308,16 +2310,21 @@ impl OrganismStateAggregate {
     }
 
     /// Attach validated physical geometry without deriving or changing patch
-    /// occupancy. The geometry's exact profile version remains pinned in state.
+    /// occupancy. The caller supplies the exact run-pinned profile version so
+    /// the aggregate cannot accept a merely same-ID, different-version shape.
     pub fn with_body_geometry(
         mut self,
         geometry: OrganismBodyGeometry,
+        expected_profile_version: u32,
     ) -> Result<Self, OrganismStateAggregateError> {
         let binding = self.information.profile_binding().ok_or(
             OrganismStateAggregateError::BodyGeometryRequiresProfileBinding,
         )?;
         if binding.profile_id() != geometry.profile_id() {
             return Err(OrganismStateAggregateError::BodyGeometryProfileMismatch);
+        }
+        if expected_profile_version == 0 || geometry.profile_version() != expected_profile_version {
+            return Err(OrganismStateAggregateError::BodyGeometryProfileVersionMismatch);
         }
         self.body_geometry = Some(geometry);
         Ok(self)
