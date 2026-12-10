@@ -51,3 +51,8 @@ These are geometric upper-bound calculations for the fully aqueous case, not sou
 5. Close pyruvate, succinyl-CoA, ATP/NADPH and PLP/Zn2+ pool budgets before D6 execution.
 
 M1 remains NOT DEMONSTRATED. This decision closes numerical d/h calibration only.
+
+
+## BCC193 supersession — 2026-12-10
+
+The earlier BCC186 centre-spacing choice is superseded for the first M1 reference profile by BCC193. The 100 µm depth remains unchanged; the user standardized geometric volume at 1.0 nL per patch. This requires a 10,000 µm² regular-hex area and centre-to-centre spacing d = 107.4569931823542 µm. The earlier 100 µm spacing, 8.660254e-9 m² area and 0.8660254 nL geometric volume are historical only. The radius-15 world, one-layer T0 topology and future vertical stacking capability are unchanged.
