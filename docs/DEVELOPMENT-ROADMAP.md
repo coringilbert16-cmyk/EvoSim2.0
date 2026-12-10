@@ -2018,7 +2018,8 @@ The user approved applying the existing initial-MVS overlay to the M1 reference 
 
 - **Merged:** PR #82 makes the M1 world constructor enforce the approved closed finite-world boundary; exact-head and post-merge CI passed.
 - **Merged:** PR #83 builds the complete versioned M1 `EnvironmentConfiguration`, including 2,163 condition metadata records, 3,605 phase-volume metadata records, and 721 material-inventory metadata records. It validates exact catalog pins and `RunConfiguration` construction; exact-head CI #48596543296 passed.
-- **Implemented, pending CI:** PR #84 adds a canonical catalog builder from existing version-1 production ChEBI definitions and an end-to-end M1 configuration/run-pin regression. The catalog revision remains an explicit caller-supplied value; the runtime caller must persist and pin the selected revision.
+- **Merged and verified:** PR #84 adds a canonical catalog builder from existing version-1 production ChEBI definitions and an end-to-end M1 configuration/run-pin regression. Exact-head CI #48599420969 and post-merge CI #48599579648 passed. The catalog revision remains an explicit caller-supplied value; the runtime caller must persist and pin the selected revision.
+- **Merged and verified:** PR #85 records the first L-aspartate uptake evidence gate. Exact-head CI #48600264549 and post-merge CI #48600402854 passed.
 - **Next:** wire the canonical M1 catalog and reference configuration into the actual run/bootstrap path, then close finite D6 inputs and chemistry. M1 is not yet demonstrated.
 
 
@@ -2030,3 +2031,7 @@ The code now exposes a canonical M1 reference material-catalog builder over the 
 ## BCC200 — M1 L-aspartate D4 uptake gate
 
 PR #84 merged and post-merge CI passed. The canonical version-1 species catalog and 721-patch environment/run-pin construction are now implemented. The next M1 blocker is physical uptake: AcaP is a candidate in *Lactococcus lactis*, but published tests use 2.2 μM aspartate, 147× above the 15 nM hotspot and 1,100× above the 2 nM background. No rate law at M1 concentrations is supported. Keep the approved field unchanged; do not enable D4 acquisition until a compatible, execution-ready transporter is evidenced. See BCC200 research note.
+
+## BCC201 — L-aspartate transporter compatibility (2026-12-10)
+
+A nanomolar-affinity lead was found: GltPh from hyperthermophilic *Pyrococcus horikoshii* (Km 120 ± 30 nM; Vmax 3.7 ± 0.3 nmol mg protein−1 min−1 under the published 30 °C, inward-Na+ assay). It is not currently compatible with the approved M1 profile: at least two Na+ ions are coupled per aspartate, the assay used 100 mM external NaCl and an inward Na+ gradient, the source organism is hyperthermophilic, and uptake was minimal at the low end of the measured temperature range. M1 is 20 °C and has no specified sodium gradient or sodium-pump/ATP maintenance route. Do not add GltPh to the founder or enable D4. The first M1 profile is a generalized mDAP-bearing prokaryote and does not select a named species. See BCC201 research audit.
