@@ -158,6 +158,16 @@ impl M1AqueousMaterialField {
             ));
         }
 
+        if source_class == MaterialSourceClass::Unresolved
+            && assignments.iter().any(|assignment| {
+                assignment.state() != M1AqueousMaterialPatchState::Unresolved
+            })
+        {
+            return Err(M1ReferenceWorldError::InvalidMaterialField(
+                material_id.as_str().to_owned(),
+            ));
+        }
+
         assignments.sort_by_key(|assignment| assignment.coordinate());
         let mut coordinates = HashSet::with_capacity(assignments.len());
         for assignment in &assignments {
