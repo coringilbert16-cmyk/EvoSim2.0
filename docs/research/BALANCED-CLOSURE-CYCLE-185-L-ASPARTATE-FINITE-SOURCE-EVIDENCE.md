@@ -78,3 +78,14 @@ No numeric stock, transporter, uptake rate, ATP cost, enzyme capacity or D6 runt
 ## BCC186 geometry decision
 
 The first-profile M1 geometry is now approved at 100 µm centre spacing and 100 µm effective depth. Its geometric volume is 0.866025 nL per regular hex patch. The fully aqueous L-aspartate quantities above are upper-bound calculations only; actual finite source stock is concentration multiplied by the explicit aqueous phase volume. See BCC186.
+
+## BCC188 update — approved T0 aqueous-volume basis
+
+The user approved the BCC188 profile initialization convention. For the first M1 T0 profile, suspended mineral solids and suspended organic particles are absent; dissolved organics remain in solution; founder body volume is treated as sub-grid for environmental patch accounting while intracellular contents remain organism-owned; and no other non-aqueous environmental occupancy is initialized. Therefore the approved per-patch aqueous volume is the full geometric capacity, 0.8660254… nL. This is profile-scoped and does not disable later suspended-phase inputs.
+
+The BCC185 concentration evidence converts to the following finite per-patch amounts when a patch is assigned the respective concentration:
+- 2 nM background evidence: 1.73205×10⁻¹⁸ mol (~1.043×10⁶ molecules).
+- 12 nM localized peak: 1.03923×10⁻¹⁷ mol (~6.26×10⁶ molecules).
+- 18 nM localized peak: 1.55885×10⁻¹⁷ mol (~9.39×10⁶ molecules).
+
+These are per-patch conversions only. They do not define how many patches are background or hotspots, nor the total finite world stock. The mean and localized peaks must not be flattened into a uniform concentration. Explicit hotspot count/locations and world patch count remain necessary before total inventory seeding. See BCC188.
