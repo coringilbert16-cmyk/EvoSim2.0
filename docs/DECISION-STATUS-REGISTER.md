@@ -2048,3 +2048,10 @@ PR #54 merged as `69a50f0602c42aa84d432f518567681fd833ef81`; post-merge CI [4835
 ### BCC169 — exact mDAP material candidate (2026-12-09)
 
 The approved first-profile mDAP chemotype now has a version-1 production material candidate for the meso-2,6-diaminopimelic-acid dizwitterion (ChEBI:57791; PubChem CID 1549101; formula C7H14N2O4; net formal charge 0; (2S,6R); InChIKey GMKMEZVLHJARHF-SYDPRGILSA-N). It is the major species at pH 7.3 according to PubChem's ChEBI-sourced annotation. Since the profile has not pinned a numeric intracellular pH, the candidate is not yet treated as an approved profile species convention. PR #55 merged as 09e88b3f7fea71f813f99c0a3da1186e4e482dfa; CI 48360662151 passed. The finite mDAP supply route and profile machinery remain open; no D6 reaction is executable.
+
+
+## BCC182 — M1 return-to-integration sequencing (2026-12-09)
+
+The generalized transaction foundation has advanced beyond the older sequencing snapshots. PR #38/BCC162, PR #50/BCC164 and PR #53/BCC167 are merged, with post-merge CI 48351442779 passing. Adaptive resolution remains partially generalized, but unsupported uncertain-output and interval-cofactor cases are not universal blockers for M1.
+
+The immediate M1 integration target is Issue #66: combine the existing D1→D2→D3 mixed-R6 proof and D4→D5 mixed-R2 proof into one founder/environment run, preserving finite source accounting, exact identity/version/ownership, state-revision history, ATP, transaction provenance and unresolved pool evidence. Add the required failure rollback cases. Keep all synthetic fixture quantities and response coefficients explicitly test-only. M1 is active but not demonstrated. Issue #67 separately requires an engine-backed renderer; final acceptance still requires D6–D8 and finite-horizon viability.
