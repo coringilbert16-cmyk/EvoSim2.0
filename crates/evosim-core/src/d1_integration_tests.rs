@@ -4193,7 +4193,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     ).unwrap();
     let transaction = Transaction::new(
         TransactionId::new("transaction:integrated-d1-d2-fermentation").unwrap(),
-        &request,
+        &d2_request,
         &d2_execution,
         vec![CommitScopeReference::new(CommitScopeDomain::Organism, ORGANISM).unwrap()],
         basis.as_str(),
