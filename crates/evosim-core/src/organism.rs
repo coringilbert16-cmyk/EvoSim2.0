@@ -826,6 +826,7 @@ pub enum StructureStateError {
     RegionalAccountingCompositionUnresolved,
     RegionalAccountingMaterialMismatch,
     RegionalAccountingBasisMismatch,
+    RegionalAccountingRequiresRegionalOperation,
     RegionalMaterialQuantity(QuantityError),
 }
 
@@ -868,6 +869,7 @@ impl std::fmt::Display for StructureStateError {
             Self::RegionalAccountingCompositionUnresolved => f.write_str("regional material accounting requires a resolved parent structure composition"),
             Self::RegionalAccountingMaterialMismatch => f.write_str("regional material allocations must conserve the exact parent material IDs, versions and quantities"),
             Self::RegionalAccountingBasisMismatch => f.write_str("regional allocations for one material must use the same quantity basis as the parent composition"),
+            Self::RegionalAccountingRequiresRegionalOperation => f.write_str("a PG structure with regional material accounting can only be changed by a region-targeted operation"),
             Self::RegionalMaterialQuantity(error) => write!(f, "invalid regional material quantity: {error}"),
         }
     }
@@ -1029,6 +1031,30 @@ impl StructureState {
 
     pub fn regional_material_allocations(&self) -> Option<&[StructureRegionMaterialAllocation]> {
         self.regional_material_allocations.as_deref()
+    }
+
+    /// Replace the parent composition while retaining localized condition.
+    /// Generic whole-structure effects cannot update a regional PG partition,
+    /// so they fail closed when regional accounting is attached.
+    pub fn with_composition(
+        mut self,
+        composition: StructureComposition,
+    ) -> Result<Self, StructureStateError> {
+        if self.regional_material_allocations.is_some() {
+            return Err(StructureStateError::RegionalAccountingRequiresRegionalOperation);
+        }
+        if let StructureComposition::Present(entries) = &composition {
+            if entries.is_empty() { return Err(StructureStateError::EmptyPresentComposition); }
+            for (index, entry) in entries.iter().enumerate() {
+                if entries[..index].iter().any(|prior|
+                    prior.material_id() == entry.material_id()
+                        && prior.material_version() == entry.material_version()) {
+                    return Err(StructureStateError::DuplicateStructureMaterial);
+                }
+            }
+        }
+        self.composition = composition;
+        Ok(self)
     }
 
     pub fn id(&self) -> &StructureId {
@@ -2632,6 +2658,11 @@ impl OrganismStateAggregate {
             self.information.clone(),
             self.condition.clone(),
         )?;
+        let rebuilt = if let Some(geometry) = &self.body_geometry {
+            rebuilt.with_body_geometry(geometry.clone(), geometry.profile_version())?
+        } else {
+            rebuilt
+        };
         let rebuilt = if let Some(topology) = &self.compartment_topology {
             rebuilt.with_compartment_topology(topology.clone())?
         } else {
