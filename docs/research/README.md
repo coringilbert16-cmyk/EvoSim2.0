@@ -180,3 +180,5 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 - [BCC192 — user-approved synthetic L-aspartate initial field](./BALANCED-CLOSURE-CYCLE-192-USER-APPROVED-SYNTHETIC-L-ASPARTATE-INITIAL-FIELD.md) — 721-patch 2/15 nM concentration assignment and deterministic Rust contract.
 
 - [BCC194 — M1 reference World materialization](BALANCED-CLOSURE-CYCLE-194-M1-REFERENCE-WORLD-MATERIALIZATION.md): constructs the 721-patch engine World with exact-version finite L-aspartate stocks and explicit T0 phase allocations; production catalog/run admission remains open.
+
+- [BCC203 — first M1 condition-triggered PG repair target](./BALANCED-CLOSURE-CYCLE-203-FIRST-M1-CONDITION-TRIGGERED-PG-REPAIR-TARGET.md) — user-approved, bounded D8 repair workload; specification closure only, with D6/D7/D8 execution and quantitative demand still open.
