@@ -248,7 +248,7 @@ This approval supersedes the earlier provisional-only status for the M1 body dim
 
 The R8 estimate (approximately 2.8–3.5 fg) remains a comparator-derived external-support estimate with unquantified uncertainty. It is not an exact mDAP-PG wall recipe and must not be used to infer wall mass or maintenance demand.
 
-Issue #94 remains open for the body-to-world placement, footprint-intersection/movement consistency, membrane/PG coverage binding, localized wall representation and snapshot/renderer acceptance. Quantitative PG demand remains unresolved until the wall representation and a causal production damage/maintenance target supply an exact material quantity basis.
+The body-to-world placement and footprint-intersection/movement projection are already implemented in `body_geometry.rs` and `body_footprint.rs`; `OrganismStateAggregate` owns the profile-versioned geometry and cross-checks membrane/PG region IDs. Exact integration-head CI #48639668099 passed. Issue #94 remains open for aggregate-level binding regressions, snapshot/restore round-trip acceptance, and committed localized wall material/condition integration (PR #95); renderer consumption remains Issue #67. Quantitative PG demand remains unresolved until a causal production damage operation supplies an exact regional material deficit.
 
 
 ## BCC205 — D6 finite-input budget and bootstrap closure checkpoint
