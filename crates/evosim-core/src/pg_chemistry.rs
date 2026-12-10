@@ -998,3 +998,222 @@ mod glucokinase_identity_tests {
         assert_eq!(left_charge, right_charge);
     }
 }
+
+
+/// Exact additional ChEBI participants for the selected mDAP succinylase route:
+/// DapD, DapC, DapE and DapF. Shared L-glutamate, CoA, water, THDPA and mDAP
+/// identities are reused from the existing Glm/DAP common-spine catalog.
+/// This function registers identities only; it does not declare sources,
+/// enzyme capability, PLP/metal occupancy, flux, or reaction execution.
+pub fn dap_succinylase_chemical_species() -> Vec<DapCommonSpineChemicalSpecies> {
+    vec![
+        dap_common_spine_species(
+            "material:chebi-57292-succinyl-coa", "succinyl-CoA", "57292",
+            "C25H35N7O19P3S", -5,
+            &[("C",25.0),("H",35.0),("N",7.0),("O",19.0),("P",3.0),("S",1.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-15685-n-succinyl-2-amino-6-oxoheptanedioate",
+            "N-succinyl-2-amino-6-oxoheptanedioate", "15685",
+            "C11H12NO8", -3,
+            &[("C",11.0),("H",12.0),("N",1.0),("O",8.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-16810-2-oxoglutarate", "2-oxoglutarate", "16810",
+            "C5H4O5", -2,
+            &[("C",5.0),("H",4.0),("O",5.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-58087-n-succinyl-ll-dap",
+            "N-succinyl-(2S,6S)-2,6-diaminopimelate", "58087",
+            "C11H16N2O7", -2,
+            &[("C",11.0),("H",16.0),("N",2.0),("O",7.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-57609-ll-dap", "(2S,6S)-2,6-diaminopimelate", "57609",
+            "C7H14N2O4", 0,
+            &[("C",7.0),("H",14.0),("N",2.0),("O",4.0)],
+        ),
+        dap_common_spine_species(
+            "material:chebi-30031-succinate", "succinate", "30031",
+            "C4H4O4", -2,
+            &[("C",4.0),("H",4.0),("O",4.0)],
+        ),
+    ]
+}
+
+/// Extend a catalog already containing the Glm, LysC, Asd/DapA/DapB, oxPPP,
+/// glucokinase and mDAP identities. Common species are not duplicated.
+pub fn extend_material_catalog_with_dap_succinylase(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.extend(
+        dap_succinylase_chemical_species().into_iter().map(|species| species.material),
+    );
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
+#[cfg(test)]
+mod dap_succinylase_identity_tests {
+    use super::*;
+
+    #[test]
+    fn succinylase_species_pin_exact_rhea_participants_and_versions() {
+        let species = dap_succinylase_chemical_species();
+        assert_eq!(species.len(), 6);
+        let by_chebi = |id: &str| species.iter().find(|entry| entry.chebi_id() == id).unwrap();
+        for (id, formula, charge) in [
+            ("57292", "C25H35N7O19P3S", -5),
+            ("15685", "C11H12NO8", -3),
+            ("16810", "C5H4O5", -2),
+            ("58087", "C11H16N2O7", -2),
+            ("57609", "C7H14N2O4", 0),
+            ("30031", "C4H4O4", -2),
+        ] {
+            let entry = by_chebi(id);
+            assert_eq!(entry.formula(), formula);
+            assert_eq!(entry.formal_charge(), charge);
+            assert_eq!(entry.material().version(), 1);
+            let Some(MaterialComposition::ChemicallyDefined(composition)) =
+                entry.material().composition() else {
+                    panic!("succinylase participants must have chemically defined identities");
+                };
+            assert!(composition.identity().contains(&format!("ChEBI:{id}")));
+            assert!(composition.identity().contains(&format!("formula={formula}")));
+            assert!(composition.identity().contains(&format!("formal_charge={charge}")));
+        }
+    }
+
+    #[test]
+    fn dapd_dapc_dape_and_dapf_reactions_balance_formula_and_formal_charge() {
+        // Formula vectors use [C, H, N, O, P, S], matching the Rhea
+        // participant convention for each net reaction.
+        let dapd_left = [
+            [7, 7, 1, 4, 0, 0],       // THDPA, ChEBI:16845
+            [25, 35, 7, 19, 3, 1],    // succinyl-CoA, ChEBI:57292
+            [0, 2, 0, 1, 0, 0],       // H2O, ChEBI:15377
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
+        let dapd_right = [
+            [11, 12, 1, 8, 0, 0],     // N-succinyl-2-amino-6-oxoheptanedioate
+            [21, 32, 7, 16, 3, 1],    // CoA, ChEBI:57287
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
+        assert_eq!(dapd_left, dapd_right);
+        let dapd_left_charge: i8 = [-2, -5, 0].into_iter().sum();
+        let dapd_right_charge: i8 = [-3, -4].into_iter().sum();
+        assert_eq!(dapd_left_charge, dapd_right_charge);
+
+        let dapc_left = [
+            [11, 16, 2, 7, 0, 0],     // N-succinyl-LL-DAP
+            [5, 4, 0, 5, 0, 0],       // 2-oxoglutarate
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
+        let dapc_right = [
+            [11, 12, 1, 8, 0, 0],     // N-succinyl-2-amino-6-oxoheptanedioate
+            [5, 8, 1, 4, 0, 0],       // L-glutamate, ChEBI:29985
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
+        assert_eq!(dapc_left, dapc_right);
+        let dapc_left_charge: i8 = [-2, -2].into_iter().sum();
+        let dapc_right_charge: i8 = [-3, -1].into_iter().sum();
+        assert_eq!(dapc_left_charge, dapc_right_charge);
+
+        let dape_left = [
+            [11, 16, 2, 7, 0, 0],     // N-succinyl-LL-DAP
+            [0, 2, 0, 1, 0, 0],       // H2O
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
+        let dape_right = [
+            [7, 14, 2, 4, 0, 0],      // LL-DAP, ChEBI:57609
+            [4, 4, 0, 4, 0, 0],       // succinate, ChEBI:30031
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
+        assert_eq!(dape_left, dape_right);
+        let dape_left_charge: i8 = [-2, 0].into_iter().sum();
+        let dape_right_charge: i8 = [0, -2].into_iter().sum();
+        assert_eq!(dape_left_charge, dape_right_charge);
+
+        // DapF epimerization changes stereochemistry only; atoms and charge
+        // remain identical between LL-DAP and the selected meso-DAP species.
+        let meso_dap = meso_dap_chemical_species();
+        assert_eq!(meso_dap.chebi_id(), "57791");
+        assert_eq!(meso_dap.formula(), "C7H14N2O4");
+        assert_eq!(meso_dap.formal_charge(), 0);
+        let ll_dap_formula = [7, 14, 2, 4, 0, 0];
+        let meso_dap_formula = [7, 14, 2, 4, 0, 0];
+        assert_eq!(ll_dap_formula, meso_dap_formula);
+        assert_eq!(0, meso_dap.formal_charge());
+    }
+
+    #[test]
+    fn succinylase_catalog_extension_reuses_shared_species_and_rejects_duplicates() {
+        let glm = glm_material_catalog().unwrap();
+        let lysc = extend_material_catalog_with_dap_lys_c(
+            &glm, CatalogVersionId::new("catalog:succ-test-lysc").unwrap(),
+        ).unwrap();
+        let dap = extend_material_catalog_with_dap_asd_dapa_dapb(
+            &lysc, CatalogVersionId::new("catalog:succ-test-dap").unwrap(),
+        ).unwrap();
+        let oxppp = extend_material_catalog_with_oxppp(
+            &dap, CatalogVersionId::new("catalog:succ-test-oxppp").unwrap(),
+        ).unwrap();
+        let glucose = extend_material_catalog_with_glucokinase(
+            &oxppp, CatalogVersionId::new("catalog:succ-test-glucose").unwrap(),
+        ).unwrap();
+        let with_meso = extend_material_catalog_with_meso_dap(
+            &glucose, CatalogVersionId::new("catalog:succ-test-meso").unwrap(),
+        ).unwrap();
+        let combined = extend_material_catalog_with_dap_succinylase(
+            &with_meso, CatalogVersionId::new("catalog:succ-test-combined").unwrap(),
+        ).unwrap();
+
+        for id in [
+            "material:chebi-57292-succinyl-coa",
+            "material:chebi-15685-n-succinyl-2-amino-6-oxoheptanedioate",
+            "material:chebi-16810-2-oxoglutarate",
+            "material:chebi-58087-n-succinyl-ll-dap",
+            "material:chebi-57609-ll-dap",
+            "material:chebi-30031-succinate",
+            "material:chebi-29985-l-glutamate",
+            "material:chebi-57287-coa",
+            "material:chebi-15377-water",
+            "material:chebi-16845-s-tetrahydrodipicolinate",
+            "material:chebi-57791-meso-dap-dizwitterion",
+        ] {
+            assert!(combined.definitions().iter().any(|entry| entry.id().as_str() == id));
+        }
+        assert_eq!(
+            combined.definitions().iter()
+                .filter(|entry| entry.id().as_str() == "material:chebi-29985-l-glutamate")
+                .count(),
+            1,
+        );
+
+        let duplicate = dap_succinylase_chemical_species().into_iter().next().unwrap().material;
+        let base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:duplicate-succinyl-coa").unwrap(),
+            vec![duplicate], Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_dap_succinylase(
+                &base, CatalogVersionId::new("catalog:reject-duplicate-succinyl-coa").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
+}

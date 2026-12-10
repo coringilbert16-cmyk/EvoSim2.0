@@ -55,3 +55,10 @@ Close the profile-owned mDAP material identity and source/synthesis dependency m
 - [D6 precursor implementation boundary](M1-D6-PEPTIDOGLYCAN-PRECURSOR-IMPLEMENTATION-BOUNDARY.md)
 - [BCC141 D6 dependency/material closure audit](BALANCED-CLOSURE-CYCLE-141-D6-PRECURSOR-MATERIAL-AND-DEPENDENCY-CLOSURE-AUDIT.md)
 - [Adaptive-resolution foundation plan](../ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md)
+
+
+## BCC182 follow-through — identity closure, supply still open
+
+The implementation now exposes the first profile's candidate mDAP species as ChEBI:57791 (meso-2,6-diaminopimelate dizwitterion; C7H14N2O4; charge 0) in `pg_chemistry.rs`. This is an exact catalog identity candidate, not a declaration of intracellular pH, abundance, finite stock or transport.
+
+BCC182 adds exact ChEBI participant identities and balance regressions for DapD, DapC, DapE and DapF in the selected succinylase route. A profile target-demand regression now binds the mDAP material/version and route while keeping the quantitative amount unresolved. The route's finite source and catalytic dependencies remain open. In particular, no aspartate/pyruvate/succinyl-CoA source, quantitative ATP/NADPH budget, PLP state, DapE metal selection, enzyme capacity or executable transformation is inferred.
