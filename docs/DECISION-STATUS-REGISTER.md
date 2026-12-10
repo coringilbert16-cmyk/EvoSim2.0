@@ -2130,3 +2130,10 @@ The approved M1 T0 convention is 100 µm depth and 1.0 nL aqueous volume per pat
 D4 L-aspartate uptake remains disabled. BCC202 does not establish a quantitative K+/Asp stoichiometry or transport energy law; no K+/Na+ gradients are approved. System-I numerical L-aspartate Km/Vmax and transporter molecular identity remain unresolved. Do not treat the *S. hydrogenans* lead as an executable transporter.
 
 The next biological closure is the finite D6 input/accessibility ledger under the approved aqueous-volume convention, followed by only those D6 operations whose source, energy/redox, cofactor, coproduct and transaction effects are evidence-backed. D7, D8, Issue #67 and finite-horizon M1 viability remain open. Adaptive-resolution limits already documented as deferred are not prerequisites unless a selected M1 operation demonstrates the need.
+
+
+## M1 founder body geometry approval — 2026-12-10
+
+**USER-APPROVED, PROVISIONAL, PROFILE-SCOPED:** Adopt the 3L capsule reference as the first M1 founder body geometry: 2.0 µm effective total tip-to-tip length, 0.8 µm diameter (radius 0.4 µm). The spherocylinder has a 1.2 µm cylindrical section, derived volume 0.871268 µm³ and external surface area 5.02655 µm². Use these derived values for geometric placement/coverage calculations only. This is not a universal organism geometry and does not authorize hard-coded global defaults.
+
+The approval explicitly excludes wall thickness, PG/membrane coverage and areal density, wall mass/composition, cross-link density, R8 mass estimate, maintenance interval, and repair/turnover rates. All remain unresolved or comparator-only. Body surface area is not wall mass; do not calculate PG demand until a supported coverage/areal-density and maintenance interval basis exists. This approval supersedes the earlier Issue #88 audit wording that called the 2.0 × 0.8 µm capsule merely provisional/unapproved. Issue #94 remains open for body-to-footprint mapping/movement, regional structural state and atomic operations, snapshot/event and renderer integration.
