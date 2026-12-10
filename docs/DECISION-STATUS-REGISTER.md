@@ -2113,3 +2113,6 @@ A new candidate, archaeal GltPh from *Pyrococcus horikoshii*, has a published ap
 
 
 **BCC201 implementation status:** PR #86 merged at `7f645db6e5b9d1153aa892d1df83da77ba3f73bd`. CI #48603206643 passed Rust and GUI checks on the immediately prior research/documentation head `e76a44f8604b22eb8be9b338dcd443484ae777cd`; the final pre-merge delta was a three-line roadmap-only note. Post-merge CI is pending. The audit identifies GltPh as a nanomolar kinetic lead but not M1-compatible, and *Streptomyces hydrogenans* system I as a mesophilic PMF-sensitive lead whose numeric aspartate kinetics and molecular identity remain unverified. D4 uptake remains blocked; M1 field and conditions unchanged.
+
+
+**BCC202 — *Streptomyces hydrogenans* ion-coupling refinement:** the 1976 and 1983 follow-up literature indicates that aspartate anion uptake has K+/membrane-potential interactions: K+ and Rb+ stimulate uptake, Na+ inhibits it, extracellular K+ increases apparent affinity about threefold, and a transient hyperpolarization is followed by secondary K+ influx. This does not establish a simple H+ symport law or quantitative K+/Asp stoichiometry. M1 has no approved K+/Na+ concentrations, gradients, or ion-pump maintenance budget. Do not encode this as PMF-only or enable D4. System-I aspartate Km/Vmax and transporter molecular identity remain open. See BCC201/BCC202.
