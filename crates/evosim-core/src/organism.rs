@@ -2679,3 +2679,74 @@ mod surface_region_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod regional_pg_accounting_tests {
+    use super::*;
+    use crate::quantity::AmountOfSubstanceMol;
+
+    fn entry(id: &str, amount: f64) -> MaterialInventoryEntry {
+        MaterialInventoryEntry::new(
+            MaterialDefinitionId::new(id).unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(amount).unwrap()),
+        ).unwrap()
+    }
+
+    fn pg_structure() -> StructureState {
+        StructureState::new(
+            StructureId::new("structure:pg-regional-test").unwrap(),
+            StructureKind::PeptidoglycanSacculus,
+            1,
+            StructureComposition::Present(vec![entry("material:pg-test", 10.0)]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().with_surface_regions(vec![
+            StructureSurfaceRegionState::new("region:a", StructuralIntegrity::Intact, StructuralFunction::Functional).unwrap(),
+            StructureSurfaceRegionState::new("region:b", StructuralIntegrity::Intact, StructuralFunction::Functional).unwrap(),
+        ]).unwrap()
+    }
+
+    #[test]
+    fn regional_pg_allocations_conserve_parent_material_exactly() {
+        let pg = pg_structure().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:pg-test", 4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:b", vec![entry("material:pg-test", 6.0)]).unwrap(),
+        ]).unwrap();
+        assert_eq!(pg.regional_material_allocations().unwrap().len(), 2);
+        assert_eq!(pg, pg.clone());
+    }
+
+    #[test]
+    fn regional_pg_allocations_reject_underallocation_and_unknown_regions() {
+        let underallocated = pg_structure().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:pg-test", 4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:b", vec![entry("material:pg-test", 5.0)]).unwrap(),
+        ]);
+        assert_eq!(underallocated.unwrap_err(), StructureStateError::RegionalAccountingMaterialMismatch);
+
+        let unknown_region = pg_structure().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:pg-test", 4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:c", vec![entry("material:pg-test", 6.0)]).unwrap(),
+        ]);
+        assert_eq!(unknown_region.unwrap_err(), StructureStateError::RegionalAccountingRegionMismatch);
+    }
+
+    #[test]
+    fn regional_pg_allocations_reject_non_pg_structures() {
+        let membrane = StructureState::new(
+            StructureId::new("structure:membrane-regional-test").unwrap(),
+            StructureKind::CytoplasmicMembrane,
+            1,
+            StructureComposition::Present(vec![entry("material:membrane-test", 10.0)]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().with_surface_regions(vec![
+            StructureSurfaceRegionState::new("region:a", StructuralIntegrity::Intact, StructuralFunction::Functional).unwrap(),
+        ]).unwrap();
+        let result = membrane.with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:membrane-test", 10.0)]).unwrap(),
+        ]);
+        assert_eq!(result.unwrap_err(), StructureStateError::RegionalAccountingRequiresPeptidoglycan);
+    }
+}
