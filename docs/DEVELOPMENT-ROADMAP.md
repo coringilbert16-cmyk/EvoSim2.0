@@ -2078,3 +2078,8 @@ Older roadmap entries describing 0.866025 nL patches, unresolved suspended-miner
 The configured M1 reference world is presently a finite **L-aspartate field**, not a complete populated nutrient environment. `build_m1_reference_world` materializes only L-aspartate; the canonical M1 catalog has four definitions (L-aspartate, ATP, 4-phospho-L-aspartate, ADP). Glucose, glutamine/glutamate, orthophosphate and cofactor source inventories are not present merely because their source classes or material identities are documented. Issue #66 verifies D1–D5 software integration using synthetic fixtures, not production source stock or biological transporter feasibility.
 
 The next environmental task is to close the minimum finite M1 source manifest (glucose, selected nitrogen source families, orthophosphate, and required cofactors) with exact identities, patch/phase allocations, provenance and realizer evidence. Do not assign unsupported concentrations or treat catalog membership as inventory. D4 aspartate remains disabled despite its finite external field stock.
+
+
+### Source-manifest work item
+
+The next active M1 task is [Issue #88 — close finite environmental source manifest and D6 input budget](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88). Candidate glucose evidence is low-nanomolar (Lake Zurich 4–10 nM; freshwater free-saccharide studies 5–50 nM, not glucose-specific). No glucose field is selected. The production world builder remains L-aspartate-only; do not confuse source-class approval, catalog membership, or synthetic D1–D5 fixtures with populated production inventory.
