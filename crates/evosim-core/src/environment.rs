@@ -1105,9 +1105,6 @@ impl fmt::Display for EnvironmentError {
             Self::MovementPathDoesNotStartAtCurrentFootprint => {
                 f.write_str("movement path must begin at the organism's current footprint")
             }
-            Self::SpatialCollision => {
-                f.write_str("movement or registration overlaps another organism")
-            }
             Self::WorldMismatch => {
                 f.write_str("spatial occupancy cannot be used with a different world identity")
             }
