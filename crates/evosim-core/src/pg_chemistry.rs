@@ -1348,3 +1348,105 @@ mod dap_c_plp_cofactor_tests {
         ));
     }
 }
+
+
+/// Exact retained catalytic metal candidate for the first-profile DapE
+/// desuccinylase. Zinc(2+) is selected for this profile; Co(2+) remains a
+/// supported alternative for other profiles. No occupancy or pool is implied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DapEZincCofactorCandidate {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl DapEZincCofactorCandidate {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+/// First-profile DapE catalytic metal identity: zinc(2+), ChEBI:29105.
+pub fn dap_e_zinc_cofactor_candidate() -> DapEZincCofactorCandidate {
+    let composition = ChemicalComposition::new(
+        "ChEBI:29105; formula=Zn; formal_charge=2",
+        Some(vec![
+            ElementalStoichiometricAmount::new("Zn", 1.0)
+                .expect("static zinc elemental formula is valid"),
+        ]),
+    ).expect("static zinc chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:chebi-29105-zinc-2-plus")
+            .expect("static zinc material ID is valid"),
+        1,
+        "zinc(2+) ion",
+    ).expect("static zinc material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    DapEZincCofactorCandidate {
+        material,
+        chebi_id: "29105",
+        formula: "Zn",
+        formal_charge: 2,
+    }
+}
+
+/// Extend a run-pinned catalog with the exact first-profile DapE Zn2+ identity.
+/// This does not declare metal occupancy, abundance or environmental availability.
+pub fn extend_material_catalog_with_dap_e_zinc_candidate(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.push(dap_e_zinc_cofactor_candidate().material);
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
+#[cfg(test)]
+mod dap_e_zinc_cofactor_tests {
+    use super::*;
+
+    #[test]
+    fn dape_zinc_candidate_pins_exact_chebi_identity() {
+        let candidate = dap_e_zinc_cofactor_candidate();
+        assert_eq!(candidate.chebi_id(), "29105");
+        assert_eq!(candidate.formula(), "Zn");
+        assert_eq!(candidate.formal_charge(), 2);
+        assert_eq!(
+            candidate.material().id().as_str(),
+            "material:chebi-29105-zinc-2-plus",
+        );
+        assert_eq!(candidate.material().version(), 1);
+        let Some(MaterialComposition::ChemicallyDefined(composition)) =
+            candidate.material().composition() else {
+                panic!("DapE zinc cofactor must have an exact chemical identity");
+            };
+        assert!(composition.identity().contains("ChEBI:29105"));
+        assert!(composition.identity().contains("formula=Zn"));
+        assert!(composition.identity().contains("formal_charge=2"));
+    }
+
+    #[test]
+    fn dape_zinc_catalog_extension_rejects_duplicate_exact_identity() {
+        let base = glm_material_catalog().unwrap();
+        let combined = extend_material_catalog_with_dap_e_zinc_candidate(
+            &base, CatalogVersionId::new("catalog:dape-zinc-candidate").unwrap(),
+        ).unwrap();
+        assert!(combined.definitions().iter().any(|entry|
+            entry.id().as_str() == "material:chebi-29105-zinc-2-plus"
+        ));
+        let duplicate = dap_e_zinc_cofactor_candidate().material;
+        let duplicate_base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:duplicate-dape-zinc").unwrap(),
+            vec![duplicate], Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_dap_e_zinc_candidate(
+                &duplicate_base,
+                CatalogVersionId::new("catalog:reject-duplicate-dape-zinc").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
+}
