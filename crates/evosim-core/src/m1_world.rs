@@ -13,7 +13,7 @@
 use std::{collections::HashSet, fmt};
 
 use crate::{
-    configuration::ParameterStatus,
+    configuration::{MaterialSourceClass, ParameterStatus},
     d4_source::D4AqueousSourceError,
     environment::{
         BoundaryCondition, EnvironmentalConditions, Patch,
@@ -116,20 +116,6 @@ impl M1AqueousMaterialPatchAssignment {
     pub const fn state(self) -> M1AqueousMaterialPatchState { self.state }
 }
 
-/// First-profile provenance class for a material field. This class
-/// describes where the material belongs in the source ledger; it does not
-/// grant accessibility or imply that a finite quantity has been selected.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum M1MaterialSourceClass {
-    EnvironmentalStock,
-    FounderSeededPool,
-    InternalProductionCandidate,
-    RetainedCatalyticCofactor,
-    AqueousSolvent,
-    ReactionProductOrCoproduct,
-    Unresolved,
-}
-
 /// A complete, exact-version aqueous material field over the M1 reference
 /// world. Every patch is explicit: present, explicitly absent, or unresolved.
 /// This is a configuration-time source manifest, not an uptake capability.
@@ -138,7 +124,7 @@ pub struct M1AqueousMaterialField {
     material_id: MaterialDefinitionId,
     material_version: u32,
     quantity_basis: MaterialQuantityBasis,
-    source_class: M1MaterialSourceClass,
+    source_class: MaterialSourceClass,
     source_reference: String,
     rationale: String,
     status: ParameterStatus,
