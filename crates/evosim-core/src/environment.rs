@@ -758,7 +758,7 @@ impl MovementProposal {
 pub struct SpatialOccupancy {
     world_id: Option<WorldId>,
     organisms: HashMap<OrganismId, OrganismSpatialState>,
-    occupied_by: HashMap<PatchCoordinate, OrganismId>,
+    occupied_by: HashMap<PatchCoordinate, HashSet<OrganismId>>,
 }
 
 impl SpatialOccupancy {
@@ -795,16 +795,11 @@ impl SpatialOccupancy {
             return Err(EnvironmentError::DuplicateOrganismId);
         }
         Self::validate_footprint(world, &state.footprint)?;
-        if state
-            .footprint
-            .patches()
-            .iter()
-            .any(|p| self.occupied_by.contains_key(p))
-        {
-            return Err(EnvironmentError::SpatialCollision);
-        }
         for coordinate in state.footprint.patches() {
-            self.occupied_by.insert(*coordinate, organism_id.clone());
+            self.occupied_by
+                .entry(*coordinate)
+                .or_default()
+                .insert(organism_id.clone());
         }
         self.organisms.insert(organism_id, state);
         self.world_id.get_or_insert_with(|| world.id().clone());
@@ -836,15 +831,8 @@ impl SpatialOccupancy {
         }
         for footprint in &proposal.footprint_path {
             Self::validate_footprint(world, footprint)?;
-            for coordinate in footprint.patches() {
-                if self
-                    .occupied_by
-                    .get(coordinate)
-                    .is_some_and(|owner| owner != organism_id)
-                {
-                    return Err(EnvironmentError::SpatialCollision);
-                }
-            }
+            // Patch footprints are a 2-D visualization/spatial index only.
+            // Overlap between organisms is explicitly permitted.
         }
         let destination_footprint = proposal
             .footprint_path
@@ -872,10 +860,18 @@ impl SpatialOccupancy {
             .get(organism_id)
             .ok_or(EnvironmentError::OrganismNotRegistered)?;
         for coordinate in old.footprint.patches() {
-            self.occupied_by.remove(coordinate);
+            if let Some(owners) = self.occupied_by.get_mut(coordinate) {
+                owners.remove(organism_id);
+                if owners.is_empty() {
+                    self.occupied_by.remove(coordinate);
+                }
+            }
         }
         for coordinate in destination.footprint.patches() {
-            self.occupied_by.insert(*coordinate, organism_id.clone());
+            self.occupied_by
+                .entry(*coordinate)
+                .or_default()
+                .insert(organism_id.clone());
         }
         self.organisms.insert(organism_id.clone(), destination);
         Ok(())
@@ -887,8 +883,16 @@ impl SpatialOccupancy {
         self.organisms.get(organism_id)
     }
 
+    /// Return all organisms whose 2-D projected footprint includes a patch.
+    pub fn occupants(&self, coordinate: PatchCoordinate) -> impl Iterator<Item = &OrganismId> {
+        self.occupied_by.get(&coordinate).into_iter().flat_map(|owners| owners.iter())
+    }
+
+    /// Compatibility accessor for patches with exactly one occupant. Returns
+    /// None for empty patches and for overlapping footprints; use occupants().
     pub fn occupant(&self, coordinate: PatchCoordinate) -> Option<&OrganismId> {
-        self.occupied_by.get(&coordinate)
+        let owners = self.occupied_by.get(&coordinate)?;
+        (owners.len() == 1).then(|| owners.iter().next()).flatten()
     }
 
     /// Remove the organism's spatial projection and its occupancy entries.
@@ -897,7 +901,12 @@ impl SpatialOccupancy {
     pub fn remove(&mut self, organism_id: &OrganismId) -> Option<OrganismSpatialState> {
         let state = self.organisms.remove(organism_id)?;
         for coordinate in state.footprint.patches() {
-            self.occupied_by.remove(coordinate);
+            if let Some(owners) = self.occupied_by.get_mut(coordinate) {
+                owners.remove(organism_id);
+                if owners.is_empty() {
+                    self.occupied_by.remove(coordinate);
+                }
+            }
         }
         Some(state)
     }
@@ -1479,24 +1488,21 @@ mod tests {
     }
 
     fn assert_occupancy_index_consistent(occupancy: &SpatialOccupancy) {
-        let expected_occupied_count: usize = occupancy
-            .organisms
-            .values()
-            .map(|state| state.footprint.patches().len())
-            .sum();
-        assert_eq!(occupancy.occupied_by.len(), expected_occupied_count);
-
+        let expected_occupied_count: usize = occupancy.organisms.values()
+            .map(|state| state.footprint.patches().len()).sum();
+        assert_eq!(occupancy.occupied_by.values().map(HashSet::len).sum::<usize>(), expected_occupied_count);
         for (organism_id, state) in &occupancy.organisms {
             for coordinate in state.footprint.patches() {
-                assert_eq!(occupancy.occupied_by.get(coordinate), Some(organism_id));
+                assert!(occupancy.occupied_by.get(coordinate).is_some_and(|owners| owners.contains(organism_id)));
             }
         }
-        for (coordinate, organism_id) in &occupancy.occupied_by {
-            let state = occupancy
-                .organisms
-                .get(organism_id)
-                .expect("every occupied patch must refer to a registered organism");
-            assert!(state.footprint.contains(*coordinate));
+        for (coordinate, owners) in &occupancy.occupied_by {
+            assert!(!owners.is_empty());
+            for organism_id in owners {
+                let state = occupancy.organisms.get(organism_id)
+                    .expect("every patch owner must be registered");
+                assert!(state.footprint.contains(*coordinate));
+            }
         }
     }
 
