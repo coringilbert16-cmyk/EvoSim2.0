@@ -327,3 +327,48 @@ This changes the interpretation of prior candidates:
 - The 27–885 pM range is a cross-lake evidence envelope, not a eutrophic-only or M1-specific concentration. It cannot be assigned directly to the M1 founder without profile matching and transport evidence.
 
 **D6 decision:** orthophosphate source quantity remains unresolved. Do not materialize a 51.6 nM or SRP-derived field. The current chemistry catalog's phosphate identity (HPO4²⁻ form) is a chemical definition only; at pH 7.2, species distribution and transporter substrate compatibility still require explicit treatment. Environmental phosphate amount, biological availability and uptake flux remain separate.
+
+
+## Catalog scope correction — 2026-12-10
+
+PR #90 assembles the existing production chemistry definitions into a caller-versioned M1 catalog. The word "complete" must not be used for the entire D6 or peptidoglycan precursor set. The catalog currently covers the chemistry modules already represented in code: Glm, glucose phosphorylation, oxPPP, DAP common spine, the mDAP succinylase route and selected retained-cofactor identities.
+
+The following D6/PG identities remain absent from the production catalog or not profile-ready, despite candidate records in the research register:
+- PEP and the exact ionic/protonation species required by MurA;
+- UDP-GlcNAc-enolpyruvate and UDP-MurNAc with profile-compatible aqueous species;
+- L-Ala, D-Glu, D-Ala and D-Ala-D-Ala in the selected MurC–MurF reaction convention;
+- UDP-MurNAc-L-Ala, UDP-MurNAc-dipeptide, UDP-MurNAc-tripeptide and UDP-MurNAc-pentapeptide;
+- undecaprenyl phosphate/carrier, lipid I and lipid II in the selected mDAP envelope topology;
+- carrier recycling, translocation and assembly products/coproducts.
+
+The M1-PG identity register has candidate PubChem records for several of these, but parent formulas and named structures are not sufficient: exact charge/speciation, stereochemistry, formula, evidence, and reaction-balanced ionic convention must be independently pinned before runtime admission. The selected mDAP chemotype is approved; the complete PG precursor and envelope route is not.
+
+**Decision:** PR #90 closes composition of existing production identities, not BCC141 Gate 1 for all D6. The next D6 catalog increment must be source-backed MurA/B and MurC–MurF participants, with one consistent pH/speciation convention and formula/charge balance, before any reaction execution.
+
+
+## D6 / membrane precursor source-class coverage — 2026-12-10
+
+The environmental source ledger alone is not the complete finite-input budget. BCC6 and BCC141 require the following additional internal pools and pathway dependencies. These are source-class assignments and gaps, not claims that their routes or quantities are closed.
+
+| Dependency family | Source class / owner | Current closure |
+|---|---|---|
+| Fructose-6-phosphate and central carbon intermediates | Internal production candidate from glucose metabolism; organism-owned | GlmS identity exists; D1/D2 executable carbon/energy route and finite precursor allocation remain open |
+| PEP | Internal central-carbon intermediate | MurA input identity/speciation and supply route not closed |
+| Acetyl-CoA / malonyl-CoA / CoA | Internal metabolic pools and reaction cofactor/coproduct states | GlmU and membrane precursor dependencies identified; finite pools, regeneration and coproduct ownership not closed |
+| UTP / GTP / CTP | Founder-seeded finite nucleotide pools plus internal regeneration candidates | UTP is a GlmU substrate; nucleotide species/quantities and regeneration routes not selected |
+| NADPH / NADP+ | Finite redox cofactor pool plus internal oxPPP regeneration candidate | OxPPP identities exist; route, yield, pool size and competing biosynthetic allocation remain open |
+| UDP-GlcNAc / UDP-MurNAc / UDP-MurNAc-pentapeptide | Internal synthesis products, or explicit finite T0 seed if the profile chooses that alternative | Glm participant identities exist; MurA/B and MurC–F production species and route are incomplete |
+| L-Ala / D-Ala / D-Ala-D-Ala / D-Glu | Finite environmental amino-acid inputs and/or internal stereochemical conversions | Aggregate founder demand is symbolic; racemases, Ddl, sources and quantitative routes are not selected |
+| mDAP | Internal DapD–DapF succinylase-pathway product in the approved chemotype | Existing Dap route identities/balances are partial; precursor source, complete executable route and MurE context remain open |
+| Undecaprenyl phosphate, lipid I and lipid II | Retained membrane carrier plus internally synthesized carrier-loaded intermediates | Exact profile-ready carrier identity, MraY/MurG route, recycling and translocation remain open |
+| Fatty acids, glycerol-phosphate and phospholipid headgroups | Internally produced membrane precursors from finite carbon, phosphate and reducing equivalents | Selected coherent membrane synthesis/insertion route remains open |
+| Mg2+, PLP and Zn2+ | Retained catalytic cofactors with finite occupancy/pool ownership | Candidate identities exist; quantities, binding/occupancy, renewal and route-specific metal choice remain open |
+| Nitrogen and sulfur acquisition | Environmental source or internally synthesized pool, profile-specific | BCC6 requires N/P/S and amino-acid acquisition; no complete source recipe or finite nitrogen/sulfur budget is selected |
+| Water / proton equivalents | Aqueous solvent and reaction-specific chemical species | 1.0 nL aqueous phase is approved; reaction water/proton stoichiometry still follows each exact ionic reaction convention |
+| Reaction coproducts and reusable carriers | Explicit product/residual owner, not free initial stock by default | ADP, Pi, NADP+, CoA, 2-oxoglutarate, succinate, diphosphate and carrier states need disposition/renewal in their owning routes |
+
+### Scope and implementation boundary
+
+The M1 production catalog now includes current chemistry components from Glm, glucose phosphorylation, oxPPP, DAP common spine, mDAP succinylase and cofactor candidates. It does not yet include all MurA/B, MurC–F, MraY/MurG, carrier, lipid I/II, membrane assembly or D8 remodeling species. Candidate parent records in the identity register remain non-executable until exact ionic/protonation convention, stereochemistry, formula/charge balance and profile ownership are pinned.
+
+**Do not expand this into a molecule-by-molecule inventory of all possible cell chemistry.** The M1 manifest should cover only dependencies of the selected FM/D1–D8 route and its first feasible maintenance target. Unselected branches, universal amino-acid recipes, genome replication, D9/D10 and unrelated metabolic modes remain outside the minimum.

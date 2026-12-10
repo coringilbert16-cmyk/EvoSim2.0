@@ -23,13 +23,16 @@ use crate::{
     },
 };
 
-/// Build the complete, caller-versioned M1 material identity catalog.
+/// Build the caller-versioned M1 material identity catalog for chemistry
+/// components currently represented by production definitions.
 ///
-/// This composes existing chemistry definitions in dependency order. The
-/// catalog includes source candidates (D-glucose, L-glutamine/L-glutamate,
-/// orthophosphate, L-aspartate), reaction participants, coproducts and retained
-/// cofactor identities needed by the selected mDAP succinylase route. It does
-/// not populate any inventory or select any source quantity.
+/// This composes Glm, glucose phosphorylation, oxPPP, the DAP common spine,
+/// the mDAP succinylase route and retained cofactor candidate identities.
+/// It is not the complete D6/peptidoglycan catalog: MurA/B, MurC-F, the full
+/// UDP-MurNAc-pentapeptide chain, undecaprenyl carrier, lipid I/II and envelope
+/// assembly/turnover identities remain outside this factory. Catalog
+/// membership never implies an environmental or intracellular inventory,
+/// source accessibility, transporter capability or route activity.
 pub fn build_m1_reference_material_catalog(
     catalog_version_id: CatalogVersionId,
 ) -> Result<MaterialCatalog, MaterialCatalogError> {
