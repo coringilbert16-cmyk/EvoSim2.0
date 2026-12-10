@@ -44,7 +44,7 @@ Use a patchy freshwater source rather than a uniform global stock:
 - Preserve patch-to-patch heterogeneity; do not average away hotspots before uptake.
 - Do not add D-aspartate to the PG source ledger.
 
-This is the recommended evidence-backed calibration range, not yet an adopted M1 numeric stock. The exact finite amount cannot be committed until the production patch aqueous volume is selected.
+This is the adopted evidence-backed concentration range for the first-profile source calibration, but not a uniform patch concentration or an amount to seed without a phase volume. BCC186 pins geometric patch volume; each finite source amount still requires its explicit per-patch aqueous volume.
 
 ## Implementation boundary
 
@@ -58,9 +58,9 @@ For a first M1 microenvironment, a useful candidate is centre spacing `d = 100 �
 - At 2 nM L-aspartate: `1.73205 × 10^-18 mol` per full-aqueous patch.
 - At 12–18 nM hotspot concentration: `1.03923 × 10^-17` to `1.55885 × 10^-17 mol` per full-aqueous patch.
 
-This is a scale proposal, not an empirical claim or an approved configuration. It is roughly 50 times the provisional 2 µm cell length in centre spacing and provides about 10^6 provisional cell volumes of aqueous habitat per patch. A 10 µm patch would be more cell-local but contains only about 10^3 aspartate molecules at the 2 nM background; a 1 mm patch is much coarser and contains about 10^9 molecules. The 100 µm candidate is a middle-ground microhabitat scale. Actual aqueous volume will be lower if solids/particles displace water.
+The 100 µm centre-spacing × 100 µm effective-depth geometry was approved for the first-profile M1 environment under BCC186. It is roughly 50 times the provisional 2 µm cell length in centre spacing and provides about 10^6 provisional cell volumes of geometric habitat per patch. A 10 µm patch would be more cell-local but contains only about 10^3 aspartate molecules at the 2 nM background; a 1 mm patch is much coarser and contains about 10^9 molecules. The 100 µm scale is the adopted first-profile reference, not a universal biological constant. Actual aqueous volume remains explicit and will be lower than geometric volume where solids/particles occupy space.
 
-The board's EVO-WORLD-001/EVO-CONFIG-001 calibration gate still governs: do not implement this candidate as a default until approved.
+The board's EVO-WORLD-001/EVO-CONFIG-001 geometry calibration gate is closed for d/h by BCC186. Per-patch aqueous volume, phase occupancy and source distribution remain unresolved.
 
 ## Remaining gates
 
@@ -73,3 +73,8 @@ The board's EVO-WORLD-001/EVO-CONFIG-001 calibration gate still governs: do not 
 7. Close ATP/NADPH, pyruvate and succinyl-CoA supply before D6 reaction execution.
 
 No numeric stock, transporter, uptake rate, ATP cost, enzyme capacity or D6 runtime execution is invented by this audit.
+
+
+## BCC186 geometry decision
+
+The first-profile M1 geometry is now approved at 100 µm centre spacing and 100 µm effective depth. Its geometric volume is 0.866025 nL per regular hex patch. The fully aqueous L-aspartate quantities above are upper-bound calculations only; actual finite source stock is concentration multiplied by the explicit aqueous phase volume. See BCC186.
