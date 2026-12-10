@@ -170,3 +170,5 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 - Check the current register and roadmap before treating an old finding as current.
 - Preserve original records; corrections should be added as dated follow-ups or linked superseding records.
 - Do not use an archived proposal as approval when the current decision register or board says otherwise.
+
+- [M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT](./M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT.md) — current D6 input, cofactor, energy, coproduct and phase-volume dependency ledger; no quantities or D6 execution claimed.
