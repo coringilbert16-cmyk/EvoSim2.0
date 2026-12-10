@@ -120,7 +120,7 @@ pub fn build_m1_reference_environment_configuration(
 
     let parameters = vec![ConfigurationParameter::new(
         ParameterId::new("parameter:m1-reference-profile-marker")
-            .map_err(|_| M1EnvironmentConfigurationError::Configuration(ConfigurationError::EmptySource))?,
+            .expect("static M1 parameter ID is non-empty"),
         ParameterStatus::Approved,
         Some(()),
         provenance(
@@ -151,4 +151,82 @@ pub fn build_m1_reference_environment_configuration(
         .map_err(M1EnvironmentConfigurationError::Configuration)?;
 
     Ok(configuration)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        identity::{CatalogVersionId, RunId},
+        material::{ChemicalComposition, MaterialComposition, MaterialDefinition},
+    };
+
+    fn fixture_catalog() -> (MaterialCatalog, MaterialDefinitionId) {
+        let id = MaterialDefinitionId::new("fixture:m1-aspartate").unwrap();
+        let definition = MaterialDefinition::new(id.clone(), 3, "L-aspartate")
+            .unwrap()
+            .with_composition(MaterialComposition::ChemicallyDefined(
+                ChemicalComposition::new("CHEBI:29991", None).unwrap(),
+            ));
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("fixture:m1-catalog-v7").unwrap(),
+            vec![definition],
+            vec![],
+        ).unwrap();
+        (catalog, id)
+    }
+
+    #[test]
+    fn builds_complete_721_patch_configuration_and_run_pins() {
+        let (catalog, material_id) = fixture_catalog();
+        let configuration = build_m1_reference_environment_configuration(
+            WorldId::new("world:m1-config-test").unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+            ConfigurationId::new("environment:m1-reference").unwrap(),
+            ConfigurationVersionId::new("environment:m1-reference:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            material_id,
+            3,
+            &catalog,
+        ).unwrap();
+
+        assert_eq!(configuration.initial_world().patches().len(), 721);
+        assert_eq!(configuration.patch_condition_metadata().len(), 721 * 3);
+        assert_eq!(configuration.patch_phase_volume_metadata().len(), 721 * 5);
+        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721);
+        assert_eq!(configuration.catalog_version_id(), catalog.version_id());
+        configuration.validate_for_run().unwrap();
+        configuration.validate_against_catalog(&catalog).unwrap();
+
+        let run = crate::configuration::RunConfiguration::new(
+            RunId::new("run:m1-config-test").unwrap(),
+            17,
+            &configuration,
+        ).unwrap();
+        assert_eq!(run.catalog_version_id(), catalog.version_id());
+        assert_eq!(run.configuration_version_id(), configuration.version_id());
+    }
+
+    #[test]
+    fn rejects_catalog_version_mismatch_without_fallback() {
+        let (catalog, material_id) = fixture_catalog();
+        let configuration = build_m1_reference_environment_configuration(
+            WorldId::new("world:m1-config-test").unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+            ConfigurationId::new("environment:m1-reference").unwrap(),
+            ConfigurationVersionId::new("environment:m1-reference:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            material_id,
+            3,
+            &catalog,
+        ).unwrap();
+        let other_catalog = MaterialCatalog::new(
+            CatalogVersionId::new("fixture:m1-catalog-v8").unwrap(),
+            catalog.definitions().to_vec(),
+            vec![],
+        ).unwrap();
+        assert!(configuration.validate_against_catalog(&other_catalog).is_err());
+    }
 }
