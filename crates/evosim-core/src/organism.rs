@@ -2890,6 +2890,56 @@ mod regional_pg_accounting_tests {
     }
 
     #[test]
+    fn regional_pg_insert_and_remove_update_parent_and_region_together() {
+        let accounted = pg_structure().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:pg-test", 4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:b", vec![entry("material:pg-test", 6.0)]).unwrap(),
+        ]).unwrap();
+        let inserted = accounted.clone().apply_regional_material_change(
+            "region:a", &MaterialDefinitionId::new("material:pg-test").unwrap(), 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            RegionalMaterialChange::Insert,
+        ).unwrap();
+        let StructureComposition::Present(parent) = inserted.composition() else { panic!("resolved composition expected"); };
+        assert_eq!(parent[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(12.0).unwrap()));
+        let region_a = inserted.regional_material_allocations().unwrap().iter()
+            .find(|region| region.region_id() == "region:a").unwrap();
+        assert_eq!(region_a.materials()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()));
+
+        let removed = inserted.apply_regional_material_change(
+            "region:b", &MaterialDefinitionId::new("material:pg-test").unwrap(), 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+            RegionalMaterialChange::Remove,
+        ).unwrap();
+        let StructureComposition::Present(parent) = removed.composition() else { panic!("resolved composition expected"); };
+        assert_eq!(parent[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.5).unwrap()));
+        let region_b = removed.regional_material_allocations().unwrap().iter()
+            .find(|region| region.region_id() == "region:b").unwrap();
+        assert_eq!(region_b.materials()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.5).unwrap()));
+        assert_eq!(accounted.composition(), &StructureComposition::Present(vec![entry("material:pg-test", 10.0)]));
+    }
+
+    #[test]
+    fn regional_pg_changes_fail_closed_on_overdraw_or_unknown_region() {
+        let accounted = pg_structure().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:a", vec![entry("material:pg-test", 4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:b", vec![entry("material:pg-test", 6.0)]).unwrap(),
+        ]).unwrap();
+        let overdraw = accounted.clone().apply_regional_material_change(
+            "region:a", &MaterialDefinitionId::new("material:pg-test").unwrap(), 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.1).unwrap()),
+            RegionalMaterialChange::Remove,
+        );
+        assert_eq!(overdraw.unwrap_err(), StructureStateError::RegionalMaterialQuantity(QuantityError::Negative));
+        let unknown = accounted.apply_regional_material_change(
+            "region:c", &MaterialDefinitionId::new("material:pg-test").unwrap(), 1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            RegionalMaterialChange::Insert,
+        );
+        assert_eq!(unknown.unwrap_err(), StructureStateError::RegionalAccountingRegionNotFound);
+    }
+
+    #[test]
     fn regional_pg_allocations_reject_non_pg_structures() {
         let membrane = StructureState::new(
             StructureId::new("structure:membrane-regional-test").unwrap(),
