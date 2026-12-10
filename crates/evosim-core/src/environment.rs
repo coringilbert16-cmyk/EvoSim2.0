@@ -97,7 +97,27 @@ pub struct WorldGeometry {
     patch_volume: VolumeCubicMetre,
 }
 
+/// Approved first-profile M1 patch centre spacing (100 µm).
+pub const M1_REFERENCE_PATCH_CENTER_DISTANCE_METRES: f64 = 100.0e-6;
+/// Approved first-profile M1 effective accounting depth (100 µm).
+pub const M1_REFERENCE_PATCH_EFFECTIVE_DEPTH_METRES: f64 = 100.0e-6;
+
 impl WorldGeometry {
+    /// Construct the approved first-profile M1 reference geometry.
+    ///
+    /// This pins only the hexagonal lattice's centre spacing and effective
+    /// depth. The aqueous phase volume remains an explicit per-patch phase
+    /// allocation and is never inferred to equal the full geometric volume.
+    pub fn m1_reference(origin: WorldOrigin) -> Result<Self, EnvironmentError> {
+        Self::new(
+            LengthMetre::new(M1_REFERENCE_PATCH_CENTER_DISTANCE_METRES)
+                .map_err(|_| EnvironmentError::InvalidGeometry)?,
+            LengthMetre::new(M1_REFERENCE_PATCH_EFFECTIVE_DEPTH_METRES)
+                .map_err(|_| EnvironmentError::InvalidGeometry)?,
+            origin,
+        )
+    }
+
     pub fn new(
         center_distance: LengthMetre,
         effective_depth: LengthMetre,
@@ -1391,6 +1411,16 @@ mod tests {
         let north_east = g.patch_center(PatchCoordinate::new(0, 1)).unwrap();
         assert_eq!(north_east.x_metres(), 11.0);
         assert!((north_east.y_metres() - (-3.0 + 3.0_f64.sqrt())).abs() < 1e-12);
+    }
+
+    #[test]
+    fn m1_reference_geometry_pins_approved_100_micrometre_scale() {
+        let geometry = WorldGeometry::m1_reference(WorldOrigin::new(0.0, 0.0).unwrap()).unwrap();
+
+        assert!((geometry.center_distance().value() - 100.0e-6).abs() < 1.0e-15);
+        assert!((geometry.effective_depth().value() - 100.0e-6).abs() < 1.0e-15);
+        assert!((geometry.patch_area().value() - 8.660254037844386e-9).abs() < 1.0e-23);
+        assert!((geometry.patch_volume().value() - 8.660254037844386e-13).abs() < 1.0e-27);
     }
 
     #[test]
