@@ -1,7 +1,7 @@
 # BCC192 — User-Approved Synthetic L-Aspartate Initial Field
 
 Date: 2026-12-10  
-Status: User-approved scenario definition; implementation/export pending.
+Status: User-approved scenario definition; deterministic Rust assignment contract implemented; runtime world seeding and rendered/export artifacts pending.
 
 ## Purpose and evidence boundary
 
@@ -45,6 +45,10 @@ Using V = 0.8660254037844386 nL per patch and n = C × V:
 - Total initial free dissolved L-aspartate: 1.9017917867106273 × 10^-15 mol, approximately 1.1453 × 10^9 molecules.
 
 These totals are conditional on the approved T0 per-patch aqueous volume and the synthetic concentration assignment. They are not empirical Lake Zurich stock estimates.
+
+## Repository implementation
+
+`crates/evosim-core/src/m1_initial_field.rs` now exposes the deterministic 721-coordinate assignment, the three cluster identities/centers/sizes, and a conversion method that requires the caller to supply each patch's explicit aqueous volume. Unit tests cover exact topology cardinality, uniqueness, hotspot/background counts and concentrations, cluster sizes/centers, deterministic coordinate ordering, and molar conversion. The module does not invent environmental conditions, material catalog identity/version, transporter capability, or runtime uptake; it does not instantiate or mutate a `World`.
 
 ## Limitations and next work
 
