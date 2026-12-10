@@ -1,7 +1,7 @@
 # BCC194 — Materialize the approved M1 aspartate field into a finite World
 
 **Date:** 2026-12-10  
-**Status:** Approved initial-MVS conditions are now applied by the M1 world constructor; implementation and CI evidence tracked in the follow-on PR. Production catalog admission remains an external prerequisite.  
+**Status:** M1 world constructor applies approved initial-MVS conditions; PR #81 merged and exact-head CI passed. Production catalog admission remains an external prerequisite.  
 **Scope:** Convert the approved BCC192 synthetic concentration assignments and BCC193 geometry into a validated engine `World` with finite patch-local inventories and explicit aqueous phase allocations.
 
 ## Approved inputs retained
@@ -66,3 +66,8 @@ The M1 reference-world builder now applies the already-approved initial-MVS over
 ## Merge and CI status
 
 PR #80 merged into `implementation/step-0-foundation` at `dbd988f4b01982581372e7c0d5e572186fb24619`. Exact-head CI run [48591338549](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48591338549) passed Rust formatting, Clippy, all workspace tests, and GUI typecheck/build. A separate post-merge push run had not appeared at the time of this update.
+
+
+## BCC195 implementation and merge
+
+PR #81 merged into `implementation/step-0-foundation` at `9cb7438108a65ce6db83998488fc25b9eb7c6b5e`. Exact-head CI run [48595135746](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48595135746) passed Rust formatting, Clippy, all workspace tests, and GUI typecheck/build. A separate post-merge push run had not appeared at the time of this update. The production material catalog/version and fully validated `EnvironmentConfiguration`/run pin remain open.
