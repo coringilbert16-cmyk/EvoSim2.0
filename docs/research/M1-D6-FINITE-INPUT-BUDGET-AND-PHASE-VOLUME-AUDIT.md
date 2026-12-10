@@ -151,3 +151,17 @@ The remaining D6 finite-input ledger must separately account for:
 - downstream mDAP ownership and D7 handoff.
 
 No source quantity, transport law, reaction yield, ATP/NADPH coefficient or enzyme capacity is inferred by this update. D6 remains non-executable until the complete finite budget and operation evidence are closed.
+
+
+## Glucose source candidate — finite-stock evidence, not yet selected (2026-12-10)
+
+The approved source family for M1 carbon/energy is glucose, but the production M1 world builder does not yet populate glucose and no numeric field is approved.
+
+Candidate freshwater evidence:
+- Lake Zurich (mesotrophic, spring epilimnion): dissolved free glucose observed around 4–10 nM in the 2014 samples reported by Horňák & Pernthaler (2020), DOI 10.1002/lno.11360. The study emphasizes short-term consumption/release and does not establish a fixed spatial field.
+- Freshwater lake-water PAD-HPLC study: individual free saccharides typically 5–50 nM, with glucose among dominant species; total DFCHO 67–224 nM (Jørgensen & Jensen 1994, DOI 10.1111/j.1574-6941.1994.tb00093.x). The range is not glucose-specific.
+- Shallow eutrophic Lake Au: total dissolved aldo-/ketohexoses <1–48 nM (mean 13 nM), but glucose was not individually resolved (Meon & Jüttner 1999, DOI 10.3354/ame016281).
+
+For a uniform 4–10 nM field over 721 patches at 1.0 nL each, the candidate total would be 2.884e-15–7.21e-15 mol. This is arithmetic only, not an approved source quantity. No spatial distribution or hotspot policy is supported by these data.
+
+The current source decision must not be made by taking a midpoint or selecting the highest observed value. Keep glucose stock absent/unresolved in the production world until a concentration and distribution are explicitly approved and a D1 realizer compatible with the zero-direct-ATP source-transfer contract is evidenced.
