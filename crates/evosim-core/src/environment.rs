@@ -1606,7 +1606,7 @@ mod tests {
             footprint(&[(99, 99)]),
         );
         assert_eq!(
-            occupancy.register(&world, second, outside).unwrap_err(),
+            occupancy.register(&world, OrganismId::new("outside").unwrap(), outside).unwrap_err(),
             EnvironmentError::CoordinateNotPresent
         );
     }
@@ -1773,14 +1773,10 @@ mod tests {
             occupancy.occupant(PatchCoordinate::new(0, 0)),
             Some(&moving)
         );
-        assert_eq!(
-            occupancy.occupant(PatchCoordinate::new(1, 0)),
-            Some(&moving)
-        );
-        assert_eq!(
-            occupancy.occupant(PatchCoordinate::new(2, 0)),
-            Some(&blocker)
-        );
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(1, 0)).count(), 2);
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 2);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), None);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), None);
     }
 
     #[test]
@@ -2039,7 +2035,7 @@ mod tests {
         let clear = MovementProposal::new(
             WorldPosition::new(0.5, 1.0).unwrap(),
             OrganismHeading::H30,
-            vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(0, 1), (1, 1)])],
+            vec![footprint(&[(1, 0), (2, 0)]), footprint(&[(0, 1), (1, 1)])],
         )
         .unwrap();
         occupancy.move_organism(&world, &first, &clear).unwrap();
