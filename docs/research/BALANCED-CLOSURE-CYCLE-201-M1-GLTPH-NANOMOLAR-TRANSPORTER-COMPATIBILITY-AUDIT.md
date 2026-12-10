@@ -81,3 +81,6 @@ The highest-value next research increment is not to tune a rate. It is to find e
 2. an experimentally characterized high-affinity transporter that can be explicitly selected as part of a revised named-founder profile, with measured activity at 20 °C and a fully specified finite sodium/PMF/ATP maintenance route.
 
 If neither exists, preserve the scientifically honest outcome: environmental L-aspartate is present but inaccessible to this founder at T0. The source inventory remains finite and visible; no artificial uptake is granted.
+
+
+**Retrieval limitation:** The publisher and PubMed records expose the 1977 *S. hydrogenans* abstract and bibliographic details, but the full numerical system-I aspartate kinetic table was not accessible in this review. No value is reconstructed from figures or inferred from the qualitative “high-affinity” label. This remains a concrete literature-retrieval task before the lead can be evaluated quantitatively.
