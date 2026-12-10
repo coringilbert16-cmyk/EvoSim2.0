@@ -20,7 +20,7 @@ Ryan, Compton and Mindell (2009) characterized purified GltPh reconstituted into
 - Vmax = 3.7 ± 0.3 nmol mg protein−1 min−1;
 - Hill coefficient = 1.0 ± 0.1.
 
-The study identifies GltPh as highly selective for aspartate and shows transport coupled to at least two Na+ ions per aspartate. H+ and K+ are not coupled to the transport step. The assay used 100 mM external NaCl, an inwardly directed Na+ gradient, pH 7.5, and 30 °C for the principal transport conditions. (Ryan et al., 2009, JBC 284:17540–17548, DOI 10.1074/jbc.M109.005926; PMCID PMC2719393: https://pmc.ncbi.nlm.nih.gov/articles/PMC2719393/)
+The study identifies GltPh as highly selective for aspartate and shows transport coupled to at least two Na+ ions per aspartate. H+ and K+ are not coupled to the transport step. The assay used 100 mM external NaCl, an inwardly directed Na+ gradient, pH 7.5, and 30 °C for the principal transport conditions. In separate sodium-dependence measurements, the apparent Na+ Km was 2.2 ± 0.5 mM at 30 °C (and 3.4 ± 0.4 mM at 40 °C); these are sodium-response measurements, not aspartate Km values. (Ryan et al., 2009, JBC 284:17540–17548, DOI 10.1074/jbc.M109.005926; PMCID PMC2719393: https://pmc.ncbi.nlm.nih.gov/articles/PMC2719393/)
 
 This is the first direct transporter kinetic evidence found in this audit whose apparent Km is in the same nanomolar order as the M1 field. Under the reported assay conditions, the fitted Michaelis-Menten fraction of Vmax would be approximately:
 - 1.6% at 2 nM (using Km 120 nM);
