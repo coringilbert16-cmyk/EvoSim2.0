@@ -17,7 +17,7 @@ use crate::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
         StructureId, ProfileId,
     },
-    material::{MaterialDefinitionError, MaterialInventoryEntry},
+    material::MaterialInventoryEntry,
     resolution::{AdaptiveMaterialPool, BoundedMixedResolutionPool, BoundedPoolPartitionSide, MixedResolutionPool},
     quantity::{
         AmountOfSubstanceMol, AvailabilityCapacityStatus, MaterialAvailabilityCapacity,
@@ -830,8 +830,8 @@ pub enum StructureStateError {
     RegionalAccountingRegionNotFound,
     RegionalAccountingMaterialNotFound,
     RegionalAccountingNonPositiveChange,
+    RegionalAccountingInvalidMaterialVersion,
     RegionalMaterialQuantity(QuantityError),
-    RegionalMaterialEntry(MaterialDefinitionError),
 }
 
 impl std::fmt::Display for StructureStateError {
@@ -877,8 +877,8 @@ impl std::fmt::Display for StructureStateError {
             Self::RegionalAccountingRegionNotFound => f.write_str("regional material change references an undeclared surface region"),
             Self::RegionalAccountingMaterialNotFound => f.write_str("regional material removal references material not allocated to that region"),
             Self::RegionalAccountingNonPositiveChange => f.write_str("regional material changes require a positive quantity"),
+            Self::RegionalAccountingInvalidMaterialVersion => f.write_str("regional material change requires a nonzero material definition version"),
             Self::RegionalMaterialQuantity(error) => write!(f, "invalid regional material quantity: {error}"),
-            Self::RegionalMaterialEntry(error) => write!(f, "invalid regional material inventory entry: {error}"),
         }
     }
 }
@@ -1065,7 +1065,7 @@ impl StructureState {
             return Err(StructureStateError::RegionalAccountingNonPositiveChange);
         }
         if material_version == 0 {
-            return Err(StructureStateError::RegionalMaterialEntry(MaterialDefinitionError::ZeroVersion));
+            return Err(StructureStateError::RegionalAccountingInvalidMaterialVersion);
         }
         if self.kind != StructureKind::PeptidoglycanSacculus {
             return Err(StructureStateError::RegionalAccountingRequiresPeptidoglycan);
@@ -1094,7 +1094,7 @@ impl StructureState {
         };
         let replacement_entry = MaterialInventoryEntry::new(
             material_id.clone(), material_version, updated_regional_quantity,
-        ).map_err(StructureStateError::RegionalMaterialEntry)?;
+        ).map_err(|_| StructureStateError::RegionalAccountingInvalidMaterialVersion)?;
         if let Some(index) = regional_index {
             regional_entries[index] = replacement_entry;
         } else {
