@@ -818,6 +818,15 @@ pub enum StructureStateError {
     EmptySurfaceRegionStateSet,
     EmptySurfaceRegionId,
     DuplicateSurfaceRegionState,
+    EmptyRegionalMaterialAllocation,
+    DuplicateRegionalMaterial,
+    RegionalAccountingRequiresPeptidoglycan,
+    RegionalAccountingRequiresSurfaceState,
+    RegionalAccountingRegionMismatch,
+    RegionalAccountingCompositionUnresolved,
+    RegionalAccountingMaterialMismatch,
+    RegionalAccountingBasisMismatch,
+    RegionalMaterialQuantity(QuantityError),
 }
 
 impl std::fmt::Display for StructureStateError {
@@ -851,11 +860,49 @@ impl std::fmt::Display for StructureStateError {
             Self::EmptySurfaceRegionStateSet => f.write_str("a declared structure surface state must contain at least one region"),
             Self::EmptySurfaceRegionId => f.write_str("structure surface region ID must not be empty"),
             Self::DuplicateSurfaceRegionState => f.write_str("structure surface state cannot repeat a region ID"),
+            Self::EmptyRegionalMaterialAllocation => f.write_str("a regional material allocation must contain at least one material entry"),
+            Self::DuplicateRegionalMaterial => f.write_str("a regional material allocation cannot repeat a material ID/version"),
+            Self::RegionalAccountingRequiresPeptidoglycan => f.write_str("regional material accounting is currently defined only for the peptidoglycan sacculus"),
+            Self::RegionalAccountingRequiresSurfaceState => f.write_str("regional material accounting requires localized surface condition state"),
+            Self::RegionalAccountingRegionMismatch => f.write_str("regional material allocations must cover each declared surface region exactly once"),
+            Self::RegionalAccountingCompositionUnresolved => f.write_str("regional material accounting requires a resolved parent structure composition"),
+            Self::RegionalAccountingMaterialMismatch => f.write_str("regional material allocations must conserve the exact parent material IDs, versions and quantities"),
+            Self::RegionalAccountingBasisMismatch => f.write_str("regional allocations for one material must use the same quantity basis as the parent composition"),
+            Self::RegionalMaterialQuantity(error) => write!(f, "invalid regional material quantity: {error}"),
         }
     }
 }
 
 impl std::error::Error for StructureStateError {}
+
+/// Conservative allocation of incorporated structure material to one
+/// profile-defined surface region. This partitions the parent inventory; it
+/// is never an additional owner and does not infer thickness or density.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StructureRegionMaterialAllocation {
+    region_id: String,
+    materials: Vec<MaterialInventoryEntry>,
+}
+
+impl StructureRegionMaterialAllocation {
+    pub fn new(region_id: impl Into<String>, materials: Vec<MaterialInventoryEntry>)
+        -> Result<Self, StructureStateError>
+    {
+        let region_id = region_id.into();
+        if region_id.trim().is_empty() { return Err(StructureStateError::EmptySurfaceRegionId); }
+        if materials.is_empty() { return Err(StructureStateError::EmptyRegionalMaterialAllocation); }
+        for (index, entry) in materials.iter().enumerate() {
+            if materials[..index].iter().any(|prior|
+                prior.material_id() == entry.material_id()
+                    && prior.material_version() == entry.material_version()) {
+                return Err(StructureStateError::DuplicateRegionalMaterial);
+            }
+        }
+        Ok(Self { region_id, materials })
+    }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub fn materials(&self) -> &[MaterialInventoryEntry] { &self.materials }
+}
 
 /// One aggregate structure. Geometry, permeability, mechanical calibration and
 /// numeric capacity are intentionally absent until an enabled operation
@@ -869,6 +916,7 @@ pub struct StructureState {
     integrity: StructuralIntegrity,
     function: StructuralFunction,
     surface_regions: Option<Vec<StructureSurfaceRegionState>>,
+    regional_material_allocations: Option<Vec<StructureRegionMaterialAllocation>>,
 }
 
 impl StructureState {
@@ -904,6 +952,7 @@ impl StructureState {
             integrity,
             function,
             surface_regions: None,
+            regional_material_allocations: None,
         })
     }
 
@@ -921,6 +970,64 @@ impl StructureState {
         }
         self.surface_regions = Some(regions);
         Ok(self)
+    }
+
+    /// Attach a complete, conservative partition of the PG sacculus' existing
+    /// incorporated material across its declared surface regions. Every parent
+    /// material ID/version and quantity must be represented exactly in the
+    /// regional sum. No thickness, density or geometry is inferred.
+    pub fn with_regional_material_allocations(
+        mut self,
+        allocations: Vec<StructureRegionMaterialAllocation>,
+    ) -> Result<Self, StructureStateError> {
+        if self.kind != StructureKind::PeptidoglycanSacculus {
+            return Err(StructureStateError::RegionalAccountingRequiresPeptidoglycan);
+        }
+        let regions = self.surface_regions.as_ref()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        if allocations.len() != regions.len()
+            || regions.iter().any(|region| !allocations.iter().any(|allocation| allocation.region_id() == region.region_id()))
+            || allocations.iter().any(|allocation| !regions.iter().any(|region| region.region_id() == allocation.region_id())) {
+            return Err(StructureStateError::RegionalAccountingRegionMismatch);
+        }
+        let StructureComposition::Present(parent) = &self.composition else {
+            return Err(StructureStateError::RegionalAccountingCompositionUnresolved);
+        };
+        for parent_entry in parent {
+            let mut total: Option<MaterialQuantity> = None;
+            for allocation in &allocations {
+                let entry = allocation.materials().iter().find(|entry|
+                    entry.material_id() == parent_entry.material_id()
+                        && entry.material_version() == parent_entry.material_version())
+                    .ok_or(StructureStateError::RegionalAccountingMaterialMismatch)?;
+                if entry.quantity().basis() != parent_entry.quantity().basis() {
+                    return Err(StructureStateError::RegionalAccountingBasisMismatch);
+                }
+                total = Some(match total {
+                    Some(current) => current.checked_add(entry.quantity())
+                        .map_err(StructureStateError::RegionalMaterialQuantity)?,
+                    None => entry.quantity(),
+                });
+            }
+            if total != Some(parent_entry.quantity()) {
+                return Err(StructureStateError::RegionalAccountingMaterialMismatch);
+            }
+        }
+        for allocation in &allocations {
+            for entry in allocation.materials() {
+                if !parent.iter().any(|parent_entry|
+                    parent_entry.material_id() == entry.material_id()
+                        && parent_entry.material_version() == entry.material_version()) {
+                    return Err(StructureStateError::RegionalAccountingMaterialMismatch);
+                }
+            }
+        }
+        self.regional_material_allocations = Some(allocations);
+        Ok(self)
+    }
+
+    pub fn regional_material_allocations(&self) -> Option<&[StructureRegionMaterialAllocation]> {
+        self.regional_material_allocations.as_deref()
     }
 
     pub fn id(&self) -> &StructureId {
