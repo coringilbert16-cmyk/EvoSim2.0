@@ -2071,3 +2071,10 @@ A nanomolar-affinity lead was found: GltPh from hyperthermophilic *Pyrococcus ho
 Return to the organism, not another foundation expansion. First reconcile the D6 finite-input audit with the approved geometry/aqueous-volume decisions and explicit T0 suspended-mineral omission. Then close source accessibility and the finite D6 ledger before implementing route-specific operations. Preserve the existing generalized transformation/atomic transaction APIs; do not build a parallel chemistry subsystem or invent transport, stoichiometry, energy or source quantities.
 
 Older roadmap entries describing 0.866025 nL patches, unresolved suspended-mineral policy, pending Issue #66, or pending BCC202 post-merge CI are historical snapshots and are superseded by this checkpoint.
+
+
+### Production-source boundary correction — 2026-12-10
+
+The configured M1 reference world is presently a finite **L-aspartate field**, not a complete populated nutrient environment. `build_m1_reference_world` materializes only L-aspartate; the canonical M1 catalog has four definitions (L-aspartate, ATP, 4-phospho-L-aspartate, ADP). Glucose, glutamine/glutamate, orthophosphate and cofactor source inventories are not present merely because their source classes or material identities are documented. Issue #66 verifies D1–D5 software integration using synthetic fixtures, not production source stock or biological transporter feasibility.
+
+The next environmental task is to close the minimum finite M1 source manifest (glucose, selected nitrogen source families, orthophosphate, and required cofactors) with exact identities, patch/phase allocations, provenance and realizer evidence. Do not assign unsupported concentrations or treat catalog membership as inventory. D4 aspartate remains disabled despite its finite external field stock.
