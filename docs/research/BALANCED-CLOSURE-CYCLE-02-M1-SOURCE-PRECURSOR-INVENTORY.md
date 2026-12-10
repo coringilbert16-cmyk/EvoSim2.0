@@ -220,3 +220,15 @@ No concentration, spatial distribution, hotspot fraction or finite source quanti
 Horňák & Pernthaler (2020) summarize prior freshwater studies as commonly observing dissolved free glucose around 5–20 nM, while their Lake Zurich samples measured 4–10 nM. This makes 4–20 nM a defensible **candidate evidence envelope** across the cited freshwater observations, not an M1-selected value. DOI: https://doi.org/10.1002/lno.11360.
 
 At 1.0 nL per patch over 721 patches, a uniform 4–20 nM field would contain 2.884e-15–1.442e-14 mol glucose. The 5–50 nM range for individual free saccharides remains broader and is not glucose-specific. No field or spatial allocation is selected.
+
+
+### High-productivity freshwater alternative: Lake Au
+
+The Lake Au study is a closer trophic match to the project's “high-productivity lake-like” description than mesotrophic Lake Zurich. Lake Au is described as shallow (maximum depth 4.2 m), polymictic and eutrophic, and is connected to Lake Zurich by a short canal. During the study period, soluble reactive phosphorus (SRP) ranged from <0.03 to 6.6 µM and ammonium from 0.12 to 91 µM. The same study reports total dissolved free aldo-/ketohexoses <1–48 nM (mean 13 nM), but the method did not resolve glucose separately. Source: Meon & Jüttner (1999), DOI https://doi.org/10.3354/ame016281; full text https://www.int-res.com/articles/ame/16/a016p281.pdf.
+
+Interpretation:
+- The Lake Au SRP range is an operational phosphorus measurement, not chemically pure orthophosphate. SRP generally consists largely of orthophosphate but can include other reactive forms and colloidal material; do not copy it directly into an exact orthophosphate inventory without an explicit proxy decision.
+- The Lake Au hexose result is a combined aldo-/ketohexose pool, not a glucose-specific concentration.
+- The very broad SRP range may reflect temporal/depth variability and is not a 721-patch surface-water distribution.
+
+This is a useful alternative environmental reference for a high-productivity M1 scenario, but it does not resolve exact glucose or orthophosphate species stocks. The already approved L-aspartate field remains unchanged and retains its Lake Zurich provenance. A future source-profile decision should state whether M1 is a Lake Zurich mesotrophic baseline, a Lake Au eutrophic baseline, or an explicitly mixed evidence scenario.
