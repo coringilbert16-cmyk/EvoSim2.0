@@ -873,6 +873,7 @@ impl TransformationProposal {
             constituent_balances,
             atp_effect,
             phase_volume_effects: Vec::new(),
+            regional_structure_effects: Vec::new(),
         })
     }
 
@@ -907,6 +908,7 @@ pub enum TransformationProposalError {
     MissingMaterialTransfers,
     InvalidStoichiometricResult,
     InvalidPhaseVolumeEffect,
+    InvalidRegionalStructureEffect,
 }
 impl std::fmt::Display for TransformationProposalError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
