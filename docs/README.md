@@ -62,3 +62,9 @@ The numbered Balanced Closure Cycle records are an append-only engineering/resea
 - Do not infer missing equations, coefficients, pathways, scientific values or completion.
 - Update links and cross-references when a file or contract changes.
 - Work from the current implementation branch and verify its head before editing. The default `main` branch is not assumed to contain the complete implementation.
+
+
+## Historical implementation records
+
+- [BCC21 — Shared operation/runtime state interface](research/BALANCED-CLOSURE-CYCLE-21-SHARED-OPERATION-RUNTIME-STATE-INTERFACE.md) — 2026-12-04 interface and source-audit snapshot; see its 2026-12-10 reconciliation addendum before using implementation-status statements.
+- [BCC22 — M1 authoritative state-to-Rust map](research/BALANCED-CLOSURE-CYCLE-22-M1-AUTHORITATIVE-STATE-TO-RUST-IMPLEMENTATION-MAP.md) — 2026-12-04 source map retained for traceability; its missing-capability inventory is historical and superseded by later runtime work.
