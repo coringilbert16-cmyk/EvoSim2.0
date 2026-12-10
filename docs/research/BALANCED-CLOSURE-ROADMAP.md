@@ -574,3 +574,7 @@ The current [D6 finite-input budget and phase-volume audit](M1-D6-FINITE-INPUT-B
 ## 2026-12-10 M1 D6 phase-volume decision update
 
 The user approved omitting suspended mineral solids from the initial M1 T0 environment only; suspended-phase support remains in the engine for later environmental inputs. The approved 100 µm × 100 µm reference geometry gives 0.8660254… nL geometric capacity per patch. This does not establish the aqueous volume: V_aq = V_g − V_organic − V_organism/structure − V_other under the selected initial policy. BCC88 confirms spatial footprint is not volumetric occupancy and no authoritative organism/structure-to-patch volume mapping exists. Therefore exact per-patch aqueous volume, finite L-aspartate stock conversion and D6 execution remain blocked; no geometric-equals-aqueous assumption or guessed occupancy is permitted. See M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT.md.
+
+## 2026-12-10 founder-volume scale check
+
+Levin & Angert (2015; doi:10.1101/cshperspect.a019216) report 0.4–3.0 fL for several widely used bacterial models. Relative to the 866,025.4 fL M1 patch, this is 0.46–3.46 ppm. This supports evaluating a profile-scoped sub-grid founder-volume convention, but is not a measured M1 founder volume and is not a universal bacterial bound. No convention is approved yet; exact V_aq remains unresolved pending explicit founder size/occupancy and organic/other phase policy. See M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT.md.
