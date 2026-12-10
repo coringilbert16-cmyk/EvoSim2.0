@@ -1,8 +1,8 @@
 # BCC191 — L-aspartate hotspot evidence and M1 spatial-scale compatibility
 
 **Date:** 2026-12-10  
-**Status:** Source reviewed; measured concentration evidence retained; direct assignment of hotspots to 100 µm M1 patches is not supported.  
-**Scope:** Reconcile BCC185 concentration claims with the spatial sampling design and approved BCC186/BCC190 M1 geometry.
+**Status:** Source reviewed; measured concentration evidence retained; direct assignment of hotspots to individual M1 patches is not supported.  
+**Scope:** Reconcile BCC185 concentration claims with the spatial sampling design and approved BCC193/BCC190 M1 geometry.
 
 ## Source reviewed
 
@@ -22,11 +22,11 @@ The phrase “hotspot” therefore means a sample or local water volume with ele
 
 ## Spatial-scale mismatch with M1
 
-BCC186/BCC190 approve 100 µm horizontal patch spacing. The paper's adjacent sample points were 2 cm apart:
+BCC193/BCC190 approve 107.4569931823542 µm horizontal centre spacing (100 µm patch depth). The paper's adjacent sample points were 2 cm apart:
 
-20,000 µm / 100 µm = 200 M1 patch spacings.
+20,000 µm / 107.4569931823542 µm = 186.1209718 M1 patch spacings.
 
-The study's sampling design therefore resolves heterogeneity at a scale about 200 times the M1 patch spacing. Its data cannot tell us which individual 100 µm patches should be colored as hotspots, how many adjacent M1 patches comprise one hotspot, or where those patches lie in the 721-patch world.
+The study's sampling design therefore resolves heterogeneity at a scale about 186 times the M1 patch spacing. Its data cannot tell us which individual 100 µm patches should be colored as hotspots, how many adjacent M1 patches comprise one hotspot, or where those patches lie in the 721-patch world.
 
 The 5 m sampling depth is also not a vertical coordinate that can be mapped onto the one-layer M1 world. M1's one-layer geometry is a modeling profile choice; it does not represent the full water column or the study's physical depth.
 
@@ -40,11 +40,11 @@ The 5 m sampling depth is also not a vertical coordinate that can be mapped onto
 
 ## Quantitative conversion retained from BCC188/BCC190
 
-For one fully aqueous M1 patch, Vaq = 0.8660254… nL:
+For one fully aqueous M1 patch, Vaq = 1.0 nL under BCC193:
 
-- 2 nM: 1.73205 × 10^-18 mol (about 1.043 × 10^6 molecules per patch).
-- 12 nM: 1.03923 × 10^-17 mol (about 6.26 × 10^6 molecules per patch).
-- 18 nM: 1.55885 × 10^-17 mol (about 9.39 × 10^6 molecules per patch).
+- 2 nM: 2.0 × 10^-18 mol (about 1.204 × 10^6 molecules per patch).
+- 12 nM: 1.2 × 10^-17 mol (about 7.227 × 10^6 molecules per patch).
+- 18 nM: 1.8 × 10^-17 mol (about 10.840 × 10^6 molecules per patch).
 
 These remain conditional per-patch conversions. They do not define the number or location of patches at each concentration.
 
@@ -55,3 +55,8 @@ No user decision is inferred by this record. The next required choice is the mod
 ## Source
 
 Krempaska, N., Hornák, K., Silva, M.O.D. & Pernthaler, J. (2021). Spatial microheterogeneity and selective microbial consumption of dissolved free amino acids in an oligomesotrophic lake. *Limnology and Oceanography*, 66, 3728–3739. https://doi.org/10.1002/lno.11912
+
+
+## BCC193 geometry-scale update
+
+The approved patch depth remains 100 µm, but centre spacing is now 107.4569931823542 µm so that each regular hex has 10,000 µm² area and 1.0 nL geometric volume. Therefore the study's 2 cm sample spacing is 186.1209718 M1 centre spacings, not 200. This changes only the grid-scale comparison; the study still does not provide georeferenced patch-scale concentrations or measured hotspot coordinates. Per-patch conversions above are updated to 1.0 nL. BCC192's 15 nM hotspot assignment remains a synthetic scenario value, not a measured local patch average.
