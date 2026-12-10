@@ -1190,9 +1190,13 @@ mod tests {
         assert_eq!(completeness.unresolved_slots(), &[required[3].clone()]);
         assert_eq!(
             configured.target_demand_declaration().unwrap()
-                .parameter(TargetDemandDomain::PeptidoglycanSupport,
-                    TargetDemandParameterKind::ConstituentMaterial,
-                    Some("stem-diamino-acid"))
+                .parameters()
+                .iter()
+                .find(|parameter| {
+                    parameter.domain() == TargetDemandDomain::PeptidoglycanSupport
+                        && parameter.kind() == TargetDemandParameterKind::ConstituentMaterial
+                        && parameter.subject() == Some("stem-diamino-acid")
+                })
                 .unwrap().value(),
             Some(&TargetDemandValue::MaterialReference(mdap)),
         );
