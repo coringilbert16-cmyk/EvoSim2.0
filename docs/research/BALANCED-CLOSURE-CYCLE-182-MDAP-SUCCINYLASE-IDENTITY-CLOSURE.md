@@ -39,6 +39,7 @@ Existing exact catalog entries are reused for THDPA (ChEBI:16845), CoA (57287), 
 - Formula and formal-charge balance regressions for DapD, DapC, DapE and DapF.
 - Catalog composition test proving that shared species are reused and duplicate IDs reject.
 - The selected mDAP product is explicitly resolved to ChEBI:57791, distinct from LL-DAP (ChEBI:57609).
+- The first-profile target-demand regression binds the approved mDAP chemotype, succinylase route and exact mDAP material/version to the profile manifest while leaving the required amount explicitly unresolved.
 
 ## Explicit blockers — no reaction execution claimed
 
