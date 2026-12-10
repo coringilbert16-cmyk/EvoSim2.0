@@ -288,4 +288,13 @@ Evidence:
 
 The first-profile mDAP branch now has exact version-1 ChEBI participant definitions for the DapD–DapF succinylase steps in `crates/evosim-core/src/pg_chemistry.rs`. The new species are succinyl-CoA (CHEBI:57292), N-succinyl-2-amino-6-oxoheptanedioate (CHEBI:15685), 2-oxoglutarate (CHEBI:16810), N-succinyl-LL-DAP (CHEBI:58087), LL-DAP (CHEBI:57609), and succinate (CHEBI:30031). Existing THDPA (CHEBI:16845), CoA (CHEBI:57287), water (CHEBI:15377), L-glutamate (CHEBI:29985), and meso-DAP (CHEBI:57791) are reused.
 
-Formula and formal-charge regression tests cover DapD (RHEA:17325), DapC (RHEA:11960, with the route operating in the reverse direction of the Rhea master equation), DapE (RHEA:22608), and DapF (RHEA:15393). The profile target-demand regression binds ChEBI:57791 at material version 1 and the approved succinylase route, but deliberately leaves the required amount unresolved. This is still reaction participant identity/balance and profile-binding evidence only. It does not make the pathway executable or establish finite sources, enzyme machinery, PLP/metal pool renewal, kinetics, pH distribution or runtime flux.
+Formula and formal-charge regression tests cover DapD (RHEA:17325), DapC (RHEA:11960, with the route operating in the reverse direction of the Rhea master equation), DapE (RHEA:22608), and DapF (RHEA:15393). The profile target-demand regression binds ChEBI:57791 at material version 1 and the approved succinylase route, but deliberately leaves the required amount unresolved. This is still reaction participant identity/balance and profile-binding evidence only. It does not make the pathway executable or establish finite sources, enzyme machinery, PLP/Zn2+ pool renewal and occupancy, kinetics, pH distribution or runtime flux.
+
+
+## BCC183 — DapC retained PLP cofactor
+
+The first-profile DapC aminotransferase now has a profile-owned retained PLP(2-) cofactor decision (ChEBI:597326; C8H8NO6P; charge −2). Its exact material/version is bound in the target-demand contract and checked against the catalog. This is not a net reaction debit. PLP pool quantity, source, renewal and enzyme turnover remain open. See BCC183.
+
+## BCC184 — DapE retained zinc cofactor
+
+The first profile selects Zn2+ (ChEBI:29105; formula Zn; charge +2) as DapE's retained catalytic metal identity. The exact version-1 material is catalogued and bound in the profile target-demand contract. Co2+ remains an alternative-profile option. Metal occupancy (one versus two ions), finite pool, source and replenishment remain unresolved. See BCC184.

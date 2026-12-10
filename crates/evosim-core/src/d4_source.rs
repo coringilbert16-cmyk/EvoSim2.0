@@ -7,7 +7,7 @@
 use crate::{
     environment::{Patch, PatchMaterialPhase},
     identity::MaterialDefinitionId,
-    quantity::{AmountOfSubstanceMol, MaterialQuantity},
+    quantity::{AmountOfSubstanceMol, MaterialQuantity, VolumeCubicMetre},
     target_demand::DerivedEnvironmentalSourceDeficit,
 };
 
@@ -22,6 +22,27 @@ pub enum D4AqueousSourceError {
     AcquisitionMaterialMismatch,
     AcquisitionAmountMustBePositive,
     AcquisitionExceedsMatchedSource,
+}
+
+/// Convert a dissolved concentration in nanomolar (nmol/L) and an explicit
+/// aqueous phase volume in cubic metres into an absolute finite molar stock.
+/// This is a unit conversion only: callers must supply evidence-backed
+/// concentration and phase volume; no defaults or source inventory are inferred.
+pub fn molar_amount_from_nanomolar_concentration(
+    concentration_nanomolar: f64,
+    aqueous_volume: VolumeCubicMetre,
+) -> Result<AmountOfSubstanceMol, D4AqueousSourceError> {
+    let volume_cubic_metres = aqueous_volume.value();
+    if !concentration_nanomolar.is_finite()
+        || concentration_nanomolar < 0.0
+        || !volume_cubic_metres.is_finite()
+        || volume_cubic_metres <= 0.0
+    {
+        return Err(D4AqueousSourceError::InvalidQuantity);
+    }
+    // nM = 1e-9 mol/L; 1 m3 = 1e3 L, hence n(mol) = C(nM) × V(m3) × 1e-6.
+    AmountOfSubstanceMol::new(concentration_nanomolar * volume_cubic_metres * 1.0e-6)
+        .map_err(|_| D4AqueousSourceError::InvalidQuantity)
 }
 
 /// A read-only binding between one exact demand deficit and its aqueous source.
@@ -184,6 +205,26 @@ mod tests {
             MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
             MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
         ).unwrap().unwrap()
+    }
+
+    #[test]
+    fn nanomolar_concentration_converts_only_with_explicit_aqueous_volume() {
+        let one_microlitre = VolumeCubicMetre::new(1.0e-9).unwrap();
+        let background = molar_amount_from_nanomolar_concentration(2.0, one_microlitre).unwrap();
+        let low_hotspot = molar_amount_from_nanomolar_concentration(12.0, one_microlitre).unwrap();
+        let high_hotspot = molar_amount_from_nanomolar_concentration(18.0, one_microlitre).unwrap();
+
+        assert!((background.value() - 2.0e-15).abs() < 1.0e-27);
+        assert!((low_hotspot.value() - 1.2e-14).abs() < 1.0e-26);
+        assert!((high_hotspot.value() - 1.8e-14).abs() < 1.0e-26);
+        assert!(matches!(
+            molar_amount_from_nanomolar_concentration(-1.0, one_microlitre),
+            Err(D4AqueousSourceError::InvalidQuantity),
+        ));
+        assert!(matches!(
+            molar_amount_from_nanomolar_concentration(f64::NAN, one_microlitre),
+            Err(D4AqueousSourceError::InvalidQuantity),
+        ));
     }
 
     #[test]
