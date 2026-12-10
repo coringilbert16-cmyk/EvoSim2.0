@@ -2025,3 +2025,8 @@ The user approved applying the existing initial-MVS overlay to the M1 reference 
 ## BCC198 — M1 reference material catalog
 
 The code now exposes a canonical M1 reference material-catalog builder over the existing version-1 ChEBI identities for L-aspartate, ATP, 4-phospho-L-aspartate and ADP. Catalog revision is caller-pinned, not invented by the builder. End-to-end configuration/run-pin regression is included; CI pending. Catalog definition membership does not imply finite environmental stock or reaction execution. Remaining gates include persistent catalog revision selection, uptake authorization, ATP bootstrap and D6 execution.
+
+
+## BCC200 — M1 L-aspartate D4 uptake gate
+
+PR #84 merged and post-merge CI passed. The canonical version-1 species catalog and 721-patch environment/run-pin construction are now implemented. The next M1 blocker is physical uptake: AcaP is a candidate in *Lactococcus lactis*, but published tests use 2.2 μM aspartate, 147× above the 15 nM hotspot and 1,100× above the 2 nM background. No rate law at M1 concentrations is supported. Keep the approved field unchanged; do not enable D4 acquisition until a compatible, execution-ready transporter is evidenced. See BCC200 research note.
