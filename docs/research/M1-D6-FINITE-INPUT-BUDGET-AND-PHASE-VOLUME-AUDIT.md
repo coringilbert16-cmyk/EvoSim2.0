@@ -165,3 +165,29 @@ Candidate freshwater evidence:
 For a uniform 4–10 nM field over 721 patches at 1.0 nL each, the candidate total would be 2.884e-15–7.21e-15 mol. This is arithmetic only, not an approved source quantity. No spatial distribution or hotspot policy is supported by these data.
 
 The current source decision must not be made by taking a midpoint or selecting the highest observed value. Keep glucose stock absent/unresolved in the production world until a concentration and distribution are explicitly approved and a D1 realizer compatible with the zero-direct-ATP source-transfer contract is evidenced.
+
+
+## Glutamate and orthophosphate source evidence screen — 2026-12-10
+
+The following Lake Zurich observations are candidate context for the approved M1 source classes. They are not new M1 source decisions.
+
+### Glutamate / dissolved free amino acids
+
+- Salcher, Posch & Pernthaler (2013), Lake Zurich, describe individual dissolved free amino acids at approximately 10–25 nM and total amino acids around 100 nM in prior in situ measurements. Their natural-community tracer assays added 10 nM final concentrations of aspartate, glucose, glutamate and glutamine; distinct lineages incorporated these substrates, with LD12 Alphaproteobacteria preferring glutamine/glutamate. The 10 nM values are tracer additions, not ambient concentrations. DOI: https://doi.org/10.1038/ismej.2012.162.
+- Horňák et al. (2016) measured total Lake Zurich DFAA at 30–330 nM; alanine, serine, glutamic acid, arginine and glycine comprised 65% of the pool. Glutamate was among the most abundant and showed rare spatial peaks, but the accessible abstract does not report an individual glutamate concentration. DOI: https://doi.org/10.1016/j.chroma.2016.02.045.
+
+The 10–25 nM individual-AA range is a **candidate contextual range**, not a glutamate-specific measurement. If uniformly assigned across 721 × 1.0 nL patches, it would imply 7.21e-15–1.8025e-14 mol total glutamate. This is arithmetic only. Do not allocate the total DFAA pool to glutamate or infer glutamine abundance from it.
+
+### Orthophosphate
+
+A Lake Zurich limnological summary reports orthophosphate at 1.6 µg P/L average (0.0–3.2 µg P/L range). Converting elemental phosphorus mass concentration to molar phosphate equivalents using 30.974 g/mol gives approximately 51.6 nM average and 0–103 nM range. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8001626/ (Table 1; DOI 10.3390/microorganisms9030549).
+
+At 721 × 1.0 nL, a uniform 51.6 nM field would contain approximately 3.72e-14 mol orthophosphate; the reported 0–103 nM range corresponds to 0–7.43e-14 mol. These are derived candidate totals only. The source is a mesotrophic Lake Zurich summary, not a high-productivity M1 calibration, and does not establish a 721-patch distribution.
+
+### Decision boundary
+
+- Glucose: direct Lake Zurich dissolved-free-glucose observations around 4–10 nM in one sampling period; another Lake Zurich summary describes dissolved carbohydrates around 20 nM, not glucose-specific.
+- Glutamate: individual amino acids around 10–25 nM in prior Lake Zurich context; glutamate is a major and spatially skewed DFAA, but no species-specific concentration is available in the accessible source.
+- Orthophosphate: mean 51.6 nM with reported 0–103 nM range from the Lake Zurich limnological summary.
+
+No concentration, spatial distribution, hotspot fraction or finite source quantity is approved by this evidence screen. The Lake Zurich reference is mesotrophic; the M1 profile is described as high-productivity lake-like. A deliberate profile decision is still required before materializing these fields. Source presence, transporter compatibility and usable flux remain separate questions.
