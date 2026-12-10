@@ -2864,6 +2864,32 @@ impl OrganismStateAggregate {
 
     /// Rebuild the organism aggregate with replacement material/resource
     /// state while revalidating structures, machinery and information links.
+    /// Rebuild the aggregate with a replacement structure state while
+    /// preserving its other validated state and profile-pinned geometry.
+    pub fn with_structure_state(
+        &self,
+        structures: OrganismStructureState,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let rebuilt = Self::new(
+            self.organism_id.clone(),
+            self.spatial_state.clone(),
+            self.materials.clone(),
+            structures,
+            self.machinery.clone(),
+            self.information.clone(),
+            self.condition.clone(),
+        )?;
+        let rebuilt = if let Some(geometry) = &self.body_geometry {
+            rebuilt.with_body_geometry(geometry.clone(), geometry.profile_version())?
+        } else { rebuilt };
+        let rebuilt = if let Some(topology) = &self.compartment_topology {
+            rebuilt.with_compartment_topology(topology.clone())?
+        } else { rebuilt };
+        if let Some(cytosol) = &self.cytosol {
+            rebuilt.with_cytosol_state(cytosol.clone())
+        } else { Ok(rebuilt) }
+    }
+
     pub fn with_materials(
         &self,
         materials: OrganismMaterialState,
