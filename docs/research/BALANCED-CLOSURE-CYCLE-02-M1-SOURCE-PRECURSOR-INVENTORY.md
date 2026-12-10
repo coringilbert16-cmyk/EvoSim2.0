@@ -255,3 +255,36 @@ The paper therefore improves trophic-context matching but does **not** close eit
 No whole-environment calibration site is selected. Preserve the approved L-aspartate field's Lake Zurich provenance. Treat Lake Au's eutrophic chemistry as a comparative candidate, not a silent replacement or blend. Do not assign a glucose concentration from total hexoses, an orthophosphate concentration from SRP, or a glutamate concentration from total DFAA.
 
 The immediate software task is catalog completeness and explicit per-patch field representation. Scientific stock selection remains a separate profile decision; unresolved source fields must remain unresolved and must not be populated with zero or guessed quantities.
+
+
+## 2026-12-10 minimum M1 source-class ledger (Issue #88)
+
+This is a classification of current commitments and gaps, not a new stock decision. "Unresolved" is an explicit state; it must not be converted to zero or a free/unlimited pool.
+
+| Material / dependency | Source class for the first-profile ledger | Current state | Remaining closure |
+|---|---|---|---|
+| D-glucose | Finite environmental carbon/energy source (approved source direction) | Exact material identity already exists; no production M1 stock is populated | Site/profile concentration, patch allocation, finite total, D1 realizer/response law and ATP/redox accounting |
+| L-aspartate | Finite environmental stock | Approved 2 nM background / 15 nM synthetic hotspots populated over 721 patches; total 2.196e-15 mol at 1.0 nL per patch | Transport/access remains disabled; do not infer usable flux |
+| L-glutamine | Finite environmental candidate; ATP-coupled GlnPQ-like uptake direction approved | Exact identity exists; no production stock or transporter execution is enabled | Species-specific concentration, spatial allocation, GlnPQ-like profile realizer and ATP debit |
+| L-glutamate | Finite environmental candidate and DapC substrate; internal synthesis remains a possible route, not selected here | Exact identity exists; no production environmental stock | Individual glutamate concentration, source/route choice, and avoid double-counting with glutamine-derived glutamate |
+| Orthophosphate | Finite environmental source direction; ATP-dependent uptake strategy identified | Existing phosphate identity exists in the chemistry catalog; no M1 stock or transport realizer | Environmental concentration/speciation, patch allocation, finite amount and ATP-coupled uptake law |
+| ATP / ADP / Pi | Founder-seeded finite T0 nucleotide/energy pools plus internally regenerated pools; split not numerically closed | Identities and reaction accounting exist; no production ATP stock or startup reserve is selected | Derive positive T0 ATP reserve from pre-first-D2 dependency graph; retain approved D1 direct ATP effect = 0 and D2 abstract net +2 ATP/glucose-equivalent |
+| NADPH / NADP+ | Internally regenerated redox pool; finite T0 pool only if explicitly approved | Exact identities and oxPPP candidate chemistry exist; no production pool or yield selected | Close oxPPP route, finite redox reserve, glucose allocation and NADP(H) balance |
+| Pyruvate | Internally produced central-carbon intermediate | Exact identity exists; no production inventory | Close glucose-to-pyruvate route, amount/flux and competition with other carbon sinks |
+| Succinyl-CoA | Internally produced activated intermediate | Exact identity exists; no production inventory | Close precursor route, finite pool and CoA accounting |
+| Water | Aqueous environmental solvent / finite patch aqueous phase | 1.0 nL aqueous volume per patch approved; water identity exists | Decide whether reaction-level water inventory is explicitly materialized or represented by the phase solvent contract; avoid double-counting |
+| Mg2+ | Retained catalytic cofactor for LysC candidate | Exact identity exists; no selected occupancy or pool | Confirm profile cofactor contract, finite pool, binding/occupancy and renewal |
+| PLP(2−) | Retained catalytic cofactor for DapC | Exact identity exists; no finite occupancy/pool | Declare occupancy convention, source/seed class, finite pool and regeneration/renewal |
+| Zn2+ | Retained catalytic cofactor for DapE | Exact identity exists; no finite occupancy/pool | Declare mono-/dinuclear occupancy convention, source/seed class and renewal |
+| CoA, 2-oxoglutarate, succinate | Reaction coproducts / reusable or accumulating residuals, not free initial stocks by default | Exact identities exist; owners/disposition are not fully closed | Explicit product owner, accumulation/reuse/sink and finite conservation |
+| Dap intermediates / mDAP | Internally produced pathway intermediates and product | Exact identities and reaction definitions exist; full executable route is not closed | Close DapD/C/E/F operation, coproducts, cofactor effects, capacities and atomic transaction |
+
+### Important implementation boundary
+
+PR #89 supplies a general 721-patch material-field representation with exact material/version, quantity basis, source provenance and explicit Present / ExplicitlyAbsent / Unresolved patch states. PR #90 composes the existing Glm, glucose, DAP common-spine, oxPPP, succinylase and cofactor chemical identities into the caller-versioned M1 catalog.
+
+Neither PR creates inventory. The catalog remains an identity registry, and the field representation remains a data model. Only the approved L-aspartate field is currently materialized by the production M1 world builder. All other candidate fields remain unpopulated until a source profile and finite budget are selected.
+
+### T0 startup accounting guardrail
+
+Do not add an arbitrary ATP seed or reverse-engineer gross glycolytic investment from the abstract D2 result. The positive T0 ATP reserve must be derived from the actual dependency graph needed before the first D2 transaction can complete. D1's approved direct ATP effect remains zero; D2's approved abstract net effect remains +2 ATP per glucose-equivalent. No extra gross ATP ledger is authorized by those two contracts.
