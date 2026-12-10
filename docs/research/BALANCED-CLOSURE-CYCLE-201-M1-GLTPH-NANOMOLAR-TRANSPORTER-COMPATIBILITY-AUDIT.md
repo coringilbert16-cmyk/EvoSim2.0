@@ -117,3 +117,16 @@ No newly screened mesophilic bacterial candidate closes the M1 nanomolar concent
 The *Streptomyces hydrogenans* system-I lead remains the only current mesophilic candidate in this research set described as high-affinity for anionic L-aspartate without a numerical value exposed in the accessible primary abstract. Its quantitative Km/Vmax and molecular identity still need retrieval. Do not infer either from the word “high-affinity.”
 
 **Decision unchanged:** no D4 aspartate transporter is approved. Preserve the 2 nM / 15 nM field, finite stock, and 20 °C/pH 7.2 conditions. The correct state is finite external material with unproven/inaccessible founder uptake, not zero stock and not an invented transport rate.
+
+
+## 7. Natural freshwater community uptake context — 2026-12-10
+
+Salcher, Posch & Pernthaler (2013) examined an oligomesotrophic prealpine Lake Zurich community using MAR-FISH with radiolabeled substrates. Each tracer was added at 10 nM final concentration for 2-hour incubations. Bulk incorporation was measured for L-aspartate, glucose, glutamate and glutamine, and multiple natural lineages showed uptake preferences: LD12 Alphaproteobacteria preferentially incorporated glutamine/glutamate; other populations incorporated glucose and/or aspartate. This demonstrates that natural freshwater communities can acquire these compounds under 10 nM tracer-incubation conditions. It does **not** establish ambient concentrations, a specific transporter, a profile-owned capability, or an uptake kinetic law for the synthetic M1 founder. The paper's table reports tracer addition and bulk incorporation rates, not transporter Km/Vmax.
+
+The study's LMW-substrate uptake is useful ecological context for the source strategy but cannot be used as a production D4 realizer. It sampled an oligomesotrophic lake and community assemblage, not the selected M1 organism. DOI: https://doi.org/10.1038/ismej.2012.162.
+
+### Streptomyces system-I pH boundary
+
+The 1977 *S. hydrogenans* paper resolves a high-affinity anionic L-aspartate/L-glutamate system-I component at pH 6.5, with proton-conductor sensitivity. The M1 reference profile is pH 7.2. The primary abstract does not expose numeric system-I Km/Vmax, and no molecular transporter identity or quantitative proton-coupling stoichiometry has been established. Thus the system-I lead is not yet execution-ready even before considering the pH mismatch.
+
+**D4 decision unchanged:** the environmental L-aspartate stock is finite and present; uptake remains inaccessible to the current founder until a profile-compatible realizer, quantitative response law and energetic/ion effect are supported.
