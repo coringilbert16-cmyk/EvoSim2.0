@@ -1519,10 +1519,6 @@ fn fixture_with_mixed_r6() -> D1Fixture {
     fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, false)
 }
 
-fn fixture_with_mixed_r6_and_d3() -> D1Fixture {
-    fixture_with_product_stock_and_atp_and_d5(false, 0.0, false, false, true, true)
-}
-
 fn fixture_with_product_stock_and_atp_and_d5(
     include_lactate_product: bool,
     atp_amount: f64,
