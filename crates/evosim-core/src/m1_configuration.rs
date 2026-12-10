@@ -21,7 +21,10 @@ use crate::{
         ModelVersionId, ParameterId, ProfileId, SchemaVersion, WorldId,
     },
     material::MaterialCatalog,
-    m1_world::{build_m1_reference_world, M1ReferenceWorldError},
+    m1_world::{
+        build_m1_reference_world_with_material_fields, m1_reference_aspartate_material_field,
+        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1ReferenceWorldError,
+    },
     quantity::MaterialQuantityBasis,
 };
 
@@ -41,13 +44,8 @@ impl fmt::Display for M1EnvironmentConfigurationError {
 impl std::error::Error for M1EnvironmentConfigurationError {}
 
 /// Build the immutable M1 environment configuration from caller-pinned IDs
-/// and a caller-supplied material catalog.
-///
-/// The function constructs the finite world, attaches required provenance
-/// metadata for all 721 patches (3 condition fields, 5 phase-volume fields,
-/// and the present L-aspartate inventory), validates the configuration for a
-/// run, and validates every material reference against the exact catalog pin.
-/// It does not create a catalog entry or choose a material version.
+/// and a caller-supplied material catalog. The current compatibility wrapper
+/// materializes the approved L-aspartate field only.
 #[allow(clippy::too_many_arguments)]
 pub fn build_m1_reference_environment_configuration(
     world_id: WorldId,
@@ -60,8 +58,44 @@ pub fn build_m1_reference_environment_configuration(
     material_version: u32,
     catalog: &MaterialCatalog,
 ) -> Result<EnvironmentConfiguration<Vec<ConfigurationParameter<()>>>, M1EnvironmentConfigurationError> {
-    let world = build_m1_reference_world(
-        world_id, origin, material_id.clone(), material_version, catalog,
+    let aspartate = m1_reference_aspartate_material_field(
+        material_id,
+        material_version,
+        origin,
+        catalog,
+    ).map_err(M1EnvironmentConfigurationError::World)?;
+    build_m1_reference_environment_configuration_with_material_fields(
+        world_id,
+        origin,
+        configuration_id,
+        configuration_version_id,
+        model_version_id,
+        profile_id,
+        &[aspartate],
+        catalog,
+    )
+}
+
+/// Build a fully versioned M1 environment configuration from explicit
+/// aqueous material fields. Each field declares exact identity/version,
+/// per-patch present/absent/unresolved state, quantity basis and provenance.
+/// No material inventory or concentration is inferred by this builder.
+#[allow(clippy::too_many_arguments)]
+pub fn build_m1_reference_environment_configuration_with_material_fields(
+    world_id: WorldId,
+    origin: WorldOrigin,
+    configuration_id: ConfigurationId,
+    configuration_version_id: ConfigurationVersionId,
+    model_version_id: ModelVersionId,
+    profile_id: ProfileId,
+    fields: &[M1AqueousMaterialField],
+    catalog: &MaterialCatalog,
+) -> Result<EnvironmentConfiguration<Vec<ConfigurationParameter<()>>>, M1EnvironmentConfigurationError> {
+    let world = build_m1_reference_world_with_material_fields(
+        world_id,
+        origin,
+        fields,
+        catalog,
     ).map_err(M1EnvironmentConfigurationError::World)?;
 
     let provenance = |unit: &str, source: &str, rationale: &str| {
@@ -71,7 +105,7 @@ pub fn build_m1_reference_environment_configuration(
 
     let mut condition_metadata = Vec::with_capacity(world.patches().len() * 3);
     let mut phase_metadata = Vec::with_capacity(world.patches().len() * 5);
-    let mut inventory_metadata = Vec::with_capacity(world.patches().len());
+    let mut inventory_metadata = Vec::with_capacity(world.patches().len() * fields.len());
 
     for patch in world.patches() {
         for (field, unit, source, rationale) in [
@@ -100,22 +134,50 @@ pub fn build_m1_reference_environment_configuration(
             ).map_err(M1EnvironmentConfigurationError::Configuration)?);
         }
 
-        inventory_metadata.push(PatchMaterialInventoryMetadata::new(
-            PatchMaterialInventoryMetadataInput {
-                patch_id: patch.id().clone(),
-                material_id: material_id.clone(),
-                material_version,
-                quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
-                state: MaterialInventoryState::Present,
-                status: ParameterStatus::Derived,
-                provenance: provenance(
-                    "mol",
-                    "derived:BCC192-field-and-BCC193-patch-volume",
-                    "Finite molar inventory derived from the approved synthetic nM field multiplied by the exact 1.0 nL geometric patch volume; hotspot concentrations remain scenario assumptions.",
-                )?,
-                required: true,
-            },
-        ).map_err(M1EnvironmentConfigurationError::Configuration)?);
+        for material_field in fields {
+            let assignment = material_field.assignment_at(patch.coordinate()).ok_or_else(|| {
+                M1EnvironmentConfigurationError::World(
+                    M1ReferenceWorldError::InvalidMaterialField(
+                        material_field.material_id().as_str().to_owned(),
+                    ),
+                )
+            })?;
+            let (state, status) = match assignment.state() {
+                M1AqueousMaterialPatchState::Present(_) => (
+                    MaterialInventoryState::Present,
+                    material_field.status(),
+                ),
+                M1AqueousMaterialPatchState::ExplicitlyAbsent => (
+                    MaterialInventoryState::ExplicitlyAbsent,
+                    material_field.status(),
+                ),
+                M1AqueousMaterialPatchState::Unresolved => (
+                    MaterialInventoryState::Unresolved,
+                    ParameterStatus::Unresolved,
+                ),
+            };
+            let unit = match material_field.quantity_basis() {
+                MaterialQuantityBasis::AmountOfSubstance => "mol",
+                MaterialQuantityBasis::Mass => "kg",
+                MaterialQuantityBasis::Count => "count",
+            };
+            inventory_metadata.push(PatchMaterialInventoryMetadata::new(
+                PatchMaterialInventoryMetadataInput {
+                    patch_id: patch.id().clone(),
+                    material_id: material_field.material_id().clone(),
+                    material_version: material_field.material_version(),
+                    quantity_basis: material_field.quantity_basis(),
+                    state,
+                    status,
+                    provenance: provenance(
+                        unit,
+                        material_field.source_reference(),
+                        material_field.rationale(),
+                    )?,
+                    required: material_field.is_required(),
+                },
+            ).map_err(M1EnvironmentConfigurationError::Configuration)?);
+        }
     }
 
     let parameters = vec![ConfigurationParameter::new(
