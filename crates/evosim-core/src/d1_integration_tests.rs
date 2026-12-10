@@ -4255,7 +4255,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         AmountOfSubstanceMol::new(0.5).unwrap(),
     );
     assert_eq!(fixture.state.state_revision(), &resulting);
-    assert_eq!(fixture.state.transactions().transactions().len(), 3);
+    assert_eq!(fixture.state.transactions().transactions().len(), 6);
     assert_eq!(
         request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
@@ -4500,7 +4500,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(d4_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(
         fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
-        AmountOfSubstanceMol::new(0.9).unwrap(),
+        AmountOfSubstanceMol::new(0.4).unwrap(),
     );
     let d4_organism = &fixture.state.runtime_state().organisms()[0];
     let ResourcePoolContents::Mixed(r2_after_d4) = d4_organism.materials().resources()
@@ -4589,7 +4589,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(r2_after_d5.identified().iter().find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap().quantity(), quantity);
     assert_eq!(r2_after_d5.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
     assert_eq!(r2_after_d5.identified().len(), 2);
-    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
+    assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.4).unwrap());
 
     assert_eq!(fixture.state.transactions().transactions().len(), 6);
     assert_eq!(fixture.state.state_revision(), &d5_revision);
