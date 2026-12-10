@@ -176,3 +176,4 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 - [BCC188 — approved M1 T0 aqueous-volume convention](./BALANCED-CLOSURE-CYCLE-188-APPROVED-M1-T0-AQUEOUS-VOLUME-CONVENTION.md) — user-approved first-profile starting phase policy and derived full-aqueous per-patch volume; suspended phases remain supported for later inputs.
 
 - [BCC189 — M1 finite-world topology reconciliation](BALANCED-CLOSURE-CYCLE-189-WORLD-TOPOLOGY-RECONCILIATION.md) — reconciles BCC186 geometry with the still-undecided finite axial-hex patch set; does not infer a 40×40 world or invent hotspot placement.
+- [BCC190 — M1 radius-15 finite hex world approval](BALANCED-CLOSURE-CYCLE-190-M1-RADIUS-15-HEX-WORLD.md) — records the 721-patch axial-hex footprint and its remaining vertical/material-allocation gates.
