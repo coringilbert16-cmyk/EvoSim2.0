@@ -1601,12 +1601,9 @@ mod tests {
             OrganismHeading::H90,
             footprint(&[(1, 0), (1, 1)]),
         );
-        assert_eq!(
-            occupancy
-                .register(&world, second.clone(), overlap)
-                .unwrap_err(),
-            EnvironmentError::SpatialCollision
-        );
+        occupancy.register(&world, second.clone(), overlap).unwrap();
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(1, 0)).count(), 2);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), None);
         let outside = OrganismSpatialState::new(
             WorldPosition::new(10.0, 10.0).unwrap(),
             OrganismHeading::H0,
@@ -1653,12 +1650,9 @@ mod tests {
             vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(1, 0), (2, 0)])],
         )
         .unwrap();
-        assert_eq!(
-            occupancy
-                .validate_movement(&world, &moving, &proposal)
-                .unwrap_err(),
-            EnvironmentError::SpatialCollision
-        );
+        let projected = occupancy.validate_movement(&world, &moving, &proposal).unwrap();
+        assert_eq!(projected.footprint(), &footprint(&[(1, 0), (2, 0)]));
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 1);
         assert_eq!(
             occupancy.state(&moving).unwrap().footprint(),
             &footprint(&[(0, 0), (1, 0)])
@@ -1668,8 +1662,8 @@ mod tests {
             Some(&moving)
         );
         assert_eq!(
-            occupancy.occupant(PatchCoordinate::new(2, 0)),
-            Some(&blocker)
+            occupancy.occupants(PatchCoordinate::new(2, 0)).count(),
+            2
         );
 
         let clear_proposal = MovementProposal::new(
@@ -1775,12 +1769,10 @@ mod tests {
             vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(1, 0), (2, 0)])],
         )
         .unwrap();
-        assert_eq!(
-            occupancy.move_organism(&world, &moving, &proposal),
-            Err(EnvironmentError::SpatialCollision)
-        );
-        assert_eq!(occupancy.state(&moving), Some(&moving_state));
+        occupancy.move_organism(&world, &moving, &proposal).unwrap();
+        assert_eq!(occupancy.state(&moving).unwrap().footprint(), &footprint(&[(1, 0), (2, 0)]));
         assert_eq!(occupancy.state(&blocker), Some(&blocker_state));
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 2);
         assert_eq!(
             occupancy.occupant(PatchCoordinate::new(0, 0)),
             Some(&moving)
@@ -2025,18 +2017,17 @@ mod tests {
             .unwrap();
         assert_occupancy_index_consistent(&occupancy);
 
-        assert_eq!(
-            occupancy.register(
-                &world,
-                third.clone(),
-                OrganismSpatialState::new(
-                    WorldPosition::new(0.5, 0.5).unwrap(),
-                    OrganismHeading::H90,
-                    footprint(&[(1, 0), (2, 0)]),
-                ),
+        occupancy.register(
+            &world,
+            third.clone(),
+            OrganismSpatialState::new(
+                WorldPosition::new(0.5, 0.5).unwrap(),
+                OrganismHeading::H90,
+                footprint(&[(1, 0), (2, 0)]),
             ),
-            Err(EnvironmentError::SpatialCollision)
-        );
+        ).unwrap();
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(1, 0)).count(), 2);
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 2);
         assert_occupancy_index_consistent(&occupancy);
 
         let blocked = MovementProposal::new(
@@ -2045,10 +2036,8 @@ mod tests {
             vec![footprint(&[(0, 0), (1, 0)]), footprint(&[(1, 0), (2, 0)])],
         )
         .unwrap();
-        assert_eq!(
-            occupancy.move_organism(&world, &first, &blocked),
-            Err(EnvironmentError::SpatialCollision)
-        );
+        occupancy.move_organism(&world, &first, &blocked).unwrap();
+        assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 3);
         assert_occupancy_index_consistent(&occupancy);
 
         let clear = MovementProposal::new(
