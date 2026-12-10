@@ -1107,10 +1107,11 @@ impl SimulationRuntimeState {
                 Ok(())
             }
             TransformationAccountingLocation::AssembledStructure => {
+                let (structure_ref, region_ref) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
                 let mut owner_match = None;
                 for (organism_index, organism) in self.organisms.iter().enumerate() {
                     let OrganismStructureContents::Present(structures) = organism.structures().structures() else { continue; };
-                    if let Some(structure_index) = structures.iter().position(|structure| structure.id().as_str() == owner_ref) {
+                    if let Some(structure_index) = structures.iter().position(|structure| structure.id().as_str() == structure_ref) {
                         if owner_match.is_some() {
                             return Err(RuntimeStateError::AmbiguousStructureOwner);
                         }
@@ -1125,18 +1126,27 @@ impl SimulationRuntimeState {
                 };
                 let mut next_structures = structures.clone();
                 let structure = &next_structures[structure_index];
-                let StructureComposition::Present(mut entries) = structure.composition().clone() else {
-                    return Err(RuntimeStateError::OwnerInventoryUnresolved);
-                };
-                adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
-                if entries.is_empty() {
-                    return Err(RuntimeStateError::EmptyStructureComposition);
-                }
-                next_structures[structure_index] = structure.clone().with_composition(
-                    StructureComposition::Present(entries),
-                ).map_err(|error| RuntimeStateError::OrganismState(
+                let replacement_structure = if region_ref.is_empty() {
+                    let StructureComposition::Present(mut entries) = structure.composition().clone() else {
+                        return Err(RuntimeStateError::OwnerInventoryUnresolved);
+                    };
+                    adjust_material_inventory(&mut entries, material_id, material_version, quantity, credit)?;
+                    if entries.is_empty() {
+                        return Err(RuntimeStateError::EmptyStructureComposition);
+                    }
+                    structure.clone().with_composition(StructureComposition::Present(entries))
+                } else {
+                    structure.clone().apply_regional_material_change(
+                        region_ref,
+                        material_id,
+                        material_version,
+                        quantity,
+                        if credit { RegionalMaterialChange::Insert } else { RegionalMaterialChange::Remove },
+                    )
+                }.map_err(|error| RuntimeStateError::OrganismState(
                     OrganismStateAggregateError::InvalidStructureState(error),
                 ))?;
+                next_structures[structure_index] = replacement_structure;
                 let next_structure_state = OrganismStructureState::new(
                     OrganismStructureContents::Present(next_structures),
                     organism.structures().pg_carrier().clone(),
