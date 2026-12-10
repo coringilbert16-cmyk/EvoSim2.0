@@ -1,7 +1,7 @@
 # BCC200 — M1 L-aspartate D4 uptake evidence gate
 
 **Date:** 2026-12-10  
-**Status:** Candidate transporter identified; M1 execution gate remains unresolved  
+**Status:** AcaP lineage candidate and GltPh nanomolar-kinetics lead identified; M1 execution gate remains unresolved  
 **Scope:** Evidence audit for uptake of the exact L-aspartate(1−) material in the approved M1 finite environmental field. This note does not select a transporter, add a capability, set kinetics, or change the approved field.
 
 ## 1. Current M1 source and engine boundary
@@ -36,7 +36,11 @@ Evidence:
 
 The available evidence also does not pin an exact *L. lactis* strain/genotype, AcaP abundance, M1 membrane expression level, energetic coupling parameters, or a quantitative capacity at pH 7.2. These must not be filled with guessed values.
 
-## 3. Nearby alternatives do not close the gap
+## 3. Stronger kinetic lead found, but not M1-compatible: GltPh
+
+A subsequent search found GltPh from *Pyrococcus horikoshii*, with apparent L-aspartate transport Km 120 ± 30 nM and Vmax 3.7 ± 0.3 nmol mg protein−1 min−1. It is the first direct kinetic candidate whose apparent Km is in the same order as the approved field. However, it is coupled to at least two Na+ ions per aspartate, was measured using an inward Na+ gradient (100 mM external NaCl), pH 7.5 and 30 °C, and its uptake is reported as minimal at the low end of 0–40 °C. The source organism is a hyperthermophilic archaeon; M1 is 20 °C, and its initial conditions specify no sodium concentration/gradient or maintenance machinery. The first M1 profile also does not select a named species. Therefore GltPh is a research lead, not an authorized M1 capability. See BCC201.
+
+## 4. Nearby alternatives do not close the gap
 
 ### Bacillus subtilis YveA
 
@@ -50,9 +54,9 @@ AspT is an L-aspartate:L-alanine antiporter characterized in *Tetragenococcus ha
 
 Evidence: https://pmc.ncbi.nlm.nih.gov/articles/PMC3190712/
 
-## 4. Decision and implementation boundary
+## 5. Decision and implementation boundary
 
-**Do not enable M1 L-aspartate D4 uptake yet.** Keep the approved 2 nM / 15 nM environmental field unchanged. AcaP is the best direct candidate in the selected *Lactococcus*-like reference lineage, but the available data do not justify an execution-ready response law or capacity at the approved nM concentrations.
+**Do not enable M1 L-aspartate D4 uptake yet.** Keep the approved 2 nM / 15 nM environmental field unchanged. AcaP is the closer lineage candidate for the lactic-acid-bacteria transport strategy, but the available data do not justify an execution-ready response law at M1 concentrations. GltPh has nanomolar kinetics but fails temperature, sodium-gradient and selected-profile compatibility.
 
 The next work should be narrowly targeted:
 1. Search for a source-backed, M1-compatible transporter with measured L-aspartate uptake in the nM range, or obtain evidence extending AcaP kinetics into that range.
@@ -62,7 +66,7 @@ The next work should be narrowly targeted:
 
 If no suitable transporter evidence exists, the model must retain the finite external aspartate inventory but report it as inaccessible to the founder. Raising the environmental concentration would be a separate scientific model change requiring explicit approval; it must not be used as an implementation workaround.
 
-## 5. Acceptance boundary
+## 6. Acceptance boundary
 
 - D4 source matching may report the finite available stock and unmet demand.
 - No D4 acquisition commit may occur until the profile has an exact-version-compatible, execution-ready transporter capability and transformation definition.
