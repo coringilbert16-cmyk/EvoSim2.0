@@ -89,3 +89,31 @@ If neither exists, preserve the scientifically honest outcome: environmental L-a
 ## BCC202 — *Streptomyces hydrogenans* ion-coupling refinement
 
 The 1976 and 1983 follow-up studies add an important constraint to the 1977 high-affinity system-I lead. At neutral pH, K+ and Rb+ stimulated L-aspartate uptake while Na+ inhibited it; extracellular K+ increased apparent affinity by about threefold, and the authors suggested K+ binding/cotransport (Ring et al., 1976; PMID 989415). Fritsch and Gross (1983; PMID 6138907) describe anion transport accompanied by transient membrane hyperpolarization and a secondary K+ influx. Combined with proton-conductor sensitivity in the 1977 study, this points to coupled electrical/ion effects, but does not establish a simple H+ symport stoichiometry or a quantitative K+/aspartate transport law. M1 has no approved extracellular K+/Na+ concentrations, gradients, or ion-pump maintenance budget. Do not encode this transporter as PMF-only or authorize D4. Numeric system-I L-aspartate Km/Vmax and molecular transporter identity remain open.
+
+
+## 6. Follow-up bacterial transporter screen — 2026-12-10
+
+A broader follow-up search for mesophilic bacterial alternatives did not identify a new transporter that closes the approved 2–15 nM M1 field. Several well-characterized candidates have direct L-aspartate uptake evidence, but their measured apparent Km values are in the micromolar range:
+
+| Candidate | Direct L-aspartate evidence | M1 comparison | Disposition |
+|---|---|---|---|
+| *Bacillus subtilis* YveA | Apparent Km 25 ± 3 µM; Vmax 1.1 ± 0.1 nmol min−1 mg dry weight−1; uptake blocked by protonophores; evidence supports H+ symport | Km is ~1,667× the 15 nM hotspot and ~12,500× the 2 nM background | Real transporter and measured kinetics, but concentration mismatch; lineage/profile not selected |
+| *B. subtilis* GltT | Apparent Km 41 ± 9 µM; Vmax 60 ± 6 nmol min−1 mg protein−1; measured over 2–100 µM | Km is ~2,733× hotspot and ~20,500× background | Real transporter, but no M1-range kinetic validation |
+| *Escherichia coli* DcuA | Apparent Km 43.3 µM for L-aspartate; 844 µM for succinate; supports L-aspartate/C4-dicarboxylate antiport and nitrogen acquisition | Km is ~2,887× hotspot and ~21,650× background | Real transporter but micromolar affinity and requires a compatible exchange substrate/context |
+| Thin wastewater biofilm system I | Apparent Kt 4.3–4.6 µM; proton-motive-force-coupled high-affinity component | Kt is ~287–307× hotspot and ~2,150–2,300× background | Mixed-community observation, not a molecularly identified M1 realizer |
+
+The numerical ratios compare published apparent kinetic constants with the external scenario concentrations; they do not predict in vivo uptake rates. Kt/Km values, binding Kd values and whole-cell incorporation assays are not interchangeable.
+
+**Sources**
+- Lorca, Winnen & Saier (2003), “Identification of the L-aspartate transporter in *Bacillus subtilis*,” *J Bacteriol* 185:3218–3222, DOI 10.1128/JB.185.10.3218-3222.2003; PMCID PMC154055. Reports YveA apparent Km 25 ± 3 µM, Vmax 1.1 ± 0.1 nmol min−1 mg dry weight−1, and proton-motive-force dependence.
+- Klewing et al. (2015), “Uptake of amino acids and their metabolic conversion into the compatible solute proline confers osmoprotection to *Bacillus subtilis*,” *Appl Environ Microbiol*, DOI 10.1128/AEM.02797-14. Reports GltT L-aspartate Km 41 ± 9 µM and Vmax 60 ± 6 nmol min−1 mg protein−1, with kinetic measurements over 2–100 µM.
+- Strecker et al. (2018), “DcuA of aerobically grown *Escherichia coli* serves as a nitrogen shuttle (L-aspartate/fumarate) for nitrogen uptake,” *Mol Microbiol* 109:801–811, DOI 10.1111/mmi.14074. Reports DcuA L-aspartate Km 43.3 µM and succinate Km 844 µM; DcuA can mediate L-aspartate/C4-dicarboxylate exchange.
+- Eighmy & Bishop (1984), “Multiplicity of aspartate transport in thin wastewater biofilms,” *Appl Environ Microbiol* 48:1151–1158, DOI 10.1128/AEM.48.6.1151-1158.1984. Reports a high-affinity low-capacity biofilm system with apparent Kt 4.3–4.6 µM and proton-motive-force coupling; no molecular transporter identity is established.
+
+### Updated D4 disposition
+
+No newly screened mesophilic bacterial candidate closes the M1 nanomolar concentration gap. YveA and GltT establish useful real transporter alternatives but their measured kinetics are micromolar. DcuA is an exchange transporter with a substantial succinate dependency. The wastewater biofilm result is a mixed-community functional observation, not a profile-owned molecular realizer.
+
+The *Streptomyces hydrogenans* system-I lead remains the only current mesophilic candidate in this research set described as high-affinity for anionic L-aspartate without a numerical value exposed in the accessible primary abstract. Its quantitative Km/Vmax and molecular identity still need retrieval. Do not infer either from the word “high-affinity.”
+
+**Decision unchanged:** no D4 aspartate transporter is approved. Preserve the 2 nM / 15 nM field, finite stock, and 20 °C/pH 7.2 conditions. The correct state is finite external material with unproven/inaccessible founder uptake, not zero stock and not an invented transport rate.
