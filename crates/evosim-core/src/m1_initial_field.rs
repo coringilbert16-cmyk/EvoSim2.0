@@ -178,9 +178,9 @@ mod tests {
             concentration_nanomolar: M1_ASPARTATE_BACKGROUND_NANOMOLAR,
             region: M1AspartateFieldRegion::Background,
         };
-        let volume = VolumeCubicMetre::new(8.660254037844386e-13).unwrap();
+        let volume = VolumeCubicMetre::new(1.0e-12).unwrap();
         let amount = assignment.molar_inventory(volume).unwrap();
-        assert!((amount.value() - 1.7320508075688772e-18).abs() < 1e-30);
+        assert!((amount.value() - 2.0e-18).abs() < 1e-30);
     }
 
     #[test]
