@@ -10,7 +10,7 @@ The first M1 reference environment adopts:
 - Hexagonal patch centre-to-centre spacing: `d = 100 µm = 1.0 × 10^-4 m`.
 - Effective accounting depth: `h = 100 µm = 1.0 × 10^-4 m`.
 
-These are the first-profile M1 calibration values, not universal constants or claims that all microbial habitats have this scale. The environment remains a 2D hexagonal tessellation with six-neighbour topology; effective depth supplies volumetric accounting and does not add vertical patch layers.
+These are the first-profile M1 calibration values, not universal constants or claims that all microbial habitats have this scale. The environment remains a 2D hexagonal tessellation with six-neighbour topology; effective depth supplies volumetric accounting and does not add vertical patch layers. The existing MVS aqueous-volume policy remains in force: water-dominant initial conditions with modest solid/particle displacement. That qualitative policy is approved, but no numeric aqueous fraction or per-patch phase allocation is selected by this geometry decision.
 
 ## Derived geometry
 
@@ -44,7 +44,7 @@ These are geometric upper-bound calculations for the fully aqueous case, not sou
 
 ## Remaining gates
 
-1. Select explicit per-patch aqueous and occupied phase volumes consistent with geometric capacity.
+1. Convert the approved qualitative water-dominant policy into explicit per-patch aqueous and occupied phase volumes, using actual mineral/particle masses, densities, porosity/accessibility and spatial distributions. Do not guess a numeric aqueous fraction.
 2. Decide which patches are background and which contain L-aspartate hotspots.
 3. Convert each concentration using its actual aqueous volume and seed finite stocks.
 4. Implement and validate environmental acquisition/transport as a real state transition.
