@@ -250,8 +250,13 @@ mod tests {
             assert_eq!(allocations.len(), 1);
             assert_eq!(allocations[0].phase(), PatchMaterialPhase::Aqueous);
             assert_eq!(allocations[0].material_version(), 1);
-            assert_eq!(allocations[0].quantity().amount().unwrap().value(),
-                patch.material_inventories()[0].quantity().amount().unwrap().value());
+            let MaterialQuantity::Amount(phase_amount) = allocations[0].quantity() else {
+                panic!("aqueous aspartate allocation must use molar amount");
+            };
+            let MaterialQuantity::Amount(aggregate_amount) = patch.material_inventories()[0].quantity() else {
+                panic!("aggregate aspartate inventory must use molar amount");
+            };
+            assert_eq!(phase_amount.value(), aggregate_amount.value());
         }
     }
 
