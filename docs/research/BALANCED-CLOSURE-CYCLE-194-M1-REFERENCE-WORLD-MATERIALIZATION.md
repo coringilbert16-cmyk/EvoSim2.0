@@ -89,3 +89,10 @@ An end-to-end regression builds the 721-patch M1 `EnvironmentConfiguration` usin
 
 
 **BCC199 — Enriched chemical identity validation:** the first end-to-end integration test exposed that the canonical L-aspartate definition stores the exact ChEBI accession together with formula and charge descriptors. `m1_world` now accepts the exact accession as a delimited identity token, preserving the richer definition instead of requiring the whole identity string to equal the accession. PR #84 CI rerun is pending.
+
+
+## BCC198–200 — Configuration, catalog, and D4 evidence status
+
+PR #83 (versioned M1 environment configuration) and PR #84 (canonical M1 material catalog) are merged; exact-head and post-merge CI passed. The catalog contains existing production ChEBI species definitions at material version 1 and requires an explicit caller-supplied catalog revision. The 721-patch M1 EnvironmentConfiguration and RunConfiguration catalog pin are covered by an end-to-end test.
+
+BCC200 audits the next physical gate: L-aspartate uptake. AcaP is a candidate in *Lactococcus lactis*, but its published uptake assay is at 2.2 μM, roughly 147× above the approved hotspot and 1,100× above background. The evidence does not support an execution-ready response law at M1 concentrations. D4 remains blocked; the approved field is unchanged. See `docs/research/BALANCED-CLOSURE-CYCLE-200-M1-ASPARTATE-D4-UPTAKE-EVIDENCE-GATE.md`.
