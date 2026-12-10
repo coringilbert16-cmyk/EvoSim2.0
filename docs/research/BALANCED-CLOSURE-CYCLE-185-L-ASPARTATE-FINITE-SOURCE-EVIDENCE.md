@@ -46,6 +46,10 @@ Use a patchy freshwater source rather than a uniform global stock:
 
 This is the recommended evidence-backed calibration range, not yet an adopted M1 numeric stock. The exact finite amount cannot be committed until the production patch aqueous volume is selected.
 
+## Implementation boundary
+
+`d4_source.rs` now exposes `molar_amount_from_nanomolar_concentration`, which converts an explicitly supplied nM concentration and aqueous volume in m³ into absolute moles. Its regression checks the 2, 12 and 18 nM cases for an explicit 1 µL volume and rejects negative/nonfinite concentrations. The 1 µL value is a unit-test fixture only; it is not the selected M1 patch volume and does not seed a production source inventory.
+
 ## Remaining gates
 
 1. Pin production M1 patch geometry and aqueous phase volume (not test fixture values).
