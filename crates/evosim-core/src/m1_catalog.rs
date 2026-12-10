@@ -1,35 +1,56 @@
-//! Canonical material definitions required by the initial M1 reference field.
+//! Canonical, version-pinned material definitions for the M1 reference profile.
 //!
-//! The initial M1 world contains L-aspartate. Its exact chemical identity is
-//! already registered as the first participant of the curated LysC reaction.
-//! This module admits that production species definition (and the other exact
-//! LysC participant identities) into a caller-versioned immutable catalog.
-//! The catalog version is deliberately supplied by the caller: this factory
-//! does not invent a persistent catalog revision or imply that ATP/ADP are
-//! present in the initial environment.
+//! This factory composes the existing Glm, glucose, common-spine, oxPPP,
+//! succinylase and catalytic-cofactor definitions. Catalog membership records
+//! chemical identity only; it never implies environmental or intracellular
+//! inventory, source accessibility, transporter capability or route activity.
+//! The caller supplies the final catalog revision pinned by the configuration/run.
 
 use crate::{
     identity::CatalogVersionId,
     material::{MaterialCatalog, MaterialCatalogError},
-    pg_chemistry::dap_lys_c_chemical_species,
+    pg_chemistry::{
+        extend_material_catalog_with_dap_asd_dapa_dapb,
+        extend_material_catalog_with_dap_c_plp_candidate,
+        extend_material_catalog_with_dap_e_zinc_candidate,
+        extend_material_catalog_with_dap_lys_c,
+        extend_material_catalog_with_dap_lys_c_magnesium_candidate,
+        extend_material_catalog_with_dap_succinylase,
+        extend_material_catalog_with_glucokinase,
+        extend_material_catalog_with_meso_dap,
+        extend_material_catalog_with_oxppp,
+        glm_material_catalog,
+    },
 };
 
-/// Build the M1 reference material catalog using the canonical, version-1
-/// ChEBI identities for L-aspartate, ATP, 4-phospho-L-aspartate and ADP.
+/// Build the complete, caller-versioned M1 material identity catalog.
 ///
-/// The caller must provide the catalog revision that will be pinned by the
-/// environment configuration and run. Every material definition is version
-/// 1; changing a definition requires a new material version and catalog
-/// revision. Catalog membership does not imply inventory presence.
+/// This composes existing chemistry definitions in dependency order. The
+/// catalog includes source candidates (D-glucose, L-glutamine/L-glutamate,
+/// orthophosphate, L-aspartate), reaction participants, coproducts and retained
+/// cofactor identities needed by the selected mDAP succinylase route. It does
+/// not populate any inventory or select any source quantity.
 pub fn build_m1_reference_material_catalog(
     catalog_version_id: CatalogVersionId,
 ) -> Result<MaterialCatalog, MaterialCatalogError> {
-    let definitions = dap_lys_c_chemical_species()
-        .into_iter()
-        .map(|species| species.material().clone())
-        .collect();
-
-    MaterialCatalog::new(catalog_version_id, definitions, Vec::new())
+    let glm = glm_material_catalog()?;
+    let lysc = extend_material_catalog_with_dap_lys_c(&glm, catalog_version_id.clone())?;
+    let magnesium = extend_material_catalog_with_dap_lys_c_magnesium_candidate(
+        &lysc, catalog_version_id.clone(),
+    )?;
+    let common_spine = extend_material_catalog_with_dap_asd_dapa_dapb(
+        &magnesium, catalog_version_id.clone(),
+    )?;
+    let oxppp = extend_material_catalog_with_oxppp(&common_spine, catalog_version_id.clone())?;
+    let glucose = extend_material_catalog_with_glucokinase(&oxppp, catalog_version_id.clone())?;
+    let meso_dap = extend_material_catalog_with_meso_dap(&glucose, catalog_version_id.clone())?;
+    let succinylase = extend_material_catalog_with_dap_succinylase(
+        &meso_dap, catalog_version_id.clone(),
+    )?;
+    let plp = extend_material_catalog_with_dap_c_plp_candidate(
+        &succinylase, catalog_version_id.clone(),
+    )?;
+    extend_material_catalog_with_dap_e_zinc_candidate(&plp, catalog_version_id)
 }
 
 #[cfg(test)]
@@ -38,13 +59,13 @@ mod tests {
     use crate::material::MaterialComposition;
 
     #[test]
-    fn catalog_contains_exact_versioned_lys_c_participants() {
+    fn catalog_contains_exact_versioned_m1_source_and_route_identities() {
         let catalog = build_m1_reference_material_catalog(
             CatalogVersionId::new("test:m1-reference-catalog-v1").unwrap(),
         ).unwrap();
 
         assert_eq!(catalog.version_id().as_str(), "test:m1-reference-catalog-v1");
-        assert_eq!(catalog.definitions().len(), 4);
+        assert!(catalog.definitions().len() >= 35);
 
         let expected = [
             ("29991", "material:chebi-29991-l-aspartate", "C4H6NO4", -1),
@@ -52,6 +73,24 @@ mod tests {
             ("57535", "material:chebi-57535-4-phospho-l-aspartate", "C4H6NO7P", -2),
             ("456216", "material:chebi-456216-adp", "C10H12N5O10P2", -3),
         ];
+
+        for id in [
+            "material:glucose",
+            "material:chebi-58359-l-glutamine",
+            "material:chebi-29985-l-glutamate",
+            "material:chebi-43474-phosphate",
+            "material:chebi-57783-nadph",
+            "material:chebi-15361-pyruvate",
+            "material:chebi-57292-succinyl-coa",
+            "material:chebi-18420-magnesium-2-plus",
+            "material:chebi-597326-pyridoxal-5-phosphate-2-minus",
+            "material:chebi-29105-zinc-2-plus",
+        ] {
+            let definition = catalog.definitions().iter()
+                .find(|entry| entry.id().as_str() == id)
+                .unwrap_or_else(|| panic!("M1 identity catalog is missing {id}"));
+            assert_eq!(definition.version(), 1);
+        }
 
         for (chebi, material_id, formula, charge) in expected {
             let definition = catalog.definitions().iter()
