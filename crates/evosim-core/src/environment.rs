@@ -97,17 +97,18 @@ pub struct WorldGeometry {
     patch_volume: VolumeCubicMetre,
 }
 
-/// Approved first-profile M1 patch centre spacing (100 µm).
-pub const M1_REFERENCE_PATCH_CENTER_DISTANCE_METRES: f64 = 100.0e-6;
+/// Approved first-profile M1 patch centre spacing (~107.457 µm), derived
+/// from a 10,000 µm² regular-hex area at 100 µm effective depth.
+pub const M1_REFERENCE_PATCH_CENTER_DISTANCE_METRES: f64 = 107.456_993_182_354_2e-6;
 /// Approved first-profile M1 effective accounting depth (100 µm).
 pub const M1_REFERENCE_PATCH_EFFECTIVE_DEPTH_METRES: f64 = 100.0e-6;
 
 impl WorldGeometry {
     /// Construct the approved first-profile M1 reference geometry.
     ///
-    /// This pins only the hexagonal lattice's centre spacing and effective
-    /// depth. The aqueous phase volume remains an explicit per-patch phase
-    /// allocation and is never inferred to equal the full geometric volume.
+    /// This pins the 100 µm effective depth and centre spacing derived from
+    /// the approved 1.0 nL geometric capacity. The regular-hex area is
+    /// 10,000 µm²; geometric volume is 1.0 nL per patch.
     pub fn m1_reference(origin: WorldOrigin) -> Result<Self, EnvironmentError> {
         Self::new(
             LengthMetre::new(M1_REFERENCE_PATCH_CENTER_DISTANCE_METRES)
@@ -1414,13 +1415,13 @@ mod tests {
     }
 
     #[test]
-    fn m1_reference_geometry_pins_approved_100_micrometre_scale() {
+    fn m1_reference_geometry_pins_approved_100_micrometre_depth_and_one_nanolitre_volume() {
         let geometry = WorldGeometry::m1_reference(WorldOrigin::new(0.0, 0.0).unwrap()).unwrap();
 
-        assert!((geometry.center_distance().value() - 100.0e-6).abs() < 1.0e-15);
+        assert!((geometry.center_distance().value() - 107.456_993_182_354_2e-6).abs() < 1.0e-15);
         assert!((geometry.effective_depth().value() - 100.0e-6).abs() < 1.0e-15);
-        assert!((geometry.patch_area().value() - 8.660254037844386e-9).abs() < 1.0e-23);
-        assert!((geometry.patch_volume().value() - 8.660254037844386e-13).abs() < 1.0e-27);
+        assert!((geometry.patch_area().value() - 1.0e-8).abs() < 1.0e-23);
+        assert!((geometry.patch_volume().value() - 1.0e-12).abs() < 1.0e-27);
     }
 
     #[test]
