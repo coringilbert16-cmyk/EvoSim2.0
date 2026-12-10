@@ -80,7 +80,7 @@ impl RegionalRepairDemand {
                     && effect.next_integrity() == StructuralIntegrity::Damaged
                     && effect.next_function() == StructuralFunction::Impaired
             };
-            let damage_effects = matching_region.iter().filter(is_damage).copied().collect::<Vec<_>>();
+            let damage_effects = matching_region.iter().filter(|effect| is_damage(*effect)).copied().collect::<Vec<_>>();
             if damage_effects.is_empty() {
                 continue;
             }
