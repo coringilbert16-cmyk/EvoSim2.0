@@ -2110,3 +2110,6 @@ A new candidate, archaeal GltPh from *Pyrococcus horikoshii*, has a published ap
 
 
 **BCC201 refinement:** GltPh is not the only research lead. Ring et al. (1977) describe a high-affinity, proton-conductor-sensitive L-aspartate uptake component (system I) in *Streptomyces hydrogenans* at pH 6.5. The accessible abstract does not provide its aspartate Km/Vmax or molecular transporter identity, so it cannot yet be considered a nanomolar transporter or an execution-ready capability. A separate 1983 paper's 0.081 μM value is for glutamate transport, with aspartate only reported as a competitive inhibitor (Ki 0.164 μM); it is not an aspartate transport Km. This is a more relevant mesophilic lead to investigate, not a basis to enable D4. See BCC201.
+
+
+**BCC201 implementation status:** PR #86 merged at `7f645db6e5b9d1153aa892d1df83da77ba3f73bd`. CI #48603206643 passed Rust and GUI checks on the immediately prior research/documentation head `e76a44f8604b22eb8be9b338dcd443484ae777cd`; the final pre-merge delta was a three-line roadmap-only note. Post-merge CI is pending. The audit identifies GltPh as a nanomolar kinetic lead but not M1-compatible, and *Streptomyces hydrogenans* system I as a mesophilic PMF-sensitive lead whose numeric aspartate kinetics and molecular identity remain unverified. D4 uptake remains blocked; M1 field and conditions unchanged.
