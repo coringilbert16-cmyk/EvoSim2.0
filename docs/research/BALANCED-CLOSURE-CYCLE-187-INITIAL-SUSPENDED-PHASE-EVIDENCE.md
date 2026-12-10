@@ -80,3 +80,16 @@ This record closes the evidence review of the organic/inorganic suspended-solids
 - Lake County, 2015 Lake Zurich Summary Report, TSS/NVSS monitoring: https://www.lakecountyil.gov/DocumentCenter/View/14161/2015-Lake-Zurich-Report-PDF
 - Pronk et al. (2006), “Characterization of nano- and microparticles in Swiss waters and their role in potable water production,” Water Supply 6(1):21–29, DOI: 10.2166/ws.2006.004.
 - Wieland et al. (2001), “Composition and transport of settling particles in Lake Zurich: relative importance of vertical and lateral pathways,” Aquatic Sciences 63:123–149, DOI: 10.1007/PL00001347.
+
+
+## Evidence-site correction — 2026-12-10
+
+A source-provenance audit found that the TSS/NVSS values cited above from Lake County's 2015 and 2020 reports refer to **Lake Zurich, Illinois, USA**, not Lake Zurich, Switzerland. They are therefore not measurements of the Swiss Lake Zurich reference used by BCC185 and must not be used to initialize or calibrate the M1 environment. Retain them only as explicitly non-transferable comparison data, or remove them from any first-profile quantitative derivation.
+
+The Swiss Lake Zurich sources have narrower evidentiary scope:
+- Pronk et al. (2006), DOI 10.2166/ws.2006.004, directly examined Lake Zurich water and reports clay particles with differing Al/Si composition; it supports particle presence and qualitative size/aggregation observations, but does not supply a bulk suspended-mineral mass fraction or a directly usable total suspended-solids stock.
+- Wieland et al. (2001), DOI 10.1007/PL00001347, characterized settling particles and spatial/seasonal transport. Settling-trap composition/flux is not interchangeable with a contemporaneous suspended concentration in the water column.
+
+A separate 2022 whiting-event mineralogy paper initially found during the audit concerns **Lake Geneva**, not Lake Zurich, and is excluded from the Lake Zurich evidence basis.
+
+Corrected conclusion: there is currently no defensible Swiss Lake Zurich baseline TSS/NVSS concentration plus mineralogical mass-fraction set sufficient to derive first-profile suspended-solid volume. Do not transfer Illinois or Lake Geneva measurements. Keep mineral identities, mass, density, particle-size distribution and per-patch solid occupancy unresolved until directly applicable Swiss Lake Zurich evidence is obtained or the initial M1 configuration explicitly omits suspended mineral solids. No phase volume or finite stock is inferred by this correction.
