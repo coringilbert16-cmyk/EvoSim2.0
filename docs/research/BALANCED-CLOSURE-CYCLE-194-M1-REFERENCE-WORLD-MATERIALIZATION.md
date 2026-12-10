@@ -1,7 +1,7 @@
 # BCC194 — Materialize the approved M1 aspartate field into a finite World
 
 **Date:** 2026-12-10  
-**Status:** World-construction API implemented; exact catalog identity/version and production catalog admission remain external prerequisites; CI pending.  
+**Status:** World-construction API merged in PR #80; exact catalog identity/version and production catalog admission remain external prerequisites; Rust and GUI CI passed.  
 **Scope:** Convert the approved BCC192 synthetic concentration assignments and BCC193 geometry into a validated engine `World` with finite patch-local inventories and explicit aqueous phase allocations.
 
 ## Approved inputs retained
@@ -58,3 +58,8 @@ The constructor's explicit inputs make these unresolved decisions visible instea
 ## Chemical identity reference
 
 The exact ChEBI accession used by the constructor is CHEBI:29991, whose ChEBI record names the entity L-aspartate(1−), the conjugate base of L-aspartic acid: https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29991. This is an identity pin, not a claim that the model resolves all pH-dependent acid/base speciation. The constructor intentionally requires the catalog's chemically defined identity field to contain this exact accession.
+
+
+## Merge and CI status
+
+PR #80 merged into `implementation/step-0-foundation` at `dbd988f4b01982581372e7c0d5e572186fb24619`. Exact-head CI run [48591338549](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48591338549) passed Rust formatting, Clippy, all workspace tests, and GUI typecheck/build. A separate post-merge push run had not appeared at the time of this update.
