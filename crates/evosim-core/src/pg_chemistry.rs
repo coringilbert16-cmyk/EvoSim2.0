@@ -1106,7 +1106,9 @@ mod dap_succinylase_identity_tests {
             total
         });
         assert_eq!(dapd_left, dapd_right);
-        assert_eq!(-2 - 5 + 0, -3 - 4);
+        let dapd_left_charge: i8 = [-2, -5, 0].into_iter().sum();
+        let dapd_right_charge: i8 = [-3, -4].into_iter().sum();
+        assert_eq!(dapd_left_charge, dapd_right_charge);
 
         let dapc_left = [
             [11, 16, 2, 7, 0, 0],     // N-succinyl-LL-DAP
@@ -1123,7 +1125,9 @@ mod dap_succinylase_identity_tests {
             total
         });
         assert_eq!(dapc_left, dapc_right);
-        assert_eq!(-2 - 2, -3 - 1);
+        let dapc_left_charge: i8 = [-2, -2].into_iter().sum();
+        let dapc_right_charge: i8 = [-3, -1].into_iter().sum();
+        assert_eq!(dapc_left_charge, dapc_right_charge);
 
         let dape_left = [
             [11, 16, 2, 7, 0, 0],     // N-succinyl-LL-DAP
@@ -1140,7 +1144,9 @@ mod dap_succinylase_identity_tests {
             total
         });
         assert_eq!(dape_left, dape_right);
-        assert_eq!(-2 + 0, 0 - 2);
+        let dape_left_charge: i8 = [-2, 0].into_iter().sum();
+        let dape_right_charge: i8 = [0, -2].into_iter().sum();
+        assert_eq!(dape_left_charge, dape_right_charge);
 
         // DapF epimerization changes stereochemistry only; atoms and charge
         // remain identical between LL-DAP and the selected meso-DAP species.
@@ -1148,7 +1154,9 @@ mod dap_succinylase_identity_tests {
         assert_eq!(meso_dap.chebi_id(), "57791");
         assert_eq!(meso_dap.formula(), "C7H14N2O4");
         assert_eq!(meso_dap.formal_charge(), 0);
-        assert_eq!([7, 14, 2, 4, 0, 0], [7, 14, 2, 4, 0, 0]);
+        let ll_dap_formula = [7, 14, 2, 4, 0, 0];
+        let meso_dap_formula = [7, 14, 2, 4, 0, 0];
+        assert_eq!(ll_dap_formula, meso_dap_formula);
         assert_eq!(0, meso_dap.formal_charge());
     }
 
