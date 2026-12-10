@@ -1089,6 +1089,116 @@ mod tests {
     }
 
     #[test]
+    fn first_profile_binds_exact_mdap_material_and_succinylase_route_but_leaves_amount_open() {
+        let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let mdap = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new(
+                "material:chebi-57791-meso-dap-dizwitterion",
+            ).unwrap(),
+            1,
+        ).unwrap();
+        let parameter = |id: &str, kind, subject: Option<&str>, status, value, unit: &str| {
+            TargetDemandParameter::new(
+                ParameterId::new(id).unwrap(),
+                TargetDemandDomain::PeptidoglycanSupport,
+                kind,
+                subject.map(str::to_owned),
+                status,
+                value,
+                provenance(&profile, unit),
+                &profile,
+            ).unwrap()
+        };
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(),
+            1,
+            vec![
+                parameter(
+                    "pg:chemotype",
+                    TargetDemandParameterKind::PeptidoglycanChemotype,
+                    None,
+                    ParameterStatus::Approved,
+                    Some(TargetDemandValue::Descriptor("mDAP".to_owned())),
+                    "1",
+                ),
+                parameter(
+                    "pg:mdap:supply-route",
+                    TargetDemandParameterKind::PeptidoglycanSupplyRoute,
+                    None,
+                    ParameterStatus::Approved,
+                    Some(TargetDemandValue::Descriptor(
+                        "biosynthesis:mdap:succinylase:v1".to_owned(),
+                    )),
+                    "1",
+                ),
+                parameter(
+                    "pg:mdap:material",
+                    TargetDemandParameterKind::ConstituentMaterial,
+                    Some("stem-diamino-acid"),
+                    ParameterStatus::Approved,
+                    Some(TargetDemandValue::MaterialReference(mdap.clone())),
+                    "1",
+                ),
+                parameter(
+                    "pg:mdap:amount",
+                    TargetDemandParameterKind::ConstituentRequiredAmount,
+                    Some("stem-diamino-acid"),
+                    ParameterStatus::Unresolved,
+                    None,
+                    "mol",
+                ),
+            ],
+        ).unwrap();
+        let required = vec![
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanChemotype,
+                None,
+            ).unwrap(),
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanSupplyRoute,
+                None,
+            ).unwrap(),
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::ConstituentMaterial,
+                Some("stem-diamino-acid".to_owned()),
+            ).unwrap(),
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::ConstituentRequiredAmount,
+                Some("stem-diamino-acid".to_owned()),
+            ).unwrap(),
+        ];
+        let configured = crate::profile::ProfileDefinition::new(
+            profile.clone(), 1, Vec::new(),
+        ).unwrap()
+            .with_required_target_demand_slots(required.clone()).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+
+        let base = crate::pg_chemistry::glm_material_catalog().unwrap();
+        let catalog = crate::pg_chemistry::extend_material_catalog_with_meso_dap(
+            &base,
+            crate::identity::CatalogVersionId::new("catalog:m1-mdap-target-demand").unwrap(),
+        ).unwrap();
+        declaration.validate_against_material_catalog(&catalog).unwrap();
+        assert_eq!(declaration.unresolved_parameters().count(), 1);
+        assert!(!declaration.all_declared_parameters_execution_ready());
+        let completeness = declaration.assess_completeness_against(&required);
+        assert!(completeness.missing_slots().is_empty());
+        assert_eq!(completeness.unresolved_slots(), &[required[3].clone()]);
+        assert_eq!(
+            configured.target_demand_declaration().unwrap()
+                .parameter(TargetDemandDomain::PeptidoglycanSupport,
+                    TargetDemandParameterKind::ConstituentMaterial,
+                    Some("stem-diamino-acid"))
+                .unwrap().value(),
+            Some(&TargetDemandValue::MaterialReference(mdap)),
+        );
+    }
+
+    #[test]
     fn peptidoglycan_profile_can_pin_nadph_dependent_dapb_cofactor_realization() {
         let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
         let cofactor = TargetDemandParameter::new(
