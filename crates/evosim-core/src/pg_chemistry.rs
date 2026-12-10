@@ -1143,9 +1143,13 @@ mod dap_succinylase_identity_tests {
         assert_eq!(-2 + 0, 0 - 2);
 
         // DapF epimerization changes stereochemistry only; atoms and charge
-        // remain identical between LL-DAP and meso-DAP (ChEBI:57791).
+        // remain identical between LL-DAP and the selected meso-DAP species.
+        let meso_dap = meso_dap_chemical_species();
+        assert_eq!(meso_dap.chebi_id(), "57791");
+        assert_eq!(meso_dap.formula(), "C7H14N2O4");
+        assert_eq!(meso_dap.formal_charge(), 0);
         assert_eq!([7, 14, 2, 4, 0, 0], [7, 14, 2, 4, 0, 0]);
-        assert_eq!(0, 0);
+        assert_eq!(0, meso_dap.formal_charge());
     }
 
     #[test]
