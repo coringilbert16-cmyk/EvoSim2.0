@@ -586,6 +586,8 @@ pub enum RuntimeStateError {
     CorrelatedOutputGroupNotFound,
     CorrelatedOutputIndexNotFound,
     CorrelatedOutputQuantityInvalid,
+    RegionalStructureEffectPortMismatch,
+    DuplicateRegionalStructureEffect,
 }
 
 impl From<EnvironmentError> for RuntimeStateError {
@@ -657,6 +659,8 @@ impl fmt::Display for RuntimeStateError {
             Self::CorrelatedOutputGroupNotFound => f.write_str("correlated output group does not exist in runtime state"),
             Self::CorrelatedOutputIndexNotFound => f.write_str("correlated output index does not exist in its shared group"),
             Self::CorrelatedOutputQuantityInvalid => f.write_str("correlated output withdrawal must be a positive finite mass quantity"),
+            Self::RegionalStructureEffectPortMismatch => f.write_str("regional structure effect must match one exact assembled-structure material port effect"),
+            Self::DuplicateRegionalStructureEffect => f.write_str("a proposal cannot apply multiple condition transitions to the same structure region"),
         }
     }
 }
