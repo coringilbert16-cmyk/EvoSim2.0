@@ -8,7 +8,7 @@ use std::fmt;
 
 use crate::{
     configuration::{
-        ConfigurationError, ConfigurationParameter, EnvironmentConfiguration, MaterialSourceClass,
+        ConfigurationError, ConfigurationParameter, EnvironmentConfiguration,
         EnvironmentConfigurationMetadata, MaterialInventoryState,
         ParameterProvenance, ParameterStatus, PatchConditionField,
         PatchConditionMetadata, PatchMaterialInventoryMetadata,
@@ -220,6 +220,7 @@ pub fn build_m1_reference_environment_configuration_with_material_fields(
 mod tests {
     use super::*;
     use crate::{
+        configuration::MaterialSourceClass,
         environment::PatchCoordinate,
         identity::{CatalogVersionId, RunId},
         material::{ChemicalComposition, MaterialComposition, MaterialDefinition},
@@ -370,6 +371,8 @@ mod tests {
             atp_assignments,
         ).unwrap();
 
+        assert_eq!(atp.source_class(), MaterialSourceClass::EnvironmentalStock);
+
         let configuration = build_m1_reference_environment_configuration_with_material_fields(
             WorldId::new("world:m1-multifield-test").unwrap(),
             origin,
@@ -434,6 +437,8 @@ mod tests {
             false,
             unresolved_assignments.clone(),
         ).unwrap();
+
+        assert_eq!(optional_unresolved.source_class(), MaterialSourceClass::Unresolved);
 
         let configuration = build_m1_reference_environment_configuration_with_material_fields(
             WorldId::new("world:m1-unresolved-optional-test").unwrap(),
