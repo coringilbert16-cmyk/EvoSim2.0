@@ -21,7 +21,10 @@ use crate::{
         ModelVersionId, ParameterId, ProfileId, SchemaVersion, WorldId,
     },
     material::MaterialCatalog,
-    m1_world::{build_m1_reference_world, M1ReferenceWorldError},
+    m1_world::{
+        build_m1_reference_world_with_material_fields, m1_reference_aspartate_material_field,
+        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1ReferenceWorldError,
+    },
     quantity::MaterialQuantityBasis,
 };
 
@@ -41,13 +44,8 @@ impl fmt::Display for M1EnvironmentConfigurationError {
 impl std::error::Error for M1EnvironmentConfigurationError {}
 
 /// Build the immutable M1 environment configuration from caller-pinned IDs
-/// and a caller-supplied material catalog.
-///
-/// The function constructs the finite world, attaches required provenance
-/// metadata for all 721 patches (3 condition fields, 5 phase-volume fields,
-/// and the present L-aspartate inventory), validates the configuration for a
-/// run, and validates every material reference against the exact catalog pin.
-/// It does not create a catalog entry or choose a material version.
+/// and a caller-supplied material catalog. The current compatibility wrapper
+/// materializes the approved L-aspartate field only.
 #[allow(clippy::too_many_arguments)]
 pub fn build_m1_reference_environment_configuration(
     world_id: WorldId,
@@ -60,8 +58,44 @@ pub fn build_m1_reference_environment_configuration(
     material_version: u32,
     catalog: &MaterialCatalog,
 ) -> Result<EnvironmentConfiguration<Vec<ConfigurationParameter<()>>>, M1EnvironmentConfigurationError> {
-    let world = build_m1_reference_world(
-        world_id, origin, material_id.clone(), material_version, catalog,
+    let aspartate = m1_reference_aspartate_material_field(
+        material_id,
+        material_version,
+        origin,
+        catalog,
+    ).map_err(M1EnvironmentConfigurationError::World)?;
+    build_m1_reference_environment_configuration_with_material_fields(
+        world_id,
+        origin,
+        configuration_id,
+        configuration_version_id,
+        model_version_id,
+        profile_id,
+        &[aspartate],
+        catalog,
+    )
+}
+
+/// Build a fully versioned M1 environment configuration from explicit
+/// aqueous material fields. Each field declares exact identity/version,
+/// per-patch present/absent/unresolved state, quantity basis and provenance.
+/// No material inventory or concentration is inferred by this builder.
+#[allow(clippy::too_many_arguments)]
+pub fn build_m1_reference_environment_configuration_with_material_fields(
+    world_id: WorldId,
+    origin: WorldOrigin,
+    configuration_id: ConfigurationId,
+    configuration_version_id: ConfigurationVersionId,
+    model_version_id: ModelVersionId,
+    profile_id: ProfileId,
+    fields: &[M1AqueousMaterialField],
+    catalog: &MaterialCatalog,
+) -> Result<EnvironmentConfiguration<Vec<ConfigurationParameter<()>>>, M1EnvironmentConfigurationError> {
+    let world = build_m1_reference_world_with_material_fields(
+        world_id,
+        origin,
+        fields,
+        catalog,
     ).map_err(M1EnvironmentConfigurationError::World)?;
 
     let provenance = |unit: &str, source: &str, rationale: &str| {
@@ -71,7 +105,7 @@ pub fn build_m1_reference_environment_configuration(
 
     let mut condition_metadata = Vec::with_capacity(world.patches().len() * 3);
     let mut phase_metadata = Vec::with_capacity(world.patches().len() * 5);
-    let mut inventory_metadata = Vec::with_capacity(world.patches().len());
+    let mut inventory_metadata = Vec::with_capacity(world.patches().len() * fields.len());
 
     for patch in world.patches() {
         for (field, unit, source, rationale) in [
@@ -100,22 +134,50 @@ pub fn build_m1_reference_environment_configuration(
             ).map_err(M1EnvironmentConfigurationError::Configuration)?);
         }
 
-        inventory_metadata.push(PatchMaterialInventoryMetadata::new(
-            PatchMaterialInventoryMetadataInput {
-                patch_id: patch.id().clone(),
-                material_id: material_id.clone(),
-                material_version,
-                quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
-                state: MaterialInventoryState::Present,
-                status: ParameterStatus::Derived,
-                provenance: provenance(
-                    "mol",
-                    "derived:BCC192-field-and-BCC193-patch-volume",
-                    "Finite molar inventory derived from the approved synthetic nM field multiplied by the exact 1.0 nL geometric patch volume; hotspot concentrations remain scenario assumptions.",
-                )?,
-                required: true,
-            },
-        ).map_err(M1EnvironmentConfigurationError::Configuration)?);
+        for material_field in fields {
+            let assignment = material_field.assignment_at(patch.coordinate()).ok_or_else(|| {
+                M1EnvironmentConfigurationError::World(
+                    M1ReferenceWorldError::InvalidMaterialField(
+                        material_field.material_id().as_str().to_owned(),
+                    ),
+                )
+            })?;
+            let (state, status) = match assignment.state() {
+                M1AqueousMaterialPatchState::Present(_) => (
+                    MaterialInventoryState::Present,
+                    material_field.status(),
+                ),
+                M1AqueousMaterialPatchState::ExplicitlyAbsent => (
+                    MaterialInventoryState::ExplicitlyAbsent,
+                    material_field.status(),
+                ),
+                M1AqueousMaterialPatchState::Unresolved => (
+                    MaterialInventoryState::Unresolved,
+                    ParameterStatus::Unresolved,
+                ),
+            };
+            let unit = match material_field.quantity_basis() {
+                MaterialQuantityBasis::AmountOfSubstance => "mol",
+                MaterialQuantityBasis::Mass => "kg",
+                MaterialQuantityBasis::Count => "count",
+            };
+            inventory_metadata.push(PatchMaterialInventoryMetadata::new(
+                PatchMaterialInventoryMetadataInput {
+                    patch_id: patch.id().clone(),
+                    material_id: material_field.material_id().clone(),
+                    material_version: material_field.material_version(),
+                    quantity_basis: material_field.quantity_basis(),
+                    state,
+                    status,
+                    provenance: provenance(
+                        unit,
+                        material_field.source_reference(),
+                        material_field.rationale(),
+                    )?,
+                    required: material_field.is_required(),
+                },
+            ).map_err(M1EnvironmentConfigurationError::Configuration)?);
+        }
     }
 
     let parameters = vec![ConfigurationParameter::new(
@@ -157,8 +219,11 @@ pub fn build_m1_reference_environment_configuration(
 mod tests {
     use super::*;
     use crate::{
+        environment::PatchCoordinate,
         identity::{CatalogVersionId, RunId},
         material::{ChemicalComposition, MaterialComposition, MaterialDefinition},
+        m1_world::M1AqueousMaterialPatchAssignment,
+        quantity::{AmountOfSubstanceMol, MaterialQuantity},
     };
 
     fn fixture_catalog() -> (MaterialCatalog, MaterialDefinitionId) {
@@ -258,6 +323,152 @@ mod tests {
             &configuration,
         ).unwrap();
         assert_eq!(run.catalog_version_id(), catalog.version_id());
+    }
+
+    #[test]
+    fn supports_multiple_aqueous_material_fields_and_explicit_absence() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("test:m1-multifield-catalog-v1").unwrap(),
+        ).unwrap();
+        let origin = WorldOrigin::new(0.0, 0.0).unwrap();
+        let aspartate_id = MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap();
+        let aspartate = m1_reference_aspartate_material_field(
+            aspartate_id,
+            1,
+            origin,
+            &catalog,
+        ).unwrap();
+
+        // Synthetic ATP fixture: present in one patch, explicitly absent in
+        // every other patch. This tests field plumbing, not a production stock.
+        let atp_id = MaterialDefinitionId::new("material:chebi-30616-atp").unwrap();
+        let atp_assignments = crate::m1_initial_field::m1_reference_aspartate_initial_field()
+            .into_iter()
+            .map(|entry| {
+                if entry.coordinate() == PatchCoordinate::new(0, 0) {
+                    M1AqueousMaterialPatchAssignment::present(
+                        entry.coordinate(),
+                        MaterialQuantity::Amount(
+                            AmountOfSubstanceMol::new(1.0e-18).unwrap(),
+                        ),
+                    )
+                } else {
+                    M1AqueousMaterialPatchAssignment::explicitly_absent(entry.coordinate())
+                }
+            })
+            .collect();
+        let atp = M1AqueousMaterialField::new(
+            atp_id.clone(),
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            "test:synthetic-atp-field",
+            "Synthetic test-only ATP inventory used to verify multiple material fields and explicit absence.",
+            ParameterStatus::Derived,
+            false,
+            atp_assignments,
+        ).unwrap();
+
+        let configuration = build_m1_reference_environment_configuration_with_material_fields(
+            WorldId::new("world:m1-multifield-test").unwrap(),
+            origin,
+            ConfigurationId::new("environment:m1-multifield-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-multifield-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            &[aspartate, atp],
+            &catalog,
+        ).unwrap();
+
+        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
+        let atp_present = configuration.patch_material_inventory_metadata().iter()
+            .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Present)
+            .count();
+        let atp_absent = configuration.patch_material_inventory_metadata().iter()
+            .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::ExplicitlyAbsent)
+            .count();
+        assert_eq!(atp_present, 1);
+        assert_eq!(atp_absent, 720);
+
+        let world = configuration.initial_world();
+        let populated_patch = world.patches().iter()
+            .find(|patch| patch.coordinate() == PatchCoordinate::new(0, 0))
+            .unwrap();
+        let absent_patch = world.patches().iter()
+            .find(|patch| patch.coordinate() == PatchCoordinate::new(1, 0))
+            .unwrap();
+        assert_eq!(populated_patch.material_inventories().len(), 2);
+        assert_eq!(absent_patch.material_inventories().len(), 1);
+        configuration.validate_for_run().unwrap();
+        configuration.validate_against_catalog(&catalog).unwrap();
+    }
+
+    #[test]
+    fn unresolved_source_is_not_zero_or_absence_and_required_unresolved_blocks_run() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("test:m1-unresolved-catalog-v1").unwrap(),
+        ).unwrap();
+        let origin = WorldOrigin::new(0.0, 0.0).unwrap();
+        let aspartate_id = MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap();
+        let aspartate = m1_reference_aspartate_material_field(
+            aspartate_id,
+            1,
+            origin,
+            &catalog,
+        ).unwrap();
+        let atp_id = MaterialDefinitionId::new("material:chebi-30616-atp").unwrap();
+        let unresolved_assignments: Vec<_> = crate::m1_initial_field::m1_reference_aspartate_initial_field()
+            .into_iter()
+            .map(|entry| M1AqueousMaterialPatchAssignment::unresolved(entry.coordinate()))
+            .collect();
+        let optional_unresolved = M1AqueousMaterialField::new(
+            atp_id.clone(),
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            "unresolved:production-atp-source",
+            "ATP source quantity is not established in this test fixture.",
+            ParameterStatus::Derived,
+            false,
+            unresolved_assignments.clone(),
+        ).unwrap();
+
+        let configuration = build_m1_reference_environment_configuration_with_material_fields(
+            WorldId::new("world:m1-unresolved-optional-test").unwrap(),
+            origin,
+            ConfigurationId::new("environment:m1-unresolved-optional-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-unresolved-optional-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            &[aspartate.clone(), optional_unresolved],
+            &catalog,
+        ).unwrap();
+
+        let unresolved_metadata = configuration.patch_material_inventory_metadata().iter()
+            .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Unresolved)
+            .count();
+        assert_eq!(unresolved_metadata, 721);
+        assert!(configuration.initial_world().patches().iter()
+            .all(|patch| patch.material_inventories().len() == 1));
+
+        let required_unresolved = M1AqueousMaterialField::new(
+            atp_id,
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            "unresolved:required-production-atp-source",
+            "Required ATP source quantity remains unresolved and must block run configuration.",
+            ParameterStatus::Derived,
+            true,
+            unresolved_assignments,
+        ).unwrap();
+        assert!(build_m1_reference_environment_configuration_with_material_fields(
+            WorldId::new("world:m1-unresolved-required-test").unwrap(),
+            origin,
+            ConfigurationId::new("environment:m1-unresolved-required-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-unresolved-required-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            &[aspartate, required_unresolved],
+            &catalog,
+        ).is_err());
     }
 
 }
