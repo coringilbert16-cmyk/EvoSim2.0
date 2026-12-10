@@ -23,7 +23,7 @@
             GenomeProfileBinding, HeritableInformationState, InformationIntegrity,
             MaterialDefinitionReference, PeptidoglycanCarrierContents, ResourcePoolState,
             StructureComposition, StructureKind, StructureState, StructuralFunction,
-            StructuralIntegrity,
+            StructuralIntegrity, StructureRegionMaterialAllocation, StructureSurfaceRegionState,
         },
         quantity::{
             AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue,
@@ -2519,6 +2519,124 @@
             panic!("structure composition remains resolved");
         };
         assert!(composition.iter().any(|entry| entry.material_id() == &material_id));
+    }
+
+    #[test]
+    fn transformation_effects_insert_material_into_a_named_pg_surface_region() {
+        let base = organism(ResourcePoolContents::ExplicitlyAbsent);
+        let pg_entry = inventory_entry(
+            "material:pg-sacculus",
+            MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
+        );
+        let pg = StructureState::new(
+            StructureId::new("structure:pg").unwrap(),
+            StructureKind::PeptidoglycanSacculus,
+            1,
+            StructureComposition::Present(vec![pg_entry.clone()]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().with_surface_regions(vec![
+            StructureSurfaceRegionState::new(
+                "surface:outer",
+                StructuralIntegrity::Intact,
+                StructuralFunction::Functional,
+            ).unwrap(),
+        ]).unwrap().with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("surface:outer", vec![pg_entry]).unwrap(),
+        ]).unwrap();
+
+        let OrganismStructureContents::Present(mut structures) = base.structures().structures().clone() else {
+            panic!("base organism structure set is resolved");
+        };
+        structures.push(pg);
+        let structure_state = OrganismStructureState::new(
+            OrganismStructureContents::Present(structures),
+            base.structures().pg_carrier().clone(),
+            base.materials(),
+        ).unwrap();
+        let organism_with_pg = OrganismStateAggregate::new(
+            base.organism_id().clone(),
+            base.spatial_state().clone(),
+            base.materials().clone(),
+            structure_state,
+            base.machinery().clone(),
+            base.information().clone(),
+            base.condition().clone(),
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism_with_pg).unwrap();
+
+        let material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:composite-seed").unwrap(), 1,
+        ).unwrap();
+        let profile = ProfileId::new("profile:regional-pg-effect-test").unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.regional-pg-incorporation").unwrap(),
+            1,
+            profile,
+            TransformationFunctionalCategory::BreakdownAndConversion,
+            "Move an acquired material into one named PG surface region.",
+            vec![TransformationInputPort::new(
+                "acquired-input",
+                TransformationAccountingLocation::OrganismAcquiredMaterial,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "regional-pg-output",
+                TransformationAccountingLocation::AssembledStructure,
+                material.clone(),
+                MaterialQuantityBasis::Mass,
+                true,
+                TransformationOutputKind::StructuralIncorporation,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let quantity = MaterialQuantity::Mass(MassKg::new(1.0).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:regional-pg-effect").unwrap(),
+            definition.id().clone(),
+            definition.version(),
+            SnapshotId::new("snapshot:regional-pg-effect").unwrap(),
+            quantity,
+            vec![TransformationInputEffect::new(
+                "acquired-input",
+                "organism:1/acquired",
+                material.clone(),
+                quantity,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "regional-pg-output",
+                "structure:pg/surface:outer",
+                material.clone(),
+                quantity,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::neutral(),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(&definition, &proposal, None).unwrap();
+        let organism = &runtime.organisms()[0];
+        assert!(matches!(
+            organism.materials().acquired_material().contents(),
+            AcquiredMaterialContents::ExplicitlyAbsent,
+        ));
+        let OrganismStructureContents::Present(structures) = organism.structures().structures() else {
+            panic!("structure set remains resolved");
+        };
+        let pg = structures.iter().find(|structure| structure.id().as_str() == "structure:pg").unwrap();
+        let StructureComposition::Present(parent) = pg.composition() else {
+            panic!("PG composition remains resolved");
+        };
+        assert_eq!(parent.iter().find(|entry| entry.material_id() == material.material_id()).unwrap().quantity(), quantity);
+        let region = pg.regional_material_allocations().unwrap().iter()
+            .find(|allocation| allocation.region_id() == "surface:outer").unwrap();
+        assert_eq!(region.materials().iter().find(|entry| entry.material_id() == material.material_id()).unwrap().quantity(), quantity);
     }
 
     #[test]
