@@ -14,7 +14,7 @@ The route requires the common LysC → Asd → DapA → DapB sequence and the Da
 
 | Required input | Existing M1 evidence | Closure status |
 |---|---|---|
-| L-aspartate | BCC2 identifies environmental uptake or internal biosynthesis as candidates. BCC136 proves a RacD-like L-Asp → D-Asp processing mechanism only; it explicitly leaves actual M1 source membership, availability and production identity open. | **Open.** No production-pinned finite source or T0 allocation. |
+| L-aspartate | BCC174 selects finite environmental uptake for the first profile. BCC192/BCC193 define the synthetic 2 nM / 15 nM field and 1.0 nL aqueous patch volume; BCC194 materializes finite exact-version patch stock; BCC198 provides the versioned catalog identity. | **Finite external stock implemented/configurable (2.196e-15 mol total); D4 access remains blocked.** No compatible execution-ready transporter at 2–15 nM. |
 | ATP | BCC119 requires a positive explicit T0 ATP reserve. BCC123 demonstrates glucose → lactate + ATP in an integrated D1/D2 test, but its quantities and material chemistry are synthetic. | **Partial.** A reserve gate and mechanism test exist; no production-profile quantity or D6 route budget is established. |
 | NADPH | Asd and the approved NADPH-dependent DapB realization consume NADPH. The profile now explicitly pins DapB as `cofactor:nadph`; the NADH-dependent DapB alternative is not selected. BCC2 leaves reducing-equivalent regeneration open. | **Open.** Cofactor realization selected, but no finite NADPH production/regeneration route or pool integration is established. ATP is not a substitute. |
 | Pyruvate | BCC2 identifies glucose-derived central-carbon metabolism as a candidate source and names pyruvate as a required intermediate. BCC123's tested D1/D2 endpoint is lactate, not a production-pinned pyruvate supply. | **Open.** No exact production identity, finite allocation or route handoff is established. |
@@ -217,3 +217,35 @@ References:
 - IUBMB EC 2.7.2.4, aspartate kinase reaction: https://iubmb.qmul.ac.uk/enzyme/EC2/7/2/4.html
 - Blanco & Viola (2002), *Purification, crystallization and preliminary X-ray analysis of aspartokinase III from Escherichia coli*: https://doi.org/10.1107/s0907444901020728
 - BRENDA EC 2.7.2.4, magnesium requirement and metal-ion alternatives: https://www.brenda-enzymes.org/enzyme.php?ecno=2.7.2.4
+
+
+## Superseding finite-source status — 2026-12-10
+
+This section updates the input-to-source table above against the current M1 implementation and approved BCC192–BCC202 decisions. The historical table is retained as a source audit snapshot; use this section for current status.
+
+| Dependency | Current state | Remaining closure |
+|---|---|---|
+| L-aspartate | Approved finite external source is now materialized in the 721-patch M1 world: 663 × 2 nM and 58 × 15 nM, 1.0 nL aqueous volume each, total 2.196e-15 mol. Exact ChEBI:29991 version 1 and caller-pinned catalog/configuration/run path exist. | D4 remains disabled. No compatible execution-ready transporter at 2–15 nM. Preserve stock as externally present but inaccessible until evidence closes. |
+| Glucose (upstream carbon/energy) | Glucose is the approved initial carbon source class in BCC2. D1→D2 tests prove software transaction flow only, using synthetic fixture materials and quantities. The production M1 world builder currently materializes only L-aspartate; the canonical M1 catalog contains L-aspartate, ATP, 4-phospho-L-aspartate and ADP, not glucose. | Exact production glucose identity/version, finite patch stock/distribution, D1 realizer/response evidence and run-pinned source configuration remain open. |
+| ATP / ADP / phosphate | LysC consumes ATP; D2's abstract glucose-equivalent operation credits net +2 ATP. D1 direct ATP effect is zero. The positive T0 reserve rule is established, but no production ATP reserve or full D6 allocation is configured. | Derive the minimum startup reserve from the actual pre-first-D2 dependency sequence; pin exact stock and all LysC/Mur ligase demands. Do not reuse synthetic test quantities. |
+| NADPH / NADP+ | Asd and the selected NADPH-dependent DapB realization consume NADPH. DapB cofactor choice is profile-pinned. | No finite NADPH pool, oxPPP execution, glucose allocation, NADPH regeneration capacity or NADP+ disposition is closed. |
+| Pyruvate | Required by DapA; glucose-derived central carbon is a candidate source. | No production route, finite quantity, material owner or allocation from the shared carbon source. |
+| Succinyl-CoA / CoA | Required by DapD; exact succinyl-CoA identity is catalogued and CoA is a coproduct. | No finite production/source route, quantity, renewal or CoA disposition/reuse route. |
+| L-glutamate / 2-oxoglutarate | BCC130 selects ATP-coupled GlnPQ-like source direction; D4/D5 software tests exist with synthetic fixture quantities. DapC consumes glutamate and produces 2-oxoglutarate. | No production M1 environmental glutamate stock, exact source/response law/ATP coefficient, shared demand allocation or coproduct owner. |
+| Retained catalytic cofactors | LysC Mg2+, DapC PLP(2−), and DapE Zn2+ identities are profile-selected and exact material identities exist. | No finite pool quantities, occupancy convention, source/acquisition, availability, regeneration or replacement/renewal. |
+| Water | The approved 1.0 nL aqueous phase is present in every T0 patch; water is an identified D6 participant. | Bind exact water identity and solvent/phase amount semantics to the selected reaction accounting convention. |
+| Coproducts / residuals | Exact identities exist for CoA, 2-oxoglutarate, succinate, NADP+, ADP and phosphate as applicable. | Assign explicit owner, accumulation/reuse or disposition for every product/residual; none may disappear implicitly. |
+
+### Important distinction
+
+The current M1 world is a configured **reference aspartate field**, not a complete chemically populated M1 environment. The current production world builder seeds only the finite L-aspartate field. The canonical material catalog contains four identities (L-aspartate, ATP, 4-phospho-L-aspartate, ADP); catalog membership does not create environmental stock. Glucose, glutamine/glutamate, orthophosphate, magnesium, zinc, and other source inventories are not thereby present.
+
+Issue #66's combined D1–D5 test is an engine integration acceptance using synthetic fixtures. It does not establish production glucose stock, a production D1 uptake realizer, or executable production D4 sources. Therefore D1–D5 software-path verification and production-environment resource closure must remain separate status dimensions.
+
+### Immediate order
+
+1. Extend the finite environmental source manifest from the current L-aspartate-only field to the minimum approved M1 source families, beginning with glucose (carbon/energy), glutamine/glutamate (nitrogen-bearing precursor), and orthophosphate (phosphorus), without assigning quantities absent evidence/approval.
+2. Close exact identity/version, finite patch allocation and transport evidence for each selected source. A source class approval is not a stock or a transporter.
+3. Reconcile the source set with the actual D6 common spine and succinylase branch. Derive shared allocations for glucose-derived pyruvate, acetyl-CoA/succinyl-CoA and NADPH; do not count one carbon or reducing-equivalent unit twice.
+4. Derive the positive T0 ATP reserve and post-D2 allocation from the actual startup dependency graph and approved D2 abstract yield.
+5. Only then implement the smallest route operations with exact owners, coproducts, energy/cofactor effects and atomic rollback.
