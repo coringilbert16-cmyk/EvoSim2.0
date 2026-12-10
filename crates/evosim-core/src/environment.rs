@@ -1680,6 +1680,8 @@ mod tests {
             OrganismHeading::H30
         );
         assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), None);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), None);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), Some(&blocker));
         assert_eq!(
             occupancy.occupant(PatchCoordinate::new(0, 1)),
             Some(&moving)
@@ -1737,7 +1739,7 @@ mod tests {
     }
 
     #[test]
-    fn failed_move_commit_preserves_all_organism_states_and_occupancy() {
+    fn movement_commit_preserves_all_organism_states_and_overlapping_occupancy() {
         let world = spatial_world();
         let mut occupancy = SpatialOccupancy::new();
         let moving = OrganismId::new("moving-atomic").unwrap();
@@ -1768,14 +1770,9 @@ mod tests {
         occupancy.move_organism(&world, &moving, &proposal).unwrap();
         assert_eq!(occupancy.state(&moving).unwrap().footprint(), &footprint(&[(1, 0), (2, 0)]));
         assert_eq!(occupancy.state(&blocker), Some(&blocker_state));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(0, 0)), None);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), Some(&moving));
         assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 2);
-        assert_eq!(
-            occupancy.occupant(PatchCoordinate::new(0, 0)),
-            Some(&moving)
-        );
-        assert_eq!(occupancy.occupants(PatchCoordinate::new(1, 0)).count(), 2);
-        assert_eq!(occupancy.occupants(PatchCoordinate::new(2, 0)).count(), 2);
-        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), None);
         assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), None);
     }
 
@@ -2045,8 +2042,11 @@ mod tests {
         assert_occupancy_index_consistent(&occupancy);
         assert!(occupancy.remove(&first).is_some());
         assert_occupancy_index_consistent(&occupancy);
-        assert!(occupancy.organisms.is_empty());
-        assert!(occupancy.occupied_by.is_empty());
+        assert_eq!(occupancy.organisms.len(), 1);
+        assert_eq!(occupancy.occupied_by.len(), 2);
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(1, 0)), Some(&third));
+        assert_eq!(occupancy.occupant(PatchCoordinate::new(2, 0)), Some(&third));
+        assert_eq!(occupancy.state(&third).unwrap().footprint(), &footprint(&[(1, 0), (2, 0)]));
     }
 
     #[test]
