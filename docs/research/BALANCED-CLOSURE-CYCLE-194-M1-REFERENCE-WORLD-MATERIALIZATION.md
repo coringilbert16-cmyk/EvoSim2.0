@@ -53,3 +53,8 @@ This creates the finite environmental `World`, not a complete configured simulat
 - D7 assembly, D8 maintenance, renderer integration, and finite-horizon viability.
 
 The constructor's explicit inputs make these unresolved decisions visible instead of silently choosing defaults.
+
+
+## Chemical identity reference
+
+The exact ChEBI accession used by the constructor is CHEBI:29991, whose ChEBI record names the entity L-aspartate(1−), the conjugate base of L-aspartic acid: https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29991. This is an identity pin, not a claim that the model resolves all pH-dependent acid/base speciation. The constructor intentionally requires the catalog's chemically defined identity field to contain this exact accession.
