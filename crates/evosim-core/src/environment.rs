@@ -1066,7 +1066,6 @@ pub enum EnvironmentError {
     DuplicateOrganismId,
     OrganismNotRegistered,
     MovementPathDoesNotStartAtCurrentFootprint,
-    SpatialCollision,
     WorldMismatch,
 }
 
