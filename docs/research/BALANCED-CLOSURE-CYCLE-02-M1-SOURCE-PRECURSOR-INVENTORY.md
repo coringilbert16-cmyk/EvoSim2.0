@@ -232,3 +232,26 @@ Interpretation:
 - The very broad SRP range may reflect temporal/depth variability and is not a 721-patch surface-water distribution.
 
 This is a useful alternative environmental reference for a high-productivity M1 scenario, but it does not resolve exact glucose or orthophosphate species stocks. The already approved L-aspartate field remains unchanged and retains its Lake Zurich provenance. A future source-profile decision should state whether M1 is a Lake Zurich mesotrophic baseline, a Lake Au eutrophic baseline, or an explicitly mixed evidence scenario.
+
+
+## 2026-12-10 source-profile comparison — Lake Zurich vs Lake Au
+
+M1's qualitative "high-productivity lake-like" description does not by itself select a natural-water calibration site. The current source evidence must retain site and analyte specificity.
+
+### Lake Au (eutrophic; Meon & Jüttner 1999)
+
+Lake Au is a shallow, polymictic eutrophic lake connected to Lake Zurich. During the study period, soluble reactive phosphorus (SRP) ranged from below 0.03 to 6.6 µM, while dissolved aldo-/ketohexoses ranged from below 1 to 48 nM (mean 13 nM). The hexose assay reports a combined aldo-/ketohexose fraction, not glucose-specific concentration. SRP is an operational analytical fraction and must not be silently relabeled as chemically pure orthophosphate. The paper describes strong depth, mixing, resuspension and temporal variability; it does not justify a uniform 721-patch M1 field. DOI: https://doi.org/10.3354/ame016281.
+
+The paper therefore improves trophic-context matching but does **not** close either a glucose-specific stock or a chemically resolved orthophosphate stock. Its total hexose and SRP values remain candidate environmental context only.
+
+### Lake Zurich (mesotrophic; source-specific studies)
+
+- Horňák & Pernthaler (2020) report dissolved free glucose around 4–10 nM in sampled Lake Zurich epilimnetic water (DOI: https://doi.org/10.1002/lno.11360). This is glucose-specific but from a mesotrophic setting.
+- Horňák et al. (2016) report total dissolved free amino acids of 30–330 nM and identify glutamate among dominant contributors, but the accessible abstract does not provide an individual glutamate concentration (DOI: https://doi.org/10.1016/j.chroma.2016.02.045).
+- The 2021 limnological summary's 1.6 µg P/L mean (0–3.2 µg P/L) is elemental-P reporting associated with orthophosphate context; conversion to phosphate-equivalent molarity is a derived comparison, not a directly measured chemical-species distribution (DOI: https://doi.org/10.3390/microorganisms9030549).
+
+### Current source decision
+
+No whole-environment calibration site is selected. Preserve the approved L-aspartate field's Lake Zurich provenance. Treat Lake Au's eutrophic chemistry as a comparative candidate, not a silent replacement or blend. Do not assign a glucose concentration from total hexoses, an orthophosphate concentration from SRP, or a glutamate concentration from total DFAA.
+
+The immediate software task is catalog completeness and explicit per-patch field representation. Scientific stock selection remains a separate profile decision; unresolved source fields must remain unresolved and must not be populated with zero or guessed quantities.
