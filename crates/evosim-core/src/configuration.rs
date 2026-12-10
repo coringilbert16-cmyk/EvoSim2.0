@@ -2093,6 +2093,7 @@ mod tests {
             material_id: material.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            source_class: MaterialSourceClass::FounderSeededPool,
             state: MaterialInventoryState::Present,
             status: ParameterStatus::Approved,
             provenance: provenance(),
