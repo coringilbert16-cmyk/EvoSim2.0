@@ -776,6 +776,34 @@ pub enum StructuralFunction {
     Nonfunctional,
 }
 
+/// Local condition for one profile-defined surface region of a structure.
+/// Material quantities remain owned by the parent StructureState until an
+/// explicit, conservative regional material-allocation contract is defined.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructureSurfaceRegionState {
+    region_id: String,
+    integrity: StructuralIntegrity,
+    function: StructuralFunction,
+}
+
+impl StructureSurfaceRegionState {
+    pub fn new(
+        region_id: impl Into<String>,
+        integrity: StructuralIntegrity,
+        function: StructuralFunction,
+    ) -> Result<Self, StructureStateError> {
+        let region_id = region_id.into();
+        if region_id.trim().is_empty() {
+            return Err(StructureStateError::EmptySurfaceRegionId);
+        }
+        Ok(Self { region_id, integrity, function })
+    }
+
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub const fn integrity(&self) -> StructuralIntegrity { self.integrity }
+    pub const fn function(&self) -> StructuralFunction { self.function }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StructureStateError {
     EmptyPresentComposition,
@@ -787,6 +815,9 @@ pub enum StructureStateError {
     InvalidCarrierMaterialVersion,
     IncompatibleCarrierBasis,
     CarrierQuantity(QuantityError),
+    EmptySurfaceRegionStateSet,
+    EmptySurfaceRegionId,
+    DuplicateSurfaceRegionState,
 }
 
 impl std::fmt::Display for StructureStateError {
@@ -817,6 +848,9 @@ impl std::fmt::Display for StructureStateError {
                 f.write_str("peptidoglycan carrier partitions must use the same quantity basis")
             }
             Self::CarrierQuantity(error) => write!(f, "invalid peptidoglycan carrier quantity: {error}"),
+            Self::EmptySurfaceRegionStateSet => f.write_str("a declared structure surface state must contain at least one region"),
+            Self::EmptySurfaceRegionId => f.write_str("structure surface region ID must not be empty"),
+            Self::DuplicateSurfaceRegionState => f.write_str("structure surface state cannot repeat a region ID"),
         }
     }
 }
@@ -834,6 +868,7 @@ pub struct StructureState {
     composition: StructureComposition,
     integrity: StructuralIntegrity,
     function: StructuralFunction,
+    surface_regions: Option<Vec<StructureSurfaceRegionState>>,
 }
 
 impl StructureState {
@@ -868,7 +903,24 @@ impl StructureState {
             composition,
             integrity,
             function,
+            surface_regions: None,
         })
+    }
+
+    /// Attach localized condition state for profile-defined surface regions.
+    /// Region material allocations are intentionally not inferred here.
+    pub fn with_surface_regions(
+        mut self,
+        regions: Vec<StructureSurfaceRegionState>,
+    ) -> Result<Self, StructureStateError> {
+        if regions.is_empty() { return Err(StructureStateError::EmptySurfaceRegionStateSet); }
+        for (index, region) in regions.iter().enumerate() {
+            if regions[..index].iter().any(|prior| prior.region_id() == region.region_id()) {
+                return Err(StructureStateError::DuplicateSurfaceRegionState);
+            }
+        }
+        self.surface_regions = Some(regions);
+        Ok(self)
     }
 
     pub fn id(&self) -> &StructureId {
@@ -893,6 +945,10 @@ impl StructureState {
 
     pub const fn function(&self) -> StructuralFunction {
         self.function
+    }
+
+    pub fn surface_regions(&self) -> Option<&[StructureSurfaceRegionState]> {
+        self.surface_regions.as_deref()
     }
 
     pub fn has_positive_composition(&self) -> bool {
@@ -2196,6 +2252,8 @@ pub enum OrganismStateAggregateError {
     BodyGeometryRequiresProfileBinding,
     BodyGeometryProfileMismatch,
     BodyGeometryProfileVersionMismatch,
+    MissingStructureSurfaceState(StructureKind),
+    UnknownStructureSurfaceRegion(String),
     InvalidBodyGeometry(BodyGeometryError),
     InvalidStructureState(StructureStateError),
     InvalidMachineryState(FunctionalMachineryError),
@@ -2214,6 +2272,8 @@ impl std::fmt::Display for OrganismStateAggregateError {
             Self::BodyGeometryRequiresProfileBinding => f.write_str("organism body geometry requires an explicit genome/profile binding"),
             Self::BodyGeometryProfileMismatch => f.write_str("organism body geometry profile does not match the organism's bound profile"),
             Self::BodyGeometryProfileVersionMismatch => f.write_str("organism body geometry version does not match the exact profile version supplied by the run"),
+            Self::MissingStructureSurfaceState(kind) => write!(f, "profile-required structure {kind:?} has no localized surface state"),
+            Self::UnknownStructureSurfaceRegion(region) => write!(f, "structure surface state references region {region} absent from the organism body geometry"),
             Self::InvalidBodyGeometry(error) => write!(f, "organism body geometry is invalid: {error:?}"),
             Self::InvalidStructureState(error) => {
                 write!(f, "organism structure validation failed: {error}")
@@ -2325,6 +2385,20 @@ impl OrganismStateAggregate {
         }
         if expected_profile_version == 0 || geometry.profile_version() != expected_profile_version {
             return Err(OrganismStateAggregateError::BodyGeometryProfileVersionMismatch);
+        }
+        if let OrganismStructureContents::Present(structures) = self.structures.structures() {
+            for structure in structures {
+                if matches!(structure.kind(), StructureKind::CytoplasmicMembrane | StructureKind::PeptidoglycanSacculus) {
+                    let regions = structure.surface_regions().ok_or(
+                        OrganismStateAggregateError::MissingStructureSurfaceState(structure.kind()),
+                    )?;
+                    for region in regions {
+                        if !geometry.surface_regions().iter().any(|candidate| candidate.id() == region.region_id()) {
+                            return Err(OrganismStateAggregateError::UnknownStructureSurfaceRegion(region.region_id().to_owned()));
+                        }
+                    }
+                }
+            }
         }
         self.body_geometry = Some(geometry);
         Ok(self)
