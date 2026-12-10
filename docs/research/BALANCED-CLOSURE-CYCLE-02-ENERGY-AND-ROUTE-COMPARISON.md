@@ -33,8 +33,9 @@ Unknown energetic effects are not zero. ATP is the one spendable energy ledger u
 | Lactate export (D3) | May be transporter- and gradient-dependent; L. lactis pH homeostasis and proton extrusion can consume ATP through F1Fo ATPase | Direct ATP effect unresolved, not zero | Identify export mechanism, proton stoichiometry/PMF relation, patch destination and transaction |
 | UDP-GlcNAc synthesis | GlmS uses glutamine; GlmU uses acetyl-CoA for acetylation and UTP for uridylation | Typed substrates/cofactors; no ATP coefficient assigned solely from UTP consumption | Supply glutamine, acetyl-CoA, UTP and Mg2+; close regeneration/availability and coproduct accounting |
 | UDP-MurNAc formation | MurA transfers enolpyruvate from PEP; MurB uses NADPH | PEP and NADPH are explicit co-substrate/redox dependencies | Supply/regenerate PEP and NADPH; map MurA/MurB realizer classes and outputs |
-| PG stem ligation (MurC–MurF) | Each Mur ligase uses ATP and forms ADP + Pi; D-Ala-D-Ala formation also requires ATP-dependent Ddl | ATP debit is established qualitatively; exact count/coefficient must follow selected chemistry and reaction stoichiometry | Selected L-Lys/D-Asp bridge chemotype mapping, D-Glu vs D-iGln, all ligase inputs and coproducts |
-| D-Asp bridge installation | RacD interconverts L-Asp/D-Asp; AslA ligates D-Asp onto position-3 Lys precursor using ATP | ATP-consuming D6 precursor operation; distinct from MurC–F | L-Asp supply, ATP debit, AslA realizer and exact operation boundary |
+| PG stem ligation (MurC–MurF) | Each Mur ligase uses ATP and forms ADP + Pi; D-Ala-D-Ala formation also requires ATP-dependent Ddl. MurE's first-profile diamino-acid substrate is mDAP. | ATP debit is established qualitatively; exact count/coefficient must follow selected chemistry and reaction stoichiometry | Complete UDP-MurNAc-tripeptide context, mDAP identity/version, D-Glu vs D-iGln choice, all ligase inputs/cations and coproducts |
+| mDAP biosynthesis (first profile) | LysC/Asd/DapA/DapB common spine feeds DapD→DapC→DapE→DapF succinylase route; consumes finite L-Asp, pyruvate, ATP, NADPH, succinyl-CoA, L-glutamate/2-oxoglutarate and water. DapC requires PLP support; DapE metal support is unresolved. | Participant identities and net formula/charge balances are covered by BCC179/BCC182; ATP/redox/substrate supply and catalytic support are not closed | Finite precursor stocks, succinyl-CoA production, NADP(H) regeneration, PLP state, DapE metal choice, kinetics/capacity and atomic D6 transactions |
+| D-Asp bridge installation (alternative profiles only) | RacD interconverts L-Asp/D-Asp; ATP-dependent AslA ligates D-Asp onto a position-3 Lys precursor | ATP-consuming alternative D6 precursor operation; not part of first-profile mDAP branch | L-Asp supply, ATP debit, AslA realizer and exact operation boundary |
 | Undecaprenyl carrier cycle / lipid I-II | MraY/MurG transfer/build precursor on reusable carrier; translocation and carrier recycling are required | Carrier is conserved as a scaffold with mutually exclusive state partitions; no per-repeat carrier creation | Exact carrier state transitions, membrane topology/access, energy effects and recycling operation |
 | Fatty-acid synthesis | Acetyl-CoA carboxylase uses ATP to form malonyl-CoA; elongation uses ACP and NADPH | ATP and reducing-power dependencies are real; no exact stoichiometric aggregate coefficient selected | Acetyl-CoA, bicarbonate/CO2, ATP, ACP, NADPH supply/regeneration and acyl-chain endpoint |
 | Phospholipid assembly | Monoderm reference PlsX/Y/C route: acyl-ACP → acyl-phosphate → lysophosphatidic acid → phosphatidic acid | Functional candidate route only; Lactococcus-specific downstream assignments are incompletely established | Confirm a coherent reference realizer set for the chosen profile, glycerol-3-phosphate supply, headgroup route, insertion and remodeling |
@@ -71,7 +72,7 @@ Two coherent broad strategies remain possible and may coexist by substrate:
 
 A founder-seeded pool is permitted at t0 under AUD-105 but does not close a post-t0 supply route. A strain/species label cannot be used as evidence that all required amino acids are synthesized internally. Defined-medium studies show substantial strain-dependent amino-acid requirements.
 
-For the approved PG chemotype, route coverage must explicitly include L-Ala, L-Lys, L-Asp for the D-Asp bridge, D-Ala/D-Ala-D-Ala, and the selected D-Glu or D-iGln form, plus UDP-sugar and carrier inputs. The L-Lys/D-Asp bridge is not interchangeable with an mDAP-direct stem or another cross-bridge chemistry.
+For the first-profile mDAP chemotype, route coverage must explicitly include L-Ala, D-Glu (or a separately approved D-iGln alternative), mDAP, D-Ala/D-Ala-D-Ala, plus UDP-sugar and carrier inputs. L-Lys/D-Asp-bridge chemistry remains a distinct alternative profile and is not interchangeable with the selected mDAP stem.
 
 **No universal nutrient list or medium is selected.** First close the minimal material set needed by the chosen functional realizer graph, then compare environmental acquisition and internal biosynthesis per required material.
 
@@ -82,7 +83,8 @@ The reference cytoplasmic PG sequence exposes these coupled interfaces:
 - UDP-GlcNAc: fructose-6-phosphate, glutamine, acetyl-CoA, UTP and Mg2+ through GlmS/GlmU functions.
 - UDP-MurNAc: UDP-GlcNAc and PEP through MurA, then NADPH through MurB.
 - Stem assembly: sequential MurC, MurD, MurE and MurF ligations, each ATP-dependent; D-Ala-D-Ala synthesis also has its own Ddl ATP dependency.
-- Approved D-Asp bridge: L-Asp → D-Asp by RacD, then ATP-dependent AslA attachment to position-3 L-Lys on the UDP-MurNAc-pentapeptide.
+- First-profile mDAP branch: L-Asp → LysC/Asd/DapA/DapB common spine → DapD/DapC/DapE/DapF succinylase route → mDAP; MurE incorporates mDAP into the UDP-MurNAc-tripeptide context. BCC182 closes participant identities and net formula/charge balance only.
+- Alternative L-Lys/D-Asp-bridge profile: L-Asp → D-Asp by RacD, then ATP-dependent AslA attachment to position-3 L-Lys; not selected for the first profile.
 - Carrier loading and membrane delivery: MraY/MurG, translocation, glycan polymerization, cross-linking and carrier recycling.
 
 This route is functionally decomposable without modeling individual enzyme molecules or polymer repeats. Preserve typed aggregate precursor states only where order, chemistry, carrier state or compatibility requires them.
@@ -112,7 +114,7 @@ At the current abstraction level, this requires aggregate conserved precursor/co
 |---|---|---|---|---|
 | Glucose acquisition | compatible membrane transporter | glucose; PEP or PMF or ATP depending route | cytoplasmic membrane | candidate alternatives open |
 | Homolactic energy capture | glycolytic conversion + lactate dehydrogenase functional classes | glucose-phosphate, ADP/Pi, NAD+/NADH | cytosolic metabolic machinery | +2 ATP abstract yield approved; detailed route open |
-| PG precursor synthesis | Glm/Mur/Ddl/RacD/AslA functional classes | listed PG precursor/cofactor materials | precursor machinery; D6 | qualitatively mapped; operation split open |
+| PG precursor synthesis | Glm/Mur/Ddl plus LysC/Asd/DapA/DapB/DapD/DapC/DapE/DapF for first-profile mDAP; RacD/AslA only for an alternative D-Asp-bridge profile | listed PG precursor/cofactor materials | precursor machinery; D6 | participant identities/balances partially closed; source, cofactor, capability and operation split open |
 | PG assembly | carrier loading, translocation, polymerization, cross-linking and recycling classes | typed lipid II and reusable carrier states | PG sacculus; D7 | assembly interface open |
 | Membrane renewal | FASII + phospholipid assembly functional classes | acetyl-CoA, malonyl-CoA, ACP, NADPH, G3P, headgroup precursors | cytoplasmic membrane; D7/D8 | route incomplete |
 | Information expression | template access/reading, message handling, monomer activation/delivery, instruction-directed polymerization, maturation/assembly | amino acids, nucleotide triphosphates, cofactors | information and machinery state | functional classes specified; energy and full route open |
@@ -162,7 +164,7 @@ All cases are specified, not executed. No M1 viability or implementation complet
 
 - No exact glucose transporter or transport coupling model.
 - No universal amino-acid requirement list or abiotic medium recipe.
-- No exact PG stoichiometric coefficients, D-Glu/D-iGln selection, D-Asp amidation fraction or gene inventory.
+- No exact MurC–MurF coefficients, D-Glu/D-iGln selection, downstream cross-link topology, DapC PLP state, DapE metal selection, D-Asp amidation fraction for alternative profiles, or gene inventory.
 - No membrane phospholipid headgroup recipe or exact *L. lactis* assembly assignment.
 - No ATP coefficient for D3–D8 beyond the approved D2 abstract +2 and passive-water direct zero.
 - No numeric PMF, PEP, UTP, NADPH or carrier regeneration law.
