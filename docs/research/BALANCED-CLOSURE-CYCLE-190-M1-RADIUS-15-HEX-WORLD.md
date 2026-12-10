@@ -35,3 +35,9 @@ The initial M1 reference world is now explicitly approved as **one patch thick**
 ## Next action
 
 Keep the 721-coordinate horizontal footprint and one-layer initial M1 profile fixed. Preserve engine support for future vertical stacks. Then assign BCC185's 2 nM background and 12–18 nM localized peaks to explicit coordinates. Calculate the finite stock as the sum over patches of `Cᵢ × Vaq,ᵢ`. Do not invent hotspot locations or run D6 against incomplete budgets.
+
+## BCC193 supersession — updated patch geometry and total volume
+
+BCC193 supersedes the BCC186 geometry values in this record. The approved first M1 profile retains h = 100 µm but sets V_g = 1.0 nL per patch; therefore A = 10,000 µm² and d = 107.4569931823542 µm. With the BCC188 T0 occupancy convention, V_aq = 1.0 nL per patch. The one-layer 721-patch world therefore totals 721 nL aqueous volume, superseding the historical 624.4043 nL calculation. Radius, coordinates, no-wrap topology and future vertical-stacking capability are unchanged.
+
+BCC192's synthetic concentration field is unchanged. Finite L-aspartate inventory is now 2.0e-18 mol per 2 nM background patch and 1.5e-17 mol per 15 nM hotspot patch, totalling 2.196e-15 mol across 721 patches.
