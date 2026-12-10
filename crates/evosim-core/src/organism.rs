@@ -1124,7 +1124,7 @@ impl StructureState {
         };
         let replacement_parent_entry = MaterialInventoryEntry::new(
             material_id.clone(), material_version, updated_parent_quantity,
-        ).map_err(StructureStateError::RegionalMaterialEntry)?;
+        ).map_err(|_| StructureStateError::RegionalAccountingInvalidMaterialVersion)?;
         if let Some(index) = parent_index {
             next_parent_entries[index] = replacement_parent_entry;
         } else {
