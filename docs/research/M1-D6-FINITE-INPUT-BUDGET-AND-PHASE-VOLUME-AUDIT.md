@@ -1,0 +1,79 @@
+# M1 D6 — finite-input budget and phase-volume audit
+
+Date: 2026-12-10  
+Status: dependency inventory established; numeric finite budget and D6 execution remain blocked  
+Scope: first-profile mDAP succinylase route and its upstream common spine only
+
+## Purpose
+
+This record consolidates the current D6 material, source, cofactor, energy and phase-volume dependencies after BCC182–BCC187. It is an audit ledger, not a new biological decision. It assigns no concentrations, stocks, stoichiometric coefficients, kinetic values, enzyme capacities or ATP/NADPH yields.
+
+The selected first-profile target remains mDAP-based peptidoglycan (BCC145), using the succinylase route (BCC182). D6 remains non-executable.
+
+## Fixed geometry and environmental evidence
+
+- BCC186 approves first-profile hex centre spacing (d=100\,\mu m) and effective depth (h=100\,\mu m).
+- The regular-hex geometric capacity is (V_g=0.866025\,nL) per patch.
+- BCC185 uses Lake Zurich, Switzerland, L-aspartate evidence: approximately 2 nM background and 12–18 nM localized peaks. Finite amount remains (n=C\times V_{aq}), with (V_{aq}) unresolved.
+- BCC187's original Lake County TSS/NVSS numbers were from Lake Zurich, Illinois, not the Swiss lake. They are non-transferable and excluded from M1 calibration.
+- Swiss Lake Zurich particle evidence (Pronk et al. 2006) establishes qualitative clay-particle presence/Al-Si diversity and aggregation, not bulk mineral mass fractions or a usable suspended-solids stock. Wieland et al. 2001 concerns settling-particle composition/flux, not baseline suspended concentration.
+- Therefore mineral solid loading, mineralogical split, particle density/size distribution and patch allocation remain unresolved. No aqueous volume may be calculated from the Illinois reports or from settling-trap fluxes.
+
+## Finite-input and coproduct ledger
+
+| Material / state | D6 role | Identity/evidence checkpoint | Finite source or accounting gap |
+|---|---|---|---|
+| L-aspartate | Entry substrate to LysC → Asd → DapA/DapB common spine | Exact source matching supports aqueous L-aspartate identity; BCC185 supplies Swiss Lake Zurich concentration evidence | Per-patch (V_{aq}), hotspot placement/count, finite stock and real acquisition/transport capability remain open |
+| ATP / ADP / phosphate | LysC phosphorylation and downstream MurC–MurF ligation requirements | Shared ATP ledger and transaction machinery exist | Profile T0 ATP reserve, route-specific costs, ADP/Pi products, regeneration and finite-horizon allocation are unresolved; D2's abstract +2 ATP is not a D6 budget |
+| NADPH / NADP+ | Asd and DapB reduction; oxPPP is a candidate regeneration route | OxPPP/glucokinase identities are documented | Exact production reactions, finite pools, redox balance, glucose allocation and regeneration capacity remain open |
+| Pyruvate | DapA substrate | Required by the upstream common spine | No finite profile source, amount or complete production route established |
+| Succinyl-CoA | DapD substrate | Exact version-1 material identity ChEBI:57292 exists (BCC182) | Finite synthesis/source, carbon allocation, pool amount and replenishment remain open |
+| L-glutamate | DapC transamination substrate | Exact identity is catalogued; D4 glutamate acquisition has a connected test pathway | No production M1 environmental stock/amount or route allocation is closed; 2-oxoglutarate coproduct ownership/reuse is open |
+| PLP(2−) | Retained DapC catalytic cofactor | Exact ChEBI:597326 identity and profile slot are implemented (BCC183) | Finite pool, occupancy, provenance, regeneration and renewal are open; it is not a net stoichiometric debit by default |
+| Zn2+ | DapE retained catalytic metal | Exact ChEBI:29105 identity and profile slot are implemented (BCC184) | Mono-/dinuclear occupancy convention, finite pool, source, replenishment and enzyme capacity are unresolved |
+| Water | DapD and DapE reactant; aqueous environment phase | Exact water identity exists | Actual aqueous phase volume and any required molar reaction accounting must be explicit |
+| THDPA and succinylated intermediates | Sequential DapD → DapC → DapE → DapF substrates/products | Exact version-1 participant identities and balanced net reactions are recorded in BCC182 | Upstream synthesis/finite precursor flow, enzyme capabilities and executable transformation definitions are not complete |
+| CoA, 2-oxoglutarate, succinate | DapD/DapC/DapE coproducts | Exact participant identities exist in the catalog | Explicit owner, accumulation/reuse/sink and complete coproduct budget must be declared; no implicit disappearance |
+| LL-DAP → meso-DAP | DapF epimerization | Exact identities and reaction balance are registered | DapF capability, turnover and profile execution contract remain open |
+| mDAP | MurE diamino-acid product/input to downstream PG precursor assembly | Profile target and exact ChEBI:57791 identity are selected | Required target amount/basis, complete upstream source route and downstream UDP-MurNAc-tripeptide context remain open |
+
+## Phase-volume accounting boundary
+
+For each patch:
+
+`V_aq = V_g - V_mineral - V_organic - V_organism - V_other`
+
+The terms must be mutually exclusive under a declared pore/interstitial-water convention. Accessible interstitial water belongs to (V_{aq}). The geometric capacity (V_g) is not itself an aqueous volume.
+
+The following are not authorized:
+- treating the entire Illinois TSS or NVSS value as Swiss Lake Zurich mineral mass;
+- splitting NVSS among quartz, kaolinite, calcite or other minerals without direct mineralogical evidence;
+- converting settling-particle flux into a suspended concentration without a validated transport model;
+- assuming geometric volume equals aqueous volume;
+- seeding biological detritus or biomass from an external ecosystem.
+
+## Required decisions and acceptance order
+
+1. **Resolve initial suspended-mineral policy.** Either obtain directly applicable Swiss Lake Zurich water-column concentration plus mineralogical evidence, or explicitly omit suspended mineral solids from the initial M1 state while retaining the engine's suspended-phase capability for later environmental inputs. This is a profile simplification, not a universal rule.
+2. **Close patch phase volumes.** Pin any non-aqueous and organism occupancy needed by the chosen initial-state policy, then derive per-patch aqueous volume from the approved geometry.
+3. **Close finite L-aspartate stocks.** Select background/hotspot patch allocation and convert the BCC185 concentration evidence using each patch's explicit (V_{aq}).
+4. **Close the common-spine inputs.** Establish finite pyruvate, ATP, NADPH/NADP+, glucose and any required coproduct/precursor sources with exact species and owners.
+5. **Close the succinylase inputs.** Establish finite succinyl-CoA, L-glutamate, PLP(2−), Zn2+ and water accounting, including CoA, 2-oxoglutarate and succinate disposition.
+6. **Declare executable capabilities.** Bind LysC, Asd, DapA, DapB, DapD, DapC, DapE and DapF to exact versioned transformations and profile-owned machinery/turnover requirements.
+7. **Only then execute D6.** Acceptance requires a finite-source run with exact material/version/owner accounting, ATP/redox/cofactor effects, coproduct disposition, conservation, atomic commit and failure rollback. No hidden seed stocks.
+
+## Current recommendation
+
+Do not implement D6 reaction execution yet. The highest-leverage next action is to settle the first-profile suspended-mineral initialization policy, because that decision determines whether direct mineral concentration/mineralogy research is still required to derive (V_{aq}). In parallel, keep the non-volume D6 input ledger above as the checklist for closing exact source and budget contracts.
+
+## References
+
+- BCC145 — approved first-profile mDAP decision.
+- BCC182 — mDAP succinylase participant identity closure.
+- BCC183 — DapC PLP(2−) cofactor decision.
+- BCC184 — DapE Zn2+ cofactor decision.
+- BCC185 — Swiss Lake Zurich L-aspartate source evidence.
+- BCC186 — first-profile reference patch geometry.
+- BCC187 — suspended-phase evidence and 2026-12-10 site-provenance correction.
+- Pronk et al. (2006), DOI: 10.2166/ws.2006.004.
+- Wieland et al. (2001), DOI: 10.1007/PL00001347.
