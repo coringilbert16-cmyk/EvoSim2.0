@@ -2089,3 +2089,8 @@ The geometry/field materialization layer is therefore implemented and testable, 
 
 
 **M1 configuration progress (2026-12-10):** PR #83 adds a builder for a complete versioned M1 environment configuration using caller-supplied exact catalog/material pins. It attaches per-patch condition, phase-volume, and material-inventory provenance and validates run readiness plus catalog consistency. Exact production L-aspartate catalog admission/version remains open; PR #83 CI is pending. PR #82 closed-boundary enforcement is merged and CI passed.
+
+
+## BCC198 — M1 reference material catalog
+
+The code now exposes a canonical M1 reference material-catalog builder over the existing version-1 ChEBI identities for L-aspartate, ATP, 4-phospho-L-aspartate and ADP. Catalog revision is caller-pinned, not invented by the builder. End-to-end configuration/run-pin regression is included; CI pending. Catalog definition membership does not imply finite environmental stock or reaction execution. Remaining gates include persistent catalog revision selection, uptake authorization, ATP bootstrap and D6 execution.
