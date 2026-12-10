@@ -2540,3 +2540,35 @@ impl OrganismStateAggregate {
 #[cfg(test)]
 #[path = "organism_tests.rs"]
 mod tests;
+
+
+#[cfg(test)]
+mod surface_region_tests {
+    use super::*;
+
+    #[test]
+    fn structure_surface_state_rejects_empty_and_duplicate_regions() {
+        let structure = || StructureState::new(
+            StructureId::new("structure:pg").unwrap(),
+            StructureKind::PeptidoglycanSacculus,
+            1,
+            StructureComposition::Unresolved,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+
+        assert_eq!(
+            structure().with_surface_regions(Vec::new()).unwrap_err(),
+            StructureStateError::EmptySurfaceRegionStateSet,
+        );
+        let region = || StructureSurfaceRegionState::new(
+            "axial-0-circumferential-0",
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+        assert_eq!(
+            structure().with_surface_regions(vec![region(), region()]).unwrap_err(),
+            StructureStateError::DuplicateSurfaceRegionState,
+        );
+    }
+}
