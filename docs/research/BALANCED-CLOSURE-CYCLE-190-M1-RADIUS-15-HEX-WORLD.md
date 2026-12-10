@@ -1,7 +1,7 @@
 # BCC190 — M1 radius-15 finite hex world approval
 
 **Date:** 2026-12-10  
-**Status:** Horizontal reference-world footprint approved by user; vertical stack and spatial material allocation remain open.
+**Status:** Horizontal reference-world footprint and one-layer initial M1 profile approved by user; future vertical stacking remains an engine capability; spatial material allocation remains open.
 
 ## Approved horizontal footprint
 
@@ -23,15 +23,15 @@ BCC186 establishes first-profile geometry `d = 100 µm` and `h = 100 µm`. There
 
 Under BCC188, the T0 convention makes aqueous volume equal to geometric capacity for the initialized patch. If each of the 721 horizontal coordinates contains exactly one initialized aqueous patch, the summed T0 aqueous volume is `721 × 0.8660254… = 624.4043 nL`.
 
-That total is explicitly conditional on one vertical patch layer per horizontal coordinate. The user approved the horizontal footprint, not the per-column vertical stack counts. Additional layers must be explicitly included and accounted; do not silently assume them.
+The initial M1 reference world is now explicitly approved as **one patch thick**: exactly one aqueous patch at each of the 721 horizontal coordinates. Its T0 aqueous volume is therefore 624.4043 nL. This is an initial-profile choice, not an engine limitation. The world representation and engine must retain the ability to support vertically stacked patches in future profiles; additional layers must be explicit and fully accounted.
 
 ## Still open
 
-- per-column vertical stack membership/counts and any bathymetric/bed-elevation assignments;
+- future stacked-column membership/counts and any bathymetric/bed-elevation assignments; these are not part of the one-layer initial M1 profile;
 - explicit L-aspartate background/hotspot allocation, including hotspot count and coordinates;
 - total world L-aspartate stock, which follows only after concentration assignment and aqueous volume are known for every occupied patch;
 - remaining finite D6 substrates, energy, redox, cofactor and coproduct budgets.
 
 ## Next action
 
-Keep the 721-coordinate horizontal footprint fixed. Resolve whether the first M1 reference world is one layer or a specified layered column set, then assign BCC185's 2 nM background and 12–18 nM localized peaks to explicit coordinates. Calculate the finite stock as the sum over patches of `Cᵢ × Vaq,ᵢ`. Do not invent hotspot locations or run D6 against incomplete budgets.
+Keep the 721-coordinate horizontal footprint and one-layer initial M1 profile fixed. Preserve engine support for future vertical stacks. Then assign BCC185's 2 nM background and 12–18 nM localized peaks to explicit coordinates. Calculate the finite stock as the sum over patches of `Cᵢ × Vaq,ᵢ`. Do not invent hotspot locations or run D6 against incomplete budgets.
