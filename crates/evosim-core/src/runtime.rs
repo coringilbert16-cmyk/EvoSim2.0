@@ -23,7 +23,7 @@ use crate::{
         OrganismCytosolicSoluteInventory,
         OrganismStateAggregate, OrganismStructureContents, OrganismStructureState,
         ResourcePoolContents, ResourcePoolError,
-        StructureComposition, StructureKind, StructureState, StructuralFunction,
+        StructureComposition, StructureKind, StructureState, StructuralFunction, RegionalMaterialChange,
         StructuralIntegrity, OrganismStateAggregateError,
     },
     quantity::{AmountOfSubstanceMol, EnergyJoule, MaterialQuantity, QuantityError, VolumeCubicMetre},
@@ -308,9 +308,12 @@ impl SimulationRuntimeState {
                 let mut matches = self.organisms.iter().filter_map(|organism| {
                     let OrganismStructureContents::Present(structures) =
                         organism.structures().structures() else { return None; };
-                    structures.iter().find(|structure| structure.id().as_str() == owner_ref
-                        || (sublocation.is_empty() && structure.id().as_str() == owner_id))
-                        .map(|structure| (organism, structure))
+                    structures.iter().find(|structure| {
+                        if structure.id().as_str() != owner_id { return false; }
+                        if sublocation.is_empty() { return true; }
+                        structure.surface_regions().is_some_and(|regions|
+                            regions.iter().any(|region| region.region_id() == sublocation))
+                    }).map(|structure| (organism, structure))
                 });
                 let (organism, structure) = matches.next()
                     .ok_or_else(|| if self.owner_reference_exists(owner_ref) {
