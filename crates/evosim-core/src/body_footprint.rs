@@ -220,7 +220,6 @@ mod tests {
         body_geometry::{GeometryStatus, SurfaceCoordinateRegion},
         environment::{WorldOrigin},
         identity::ProfileId,
-        quantity::LengthMetre,
     };
 
     fn body() -> OrganismBodyGeometry {
@@ -286,7 +285,7 @@ mod tests {
         ).unwrap();
         let moved = project_capsule_footprint(
             &body(),
-            WorldPosition::new(0.0, world().center_distance().value() * 3.0_f64.sqrt() / 2.0).unwrap(),
+            WorldPosition::new(world().center_distance().value() / 2.0, world().center_distance().value() * 3.0_f64.sqrt() / 2.0).unwrap(),
             OrganismHeading::H90,
             world(),
             &patches,
@@ -330,8 +329,8 @@ mod tests {
             3,
             GeometryStatus::Approved,
             BodyShape::Capsule {
-                total_length_metres: 20.0e-6,
-                diameter_metres: 8.0e-6,
+                total_length_metres: 120.0e-6,
+                diameter_metres: 60.0e-6,
             },
             vec![SurfaceCoordinateRegion::new("surface", 0.0, 1.0, 0.0, 1.0).unwrap()],
         ).unwrap();
@@ -347,7 +346,7 @@ mod tests {
             world(),
             &patches,
         ).unwrap();
-        assert!(footprint.patches().len() >= 1);
+        assert!(footprint.patches().len() > 1);
     }
 
     #[test]
