@@ -4650,3 +4650,243 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     );
 
 }
+
+
+/// Reusable D4 failure fixture: one founder carries the D1/D3/D4/D5
+/// machinery and mixed R6/R2 state, while the same finite patch owns the
+/// aqueous source. Every rejected attempt is checked against the complete
+/// versioned state and its external request/execution records.
+struct D4FailureAttempt {
+    fixture: D1Fixture,
+    source_match: crate::d4_source::D4AqueousSourceMatch,
+    proposal: TransformationProposal,
+    request: OperationRequest,
+    execution: OperationExecution,
+    transaction: Transaction,
+    resulting_revision: SnapshotId,
+}
+
+fn d4_failure_attempt(
+    case_id: &str,
+    atp_amount: f64,
+    demand_amount: f64,
+    proposed_amount: f64,
+    proposal_material_version: u32,
+    destination_owner: &str,
+    unchanged_revision: bool,
+) -> D4FailureAttempt {
+    let fixture = fixture_with_product_stock_and_atp_and_d5(
+        false, atp_amount, true, false, true, true,
+    );
+    let basis = fixture.state.state_revision().clone();
+    let demand = AmountOfSubstanceMol::new(demand_amount).unwrap();
+    let proposed = AmountOfSubstanceMol::new(proposed_amount).unwrap();
+    let quantity = MaterialQuantity::Amount(proposed);
+    let material = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(L_GLUTAMATE).unwrap(),
+        proposal_material_version,
+    ).unwrap();
+    let source_material = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new(L_GLUTAMATE).unwrap(), 1,
+    ).unwrap();
+    let source_deficit = crate::target_demand::derive_environmental_source_deficit(
+        source_material,
+        MaterialQuantity::Amount(demand),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+    ).unwrap().unwrap();
+    let source_patch = fixture.state.world()
+        .patch_at(PatchCoordinate::new(0, 0)).unwrap();
+    let source_match = crate::d4_source::D4AqueousSourceMatch::derive(
+        source_patch, &source_deficit,
+    ).unwrap();
+
+    let mut operation_request = request(
+        &format!("request:d4-failure-{case_id}"),
+        D4_GLUTAMATE_TRANSFORMATION,
+        PATCH,
+        destination_owner.to_owned(),
+    );
+    let operation_execution = execution(
+        &format!("execution:d4-failure-{case_id}"),
+        &operation_request,
+        &basis,
+    );
+    let resulting_revision = if unchanged_revision {
+        basis.clone()
+    } else {
+        SnapshotId::new(&format!(
+            "simulation:run:d1-public-entry:snapshot:d4-failure-{case_id}",
+        )).unwrap()
+    };
+    let proposal = TransformationProposal::new_with_port_effects(
+        operation_request.id().clone(),
+        TransformationDefinitionId::new(D4_GLUTAMATE_TRANSFORMATION).unwrap(),
+        1,
+        basis.clone(),
+        quantity,
+        vec![TransformationInputEffect::new(
+            "environment-l-glutamate", PATCH, material.clone(), quantity,
+        ).unwrap()],
+        vec![TransformationOutputEffect::new(
+            "r2-l-glutamate", destination_owner, material, quantity,
+        ).unwrap()],
+        Vec::new(),
+        TransformationAtpEffect::new(
+            AmountOfSubstanceMol::new(0.1).unwrap(),
+            AmountOfSubstanceMol::new(0.0).unwrap(),
+        ),
+    ).unwrap();
+    let operation_transaction = transaction(
+        &format!("transaction:d4-failure-{case_id}"),
+        &operation_request,
+        &operation_execution,
+        &basis,
+        &resulting_revision,
+        PATCH,
+        ORGANISM,
+    );
+
+    // Keep the mutable request local to this attempt, matching the public
+    // commit API's ownership contract.
+    let _ = &mut operation_request;
+    D4FailureAttempt {
+        fixture,
+        source_match,
+        proposal,
+        request: operation_request,
+        execution: operation_execution,
+        transaction: operation_transaction,
+        resulting_revision,
+    }
+}
+
+fn assert_d4_rejection_is_atomic(
+    mut attempt: D4FailureAttempt,
+    expected_debug_fragment: &str,
+) {
+    let before_state = attempt.fixture.state.clone();
+    let before_request = attempt.request.clone();
+    let before_execution = attempt.execution.clone();
+    let before_revision = attempt.fixture.state.state_revision().clone();
+    let before_transaction_history =
+        attempt.fixture.state.transactions().transactions().to_vec();
+
+    let result = attempt.fixture.state.commit_d4_aqueous_acquisition(
+        &attempt.source_match,
+        &attempt.proposal,
+        attempt.resulting_revision,
+        Some(&format!("{ORGANISM}/atp")),
+        Some(ORGANISM),
+        &mut attempt.request,
+        &mut attempt.execution,
+        attempt.transaction,
+    );
+
+    let error = result.expect_err("the deliberately invalid D4 operation must be rejected");
+    assert!(
+        format!("{error:?}").contains(expected_debug_fragment),
+        "expected {expected_debug_fragment}, received {error:?}",
+    );
+    assert_eq!(attempt.fixture.state, before_state);
+    assert_eq!(attempt.fixture.state.state_revision(), &before_revision);
+    assert_eq!(
+        attempt.fixture.state.transactions().transactions(),
+        before_transaction_history,
+    );
+    assert_eq!(attempt.request, before_request);
+    assert_eq!(attempt.execution, before_execution);
+}
+
+#[test]
+fn d4_insufficient_aqueous_source_rejects_without_mutating_combined_state() {
+    // Demand exceeds the finite aqueous stock. The source authorization
+    // ceiling must prevent any environmental debit or organism credit.
+    let attempt = d4_failure_attempt(
+        "insufficient-source", 1.0, 1.5, 1.5, 1,
+        &format!("{ORGANISM}/R2"), false,
+    );
+    assert!(!attempt.source_match.is_fully_sourced());
+    assert_d4_rejection_is_atomic(attempt, "AcquisitionExceedsMatchedSource");
+}
+
+#[test]
+fn d4_stale_proposal_rejects_without_mutating_combined_state() {
+    let mut attempt = d4_failure_attempt(
+        "stale-proposal", 1.0, 1.0, 1.0, 1,
+        &format!("{ORGANISM}/R2"), false,
+    );
+    let stale_basis = attempt.proposal.snapshot_id().clone();
+    let advanced_revision = SnapshotId::new(
+        "simulation:run:d1-public-entry:snapshot:d4-failure-stale-advance",
+    ).unwrap();
+    let candidate = attempt.fixture.state.runtime_state().clone();
+    let mut advance_request = request(
+        "request:d4-failure-stale-advance",
+        "mvs.test.fixture_snapshot_advance",
+        PATCH,
+        ORGANISM,
+    );
+    let mut advance_execution = execution(
+        "execution:d4-failure-stale-advance",
+        &advance_request,
+        &stale_basis,
+    );
+    let advance_transaction = transaction(
+        "transaction:d4-failure-stale-advance",
+        &advance_request,
+        &advance_execution,
+        &stale_basis,
+        &advanced_revision,
+        PATCH,
+        ORGANISM,
+    );
+    attempt.fixture.state.commit_runtime_state(
+        &stale_basis,
+        advanced_revision,
+        candidate,
+        &mut advance_request,
+        &mut advance_execution,
+        advance_transaction,
+    ).unwrap();
+
+    assert_d4_rejection_is_atomic(attempt, "StaleSnapshot");
+}
+
+#[test]
+fn d4_wrong_material_catalog_version_rejects_without_mutating_combined_state() {
+    let attempt = d4_failure_attempt(
+        "wrong-material-version", 1.0, 1.0, 1.0, 2,
+        &format!("{ORGANISM}/R2"), false,
+    );
+    assert_d4_rejection_is_atomic(attempt, "D4ProposalMismatch");
+}
+
+#[test]
+fn d4_wrong_destination_rejects_without_mutating_combined_state() {
+    let attempt = d4_failure_attempt(
+        "wrong-destination", 1.0, 1.0, 1.0, 1,
+        &format!("{ORGANISM}/R6"), false,
+    );
+    assert_d4_rejection_is_atomic(attempt, "D4ProposalMismatch");
+}
+
+#[test]
+fn d4_atp_underflow_rejects_without_mutating_combined_state() {
+    let attempt = d4_failure_attempt(
+        "atp-underflow", 0.0, 1.0, 1.0, 1,
+        &format!("{ORGANISM}/R2"), false,
+    );
+    assert_d4_rejection_is_atomic(attempt, "InsufficientAtp");
+}
+
+#[test]
+fn d4_late_commit_failure_rejects_without_mutating_combined_state() {
+    // Candidate staging is valid, but publishing the unchanged revision must
+    // fail at the final atomic commit boundary.
+    let attempt = d4_failure_attempt(
+        "late-commit-failure", 1.0, 1.0, 1.0, 1,
+        &format!("{ORGANISM}/R2"), true,
+    );
+    assert_d4_rejection_is_atomic(attempt, "UnchangedStateRevision");
+}
