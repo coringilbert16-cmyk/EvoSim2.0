@@ -2038,3 +2038,6 @@ A nanomolar-affinity lead was found: GltPh from hyperthermophilic *Pyrococcus ho
 
 
 **BCC201 research refinement:** A mesophilic *Streptomyces hydrogenans* system-I aspartate uptake study describes a high-affinity, proton-motive-force-sensitive L-aspartate transport component at pH 6.5, but the accessible abstract does not provide its numerical aspartate Km/Vmax or molecular transporter identity. This is a promising lineage/energy-coupling lead for follow-up, not evidence of nanomolar kinetics. A related 1983 glutamate carrier Km (0.081 μM) with aspartate inhibition (Ki 0.164 μM) must not be misreported as aspartate transport kinetics. D4 remains disabled; keep the M1 field unchanged. See BCC201.
+
+
+**PR #86 validation note (2026-12-10):** CI run #48603071211 passed Rust and GUI checks on commit `1dacae5c300d0ccf5a8536dd9224e1423b8d69d2`. The PR was subsequently advanced to `e76a44f8604b22eb8be9b338dcd443484ae777cd` to record the full-text retrieval limitation for the *Streptomyces hydrogenans* lead. The newer head still requires its own CI result; do not merge on the earlier successful run alone.
