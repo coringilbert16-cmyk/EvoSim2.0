@@ -4144,6 +4144,21 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         &mut fixture.execution,
         fixture.transaction,
     ).unwrap();
+    assert_eq!(fixture.state.state_revision(), &fixture.resulting_revision);
+    assert_eq!(fixture.request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert!(matches!(
+        fixture.execution.events().last().map(|event| event.kind()),
+        Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(_),
+        })
+    ));
+    let d1_source = fixture.state.world().patch_at(fixture.source_coordinate).unwrap();
+    assert_eq!(
+        d1_source.material_inventories().iter()
+            .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap().quantity(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.875).unwrap()),
+    );
 
     let profile = ProfileId::new(PROFILE).unwrap();
     let definition = r6_product_conversion_definition(&profile);
@@ -4256,8 +4271,15 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         d2_request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
     );
+    assert_eq!(fixture.state.state_revision(), &resulting);
+    assert!(matches!(
+        d2_execution.events().last().map(|event| event.kind()),
+        Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(_),
+        })
+    ));
 
- 
     // D3 now exports the exact lactate produced by D2. The gradient
     // observation is refreshed against the D2 result snapshot, while the
     // unchanged finite energy reserve persists from founder registration.
@@ -4417,6 +4439,14 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         d3_operation_request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
     );
+    assert_eq!(fixture.state.state_revision(), &d3_resulting);
+    assert!(matches!(
+        d3_execution.events().last().map(|event| event.kind()),
+        Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(_),
+        })
+    ));
 
     // D4/D5 continue in the same founder and environment after D1/D2/D3.
     let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap());
@@ -4494,6 +4524,15 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         d4_transaction,
     ).unwrap();
     assert_eq!(d4_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+    assert_eq!(fixture.state.state_revision(), &d4_revision);
+    assert_eq!(fixture.state.transactions().transactions().len(), 5);
+    assert!(matches!(
+        d4_execution.events().last().map(|event| event.kind()),
+        Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(_),
+        })
+    ));
     assert_eq!(
         fixture.state.runtime_state().organisms()[0].materials().resources().atp_reserve().amount(),
         AmountOfSubstanceMol::new(0.4).unwrap(),
@@ -4576,6 +4615,13 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(fixture.state.state_revision(), &d5_revision);
     assert_eq!(d5_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
     assert_eq!(fixture.state.transactions().transactions().len(), 6);
+    assert!(matches!(
+        d5_execution.events().last().map(|event| event.kind()),
+        Some(crate::operation_execution::OperationExecutionEventKind::OutcomeRecorded {
+            outcome: OperationRequestOutcome::Committed,
+            transaction_id: Some(_),
+        })
+    ));
     let organism = &fixture.state.runtime_state().organisms()[0];
     let ResourcePoolContents::Mixed(r2_after_d5) = organism.materials().resources()
         .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
@@ -4586,6 +4632,15 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(r2_after_d5.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
     assert_eq!(r2_after_d5.identified().len(), 2);
     assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.4).unwrap());
+    let final_r6 = organism.materials().resources()
+        .pool(InternalResourceType::UsableCarbohydrates);
+    let ResourcePoolContents::Mixed(final_r6_mixed) = final_r6.contents() else {
+        panic!("D4/D5 must not coarsen or replace mixed R6");
+    };
+    assert_eq!(final_r6_mixed.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
+    assert_eq!(final_r6_mixed.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
+    assert_eq!(final_r6_mixed.characterization(), crate::material::CompositionCharacterization::Partial);
+    assert_eq!(r2_after_d5.evidence().source_reference(), "evidence:d4-d5-mixed-r2-fixture");
 
     assert_eq!(fixture.state.transactions().transactions().len(), 6);
     assert_eq!(fixture.state.state_revision(), &d5_revision);
