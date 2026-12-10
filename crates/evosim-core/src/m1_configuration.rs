@@ -381,7 +381,7 @@ mod tests {
             &catalog,
         ).unwrap();
 
-        assert_eq!(atp.source_class(), M1MaterialSourceClass::FounderSeededPool);
+        assert_eq!(atp.source_class(), MaterialSourceClass::FounderSeededPool);
         assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
         let atp_present = configuration.patch_material_inventory_metadata().iter()
             .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Present)
@@ -427,7 +427,7 @@ mod tests {
             atp_id.clone(),
             1,
             MaterialQuantityBasis::AmountOfSubstance,
-            M1MaterialSourceClass::Unresolved,
+            MaterialSourceClass::Unresolved,
             "unresolved:production-atp-source",
             "ATP source quantity is not established in this test fixture.",
             ParameterStatus::Derived,
@@ -449,7 +449,7 @@ mod tests {
         let unresolved_metadata = configuration.patch_material_inventory_metadata().iter()
             .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Unresolved)
             .count();
-        assert_eq!(optional_unresolved.source_class(), M1MaterialSourceClass::Unresolved);
+        assert_eq!(optional_unresolved.source_class(), MaterialSourceClass::Unresolved);
         assert_eq!(unresolved_metadata, 721);
         assert!(configuration.initial_world().patches().iter()
             .all(|patch| patch.material_inventories().len() == 1));
@@ -458,7 +458,7 @@ mod tests {
             atp_id,
             1,
             MaterialQuantityBasis::AmountOfSubstance,
-            M1MaterialSourceClass::Unresolved,
+            MaterialSourceClass::Unresolved,
             "unresolved:required-production-atp-source",
             "Required ATP source quantity remains unresolved and must block run configuration.",
             ParameterStatus::Derived,
