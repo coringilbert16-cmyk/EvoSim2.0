@@ -2116,3 +2116,6 @@ A new candidate, archaeal GltPh from *Pyrococcus horikoshii*, has a published ap
 
 
 **BCC202 — *Streptomyces hydrogenans* ion-coupling refinement:** the 1976 and 1983 follow-up literature indicates that aspartate anion uptake has K+/membrane-potential interactions: K+ and Rb+ stimulate uptake, Na+ inhibits it, extracellular K+ increases apparent affinity about threefold, and a transient hyperpolarization is followed by secondary K+ influx. This does not establish a simple H+ symport law or quantitative K+/Asp stoichiometry. M1 has no approved K+/Na+ concentrations, gradients, or ion-pump maintenance budget. Do not encode this as PMF-only or enable D4. System-I aspartate Km/Vmax and transporter molecular identity remain open. See BCC201/BCC202.
+
+
+**BCC202 implementation status:** PR #87 merged at `b2c09e4eec1c70bb26af4dfbaefc635486a3d278`; exact-head CI #48603987972 passed Rust and GUI checks. The follow-up evidence shows K+/Rb+ stimulation, Na+ inhibition, an approximately threefold K+-associated increase in apparent aspartate affinity, and transient membrane hyperpolarization followed by secondary K+ influx. No quantitative K+/Asp stoichiometry or complete energy law is established. Numeric system-I aspartate Km/Vmax and transporter identity remain open. No M1 D4 authorization or field change. Post-merge CI pending.
