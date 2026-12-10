@@ -41,6 +41,8 @@ pub enum TargetDemandParameterKind {
     PeptidoglycanDapBCofactor,
     /// Profile-owned retained catalytic cofactor for the DapC aminotransferase.
     PeptidoglycanDapCCofactor,
+    /// Profile-owned retained catalytic metal for the DapE desuccinylase.
+    PeptidoglycanDapEMetalCofactor,
     /// Profile-owned retained catalytic cofactor for the LysC/aspartokinase step.
     PeptidoglycanLysCCofactor,
     /// Profile-owned NADPH regeneration route required by the selected mDAP pathway.
@@ -148,6 +150,7 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::PeptidoglycanSupplyRoute
                 | TargetDemandParameterKind::PeptidoglycanDapBCofactor
                 | TargetDemandParameterKind::PeptidoglycanDapCCofactor
+                | TargetDemandParameterKind::PeptidoglycanDapEMetalCofactor
                 | TargetDemandParameterKind::PeptidoglycanLysCCofactor
                 | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
                 | TargetDemandParameterKind::PeptidoglycanG6pEntryRoute
@@ -186,6 +189,7 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::PeptidoglycanSupplyRoute
         | TargetDemandParameterKind::PeptidoglycanDapBCofactor
         | TargetDemandParameterKind::PeptidoglycanDapCCofactor
+        | TargetDemandParameterKind::PeptidoglycanDapEMetalCofactor
         | TargetDemandParameterKind::PeptidoglycanLysCCofactor
         | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
         | TargetDemandParameterKind::PeptidoglycanG6pEntryRoute
@@ -232,6 +236,7 @@ fn validate_payload(
         | (TargetDemandParameterKind::PeptidoglycanSupplyRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanDapBCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanDapCCofactor, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanDapEMetalCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanLysCCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanG6pEntryRoute, TargetDemandValue::Descriptor(value))
@@ -1314,6 +1319,80 @@ mod tests {
                     && parameter.subject() == Some("dapc-cofactor"))
                 .unwrap().value(),
             Some(&TargetDemandValue::MaterialReference(plp)),
+        );
+        assert_eq!(configured.target_demand_declaration(), Some(&declaration));
+    }
+
+    #[test]
+    fn peptidoglycan_profile_pins_zinc_as_retained_dape_catalytic_metal() {
+        let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let zinc = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new(
+                "material:chebi-29105-zinc-2-plus",
+            ).unwrap(),
+            1,
+        ).unwrap();
+        let cofactor = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:dape-metal-cofactor").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::PeptidoglycanDapEMetalCofactor,
+            None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::Descriptor("cofactor:zn2+".to_owned())),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let cofactor_material = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:dape-metal-material").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("dape-cofactor".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(zinc.clone())),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![cofactor.clone(), cofactor_material],
+        ).unwrap();
+        let required = vec![
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanDapEMetalCofactor,
+                None,
+            ).unwrap(),
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::ConstituentMaterial,
+                Some("dape-cofactor".to_owned()),
+            ).unwrap(),
+        ];
+        let configured = crate::profile::ProfileDefinition::new(
+            profile, 1, Vec::new(),
+        ).unwrap()
+            .with_required_target_demand_slots(required.clone()).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+        let base = crate::pg_chemistry::glm_material_catalog().unwrap();
+        let catalog = crate::pg_chemistry::extend_material_catalog_with_dap_e_zinc_candidate(
+            &base,
+            crate::identity::CatalogVersionId::new("catalog:m1-dape-zinc-demand").unwrap(),
+        ).unwrap();
+        declaration.validate_against_material_catalog(&catalog).unwrap();
+
+        assert!(cofactor.is_execution_ready());
+        assert_eq!(cofactor.value(), Some(&TargetDemandValue::Descriptor(
+            "cofactor:zn2+".to_owned(),
+        )));
+        assert_eq!(declaration.unresolved_parameters().count(), 0);
+        assert!(declaration.all_declared_parameters_execution_ready());
+        assert!(declaration.assess_completeness_against(&required)
+            .is_complete_and_execution_ready());
+        assert_eq!(
+            declaration.parameters().iter()
+                .find(|parameter| parameter.kind() == TargetDemandParameterKind::ConstituentMaterial
+                    && parameter.subject() == Some("dape-cofactor"))
+                .unwrap().value(),
+            Some(&TargetDemandValue::MaterialReference(zinc)),
         );
         assert_eq!(configured.target_demand_declaration(), Some(&declaration));
     }
