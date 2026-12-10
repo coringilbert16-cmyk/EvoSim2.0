@@ -17,7 +17,7 @@ use crate::{
         CapabilityId, EventId, GenomeId, GenomeVersionId, MaterialDefinitionId, OrganismId,
         StructureId, ProfileId,
     },
-    material::MaterialInventoryEntry,
+    material::{MaterialDefinitionError, MaterialInventoryEntry},
     resolution::{AdaptiveMaterialPool, BoundedMixedResolutionPool, BoundedPoolPartitionSide, MixedResolutionPool},
     quantity::{
         AmountOfSubstanceMol, AvailabilityCapacityStatus, MaterialAvailabilityCapacity,
@@ -827,7 +827,11 @@ pub enum StructureStateError {
     RegionalAccountingMaterialMismatch,
     RegionalAccountingBasisMismatch,
     RegionalAccountingRequiresRegionalOperation,
+    RegionalAccountingRegionNotFound,
+    RegionalAccountingMaterialNotFound,
+    RegionalAccountingNonPositiveChange,
     RegionalMaterialQuantity(QuantityError),
+    RegionalMaterialEntry(MaterialDefinitionError),
 }
 
 impl std::fmt::Display for StructureStateError {
@@ -870,7 +874,11 @@ impl std::fmt::Display for StructureStateError {
             Self::RegionalAccountingMaterialMismatch => f.write_str("regional material allocations must conserve the exact parent material IDs, versions and quantities"),
             Self::RegionalAccountingBasisMismatch => f.write_str("regional allocations for one material must use the same quantity basis as the parent composition"),
             Self::RegionalAccountingRequiresRegionalOperation => f.write_str("a PG structure with regional material accounting can only be changed by a region-targeted operation"),
+            Self::RegionalAccountingRegionNotFound => f.write_str("regional material change references an undeclared surface region"),
+            Self::RegionalAccountingMaterialNotFound => f.write_str("regional material removal references material not allocated to that region"),
+            Self::RegionalAccountingNonPositiveChange => f.write_str("regional material changes require a positive quantity"),
             Self::RegionalMaterialQuantity(error) => write!(f, "invalid regional material quantity: {error}"),
+            Self::RegionalMaterialEntry(error) => write!(f, "invalid regional material inventory entry: {error}"),
         }
     }
 }
@@ -880,6 +888,13 @@ impl std::error::Error for StructureStateError {}
 /// Conservative allocation of incorporated structure material to one
 /// profile-defined surface region. This partitions the parent inventory; it
 /// is never an additional owner and does not infer thickness or density.
+/// Direction of a region-targeted change to incorporated PG material.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionalMaterialChange {
+    Insert,
+    Remove,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct StructureRegionMaterialAllocation {
     region_id: String,
@@ -1031,6 +1046,95 @@ impl StructureState {
 
     pub fn regional_material_allocations(&self) -> Option<&[StructureRegionMaterialAllocation]> {
         self.regional_material_allocations.as_deref()
+    }
+
+    /// Apply one region-targeted material insertion or removal. The method
+    /// constructs and validates a complete replacement structure before
+    /// returning it, updating the regional partition and parent composition
+    /// together. Callers publish the returned structure only at their existing
+    /// atomic state-commit boundary.
+    pub fn apply_regional_material_change(
+        mut self,
+        region_id: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        change: RegionalMaterialChange,
+    ) -> Result<Self, StructureStateError> {
+        if quantity.is_zero() {
+            return Err(StructureStateError::RegionalAccountingNonPositiveChange);
+        }
+        if material_version == 0 {
+            return Err(StructureStateError::RegionalMaterialEntry(MaterialDefinitionError::ZeroVersion));
+        }
+        if self.kind != StructureKind::PeptidoglycanSacculus {
+            return Err(StructureStateError::RegionalAccountingRequiresPeptidoglycan);
+        }
+        let mut allocations = self.regional_material_allocations.take()
+            .ok_or(StructureStateError::RegionalAccountingRequiresRegionalOperation)?;
+        let allocation = allocations.iter_mut().find(|allocation| allocation.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalAccountingRegionNotFound)?;
+        let mut regional_entries = allocation.materials().to_vec();
+        let regional_index = regional_entries.iter().position(|entry|
+            entry.material_id() == material_id);
+        let updated_regional_quantity = if let Some(index) = regional_index {
+            let entry = &regional_entries[index];
+            if entry.material_version() != material_version {
+                return Err(StructureStateError::RegionalAccountingMaterialMismatch);
+            }
+            match change {
+                RegionalMaterialChange::Insert => entry.quantity().checked_add(quantity),
+                RegionalMaterialChange::Remove => entry.quantity().checked_sub(quantity),
+            }.map_err(StructureStateError::RegionalMaterialQuantity)?
+        } else {
+            match change {
+                RegionalMaterialChange::Insert => quantity,
+                RegionalMaterialChange::Remove => return Err(StructureStateError::RegionalAccountingMaterialNotFound),
+            }
+        };
+        let replacement_entry = MaterialInventoryEntry::new(
+            material_id.clone(), material_version, updated_regional_quantity,
+        ).map_err(StructureStateError::RegionalMaterialEntry)?;
+        if let Some(index) = regional_index {
+            regional_entries[index] = replacement_entry;
+        } else {
+            regional_entries.push(replacement_entry);
+        }
+        *allocation = StructureRegionMaterialAllocation::new(region_id.to_owned(), regional_entries)?;
+
+        let StructureComposition::Present(parent_entries) = &self.composition else {
+            return Err(StructureStateError::RegionalAccountingCompositionUnresolved);
+        };
+        let mut next_parent_entries = parent_entries.clone();
+        let parent_index = next_parent_entries.iter().position(|entry| entry.material_id() == material_id);
+        let updated_parent_quantity = if let Some(index) = parent_index {
+            let entry = &next_parent_entries[index];
+            if entry.material_version() != material_version {
+                return Err(StructureStateError::RegionalAccountingMaterialMismatch);
+            }
+            match change {
+                RegionalMaterialChange::Insert => entry.quantity().checked_add(quantity),
+                RegionalMaterialChange::Remove => entry.quantity().checked_sub(quantity),
+            }.map_err(StructureStateError::RegionalMaterialQuantity)?
+        } else {
+            match change {
+                RegionalMaterialChange::Insert => quantity,
+                RegionalMaterialChange::Remove => return Err(StructureStateError::RegionalAccountingMaterialNotFound),
+            }
+        };
+        let replacement_parent_entry = MaterialInventoryEntry::new(
+            material_id.clone(), material_version, updated_parent_quantity,
+        ).map_err(StructureStateError::RegionalMaterialEntry)?;
+        if let Some(index) = parent_index {
+            next_parent_entries[index] = replacement_parent_entry;
+        } else {
+            next_parent_entries.push(replacement_parent_entry);
+        }
+        self.composition = StructureComposition::Present(next_parent_entries);
+        self.regional_material_allocations = Some(allocations);
+        // Re-run the full partition invariant before returning the candidate.
+        let allocations = self.regional_material_allocations.take().expect("just assigned");
+        self.with_regional_material_allocations(allocations)
     }
 
     /// Replace the parent composition while retaining localized condition.
