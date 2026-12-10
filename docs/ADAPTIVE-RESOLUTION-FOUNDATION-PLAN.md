@@ -1,7 +1,7 @@
 # Adaptive-Resolution Foundation — M1 Implementation Plan
 
-**Status:** User-approved project direction; implementation foundation not yet complete.  
-**Active branch:** `implementation/step-0-foundation`  
+**Status (superseding checkpoint, 2026-12-10):** Foundation is sufficient to proceed with M1. ARF-1 is sufficient for current APIs; ARF-2 and ARF-3 remain partial with explicitly deferred limits. M1 D1–D5 integration is merged and CI-verified. D6–D8 and M1 viability remain open.  
+**Active branch:** `implementation/step-0-foundation` (integration head `fd5215199a754d0e3b393464d68f7ed210299c0f`, 2026-12-10)  
 **Authority:** EvoSim2.0 tldraw planning board; this document is the durable engineering plan and acceptance checklist. **Execution checklist:** [GitHub Issue #14](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/14).  
 **Scope:** General biological simulation foundation. Prokaryotic biology remains the first organism configuration, not the universal model of life.
 
@@ -1250,3 +1250,38 @@ D1→D2→D3 mixed-R6 and D4→D5 mixed-R2 connected proofs exist separately. Th
 Draft PR #68 combines the existing D1→D2→D3 mixed-R6 proof and D4→D5 mixed-R2 proof in one founder, one finite environment, one SimulationState and one continuous revision chain. The integrated regression asserts each operation's committed revision and request/execution outcome, transaction history, finite aqueous L-glutamate debit, ATP debit/balance, and final preservation of the unresolved R6/R2 remainders and their evidence. Exact head `a9eb31f3fa2cdd1dbc23ef56beaec671a2cad030` passed CI run `48442183971`: `cargo fmt`, Clippy with warnings denied, all 503 workspace tests, and GUI typecheck/build.
 
 PR #68 remains draft and Issue #66 remains OPEN. Remaining acceptance work: explicit combined-state failure/rollback cases for insufficient source, stale proposal/snapshot, wrong material version and destination, ATP underflow, and late commit failure. Each must assert no changes to affected environmental/organism owners, ATP, state revision, transaction registry, request outcome or execution history. Synthetic fixture quantities and coefficients remain test-only; no biological calibration claim is made.
+
+
+## Superseding project checkpoint — 2026-12-10
+
+This section supersedes older handoff instructions and status snapshots above where they conflict. Historical implementation records remain intact.
+
+### Adaptive-resolution disposition
+
+- **ARF-1 — sufficient for current foundation use.** Run/state/process policy inheritance and monotonic overrides, process-history persistence (snapshot schema v4), and policy-enforced public SimulationState adaptive candidate APIs are implemented. Low-level mutation/candidate APIs are crate-private. A source audit found no production call sites bypassing the policy-enforced APIs.
+- **ARF-2 — partial; not a current M1 blocker.** Evidence-backed mass-basis refinement/coarsening, explicit identified-plus-unresolved ownership, and amount/mass/count representation exist. Amount-basis refinement is proposal-only and count-basis execution remains fail-closed. Add a basis or qualifier only when a selected M1 operation requires it.
+- **ARF-3 — supported executable class validated; broader generalization deferred.** Proof-bound point-valued mass transformations support multiple inputs/outputs and owners, correlated outputs, and the verified ATP, point-valued cofactor, supported phase-volume and specialized D3 physical-energy effects under atomic commit. Uncertain output-polytope runtime inventories and interval-valued cofactor execution remain unsupported. These are not blanket M1 prerequisites.
+- **ARF-4 — D1–D5 integration verified.** Issue #66 was completed by PR #76; the combined founder/environment D1–D5 path and rollback matrix are merged. Post-merge CI run [48604220029](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48604220029) passed on integration head `fd5215199a754d0e3b393464d68f7ed210299c0f`. D6–D8 remain open.
+- **ARF-5 — deferred.** Existing Glm identities and structural definitions remain available; runtime compatibility is not a pre-D6 gate unless the selected M1 route requires it.
+- **ARF-6 — deferred.** Population-scale benchmarks do not block the current single-founder M1 milestone.
+- **ARF-7 — in progress.** Board, this plan, roadmap, decision register and issue tracking are being reconciled to the current integration head.
+
+### M1 environment and biological status
+
+The production reference configuration now builds and pins the finite 721-patch radius-15 world, 100 µm depth, 1.0 nL aqueous volume per patch, 2 nM background / 15 nM synthetic L-aspartate hotspots, 20 °C, pH 7.2, 101.325 kPa and a closed boundary. The initial suspended-mineral phase is explicitly omitted by approved T0 policy; later suspended material remains representable. Catalog identity/version and configuration/run pinning are implemented.
+
+This establishes the configured initial environment, not a viable organism. L-aspartate D4 uptake remains disabled: AcaP lacks an execution-ready response law at 2–15 nM; GltPh has incompatible sodium-gradient/temperature/profile requirements; the mesophilic *Streptomyces hydrogenans* system-I lead still lacks retrievable numerical L-aspartate kinetics and molecular transporter identity. Do not alter the approved field or invent transporter parameters.
+
+The selected mDAP succinylase route has exact participant identities and PLP/Zn cofactor decisions, but finite source amounts, source accessibility, route energy/redox budgets, coproduct disposition and executable D6 transactions are not closed. D7 assembly, D8 post-T0 maintenance, the engine-backed renderer (Issue #67), and finite-horizon viability remain open.
+
+### Current execution sequence
+
+1. Reconcile the finite-resource dependency ledger against the approved 1.0 nL aqueous patch convention and T0 suspended-mineral omission. Retire the obsolete volume/source assumptions in older records.
+2. Close the D4 accessibility gate for required M1 inputs without changing the approved aspartate field or inventing kinetics. If no compatible realizer is evidenced, preserve the external stock as inaccessible and assess alternative evidence-backed source routes.
+3. Complete the finite D6 input budget: L-aspartate, pyruvate, succinyl-CoA, glutamate, ATP/ADP/Pi, NADPH/NADP+, PLP, Zn2+, water, and every coproduct/residual owner. Distinguish finite T0 stocks, environmental acquisition, internal synthesis and retained catalytic cofactors.
+4. Implement only the smallest route-specific D6 operations supported by that closed budget, using the existing generalized transformation and atomic transaction machinery.
+5. Close D7 and D8, then connect Issue #67 renderer to committed Rust state and demonstrate finite-horizon M1 viability.
+
+### Scope guard
+
+Do not resume broad enzyme-identity expansion, universal conversion work, uncertain-output generalization, interval-cofactor execution, population scaling or a second chemistry subsystem. Add complexity only when a specific selected M1 operation cannot be represented correctly with the existing contracts. Unknown remains unknown; an inaccessible resource is not available; a catalog identity is not a finite stock; and a passing software integration test is not biological viability.
