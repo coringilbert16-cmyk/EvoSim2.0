@@ -833,6 +833,8 @@ pub enum StructureStateError {
     RegionalAccountingNonPositiveChange,
     RegionalAccountingInvalidMaterialVersion,
     RegionalMaterialQuantity(QuantityError),
+    RegionalConditionRegionNotFound,
+    RegionalConditionBeforeStateMismatch,
 }
 
 impl std::fmt::Display for StructureStateError {
@@ -880,6 +882,8 @@ impl std::fmt::Display for StructureStateError {
             Self::RegionalAccountingNonPositiveChange => f.write_str("regional material changes require a positive quantity"),
             Self::RegionalAccountingInvalidMaterialVersion => f.write_str("regional material change requires a nonzero material definition version"),
             Self::RegionalMaterialQuantity(error) => write!(f, "invalid regional material quantity: {error}"),
+            Self::RegionalConditionRegionNotFound => f.write_str("regional condition change references an unknown surface region"),
+            Self::RegionalConditionBeforeStateMismatch => f.write_str("regional condition change before-state does not match the committed region condition"),
         }
     }
 }
@@ -1137,6 +1141,49 @@ impl StructureState {
         let allocations = self.regional_material_allocations.take()
             .ok_or(StructureStateError::RegionalAccountingRequiresRegionalOperation)?;
         self.with_regional_material_allocations(allocations)
+    }
+
+    /// Apply one typed regional PG material effect and its corresponding
+    /// localized condition transition to a single candidate structure.
+    ///
+    /// The expected before-state is checked against the selected region before
+    /// any candidate is returned. Material partition and parent composition
+    /// are updated through the existing conservative regional operation; the
+    /// condition transition is then applied to that same owned candidate.
+    /// Callers publish only the returned structure at their atomic commit
+    /// boundary, so neither half can be committed independently.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_regional_material_and_condition_change(
+        self,
+        region_id: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        material_change: RegionalMaterialChange,
+        expected_integrity: StructuralIntegrity,
+        expected_function: StructuralFunction,
+        next_integrity: StructuralIntegrity,
+        next_function: StructuralFunction,
+    ) -> Result<Self, StructureStateError> {
+        let mut candidate = self;
+        let regions = candidate.surface_regions.as_mut()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        let region = regions.iter_mut().find(|region| region.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalConditionRegionNotFound)?;
+        if region.integrity() != expected_integrity || region.function() != expected_function {
+            return Err(StructureStateError::RegionalConditionBeforeStateMismatch);
+        }
+
+        candidate = candidate.apply_regional_material_change(
+            region_id, material_id, material_version, quantity, material_change,
+        )?;
+        let regions = candidate.surface_regions.as_mut()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        let region = regions.iter_mut().find(|region| region.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalConditionRegionNotFound)?;
+        region.integrity = next_integrity;
+        region.function = next_function;
+        Ok(candidate)
     }
 
     /// Replace the parent composition while retaining localized condition.
