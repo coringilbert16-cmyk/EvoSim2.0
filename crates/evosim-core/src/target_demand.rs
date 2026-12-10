@@ -1247,6 +1247,12 @@ mod tests {
     #[test]
     fn peptidoglycan_profile_pins_plp_as_retained_dapc_catalytic_cofactor() {
         let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let plp = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new(
+                "material:chebi-597326-pyridoxal-5-phosphate-2-minus",
+            ).unwrap(),
+            1,
+        ).unwrap();
         let cofactor = TargetDemandParameter::new(
             ParameterId::new("pg:mdap:dapc-cofactor").unwrap(),
             TargetDemandDomain::PeptidoglycanSupport,
@@ -1257,20 +1263,42 @@ mod tests {
             provenance(&profile, "1"),
             &profile,
         ).unwrap();
-        let declaration = ProfileTargetDemandDeclaration::new(
-            profile.clone(), 1, vec![cofactor.clone()],
+        let cofactor_material = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:dapc-cofactor-material").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("dapc-cofactor".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(plp.clone())),
+            provenance(&profile, "1"),
+            &profile,
         ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![cofactor.clone(), cofactor_material],
+        ).unwrap();
+        let required = vec![
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanDapCCofactor,
+                None,
+            ).unwrap(),
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::ConstituentMaterial,
+                Some("dapc-cofactor".to_owned()),
+            ).unwrap(),
+        ];
         let configured = crate::profile::ProfileDefinition::new(
             profile, 1, Vec::new(),
         ).unwrap()
-            .with_required_target_demand_slots(vec![
-                TargetDemandSlot::new(
-                    TargetDemandDomain::PeptidoglycanSupport,
-                    TargetDemandParameterKind::PeptidoglycanDapCCofactor,
-                    None,
-                ).unwrap(),
-            ]).unwrap()
+            .with_required_target_demand_slots(required.clone()).unwrap()
             .with_target_demand_declaration(declaration.clone()).unwrap();
+        let base = crate::pg_chemistry::glm_material_catalog().unwrap();
+        let catalog = crate::pg_chemistry::extend_material_catalog_with_dap_c_plp_candidate(
+            &base,
+            crate::identity::CatalogVersionId::new("catalog:m1-dapc-plp-demand").unwrap(),
+        ).unwrap();
+        declaration.validate_against_material_catalog(&catalog).unwrap();
 
         assert!(cofactor.is_execution_ready());
         assert_eq!(cofactor.value(), Some(&TargetDemandValue::Descriptor(
@@ -1278,6 +1306,15 @@ mod tests {
         )));
         assert_eq!(declaration.unresolved_parameters().count(), 0);
         assert!(declaration.all_declared_parameters_execution_ready());
+        assert!(declaration.assess_completeness_against(&required)
+            .is_complete_and_execution_ready());
+        assert_eq!(
+            declaration.parameters().iter()
+                .find(|parameter| parameter.kind() == TargetDemandParameterKind::ConstituentMaterial
+                    && parameter.subject() == Some("dapc-cofactor"))
+                .unwrap().value(),
+            Some(&TargetDemandValue::MaterialReference(plp)),
+        );
         assert_eq!(configured.target_demand_declaration(), Some(&declaration));
     }
 
