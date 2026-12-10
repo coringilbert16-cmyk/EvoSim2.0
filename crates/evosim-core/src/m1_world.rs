@@ -1,9 +1,9 @@
 //! Production construction of the first M1 finite reference environment.
 //!
 //! The approved synthetic L-aspartate field is materialized as exact-version,
-//! finite patch inventories. Construction requires an explicit environmental
-//! condition set, boundary condition, world identity, and catalog-resolved
-//! chemical identity/version. No temperature, pH, pressure, boundary, catalog,
+//! finite patch inventories. Construction applies the approved initial-MVS
+//! temperature, pH and pressure uniformly, while requiring explicit boundary,
+//! world identity, and catalog-resolved chemical identity/version. No catalog
 //! or material-version default is selected here.
 //!
 //! This creates environmental source stock only. It does not initialize a
@@ -26,11 +26,21 @@ use crate::{
         MaterialCatalog, MaterialComposition, MaterialDefinitionError,
         MaterialInventoryEntry,
     },
-    quantity::{MaterialQuantity, VolumeCubicMetre},
+    quantity::{MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
 };
 
 /// Exact ChEBI identity required for the L-aspartate field material.
 pub const M1_ASPARTATE_CHEMICAL_IDENTITY: &str = "CHEBI:29991";
+
+/// Approved initial-MVS conditions applied to every patch in the M1 world.
+/// Canonical values: 293.15 K, pH 7.2, and 101325 Pa.
+pub fn m1_initial_environmental_conditions() -> EnvironmentalConditions {
+    EnvironmentalConditions::new(
+        TemperatureKelvin::from_celsius(20.0).expect("20 °C is a valid temperature"),
+        PhValue::new(7.2).expect("pH 7.2 is finite"),
+        Some(PressurePascal::new(101_325.0).expect("101.325 kPa is a valid pressure")),
+    )
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum M1ReferenceWorldError {
@@ -62,10 +72,11 @@ impl std::error::Error for M1ReferenceWorldError {}
 
 /// Build the approved 721-patch, one-layer M1 reference world.
 ///
-/// Every environmental choice not already fixed by the M1 geometry and
-/// synthetic aspartate field is an explicit input. The exact material ID and
-/// version must resolve in the supplied immutable catalog and its chemically
-/// defined identity must equal CHEBI:29991. No latest-version fallback occurs.
+/// Applies the approved initial-MVS conditions (20 °C, pH 7.2, 101.325 kPa)
+/// uniformly to every patch. The boundary remains an explicit input. The exact
+/// material ID and version must resolve in the supplied immutable catalog and
+/// its chemically defined identity must equal CHEBI:29991. No latest-version
+/// fallback occurs.
 ///
 /// Each patch receives:
 /// - one finite L-aspartate molar inventory derived from its approved nM field;
@@ -77,7 +88,6 @@ pub fn build_m1_reference_world(
     world_id: WorldId,
     origin: WorldOrigin,
     boundary: BoundaryCondition,
-    conditions: EnvironmentalConditions,
     aspartate_material_id: MaterialDefinitionId,
     aspartate_material_version: u32,
     material_catalog: &MaterialCatalog,
@@ -169,7 +179,7 @@ pub fn build_m1_reference_world(
             patch_id,
             coordinate,
             vec![aggregate_inventory],
-            conditions,
+            m1_initial_environmental_conditions(),
         )
         .map_err(|error| M1ReferenceWorldError::InvalidWorld(error.to_string()))?
         .with_phase_volumes(phase_volumes)
@@ -190,7 +200,7 @@ mod tests {
         environment::PatchMaterialPhase,
         identity::CatalogVersionId,
         material::{ChemicalComposition, MaterialDefinition},
-        quantity::{AmountOfSubstanceMol, PhValue, TemperatureKelvin},
+        quantity::AmountOfSubstanceMol,
     };
 
     fn catalog_with_aspartate(identity: &str) -> (MaterialCatalog, MaterialDefinitionId) {
@@ -209,24 +219,27 @@ mod tests {
         (catalog, id)
     }
 
-    fn conditions() -> EnvironmentalConditions {
-        EnvironmentalConditions::new(
-            TemperatureKelvin::new(298.15).unwrap(),
-            PhValue::new(7.0).unwrap(),
-            None,
-        )
-    }
-
     fn build(catalog: &MaterialCatalog, id: MaterialDefinitionId, version: u32) -> Result<World, M1ReferenceWorldError> {
         build_m1_reference_world(
             WorldId::new("world:m1-reference-test").unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
             BoundaryCondition::Closed,
-            conditions(),
             id,
             version,
             catalog,
         )
+    }
+
+    #[test]
+    fn applies_approved_initial_mvs_conditions_to_every_patch() {
+        let (catalog, id) = catalog_with_aspartate(M1_ASPARTATE_CHEMICAL_IDENTITY);
+        let world = build(&catalog, id, 1).unwrap();
+        for patch in world.patches() {
+            let conditions = patch.conditions();
+            assert!((conditions.temperature().as_celsius() - 20.0).abs() < 1.0e-12);
+            assert!((conditions.ph().value() - 7.2).abs() < 1.0e-12);
+            assert_eq!(conditions.pressure().unwrap().value(), 101_325.0);
+        }
     }
 
     #[test]
