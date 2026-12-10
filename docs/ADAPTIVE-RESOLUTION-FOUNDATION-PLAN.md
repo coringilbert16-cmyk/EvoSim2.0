@@ -1288,3 +1288,12 @@ Do not resume broad enzyme-identity expansion, universal conversion work, uncert
 
 
 **Current next work item:** [Issue #88 — M1 finite environmental source manifest and D6 input budget](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88). The active-line board and documentation are reconciled; default `main` branch synchronization is separate and must not be attempted as a blind merge.
+
+
+### M1 multi-material source-field builder — PR #89 merged
+
+PR #89 merged to the integration line as `924dd42eb540a2669f61c40b2471ba52b927c4a7`. Post-merge CI #48610839959 passed. The M1 environment builder now accepts multiple exact-version aqueous material fields with an explicit state for every patch: present with a quantity, explicitly absent, or unresolved. It validates full 721-patch coverage, unique material fields, exact catalog resolution, quantity basis and aqueous phase partition, and writes per-patch provenance metadata. The existing L-aspartate builder remains a compatibility wrapper and its approved field is unchanged.
+
+The new builder does not create any additional production source stock, choose concentrations, or enable transport. The production reference world still materializes only L-aspartate until Issue #88 closes source quantities and accessibility. Synthetic ATP fixtures in the tests are test-only.
+
+Validation: PR CI #48610590157 passed — cargo fmt, Clippy, GUI typecheck/build, and 541 Rust tests. Post-merge push CI #48610839959 passed.
