@@ -2092,3 +2092,14 @@ PR #89 merged to the integration line as `924dd42eb540a2669f61c40b2471ba52b927c4
 The new builder does not create any additional production source stock, choose concentrations, or enable transport. The production reference world still materializes only L-aspartate until Issue #88 closes source quantities and accessibility. Synthetic ATP fixtures in the tests are test-only.
 
 Validation: PR CI #48610590157 passed — cargo fmt, Clippy, GUI typecheck/build, and 541 Rust tests. Post-merge push CI #48610839959 passed.
+
+
+## Issue #94 — authoritative body geometry and regional PG accounting (2026-12-10)
+
+**Implementation in progress on `implementation/step-0-foundation`.** The organism aggregate now retains optional profile-version-pinned analytic body geometry separately from its explicit environmental patch footprint. Profile-authored normalized surface regions support localized membrane/PG condition. The capsule remains `Candidate`; no provisional dimension is promoted to a production default.
+
+The first regional material-accounting increment adds `StructureRegionMaterialAllocation` and an opt-in `StructureState::with_regional_material_allocations` contract for the PG sacculus. It requires one allocation for every declared surface region, exact material ID/version matching, consistent quantity basis, and an exact conserved sum equal to the existing parent sacculus composition. It rejects unresolved parent composition, missing/extra regions, non-PG structures and material mismatches. It does not create a second inventory owner, alter parent material totals, infer wall thickness/areal density, or implement biological transformations.
+
+**Verification pending:** focused regional-accounting tests have been added; CI must pass on the exact resulting branch head before this increment is considered verified.
+
+**Remaining Issue #94 gates:** physical body-to-hex-footprint placement/intersection and movement consistency; material transfer/partition operations through the existing atomic transformation boundary; cross-linking/remodeling/repair/turnover/damage semantics; snapshot round-trip and committed renderer-event preservation; renderer consumption of authoritative geometry and localized wall state. Do not animate or calibrate wall thickness until these contracts and evidence exist.
