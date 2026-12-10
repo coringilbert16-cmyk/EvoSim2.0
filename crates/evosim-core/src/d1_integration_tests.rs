@@ -15,7 +15,7 @@ use crate::{
     },
     configuration::{
         ConfigurationParameter, EnvironmentConfiguration, EnvironmentConfigurationMetadata,
-        MaterialInventoryState, ParameterProvenance, ParameterStatus,
+        MaterialInventoryState, MaterialSourceClass, ParameterProvenance, ParameterStatus,
         PatchConditionField, PatchConditionMetadata, PatchMaterialInventoryMetadata,
         PatchMaterialInventoryMetadataInput, PatchPhaseVolumeField, PatchPhaseVolumeMetadata,
     },
@@ -850,6 +850,7 @@ fn environment_configuration(
             material_id: glucose_id.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            source_class: MaterialSourceClass::EnvironmentalStock,
             state: MaterialInventoryState::Present,
             status: ParameterStatus::Approved,
             provenance: provenance(profile, "mol", "finite aqueous glucose source"),
