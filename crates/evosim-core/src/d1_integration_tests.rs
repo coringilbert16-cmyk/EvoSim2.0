@@ -4817,7 +4817,14 @@ fn d4_stale_proposal_rejects_without_mutating_combined_state() {
     let advanced_revision = SnapshotId::new(
         "simulation:run:d1-public-entry:snapshot:d4-failure-stale-advance",
     ).unwrap();
-    let candidate = attempt.fixture.state.runtime_state().clone();
+    let mut candidate = attempt.fixture.state.runtime_state().clone();
+    candidate.stage_material_transfer_to_r6(
+        attempt.fixture.source_coordinate,
+        &OrganismId::new(ORGANISM).unwrap(),
+        &MaterialDefinitionId::new(GLUCOSE).unwrap(),
+        1,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.01).unwrap()),
+    ).unwrap();
     let mut advance_request = request(
         "request:d4-failure-stale-advance",
         "mvs.test.fixture_snapshot_advance",
