@@ -1285,3 +1285,6 @@ The selected mDAP succinylase route has exact participant identities and PLP/Zn 
 ### Scope guard
 
 Do not resume broad enzyme-identity expansion, universal conversion work, uncertain-output generalization, interval-cofactor execution, population scaling or a second chemistry subsystem. Add complexity only when a specific selected M1 operation cannot be represented correctly with the existing contracts. Unknown remains unknown; an inaccessible resource is not available; a catalog identity is not a finite stock; and a passing software integration test is not biological viability.
+
+
+**Current next work item:** [Issue #88 — M1 finite environmental source manifest and D6 input budget](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88). The active-line board and documentation are reconciled; default `main` branch synchronization is separate and must not be attempted as a blind merge.
