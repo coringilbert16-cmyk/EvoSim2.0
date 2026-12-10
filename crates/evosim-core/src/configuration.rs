@@ -1447,7 +1447,7 @@ mod tests {
             material_id: MaterialDefinitionId::new(material_id).unwrap(),
             material_version,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
-            source_class: MaterialSourceClass::FounderSeededPool,
+            source_class: MaterialSourceClass::EnvironmentalStock,
             state: MaterialInventoryState::Present,
             status: ParameterStatus::Approved,
             provenance: ParameterProvenance::new(
@@ -2093,7 +2093,7 @@ mod tests {
             material_id: material.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
-            source_class: MaterialSourceClass::FounderSeededPool,
+            source_class: MaterialSourceClass::EnvironmentalStock,
             state: MaterialInventoryState::Present,
             status: ParameterStatus::Approved,
             provenance: provenance(),
