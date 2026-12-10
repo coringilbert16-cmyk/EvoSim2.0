@@ -2152,3 +2152,14 @@ This closes the deterministic geometric mapping convention and provides a moveme
 ## EVO-SPAT-002 — 3D organism body, 2D non-exclusive patch projection
 
 **Status: USER-APPROVED / IMPLEMENTED (2026-12-10).** Organisms retain profile-scoped 3D body geometry and derived body volume/surface area. Their environmental patch representation is a 2D projection only. Do not calculate or allocate aqueous displacement from organism body volume; patch aqueous-volume ledgers are independent and do not include organism-body occupancy. The 2D footprint is not an exclusive reservation and is not a collision model: multiple organisms may occupy the same patch footprint without conflict. SpatialOccupancy stores a set of organism IDs per patch and registration/movement do not reject overlap. Use `occupants()` to enumerate all organisms on a patch; legacy `occupant()` returns `None` when the patch has zero or multiple occupants. The body-to-hex projection is a geometric/rendering/indexing mapping, not a physical volume allocation. No 3D collision, exclusion, or interpenetration model is asserted; if a future operation needs one, it must be separately justified and approved.
+
+
+## BCC205 — D6 finite-input budget checkpoint — 2026-12-10
+
+**Status:** dependency/source classes reconciled; quantitative input budget and D6 execution remain blocked.
+
+**Established:** synthetic purpose-designed M1 lake scenario; exact finite L-aspartate field; first-profile mDAP succinylase route; NADPH-dependent DapB; LysC Mg2+, DapC PLP(2−), DapE Zn2+ identity choices; positive-only T0 ATP reserve gate; D1–D5 software integration using synthetic fixtures; approved 2.0 × 0.8 µm founder capsule geometry.
+
+**Unresolved:** aspartate acquisition (D4 disabled); glucose field and production D1 realizer; sufficient T0 ATP reserve; NADPH regeneration; pyruvate and succinyl-CoA production/allocation; glutamate source and shared demand; Mg2+/PLP/Zn2+ occupancy and renewal; coproduct ownership/reuse; PG coverage/areal density/mass and causal production damage quantity. No numeric nutrient or founder pool quantities are selected.
+
+**Next gate:** Issue #94 must establish the compact authoritative PG coverage/quantity basis and localized production damage material deficit. Use that exact demand to close the finite D6 budget and bootstrap ATP/redox pools. Do not populate speculative source fields or implement a reaction with missing finite inputs. See [BCC205](research/BALANCED-CLOSURE-CYCLE-205-D6-FINITE-INPUT-BUDGET-BOOTSTRAP-CLOSURE.md), [M1 synthetic lake profile](research/M1-SYNTHETIC-LAKE-T0-ENVIRONMENTAL-PROFILE.md), [Issue #88](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88), and [Issue #94](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/94).
