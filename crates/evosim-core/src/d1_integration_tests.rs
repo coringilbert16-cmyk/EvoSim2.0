@@ -2973,7 +2973,10 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
         .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
         panic!("D4 must credit the existing mixed R2 pool without coarsening it");
     };
-    assert_eq!(r2_after_d4.identified().iter().find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap().quantity(), quantity);
+    let d4_glutamate = r2_after_d4.identified().iter()
+        .find(|entry| entry.material_id().as_str() == L_GLUTAMATE).unwrap();
+    assert_eq!(d4_glutamate.material_version(), 1);
+    assert_eq!(d4_glutamate.quantity(), quantity);
     assert_eq!(r2_after_d4.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
     assert_eq!(r2_after_d4.identified().len(), 2);
     let patch_after_d4 = fixture.state.world().patch_at(PatchCoordinate::new(0, 0)).unwrap();
@@ -3052,7 +3055,10 @@ fn public_d4_glutamate_acquisition_flows_into_d5_mur_i_processing_in_one_run() {
         panic!("D5 must preserve the mixed R2 pool");
     };
     assert!(r2_after_d5.identified().iter().all(|entry| entry.material_id().as_str() != L_GLUTAMATE));
-    assert_eq!(r2_after_d5.identified().iter().find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap().quantity(), quantity);
+    let d5_d_glutamate = r2_after_d5.identified().iter()
+        .find(|entry| entry.material_id().as_str() == D_GLUTAMATE).unwrap();
+    assert_eq!(d5_d_glutamate.material_version(), 1);
+    assert_eq!(d5_d_glutamate.quantity(), quantity);
     assert_eq!(r2_after_d5.unresolved_remainder(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
     assert_eq!(r2_after_d5.identified().len(), 2);
     assert_eq!(organism.materials().resources().atp_reserve().amount(), AmountOfSubstanceMol::new(0.9).unwrap());
@@ -4187,7 +4193,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     let d1_glucose = d1_r6.identified().iter()
         .find(|entry| entry.material_id().as_str() == GLUCOSE).unwrap();
     assert_eq!(d1_glucose.material_version(), 1);
-    assert_eq!(d1_glucose.quantity(), mol(0.625));
+    assert_eq!(d1_glucose.quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.625).unwrap()));
     assert_eq!(d1_r6.unresolved_remainder(), MaterialQuantity::Mass(MassKg::new(1.0).unwrap()));
     assert_eq!(d1_r6.evidence().source_reference(), "evidence:d1-mixed-r6-fixture");
     assert_latest_integrated_transaction(
