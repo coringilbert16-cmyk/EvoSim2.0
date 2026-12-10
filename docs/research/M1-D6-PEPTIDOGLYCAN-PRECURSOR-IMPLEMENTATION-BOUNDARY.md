@@ -35,7 +35,7 @@ D7 may only receive a complete lipid-II-like precursor when the profile has decl
 
 - D-glutamate is one stem amino-acid input; it is not a complete stem peptide or a complete peptidoglycan precursor.
 - D-aspartate is not mDAP. The existing D5 aspartate racemization fixture is independent and must not satisfy the MurE mDAP/lysine requirement.
-- No finite mDAP biosynthesis/acquisition route or executable mDAP reaction chain is currently claimed. BCC182 now registers the exact DapD–DapF succinylase-pathway participants and balance regressions; this is identity closure only. L-lysine remains a supported alternative profile branch. D-alanine supply, D-Ala-D-Ala ligase route, UDP-GlcNAc synthesis flux, UDP-MurNAc route, undecaprenyl carrier cycle, and lipid-II translocation/assembly chain remain non-executable.
+- No finite mDAP biosynthesis/acquisition route or executable mDAP reaction chain is currently claimed. BCC182 registers the exact DapD–DapF succinylase-pathway participants and balance regressions; BCC183 selects DapC's retained PLP(2-) cofactor identity; BCC184 selects Zn2+ as DapE's first-profile catalytic metal identity. These are identity/profile-contract increments only. L-lysine remains a supported alternative profile branch. D-alanine supply, D-Ala-D-Ala ligase route, UDP-GlcNAc synthesis flux, UDP-MurNAc route, undecaprenyl carrier cycle, and lipid-II translocation/assembly chain remain non-executable.
 - Peptidoglycan stem composition varies among bacterial groups. Gram-positive and Gram-negative configurations differ, and some organisms have additional cross-bridge residues or modified stems.
 - No stoichiometric coefficient, kinetic constant, transporter specificity, ATP cost, or growth/maintenance rate is inferred from pathway diagrams.
 
@@ -83,4 +83,9 @@ This is not yet a selected run configuration or an executable Glm pathway. Profi
 
 For the first profile, BCC145 selects mDAP at the MurE position and the repository's selected biosynthetic branch is the succinylase route. BCC182 adds exact version-1 ChEBI identities for succinyl-CoA, the DapD keto intermediate, 2-oxoglutarate, N-succinyl-LL-DAP, LL-DAP and succinate. Existing THDPA, CoA, water, L-glutamate and mDAP identities are reused. Formula and formal-charge tests cover DapD (RHEA:17325), DapC (RHEA:11960, reverse route direction), DapE (RHEA:22608) and DapF (RHEA:15393).
 
-This does not establish finite precursor sources, enzyme machinery, DapC PLP state, DapE metal choice/occupancy, kinetics, profile source bindings, or runtime reaction transactions. The complete D6 pathway remains non-executable.
+This does not establish finite precursor sources, PLP quantity/renewal, DapE Zn2+ occupancy/pool, enzyme machinery, kinetics, profile source bindings, or runtime reaction transactions. The complete D6 pathway remains non-executable.
+
+ 
+## BCC185 — finite L-aspartate source evidence
+
+Lake Zurich freshwater measurements support approximately 2 nM average dissolved free aspartate and localized 12–18 nM peaks. This is an evidence-backed candidate range, not an adopted M1 source value. The exact molar inventory requires the production patch aqueous volume and explicit hotspot distribution. D4 source matching does not itself implement a transporter or acquisition capability. See BCC185.

@@ -1217,3 +1217,236 @@ mod dap_succinylase_identity_tests {
         ));
     }
 }
+
+
+/// Exact retained catalytic cofactor candidate for the DapC succinyl-DAP
+/// aminotransferase. The selected Rhea participant convention is PLP(2-),
+/// ChEBI:597326. Registration does not imply a pool, concentration, renewal
+/// route, or net stoichiometric consumption.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DapCCatalyticCofactorCandidate {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl DapCCatalyticCofactorCandidate {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+/// PLP(2-) is the curated active cofactor species for the DapC
+/// aminotransferase (ChEBI:597326; C8H8NO6P; charge -2).
+pub fn dap_c_plp_cofactor_candidate() -> DapCCatalyticCofactorCandidate {
+    let composition = ChemicalComposition::new(
+        "ChEBI:597326; formula=C8H8NO6P; formal_charge=-2",
+        Some(vec![
+            ElementalStoichiometricAmount::new("C", 8.0).expect("static PLP carbon formula is valid"),
+            ElementalStoichiometricAmount::new("H", 8.0).expect("static PLP hydrogen formula is valid"),
+            ElementalStoichiometricAmount::new("N", 1.0).expect("static PLP nitrogen formula is valid"),
+            ElementalStoichiometricAmount::new("O", 6.0).expect("static PLP oxygen formula is valid"),
+            ElementalStoichiometricAmount::new("P", 1.0).expect("static PLP phosphorus formula is valid"),
+        ]),
+    ).expect("static PLP chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:chebi-597326-pyridoxal-5-phosphate-2-minus")
+            .expect("static PLP material ID is valid"),
+        1,
+        "pyridoxal 5'-phosphate(2-)",
+    ).expect("static PLP material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    DapCCatalyticCofactorCandidate {
+        material,
+        chebi_id: "597326",
+        formula: "C8H8NO6P",
+        formal_charge: -2,
+    }
+}
+
+/// Extend a run-pinned catalog with the exact DapC PLP(2-) cofactor identity.
+/// This does not declare environmental or intracellular availability.
+pub fn extend_material_catalog_with_dap_c_plp_candidate(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.push(dap_c_plp_cofactor_candidate().material);
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
+#[cfg(test)]
+mod dap_c_plp_cofactor_tests {
+    use super::*;
+
+    #[test]
+    fn dapc_plp_candidate_pins_exact_rhea_chebi_identity() {
+        let candidate = dap_c_plp_cofactor_candidate();
+        assert_eq!(candidate.chebi_id(), "597326");
+        assert_eq!(candidate.formula(), "C8H8NO6P");
+        assert_eq!(candidate.formal_charge(), -2);
+        assert_eq!(
+            candidate.material().id().as_str(),
+            "material:chebi-597326-pyridoxal-5-phosphate-2-minus",
+        );
+        assert_eq!(candidate.material().version(), 1);
+        let Some(MaterialComposition::ChemicallyDefined(composition)) =
+            candidate.material().composition() else {
+                panic!("DapC PLP cofactor must have an exact chemical identity");
+            };
+        assert!(composition.identity().contains("ChEBI:597326"));
+        assert!(composition.identity().contains("formula=C8H8NO6P"));
+        assert!(composition.identity().contains("formal_charge=-2"));
+    }
+
+    #[test]
+    fn dapc_plp_catalog_extension_reuses_the_mapped_route_and_rejects_duplicates() {
+        let glm = glm_material_catalog().unwrap();
+        let lysc = extend_material_catalog_with_dap_lys_c(
+            &glm, CatalogVersionId::new("catalog:plp-test-lysc").unwrap(),
+        ).unwrap();
+        let dap = extend_material_catalog_with_dap_asd_dapa_dapb(
+            &lysc, CatalogVersionId::new("catalog:plp-test-dap").unwrap(),
+        ).unwrap();
+        let oxppp = extend_material_catalog_with_oxppp(
+            &dap, CatalogVersionId::new("catalog:plp-test-oxppp").unwrap(),
+        ).unwrap();
+        let glucose = extend_material_catalog_with_glucokinase(
+            &oxppp, CatalogVersionId::new("catalog:plp-test-glucose").unwrap(),
+        ).unwrap();
+        let meso = extend_material_catalog_with_meso_dap(
+            &glucose, CatalogVersionId::new("catalog:plp-test-meso").unwrap(),
+        ).unwrap();
+        let succinylase = extend_material_catalog_with_dap_succinylase(
+            &meso, CatalogVersionId::new("catalog:plp-test-succinylase").unwrap(),
+        ).unwrap();
+        let combined = extend_material_catalog_with_dap_c_plp_candidate(
+            &succinylase, CatalogVersionId::new("catalog:plp-test-combined").unwrap(),
+        ).unwrap();
+        assert!(combined.definitions().iter().any(|entry|
+            entry.id().as_str() == "material:chebi-597326-pyridoxal-5-phosphate-2-minus"
+        ));
+        assert_eq!(
+            combined.definitions().iter()
+                .filter(|entry| entry.id().as_str() == "material:chebi-597326-pyridoxal-5-phosphate-2-minus")
+                .count(),
+            1,
+        );
+
+        let duplicate = dap_c_plp_cofactor_candidate().material;
+        let base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:duplicate-dapc-plp").unwrap(),
+            vec![duplicate], Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_dap_c_plp_candidate(
+                &base, CatalogVersionId::new("catalog:reject-duplicate-dapc-plp").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
+}
+
+
+/// Exact retained catalytic metal candidate for the first-profile DapE
+/// desuccinylase. Zinc(2+) is selected for this profile; Co(2+) remains a
+/// supported alternative for other profiles. No occupancy or pool is implied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DapEZincCofactorCandidate {
+    material: MaterialDefinition,
+    chebi_id: &'static str,
+    formula: &'static str,
+    formal_charge: i8,
+}
+
+impl DapEZincCofactorCandidate {
+    pub fn material(&self) -> &MaterialDefinition { &self.material }
+    pub const fn chebi_id(&self) -> &'static str { self.chebi_id }
+    pub const fn formula(&self) -> &'static str { self.formula }
+    pub const fn formal_charge(&self) -> i8 { self.formal_charge }
+}
+
+/// First-profile DapE catalytic metal identity: zinc(2+), ChEBI:29105.
+pub fn dap_e_zinc_cofactor_candidate() -> DapEZincCofactorCandidate {
+    let composition = ChemicalComposition::new(
+        "ChEBI:29105; formula=Zn; formal_charge=2",
+        Some(vec![
+            ElementalStoichiometricAmount::new("Zn", 1.0)
+                .expect("static zinc elemental formula is valid"),
+        ]),
+    ).expect("static zinc chemical identity is valid");
+    let material = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:chebi-29105-zinc-2-plus")
+            .expect("static zinc material ID is valid"),
+        1,
+        "zinc(2+) ion",
+    ).expect("static zinc material definition is valid")
+        .with_composition(MaterialComposition::ChemicallyDefined(composition));
+    DapEZincCofactorCandidate {
+        material,
+        chebi_id: "29105",
+        formula: "Zn",
+        formal_charge: 2,
+    }
+}
+
+/// Extend a run-pinned catalog with the exact first-profile DapE Zn2+ identity.
+/// This does not declare metal occupancy, abundance or environmental availability.
+pub fn extend_material_catalog_with_dap_e_zinc_candidate(
+    base: &MaterialCatalog,
+    combined_version: CatalogVersionId,
+) -> Result<MaterialCatalog, MaterialCatalogError> {
+    let mut definitions = base.definitions().to_vec();
+    definitions.push(dap_e_zinc_cofactor_candidate().material);
+    MaterialCatalog::new(combined_version, definitions, base.density_properties().to_vec())
+}
+
+#[cfg(test)]
+mod dap_e_zinc_cofactor_tests {
+    use super::*;
+
+    #[test]
+    fn dape_zinc_candidate_pins_exact_chebi_identity() {
+        let candidate = dap_e_zinc_cofactor_candidate();
+        assert_eq!(candidate.chebi_id(), "29105");
+        assert_eq!(candidate.formula(), "Zn");
+        assert_eq!(candidate.formal_charge(), 2);
+        assert_eq!(
+            candidate.material().id().as_str(),
+            "material:chebi-29105-zinc-2-plus",
+        );
+        assert_eq!(candidate.material().version(), 1);
+        let Some(MaterialComposition::ChemicallyDefined(composition)) =
+            candidate.material().composition() else {
+                panic!("DapE zinc cofactor must have an exact chemical identity");
+            };
+        assert!(composition.identity().contains("ChEBI:29105"));
+        assert!(composition.identity().contains("formula=Zn"));
+        assert!(composition.identity().contains("formal_charge=2"));
+    }
+
+    #[test]
+    fn dape_zinc_catalog_extension_rejects_duplicate_exact_identity() {
+        let base = glm_material_catalog().unwrap();
+        let combined = extend_material_catalog_with_dap_e_zinc_candidate(
+            &base, CatalogVersionId::new("catalog:dape-zinc-candidate").unwrap(),
+        ).unwrap();
+        assert!(combined.definitions().iter().any(|entry|
+            entry.id().as_str() == "material:chebi-29105-zinc-2-plus"
+        ));
+        let duplicate = dap_e_zinc_cofactor_candidate().material;
+        let duplicate_base = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:duplicate-dape-zinc").unwrap(),
+            vec![duplicate], Vec::new(),
+        ).unwrap();
+        assert!(matches!(
+            extend_material_catalog_with_dap_e_zinc_candidate(
+                &duplicate_base,
+                CatalogVersionId::new("catalog:reject-duplicate-dape-zinc").unwrap(),
+            ),
+            Err(MaterialCatalogError::DuplicateDefinition { .. }),
+        ));
+    }
+}
