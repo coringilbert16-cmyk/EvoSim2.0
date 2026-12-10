@@ -4255,7 +4255,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
         AmountOfSubstanceMol::new(0.5).unwrap(),
     );
     assert_eq!(fixture.state.state_revision(), &resulting);
-    assert_eq!(fixture.state.transactions().transactions().len(), 6);
+    assert_eq!(fixture.state.transactions().transactions().len(), 3);
     assert_eq!(
         d2_request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
@@ -4579,7 +4579,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
 
     assert_eq!(fixture.state.state_revision(), &d5_revision);
     assert_eq!(d5_request.latest_outcome(), Some(OperationRequestOutcome::Committed));
-    assert_eq!(fixture.state.transactions().transactions().len(), 3);
+    assert_eq!(fixture.state.transactions().transactions().len(), 6);
     let organism = &fixture.state.runtime_state().organisms()[0];
     let ResourcePoolContents::Mixed(r2_after_d5) = organism.materials().resources()
         .pool(InternalResourceType::AminoAcidBuildingBlocks).contents() else {
