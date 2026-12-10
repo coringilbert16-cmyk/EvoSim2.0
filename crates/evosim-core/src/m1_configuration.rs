@@ -8,7 +8,7 @@ use std::fmt;
 
 use crate::{
     configuration::{
-        ConfigurationError, ConfigurationParameter, EnvironmentConfiguration,
+        ConfigurationError, ConfigurationParameter, EnvironmentConfiguration, MaterialSourceClass,
         EnvironmentConfigurationMetadata, MaterialInventoryState,
         ParameterProvenance, ParameterStatus, PatchConditionField,
         PatchConditionMetadata, PatchMaterialInventoryMetadata,
@@ -23,8 +23,7 @@ use crate::{
     material::MaterialCatalog,
     m1_world::{
         build_m1_reference_world_with_material_fields, m1_reference_aspartate_material_field,
-        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1MaterialSourceClass,
-        M1ReferenceWorldError,
+        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1ReferenceWorldError,
     },
     quantity::MaterialQuantityBasis,
 };
@@ -168,6 +167,7 @@ pub fn build_m1_reference_environment_configuration_with_material_fields(
                     material_id: material_field.material_id().clone(),
                     material_version: material_field.material_version(),
                     quantity_basis: material_field.quantity_basis(),
+                    source_class: material_field.source_class(),
                     state,
                     status,
                     provenance: provenance(
@@ -362,7 +362,7 @@ mod tests {
             atp_id.clone(),
             1,
             MaterialQuantityBasis::AmountOfSubstance,
-            M1MaterialSourceClass::FounderSeededPool,
+            MaterialSourceClass::FounderSeededPool,
             "test:synthetic-atp-field",
             "Synthetic test-only ATP inventory used to verify multiple material fields and explicit absence.",
             ParameterStatus::Derived,
