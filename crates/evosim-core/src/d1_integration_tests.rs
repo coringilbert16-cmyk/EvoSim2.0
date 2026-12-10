@@ -4701,7 +4701,7 @@ fn d4_failure_attempt(
         source_patch, &source_deficit,
     ).unwrap();
 
-    let mut operation_request = request(
+    let operation_request = request(
         &format!("request:d4-failure-{case_id}"),
         D4_GLUTAMATE_TRANSFORMATION,
         PATCH,
@@ -4747,9 +4747,6 @@ fn d4_failure_attempt(
         ORGANISM,
     );
 
-    // Keep the mutable request local to this attempt, matching the public
-    // commit API's ownership contract.
-    let _ = &mut operation_request;
     D4FailureAttempt {
         fixture,
         source_match,
