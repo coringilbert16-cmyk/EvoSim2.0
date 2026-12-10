@@ -272,3 +272,12 @@ Current evidence supports three separate levels, which must not be collapsed:
 3. **Species-specific source fields:** glucose, glutamine, glutamate and orthophosphate each still require analyte-specific quantities/speciation and a chosen spatial scenario before production fields can be populated.
 
 A source-specific synthetic M1 evidence scenario is a viable future choice if the user prefers not to bind all materials to one natural lake. Such a scenario must state its mixed-site provenance explicitly; it is not a single natural-water sample or a claim that all listed values co-occurred.
+
+
+### Glucose-specific eutrophic freshwater evidence — Stocksee
+
+Gocke, Dawson & Liebezeit (1981), *Marine Biology* 62:209–216, DOI 10.1007/BF00388184, directly measured dissolved free glucose in five aquatic biotopes. Their table reports 7.20 µg glucose-C/L for eutrophic Lake Stocksee. Converting carbon mass to glucose molarity (6 carbon atoms per glucose molecule) gives approximately **100 nM glucose**. The study also reports a microbiological (K_t + S_n) value of 1.11 µg glucose-C/L for that sample, about 15% of the chemical concentration; the authors discuss that chemically measured dissolved free glucose may include absorbed/complexed fractions that are not equivalently available to heterotrophs.
+
+This is stronger trophic-context evidence for a glucose-specific eutrophic-lake stock than Lake Au's combined dissolved-hexose measurement. It is still one historical sample, not a representative M1 profile or an M1-founder uptake law. The paper found no simple correlation between glucose concentration and trophic character across its five biotopes.
+
+At 100 nM uniformly over 721 × 1.0 nL patches, the arithmetic total would be 7.21e-14 mol. This is a candidate scenario total only; no spatial distribution or production concentration is selected. Environmental glucose stock and biologically accessible glucose remain separate quantities.
