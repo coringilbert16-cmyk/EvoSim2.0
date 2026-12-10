@@ -1,7 +1,7 @@
 # BCC194 — Materialize the approved M1 aspartate field into a finite World
 
 **Date:** 2026-12-10  
-**Status:** World-construction API merged in PR #80; exact catalog identity/version and production catalog admission remain external prerequisites; Rust and GUI CI passed.  
+**Status:** Approved initial-MVS conditions are now applied by the M1 world constructor; implementation and CI evidence tracked in the follow-on PR. Production catalog admission remains an external prerequisite.  
 **Scope:** Convert the approved BCC192 synthetic concentration assignments and BCC193 geometry into a validated engine `World` with finite patch-local inventories and explicit aqueous phase allocations.
 
 ## Approved inputs retained
@@ -26,7 +26,7 @@ The per-patch molar inventory is calculated from the field concentration and the
 
 ## Explicit catalog and environmental gates
 
-The constructor requires the caller to supply world identity, origin, boundary condition, environmental conditions, material catalog, material ID, and material version. It does not supply temperature, pH, pressure, boundary, catalog, or version defaults.
+The constructor requires the caller to supply world identity, origin, boundary condition, material catalog, material ID, and material version. The approved initial-MVS environmental conditions are applied uniformly to all 721 patches: 20 °C (293.15 K), pH 7.2, and 101.325 kPa (101325 Pa). The finite-world boundary remains explicitly supplied as `Closed` by the M1 initialization call; no catalog or material-version default is selected.
 
 The exact material definition must resolve in the supplied immutable catalog at the supplied version and carry chemically defined identity `CHEBI:29991`. No latest-version fallback is allowed. The ChEBI identity is a chemical identity gate; it does not imply uptake capability or biochemical usability.
 
@@ -47,7 +47,6 @@ Unit tests cover:
 This creates the finite environmental `World`, not a complete configured simulation run. Still open:
 - Admission of the exact L-aspartate definition/version into the actual pinned production material catalog.
 - Construction of the versioned `EnvironmentConfiguration` with complete per-patch provenance/status metadata and validation against the run-pinned catalog.
-- Explicit production environmental conditions and boundary choice.
 - Map and patch-by-patch export.
 - Other finite D6 inputs and exact transformation/coproduct ownership; no D6 reaction execution is enabled.
 - D7 assembly, D8 maintenance, renderer integration, and finite-horizon viability.
@@ -59,6 +58,10 @@ The constructor's explicit inputs make these unresolved decisions visible instea
 
 The exact ChEBI accession used by the constructor is CHEBI:29991, whose ChEBI record names the entity L-aspartate(1−), the conjugate base of L-aspartic acid: https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29991. This is an identity pin, not a claim that the model resolves all pH-dependent acid/base speciation. The constructor intentionally requires the catalog's chemically defined identity field to contain this exact accession.
 
+
+## Approved initial-MVS environmental conditions
+
+The M1 reference-world builder now applies the already-approved initial-MVS overlay uniformly to every patch: 20 °C, pH 7.2, and 101.325 kPa. This is a profile-scoped application of the existing approval, not a claim that these values are universal lake-water measurements. The world is initialized with a closed finite-world boundary.
 
 ## Merge and CI status
 
