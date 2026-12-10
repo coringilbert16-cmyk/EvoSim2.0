@@ -2,9 +2,10 @@
 //!
 //! The approved synthetic L-aspartate field is materialized as exact-version,
 //! finite patch inventories. Construction applies the approved initial-MVS
-//! temperature, pH and pressure uniformly, while requiring explicit boundary,
-//! world identity, and catalog-resolved chemical identity/version. No catalog
-//! or material-version default is selected here.
+//! temperature, pH and pressure uniformly, and enforcing the approved closed
+//! finite-world boundary. World identity and catalog-resolved chemical
+//! identity/version remain explicit; no catalog or material-version default
+//! is selected here.
 //!
 //! This creates environmental source stock only. It does not initialize a
 //! founder, authorize uptake, infer kinetics, or execute D6 chemistry.
@@ -73,10 +74,12 @@ impl std::error::Error for M1ReferenceWorldError {}
 /// Build the approved 721-patch, one-layer M1 reference world.
 ///
 /// Applies the approved initial-MVS conditions (20 °C, pH 7.2, 101.325 kPa)
-/// uniformly to every patch. The boundary remains an explicit input. The exact
-/// material ID and version must resolve in the supplied immutable catalog and
-/// its chemically defined identity must equal CHEBI:29991. No latest-version
-/// fallback occurs.
+/// uniformly to every patch. The approved `Closed` boundary is enforced by
+/// this constructor. The exact material ID and version must resolve in the
+/// supplied immutable catalog and
+/// its chemically defined identity must contain the exact CHEBI:29991 accession.
+/// Additional formula/charge descriptors are retained and accepted; no
+/// latest-version fallback occurs.
 ///
 /// Each patch receives:
 /// - one finite L-aspartate molar inventory derived from its approved nM field;
@@ -109,7 +112,13 @@ pub fn build_m1_reference_world(
         Some(MaterialComposition::Heterogeneous(_)) => Some("heterogeneous composition".into()),
         None => None,
     };
-    if chemical_identity.as_deref() != Some(M1_ASPARTATE_CHEMICAL_IDENTITY) {
+    if !chemical_identity.as_deref().is_some_and(|identity| {
+        identity
+            .split(|character: char| {
+                !character.is_ascii_alphanumeric() && character != ':' && character != '-'
+            })
+            .any(|token| token.eq_ignore_ascii_case(M1_ASPARTATE_CHEMICAL_IDENTITY))
+    }) {
         return Err(M1ReferenceWorldError::MaterialChemicalIdentityMismatch {
             material_id: aspartate_material_id.as_str().to_owned(),
             material_version: aspartate_material_version,

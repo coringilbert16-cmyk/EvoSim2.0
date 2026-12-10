@@ -229,4 +229,35 @@ mod tests {
         ).unwrap();
         assert!(configuration.validate_against_catalog(&other_catalog).is_err());
     }
+    #[test]
+    fn builds_m1_configuration_from_canonical_reference_catalog() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("test:m1-reference-catalog-v1").unwrap(),
+        ).unwrap();
+        let material_id = MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap();
+
+        let configuration = build_m1_reference_environment_configuration(
+            WorldId::new("world:m1-production-catalog-test").unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+            ConfigurationId::new("environment:m1-reference-catalog-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-reference-catalog-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            material_id,
+            1,
+            &catalog,
+        ).unwrap();
+
+        assert_eq!(configuration.initial_world().patches().len(), 721);
+        assert_eq!(configuration.catalog_version_id(), catalog.version_id());
+        configuration.validate_for_run().unwrap();
+        configuration.validate_against_catalog(&catalog).unwrap();
+        let run = crate::configuration::RunConfiguration::new(
+            RunId::new("run:m1-production-catalog-test").unwrap(),
+            1,
+            &configuration,
+        ).unwrap();
+        assert_eq!(run.catalog_version_id(), catalog.version_id());
+    }
+
 }

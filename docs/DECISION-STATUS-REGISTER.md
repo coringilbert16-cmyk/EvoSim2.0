@@ -2088,4 +2088,9 @@ The geometry/field materialization layer is therefore implemented and testable, 
 **Implementation status update:** BCC194 is merged via PR #80 at `dbd988f4b01982581372e7c0d5e572186fb24619`; exact-head CI run 48591338549 passed Rust formatting, Clippy, all workspace tests and GUI typecheck/build. No separate post-merge push run had appeared at update time. The decision remains open only for production catalog admission and complete environment/run configuration, not for the finite World-construction API.
 
 
-**M1 configuration progress (2026-12-10):** PR #83 adds a builder for a complete versioned M1 environment configuration using caller-supplied exact catalog/material pins. It attaches per-patch condition, phase-volume, and material-inventory provenance and validates run readiness plus catalog consistency. Exact production L-aspartate catalog admission/version remains open; PR #83 CI is pending. PR #82 closed-boundary enforcement is merged and CI passed.
+**M1 configuration progress (2026-12-10):** PR #83 is merged at `fe80ac1b9bced86c0f4bf1c88808685185c62417`; exact-head CI #48596543296 passed. It adds a builder for a complete versioned M1 environment configuration using caller-supplied exact catalog/material pins, with per-patch provenance and run/catalog validation. PR #82 closed-boundary enforcement is also merged and CI passed. PR #84 adds the canonical material catalog and end-to-end integration regression; its CI is pending.
+
+
+## BCC198 — M1 reference material catalog
+
+The code now exposes a canonical M1 reference material-catalog builder over the existing version-1 ChEBI identities for L-aspartate, ATP, 4-phospho-L-aspartate and ADP. Catalog revision is caller-pinned, not invented by the builder. End-to-end configuration/run-pin regression is included; CI pending. Catalog definition membership does not imply finite environmental stock or reaction execution. Remaining gates include persistent catalog revision selection, uptake authorization, ATP bootstrap and D6 execution.

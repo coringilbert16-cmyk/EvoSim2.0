@@ -2017,6 +2017,11 @@ The user approved applying the existing initial-MVS overlay to the M1 reference 
 ## M1 next integration step — 2026-12-10
 
 - **Merged:** PR #82 makes the M1 world constructor enforce the approved closed finite-world boundary; exact-head and post-merge CI passed.
-- **In review:** PR #83 builds the complete versioned M1 `EnvironmentConfiguration`, including 2,163 condition metadata records, 3,605 phase-volume metadata records, and 721 material-inventory metadata records. It validates exact catalog pins and `RunConfiguration` construction in tests. CI run #48596419384 is pending.
-- **Still a hard prerequisite:** admit an exact L-aspartate definition/version into the production material catalog. The fixture catalog in tests is not production data and is not promoted.
-- **After catalog admission:** instantiate the real M1 configuration from the production catalog, attach it to a run, then proceed to the remaining finite D6 inputs and chemistry. M1 is not yet demonstrated.
+- **Merged:** PR #83 builds the complete versioned M1 `EnvironmentConfiguration`, including 2,163 condition metadata records, 3,605 phase-volume metadata records, and 721 material-inventory metadata records. It validates exact catalog pins and `RunConfiguration` construction; exact-head CI #48596543296 passed.
+- **Implemented, pending CI:** PR #84 adds a canonical catalog builder from existing version-1 production ChEBI definitions and an end-to-end M1 configuration/run-pin regression. The catalog revision remains an explicit caller-supplied value; the runtime caller must persist and pin the selected revision.
+- **Next:** wire the canonical M1 catalog and reference configuration into the actual run/bootstrap path, then close finite D6 inputs and chemistry. M1 is not yet demonstrated.
+
+
+## BCC198 — M1 reference material catalog
+
+The code now exposes a canonical M1 reference material-catalog builder over the existing version-1 ChEBI identities for L-aspartate, ATP, 4-phospho-L-aspartate and ADP. Catalog revision is caller-pinned, not invented by the builder. End-to-end configuration/run-pin regression is included; CI pending. Catalog definition membership does not imply finite environmental stock or reaction execution. Remaining gates include persistent catalog revision selection, uptake authorization, ATP bootstrap and D6 execution.

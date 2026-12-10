@@ -21,6 +21,7 @@ pub mod founder_profile;
 pub mod identity;
 pub mod material;
 pub mod m1_initial_field;
+pub mod m1_catalog;
 pub mod m1_world;
 pub mod m1_configuration;
 pub mod organism;
