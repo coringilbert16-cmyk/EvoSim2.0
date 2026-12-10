@@ -182,3 +182,4 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 - [BCC194 — M1 reference World materialization](BALANCED-CLOSURE-CYCLE-194-M1-REFERENCE-WORLD-MATERIALIZATION.md): constructs the 721-patch engine World with exact-version finite L-aspartate stocks and explicit T0 phase allocations; production catalog/run admission remains open.
 
 - [BCC203 — first M1 condition-triggered PG repair target](./BALANCED-CLOSURE-CYCLE-203-FIRST-M1-CONDITION-TRIGGERED-PG-REPAIR-TARGET.md) — user-approved, bounded D8 repair workload; specification closure only, with D6/D7/D8 execution and quantitative demand still open.
+- [BCC204 — causal regional PG damage/repair trace audit](./BALANCED-CLOSURE-CYCLE-204-CAUSAL-REGIONAL-PG-DAMAGE-REPAIR-TRACE.md) — source audit identifying the missing typed transaction/condition link required for D8 repair planning.
