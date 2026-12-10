@@ -1514,3 +1514,45 @@ mod tests {
     }
 
 }
+
+
+#[cfg(test)]
+mod regional_structure_effect_record_tests {
+    use super::*;
+    use crate::identity::MaterialDefinitionId;
+    use crate::organism::{StructuralFunction, StructuralIntegrity};
+    use crate::quantity::AmountOfSubstanceMol;
+    use crate::transformation::{RegionalStructureMaterialChange, TransformationRegionalStructureEffect};
+
+    #[test]
+    fn regional_structure_record_preserves_exact_typed_damage_and_repair_trace() {
+        let effect = TransformationRegionalStructureEffect::new(
+            "structure:founder-pg",
+            "region:septal-1",
+            MaterialDefinitionId::new("material:pg-subunit").unwrap(),
+            7,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.125).unwrap()),
+            RegionalStructureMaterialChange::Remove,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+        ).unwrap();
+
+        let record = RegionalStructureEffectRecord::from_effect(&effect);
+        assert_eq!(record.structure_id(), "structure:founder-pg");
+        assert_eq!(record.region_id(), "region:septal-1");
+        assert_eq!(record.material_id(), "material:pg-subunit");
+        assert_eq!(record.material_version(), 7);
+        assert_eq!(
+            record.quantity(),
+            RegionalStructureQuantityRecord::AmountOfSubstanceBits(0.125_f64.to_bits()),
+        );
+        assert_eq!(record.quantity().basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(record.material_change(), RegionalStructureMaterialChange::Remove);
+        assert_eq!(record.expected_integrity(), StructuralIntegrity::Intact);
+        assert_eq!(record.expected_function(), StructuralFunction::Functional);
+        assert_eq!(record.next_integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(record.next_function(), StructuralFunction::Impaired);
+    }
+}
