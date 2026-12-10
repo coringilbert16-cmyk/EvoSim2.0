@@ -4715,7 +4715,7 @@ fn d4_failure_attempt(
     let resulting_revision = if unchanged_revision {
         basis.clone()
     } else {
-        SnapshotId::new(&format!(
+        SnapshotId::new(format!(
             "simulation:run:d1-public-entry:snapshot:d4-failure-{case_id}",
         )).unwrap()
     };
