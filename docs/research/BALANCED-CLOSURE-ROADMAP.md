@@ -562,3 +562,10 @@ PR #68 remains draft and Issue #66 remains OPEN. Remaining acceptance work: expl
 
 
 **BCC187 provenance correction — 2026-12-10:** The 2015/2020 Lake County TSS/NVSS reports cited in the initial BCC187 draft refer to Lake Zurich, Illinois, not the Swiss Lake Zurich used by BCC185. Those values are not transferable and must not be used for M1 initialization. Swiss Lake Zurich particle evidence from Pronk et al. (2006; DOI 10.2166/ws.2006.004) is qualitative (clay particles/Al-Si composition and aggregation), while Wieland et al. (2001; DOI 10.1007/PL00001347) concerns settling-particle composition/flux, not baseline suspended concentration. A 2022 whiting-event mineralogy paper found during audit concerns Lake Geneva and is excluded. No defensible Swiss Lake Zurich baseline suspended mineral concentration plus mass-fraction set is currently established; keep solid loading and phase occupancy unresolved pending directly applicable evidence or an explicit first-M1 omission decision. No phase volume or finite inventory is inferred.
+
+
+## M1 D6 finite-input gate — 2026-12-10
+
+The current [D6 finite-input budget and phase-volume audit](M1-D6-FINITE-INPUT-BUDGET-AND-PHASE-VOLUME-AUDIT.md) consolidates exact material identities and open finite-source, energy, cofactor, coproduct and phase-volume dependencies. D6 remains non-executable. BCC187's Lake County TSS/NVSS references were corrected: they concern Lake Zurich, Illinois, not the Swiss Lake Zurich used by BCC185. The Illinois values are excluded from first-profile calibration; Swiss Lake Zurich particle sources are qualitative or settling-particle evidence only. No suspended mineral mass or aqueous phase volume is inferred.
+
+**Immediate decision gate:** obtain directly applicable Swiss Lake Zurich water-column concentration/mineralogy to retain suspended mineral solids at M1 T0, or explicitly omit those solids from the initial M1 state while retaining suspended-phase capability for later inputs. Then derive per-patch aqueous volumes and close finite L-aspartate, pyruvate, succinyl-CoA, ATP/NADPH, L-glutamate, PLP and Zn2+ budgets before D6 execution. M1 remains NOT DEMONSTRATED.
