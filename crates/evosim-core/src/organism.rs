@@ -1133,7 +1133,8 @@ impl StructureState {
         self.composition = StructureComposition::Present(next_parent_entries);
         self.regional_material_allocations = Some(allocations);
         // Re-run the full partition invariant before returning the candidate.
-        let allocations = self.regional_material_allocations.take().expect("just assigned");
+        let allocations = self.regional_material_allocations.take()
+            .ok_or(StructureStateError::RegionalAccountingRequiresRegionalOperation)?;
         self.with_regional_material_allocations(allocations)
     }
 
