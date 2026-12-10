@@ -362,7 +362,7 @@ mod tests {
             atp_id.clone(),
             1,
             MaterialQuantityBasis::AmountOfSubstance,
-            MaterialSourceClass::FounderSeededPool,
+            MaterialSourceClass::EnvironmentalStock,
             "test:synthetic-atp-field",
             "Synthetic test-only ATP inventory used to verify multiple material fields and explicit absence.",
             ParameterStatus::Derived,
@@ -381,7 +381,7 @@ mod tests {
             &catalog,
         ).unwrap();
 
-        assert_eq!(atp.source_class(), MaterialSourceClass::FounderSeededPool);
+        assert_eq!(atp.source_class(), MaterialSourceClass::EnvironmentalStock);
         assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
         let atp_present = configuration.patch_material_inventory_metadata().iter()
             .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Present)
