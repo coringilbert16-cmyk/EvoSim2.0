@@ -402,4 +402,73 @@ mod tests {
         configuration.validate_against_catalog(&catalog).unwrap();
     }
 
+    #[test]
+    fn unresolved_source_is_not_zero_or_absence_and_required_unresolved_blocks_run() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("test:m1-unresolved-catalog-v1").unwrap(),
+        ).unwrap();
+        let origin = WorldOrigin::new(0.0, 0.0).unwrap();
+        let aspartate_id = MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap();
+        let aspartate = m1_reference_aspartate_material_field(
+            aspartate_id,
+            1,
+            origin,
+            &catalog,
+        ).unwrap();
+        let atp_id = MaterialDefinitionId::new("material:chebi-30616-atp").unwrap();
+        let unresolved_assignments = crate::m1_initial_field::m1_reference_aspartate_initial_field()
+            .into_iter()
+            .map(|entry| M1AqueousMaterialPatchAssignment::unresolved(entry.coordinate()))
+            .collect();
+        let optional_unresolved = M1AqueousMaterialField::new(
+            atp_id.clone(),
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            "unresolved:production-atp-source",
+            "ATP source quantity is not established in this test fixture.",
+            ParameterStatus::Derived,
+            false,
+            unresolved_assignments.clone(),
+        ).unwrap();
+
+        let configuration = build_m1_reference_environment_configuration_with_material_fields(
+            WorldId::new("world:m1-unresolved-optional-test").unwrap(),
+            origin,
+            ConfigurationId::new("environment:m1-unresolved-optional-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-unresolved-optional-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            &[aspartate.clone(), optional_unresolved],
+            &catalog,
+        ).unwrap();
+
+        let unresolved_metadata = configuration.patch_material_inventory_metadata().iter()
+            .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Unresolved)
+            .count();
+        assert_eq!(unresolved_metadata, 721);
+        assert!(configuration.initial_world().patches().iter()
+            .all(|patch| patch.material_inventories().len() == 1));
+
+        let required_unresolved = M1AqueousMaterialField::new(
+            atp_id,
+            1,
+            MaterialQuantityBasis::AmountOfSubstance,
+            "unresolved:required-production-atp-source",
+            "Required ATP source quantity remains unresolved and must block run configuration.",
+            ParameterStatus::Derived,
+            true,
+            unresolved_assignments,
+        ).unwrap();
+        assert!(build_m1_reference_environment_configuration_with_material_fields(
+            WorldId::new("world:m1-unresolved-required-test").unwrap(),
+            origin,
+            ConfigurationId::new("environment:m1-unresolved-required-test").unwrap(),
+            ConfigurationVersionId::new("environment:m1-unresolved-required-test:v1").unwrap(),
+            ModelVersionId::new("model:m1-reference:v1").unwrap(),
+            ProfileId::new("profile:m1-reference").unwrap(),
+            &[aspartate, required_unresolved],
+            &catalog,
+        ).is_err());
+    }
+
 }
