@@ -293,3 +293,20 @@ This changes the interpretation of prior candidates:
 - The 27–885 pM range is a cross-lake evidence envelope, not a eutrophic-only or M1-specific concentration. It cannot be assigned directly to the M1 founder without profile matching and transport evidence.
 
 **D6 decision:** orthophosphate source quantity remains unresolved. Do not materialize a 51.6 nM or SRP-derived field. The current chemistry catalog's phosphate identity (HPO4²⁻ form) is a chemical definition only; at pH 7.2, species distribution and transporter substrate compatibility still require explicit treatment. Environmental phosphate amount, biological availability and uptake flux remain separate.
+
+
+## Catalog scope correction — 2026-12-10
+
+PR #90 assembles the existing production chemistry definitions into a caller-versioned M1 catalog. The word "complete" must not be used for the entire D6 or peptidoglycan precursor set. The catalog currently covers the chemistry modules already represented in code: Glm, glucose phosphorylation, oxPPP, DAP common spine, the mDAP succinylase route and selected retained-cofactor identities.
+
+The following D6/PG identities remain absent from the production catalog or not profile-ready, despite candidate records in the research register:
+- PEP and the exact ionic/protonation species required by MurA;
+- UDP-GlcNAc-enolpyruvate and UDP-MurNAc with profile-compatible aqueous species;
+- L-Ala, D-Glu, D-Ala and D-Ala-D-Ala in the selected MurC–MurF reaction convention;
+- UDP-MurNAc-L-Ala, UDP-MurNAc-dipeptide, UDP-MurNAc-tripeptide and UDP-MurNAc-pentapeptide;
+- undecaprenyl phosphate/carrier, lipid I and lipid II in the selected mDAP envelope topology;
+- carrier recycling, translocation and assembly products/coproducts.
+
+The M1-PG identity register has candidate PubChem records for several of these, but parent formulas and named structures are not sufficient: exact charge/speciation, stereochemistry, formula, evidence, and reaction-balanced ionic convention must be independently pinned before runtime admission. The selected mDAP chemotype is approved; the complete PG precursor and envelope route is not.
+
+**Decision:** PR #90 closes composition of existing production identities, not BCC141 Gate 1 for all D6. The next D6 catalog increment must be source-backed MurA/B and MurC–MurF participants, with one consistent pH/speciation convention and formula/charge balance, before any reaction execution.
