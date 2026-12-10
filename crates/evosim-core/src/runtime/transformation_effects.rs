@@ -1132,9 +1132,8 @@ impl SimulationRuntimeState {
                 if entries.is_empty() {
                     return Err(RuntimeStateError::EmptyStructureComposition);
                 }
-                next_structures[structure_index] = StructureState::new(
-                    structure.id().clone(), structure.kind(), structure.definition_version(),
-                    StructureComposition::Present(entries), structure.integrity(), structure.function(),
+                next_structures[structure_index] = structure.clone().with_composition(
+                    StructureComposition::Present(entries),
                 ).map_err(|error| RuntimeStateError::OrganismState(
                     OrganismStateAggregateError::InvalidStructureState(error),
                 ))?;
@@ -1150,6 +1149,12 @@ impl SimulationRuntimeState {
                     materials.clone(), next_structure_state, organism.machinery().clone(),
                     organism.information().clone(), organism.condition().clone(),
                 )?;
+                if let Some(geometry) = organism.body_geometry() {
+                    replacement = replacement.with_body_geometry(geometry.clone(), geometry.profile_version())?;
+                }
+                if let Some(topology) = organism.compartment_topology() {
+                    replacement = replacement.with_compartment_topology(topology.clone())?;
+                }
                 if let Some(cytosol) = organism.cytosol() {
                     replacement = replacement.with_cytosol_state(cytosol.clone())?;
                 }
