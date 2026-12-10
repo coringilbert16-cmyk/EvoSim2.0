@@ -1186,6 +1186,28 @@ impl StructureState {
         Ok(candidate)
     }
 
+    /// Apply a localized condition transition after the matching material
+    /// delta has been staged on this candidate structure.
+    pub fn apply_regional_condition_transition(
+        mut self,
+        region_id: &str,
+        expected_integrity: StructuralIntegrity,
+        expected_function: StructuralFunction,
+        next_integrity: StructuralIntegrity,
+        next_function: StructuralFunction,
+    ) -> Result<Self, StructureStateError> {
+        let regions = self.surface_regions.as_mut()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        let region = regions.iter_mut().find(|region| region.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalConditionRegionNotFound)?;
+        if region.integrity() != expected_integrity || region.function() != expected_function {
+            return Err(StructureStateError::RegionalConditionBeforeStateMismatch);
+        }
+        region.integrity = next_integrity;
+        region.function = next_function;
+        Ok(self)
+    }
+
     /// Replace the parent composition while retaining localized condition.
     /// Generic whole-structure effects cannot update a regional PG partition,
     /// so they fail closed when regional accounting is attached.
