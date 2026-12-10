@@ -20,7 +20,7 @@ The engine now has the pieces needed to account for a future D4 acquisition:
 
 These are accounting and validation contracts. They do not establish that the M1 founder has a compatible transporter or can import L-aspartate at the approved environmental concentrations.
 
-## 2. Best direct candidate in the selected reference lineage: AcaP
+## 2. AcaP: direct uptake candidate in Lactococcus lactis, not a selected M1 species
 
 Trip et al. (2013) characterized AcaP (formerly YlcA) in *Lactococcus lactis*:
 - AcaP is an acidic-amino-acid transporter with experimentally demonstrated aspartate and glutamate uptake.
