@@ -23,8 +23,7 @@ use crate::{
     material::MaterialCatalog,
     m1_world::{
         build_m1_reference_world_with_material_fields, m1_reference_aspartate_material_field,
-        M1AqueousMaterialField, M1AqueousMaterialPatchAssignment,
-        M1AqueousMaterialPatchState, M1ReferenceWorldError,
+        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1ReferenceWorldError,
     },
     quantity::MaterialQuantityBasis,
 };
@@ -223,6 +222,7 @@ mod tests {
         environment::PatchCoordinate,
         identity::{CatalogVersionId, RunId},
         material::{ChemicalComposition, MaterialComposition, MaterialDefinition},
+        m1_world::M1AqueousMaterialPatchAssignment,
         quantity::{AmountOfSubstanceMol, MaterialQuantity},
     };
 
@@ -416,7 +416,7 @@ mod tests {
             &catalog,
         ).unwrap();
         let atp_id = MaterialDefinitionId::new("material:chebi-30616-atp").unwrap();
-        let unresolved_assignments = crate::m1_initial_field::m1_reference_aspartate_initial_field()
+        let unresolved_assignments: Vec<_> = crate::m1_initial_field::m1_reference_aspartate_initial_field()
             .into_iter()
             .map(|entry| M1AqueousMaterialPatchAssignment::unresolved(entry.coordinate()))
             .collect();
