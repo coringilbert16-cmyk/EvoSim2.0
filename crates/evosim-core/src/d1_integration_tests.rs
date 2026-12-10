@@ -4153,13 +4153,13 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     let definition = r6_product_conversion_definition(&profile);
     let basis = fixture.state.state_revision().clone();
     let resulting = SnapshotId::new("simulation:run:d1-public-entry:snapshot:3").unwrap();
-    let mut request = request(
+    let mut d2_request = request(
         "request:integrated-d1-d2-fermentation",
         R6_PRODUCT_CONVERSION,
         format!("{ORGANISM}/R6/{GLUCOSE}"),
         format!("{ORGANISM}/product-inventory/{LACTATE}"),
     );
-    let mut d2_execution = execution("execution:integrated-d1-d2-fermentation", &request, &basis);
+    let mut d2_execution = execution("execution:integrated-d1-d2-fermentation", &d2_request, &basis);
     let extent = AmountOfSubstanceMol::new(0.25).unwrap();
     let input_quantity = MaterialQuantity::Amount(extent);
     let output_quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap());
@@ -4175,7 +4175,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     ).unwrap();
     let mol = |value| MaterialQuantity::Amount(AmountOfSubstanceMol::new(value).unwrap());
     let proposal = TransformationProposal::new(
-        request.id().clone(),
+        d2_request.id().clone(),
         definition.id().clone(),
         definition.version(),
         basis.clone(),
@@ -4217,7 +4217,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     fixture.state.commit_r6_product_conversion(
         &proposal,
         resulting.clone(),
-        &mut request,
+        &mut d2_request,
         &mut d2_execution,
         transaction,
     ).unwrap();
@@ -4257,7 +4257,7 @@ fn integrated_d1_d5_pathway_preserves_unknown_mixed_remainders_and_atomic_histor
     assert_eq!(fixture.state.state_revision(), &resulting);
     assert_eq!(fixture.state.transactions().transactions().len(), 6);
     assert_eq!(
-        request.latest_outcome(),
+        d2_request.latest_outcome(),
         Some(crate::request::OperationRequestOutcome::Committed),
     );
 
