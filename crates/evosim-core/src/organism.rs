@@ -8,6 +8,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
+    body_geometry::{BodyGeometryError, OrganismBodyGeometry},
     d3::D3GradientEnergyReserve,
     compartment::{CompartmentTopology, CompartmentTopologyError},
     configuration::{ParameterProvenance, ParameterStatus},
@@ -2180,6 +2181,7 @@ impl OrganismConditionState {
 pub struct OrganismStateAggregate {
     organism_id: OrganismId,
     spatial_state: crate::environment::OrganismSpatialState,
+    body_geometry: Option<OrganismBodyGeometry>,
     materials: OrganismMaterialState,
     structures: OrganismStructureState,
     machinery: OrganismMachineryState,
@@ -2191,6 +2193,9 @@ pub struct OrganismStateAggregate {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OrganismStateAggregateError {
+    BodyGeometryRequiresProfileBinding,
+    BodyGeometryProfileMismatch,
+    InvalidBodyGeometry(BodyGeometryError),
     InvalidStructureState(StructureStateError),
     InvalidMachineryState(FunctionalMachineryError),
     InvalidInformationState(InformationStateError),
@@ -2205,6 +2210,9 @@ pub enum OrganismStateAggregateError {
 impl std::fmt::Display for OrganismStateAggregateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::BodyGeometryRequiresProfileBinding => f.write_str("organism body geometry requires an explicit genome/profile binding"),
+            Self::BodyGeometryProfileMismatch => f.write_str("organism body geometry profile does not match the organism's bound profile"),
+            Self::InvalidBodyGeometry(error) => write!(f, "organism body geometry is invalid: {error:?}"),
             Self::InvalidStructureState(error) => {
                 write!(f, "organism structure validation failed: {error}")
             }
@@ -2274,6 +2282,7 @@ impl OrganismStateAggregate {
         Ok(Self {
             organism_id,
             spatial_state,
+            body_geometry: None,
             materials,
             structures,
             machinery,
@@ -2290,6 +2299,28 @@ impl OrganismStateAggregate {
 
     pub fn spatial_state(&self) -> &crate::environment::OrganismSpatialState {
         &self.spatial_state
+    }
+
+    /// Profile-pinned physical body geometry. This is distinct from the explicit
+    /// environmental patch footprint and remains absent until configured.
+    pub fn body_geometry(&self) -> Option<&OrganismBodyGeometry> {
+        self.body_geometry.as_ref()
+    }
+
+    /// Attach validated physical geometry without deriving or changing patch
+    /// occupancy. The geometry's exact profile version remains pinned in state.
+    pub fn with_body_geometry(
+        mut self,
+        geometry: OrganismBodyGeometry,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let binding = self.information.profile_binding().ok_or(
+            OrganismStateAggregateError::BodyGeometryRequiresProfileBinding,
+        )?;
+        if binding.profile_id() != geometry.profile_id() {
+            return Err(OrganismStateAggregateError::BodyGeometryProfileMismatch);
+        }
+        self.body_geometry = Some(geometry);
+        Ok(self)
     }
 
     pub fn materials(&self) -> &OrganismMaterialState {
