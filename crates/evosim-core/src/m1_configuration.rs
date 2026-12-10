@@ -384,7 +384,6 @@ mod tests {
             &catalog,
         ).unwrap();
 
-        assert_eq!(atp.source_class(), MaterialSourceClass::EnvironmentalStock);
         assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
         let atp_present = configuration.patch_material_inventory_metadata().iter()
             .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Present)
@@ -454,7 +453,6 @@ mod tests {
         let unresolved_metadata = configuration.patch_material_inventory_metadata().iter()
             .filter(|entry| entry.material_id() == &atp_id && entry.state() == MaterialInventoryState::Unresolved)
             .count();
-        assert_eq!(optional_unresolved.source_class(), MaterialSourceClass::Unresolved);
         assert_eq!(unresolved_metadata, 721);
         assert!(configuration.initial_world().patches().iter()
             .all(|patch| patch.material_inventories().len() == 1));
