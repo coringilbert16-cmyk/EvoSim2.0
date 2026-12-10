@@ -1,0 +1,55 @@
+# BCC194 — Materialize the approved M1 aspartate field into a finite World
+
+**Date:** 2026-12-10  
+**Status:** World-construction API implemented; exact catalog identity/version and production catalog admission remain external prerequisites; CI pending.  
+**Scope:** Convert the approved BCC192 synthetic concentration assignments and BCC193 geometry into a validated engine `World` with finite patch-local inventories and explicit aqueous phase allocations.
+
+## Approved inputs retained
+
+- Radius-15 axial hex disk: 721 horizontal patches, one layer at T0.
+- Regular pointy-top hex geometry: 100 µm depth, 10,000 µm² area, 1.0 nL geometric capacity per patch, 107.4569931823542 µm centre spacing.
+- T0 phase convention: 1.0 nL aqueous volume per patch; zero mineral-solid, organic-particle, other-occupied, and unoccupied-non-liquid volume.
+- BCC192 synthetic L-aspartate field: 663 patches at 2 nM background and 58 patches at 15 nM across three deterministic clusters. The 15 nM value and cluster arrangement remain modeling assumptions, not measured patch-scale lake observations.
+
+## New engine API
+
+`crates/evosim-core/src/m1_world.rs` adds `build_m1_reference_world`. It constructs an actual `environment::World` using the existing engine types:
+
+- One `Patch` for each of the 721 approved axial coordinates.
+- Stable patch IDs derived from the axial coordinate.
+- One exact-version L-aspartate aggregate inventory entry per patch, stored as an absolute molar amount.
+- One aqueous `PhaseMaterialInventoryEntry` per patch, exactly reconciled with its aggregate inventory.
+- One resolved `PatchPhaseVolumes` ledger per patch, with the full geometry capacity assigned to aqueous phase and all other T0 categories explicitly zero.
+- Existing `World::new` validation checks patch identity/coordinate uniqueness, coordinate geometry, and phase-volume capacity.
+
+The per-patch molar inventory is calculated from the field concentration and the geometry's own `patch_volume()`; the implementation does not hard-code a second volume value. At BCC193 geometry this yields 2.0e-18 mol per 2 nM background patch and 1.5e-17 mol per 15 nM hotspot patch. World total is 2.196e-15 mol.
+
+## Explicit catalog and environmental gates
+
+The constructor requires the caller to supply world identity, origin, boundary condition, environmental conditions, material catalog, material ID, and material version. It does not supply temperature, pH, pressure, boundary, catalog, or version defaults.
+
+The exact material definition must resolve in the supplied immutable catalog at the supplied version and carry chemically defined identity `CHEBI:29991`. No latest-version fallback is allowed. The ChEBI identity is a chemical identity gate; it does not imply uptake capability or biochemical usability.
+
+The current test catalog is an in-memory fixture used only to validate constructor behavior. This implementation does **not** claim that a production material catalog already contains this definition/version, nor does it establish a run's catalog pin.
+
+## Validation added
+
+Unit tests cover:
+1. Exact 721-patch world construction, BCC193 area/volume, and per-patch T0 phase volumes.
+2. Exact 663/58 finite inventory allocation and 2.196e-15 mol total.
+3. Exact material-version resolution with no latest-version fallback.
+4. Rejection of a chemically mismatched catalog definition.
+5. Rejection of material version zero.
+6. Absolute molar stock accounting.
+
+## Deliberate scope boundary
+
+This creates the finite environmental `World`, not a complete configured simulation run. Still open:
+- Admission of the exact L-aspartate definition/version into the actual pinned production material catalog.
+- Construction of the versioned `EnvironmentConfiguration` with complete per-patch provenance/status metadata and validation against the run-pinned catalog.
+- Explicit production environmental conditions and boundary choice.
+- Map and patch-by-patch export.
+- Other finite D6 inputs and exact transformation/coproduct ownership; no D6 reaction execution is enabled.
+- D7 assembly, D8 maintenance, renderer integration, and finite-horizon viability.
+
+The constructor's explicit inputs make these unresolved decisions visible instead of silently choosing defaults.
