@@ -14,7 +14,7 @@ use std::fmt;
 use crate::{
     d4_source::D4AqueousSourceError,
     environment::{
-        BoundaryCondition, EnvironmentalConditions, Patch, PatchCoordinate,
+        BoundaryCondition, EnvironmentalConditions, Patch,
         PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry,
         World, WorldGeometry, WorldOrigin,
     },
@@ -46,7 +46,7 @@ pub enum M1ReferenceWorldError {
     },
     InvalidPatchIdentity(String),
     InvalidInventory(String),
-    InvalidInventoryConversion(String),
+    InvalidInventoryConversion(D4AqueousSourceError),
     InvalidPhaseAllocation(String),
     InvalidPhaseVolumes(String),
     InvalidWorld(String),
@@ -137,7 +137,7 @@ pub fn build_m1_reference_world(
         let amount = assignment
             .molar_inventory(patch_volume)
             .map_err(|error: D4AqueousSourceError| {
-                M1ReferenceWorldError::InvalidInventoryConversion(error.to_string())
+                M1ReferenceWorldError::InvalidInventoryConversion(error)
             })?;
         let quantity = MaterialQuantity::Amount(amount);
 
