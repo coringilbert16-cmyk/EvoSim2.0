@@ -22,6 +22,15 @@ The 2020 Lake Zurich monitoring report records:
 
 The 2015 Lake Zurich report gives a different period average (NVSS 0.97 mg/L), demonstrating that suspended-solid loading varies by sampling period. These values are empirical context for a freshwater reference, not universal constants and not a finalized first-profile concentration.
 
+
+## 2A. Additional Lake Zurich particle-characterization evidence
+
+A Lake Zurich nano-/microparticle study found abundant clay particles with differing Al/Si compositions; particles around 80 nm formed aggregates around 500–1,000 nm. This establishes that fine clay-like particles occur in Lake Zurich water, but does not identify all particles as kaolinite or provide a bulk mineral mass fraction suitable for the M1 initial inventory.
+
+A separate Lake Zurich sediment-trap study found that settling material varies in time and space and includes calcium carbonate, organic matter, iron/manganese oxides and silicate minerals. It explicitly studied settling fluxes below the thermocline and sediment redistribution; those trap fluxes and sediment composition are not interchangeable with a contemporaneous suspended-particle concentration in the M1 water column.
+
+Consequently, these studies support the plausibility of fine mineral particles and a multi-phase particulate environment, but they do not close the first-profile mineral mass concentration, mineralogical mass fractions, particle density or local patch distribution. The previously selected kaolinite identity remains a candidate mineral phase, not proof that all Lake Zurich clay particles are kaolinite.
+
 ## 3. What the evidence does and does not authorize
 
 The monitoring data supports a low suspended-inorganic-solids freshwater regime. It does not identify the exact mineralogical split among quartz, kaolinite, calcite or other phases in the selected source water. TSS cannot be used as mineral mass because it includes biogenic organic material; the TSS organic fraction must not be initialized as pre-existing biological detritus under EVO-MAT-002.
@@ -64,3 +73,10 @@ only if the measured concentration is explicitly defined per aqueous volume, the
 ## 6. M1 status boundary
 
 This record closes the evidence review of the organic/inorganic suspended-solids distinction. It does not close mineralogical composition, numerical solid loading, per-patch aqueous volume, finite dissolved stocks, or M1 viability. No numerical aqueous fraction or phase inventory is adopted here.
+
+## References
+
+- Lake County, 2020 Lake Zurich Summary Report, total suspended solids and non-volatile suspended solids monitoring: https://www.lakecountyil.gov/DocumentCenter/View/48977/2020-Lake-Zurich-Lake-Report-PDF
+- Lake County, 2015 Lake Zurich Summary Report, TSS/NVSS monitoring: https://www.lakecountyil.gov/DocumentCenter/View/14161/2015-Lake-Zurich-Report-PDF
+- Pronk et al. (2006), “Characterization of nano- and microparticles in Swiss waters and their role in potable water production,” Water Supply 6(1):21–29, DOI: 10.2166/ws.2006.004.
+- Wieland et al. (2001), “Composition and transport of settling particles in Lake Zurich: relative importance of vertical and lateral pathways,” Aquatic Sciences 63:123–149, DOI: 10.1007/PL00001347.
