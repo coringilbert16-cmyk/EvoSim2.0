@@ -1,7 +1,7 @@
 # M1 D6 — finite-input budget and phase-volume audit
 
 Date: 2026-12-10  
-Status: dependency inventory established; numeric finite budget and D6 execution remain blocked  
+Status: dependency inventory established; numeric finite budget and D6 execution remain blocked. Historical geometry/phase-volume assumptions below are superseded by the 2026-12-10 decision update at the end of this file.  
 Scope: first-profile mDAP succinylase route and its upstream common spine only
 
 ## Purpose
@@ -115,3 +115,39 @@ The first-profile geometry and aqueous-volume gates are now CLOSED under BCC193,
 BCC192's synthetic field is unchanged: 663 patches at 2 nM and 58 patches at 15 nM. Finite L-aspartate stock is now closed conditionally on that approved scenario: 2.0e-18 mol per background patch; 1.5e-17 mol per hotspot patch; 1.326e-15 mol background total; 8.7e-16 mol hotspot total; 2.196e-15 mol total (~1.322462111e9 molecules). The 15 nM hotspot value and coordinates remain synthetic assumptions, not measured Lake Zurich cell-scale observations.
 
 The phase-volume work remaining for M1 is not the initial T0 aqueous-volume derivation. It is runtime accounting for later introduced particles/structures/other occupied phases, plus proving their material and phase-volume effects update atomically. The remaining D6 blockers are the finite inputs and owners listed above: pyruvate, succinyl-CoA, ATP/ADP/Pi, NADPH/NADP+, glutamate, PLP, Zn2+, water/reaction participants, coproduct disposition, and exact executable capabilities. Do not execute D6 until those close.
+
+
+## Superseding M1 T0 volume and source-policy update — 2026-12-10
+
+This update supersedes the earlier BCC186 geometry, the unresolved suspended-mineral initialization step, and any statement that the initial aqueous volume is still unknown.
+
+### Approved T0 convention
+
+- Horizontal world: radius-15 axial-hex disk, 721 patches, one layer thick.
+- Uniform patch depth: 100 µm.
+- Geometric patch area: 10,000 µm².
+- Centre-to-centre spacing: 107.4569931823542 µm.
+- Geometric capacity and approved T0 aqueous volume: 1.0 nL per patch.
+- T0 suspended mineral solids: explicitly omitted by profile policy. Suspended phases remain supported for later environmental inputs.
+- Other T0 non-aqueous particle occupancy is absent under the approved initial configuration; do not infer a universal environmental absence.
+- Environmental conditions: 20 °C, pH 7.2, 101.325 kPa; closed finite-world boundary.
+
+The 663 background patches at 2 nM contain 2.0e-18 mol L-aspartate each. The 58 hotspot patches at 15 nM contain 1.5e-17 mol each. Total external L-aspartate inventory is 2.196e-15 mol. These are finite synthetic scenario stocks, not measured spatial observations.
+
+### Consequence for D6 source accounting
+
+The old recommendation to first resolve suspended-mineral loading and derive aqueous volume is superseded. The T0 aqueous volume convention is fixed for this reference scenario, so the next work is to close *accessibility and allocation*, not to reopen mineralogical calibration.
+
+L-aspartate's finite external amount is known, but the D4 uptake gate is still blocked. AcaP lacks a validated response law at 2–15 nM; GltPh is incompatible with the current profile/temperature/ion conditions; and the *Streptomyces hydrogenans* system-I lead lacks accessible numeric L-aspartate Km/Vmax and a molecular transporter identity. Therefore no L-aspartate acquisition may be committed on this evidence.
+
+The remaining D6 finite-input ledger must separately account for:
+- L-aspartate source and accessibility;
+- pyruvate and succinyl-CoA source/production;
+- glutamate source and D4/D5 allocation;
+- ATP, ADP and phosphate balances;
+- NADPH/NADP+ production and regeneration;
+- retained PLP(2−) and Zn2+ occupancy, availability and renewal;
+- water and all DapD/DapC/DapE/DapF coproducts/residuals;
+- downstream mDAP ownership and D7 handoff.
+
+No source quantity, transport law, reaction yield, ATP/NADPH coefficient or enzyme capacity is inferred by this update. D6 remains non-executable until the complete finite budget and operation evidence are closed.
