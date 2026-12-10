@@ -996,10 +996,11 @@ impl StructureState {
         for parent_entry in parent {
             let mut total: Option<MaterialQuantity> = None;
             for allocation in &allocations {
-                let entry = allocation.materials().iter().find(|entry|
+                let Some(entry) = allocation.materials().iter().find(|entry|
                     entry.material_id() == parent_entry.material_id()
-                        && entry.material_version() == parent_entry.material_version())
-                    .ok_or(StructureStateError::RegionalAccountingMaterialMismatch)?;
+                        && entry.material_version() == parent_entry.material_version()) else {
+                    continue;
+                };
                 if entry.quantity().basis() != parent_entry.quantity().basis() {
                     return Err(StructureStateError::RegionalAccountingBasisMismatch);
                 }
