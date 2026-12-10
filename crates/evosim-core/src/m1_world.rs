@@ -75,8 +75,9 @@ impl std::error::Error for M1ReferenceWorldError {}
 /// Applies the approved initial-MVS conditions (20 °C, pH 7.2, 101.325 kPa)
 /// uniformly to every patch. The boundary remains an explicit input. The exact
 /// material ID and version must resolve in the supplied immutable catalog and
-/// its chemically defined identity must equal CHEBI:29991. No latest-version
-/// fallback occurs.
+/// its chemically defined identity must contain the exact CHEBI:29991 accession.
+/// Additional formula/charge descriptors are retained and accepted; no
+/// latest-version fallback occurs.
 ///
 /// Each patch receives:
 /// - one finite L-aspartate molar inventory derived from its approved nM field;
@@ -109,7 +110,13 @@ pub fn build_m1_reference_world(
         Some(MaterialComposition::Heterogeneous(_)) => Some("heterogeneous composition".into()),
         None => None,
     };
-    if chemical_identity.as_deref() != Some(M1_ASPARTATE_CHEMICAL_IDENTITY) {
+    if !chemical_identity.as_deref().is_some_and(|identity| {
+        identity
+            .split(|character: char| {
+                !character.is_ascii_alphanumeric() && character != ':' && character != '-'
+            })
+            .any(|token| token.eq_ignore_ascii_case(M1_ASPARTATE_CHEMICAL_IDENTITY))
+    }) {
         return Err(M1ReferenceWorldError::MaterialChemicalIdentityMismatch {
             material_id: aspartate_material_id.as_str().to_owned(),
             material_version: aspartate_material_version,
