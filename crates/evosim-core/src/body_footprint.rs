@@ -18,6 +18,7 @@ pub enum BodyFootprintError {
     UnsupportedBodyShape,
     InvalidProjectionGeometry,
     EmptyCandidatePatchSet,
+    EmptyMovementPosePath,
     NoIntersectedPatch,
 }
 
@@ -27,6 +28,7 @@ impl std::fmt::Display for BodyFootprintError {
             Self::UnsupportedBodyShape => f.write_str("body shape has no environment projection implementation"),
             Self::InvalidProjectionGeometry => f.write_str("body or patch projection geometry is invalid"),
             Self::EmptyCandidatePatchSet => f.write_str("projection requires at least one candidate world patch"),
+            Self::EmptyMovementPosePath => f.write_str("movement projection requires at least one body pose"),
             Self::NoIntersectedPatch => f.write_str("body projection does not intersect any supplied world patch"),
         }
     }
@@ -88,6 +90,26 @@ pub fn project_capsule_footprint(
     }
     SpatialFootprint::new(intersected)
         .map_err(|_| BodyFootprintError::InvalidProjectionGeometry)
+}
+
+/// Project every sampled pose in a proposed movement trace, preserving sample
+/// order. The resulting footprints can be supplied to the existing
+/// `MovementProposal`; its current-footprint-first and occupancy checks remain
+/// authoritative. A caller must include the initial pose as the first sample.
+pub fn project_capsule_movement_path(
+    body: &OrganismBodyGeometry,
+    poses: &[(WorldPosition, OrganismHeading)],
+    world: WorldGeometry,
+    candidate_patches: &[PatchCoordinate],
+) -> Result<Vec<SpatialFootprint>, BodyFootprintError> {
+    if poses.is_empty() {
+        return Err(BodyFootprintError::EmptyMovementPosePath);
+    }
+    poses.iter()
+        .map(|(position, heading)| {
+            project_capsule_footprint(body, *position, *heading, world, candidate_patches)
+        })
+        .collect()
 }
 
 /// Require an explicitly stored footprint to agree with the projection for
@@ -292,6 +314,27 @@ mod tests {
         ).unwrap();
         assert_eq!(initial.patches(), &[PatchCoordinate::new(0, 0)]);
         assert_eq!(moved.patches(), &[PatchCoordinate::new(0, 1)]);
+    }
+
+    #[test]
+    fn movement_trace_projects_each_pose_in_order_for_existing_occupancy_contract() {
+        let pitch = world().center_distance().value();
+        let candidates = [
+            PatchCoordinate::new(0, 0),
+            PatchCoordinate::new(1, 0),
+            PatchCoordinate::new(0, 1),
+        ];
+        let poses = [
+            (WorldPosition::new(0.0, 0.0).unwrap(), OrganismHeading::H0),
+            (
+                WorldPosition::new(pitch / 2.0, pitch * 3.0_f64.sqrt() / 2.0).unwrap(),
+                OrganismHeading::H90,
+            ),
+        ];
+        let path = project_capsule_movement_path(&body(), &poses, world(), &candidates).unwrap();
+        assert_eq!(path.len(), 2);
+        assert_eq!(path[0].patches(), &[PatchCoordinate::new(0, 0)]);
+        assert_eq!(path[1].patches(), &[PatchCoordinate::new(0, 1)]);
     }
 
     #[test]
