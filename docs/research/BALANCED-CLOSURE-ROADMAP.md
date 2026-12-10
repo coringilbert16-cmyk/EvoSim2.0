@@ -532,3 +532,10 @@ M1 work is active again; the immediate integration target is Issue #66, not anot
 Existing proofs: D1→D2→D3 through mixed R6; D4→D5 through mixed R2. Issue #66 combines them into one founder/environment run with continuous revisions, exact ownership/material/quantity accounting, unchanged unresolved remainders/evidence, and rollback tests for insufficient stock, stale snapshots, wrong material/version/destination, ATP underflow and late commit failure. Synthetic coefficients remain software fixtures only.
 
 After Issue #66: proceed with D6 using the approved mDAP succinylase route, then D7 assembly and D8 maintenance. Issue #67 engine-backed rendering is a required M1 acceptance artifact. M1 remains NOT DEMONSTRATED pending the full biological lifecycle and finite-horizon proof. Glm runtime compatibility and population scaling remain deferred absent a concrete dependency.
+
+
+## BCC183 — Issue #66 positive-path integration verified (2026-12-10)
+
+Draft PR #68 combines the existing D1→D2→D3 mixed-R6 proof and D4→D5 mixed-R2 proof in one founder, one finite environment, one SimulationState and one continuous revision chain. The integrated regression asserts each operation's committed revision and request/execution outcome, transaction history, finite aqueous L-glutamate debit, ATP debit/balance, and final preservation of the unresolved R6/R2 remainders and their evidence. Exact head `a9eb31f3fa2cdd1dbc23ef56beaec671a2cad030` passed CI run `48442183971`: `cargo fmt`, Clippy with warnings denied, all 503 workspace tests, and GUI typecheck/build.
+
+PR #68 remains draft and Issue #66 remains OPEN. Remaining acceptance work: explicit combined-state failure/rollback cases for insufficient source, stale proposal/snapshot, wrong material version and destination, ATP underflow, and late commit failure. Each must assert no changes to affected environmental/organism owners, ATP, state revision, transaction registry, request outcome or execution history. Synthetic fixture quantities and coefficients remain test-only; no biological calibration claim is made.
