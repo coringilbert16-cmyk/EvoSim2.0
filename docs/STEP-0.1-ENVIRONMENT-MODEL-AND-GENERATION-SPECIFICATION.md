@@ -642,3 +642,10 @@ Geological/detrital and abiotic carbonate are permitted where scientifically jus
 - The recipe structures are reusable and configurable. They do not require every recipe or component to be present in every initial world.
 - Numerical values, proportions, chemical pathways, sediment dimensions, transport laws/rates and runtime implementation remain open.
 
+
+
+## BCC192 — profile-scoped synthetic initial concentration field
+
+For the approved BCC190 radius-15 one-layer reference world, the initial L-aspartate concentration field is user-approved as a synthetic scenario: 663 patches at 2 nM background and 58 patches at 15 nM in three compact clusters (20/19/19) centered at axial coordinates (-7,0), (7,0), and (0,7). The exact deterministic coordinate assignment and evidence boundary are documented in [BCC192](research/BALANCED-CLOSURE-CYCLE-192-USER-APPROVED-SYNTHETIC-L-ASPARTATE-INITIAL-FIELD.md). The 15 nM concentration and cluster arrangement are not measured Lake Zurich patch values; BCC191's 2 cm sampling interval remains a scale limitation.
+
+The Rust core module `m1_initial_field` exposes this assignment as a reproducible configuration/data contract. Conversion to absolute moles requires an explicit aqueous volume for each patch. Production World seeding, exact material catalog identity/version, environmental conditions and atomic initial-state integration remain separate implementation gates. No uptake or D6 execution is implied.
