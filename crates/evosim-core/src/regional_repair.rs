@@ -75,21 +75,10 @@ impl RegionalRepairDemand {
             // contain insertion effects and a transition away from Damaged /
             // Impaired. They are not additional damage events and must not
             // make discovery of the original causal deficit ambiguous.
-            let damage_effects = matching_region
-                .iter()
-                .filter(|effect| {
-                    effect.material_change() == RegionalStructureMaterialChange::Remove
-                        && effect.next_integrity() == StructuralIntegrity::Damaged
-                        && effect.next_function() == StructuralFunction::Impaired
-                })
-                .copied()
-                .collect::<Vec<_>>();
-            if damage_effects.is_empty() {
-                continue;
-            }
-            if damage_effects.len() != matching_region.len() {
-                return Err(RegionalRepairDemandError::NotAnEligibleDamageTransition);
-            }
+            let damage_effects = match classify_damage_effects(&matching_region)? {
+                Some(effects) => effects,
+                None => continue,
+            };
             if found.is_some() {
                 return Err(RegionalRepairDemandError::MultipleDamageTransactions);
             }
@@ -139,3 +128,74 @@ impl fmt::Display for RegionalRepairDemandError {
     }
 }
 impl std::error::Error for RegionalRepairDemandError {}
+
+
+/// Classify all effects for one structure/region within a single transaction.
+/// An insertion or condition recovery in a later transaction is not another
+/// damage event; a mixed damage/non-damage payload in one transaction fails
+/// closed because it cannot represent one unambiguous causal damage operation.
+fn classify_damage_effects<'a>(
+    matching: &[&'a RegionalStructureEffectRecord],
+) -> Result<Option<Vec<&'a RegionalStructureEffectRecord>>, RegionalRepairDemandError> {
+    let damage = matching.iter()
+        .filter(|effect| {
+            effect.material_change() == RegionalStructureMaterialChange::Remove
+                && effect.next_integrity() == StructuralIntegrity::Damaged
+                && effect.next_function() == StructuralFunction::Impaired
+        })
+        .copied()
+        .collect::<Vec<_>>();
+    if damage.is_empty() {
+        return Ok(None);
+    }
+    if damage.len() != matching.len() {
+        return Err(RegionalRepairDemandError::NotAnEligibleDamageTransition);
+    }
+    Ok(Some(damage))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        identity::MaterialDefinitionId,
+        quantity::{AmountOfSubstanceMol, MaterialQuantity},
+        transformation::TransformationRegionalStructureEffect,
+    };
+
+    fn record(change: RegionalStructureMaterialChange, next_integrity: StructuralIntegrity, next_function: StructuralFunction) -> RegionalStructureEffectRecord {
+        let effect = TransformationRegionalStructureEffect::new(
+            "structure:founder-pg",
+            "region:septal",
+            MaterialDefinitionId::new("material:pg-subunit").unwrap(),
+            4,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap()),
+            change,
+            if change == RegionalStructureMaterialChange::Remove { StructuralIntegrity::Intact } else { StructuralIntegrity::Damaged },
+            if change == RegionalStructureMaterialChange::Remove { StructuralFunction::Functional } else { StructuralFunction::Impaired },
+            next_integrity,
+            next_function,
+        ).unwrap();
+        RegionalStructureEffectRecord::from_effect(&effect)
+    }
+
+    #[test]
+    fn later_repair_insertion_is_not_misclassified_as_a_second_damage_event() {
+        let damage = record(
+            RegionalStructureMaterialChange::Remove,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+        );
+        let repair = record(
+            RegionalStructureMaterialChange::Insert,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        );
+        assert_eq!(classify_damage_effects(&[&damage]).unwrap().unwrap(), vec![&damage]);
+        assert_eq!(classify_damage_effects(&[&repair]).unwrap(), None);
+        assert_eq!(
+            classify_damage_effects(&[&damage, &repair]),
+            Err(RegionalRepairDemandError::NotAnEligibleDamageTransition),
+        );
+    }
+}
