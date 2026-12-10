@@ -10,11 +10,11 @@ BCC145 selects meso-2,6-diaminopimelate (mDAP) at the MurE diamino-acid position
 
 The first profile's existing DAP route direction is the **succinylase pathway**. It is a four-step sequence from tetrahydrodipicolinate (THDPA) to mDAP:
 1. DapD: THDPA + succinyl-CoA + water → N-succinyl-2-amino-6-oxoheptanedioate + CoA.
-2. DapC: N-succinyl-LL-DAP + 2-oxoglutarate → N-succinyl-2-amino-6-oxoheptanedioate + L-glutamate (the reaction is shown in the reverse direction from the DapD product in Rhea's transaminase convention; the route consumes the DapD keto product to form N-succinyl-LL-DAP).
+2. DapC: N-succinyl-2-amino-6-oxoheptanedioate + L-glutamate → N-succinyl-LL-DAP + 2-oxoglutarate (the route direction is the reverse of Rhea:11960's displayed equation, so it consumes the DapD keto product).
 3. DapE: N-succinyl-LL-DAP + water → LL-DAP + succinate.
 4. DapF: LL-DAP → meso-DAP.
 
-The DapC pathway description is grounded by the Rhea:11960 equation and its linked primary literature; the DapD, DapE and DapF reactions are represented by Rhea:17325, Rhea:22608 and Rhea:15393 respectively. The route order is therefore DapD → DapC → DapE → DapF, with the transaminase direction selected to consume the DapD product.
+The DapC pathway description is grounded by the Rhea:11960 equation and its linked primary literature; the DapD, DapE and DapF reactions are represented by Rhea:17325, Rhea:22608 and Rhea:15393 respectively. The route order is therefore DapD → DapC → DapE → DapF, with DapC operating in the reverse direction of the Rhea master equation.
 
 ## Production species added
 
