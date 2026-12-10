@@ -89,3 +89,7 @@ The BCC185 concentration evidence converts to the following finite per-patch amo
 - 18 nM localized peak: 1.55885×10⁻¹⁷ mol (~9.39×10⁶ molecules).
 
 These are per-patch conversions only. They do not define how many patches are background or hotspots, nor the total finite world stock. The mean and localized peaks must not be flattened into a uniform concentration. Explicit hotspot count/locations and world patch count remain necessary before total inventory seeding. See BCC188.
+
+## BCC191 follow-up — spatial-scale qualification
+
+The subsequent source-to-grid audit in [BCC191](./BALANCED-CLOSURE-CYCLE-191-L-ASPARTATE-HOTSPOT-SPATIAL-SCALE-COMPATIBILITY.md) confirms that the study's 2 cm sample spacing is 200 times the approved 100 µm M1 patch spacing. The 2 nM mean and 12–18 nM peak range remain valid evidence, but the study does not provide georeferenced per-sample L-aspartate concentrations or hotspot coordinates. Do not translate the phrase “localized peaks” into specific M1 axial cells or a hotspot count. The 40-sample peak range is from the three incorporation-experiment dates; it is not a world-wide or per-campaign spatial allocation.
