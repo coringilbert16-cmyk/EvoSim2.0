@@ -38,7 +38,15 @@ These fractions are arithmetic illustrations of the published fitted curve, not 
 
 **Disposition:** GltPh is a useful nanomolar-kinetics research reference, not an approved M1 realizer. Do not add it to the M1 profile, enable D4 uptake, or infer sodium/ATP costs from the substrate Km.
 
-## 3. Other candidates and why they do not close the gate
+## 3. Additional mesophilic lead to investigate: Streptomyces hydrogenans system I
+
+Ring et al. (1977) reported two saturable L-aspartate transport components in *Streptomyces hydrogenans* at pH 6.5. Their system I is described as high-affinity and prefers anionic L-aspartate/L-glutamate; uptake against a concentration gradient is inhibited by proton conductors. This is potentially more relevant to a mesophilic bacterial profile than hyperthermophilic GltPh and may fit the broad PMF-driven transport direction used elsewhere in M1. However, the accessible abstract does not expose the system-I aspartate Km/Vmax, the transporter gene/protein identity is not pinned, and no exact strain, 20 °C kinetics, or expression/capacity data are available. The pH optimum reported is 6.5, not the M1 pH 7.2. Treat it as a research lead only; do not infer a nanomolar Km from the term “high-affinity.”
+
+Evidence: Ring et al. (1977), *Journal of General Microbiology* 103:307–317, DOI 10.1099/00221287-103-2-307; https://pubmed.ncbi.nlm.nih.gov/23409/ and https://www.microbiologyresearch.org/content/journal/micro/10.1099/00221287-103-2-307.
+
+A separate 1983 *S. hydrogenans* study reports a high-affinity glutamate transport carrier (apparent Km 0.081 μM) and L-aspartate as a competitive inhibitor (Ki 0.164 μM). That is evidence of high-affinity interaction with aspartate, not proof that the glutamate carrier transports aspartate. It must not be used as an L-aspartate transport Km. See DOI 10.1515/znc-1983-7-820.
+
+## 4. Other candidates and why they do not close the gate
 
 | Candidate | Organism / evidence | Reported L-aspartate result | M1 assessment |
 |---|---|---|---|
@@ -48,6 +56,7 @@ These fractions are arithmetic illustrations of the published fitted curve, not 
 | AatJ/AatJQMP | *Pseudomonas putida*; binding protein and ABC uptake system | AatJ affinity constant about 1.5 μM for L-aspartate | Gram-negative periplasmic/ABC architecture and micromolar binding; not selected for M1 |
 | GltIJKL | *Escherichia coli* K-12; glutamate/aspartate ABC importer | GltI binding protein Kd 1.2 μM for aspartate in the classic binding study | Binding affinity is not a transport Km; micromolar affinity and Gram-negative periplasmic context do not close M1 |
 | DcuA | *Escherichia coli* | Km 43.3 μM | Much too low affinity; alternative dicarboxylate/nitrogen shuttle context |
+| *Streptomyces hydrogenans* system I | Mesophilic actinomycete; historical whole-cell kinetics | Described as high-affinity anionic L-aspartate uptake at pH 6.5; numerical Km/Vmax not exposed in accessible abstract | Worth retrieving/identifying, but cannot be assumed nanomolar or assigned to a molecular realizer yet |
 
 Sources:
 - AcaP: Trip et al. (2013), J Bacteriol, DOI 10.1128/JB.01948-12; https://pmc.ncbi.nlm.nih.gov/articles/PMC3553839/
@@ -59,16 +68,16 @@ Sources:
 
 Binding Kd, transport Km, and whole-cell initial-rate measurements are distinct observables. They must not be treated as interchangeable. In particular, the GltI binding-protein Kd is not an ABC transporter's measured whole-cell uptake Km.
 
-## 4. Decision
+## 5. Decision
 
 **No transporter is currently approved for M1 L-aspartate uptake.** GltPh is the strongest concentration-range lead but fails the current profile/environment compatibility gate. AcaP remains the more relevant lineage lead but lacks kinetic evidence at the M1 nM range.
 
 Keep the 2 nM / 15 nM field, 20 °C, pH 7.2 and closed-world boundary unchanged. Keep D4 acquisition disabled for this substrate. The engine may continue to calculate finite source matches and unmet demand, but the founder must not acquire L-aspartate until a profile-owned transporter capability is evidence-complete.
 
-## 5. Next evidence task
+## 6. Next evidence task
 
 The highest-value next research increment is not to tune a rate. It is to find either:
-1. a transporter already compatible with a mesophilic, mDAP-bearing prokaryotic profile and measured at 2–15 nM L-aspartate; or
+1. a transporter already compatible with a mesophilic, mDAP-bearing prokaryotic profile and measured at 2–15 nM L-aspartate (including retrieval and molecular identification of the *S. hydrogenans* system-I lead); or
 2. an experimentally characterized high-affinity transporter that can be explicitly selected as part of a revised named-founder profile, with measured activity at 20 °C and a fully specified finite sodium/PMF/ATP maintenance route.
 
 If neither exists, preserve the scientifically honest outcome: environmental L-aspartate is present but inaccessible to this founder at T0. The source inventory remains finite and visible; no artificial uptake is granted.
