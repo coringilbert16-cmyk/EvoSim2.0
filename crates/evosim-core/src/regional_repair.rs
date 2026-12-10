@@ -71,17 +71,26 @@ impl RegionalRepairDemand {
             if matching_region.is_empty() {
                 continue;
             }
+            // Later repair transactions for this same region legitimately
+            // contain insertion effects and a transition away from Damaged /
+            // Impaired. They are not additional damage events and must not
+            // make discovery of the original causal deficit ambiguous.
+            let is_damage = |effect: &&RegionalStructureEffectRecord| {
+                effect.material_change() == RegionalStructureMaterialChange::Remove
+                    && effect.next_integrity() == StructuralIntegrity::Damaged
+                    && effect.next_function() == StructuralFunction::Impaired
+            };
+            let damage_effects = matching_region.iter().filter(is_damage).copied().collect::<Vec<_>>();
+            if damage_effects.is_empty() {
+                continue;
+            }
+            if damage_effects.len() != matching_region.len() {
+                return Err(RegionalRepairDemandError::NotAnEligibleDamageTransition);
+            }
             if found.is_some() {
                 return Err(RegionalRepairDemandError::MultipleDamageTransactions);
             }
-            if matching_region.iter().any(|effect| {
-                effect.material_change() != RegionalStructureMaterialChange::Remove
-                    || effect.next_integrity() != StructuralIntegrity::Damaged
-                    || effect.next_function() != StructuralFunction::Impaired
-            }) {
-                return Err(RegionalRepairDemandError::NotAnEligibleDamageTransition);
-            }
-            found = Some((transaction, matching_region));
+            found = Some((transaction, damage_effects));
         }
 
         let (transaction, effects) = found.ok_or(RegionalRepairDemandError::NoCommittedDamage)?;
