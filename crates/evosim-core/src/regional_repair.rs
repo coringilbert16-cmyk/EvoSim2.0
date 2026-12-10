@@ -75,12 +75,15 @@ impl RegionalRepairDemand {
             // contain insertion effects and a transition away from Damaged /
             // Impaired. They are not additional damage events and must not
             // make discovery of the original causal deficit ambiguous.
-            let is_damage = |effect: &&RegionalStructureEffectRecord| {
-                effect.material_change() == RegionalStructureMaterialChange::Remove
-                    && effect.next_integrity() == StructuralIntegrity::Damaged
-                    && effect.next_function() == StructuralFunction::Impaired
-            };
-            let damage_effects = matching_region.iter().filter(|effect| is_damage(*effect)).copied().collect::<Vec<_>>();
+            let damage_effects = matching_region
+                .iter()
+                .filter(|effect| {
+                    effect.material_change() == RegionalStructureMaterialChange::Remove
+                        && effect.next_integrity() == StructuralIntegrity::Damaged
+                        && effect.next_function() == StructuralFunction::Impaired
+                })
+                .copied()
+                .collect::<Vec<_>>();
             if damage_effects.is_empty() {
                 continue;
             }
