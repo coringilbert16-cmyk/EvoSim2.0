@@ -39,6 +39,8 @@ pub enum TargetDemandParameterKind {
     PeptidoglycanSupplyRoute,
     /// Profile-owned cofactor realization for the selected DapB machinery.
     PeptidoglycanDapBCofactor,
+    /// Profile-owned retained catalytic cofactor for the DapC aminotransferase.
+    PeptidoglycanDapCCofactor,
     /// Profile-owned retained catalytic cofactor for the LysC/aspartokinase step.
     PeptidoglycanLysCCofactor,
     /// Profile-owned NADPH regeneration route required by the selected mDAP pathway.
@@ -145,6 +147,7 @@ fn role_is_valid_for_domain(
                 | TargetDemandParameterKind::PeptidoglycanChemotype
                 | TargetDemandParameterKind::PeptidoglycanSupplyRoute
                 | TargetDemandParameterKind::PeptidoglycanDapBCofactor
+                | TargetDemandParameterKind::PeptidoglycanDapCCofactor
                 | TargetDemandParameterKind::PeptidoglycanLysCCofactor
                 | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
                 | TargetDemandParameterKind::PeptidoglycanG6pEntryRoute
@@ -182,6 +185,7 @@ fn subject_is_valid_for_role(
         | TargetDemandParameterKind::PeptidoglycanChemotype
         | TargetDemandParameterKind::PeptidoglycanSupplyRoute
         | TargetDemandParameterKind::PeptidoglycanDapBCofactor
+        | TargetDemandParameterKind::PeptidoglycanDapCCofactor
         | TargetDemandParameterKind::PeptidoglycanLysCCofactor
         | TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute
         | TargetDemandParameterKind::PeptidoglycanG6pEntryRoute
@@ -227,6 +231,7 @@ fn validate_payload(
         | (TargetDemandParameterKind::PeptidoglycanChemotype, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanSupplyRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanDapBCofactor, TargetDemandValue::Descriptor(value))
+        | (TargetDemandParameterKind::PeptidoglycanDapCCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanLysCCofactor, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanNadphRegenerationRoute, TargetDemandValue::Descriptor(value))
         | (TargetDemandParameterKind::PeptidoglycanG6pEntryRoute, TargetDemandValue::Descriptor(value))
@@ -1236,6 +1241,80 @@ mod tests {
         )));
         assert_eq!(declaration.unresolved_parameters().count(), 0);
         assert!(declaration.all_declared_parameters_execution_ready());
+        assert_eq!(configured.target_demand_declaration(), Some(&declaration));
+    }
+
+    #[test]
+    fn peptidoglycan_profile_pins_plp_as_retained_dapc_catalytic_cofactor() {
+        let profile = ProfileId::new("profile:m1-mdap-succinylase").unwrap();
+        let plp = MaterialDefinitionReference::new(
+            crate::identity::MaterialDefinitionId::new(
+                "material:chebi-597326-pyridoxal-5-phosphate-2-minus",
+            ).unwrap(),
+            1,
+        ).unwrap();
+        let cofactor = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:dapc-cofactor").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::PeptidoglycanDapCCofactor,
+            None,
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::Descriptor("cofactor:plp(2-)".to_owned())),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let cofactor_material = TargetDemandParameter::new(
+            ParameterId::new("pg:mdap:dapc-cofactor-material").unwrap(),
+            TargetDemandDomain::PeptidoglycanSupport,
+            TargetDemandParameterKind::ConstituentMaterial,
+            Some("dapc-cofactor".to_owned()),
+            ParameterStatus::Approved,
+            Some(TargetDemandValue::MaterialReference(plp.clone())),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let declaration = ProfileTargetDemandDeclaration::new(
+            profile.clone(), 1, vec![cofactor.clone(), cofactor_material],
+        ).unwrap();
+        let required = vec![
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::PeptidoglycanDapCCofactor,
+                None,
+            ).unwrap(),
+            TargetDemandSlot::new(
+                TargetDemandDomain::PeptidoglycanSupport,
+                TargetDemandParameterKind::ConstituentMaterial,
+                Some("dapc-cofactor".to_owned()),
+            ).unwrap(),
+        ];
+        let configured = crate::profile::ProfileDefinition::new(
+            profile, 1, Vec::new(),
+        ).unwrap()
+            .with_required_target_demand_slots(required.clone()).unwrap()
+            .with_target_demand_declaration(declaration.clone()).unwrap();
+        let base = crate::pg_chemistry::glm_material_catalog().unwrap();
+        let catalog = crate::pg_chemistry::extend_material_catalog_with_dap_c_plp_candidate(
+            &base,
+            crate::identity::CatalogVersionId::new("catalog:m1-dapc-plp-demand").unwrap(),
+        ).unwrap();
+        declaration.validate_against_material_catalog(&catalog).unwrap();
+
+        assert!(cofactor.is_execution_ready());
+        assert_eq!(cofactor.value(), Some(&TargetDemandValue::Descriptor(
+            "cofactor:plp(2-)".to_owned(),
+        )));
+        assert_eq!(declaration.unresolved_parameters().count(), 0);
+        assert!(declaration.all_declared_parameters_execution_ready());
+        assert!(declaration.assess_completeness_against(&required)
+            .is_complete_and_execution_ready());
+        assert_eq!(
+            declaration.parameters().iter()
+                .find(|parameter| parameter.kind() == TargetDemandParameterKind::ConstituentMaterial
+                    && parameter.subject() == Some("dapc-cofactor"))
+                .unwrap().value(),
+            Some(&TargetDemandValue::MaterialReference(plp)),
+        );
         assert_eq!(configured.target_demand_declaration(), Some(&declaration));
     }
 
