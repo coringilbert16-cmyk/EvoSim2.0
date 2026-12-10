@@ -1,9 +1,9 @@
 //! Production construction of the first M1 finite reference environment.
 //!
 //! The approved synthetic L-aspartate field is materialized as exact-version,
-//! finite patch inventories. Construction requires an explicit environmental
-//! condition set, boundary condition, world identity, and catalog-resolved
-//! chemical identity/version. No temperature, pH, pressure, boundary, catalog,
+//! finite patch inventories. Construction applies the approved initial-MVS
+//! temperature, pH and pressure uniformly, while requiring explicit boundary,
+//! world identity, and catalog-resolved chemical identity/version. No catalog
 //! or material-version default is selected here.
 //!
 //! This creates environmental source stock only. It does not initialize a
@@ -72,10 +72,11 @@ impl std::error::Error for M1ReferenceWorldError {}
 
 /// Build the approved 721-patch, one-layer M1 reference world.
 ///
-/// Every environmental choice not already fixed by the M1 geometry and
-/// synthetic aspartate field is an explicit input. The exact material ID and
-/// version must resolve in the supplied immutable catalog and its chemically
-/// defined identity must equal CHEBI:29991. No latest-version fallback occurs.
+/// Applies the approved initial-MVS conditions (20 °C, pH 7.2, 101.325 kPa)
+/// uniformly to every patch. The boundary remains an explicit input. The exact
+/// material ID and version must resolve in the supplied immutable catalog and
+/// its chemically defined identity must equal CHEBI:29991. No latest-version
+/// fallback occurs.
 ///
 /// Each patch receives:
 /// - one finite L-aspartate molar inventory derived from its approved nM field;
