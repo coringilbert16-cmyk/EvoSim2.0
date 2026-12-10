@@ -167,6 +167,7 @@ pub fn build_m1_reference_environment_configuration_with_material_fields(
                     material_id: material_field.material_id().clone(),
                     material_version: material_field.material_version(),
                     quantity_basis: material_field.quantity_basis(),
+                    source_class: material_field.source_class(),
                     state,
                     status,
                     provenance: provenance(
@@ -219,6 +220,7 @@ pub fn build_m1_reference_environment_configuration_with_material_fields(
 mod tests {
     use super::*;
     use crate::{
+        configuration::MaterialSourceClass,
         environment::PatchCoordinate,
         identity::{CatalogVersionId, RunId},
         material::{ChemicalComposition, MaterialComposition, MaterialDefinition},
@@ -361,12 +363,15 @@ mod tests {
             atp_id.clone(),
             1,
             MaterialQuantityBasis::AmountOfSubstance,
+            MaterialSourceClass::EnvironmentalStock,
             "test:synthetic-atp-field",
             "Synthetic test-only ATP inventory used to verify multiple material fields and explicit absence.",
             ParameterStatus::Derived,
             false,
             atp_assignments,
         ).unwrap();
+
+        assert_eq!(atp.source_class(), MaterialSourceClass::EnvironmentalStock);
 
         let configuration = build_m1_reference_environment_configuration_with_material_fields(
             WorldId::new("world:m1-multifield-test").unwrap(),
@@ -424,12 +429,15 @@ mod tests {
             atp_id.clone(),
             1,
             MaterialQuantityBasis::AmountOfSubstance,
+            MaterialSourceClass::Unresolved,
             "unresolved:production-atp-source",
             "ATP source quantity is not established in this test fixture.",
             ParameterStatus::Derived,
             false,
             unresolved_assignments.clone(),
         ).unwrap();
+
+        assert_eq!(optional_unresolved.source_class(), MaterialSourceClass::Unresolved);
 
         let configuration = build_m1_reference_environment_configuration_with_material_fields(
             WorldId::new("world:m1-unresolved-optional-test").unwrap(),
@@ -453,6 +461,7 @@ mod tests {
             atp_id,
             1,
             MaterialQuantityBasis::AmountOfSubstance,
+            MaterialSourceClass::Unresolved,
             "unresolved:required-production-atp-source",
             "Required ATP source quantity remains unresolved and must block run configuration.",
             ParameterStatus::Derived,

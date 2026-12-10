@@ -13,7 +13,7 @@
 use std::{collections::HashSet, fmt};
 
 use crate::{
-    configuration::ParameterStatus,
+    configuration::{MaterialSourceClass, ParameterStatus},
     d4_source::D4AqueousSourceError,
     environment::{
         BoundaryCondition, EnvironmentalConditions, Patch,
@@ -124,6 +124,7 @@ pub struct M1AqueousMaterialField {
     material_id: MaterialDefinitionId,
     material_version: u32,
     quantity_basis: MaterialQuantityBasis,
+    source_class: MaterialSourceClass,
     source_reference: String,
     rationale: String,
     status: ParameterStatus,
@@ -137,6 +138,7 @@ impl M1AqueousMaterialField {
         material_id: MaterialDefinitionId,
         material_version: u32,
         quantity_basis: MaterialQuantityBasis,
+        source_class: MaterialSourceClass,
         source_reference: impl Into<String>,
         rationale: impl Into<String>,
         status: ParameterStatus,
@@ -150,6 +152,16 @@ impl M1AqueousMaterialField {
             || rationale.trim().is_empty()
             || status == ParameterStatus::Unresolved
             || assignments.len() != M1_REFERENCE_WORLD_PATCH_COUNT
+        {
+            return Err(M1ReferenceWorldError::InvalidMaterialField(
+                material_id.as_str().to_owned(),
+            ));
+        }
+
+        if source_class == MaterialSourceClass::Unresolved
+            && assignments.iter().any(|assignment| {
+                assignment.state() != M1AqueousMaterialPatchState::Unresolved
+            })
         {
             return Err(M1ReferenceWorldError::InvalidMaterialField(
                 material_id.as_str().to_owned(),
@@ -181,6 +193,7 @@ impl M1AqueousMaterialField {
             material_id,
             material_version,
             quantity_basis,
+            source_class,
             source_reference,
             rationale,
             status,
@@ -192,6 +205,7 @@ impl M1AqueousMaterialField {
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
     pub const fn quantity_basis(&self) -> MaterialQuantityBasis { self.quantity_basis }
+    pub const fn source_class(&self) -> MaterialSourceClass { self.source_class }
     pub fn source_reference(&self) -> &str { &self.source_reference }
     pub fn rationale(&self) -> &str { &self.rationale }
     pub const fn status(&self) -> ParameterStatus { self.status }
@@ -267,6 +281,7 @@ pub fn m1_reference_aspartate_material_field(
         material_id,
         material_version,
         MaterialQuantityBasis::AmountOfSubstance,
+        MaterialSourceClass::EnvironmentalStock,
         "derived:BCC192-field-and-BCC193-patch-volume",
         "Finite molar inventory derived from the approved synthetic nM field multiplied by the exact 1.0 nL geometric patch volume; hotspot concentrations remain scenario assumptions.",
         ParameterStatus::Derived,

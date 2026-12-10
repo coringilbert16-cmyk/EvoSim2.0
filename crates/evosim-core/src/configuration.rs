@@ -438,6 +438,19 @@ pub enum MaterialInventoryState {
     Unresolved,
 }
 
+/// Classification of a material's source or accounting role in a profile.
+/// This does not imply that an inventory exists or is biologically accessible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MaterialSourceClass {
+    EnvironmentalStock,
+    FounderSeededPool,
+    InternalProductionCandidate,
+    RetainedCatalyticCofactor,
+    AqueousSolvent,
+    ReactionProductOrCoproduct,
+    Unresolved,
+}
+
 /// Status and provenance for one profile-admitted patch/material inventory
 /// field. The actual quantity remains owned by the patch inventory entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -446,6 +459,7 @@ pub struct PatchMaterialInventoryMetadata {
     material_id: MaterialDefinitionId,
     material_version: u32,
     quantity_basis: MaterialQuantityBasis,
+    source_class: MaterialSourceClass,
     state: MaterialInventoryState,
     status: ParameterStatus,
     provenance: ParameterProvenance,
@@ -459,6 +473,7 @@ pub struct PatchMaterialInventoryMetadataInput {
     pub material_id: MaterialDefinitionId,
     pub material_version: u32,
     pub quantity_basis: MaterialQuantityBasis,
+    pub source_class: MaterialSourceClass,
     pub state: MaterialInventoryState,
     pub status: ParameterStatus,
     pub provenance: ParameterProvenance,
@@ -472,6 +487,7 @@ impl PatchMaterialInventoryMetadata {
             material_id,
             material_version,
             quantity_basis,
+            source_class,
             state,
             status,
             provenance,
@@ -504,6 +520,7 @@ impl PatchMaterialInventoryMetadata {
             material_id,
             material_version,
             quantity_basis,
+            source_class,
             state,
             status,
             provenance,
@@ -525,6 +542,10 @@ impl PatchMaterialInventoryMetadata {
 
     pub const fn quantity_basis(&self) -> MaterialQuantityBasis {
         self.quantity_basis
+    }
+
+    pub const fn source_class(&self) -> MaterialSourceClass {
+        self.source_class
     }
 
     pub const fn state(&self) -> MaterialInventoryState {
@@ -1426,6 +1447,7 @@ mod tests {
             material_id: MaterialDefinitionId::new(material_id).unwrap(),
             material_version,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            source_class: MaterialSourceClass::EnvironmentalStock,
             state: MaterialInventoryState::Present,
             status: ParameterStatus::Approved,
             provenance: ParameterProvenance::new(
@@ -2071,6 +2093,7 @@ mod tests {
             material_id: material.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            source_class: MaterialSourceClass::EnvironmentalStock,
             state: MaterialInventoryState::Present,
             status: ParameterStatus::Approved,
             provenance: provenance(),
@@ -2082,6 +2105,7 @@ mod tests {
             material_id: material.clone(),
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            source_class: MaterialSourceClass::EnvironmentalStock,
             state: MaterialInventoryState::ExplicitlyAbsent,
             status: ParameterStatus::Approved,
             provenance: provenance(),
@@ -2093,6 +2117,7 @@ mod tests {
             material_id: material,
             material_version: 1,
             quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+            source_class: MaterialSourceClass::Unresolved,
             state: MaterialInventoryState::Unresolved,
             status: ParameterStatus::Unresolved,
             provenance: provenance(),
@@ -2108,6 +2133,7 @@ mod tests {
                 material_id: MaterialDefinitionId::new("material:test").unwrap(),
                 material_version: 1,
                 quantity_basis: MaterialQuantityBasis::AmountOfSubstance,
+                source_class: MaterialSourceClass::Unresolved,
                 state: MaterialInventoryState::Unresolved,
                 status: ParameterStatus::Approved,
                 provenance: provenance(),
