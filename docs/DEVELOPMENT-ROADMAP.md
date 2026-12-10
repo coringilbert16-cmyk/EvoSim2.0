@@ -2007,3 +2007,8 @@ The new in-memory test fixture validates construction and rejection behavior, bu
 
 
 BCC194 implementation is merged as PR #80 at `dbd988f4b01982581372e7c0d5e572186fb24619`. Exact-head CI run 48591338549 passed formatting, Clippy, workspace tests and GUI build. Post-merge push CI has not appeared yet. Production catalog admission, versioned EnvironmentConfiguration/run integration, and explicit production condition inputs remain open.
+
+
+## M1 initial environment condition decision — 2026-12-10
+
+The user approved applying the existing initial-MVS overlay to the M1 reference world: 20 °C (293.15 K), pH 7.2 and 101.325 kPa (101325 Pa), uniformly across all 721 patches; the finite-world boundary remains closed. Implemented in `m1_world.rs` and merged via PR #81 (`9cb7438108a65ce6db83998488fc25b9eb7c6b5e`). Exact-head CI #48595135746 passed Rust formatting, Clippy, all workspace tests and GUI typecheck/build. This resolves only the M1 initial-condition selection, not a universal lake-like profile. Production L-aspartate catalog admission/version and full `EnvironmentConfiguration`/run pinning remain open. M1 remains NOT DEMONSTRATED.
