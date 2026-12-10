@@ -142,11 +142,11 @@ L-aspartate's finite external amount is known, but the D4 uptake gate is still b
 
 The remaining D6 finite-input ledger must separately account for:
 - L-aspartate source and accessibility;
-- pyruvate and succinyl-CoA source/production;
+- finite glucose source and D1 access as the upstream carbon/energy input; pyruvate and succinyl-CoA production/allocation;
 - glutamate source and D4/D5 allocation;
 - ATP, ADP and phosphate balances;
 - NADPH/NADP+ production and regeneration;
-- retained PLP(2−) and Zn2+ occupancy, availability and renewal;
+- retained LysC Mg2+, DapC PLP(2−) and DapE Zn2+ occupancy, availability and renewal;
 - water and all DapD/DapC/DapE/DapF coproducts/residuals;
 - downstream mDAP ownership and D7 handoff.
 
