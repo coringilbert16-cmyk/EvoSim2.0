@@ -2047,3 +2047,6 @@ A nanomolar-affinity lead was found: GltPh from hyperthermophilic *Pyrococcus ho
 
 
 **BCC202 — Streptomyces ion-coupling refinement:** historical follow-up studies show K+ and membrane-potential effects on *S. hydrogenans* aspartate uptake: K+/Rb+ stimulate, Na+ inhibits, and a short hyperpolarization is followed by secondary K+ influx. The literature does not establish stoichiometry or a quantitative ion/energy law. Do not model this as simple proton symport. M1 has no approved K+/Na+ gradients or maintenance route. Keep D4 disabled; retrieve the system-I aspartate Km/Vmax and identify its transporter before further implementation. See BCC201/BCC202.
+
+
+**BCC202 merged:** PR #87 records the potassium and membrane-potential evidence for *S. hydrogenans* system-I aspartate uptake. Exact-head CI #48603987972 passed. The ion-coupling law remains unresolved; do not assume simple proton symport or add an unapproved K+/Na+ gradient. Numeric system-I aspartate kinetics and molecular transporter identity are still missing. D4 remains disabled. Post-merge CI pending.
