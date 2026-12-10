@@ -213,3 +213,10 @@ At 721 × 1.0 nL, a uniform 51.6 nM field would contain approximately 3.72e-14 m
 - Orthophosphate: mean 51.6 nM with reported 0–103 nM range from the Lake Zurich limnological summary.
 
 No concentration, spatial distribution, hotspot fraction or finite source quantity is approved by this evidence screen. The Lake Zurich reference is mesotrophic; the M1 profile is described as high-productivity lake-like. A deliberate profile decision is still required before materializing these fields. Source presence, transporter compatibility and usable flux remain separate questions.
+
+
+### Additional glucose context for productive freshwater
+
+Horňák & Pernthaler (2020) summarize prior freshwater studies as commonly observing dissolved free glucose around 5–20 nM, while their Lake Zurich samples measured 4–10 nM. This makes 4–20 nM a defensible **candidate evidence envelope** across the cited freshwater observations, not an M1-selected value. DOI: https://doi.org/10.1002/lno.11360.
+
+At 1.0 nL per patch over 721 patches, a uniform 4–20 nM field would contain 2.884e-15–1.442e-14 mol glucose. The 5–50 nM range for individual free saccharides remains broader and is not glucose-specific. No field or spatial allocation is selected.
