@@ -334,13 +334,24 @@ mod tests {
         ).unwrap();
         let profile = ProfileId::new("profile:mdap-pathway-port-resolution").unwrap();
         for definition in mdap_succinylase_precursor_transformations(&profile) {
-            for port in definition.inputs().iter().chain(definition.outputs()) {
+            for port in definition.inputs() {
                 assert!(
                     material_catalog.resolve_definition(
                         port.material().material_id(),
                         port.material().material_version(),
                     ).is_some(),
-                    "unresolved material port {} in transformation {}",
+                    "unresolved input material port {} in transformation {}",
+                    port.id(),
+                    definition.id().as_str(),
+                );
+            }
+            for port in definition.outputs() {
+                assert!(
+                    material_catalog.resolve_definition(
+                        port.material().material_id(),
+                        port.material().material_version(),
+                    ).is_some(),
+                    "unresolved output material port {} in transformation {}",
                     port.id(),
                     definition.id().as_str(),
                 );
