@@ -194,6 +194,59 @@ mod tests {
     use super::*;
 
     #[test]
+    fn founder_structure_builder_uses_the_finite_baseline_and_exact_pg_partition() {
+        use crate::{
+            identity::ProfileId,
+            organism::{
+                AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+                InternalResourceType, OrganismResourceState, ResourcePoolContents,
+                ResourcePoolState, StructureArchitecture,
+            },
+            quantity::AmountOfSubstanceMol,
+        };
+
+        let pools = InternalResourceType::ALL.into_iter()
+            .map(|kind| ResourcePoolState::new(
+                kind, ResourcePoolContents::ExplicitlyAbsent,
+            ).unwrap())
+            .collect();
+        let resources = OrganismResourceState::new(
+            pools,
+            AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+        ).unwrap();
+        let materials = OrganismMaterialState::new(
+            resources,
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
+        ).unwrap();
+
+        let structures = build_m1_founder_structures(&materials).unwrap();
+        let OrganismStructureContents::Present(structures) = structures.structures() else {
+            panic!("baseline structures are explicitly present");
+        };
+        assert_eq!(structures.len(), 3);
+        assert_eq!(structures[0].architecture(), Some(StructureArchitecture::CytoplasmicMembraneBilayer));
+        assert_eq!(structures[1].architecture(), Some(StructureArchitecture::PeptidoglycanSacculusShell));
+        assert_eq!(structures[2].architecture(), Some(StructureArchitecture::MreBLikeCorticalFilamentNetwork));
+        assert_eq!(structures[1].regional_material_allocations().unwrap().len(), 1);
+        assert_eq!(
+            structures[1].regional_material_allocations().unwrap()[0].materials()[0].quantity(),
+            MaterialQuantity::Count(M1_FOUNDER_PG_REPEAT_UNIT_COUNT),
+        );
+
+        let geometry = m1_founder_body_geometry(
+            ProfileId::new("profile:m1-founder-baseline").unwrap(), 1,
+        ).unwrap();
+        assert_eq!(geometry.status(), GeometryStatus::Approved);
+        assert_eq!(geometry.surface_regions().len(), 1);
+        assert_eq!(geometry.volume_cubic_metres(), M1_FOUNDER_VOLUME_CUBIC_METRES);
+        assert!(matches!(
+            structures[1].composition(),
+            StructureComposition::Present(entries)
+                if entries[0].quantity() == MaterialQuantity::Count(M1_FOUNDER_PG_REPEAT_UNIT_COUNT)
+        ));
+    }
+
+    #[test]
     fn structural_baseline_has_finite_nonduplicated_material_owners() {
         let membrane = membrane_material_entries().unwrap();
         assert_eq!(membrane.len(), 3);
