@@ -17,3 +17,5 @@ __pycache__/
 /Cargo.lock
 
 /web/public/evosim_core.wasm
+
+/web/artifacts/
