@@ -399,3 +399,54 @@ The older MreB literature often described long cell-spanning helices. Subsequent
 The MreB-like cortical network remains the approved architecture family. The evidence does not justify a numerical failure stress for it or a shared wall/scaffold failure criterion yet. In particular, elastic modulus, bending rigidity, and shear-softening strain are not interchangeable with ultimate strength. Do not derive a failure stress from these values without a supported constitutive model and matching physical conditions.
 
 Next physical-specification work should select a disturbance/load mode first, then determine whether the same stress component is meaningfully borne by both the PG shell and cortical network. If no shared mode is supported, represent the applied event once but derive distinct local load components for each structure; do not compare unlike stresses.
+
+
+## 17. Transverse-bending disturbance and evidence-backed failure-strength contract — 2026-12-11
+
+The owner approved transverse bending as the first controlled M1 mechanical disturbance and explicitly approved estimated and inferred evidence as admissible inputs when assigning failure strengths. This changes the evidence policy: a failure strength need not be a directly measured value for the exact M1 constituent, but every estimate must remain traceable, uncertainty-bounded where evidence permits, and clearly distinguished from direct measurement.
+
+### Disturbance definition
+
+The first event is a controlled transverse bend of the capsule-shaped organism. It is one externally applied event, not a fluid-dynamics or collision simulation. The event must carry a bounded, deterministic bend intensity and affected span/region, with direction only where it changes the load path. Do not add continuous environmental abrasion or stochastic background damage.
+
+Use the same imposed bend for the PG sacculus and MreB-like cortical network, but calculate their local mechanical response independently. The two structures are coupled in the organism; they are not interchangeable materials and must not be assigned one shared resistance scalar.
+
+### Failure measure
+
+Use local bending-induced normal stress (tensile/compressive, in Pa) as the candidate common comparison measure. For each structure, derive local stress from the event and its own represented geometry, organization and elastic response. Compare that stress only with a failure strength defined for the same loading mode and physical context. If a structure's evidence supports a different failure mode, do not compare unlike measures; document the mismatch and revise the minimal event contract rather than forcing a shared scalar.
+
+A simple beam/shell approximation may be used only if its assumptions match the represented geometry and load path. It must not be treated as a universal cell mechanics solver. The analytic body capsule is not a substitute for PG wall thickness or cortical network geometry. Those supporting dimensions must be profile-pinned before a production stress calculation can run.
+
+### Admissible strength evidence and provenance
+
+A versioned constituent/structure failure-strength value may be supported by:
+
+1. **Direct:** failure stress measured for the same material/assembly and relevant hydration, temperature, orientation and loading mode.
+2. **Inferred:** a strength estimated from a related experiment or organism using an explicit, reviewable transfer model and stated adjustment assumptions.
+3. **Estimated:** a physically reasoned estimate based on multiple relevant measurements, bounded analogues or a simple constitutive model, with the derivation and uncertainty recorded.
+
+Each production value must retain: target material/assembly and version; failure mode; numerical estimate and units; uncertainty interval or an explicit reason one cannot be established; evidence class; source citation(s); organism/material state and test conditions; transfer/derivation method; assumptions and known confounders; and profile/version that selected the value. A bare point estimate or citation without a transfer rationale is insufficient. Estimated/inferred values are allowed, but must never be labelled as directly measured.
+
+When evidence supplies a range, preserve it rather than collapsing it silently. Where an operational point estimate is required, record the selected point and its selection rule alongside the interval. The first production calibration should include sensitivity checks across the supported interval so M1 viability is not an artifact of one arbitrary midpoint. No universal conservative-endpoint rule is selected here; that choice must match the intended scenario question and be explicit in the profile.
+
+### Evidence that is not itself failure strength
+
+Do not relabel elastic modulus, storage modulus, bending rigidity, turgor pressure, yield/softening strain, or whole-cell stiffness as ultimate failure stress. Such values may support an inferred strength only when an explicit mechanical model connects them to a failure criterion and the model's assumptions are stated. In particular, the published MreB contribution to whole-cell bending stiffness is evidence of load sharing, not a standalone MreB failure threshold. Likewise, PG values from dry threads, another species, or a different envelope composition require hydration/species/context transfer rather than direct adoption.
+
+### Damage boundary
+
+A structure fails locally only when its derived local bending stress exceeds its matching failure strength. The already-approved excess relation remains conceptually:
+
+\[D = k \cdot \max(0, L-R)\]
+
+Here, \(L\) and \(R\) must be the same stress measure and units. This expression is not yet a calibrated conversion to missing material. Do not debit PG mass or constituent quantity directly from stress excess. A separate dimensionally valid, evidence-backed mapping must connect overload to a finite localized material deficit before the existing atomic regional PG transaction can commit damage.
+
+### Implementation sequence
+
+1. Add a version-pinned, provenance-bearing mechanical failure-strength property contract that distinguishes direct, inferred and estimated evidence and preserves uncertainty.
+2. Define the minimal profile-pinned load-bearing geometry needed for bending stress in the PG shell and cortical network; do not invent wall thickness, filament count, pitch or scaffold dimensions.
+3. Define a deterministic transverse-bend event and derive each structure's local stress independently from the same event.
+4. Add boundary/underload/overload tests, evidence-range sensitivity tests, differential structural response tests, and deterministic replay tests.
+5. Only then select the damage-to-material-deficit mapping and connect overload to the existing regional PG transaction.
+
+No numeric production failure strength, wall thickness, internal geometry, bend magnitude, or overload-to-material coefficient is selected by this checkpoint. M1 remains **NOT DEMONSTRATED**.
