@@ -23,7 +23,7 @@ use crate::{
     organism::{
         FunctionalMachineryContents, FunctionalMachineryError,
         FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
-        InformationStateError, OrganismConditionState, OrganismInformationContents,
+        InformationIntegrity, InformationStateError, OrganismConditionContents, OrganismConditionState, OrganismInformationContents,
         OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
         OrganismStateAggregate, OrganismStateAggregateError,
     },
@@ -65,6 +65,10 @@ impl M1FounderInitialization {
 #[derive(Debug)]
 pub enum M1FounderInitializationError {
     ZeroProfileVersion,
+    AtpReserveNotPositive,
+    AcquiredMaterialStockNotPositive,
+    GenomeNotIntact,
+    FounderNotLiving,
     ProfileCatalogVersionMismatch,
     MaterialCatalogVersionMismatch,
     ProfileNotFound,
@@ -82,6 +86,10 @@ impl std::fmt::Display for M1FounderInitializationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ZeroProfileVersion => f.write_str("M1 founder requires a non-zero exact profile version"),
+            Self::AtpReserveNotPositive => f.write_str("M1 founder requires a positive authoritative ATP reserve"),
+            Self::AcquiredMaterialStockNotPositive => f.write_str("M1 founder requires positive finite acquired-material stock"),
+            Self::GenomeNotIntact => f.write_str("M1 founder heritable information must be intact"),
+            Self::FounderNotLiving => f.write_str("M1 founder must enter the world in the living state"),
             Self::ProfileCatalogVersionMismatch => f.write_str("M1 founder profile catalog does not match the pinned catalog version"),
             Self::MaterialCatalogVersionMismatch => f.write_str("M1 founder material catalog does not match the pinned catalog version"),
             Self::ProfileNotFound => f.write_str("M1 founder profile/version is absent from the pinned profile catalog"),
@@ -109,6 +117,22 @@ pub fn initialize_m1_founder_t0(
 ) -> Result<M1FounderInitialization, M1FounderInitializationError> {
     if inputs.profile_version == 0 {
         return Err(M1FounderInitializationError::ZeroProfileVersion);
+    }
+    if inputs.materials.resources().atp_reserve().amount().value() <= 0.0 {
+        return Err(M1FounderInitializationError::AtpReserveNotPositive);
+    }
+    if !inputs.materials.acquired_material().has_positive_stock() {
+        return Err(M1FounderInitializationError::AcquiredMaterialStockNotPositive);
+    }
+    if inputs.genome.integrity() != InformationIntegrity::Intact {
+        return Err(M1FounderInitializationError::GenomeNotIntact);
+    }
+    if !matches!(
+        inputs.condition.contents(),
+        OrganismConditionContents::Present(condition)
+            if condition.lifecycle() == crate::organism::OrganismLifecycleState::Living
+    ) {
+        return Err(M1FounderInitializationError::FounderNotLiving);
     }
     if profile_catalog.catalog_version() != expected_profile_catalog_version {
         return Err(M1FounderInitializationError::ProfileCatalogVersionMismatch);
