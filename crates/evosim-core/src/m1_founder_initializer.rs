@@ -21,7 +21,7 @@ use crate::{
         M1FounderBaselineBuildError,
     },
     organism::{
-        CapabilityInstanceState, FunctionalMachineryContents, FunctionalMachineryError,
+        FunctionalMachineryContents, FunctionalMachineryError,
         FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
         InformationStateError, OrganismConditionState, OrganismInformationContents,
         OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
@@ -156,6 +156,8 @@ pub fn initialize_m1_founder_t0(
     ).and_then(|machinery| machinery.with_capability_instances(inputs.capability_instances))
       .map_err(M1FounderInitializationError::Machinery)?;
 
+    let genome_id = inputs.genome.genome_id().clone();
+    let genome_version = inputs.genome.genome_version().clone();
     let genome_id = inputs.genome.genome_id().clone();
     let genome_version = inputs.genome.genome_version().clone();
     let information = OrganismInformationState::new(
