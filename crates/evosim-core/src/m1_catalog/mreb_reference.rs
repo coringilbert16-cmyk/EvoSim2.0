@@ -177,9 +177,74 @@ impl EcoliK12MrebProfileReference {
     }
 }
 
+/// Binds an MreB reference to one exact organism profile ID/version.
+/// Callers must supply the version selected by the run; this type never
+/// falls back to a latest profile version.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MrebProfileBinding {
+    profile_id: crate::identity::ProfileId,
+    profile_version: u32,
+    reference: EcoliK12MrebProfileReference,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MrebProfileBindingError {
+    ZeroProfileVersion,
+    ProfileIdentityMismatch,
+    ProfileVersionMismatch,
+}
+
+impl MrebProfileBinding {
+    pub fn new(
+        profile_id: crate::identity::ProfileId,
+        profile_version: u32,
+        reference: EcoliK12MrebProfileReference,
+    ) -> Result<Self, MrebProfileBindingError> {
+        if profile_version == 0 {
+            return Err(MrebProfileBindingError::ZeroProfileVersion);
+        }
+        Ok(Self { profile_id, profile_version, reference })
+    }
+
+    pub fn profile_id(&self) -> &crate::identity::ProfileId { &self.profile_id }
+    pub const fn profile_version(&self) -> u32 { self.profile_version }
+    pub const fn reference(&self) -> &EcoliK12MrebProfileReference { &self.reference }
+
+    /// Resolve only for the exact profile ID/version pinned by the caller.
+    pub fn resolve_exact(
+        &self,
+        profile_id: &crate::identity::ProfileId,
+        profile_version: u32,
+    ) -> Result<&EcoliK12MrebProfileReference, MrebProfileBindingError> {
+        if &self.profile_id != profile_id {
+            return Err(MrebProfileBindingError::ProfileIdentityMismatch);
+        }
+        if self.profile_version != profile_version {
+            return Err(MrebProfileBindingError::ProfileVersionMismatch);
+        }
+        Ok(&self.reference)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mreb_binding_resolves_only_exact_profile_identity_and_version() {
+        use crate::identity::ProfileId;
+        let id = ProfileId::new("profile:m1-founder").unwrap();
+        let other = ProfileId::new("profile:other").unwrap();
+        let binding = MrebProfileBinding::new(
+            id.clone(), 3, EcoliK12MrebProfileReference::slow_growth_founder_reference(),
+        ).unwrap();
+        assert!(binding.resolve_exact(&id, 3).is_ok());
+        assert_eq!(binding.resolve_exact(&other, 3), Err(MrebProfileBindingError::ProfileIdentityMismatch));
+        assert_eq!(binding.resolve_exact(&id, 2), Err(MrebProfileBindingError::ProfileVersionMismatch));
+        assert!(MrebProfileBinding::new(
+            id, 0, EcoliK12MrebProfileReference::slow_growth_founder_reference(),
+        ).is_err());
+    }
 
     #[test]
     fn approved_slow_growth_reference_keeps_total_pool_separate_from_scaffold() {
