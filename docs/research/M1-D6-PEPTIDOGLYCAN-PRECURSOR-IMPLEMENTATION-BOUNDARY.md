@@ -89,3 +89,14 @@ This does not establish finite precursor sources, PLP quantity/renewal, DapE Zn2
 ## BCC185 — finite L-aspartate source evidence
 
 Lake Zurich freshwater measurements support approximately 2 nM average dissolved free aspartate and localized 12–18 nM peaks. This is an evidence-backed candidate range, not an adopted M1 source value. The exact molar inventory requires the production patch aqueous volume and explicit hotspot distribution. D4 source matching does not itself implement a transporter or acquisition capability. See BCC185.
+
+
+## Implementation update — profile-pinned DapD–DapF definitions (2026-12-11)
+
+PR #107 adds profile-scoped typed transformation definitions for DapD, DapC, DapE and DapF, plus exact handoffs from S-THDPA through the DapD keto intermediate, N-succinyl-LL-DAP and LL-DAP to meso-DAP. DapC PLP(2-) and DapE Zn2+ are represented as retained catalytic inputs, not net-consumed substrates. The definitions use the shared Transformation Engine contracts and do not introduce a parallel chemistry executor.
+
+The DapC biosynthetic direction is keto-succinyl intermediate + L-glutamate → N-succinyl-LL-DAP + 2-oxoglutarate (Rhea 11962). The earlier BCC182 balance regression had written the reverse orientation; PR #107 corrects its formula/charge test and pins the biosynthetic direction in the pathway definition.
+
+**Verification:** PR #107 exact-head CI run [48818797362](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48818797362) passed Rust engine checks and GUI typecheck/build on commit `4cc1c72fad5ef4392f3ee071fc883fff695e8e78`.
+
+**Boundary:** This closes only the profile-pinned DapD–DapF reaction-definition slice. It does not close the LysC→Asd→DapA→DapB common spine, finite source ownership for succinyl-CoA/glutamate/NADPH/ATP/pyruvate, cofactor inventory/renewal, enzyme capability state, calibrated kinetics, runtime proposal/commit execution, MurA–MurF, or D7 lipid-II/PG assembly. D6 is not executable end-to-end and M1 remains **NOT DEMONSTRATED**.
