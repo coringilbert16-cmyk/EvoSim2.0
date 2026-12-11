@@ -3219,12 +3219,10 @@ mod tests {
 
         // Build one synthetic founder with a fully accounted PG region.
         let base = crate::runtime::tests::organism(ResourcePoolContents::ExplicitlyAbsent);
+        // The PG quantity is owned by the assembled sacculus below. Do not
+        // also place it in acquired-material inventory: that would create two
+        // owners for one finite quantity.
         let pg_entry = MaterialInventoryEntry::new(material_id.clone(), 1, quantity).unwrap();
-        let acquired = AcquiredMaterialInventory::new(AcquiredMaterialContents::Present(vec![
-            pg_entry.clone(),
-        ])).unwrap();
-        let materials = base.materials().with_acquired_material(acquired).unwrap();
-        let base = base.with_materials(materials).unwrap();
         let pg = StructureState::new(
             StructureId::new("structure:pg").unwrap(),
             StructureKind::PeptidoglycanSacculus,
