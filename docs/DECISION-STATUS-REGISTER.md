@@ -2189,3 +2189,21 @@ The M1 internal structural system is a coarse intracellular structural scaffold 
 The scaffold must have engine/profile-owned physical spatial geometry and organization. The renderer is a first-class consumer of this physical structure contract: it depicts the same engine-owned geometry and committed condition/damage state, optionally through an interior/cutaway view. It must not invent structure geometry or maintain a parallel structural simulation. The same engine-to-renderer ownership rule applies to the PG wall and localized regions.
 
 The scaffold is in organism physical space, not environmental patch space. This decision does not change the 2D patch projection, introduce footprint collision or aqueous displacement, or require general 3D mechanics. Bring renderer contract requirements forward into structure specification and derived-resistance implementation. Exact constituents, coarse topology, geometry, mechanical data and selected load path remain subject to evidence and later approval.
+
+
+### M1 regional PG transaction foundation — PR #95 merged (2026-12-11)
+
+PR #95 was refreshed against integration, reviewed at its exact nine-file Rust source/test diff, passed refreshed CI (Rust engine and GUI typecheck/build, run #48793412306), and squash-merged as `03513340bef35efaaf83a7f02b1c06b1130f63eb`. It provides typed regional material/condition effects, exact transaction evidence and commit-boundary matching, preserves regional PG allocation as the authoritative material ledger, preserves geometry through structure-state rebuild, and discovers causal regional PG repair demand from committed damage transactions.
+
+This does not approve or implement mechanical resistance values, a disturbance law, damage-to-material calibration, D6/D7/D8 repair orchestration or production damage quantities. PR #93 remains a separate open documentation-only integration task.
+
+
+## BCC205 — D6 finite-input budget checkpoint — 2026-12-10
+
+**Status:** dependency/source classes reconciled; quantitative input budget and D6 execution remain blocked.
+
+**Established:** synthetic purpose-designed M1 lake scenario; exact finite L-aspartate field; first-profile mDAP succinylase route; NADPH-dependent DapB; LysC Mg2+, DapC PLP(2−), DapE Zn2+ identity choices; positive-only T0 ATP reserve gate; D1–D5 software integration using synthetic fixtures; approved 2.0 × 0.8 µm founder capsule geometry.
+
+**Unresolved:** aspartate acquisition (D4 disabled); glucose field and production D1 realizer; sufficient T0 ATP reserve; NADPH regeneration; pyruvate and succinyl-CoA production/allocation; glutamate source and shared demand; Mg2+/PLP/Zn2+ occupancy and renewal; coproduct ownership/reuse; PG coverage/areal density/mass and causal production damage quantity. No numeric nutrient or founder pool quantities are selected.
+
+**Next gate:** Issue #94 already has profile-pinned body geometry, 2D hex-footprint projection and surface-region ID binding in Rust. Complete aggregate-level binding regressions and snapshot/restore round-trip; then define the localized production damage operation and exact material deficit. Use that demand to close the finite D6 budget and bootstrap ATP/redox pools. Do not populate speculative source fields or implement a reaction with missing finite inputs. See [BCC205](research/BALANCED-CLOSURE-CYCLE-205-D6-FINITE-INPUT-BUDGET-BOOTSTRAP-CLOSURE.md), [M1 synthetic lake profile](research/M1-SYNTHETIC-LAKE-T0-ENVIRONMENTAL-PROFILE.md), [Issue #88](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88), and [Issue #94](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/94).
