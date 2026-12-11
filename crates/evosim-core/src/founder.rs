@@ -20,7 +20,7 @@ use crate::{
         OrganismInformationContents,
         OrganismLifecycleState, OrganismStateAggregate, OrganismStructureContents,
         PeptidoglycanCarrierContents, StructuralFunction, StructuralIntegrity,
-        StructureComposition, StructureKind,
+        StructureArchitecture, StructureComposition, StructureKind,
     },
 };
 
@@ -473,7 +473,7 @@ mod tests {
         let profile_id = ProfileId::new("profile:m1").unwrap();
         let requirements = M1BaselineRequirements::new(profile_id.clone());
         assert_eq!(requirements.profile_id(), &profile_id);
-        assert_eq!(M1BaselineRequirements::required_structure_kinds().len(), 2);
+        assert_eq!(M1BaselineRequirements::required_structure_kinds().len(), 3);
         assert_eq!(M1BaselineRequirements::required_machinery_classes().len(), 12);
         assert!(!M1BaselineRequirements::required_machinery_classes().contains(
             &FunctionalMachineryClass::Fm12IonPhOsmoticHomeostasis
@@ -871,9 +871,10 @@ pub struct M1BaselineRequirements {
 }
 
 impl M1BaselineRequirements {
-    const REQUIRED_STRUCTURES: [StructureKind; 2] = [
+    const REQUIRED_STRUCTURES: [StructureKind; 3] = [
         StructureKind::CytoplasmicMembrane,
         StructureKind::PeptidoglycanSacculus,
+        StructureKind::InternalAssembly,
     ];
 
     const REQUIRED_MACHINERY: [FunctionalMachineryClass; 12] = [
@@ -925,6 +926,18 @@ impl M1BaselineRequirements {
                     });
                 } else {
                     let structure = matching[0];
+                    let expected_architecture = match required {
+                        StructureKind::CytoplasmicMembrane => Some(StructureArchitecture::CytoplasmicMembraneBilayer),
+                        StructureKind::PeptidoglycanSacculus => Some(StructureArchitecture::PeptidoglycanSacculusShell),
+                        StructureKind::InternalAssembly => Some(StructureArchitecture::MreBLikeCorticalFilamentNetwork),
+                        StructureKind::Accessory => None,
+                    };
+                    if expected_architecture.is_some_and(|expected| structure.architecture() != Some(expected)) {
+                        blockers.push(FounderRequirementBlocker::StructureArchitectureMismatch(required));
+                    }
+                    if required == StructureKind::InternalAssembly && matches!(structure.composition(), StructureComposition::Unresolved) {
+                        blockers.push(FounderRequirementBlocker::StructureCompositionUnresolved(required));
+                    }
                     if matches!(
                         structure.composition(),
                         StructureComposition::Present(_)
@@ -1038,6 +1051,8 @@ pub enum FounderRequirementBlocker {
         actual_count: usize,
     },
     StructureCompositionNotPositive(StructureKind),
+    StructureCompositionUnresolved(StructureKind),
+    StructureArchitectureMismatch(StructureKind),
     StructureNotIntactAndFunctional(StructureKind),
     PgCarrierAbsent,
     PgCarrierNotPositive,
@@ -1055,6 +1070,8 @@ impl FounderRequirementBlocker {
         match self {
             Self::StructureCardinalityMismatch { .. }
             | Self::StructureCompositionNotPositive(_)
+            | Self::StructureCompositionUnresolved(_)
+            | Self::StructureArchitectureMismatch(_)
             | Self::StructureNotIntactAndFunctional(_)
             | Self::PgCarrierAbsent
             | Self::PgCarrierNotPositive => FounderStateDomain::Structures,

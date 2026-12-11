@@ -29,6 +29,8 @@ pub enum FounderProfileError {
     RequiredCapabilityRealizerNotFunctional,
     RequiredMachineryClassMissing,
     RequiredMachineryClassNotFunctional,
+    RequiredStructureMissing,
+    RequiredStructureArchitectureMismatch,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -50,6 +52,8 @@ impl std::fmt::Display for FounderProfileError {
             Self::RequiredCapabilityRealizerNotFunctional => f.write_str("a required capability realizer is absent, impaired, or hosted by a nonfunctional structure at T0"),
             Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
             Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
+            Self::RequiredStructureMissing => f.write_str("founder is missing a structure declared by the exact profile version"),
+            Self::RequiredStructureArchitectureMismatch => f.write_str("founder structure architecture does not match the exact profile declaration"),
         }
     }
 }
@@ -132,6 +136,18 @@ pub fn validate_founder_profile(
             return Err(FounderProfileError::RequiredMachineryClassNotFunctional);
         }
     };
+    for declaration in profile.structure_declarations() {
+        let matching: Vec<_> = structures.iter()
+            .filter(|structure| structure.kind() == declaration.structure_kind())
+            .collect();
+        if matching.len() != 1 {
+            return Err(FounderProfileError::RequiredStructureMissing);
+        }
+        if matching[0].architecture() != Some(declaration.architecture()) {
+            return Err(FounderProfileError::RequiredStructureArchitectureMismatch);
+        }
+    }
+
     let realizers = match envelope.organism().machinery().contents() {
         crate::organism::FunctionalMachineryContents::Present(realizers) => realizers,
         crate::organism::FunctionalMachineryContents::Unresolved => {

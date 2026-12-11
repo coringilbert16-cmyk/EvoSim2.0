@@ -335,7 +335,7 @@ It does **not** yet supply a transferable M1 failure stress, ultimate strength, 
 
 ### Leading renderer geometry candidate
 
-For a rod/capsule-shaped founder, the simplest evidence-aligned visualization candidate is a membrane-proximal cortical network of coarse helical/circumferential filament bundles on the cytoplasmic side of the membrane, distinct from the external PG sacculus. Show its actual coarse topology and anchoring/coupling only to the extent represented in engine state. Do not fill the entire cytoplasm with decorative filaments or depict a dense molecular mesh. End-cap coverage, exact pitch, bundle count and dimensions remain unresolved.
+For a rod/capsule-shaped founder, the renderer candidate is a membrane-proximal, discontinuous cortical network of short filament segments or patches, generally biased toward circumferential orientation, distinct from the external PG sacculus. Do not depict a continuous cell-spanning helix as established fact: early long-helix observations were challenged by later cryo-electron tomography and functional-label studies, while filament length and arrangement still vary across species and conditions. Show only topology actually represented in engine state. Do not fill the cytoplasm with decorative filaments or a dense molecular mesh. Segment count, lengths, angular distribution, end-cap coverage and dimensions remain unresolved.
 
 ### Alternatives and scope
 
@@ -344,3 +344,58 @@ For a rod/capsule-shaped founder, the simplest evidence-aligned visualization ca
 - A generic MreB-like coarse scaffold is therefore the leading candidate for the approved function, but its exact inclusion and expressed structure remain subject to user approval and profile-specific evidence.
 
 **Next decision:** whether to use an MreB-like cortical filament scaffold as the M1 implementation candidate, while retaining the generic scaffold abstraction in the engine architecture so future organisms can express different internal structures. No numerical mechanical parameters are approved by this evidence review.
+
+
+## 15. MreB-like architecture approval and first engine implementation — 2026-12-11
+
+The owner approved the MreB-like cortical filament network as the concrete M1 internal-scaffold implementation candidate, while retaining the generic `InternalAssembly` structure kind for future organisms.
+
+The first implementation adds:
+- `StructureArchitecture` to the engine-owned organism model, with compatible coarse forms for the cytoplasmic membrane bilayer, PG sacculus shell, and MreB-like cortical filament network.
+- A separate optional architecture field on `StructureState`; material composition remains a distinct owner/accounting concern.
+- Exact-profile-version `ProfileStructureDeclaration` records and validation against the founder's actual structure instances.
+- M1 founder requirements for exactly one membrane, PG sacculus and internal assembly, with the expected architecture for each. The MreB-like internal assembly must have resolved, positive composition before the M1 structural readiness gate can pass.
+- Tests for compatible/incompatible architecture assignment and duplicate/incompatible profile declarations.
+
+The MreB-like architecture is a coarse spatial/topological contract: membrane-proximal cortical filament network. It is not a species-specific MreB protein assertion and does not set filament count, pitch, diameter, concentration, mass, or mechanical properties. The internal assembly's composition remains unresolved until a profile-specific constituent material identity/version and quantity are established. This is intentional; no placeholder protein material or invented amount is introduced.
+
+The architecture values are now owned by Rust structure state and profile declarations, so a future renderer can display the same engine-selected form. The renderer bridge and actual biological visualization are not implemented by this change. It must consume committed engine state and derive its drawing from the declared architecture plus profile-pinned body geometry; it must not invent biological geometry or state.
+
+### Remaining gates
+
+1. Add the approved M1 architecture declarations to the actual M1 profile/founder construction path when that production initializer exists. The audit found no production M1 founder initializer to modify yet.
+2. Resolve the actual MreB-like constituent material identity/version and its finite T0 quantity from profile evidence.
+3. Specify any metric filament geometry needed by the selected M1 load mode; do not infer pitch/count/diameter from the architecture label.
+4. Define sourced mechanical properties for PG constituents and scaffold constituents, select one shared stress/failure mode, and derive independent structure resistance from composition, geometry and organization.
+5. Implement the controlled mechanical event, calibrated damage-to-material deficit, regional PG commit and D6/D7/D8 repair.
+6. Extend the engine snapshot/event boundary and biological renderer to display the wall and internal scaffold from committed Rust state.
+
+M1 remains **NOT DEMONSTRATED**. This implementation establishes architecture identity and profile binding, not physical mechanical resistance or a production founder.
+
+
+## 16. MreB topology and mechanics evidence refinement — 2026-12-11
+
+A second literature pass refines the renderer geometry and mechanical calibration boundary.
+
+### In-vivo topology: do not assume a continuous helix
+
+The older MreB literature often described long cell-spanning helices. Subsequent work challenged that depiction:
+- A 2011 cryo-electron tomography study reported no long (>80 nm) helical filaments encircling the examined rod-shaped bacteria and argued that fluorescently observed helices could reflect bundles/artifacts. https://pmc.ncbi.nlm.nih.gov/articles/PMC3093302/
+- A 2015 review summarizes evidence for short, disconnected, membrane-associated filaments, often moving circumferentially; filament lengths and whether structures appear as patches or longer filaments remain variable/controversial. https://pmc.ncbi.nlm.nih.gov/articles/PMC4498058/
+- A 2013 super-resolution study reported variable-length MreB filaments beneath the membrane, with structures up to 3.4 µm in *B. subtilis* and at least 1.4 µm in *E. coli*, moving on tracks with variable angles. Those values are species- and method-specific and are not M1 geometry. https://pmc.ncbi.nlm.nih.gov/articles/PMC3727927/
+
+**Renderer consequence:** keep the approved MreB-like architecture as a discontinuous membrane-proximal cortical filament network. Do not encode a mandatory continuous helix, fixed pitch, uniform circumferential ring, or fixed filament length. The existing enum deliberately names only the architectural family; later geometry must be explicit engine/profile data.
+
+### Mechanical evidence and limits
+
+- Esue et al. (2006) measured *Thermotoga maritima* MreB filament arrays in vitro. At 24 µM protein, the reported elastic storage modulus was about 22–24 dyn/cm² (about 2.2–2.4 Pa); networks softened around 2–3% shear strain. Assembly experiments used high temperature and nucleotide-rich buffer. This is useful evidence that MreB assembly/organization affects network mechanics, but it is not an in-vivo failure stress or transferable M1 strength value. https://pmc.ncbi.nlm.nih.gov/articles/PMC1347329/
+- Wang et al. (2010) measured live *E. coli* whole-cell bending rigidity and found MreB contributes nearly as much to cell stiffness as PG, with rigid coupling to the wall. This supports separate-but-coupled structural contributions, not a standalone MreB failure threshold. https://pmc.ncbi.nlm.nih.gov/articles/PMC2889055/
+- Deng et al. (2011) reported *E. coli* cell-wall elastic moduli of 23±8 MPa axial and 49±20 MPa circumferential in intact cells, plus turgor pressure of 29±3 kPa. These are elastic moduli and turgor measurements, not PG ultimate strength. https://pubmed.ncbi.nlm.nih.gov/22107320/
+- Bacterial-thread measurements on *B. subtilis* reported wet PG tensile strength around 3 MPa and dry strength around 300 MPa, demonstrating strong hydration dependence. The setup, organism and material state differ from the M1 founder; these values are not adopted. https://pubmed.ncbi.nlm.nih.gov/2518734/
+- For *E. coli*, the outer membrane has also been shown to make a major contribution to envelope stiffness/strength. Whole-cell values from that organism cannot be assigned to PG and MreB alone. https://www.nature.com/articles/s41586-018-0344-3
+
+### Current decision status
+
+The MreB-like cortical network remains the approved architecture family. The evidence does not justify a numerical failure stress for it or a shared wall/scaffold failure criterion yet. In particular, elastic modulus, bending rigidity, and shear-softening strain are not interchangeable with ultimate strength. Do not derive a failure stress from these values without a supported constitutive model and matching physical conditions.
+
+Next physical-specification work should select a disturbance/load mode first, then determine whether the same stress component is meaningfully borne by both the PG shell and cortical network. If no shared mode is supported, represent the applied event once but derive distinct local load components for each structure; do not compare unlike stresses.

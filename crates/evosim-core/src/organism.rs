@@ -754,6 +754,30 @@ pub enum StructureKind {
     Accessory,
 }
 
+/// Profile-selected physical architecture for one organism-owned structure.
+///
+/// These are coarse spatial/topological forms, not molecular simulations.
+/// The MreB-like form represents a membrane-proximal cortical filament network;
+/// it does not imply a species-specific protein identity, filament dimensions,
+/// abundance, pitch, or mechanical property values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StructureArchitecture {
+    CytoplasmicMembraneBilayer,
+    PeptidoglycanSacculusShell,
+    MreBLikeCorticalFilamentNetwork,
+}
+
+impl StructureArchitecture {
+    pub const fn compatible_with(self, kind: StructureKind) -> bool {
+        matches!(
+            (self, kind),
+            (Self::CytoplasmicMembraneBilayer, StructureKind::CytoplasmicMembrane)
+                | (Self::PeptidoglycanSacculusShell, StructureKind::PeptidoglycanSacculus)
+                | (Self::MreBLikeCorticalFilamentNetwork, StructureKind::InternalAssembly)
+        )
+    }
+}
+
 /// Accounted material incorporated into one structure. An unresolved
 /// composition is explicit and blocks any operation that requires its
 /// constituent vector.
@@ -810,6 +834,7 @@ pub enum StructureStateError {
     EmptyPresentComposition,
     EmptyPresentStructureSet,
     InvalidStructureDefinitionVersion,
+    StructureArchitectureKindMismatch,
     DuplicateStructureId,
     DuplicateStructureMaterial,
     DuplicateMaterialOwnership,
@@ -848,6 +873,9 @@ impl std::fmt::Display for StructureStateError {
             }
             Self::InvalidStructureDefinitionVersion => {
                 f.write_str("structure definition version must be greater than zero")
+            }
+            Self::StructureArchitectureKindMismatch => {
+                f.write_str("structure architecture is incompatible with its structure kind")
             }
             Self::DuplicateStructureId => {
                 f.write_str("organism structure state contains a duplicate structure ID")
@@ -926,15 +954,16 @@ impl StructureRegionMaterialAllocation {
     pub fn materials(&self) -> &[MaterialInventoryEntry] { &self.materials }
 }
 
-/// One aggregate structure. Geometry, permeability, mechanical calibration and
-/// numeric capacity are intentionally absent until an enabled operation
-/// requires a supported representation.
+/// One aggregate structure. Coarse architecture identity is explicit, while
+/// metric geometry, permeability, mechanical calibration and numeric capacity
+/// remain absent until an enabled operation requires a supported representation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StructureState {
     id: StructureId,
     kind: StructureKind,
     definition_version: u32,
     composition: StructureComposition,
+    architecture: Option<StructureArchitecture>,
     integrity: StructuralIntegrity,
     function: StructuralFunction,
     surface_regions: Option<Vec<StructureSurfaceRegionState>>,
@@ -971,11 +1000,25 @@ impl StructureState {
             kind,
             definition_version,
             composition,
+            architecture: None,
             integrity,
             function,
             surface_regions: None,
             regional_material_allocations: None,
         })
+    }
+
+    /// Attach the exact profile-selected coarse spatial architecture.
+    /// Composition remains a separate material-accounting concern.
+    pub fn with_architecture(
+        mut self,
+        architecture: StructureArchitecture,
+    ) -> Result<Self, StructureStateError> {
+        if !architecture.compatible_with(self.kind) {
+            return Err(StructureStateError::StructureArchitectureKindMismatch);
+        }
+        self.architecture = Some(architecture);
+        Ok(self)
     }
 
     /// Attach localized condition state for profile-defined surface regions.
@@ -1246,6 +1289,10 @@ impl StructureState {
 
     pub fn composition(&self) -> &StructureComposition {
         &self.composition
+    }
+
+    pub const fn architecture(&self) -> Option<StructureArchitecture> {
+        self.architecture
     }
 
     pub const fn integrity(&self) -> StructuralIntegrity {
@@ -3179,5 +3226,49 @@ mod regional_structure_effect_tests {
         assert_eq!(result.unwrap_err(), StructureStateError::RegionalConditionBeforeStateMismatch);
         assert_eq!(original.composition(), &StructureComposition::Present(vec![entry(10.0)]));
         assert_eq!(original.surface_regions().unwrap()[0].integrity(), StructuralIntegrity::Damaged);
+    }
+}
+
+
+#[cfg(test)]
+mod structure_architecture_tests {
+    use super::*;
+    use crate::identity::StructureId;
+
+    #[test]
+    fn internal_assembly_accepts_mreb_like_cortical_architecture() {
+        let scaffold = StructureState::new(
+            StructureId::new("structure:m1-internal-scaffold").unwrap(),
+            StructureKind::InternalAssembly,
+            1,
+            StructureComposition::Unresolved,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().with_architecture(
+            StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+        ).unwrap();
+
+        assert_eq!(
+            scaffold.architecture(),
+            Some(StructureArchitecture::MreBLikeCorticalFilamentNetwork),
+        );
+        assert!(matches!(scaffold.composition(), StructureComposition::Unresolved));
+    }
+
+    #[test]
+    fn structure_rejects_architecture_from_another_physical_kind() {
+        let scaffold = StructureState::new(
+            StructureId::new("structure:m1-invalid-scaffold").unwrap(),
+            StructureKind::InternalAssembly,
+            1,
+            StructureComposition::Unresolved,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+
+        assert_eq!(
+            scaffold.with_architecture(StructureArchitecture::PeptidoglycanSacculusShell).unwrap_err(),
+            StructureStateError::StructureArchitectureKindMismatch,
+        );
     }
 }
