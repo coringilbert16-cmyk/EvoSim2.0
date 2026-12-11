@@ -196,44 +196,178 @@ fn classify_regional_effects<'a>(
 mod tests {
     use super::*;
     use crate::{
-        identity::MaterialDefinitionId,
+        identity::{MaterialDefinitionId, OperationExecutionId, ProfileId, TransformationDefinitionId},
+        operation_execution::OperationExecution,
         quantity::{AmountOfSubstanceMol, MaterialQuantity},
+        request::{OperationRequest, OperationRequestOrigin},
+        transaction::{
+            CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
+            Transaction, TransactionRegistry,
+        },
         transformation::TransformationRegionalStructureEffect,
     };
 
-    fn record(change: RegionalStructureMaterialChange, next_integrity: StructuralIntegrity, next_function: StructuralFunction) -> RegionalStructureEffectRecord {
-        let effect = TransformationRegionalStructureEffect::new(
+    fn effect(
+        change: RegionalStructureMaterialChange,
+        expected_integrity: StructuralIntegrity,
+        expected_function: StructuralFunction,
+        next_integrity: StructuralIntegrity,
+        next_function: StructuralFunction,
+        material: &str,
+        quantity: f64,
+    ) -> TransformationRegionalStructureEffect {
+        TransformationRegionalStructureEffect::new(
             "structure:founder-pg",
             "region:septal",
-            MaterialDefinitionId::new("material:pg-subunit").unwrap(),
+            MaterialDefinitionId::new(material).unwrap(),
             4,
-            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(quantity).unwrap()),
             change,
-            if change == RegionalStructureMaterialChange::Remove { StructuralIntegrity::Intact } else { StructuralIntegrity::Damaged },
-            if change == RegionalStructureMaterialChange::Remove { StructuralFunction::Functional } else { StructuralFunction::Impaired },
+            expected_integrity,
+            expected_function,
             next_integrity,
             next_function,
-        ).unwrap();
-        RegionalStructureEffectRecord::from_effect(&effect)
+        ).unwrap()
     }
 
-    #[test]
-    fn later_repair_insertion_is_not_misclassified_as_a_second_damage_event() {
-        let damage = record(
+    fn transaction(
+        suffix: &str,
+        effects: &[TransformationRegionalStructureEffect],
+    ) -> Transaction {
+        let definition_id = TransformationDefinitionId::new("test.regional-repair-demand").unwrap();
+        let request = OperationRequest::new(
+            OperationRequestId::new(format!("request:{suffix}")).unwrap(),
+            definition_id,
+            "v1",
+            OperationRequestOrigin::External { context: "regional repair demand test".to_owned() },
+            vec!["structure:founder-pg/region:septal".to_owned()],
+            vec!["structure:founder-pg/region:septal".to_owned()],
+        ).unwrap();
+        let execution = OperationExecution::new(
+            OperationExecutionId::new(format!("execution:{suffix}")).unwrap(),
+            request.id().clone(),
+            None,
+            "snapshot:regional-repair-test",
+        ).unwrap();
+        Transaction::new(
+            TransactionId::new(format!("transaction:{suffix}")).unwrap(),
+            &request,
+            &execution,
+            vec![CommitScopeReference::new(
+                CommitScopeDomain::Organism, "organism:founder",
+            ).unwrap()],
+            "snapshot:regional-repair-test",
+            vec![StateChangeReference::new(
+                StateChangeDomain::Structure, "change:regional-structure",
+            ).unwrap()],
+            vec!["conservation:regional-material".to_owned()],
+            "snapshot:regional-repair-next",
+            format!("evidence:{suffix}"),
+            format!("order:{suffix}"),
+        ).unwrap().with_regional_structure_effects(effects)
+    }
+
+    fn damage_effect(quantity: f64) -> TransformationRegionalStructureEffect {
+        effect(
+            RegionalStructureMaterialChange::Remove,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+            "material:pg-subunit",
+            quantity,
+        )
+    }
+
+    fn repeat_damage_effect(quantity: f64) -> TransformationRegionalStructureEffect {
+        effect(
             RegionalStructureMaterialChange::Remove,
             StructuralIntegrity::Damaged,
             StructuralFunction::Impaired,
-        );
-        let repair = record(
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+            "material:pg-subunit",
+            quantity,
+        )
+    }
+
+    fn repair_effect(quantity: f64) -> TransformationRegionalStructureEffect {
+        effect(
             RegionalStructureMaterialChange::Insert,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
             StructuralIntegrity::Intact,
             StructuralFunction::Functional,
-        );
-        assert_eq!(classify_damage_effects(&[&damage]).unwrap().unwrap(), vec![&damage]);
-        assert_eq!(classify_damage_effects(&[&repair]).unwrap(), None);
+            "material:pg-subunit",
+            quantity,
+        )
+    }
+
+    #[test]
+    fn repair_demand_accumulates_damage_events_until_a_committed_repair() {
+        let mut registry = TransactionRegistry::default();
+        registry.register(transaction("damage-1", &[damage_effect(0.25)])).unwrap();
+        registry.register(transaction("damage-2", &[repeat_damage_effect(0.5)])).unwrap();
+
+        let demand = RegionalRepairDemand::discover(
+            &registry, "structure:founder-pg", "region:septal",
+        ).unwrap();
+        assert_eq!(demand.damage_operations().len(), 2);
+        assert_eq!(demand.deficits().len(), 2);
+        assert_eq!(demand.deficits()[0].quantity().value_bits_or_count(),
+            0.25_f64.to_bits());
+        assert_eq!(demand.deficits()[1].quantity().value_bits_or_count(),
+            0.5_f64.to_bits());
+
+        registry.register(transaction("repair-1", &[repair_effect(0.75)])).unwrap();
         assert_eq!(
-            classify_damage_effects(&[&damage, &repair]),
-            Err(RegionalRepairDemandError::NotAnEligibleDamageTransition),
+            RegionalRepairDemand::discover(
+                &registry, "structure:founder-pg", "region:septal",
+            ),
+            Err(RegionalRepairDemandError::NoCommittedDamage),
         );
+
+        registry.register(transaction("damage-3", &[damage_effect(0.125)])).unwrap();
+        let renewed = RegionalRepairDemand::discover(
+            &registry, "structure:founder-pg", "region:septal",
+        ).unwrap();
+        assert_eq!(renewed.damage_operations().len(), 1);
+        assert_eq!(renewed.deficits().len(), 1);
+        assert_eq!(renewed.deficits()[0].quantity().value_bits_or_count(),
+            0.125_f64.to_bits());
+    }
+
+    #[test]
+    fn one_damage_transaction_can_retain_multiple_material_deficits() {
+        let effects = vec![
+            damage_effect(0.25),
+            effect(
+                RegionalStructureMaterialChange::Remove,
+                StructuralIntegrity::Intact,
+                StructuralFunction::Functional,
+                StructuralIntegrity::Damaged,
+                StructuralFunction::Impaired,
+                "material:pg-crosslink",
+                0.125,
+            ),
+        ];
+        let mut registry = TransactionRegistry::default();
+        registry.register(transaction("multi-material-damage", &effects)).unwrap();
+        let demand = RegionalRepairDemand::discover(
+            &registry, "structure:founder-pg", "region:septal",
+        ).unwrap();
+        assert_eq!(demand.damage_operations().len(), 1);
+        assert_eq!(demand.deficits().len(), 2);
+        assert_ne!(demand.deficits()[0].material_id(), demand.deficits()[1].material_id());
+    }
+
+    #[test]
+    fn mixed_damage_and_repair_effects_in_one_transaction_fail_closed() {
+        let damage = RegionalStructureEffectRecord::from_effect(&damage_effect(0.25));
+        let repair = RegionalStructureEffectRecord::from_effect(&repair_effect(0.25));
+        assert!(matches!(
+            classify_regional_effects(&[&damage, &repair]),
+            Err(RegionalRepairDemandError::NotAnEligibleDamageTransition),
+        ));
     }
 }
