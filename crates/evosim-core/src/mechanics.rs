@@ -5,15 +5,19 @@
 //! a general-purpose physics engine and does not mutate organism state.
 
 use crate::{
-    identity::{EventId, OperationRequestId, SnapshotId, TransformationDefinitionId},
+    identity::{EventId, OperationRequestId, ProfileId, SnapshotId, TransformationDefinitionId},
     material::{MechanicalFailureMode, MechanicalFailureStrengthProperty},
+    environment::PatchMaterialPhase,
     organism::{MaterialDefinitionReference, StructuralFunction, StructuralIntegrity, StructureKind},
     profile::ProfileMechanicalDamageYield,
-    quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, StressPascal},
+    quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, MaterialQuantityBasis, StressPascal},
     transformation::{
-        RegionalStructureMaterialChange, TransformationAtpEffect, TransformationInputEffect,
-        TransformationOutputEffect, TransformationProposal, TransformationProposalError,
-        TransformationRegionalStructureEffect,
+        RegionalStructureMaterialChange, TransformationAccountingLocation, TransformationAccountingRule,
+        TransformationAtpEffect, TransformationDefinition, TransformationFunctionalCategory,
+        TransformationInputDisposition, TransformationInputEffect, TransformationInputPort,
+        TransformationKineticSpecification, TransformationOutputEffect, TransformationOutputKind,
+        TransformationOutputPort, TransformationProposal, TransformationProposalError,
+        TransformationRegionalStructureEffect, TransformationAtpSpecification,
     },
 };
 
@@ -257,6 +261,10 @@ fn min_material_quantity(
 pub enum MechanicalDamageProposalError {
     UnsupportedStructureKind,
     UnsupportedPriorCondition,
+    MissingAssembledMaterialInput,
+    AmbiguousAssembledMaterialInput,
+    MissingAqueousWasteOutput,
+    AmbiguousAqueousWasteOutput,
     Proposal(TransformationProposalError),
 }
 
@@ -267,19 +275,18 @@ impl From<TransformationProposalError> for MechanicalDamageProposalError {
 }
 
 /// Adapt one calculated PG-region deficit into the ordinary typed operation
-/// proposal. A zero deficit is a no-op. The proposal removes the exact material
-/// from the assembled structure and accounts for the same quantity as aqueous
-/// environmental waste; the regional effect owns the condition transition.
+/// proposal. The exact profile-pinned definition supplies the material ports:
+/// one required consumed AssembledStructure input and one required aqueous
+/// Waste output for the same material version and quantity basis.
 ///
-/// This adapter deliberately rejects internal assemblies until they have the
-/// same authoritative regional material-allocation support as the PG sacculus.
-/// It also refuses to overwrite degraded/nonfunctional states.
+/// A zero deficit is a no-op. Internal assemblies are rejected until they
+/// have authoritative regional material-allocation support. Degraded and
+/// nonfunctional prior states are not silently reset.
 #[allow(clippy::too_many_arguments)]
 pub fn build_regional_mechanical_damage_proposal(
     deficit: &LocalizedMechanicalDamageDeficit,
+    definition: &TransformationDefinition,
     request_id: OperationRequestId,
-    definition_id: TransformationDefinitionId,
-    definition_version: u32,
     snapshot_id: SnapshotId,
     structure_id: &str,
     aqueous_patch_owner_ref: &str,
@@ -302,15 +309,43 @@ pub fn build_regional_mechanical_damage_proposal(
 
     let quantity = deficit.bounded_deficit();
     let material = deficit.material().clone();
+    let matching_inputs: Vec<_> = definition.inputs().iter().filter(|port| {
+        port.required()
+            && port.location() == TransformationAccountingLocation::AssembledStructure
+            && port.disposition() == TransformationInputDisposition::Consumed
+            && port.material() == &material
+            && port.quantity_basis() == quantity.basis()
+    }).collect();
+    let input_port = match matching_inputs.as_slice() {
+        [] => return Err(MechanicalDamageProposalError::MissingAssembledMaterialInput),
+        [port] => *port,
+        _ => return Err(MechanicalDamageProposalError::AmbiguousAssembledMaterialInput),
+    };
+
+    let matching_outputs: Vec<_> = definition.outputs().iter().filter(|port| {
+        port.required()
+            && port.location() == TransformationAccountingLocation::EnvironmentalMaterialInPhase(
+                PatchMaterialPhase::Aqueous,
+            )
+            && port.kind() == TransformationOutputKind::Waste
+            && port.material() == &material
+            && port.quantity_basis() == quantity.basis()
+    }).collect();
+    let output_port = match matching_outputs.as_slice() {
+        [] => return Err(MechanicalDamageProposalError::MissingAqueousWasteOutput),
+        [port] => *port,
+        _ => return Err(MechanicalDamageProposalError::AmbiguousAqueousWasteOutput),
+    };
+
     let region_owner_ref = format!("{}/{}", structure_id, deficit.region_id());
     let input = TransformationInputEffect::new(
-        "regional-damage-material-input",
+        input_port.id(),
         region_owner_ref,
         material.clone(),
         quantity,
     )?;
     let output = TransformationOutputEffect::new(
-        "regional-damage-aqueous-waste-output",
+        output_port.id(),
         aqueous_patch_owner_ref,
         material.clone(),
         quantity,
@@ -330,8 +365,8 @@ pub fn build_regional_mechanical_damage_proposal(
 
     let proposal = TransformationProposal::new_with_port_effects(
         request_id,
-        definition_id,
-        definition_version,
+        definition.id().clone(),
+        definition.version(),
         snapshot_id,
         quantity,
         vec![input],
@@ -362,15 +397,47 @@ mod tests {
         }
     }
 
+    fn damage_definition(material: MaterialDefinitionReference, basis: MaterialQuantityBasis) -> TransformationDefinition {
+        let input = TransformationInputPort::new(
+            "pg-material-input",
+            TransformationAccountingLocation::AssembledStructure,
+            material.clone(),
+            basis,
+            true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap();
+        let output = TransformationOutputPort::new(
+            "aqueous-waste-output",
+            TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+            material,
+            basis,
+            true,
+            TransformationOutputKind::Waste,
+        ).unwrap();
+        TransformationDefinition::new(
+            TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
+            1,
+            ProfileId::new("profile:m1-damage-test").unwrap(),
+            TransformationFunctionalCategory::TurnoverRecyclingAndRepair,
+            "localized mechanical damage",
+            vec![input],
+            vec![output],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap()
+    }
+
     #[test]
-    fn regional_damage_adapter_preserves_exact_material_and_accounts_matching_aqueous_waste() {
+    fn regional_damage_adapter_uses_exact_profile_ports_and_accounts_matching_aqueous_waste() {
         let quantity = MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0e-18).unwrap());
         let deficit = damage_deficit(StructureKind::PeptidoglycanSacculus, quantity);
+        let definition = damage_definition(deficit.material().clone(), quantity.basis());
         let proposal = build_regional_mechanical_damage_proposal(
             &deficit,
+            &definition,
             crate::identity::OperationRequestId::new("request:damage-adapter").unwrap(),
-            crate::identity::TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
-            1,
             crate::identity::SnapshotId::new("snapshot:damage-adapter").unwrap(),
             "structure:pg",
             "patch:lake-1",
@@ -379,13 +446,15 @@ mod tests {
         ).unwrap().unwrap();
 
         assert_eq!(proposal.extent(), quantity);
+        assert_eq!(proposal.definition_id(), definition.id());
+        assert_eq!(proposal.definition_version(), definition.version());
         assert_eq!(proposal.input_effects().len(), 1);
         assert_eq!(proposal.output_effects().len(), 1);
-        assert_eq!(proposal.input_effects()[0].port_id(), "regional-damage-material-input");
+        assert_eq!(proposal.input_effects()[0].port_id(), "pg-material-input");
         assert_eq!(proposal.input_effects()[0].owner_ref(), "structure:pg/surface:midpoint");
         assert_eq!(proposal.input_effects()[0].material(), deficit.material());
         assert_eq!(proposal.input_effects()[0].quantity(), quantity);
-        assert_eq!(proposal.output_effects()[0].port_id(), "regional-damage-aqueous-waste-output");
+        assert_eq!(proposal.output_effects()[0].port_id(), "aqueous-waste-output");
         assert_eq!(proposal.output_effects()[0].owner_ref(), "patch:lake-1");
         assert_eq!(proposal.output_effects()[0].material(), deficit.material());
         assert_eq!(proposal.output_effects()[0].quantity(), quantity);
@@ -407,15 +476,13 @@ mod tests {
 
     #[test]
     fn regional_damage_adapter_is_noop_for_zero_deficit() {
-        let deficit = damage_deficit(
-            StructureKind::PeptidoglycanSacculus,
-            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
-        );
+        let quantity = MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap());
+        let deficit = damage_deficit(StructureKind::PeptidoglycanSacculus, quantity);
+        let definition = damage_definition(deficit.material().clone(), quantity.basis());
         let result = build_regional_mechanical_damage_proposal(
             &deficit,
+            &definition,
             crate::identity::OperationRequestId::new("request:damage-noop").unwrap(),
-            crate::identity::TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
-            1,
             crate::identity::SnapshotId::new("snapshot:damage-noop").unwrap(),
             "structure:pg",
             "patch:lake-1",
@@ -426,31 +493,75 @@ mod tests {
     }
 
     #[test]
-    fn regional_damage_adapter_fails_closed_for_unaccounted_structures_and_degraded_states() {
+    fn regional_damage_adapter_fails_closed_for_unsupported_structure_and_prior_condition() {
         let quantity = MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(1.0e-18).unwrap());
         let scaffold = damage_deficit(StructureKind::InternalAssembly, quantity);
-        let args = || (
-            crate::identity::OperationRequestId::new("request:damage-guard").unwrap(),
-            crate::identity::TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
-            crate::identity::SnapshotId::new("snapshot:damage-guard").unwrap(),
-        );
-        let (request, definition, snapshot) = args();
+        let scaffold_definition = damage_definition(scaffold.material().clone(), quantity.basis());
         assert_eq!(
             build_regional_mechanical_damage_proposal(
-                &scaffold, request, definition, 1, snapshot, "structure:mreb",
-                "patch:lake-1", StructuralIntegrity::Intact, StructuralFunction::Functional,
+                &scaffold, &scaffold_definition,
+                crate::identity::OperationRequestId::new("request:damage-scaffold-guard").unwrap(),
+                crate::identity::SnapshotId::new("snapshot:damage-scaffold-guard").unwrap(),
+                "structure:mreb", "patch:lake-1",
+                StructuralIntegrity::Intact, StructuralFunction::Functional,
             ),
             Err(MechanicalDamageProposalError::UnsupportedStructureKind),
         );
 
         let pg = damage_deficit(StructureKind::PeptidoglycanSacculus, quantity);
-        let (request, definition, snapshot) = args();
+        let pg_definition = damage_definition(pg.material().clone(), quantity.basis());
         assert_eq!(
             build_regional_mechanical_damage_proposal(
-                &pg, request, definition, 1, snapshot, "structure:pg",
-                "patch:lake-1", StructuralIntegrity::Degraded, StructuralFunction::Nonfunctional,
+                &pg, &pg_definition,
+                crate::identity::OperationRequestId::new("request:damage-condition-guard").unwrap(),
+                crate::identity::SnapshotId::new("snapshot:damage-condition-guard").unwrap(),
+                "structure:pg", "patch:lake-1",
+                StructuralIntegrity::Degraded, StructuralFunction::Nonfunctional,
             ),
             Err(MechanicalDamageProposalError::UnsupportedPriorCondition),
+        );
+    }
+
+    #[test]
+    fn regional_damage_adapter_rejects_a_profile_definition_without_exact_aqueous_waste_port() {
+        let quantity = MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(1.0e-18).unwrap());
+        let deficit = damage_deficit(StructureKind::PeptidoglycanSacculus, quantity);
+        let input = TransformationInputPort::new(
+            "pg-material-input",
+            TransformationAccountingLocation::AssembledStructure,
+            deficit.material().clone(),
+            quantity.basis(),
+            true,
+            TransformationInputDisposition::Consumed,
+        ).unwrap();
+        let wrong_output = TransformationOutputPort::new(
+            "non-aqueous-output",
+            TransformationAccountingLocation::EnvironmentalOutput,
+            deficit.material().clone(),
+            quantity.basis(),
+            true,
+            TransformationOutputKind::Waste,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("transformation:regional-damage-wrong-output").unwrap(),
+            1,
+            ProfileId::new("profile:m1-damage-test").unwrap(),
+            TransformationFunctionalCategory::TurnoverRecyclingAndRepair,
+            "invalid localized damage definition",
+            vec![input], vec![wrong_output], Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        assert_eq!(
+            build_regional_mechanical_damage_proposal(
+                &deficit, &definition,
+                crate::identity::OperationRequestId::new("request:damage-port-guard").unwrap(),
+                crate::identity::SnapshotId::new("snapshot:damage-port-guard").unwrap(),
+                "structure:pg", "patch:lake-1",
+                StructuralIntegrity::Intact, StructuralFunction::Functional,
+            ),
+            Err(MechanicalDamageProposalError::MissingAqueousWasteOutput),
         );
     }
 
