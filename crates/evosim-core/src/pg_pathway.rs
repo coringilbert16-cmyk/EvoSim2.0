@@ -457,6 +457,51 @@ pub fn with_glucose_oxppp_nadph_pathway(
         .with_required_transformation_dependencies(dependencies)
 }
 
+/// Add the complete selected Glm UDP-GlcNAc and eight-step mDAP precursor
+/// pathways as one profile closure, including their exact enzyme capabilities.
+/// This is a chemistry/machinery identity contract, not a kinetic or flux proof.
+pub fn with_m1_pg_precursor_pathways(
+    profile: ProfileDefinition,
+) -> Result<ProfileDefinition, ProfileCatalogError> {
+    let profile_id = profile.id().clone();
+    let mut definitions = glm_udp_glcnac_transformations(&profile_id);
+    definitions.extend(mdap_succinylase_precursor_transformations(&profile_id));
+    let catalytic = m1_pg_catalytic_capabilities(&profile_id);
+    let profile = with_catalytic_machinery(profile, catalytic)?;
+
+    let mut required_transformations = profile.required_transformations().to_vec();
+    required_transformations.extend(definitions.iter().map(|definition|
+        TransformationRequirement::new(definition.id().clone(), definition.version()).expect("v1")
+    ));
+    let mut all_transformations = profile.transformations().to_vec();
+    all_transformations.extend(definitions.iter().cloned());
+
+    let dependency = |producer: usize, output: &str, consumer: usize, input: &str| {
+        TransformationDependency::new(
+            definitions[producer].id().clone(), definitions[producer].version(), output,
+            definitions[consumer].id().clone(), definitions[consumer].version(), input,
+        ).expect("static combined PG pathway dependency")
+    };
+    let mut dependencies = profile.required_transformation_dependencies().to_vec();
+    dependencies.extend(vec![
+        dependency(0, "glucosamine-6-phosphate", 1, "glucosamine-6-phosphate"),
+        dependency(1, "glucosamine-1-phosphate", 2, "glucosamine-1-phosphate"),
+        dependency(2, "n-acetyl-glucosamine-1-phosphate", 3, "n-acetyl-glucosamine-1-phosphate"),
+        dependency(4, "4-phospho-l-aspartate", 5, "4-phospho-l-aspartate"),
+        dependency(5, "l-aspartate-4-semialdehyde", 6, "l-aspartate-4-semialdehyde"),
+        dependency(6, "htpa", 7, "htpa"),
+        dependency(6, "proton", 7, "proton"),
+        dependency(7, "s-thdpa", 8, "s-thdpa"),
+        dependency(7, "water", 8, "water"),
+        dependency(8, "n-succinyl-keto-intermediate", 9, "n-succinyl-keto-intermediate"),
+        dependency(9, "n-succinyl-ll-dap", 10, "n-succinyl-ll-dap"),
+        dependency(10, "ll-dap", 11, "ll-dap"),
+    ]);
+    profile.with_transformations(all_transformations)?
+        .with_required_transformations(required_transformations)?
+        .with_required_transformation_dependencies(dependencies)
+}
+
 /// Add exact required Glm definitions and all three intermediate handoffs.
 pub fn with_glm_udp_glcnac_pathway(profile: ProfileDefinition) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
@@ -646,6 +691,27 @@ mod tests {
         assert!(profile.transformations().iter().all(|definition| definition.required_capabilities().len() == 1));
         let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:glm-test").unwrap(), vec![profile]).unwrap();
         assert_eq!(catalog.profiles()[0].transformations().len(), 4);
+    }
+
+    #[test]
+    fn combined_m1_pg_pathways_bind_all_twelve_reactions_to_eleven_enzyme_capabilities() {
+        let profile_id = ProfileId::new("profile:m1-combined-pg").unwrap();
+        let profile = with_m1_pg_precursor_pathways(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap(),
+        ).unwrap();
+        assert_eq!(profile.transformations().len(), 12);
+        assert_eq!(profile.required_transformations().len(), 12);
+        assert_eq!(profile.required_transformation_dependencies().len(), 12);
+        assert_eq!(profile.catalytic_capabilities().len(), 11);
+        assert_eq!(profile.required_capabilities().len(), 11);
+        assert!(profile.transformations().iter().all(|definition|
+            definition.required_capabilities().len() == 1
+        ));
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-combined-pg").unwrap(), vec![profile],
+        ).unwrap();
+        assert_eq!(catalog.profiles()[0].required_machinery_classes(),
+            &[FunctionalMachineryClass::Fm06ConstituentProcessing]);
     }
 
     #[test]
