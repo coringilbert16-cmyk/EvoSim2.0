@@ -397,9 +397,13 @@ impl TransformationDefinition {
             }
             let input = &inputs[0];
             let output = &outputs[0];
+            let valid_identity_port_pair = matches!(
+                (input.disposition(), output.kind()),
+                (TransformationInputDisposition::Transferred, TransformationOutputKind::TransferredMaterial)
+                    | (TransformationInputDisposition::Consumed, TransformationOutputKind::Waste)
+            );
             if input.material() != output.material() || input.quantity_basis() != output.quantity_basis()
-                || input.disposition() != TransformationInputDisposition::Transferred
-                || output.kind() != TransformationOutputKind::TransferredMaterial
+                || !valid_identity_port_pair
                 || input.location() == output.location() {
                 return Err(TransformationDefinitionError::InvalidIdentityTransferPorts);
             }

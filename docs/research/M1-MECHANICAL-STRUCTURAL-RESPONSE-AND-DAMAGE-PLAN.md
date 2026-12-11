@@ -501,3 +501,37 @@ PRs #97–#106 are merged into the integration branch. The mechanical pipeline n
 ATP/ADP ownership was separately audited and corrected in PR #108: ATP is now a chemical participant backed by the single organism ATP reserve, not a second cytosolic material stock. PR #108's exact-head CI passed and it is pending merge at this checkpoint.
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+## 21. Mechanical-deficit proposal adapter — 2026-12-11
+
+PR #117 adds `build_regional_mechanical_damage_proposal` in `mechanics.rs`. It adapts one bounded localized PG deficit into the ordinary transformation proposal representation already consumed by the shared runtime:
+
+- The input effect identifies the exact assembled structure/region owner, material ID/version and bounded quantity.
+- The output effect identifies the aqueous patch owner and carries the same material ID/version and quantity as waste.
+- The regional structure effect records material removal and the explicit before/after condition transition.
+- A zero bounded deficit produces no proposal.
+- Internal assemblies are rejected until their regional material allocation is authoritative and supported by the existing staging path.
+- Prior states other than Intact/Functional or Damaged/Impaired are rejected, preventing a new damage event from silently resetting Degraded/Nonfunctional state.
+
+Focused tests cover exact material/waste equality, regional identity and condition transition, zero-deficit no-op, and fail-closed structure/condition guards. The adapter is proposal construction only; it does not commit state.
+
+### Acceptance checkpoint
+
+The adapter now resolves exactly one required consumed AssembledStructure input and one required aqueous Waste output from the supplied definition, matching material ID/version and quantity basis. Missing or ambiguous ports are rejected.
+
+A synthetic end-to-end test now drives a transverse-bending event through local stress derivation, failure assessment, bounded regional deficit, proposal adaptation, and the run-pinned `SimulationState::commit_transformation` wrapper. It verifies the committed regional material reduction, Damaged/Impaired condition, aqueous waste credit, and transaction publication. The test uses an explicitly synthetic profile-pinned definition and synthetic strengths/yield calibration; these are test fixtures, not production M1 parameters.
+
+The transfer is classified as identity-preserving structural shedding: the assembled-structure input is consumed and the same material/version/quantity is emitted as aqueous Waste. It does not require a chemical constituent-conversion ledger because the material identity and represented quantity do not change.
+
+Exact-head CI passed on commit `a674ad0bece268d59f1fc66ff3c3e1e3419600c4`: Rust formatting, Clippy with warnings denied, all workspace tests, and GUI typecheck/build.
+
+### Remaining mechanical gates
+
+1. Add the production M1 profile-owned regional-damage definition; the current run-pinned definition is synthetic test evidence only.
+2. Create the production M1 founder initializer and bind its profile-declared membrane, PG sacculus and MreB-like internal scaffold to real finite constituent allocations.
+3. Establish evidence-backed production geometry and failure-strength selections for the wall and scaffold; retain uncertainty and do not invent damage calibration values.
+4. Connect committed deficits to executable D6 → D7 → D8 repair and demonstrate repair under finite resources.
+5. Connect committed structure/condition state to the biological renderer through the versioned engine snapshot/event boundary.
+
+The bounded synthetic damage-to-commit integration gate is now passed. This is not production damage calibration, repair completion, or an M1 demonstration. M1 remains **NOT DEMONSTRATED**.

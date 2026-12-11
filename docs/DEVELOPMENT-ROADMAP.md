@@ -2385,3 +2385,16 @@ PRs #97–#107 are now merged into `implementation/step-0-foundation` in depende
 - [ ] Implement engine-backed renderer snapshot/event bridge and visible deterministic M1 run (Issue #67).
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+### M1 mechanical damage proposal adapter — 2026-12-11
+
+- [x] PR #117 adds the narrow adapter from a bounded `LocalizedMechanicalDamageDeficit` to the existing typed regional transformation proposal.
+- [x] Exact structure-region material debit is paired with an equal aqueous environmental waste output and an explicit regional condition transition.
+- [x] Zero deficit is a no-op; internal assemblies without regional material allocations and degraded/nonfunctional prior conditions fail closed.
+- [x] Adapter selects exactly one required consumed AssembledStructure input and one required aqueous Waste output matching material ID/version and quantity basis from the supplied definition; missing/ambiguous ports are rejected.
+- [ ] Add the production M1 profile-owned regional-damage definition; the current run-pinned definition is a synthetic integration fixture.
+- [x] Drive a synthetic bending event through stress derivation, failure assessment, bounded deficit, adapter and run-pinned `SimulationState::commit_transformation`; verify regional material reduction, Damaged/Impaired condition and aqueous waste credit.
+- [x] Exact-head CI passed on commit `a674ad0bece268d59f1fc66ff3c3e1e3419600c4`: Rust formatting, Clippy with warnings denied, full workspace tests, and GUI typecheck/build.
+
+The synthetic damage-to-commit integration gate is complete. Production damage calibration, founder initialization, D6 → D7 → D8 repair and renderer proof remain open; M1 remains **NOT DEMONSTRATED**.

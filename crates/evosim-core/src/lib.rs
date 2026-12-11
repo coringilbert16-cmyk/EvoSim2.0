@@ -3102,4 +3102,297 @@ mod tests {
         assert_eq!(restored.process_execution_history(), &[process]);
     }
 
+
+    #[test]
+    fn mechanical_damage_adapter_commits_through_run_pinned_simulation_state() {
+        use crate::{
+            environment::PatchMaterialPhase,
+            identity::{
+                EventId, MaterialDefinitionId, OperationExecutionId, OperationRequestId,
+                StructureId, TransactionId, TransformationDefinitionId,
+            },
+            material::{MaterialCatalog, MaterialDefinition, MaterialInventoryEntry},
+            mechanics::{
+                assess_mechanical_failure, build_regional_mechanical_damage_proposal,
+                derive_event_structure_response, derive_localized_mechanical_damage_deficit,
+                BendingStressSide, TransverseBendingEvent,
+            },
+            organism::{
+                OrganismStateAggregate,
+                OrganismStructureContents, OrganismStructureState, PeptidoglycanCarrierContents,
+                ResourcePoolContents, StructureComposition, StructureRegionMaterialAllocation,
+                StructureState, StructureSurfaceRegionState, StructuralFunction, StructuralIntegrity,
+                StructureKind,
+            },
+            operation_execution::OperationExecution,
+            profile::{ProfileCatalog, ProfileDefinition, ProfileMechanicalDamageYield},
+            quantity::{
+                AmountOfSubstanceMol, BendingMomentNewtonMetre,
+                BendingSectionModulusCubicMetre, MaterialQuantity, StressPascal,
+            },
+            request::{OperationRequest, OperationRequestOrigin, OperationRequestOutcome},
+            runtime::SimulationRuntimeState,
+            transaction::{
+                CommitScopeDomain, CommitScopeReference, StateChangeDomain, StateChangeReference,
+                Transaction, VersionedState,
+            },
+            transformation::{
+                TransformationAccountingLocation, TransformationAccountingRule,
+                TransformationAtpSpecification, TransformationDefinition,
+                TransformationFunctionalCategory, TransformationInputDisposition,
+                TransformationInputPort, TransformationKineticSpecification,
+                TransformationOutputKind, TransformationOutputPort,
+            },
+        };
+
+        let profile_id = ProfileId::new("profile:test").unwrap();
+        let material_id = MaterialDefinitionId::new("material:pg-damage-fixture").unwrap();
+        let material = crate::organism::MaterialDefinitionReference::new(material_id.clone(), 1).unwrap();
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(10.0e-18).unwrap());
+
+        // The profile-owned operation definition pins the exact consumed wall
+        // material and the matching aqueous waste output.
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("transformation:regional-mechanical-damage").unwrap(),
+            1,
+            profile_id.clone(),
+            TransformationFunctionalCategory::TurnoverRecyclingAndRepair,
+            "Remove a mechanically shed PG material quantity and account for aqueous waste.",
+            vec![TransformationInputPort::new(
+                "pg-damage-input",
+                TransformationAccountingLocation::AssembledStructure,
+                material.clone(),
+                quantity.basis(),
+                true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "pg-aqueous-waste",
+                TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                material.clone(),
+                quantity.basis(),
+                true,
+                TransformationOutputKind::Waste,
+            ).unwrap()],
+            Vec::new(),
+            TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::IdentityPreservingTransfer,
+            TransformationAtpSpecification::Neutral,
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_transformations(vec![definition.clone()]).unwrap();
+        let catalog_version = CatalogVersionId::new("catalog:v1").unwrap();
+        let profile_catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
+        let material_catalog = MaterialCatalog::new(
+            catalog_version,
+            vec![MaterialDefinition::new(material_id.clone(), 1, "PG damage fixture material").unwrap()],
+            Vec::new(),
+        ).unwrap();
+
+        // Pin the test environment to profile v1 and give its patch an explicit,
+        // initially empty phase partition so shed material can be credited.
+        let base_environment = environment_configuration(ENVIRONMENT_CONFIGURATION_SCHEMA_VERSION);
+        let base_patch = base_environment.initial_world().patches()[0].clone();
+        let patch = Patch::new(
+            base_patch.id().clone(),
+            base_patch.coordinate(),
+            Vec::new(),
+            base_patch.conditions(),
+        ).unwrap().with_phase_material_inventories(Vec::new()).unwrap();
+        let world = base_environment.initial_world().replace_patch(patch).unwrap();
+        let environment = EnvironmentConfiguration::new(
+            base_environment.metadata().clone().with_profile_version(1).unwrap(),
+            base_environment.parameters().clone(),
+            world,
+        )
+        .with_patch_condition_metadata(base_environment.patch_condition_metadata().to_vec())
+        .with_patch_phase_volume_metadata(base_environment.patch_phase_volume_metadata().to_vec())
+        .with_patch_material_inventory_metadata(base_environment.patch_material_inventory_metadata().to_vec());
+        let config = SimulationConfig::new(
+            RunId::new("mechanical-damage-run-pinned-test").unwrap(),
+            73,
+            &environment,
+        ).unwrap()
+        .with_profile_catalog(profile_catalog).unwrap()
+        .with_material_catalog(material_catalog).unwrap();
+        let mut state = SimulationState::initialize(config);
+
+        // Build one synthetic founder with a fully accounted PG region.
+        let base = crate::runtime::tests::organism(ResourcePoolContents::ExplicitlyAbsent);
+        // The PG quantity is owned by the assembled sacculus below. Do not
+        // also place it in acquired-material inventory: that would create two
+        // owners for one finite quantity.
+        let pg_entry = MaterialInventoryEntry::new(material_id.clone(), 1, quantity).unwrap();
+        let pg = StructureState::new(
+            StructureId::new("structure:pg").unwrap(),
+            StructureKind::PeptidoglycanSacculus,
+            1,
+            StructureComposition::Present(vec![pg_entry.clone()]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap()
+        .with_surface_regions(vec![StructureSurfaceRegionState::new(
+            "surface:midpoint",
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap()]).unwrap()
+        .with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("surface:midpoint", vec![pg_entry]).unwrap(),
+        ]).unwrap();
+        let OrganismStructureContents::Present(mut structures) = base.structures().structures().clone() else {
+            panic!("base founder structures remain resolved");
+        };
+        structures.push(pg);
+        let structure_state = OrganismStructureState::new(
+            OrganismStructureContents::Present(structures),
+            PeptidoglycanCarrierContents::ExplicitlyAbsent,
+            base.materials(),
+        ).unwrap();
+        let organism = OrganismStateAggregate::new(
+            base.organism_id().clone(),
+            base.spatial_state().clone(),
+            base.materials().clone(),
+            structure_state,
+            base.machinery().clone(),
+            base.information().clone(),
+            base.condition().clone(),
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(environment.initial_world().clone());
+        runtime.register_organism(organism).unwrap();
+        let basis = state.state_revision().clone();
+        state.runtime_state = VersionedState::new(basis.clone(), runtime);
+
+        // Exercise the complete calculation-to-proposal handoff with synthetic
+        // evidence only; these values are test fixtures, not M1 production data.
+        let event = TransverseBendingEvent::new(
+            EventId::new("event:synthetic-pg-bend").unwrap(),
+            0,
+            "surface:midpoint",
+            BendingMomentNewtonMetre::new(2.0e-15).unwrap(),
+            BendingStressSide::Tensile,
+        ).unwrap();
+        let response = derive_event_structure_response(
+            &event,
+            1.0,
+            BendingSectionModulusCubicMetre::new(1.0e-21).unwrap(),
+        ).unwrap();
+        let strength = crate::material::MechanicalFailureStrengthProperty::new(
+            material_id.clone(),
+            1,
+            crate::material::MechanicalFailureMode::Tensile,
+            StressPascal::new(1.0e6).unwrap(),
+            crate::material::FailureStrengthEvidenceClass::Estimated,
+            vec!["fixture:synthetic-damage-test".to_owned()],
+            "synthetic test-only PG material",
+            "test fixture strength",
+            vec!["not a production biological parameter".to_owned()],
+            crate::material::FailureStrengthUncertainty::NotEstablished {
+                rationale: "synthetic integration fixture".to_owned(),
+            },
+        ).unwrap();
+        let assessment = assess_mechanical_failure(response, &strength).unwrap();
+        let yield_property = ProfileMechanicalDamageYield::new(
+            StructureKind::PeptidoglycanSacculus,
+            material.clone(),
+            "surface:midpoint",
+            StressPascal::new(1.0e6).unwrap(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0e-18).unwrap()),
+            crate::material::FailureStrengthEvidenceClass::Estimated,
+            vec!["fixture:synthetic-damage-test".to_owned()],
+            "synthetic test-only PG region",
+            "test-only proportional yield calibration",
+            vec!["not a production biological parameter".to_owned()],
+        ).unwrap();
+        let deficit = derive_localized_mechanical_damage_deficit(
+            assessment,
+            &yield_property,
+            StructureKind::PeptidoglycanSacculus,
+            "surface:midpoint",
+            &material,
+            quantity,
+        ).unwrap();
+        let proposal = build_regional_mechanical_damage_proposal(
+            &deficit,
+            &definition,
+            OperationRequestId::new("request:run-pinned-mechanical-damage").unwrap(),
+            basis.clone(),
+            "structure:pg",
+            "patch-0-0",
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().unwrap();
+
+        let resulting = SnapshotId::new("simulation:mechanical-damage-run-pinned-test:snapshot:1").unwrap();
+        let owner_ref = "structure:pg/surface:midpoint";
+        let request = OperationRequest::new(
+            proposal.request_id().clone(),
+            definition.id().clone(),
+            definition.version_label(),
+            OperationRequestOrigin::External {
+                context: "run-pinned mechanical damage adapter integration test".to_owned(),
+            },
+            vec![owner_ref.to_owned()],
+            vec!["patch-0-0".to_owned()],
+        ).unwrap();
+        let mut request = request;
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:run-pinned-mechanical-damage").unwrap(),
+            request.id().clone(),
+            None,
+            basis.as_str(),
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:run-pinned-mechanical-damage").unwrap(),
+            &request,
+            &execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Environment, "patch-0-0").unwrap(),
+            ],
+            basis.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::Structure, owner_ref).unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, owner_ref).unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "patch-0-0").unwrap(),
+            ],
+            vec!["conservation:regional-pg-material-to-aqueous-waste".to_owned()],
+            resulting.as_str(),
+            "evidence:synthetic-run-pinned-mechanical-damage",
+            "order:synthetic-run-pinned-mechanical-damage",
+        ).unwrap().with_regional_structure_effects(proposal.regional_structure_effects());
+
+        state.commit_transformation(
+            &proposal,
+            resulting.clone(),
+            None,
+            None,
+            &mut request,
+            &mut execution,
+            transaction,
+        ).unwrap();
+
+        assert_eq!(state.state_revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+        assert_eq!(execution.events().len(), 1);
+        let OrganismStructureContents::Present(committed_structures) =
+            state.runtime_state().organisms()[0].structures().structures() else {
+                panic!("committed founder structure set remains resolved");
+            };
+        let committed_pg = committed_structures.iter()
+            .find(|structure| structure.id().as_str() == "structure:pg").unwrap();
+        let region = committed_pg.surface_regions().unwrap().iter()
+            .find(|region| region.region_id() == "surface:midpoint").unwrap();
+        assert_eq!(region.integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(region.function(), StructuralFunction::Impaired);
+        let allocation = committed_pg.regional_material_allocations().unwrap().iter()
+            .find(|allocation| allocation.region_id() == "surface:midpoint").unwrap();
+        assert_eq!(allocation.materials()[0].quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(8.0e-18).unwrap()));
+        let waste = state.world().patches()[0].phase_material_inventories().unwrap();
+        assert_eq!(waste.len(), 1);
+        assert_eq!(waste[0].material_id(), &material_id);
+        assert_eq!(waste[0].quantity(), deficit.bounded_deficit());
+    }
+
 }
