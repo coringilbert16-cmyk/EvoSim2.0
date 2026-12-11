@@ -497,6 +497,8 @@ impl ProfileDefinition {
     ) -> Result<Self, ProfileCatalogError> {
         let mut seen: HashSet<(CapabilityId, u32)> = self.capabilities.iter()
             .map(|definition| (definition.capability_id().clone(), definition.definition_version()))
+            .chain(self.catalytic_capabilities.iter()
+                .map(|definition| (definition.capability_id().clone(), definition.definition_version())))
             .collect();
         for definition in &definitions {
             if definition.profile_id() != &self.id {
@@ -512,38 +514,25 @@ impl ProfileDefinition {
                 });
             }
         }
-        for definition in &definitions {
-            if let Some(reactions) = definition.catalyzed_transformations().value() {
-                for reaction in reactions {
-                    if !self.transformations.is_empty() && !self.transformations.iter().any(|candidate|
-                        candidate.id() == reaction.transformation_id()
-                            && candidate.version() == reaction.transformation_version()
-                    ) {
-                        return Err(ProfileCatalogError::CatalyticTransformationDefinitionNotFound {
-                            capability_id: definition.capability_id().clone(),
-                            capability_version: definition.definition_version(),
-                            transformation_id: reaction.transformation_id().clone(),
-                            transformation_version: reaction.transformation_version(),
-                        });
-                    }
-                }
-            }
-        }
         for requirement in &self.required_capabilities {
-            if !self.capabilities.iter().any(|definition|
+            let available = self.capabilities.iter().any(|definition|
                 definition.capability_id() == requirement.capability_id()
                     && definition.definition_version() == requirement.definition_version()
-            ) && !definitions.iter().any(|definition|
+            ) || self.catalytic_capabilities.iter().any(|definition|
                 definition.capability_id() == requirement.capability_id()
                     && definition.definition_version() == requirement.definition_version()
-            ) {
+            ) || definitions.iter().any(|definition|
+                definition.capability_id() == requirement.capability_id()
+                    && definition.definition_version() == requirement.definition_version()
+            );
+            if !available {
                 return Err(ProfileCatalogError::RequiredCapabilityDefinitionNotFound {
                     capability_id: requirement.capability_id().clone(),
                     capability_version: requirement.definition_version(),
                 });
             }
         }
-        self.catalytic_capabilities = definitions;
+        self.catalytic_capabilities.extend(definitions);
         Ok(self)
     }
 
