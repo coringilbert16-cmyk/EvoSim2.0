@@ -11,7 +11,7 @@ use crate::{
     organism::{StructuralFunction, StructuralIntegrity},
     transaction::{
         RegionalStructureEffectRecord, RegionalStructureQuantityRecord,
-        Transaction, TransactionRegistry,
+        TransactionRegistry,
     },
     transformation::RegionalStructureMaterialChange,
 };
@@ -196,7 +196,7 @@ fn classify_regional_effects<'a>(
 mod tests {
     use super::*;
     use crate::{
-        identity::{MaterialDefinitionId, OperationExecutionId, ProfileId, TransformationDefinitionId},
+        identity::{MaterialDefinitionId, OperationExecutionId, TransformationDefinitionId},
         operation_execution::OperationExecution,
         quantity::{AmountOfSubstanceMol, MaterialQuantity},
         request::{OperationRequest, OperationRequestOrigin},
