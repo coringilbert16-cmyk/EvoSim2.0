@@ -74,6 +74,16 @@ Use 8,000 molecules as the initial low-end model allocation for this smaller (0.
 
 The model inventory ID remains `material:ecoli-k12-mreb-protein`; quantity basis is `Count(8000)`. A sensitivity study should compare at least 4,000, 8,000 and 17,000 molecules. Until filament organization and load sharing are evidenced, mechanical strength remains a separate unresolved parameter.
 
+## Reusable peptidoglycan carrier pool
+
+The carrier is undecaprenyl phosphate/pyrophosphate (UndP/UndPP), the C55 lipid carrier used to assemble and move peptidoglycan precursors across the cytoplasmic membrane. Literature reviews report an approximate pool of 1.5 × 10^5 UndP(P) carrier molecules per *E. coli* cell. Independent quantitative HPLC measurements report approximately 75 nmol/g dry weight UndP and 270 nmol/g dry weight UndPP during exponential growth.
+
+Use 150,000 carrier molecule-equivalents as the provisional T0 pool. This is a whole-cell *E. coli* estimate, not a direct measurement at our exact growth conditions. The coarse-grained catalog token `material:cg-undecaprenyl-carrier` deliberately combines phosphorylation states and is not a chemically exact molecular species.
+
+T0 state allocation: 150,000 available, 0 engaged, 0 recovery/recycling. This is an initialization convention: no PG synthesis transaction is in flight at tick zero. It does not claim that a living exponentially growing cell has no carrier engaged in precursors. The pool is finite and is owned once by the PG-carrier subsystem, not duplicated in acquired stocks or resource pools.
+
+This pool closes the local positive-carrier requirement for founder construction, but not the entire PG lifecycle: precursor chemistry, carrier phosphorylation-state transitions, flipping, release, dephosphorylation and recycling machinery still need to be implemented and connected.
+
 ## Initial structural inventory summary
 
 | Owner | Material | T0 count | Basis |
@@ -81,7 +91,7 @@ The model inventory ID remains `material:ecoli-k12-mreb-protein`; quantity basis
 | Cytoplasmic membrane | coarse-grained PE | 12,566,370 | lipid molecule-equivalents |
 | Cytoplasmic membrane | coarse-grained PG | 3,351,032 | lipid molecule-equivalents |
 | Cytoplasmic membrane | coarse-grained CL | 837,758 | lipid molecule-equivalents |
-| PG sacculus | coarse-grained PG repeat unit | 2,010,619 | disaccharide-peptide repeat-unit equivalents |
+| PG sacculus | coarse-grained PG repeat unit | 2,010,619 | disaccharide-peptide repeat-unit equivalents |\n| PG carrier | coarse-grained UndP/UndPP carrier | 150,000 | carrier molecule-equivalents; all available at T0 by initialization convention |
 | Internal assembly | E. coli K-12 MreB protein | 8,000 | protein molecules; model allocation |
 
 All five entries are preassembled biological founder material at T0, not abiotic environmental stock. The counts are finite and separately owned by their structure. Do not duplicate them in acquired-material or resource-pool inventories.
@@ -102,7 +112,7 @@ The founder may be rendered with these explicitly estimated finite structural qu
 
 - Rowlett et al. (2017), “Impact of Membrane Phospholipid Alterations in Escherichia coli on Cellular Function and Bacterial Stress Adaptation,” *Journal of Bacteriology*. https://doi.org/10.1128/JB.00849-16
 - Wientjes, Woldringh & Nanninga (1991), “Amount of peptidoglycan in cell walls of gram-negative bacteria,” *Journal of Bacteriology*. https://doi.org/10.1128/jb.173.23.7684-7691.1991
-- Vollmer et al. (2008), “Cell shape and cell-wall organization in Gram-negative bacteria,” *Molecular Microbiology*. https://pmc.ncbi.nlm.nih.gov/articles/PMC2592989/
+- Resource sharing between central metabolism and cell envelope synthesis (2021), review reporting approximately 1.5 × 10^5 UndP(P) carriers per E. coli cell. https://pmc.ncbi.nlm.nih.gov/articles/PMC7988295/\n- El Ghachi et al. (2009), quantitative HPLC analysis of UndP and UndPP pools in bacterial membranes. https://pubmed.ncbi.nlm.nih.gov/19110475/\n- Vollmer et al. (2008), “Cell shape and cell-wall organization in Gram-negative bacteria,” *Molecular Microbiology*. https://pmc.ncbi.nlm.nih.gov/articles/PMC2592989/
 - Egan et al. (2020), “Peptidoglycan: Structure, Synthesis, and Regulation,” *EcoSal Plus*. https://doi.org/10.1128/ecosalplus.esp-0010-2020
 - Defeu Soufo & Graumann (2003), “Dysfunctional MreB inhibits chromosome segregation in Escherichia coli,” *Molecular Microbiology*. https://pmc.ncbi.nlm.nih.gov/articles/PMC204487/
 - “Membrane molecular crowding enhances MreB polymerization to shape synthetic cells from spheres to rods” (2020). https://pmc.ncbi.nlm.nih.gov/articles/PMC6994999/
