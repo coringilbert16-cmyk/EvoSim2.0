@@ -2385,3 +2385,14 @@ PRs #97–#107 are now merged into `implementation/step-0-foundation` in depende
 - [ ] Implement engine-backed renderer snapshot/event bridge and visible deterministic M1 run (Issue #67).
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+### M1 mechanical damage proposal adapter — 2026-12-11
+
+- [x] PR #117 adds the narrow adapter from a bounded `LocalizedMechanicalDamageDeficit` to the existing typed regional transformation proposal.
+- [x] Exact structure-region material debit is paired with an equal aqueous environmental waste output and an explicit regional condition transition.
+- [x] Zero deficit is a no-op; internal assemblies without regional material allocations and degraded/nonfunctional prior conditions fail closed.
+- [ ] Confirm profile-pinned transformation port definitions and exercise the adapter through the full run-pinned `SimulationState::commit_transformation` wrapper.
+- [ ] Obtain exact-head Rust CI and GUI CI results; no CI result is claimed yet.
+
+PR #117 is open for review and M1 remains **NOT DEMONSTRATED**.
