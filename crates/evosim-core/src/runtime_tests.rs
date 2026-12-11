@@ -2697,7 +2697,7 @@
             ).unwrap()],
             vec![TransformationOutputPort::new(
                 "shed-fragment-output",
-                TransformationAccountingLocation::EnvironmentalOutput,
+                TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
                 material.clone(), MaterialQuantityBasis::Mass, true,
                 TransformationOutputKind::Waste,
             ).unwrap()],
