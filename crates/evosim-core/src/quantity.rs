@@ -105,6 +105,8 @@ define_si_quantity!(VolumeCubicMetre, "m^3");
 define_si_quantity!(LengthMetre, "m");
 define_si_quantity!(TemperatureKelvin, "K");
 define_si_quantity!(PressurePascal, "Pa");
+// Mechanical stress/failure strength. Kept distinct from pressure despite sharing SI units.
+define_si_quantity!(StressPascal, "Pa");
 
 /// Mass density is a material/phase property, not mass concentration. The
 /// density basis and reference conditions belong to the versioned material
