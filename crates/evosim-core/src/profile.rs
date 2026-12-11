@@ -1492,6 +1492,57 @@ mod tests {
     }
 
     #[test]
+    fn catalytic_capability_and_transformation_must_bind_both_directions() {
+        use crate::capability::{
+            CatalyticCapabilityDefinition, CatalyticTransformationReference, EvidenceValue,
+        };
+        use crate::configuration::{ParameterProvenance, ParameterStatus};
+
+        let profile_id = ProfileId::new("profile:m1-catalytic-binding").unwrap();
+        let capability_id = CapabilityId::new("capability:m1.test-catalyst").unwrap();
+        let transformation_id = TransformationDefinitionId::new("transformation:m1-test-reaction").unwrap();
+        let reference = CatalyticTransformationReference::new(transformation_id.clone(), 1).unwrap();
+        let provenance = ParameterProvenance::new(
+            "transformation identity", "test evidence", "exact test reaction binding",
+            profile_id.clone(),
+        ).unwrap();
+        let evidence = EvidenceValue::new(
+            ParameterStatus::Derived, Some(vec![reference]), provenance, &profile_id,
+        ).unwrap();
+        let catalytic = CatalyticCapabilityDefinition::new(
+            capability_id.clone(), 1, profile_id.clone(),
+            FunctionalMachineryClass::Fm06ConstituentProcessing, evidence,
+        ).unwrap();
+        let transformation = profile_test_transformation_requiring(
+            &profile_id, "transformation:m1-test-reaction", capability_id.clone(), 1,
+        );
+        let requirement = CapabilityRequirement::new(capability_id.clone(), 1).unwrap();
+        let machinery = vec![FunctionalMachineryClass::Fm06ConstituentProcessing];
+        let required_transformation = TransformationRequirement::new(transformation_id, 1).unwrap();
+
+        let complete = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_catalytic_capabilities(vec![catalytic.clone()]).unwrap()
+            .with_transformations(vec![transformation.clone()]).unwrap()
+            .with_required_capabilities(vec![requirement.clone()]).unwrap()
+            .with_required_machinery_classes(machinery.clone()).unwrap()
+            .with_required_transformations(vec![required_transformation.clone()]).unwrap();
+        assert!(ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-catalytic-binding").unwrap(), vec![complete],
+        ).is_ok());
+
+        let disconnected = ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+            .with_catalytic_capabilities(vec![catalytic]).unwrap()
+            .with_transformations(vec![profile_test_transformation(
+                &ProfileId::new("profile:m1-catalytic-binding").unwrap(),
+                "transformation:m1-test-reaction", 1,
+            )]);
+        assert!(matches!(
+            disconnected,
+            Err(ProfileCatalogError::CatalyticCapabilityNotRequiredByTransformation { .. })
+        ));
+    }
+
+    #[test]
     fn required_capability_must_declare_its_realizer_machinery_class() {
         let profile_id = ProfileId::new("profile:m1-machinery-closure").unwrap();
         let capability_id = CapabilityId::new("capability:d1-glucose-acquisition").unwrap();
