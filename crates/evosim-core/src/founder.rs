@@ -376,7 +376,7 @@ mod tests {
         // Exercise the actual in-memory versioned snapshot owner, not just an
         // isolated aggregate clone. The explicit footprint and localized PG
         // state must round-trip together with the profile-pinned body geometry.
-        let geometry = WorldGeometry::new(
+        let world_geometry = WorldGeometry::new(
             LengthMetre::new(1.0).unwrap(),
             LengthMetre::new(1.0).unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
@@ -393,7 +393,7 @@ mod tests {
         ).unwrap();
         let world = World::new(
             WorldId::new("world:geometry-snapshot").unwrap(),
-            geometry,
+            world_geometry,
             BoundaryCondition::Closed,
             vec![patch],
         ).unwrap();
