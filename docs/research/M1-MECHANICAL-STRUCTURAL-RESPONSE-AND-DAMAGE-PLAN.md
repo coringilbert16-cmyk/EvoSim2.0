@@ -461,3 +461,28 @@ The material domain now provides a distinct SI `StressPascal` quantity (not inte
 Properties are attached to the immutable material catalog and resolve only by exact material ID, material version, and failure mode. Catalog attachment rejects references to absent material versions and duplicate entries for the same exact material/mode pair. Tests cover provenance retention, exact-version resolution, orphan/duplicate rejection, and uncertainty validation.
 
 This contract does not assign any production strength values. Profile-level selection/pinning, load-bearing geometry, bend event, local stress derivation, damage mapping, and regional damage commit remain unimplemented. M1 remains **NOT DEMONSTRATED**.
+
+
+## 19. Mechanical implementation progress — 2026-12-11
+
+The mechanical work is now split into reviewable, dependency-ordered contracts:
+
+- PR #99: material-catalog failure strengths, evidence provenance and uncertainty.
+- PR #100: exact profile selection and founder validation of the selected strength.
+- PR #101: profile-pinned section modulus per structure/material/body region, with evidence and uncertainty.
+- PR #102: deterministic structure-local stress calculation from applied moment, explicit load share and section modulus.
+- PR #103: evidence-backed regional load shares, constrained to sum to one and validated against the profile geometry.
+- PR #104: discrete event identity, tick, affected region, moment magnitude and tensile/compressive side.
+- PR #105: compare local stress only with the matching failure mode; retain excess stress in Pa.
+- PR #106: evidence-backed proportional mapping from excess stress to typed material deficit, bounded by available material.
+
+All listed PRs remain unmerged and must be reviewed in dependency order. No production failure strengths, section moduli, load shares, event moments or damage-yield calibrations have been assigned. The stress/strength/damage calculations are proposals only; no organism state has been mutated.
+
+### Remaining mechanical gates
+
+1. Add the atomic regional damage operation using the existing TransformationRegionalStructureEffect and transaction evidence. The regional PG allocation remains authoritative; no second wall ledger.
+2. Ensure the same commit removes the exact bounded material deficit and transitions the affected region to Damaged and Impaired, with a causal transaction record discoverable by the existing RegionalRepairDemand.
+3. Add boundary, no-op, overload, exhaustion, replay and failed-commit tests.
+4. Connect the committed deficit to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
+
+The pure mechanical pipeline now reaches a bounded, typed regional damage proposal. The next work is state mutation and transaction integration, not more general physics.
