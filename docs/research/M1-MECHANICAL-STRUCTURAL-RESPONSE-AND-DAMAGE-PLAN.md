@@ -450,3 +450,14 @@ Here, \(L\) and \(R\) must be the same stress measure and units. This expression
 5. Only then select the damage-to-material-deficit mapping and connect overload to the existing regional PG transaction.
 
 No numeric production failure strength, wall thickness, internal geometry, bend magnitude, or overload-to-material coefficient is selected by this checkpoint. M1 remains **NOT DEMONSTRATED**.
+
+
+## 18. Executable failure-strength property contract — 2026-12-11
+
+The first executable portion of the approved transverse-bending mechanics plan is implemented on PR #99.
+
+The material domain now provides a distinct SI `StressPascal` quantity (not interchangeable in the type system with pressure), tensile/compressive failure modes, and Direct/Inferred/Estimated evidence classes. Each version-pinned property retains source references, physical context, derivation method, assumptions, and either a numeric uncertainty range containing the operational estimate or an explicit rationale when an interval cannot be established.
+
+Properties are attached to the immutable material catalog and resolve only by exact material ID, material version, and failure mode. Catalog attachment rejects references to absent material versions and duplicate entries for the same exact material/mode pair. Tests cover provenance retention, exact-version resolution, orphan/duplicate rejection, and uncertainty validation.
+
+This contract does not assign any production strength values. Profile-level selection/pinning, load-bearing geometry, bend event, local stress derivation, damage mapping, and regional damage commit remain unimplemented. M1 remains **NOT DEMONSTRATED**.
