@@ -114,3 +114,36 @@ Only the first two categories are currently achieved for several major workstrea
 Do not add more disconnected pathway abstractions. First get a valid engine-created founder and its real environment visible through the renderer. This is the fastest way to expose missing founder fields and to stop developing biological behavior that cannot yet be inspected. In parallel, retain the already-tested synthetic damage path and close its production profile inputs only when the founder structure is real.
 
 **Acceptance rule:** M1 passes only when a reproducible Rust-engine run visibly renders the actual founder in the actual environment, and the displayed biological/material changes reconcile to authoritative engine state and transactions.
+ 
+## Implementation progress after this audit — 2026-12-11
+
+The approved next workstream has begun. Code changes are on the same implementation branch and remain part of draft PR #119.
+
+### Canonical founder profile assembly
+
+- Added `crates/evosim-core/src/m1_profile.rs` and exported it from the core crate.
+- `build_m1_founder_profile_catalog` now assembles one exact-version M1 profile catalog entry.
+- It declares the three required structure architectures and all twelve required M1 machinery classes.
+- It composes the existing 11-enzyme/12-transformation PG precursor pathway for FM06.
+- It requires caller-supplied, exact-profile, approved/derived non-FM06 transport capability definitions for each of the other eleven machinery classes.
+- It fails closed if any non-FM06 class is missing, if an FM06 transport capability is supplied instead of the curated catalytic pathway, or if a supplied capability's substrate/response-law evidence is not execution-ready.
+- Tests cover missing-class rejection and complete profile closure using explicitly test-only fixtures. Those fixtures are not production biological assignments.
+- This is a profile assembly factory, not a production founder initializer. The eleven non-PG capabilities, genome, T0 material/ATP stocks, realizer instances and provenance still need actual inputs.
+
+### Authoritative renderer projection v2
+
+- Expanded `renderer_projection.rs` to schema version 2.
+- Environmental patches now export exact material ID/version/quantity/basis and explicit phase allocations when represented.
+- Organisms now export analytic body dimensions/status/derived volume and surface area; structure architecture, integrity, function, composition, material entries, surface conditions and regional allocations; PG carrier partitions; R1–R10 resource-pool knowledge states and present material entries; ATP; acquired/product/cytosolic owner inventories; machinery realizers and capability instances; genome identity/version/integrity/profile binding; lifecycle state.
+- Material quantity values are encoded as decimal strings with an explicit basis to preserve integer counts without floating-point precision loss.
+- Unknown, unresolved and aggregate-only resource states remain explicitly labelled; the projection does not turn them into fabricated empty or exact inventories.
+- The projection remains read-only and derives directly from the authoritative snapshot.
+
+### Verification and remaining boundary
+
+- CI run #48874358912 passed for the canonical profile factory (Rust engine and GUI).
+- CI run #48874533769 passed for the expanded renderer projection (Rust engine and GUI).
+- No browser/WASM/API bridge has been added yet; the frontend still uses PreviewClient. No production founder has been initialized or rendered.
+- The authoritative tldraw board could not be edited because its live view remained in loading state. Board synchronization remains outstanding.
+
+The immediate next implementation target is now to populate the non-FM06 capability inputs from existing approved contracts and evidence, then supply the real founder T0 material/genome/ATP/provenance inputs. In parallel, build the narrowest browser bridge against renderer projection v2; do not create a second simulation engine.
