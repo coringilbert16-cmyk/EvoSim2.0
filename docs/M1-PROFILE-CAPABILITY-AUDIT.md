@@ -162,3 +162,19 @@ The opening audit result above describes the pre-catalytic implementation state 
 Current verified status: eleven enzyme catalytic capabilities (GlmS, GlmM, GlmU, LysC, Asd, DapA, DapB, DapD, DapC, DapE, DapF) are mapped to twelve PG precursor transformations. Profile/catalog validation checks reciprocal exact ID/version bindings; the runtime checks organism-owned catalytic capability instance, expression, host and functional structure. The strict M1 seed initializer recognizes catalytic definitions. A typed kinetic-evidence contract is also implemented and CI-verified.
 
 This does **not** complete the canonical M1 profile or the twelve required machinery classes. The enzyme map covers FM06 precursor processing, not every founder machinery class. Kinetic evidence remains metadata, not a rate evaluator; no catalytic flux is calculated. GlmM activation state, active enzyme abundance, evidence at the M1 operating conditions and the finite source/energy/cofactor budget remain open. M1 is not demonstrated.
+
+
+
+## Canonical M1 profile assembly implementation — 2026-12-11
+
+The former conclusion that a canonical profile factory should wait until catalytic capability support existed is superseded. That support is now implemented, and a fail-closed assembly factory has been added.
+
+`crates/evosim-core/src/m1_profile.rs` exports `build_m1_founder_profile_catalog`. It composes:
+- the three M1 founder structure declarations (membrane bilayer, PG sacculus shell, MreB-like cortical network);
+- all twelve classes in `M1BaselineRequirements`;
+- the curated FM06 PG precursor pathway (eleven enzyme capabilities and twelve transformations);
+- caller-supplied exact-profile transport capability definitions for the other eleven machinery classes.
+
+The factory requires approved/derived substrate and response-law evidence on every supplied non-FM06 capability and fails closed on missing classes. It does not invent transport laws, substrate identities or realizer definitions. Tests prove the missing-class failure and complete profile assembly using explicitly test-only fixtures.
+
+**Remaining production work:** provide evidence-backed definitions for those eleven non-FM06 classes; instantiate all capability/realizer machinery on the founder; supply genome, finite T0 resources, ATP and provenance; and pass the run-level bootstrap assessment. This factory assembles the profile contract only. It does not demonstrate an initialized or viable founder.
