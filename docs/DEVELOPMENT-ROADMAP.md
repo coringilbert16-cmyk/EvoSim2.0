@@ -2430,3 +2430,13 @@ The founder/environment audit has been extended with quantitative membrane and P
 - The tldraw board remains the authoritative plan, but automated editor calls timed out; no board update is claimed.
 
 M1 remains **NOT DEMONSTRATED**. No production founder initializer, complete finite source manifest, engine-backed renderer, or visible reproducible M1 run has been delivered by this audit.
+
+### Renderer projection JSON verification — 2026-12-11
+
+- [x] Native Rust renderer projection now exposes a versioned JSON representation of its presentation DTO. Nested patch and organism records implement serialization; engine domain/runtime objects remain outside the wire format.
+- [x] Serialization tests cover world patch fields, organism footprint/state, committed transaction metadata, and absent optional pressure.
+- [x] Exact-head CI passed on `d2d76694c16cb6bbe4a4d6803e88bf2a4f1d1539` (run #48854490668): Rust format/Clippy/workspace tests and GUI typecheck/build.
+- [ ] WASM/browser bridge and visible renderer remain unimplemented. The current web client still uses the preview adapter; this DTO is not yet displayed.
+- [ ] Production founder initializer remains the immediate M1 blocker. It must construct one profile-bound aggregate from explicit finite T0 membrane, PG, scaffold, information, startup-resource and provenance inputs, and must reject unresolved required quantities rather than inventing them.
+
+**M1 remains NOT DEMONSTRATED.** This verification closes the native DTO serialization slice only; it does not demonstrate a founder in the rendered environment.
