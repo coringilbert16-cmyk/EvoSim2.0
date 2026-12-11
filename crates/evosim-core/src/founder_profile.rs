@@ -32,6 +32,7 @@ pub enum FounderProfileError {
     RequiredMachineryClassNotFunctional,
     RequiredStructureMissing,
     RequiredStructureArchitectureMismatch,
+    MrebProfileBindingMissingOrMismatched,
     MechanicalStrengthStructureNotDeclared,
     MechanicalFailureStrengthPropertyNotFound,
     BendingGeometryStructureNotDeclared,
@@ -67,6 +68,7 @@ impl std::fmt::Display for FounderProfileError {
             Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
             Self::RequiredStructureMissing => f.write_str("founder is missing a structure declared by the exact profile version"),
             Self::RequiredStructureArchitectureMismatch => f.write_str("founder structure architecture does not match the exact profile declaration"),
+            Self::MrebProfileBindingMissingOrMismatched => f.write_str("M1 MreB-like scaffold requires a reference bound to the exact selected profile ID/version"),
             Self::MechanicalStrengthStructureNotDeclared => f.write_str("profile selects a mechanical failure strength for a structure without a matching architecture declaration"),
             Self::MechanicalFailureStrengthPropertyNotFound => f.write_str("profile-selected mechanical failure strength is absent from the exact run-pinned material catalog"),
             Self::BendingGeometryStructureNotDeclared => f.write_str("profile bending geometry references a structure without a profile architecture declaration"),
@@ -274,6 +276,17 @@ pub fn validate_founder_profile(
 
     if envelope.profile_id() != profile.id() {
         return Err(FounderProfileError::EnvelopeProfileMismatch);
+    }
+
+    let requires_mreb_reference = profile.structure_declarations().iter().any(|declaration|
+        declaration.structure_kind() == crate::organism::StructureKind::InternalAssembly
+            && declaration.architecture() == crate::organism::StructureArchitecture::MreBLikeCorticalFilamentNetwork
+    );
+    if requires_mreb_reference {
+        let binding = profile.mreb_profile_binding()
+            .ok_or(FounderProfileError::MrebProfileBindingMissingOrMismatched)?;
+        binding.resolve_exact(profile.id(), profile.version())
+            .map_err(|_| FounderProfileError::MrebProfileBindingMissingOrMismatched)?;
     }
 
     let genome_binding = envelope
