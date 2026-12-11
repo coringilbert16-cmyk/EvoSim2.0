@@ -512,6 +512,23 @@ impl ProfileDefinition {
                 });
             }
         }
+        for definition in &definitions {
+            if let Some(reactions) = definition.catalyzed_transformations().value() {
+                for reaction in reactions {
+                    if !self.transformations.is_empty() && !self.transformations.iter().any(|candidate|
+                        candidate.id() == reaction.transformation_id()
+                            && candidate.version() == reaction.transformation_version()
+                    ) {
+                        return Err(ProfileCatalogError::CatalyticTransformationDefinitionNotFound {
+                            capability_id: definition.capability_id().clone(),
+                            capability_version: definition.definition_version(),
+                            transformation_id: reaction.transformation_id().clone(),
+                            transformation_version: reaction.transformation_version(),
+                        });
+                    }
+                }
+            }
+        }
         for requirement in &self.required_capabilities {
             if !self.capabilities.iter().any(|definition|
                 definition.capability_id() == requirement.capability_id()
