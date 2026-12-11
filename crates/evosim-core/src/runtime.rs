@@ -383,6 +383,7 @@ pub enum BoundedPoolPartitionCommitError {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TransformationCommitError {
     RequestDefinitionMismatch,
+    RegionalStructureTransactionRecordMismatch,
     D3ContractNotExecutionReady,
     D3DefinitionMismatch,
     Candidate(RuntimeStateError),
@@ -393,6 +394,7 @@ impl fmt::Display for TransformationCommitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::RequestDefinitionMismatch => f.write_str("operation request, proposal and transformation definition identities do not match"),
+            Self::RegionalStructureTransactionRecordMismatch => f.write_str("AUD-089 transaction regional structure effect record does not exactly match the transformation proposal"),
             Self::D3ContractNotExecutionReady => f.write_str("D3 commit requires an execution-ready evidence contract scoped to the transformation profile"),
             Self::D3DefinitionMismatch => f.write_str("D3 commit requires paired profile-pinned lactate/proton transfers to one local aqueous phase and a declared energy/organism commit scope"),
             Self::Candidate(error) => write!(f, "transformation candidate staging failed: {error}"),
@@ -586,6 +588,8 @@ pub enum RuntimeStateError {
     CorrelatedOutputGroupNotFound,
     CorrelatedOutputIndexNotFound,
     CorrelatedOutputQuantityInvalid,
+    RegionalStructureEffectPortMismatch,
+    DuplicateRegionalStructureEffect,
 }
 
 impl From<EnvironmentError> for RuntimeStateError {
@@ -657,6 +661,8 @@ impl fmt::Display for RuntimeStateError {
             Self::CorrelatedOutputGroupNotFound => f.write_str("correlated output group does not exist in runtime state"),
             Self::CorrelatedOutputIndexNotFound => f.write_str("correlated output index does not exist in its shared group"),
             Self::CorrelatedOutputQuantityInvalid => f.write_str("correlated output withdrawal must be a positive finite mass quantity"),
+            Self::RegionalStructureEffectPortMismatch => f.write_str("regional structure effect must match one exact assembled-structure material port effect"),
+            Self::DuplicateRegionalStructureEffect => f.write_str("a proposal cannot apply multiple condition transitions to the same structure region"),
         }
     }
 }

@@ -32,6 +32,7 @@ pub mod operation_execution;
 pub mod orthophosphate;
 pub mod pg_chemistry;
 pub mod pg_pathway;
+pub mod regional_repair;
 pub mod quantity;
 pub mod resolution;
 pub mod runtime;

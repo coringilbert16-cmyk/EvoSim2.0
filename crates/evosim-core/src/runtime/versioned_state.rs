@@ -511,6 +511,9 @@ impl VersionedState<SimulationRuntimeState> {
         {
             return Err(TransformationCommitError::RequestDefinitionMismatch);
         }
+        if !transaction.matches_regional_structure_effects(proposal.regional_structure_effects()) {
+            return Err(TransformationCommitError::RegionalStructureTransactionRecordMismatch);
+        }
         let candidate = self.stage_transformation_effects_candidate(
             expected_snapshot, definition, proposal, atp_owner_ref,
         ).map_err(TransformationCommitError::Candidate)?;

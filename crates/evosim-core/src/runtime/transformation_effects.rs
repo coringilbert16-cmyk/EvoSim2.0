@@ -557,6 +557,7 @@ impl SimulationRuntimeState {
             )?;
         }
 
+        staged.stage_regional_structure_condition_effects(definition, proposal)?;
         staged.stage_transformation_phase_volume_effects(proposal.phase_volume_effects())?;
 
         let atp_effect = proposal.atp_effect();
@@ -713,6 +714,89 @@ impl SimulationRuntimeState {
         }
         replacement = replacement.with_phase_material_inventories(allocations)?;
         self.world = self.world.replace_patch(replacement)?;
+        Ok(())
+    }
+
+    fn stage_regional_structure_condition_effects(
+        &mut self,
+        definition: &TransformationDefinition,
+        proposal: &TransformationProposal,
+    ) -> Result<(), RuntimeStateError> {
+        let mut seen = std::collections::HashSet::new();
+        for effect in proposal.regional_structure_effects() {
+            if !seen.insert((effect.structure_id().to_owned(), effect.region_id().to_owned())) {
+                return Err(RuntimeStateError::DuplicateRegionalStructureEffect);
+            }
+            let owner_ref = effect.owner_reference();
+            let material_matches = match effect.material_change() {
+                crate::transformation::RegionalStructureMaterialChange::Remove => {
+                    proposal.input_effects().iter().any(|input| {
+                        input.owner_ref() == owner_ref
+                            && input.material().material_id() == effect.material_id()
+                            && input.material().material_version() == effect.material_version()
+                            && input.quantity() == effect.quantity()
+                            && definition.inputs().iter().any(|port| {
+                                port.id() == input.port_id()
+                                    && port.location() == TransformationAccountingLocation::AssembledStructure
+                                    && matches!(
+                                        port.disposition(),
+                                        crate::transformation::TransformationInputDisposition::Consumed
+                                            | crate::transformation::TransformationInputDisposition::Transferred
+                                    )
+                            })
+                    })
+                }
+                crate::transformation::RegionalStructureMaterialChange::Insert => {
+                    proposal.output_effects().iter().any(|output| {
+                        output.owner_ref() == owner_ref
+                            && output.material().material_id() == effect.material_id()
+                            && output.material().material_version() == effect.material_version()
+                            && output.quantity() == effect.quantity()
+                            && definition.outputs().iter().any(|port| {
+                                port.id() == output.port_id()
+                                    && port.location() == TransformationAccountingLocation::AssembledStructure
+                            })
+                    })
+                }
+            };
+            if !material_matches {
+                return Err(RuntimeStateError::RegionalStructureEffectPortMismatch);
+            }
+
+            let mut owner_match = None;
+            for (organism_index, organism) in self.organisms.iter().enumerate() {
+                let OrganismStructureContents::Present(structures) = organism.structures().structures() else { continue; };
+                if let Some(structure_index) = structures.iter().position(|structure| structure.id().as_str() == effect.structure_id()) {
+                    if owner_match.is_some() { return Err(RuntimeStateError::AmbiguousStructureOwner); }
+                    owner_match = Some((organism_index, structure_index));
+                }
+            }
+            let (organism_index, structure_index) = owner_match.ok_or(RuntimeStateError::OrganismNotFound)?;
+            let organism = &self.organisms[organism_index];
+            let OrganismStructureContents::Present(structures) = organism.structures().structures() else {
+                return Err(RuntimeStateError::OwnerInventoryUnresolved);
+            };
+            let mut next_structures = structures.clone();
+            next_structures[structure_index] = next_structures[structure_index].clone()
+                .apply_regional_condition_transition(
+                    effect.region_id(),
+                    effect.expected_integrity(),
+                    effect.expected_function(),
+                    effect.next_integrity(),
+                    effect.next_function(),
+                )
+                .map_err(|error| RuntimeStateError::OrganismState(
+                    OrganismStateAggregateError::InvalidStructureState(error),
+                ))?;
+            let next_structure_state = OrganismStructureState::new(
+                OrganismStructureContents::Present(next_structures),
+                organism.structures().pg_carrier().clone(),
+                organism.materials(),
+            ).map_err(|error| RuntimeStateError::OrganismState(
+                OrganismStateAggregateError::InvalidStructureState(error),
+            ))?;
+            self.organisms[organism_index] = organism.with_structure_state(next_structure_state)?;
+        }
         Ok(())
     }
 
