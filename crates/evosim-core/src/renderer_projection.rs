@@ -1,8 +1,8 @@
 //! Read-only, renderer-oriented projection of authoritative simulation state.
 //!
 //! This DTO intentionally contains presentation-safe primitives rather than
-//! exposing the engine's mutable/domain object graph. It is not yet a wire
-//! format; transport/serialization belongs to the later browser bridge.
+//! exposing the engine's mutable/domain object graph. Its versioned JSON form
+//! is the wire contract for a later browser bridge.
 
 use crate::SimulationSnapshot;
 use serde::Serialize;
@@ -23,7 +23,7 @@ pub struct RendererProjection {
     pub committed_transactions: Vec<RendererTransaction>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererPatch {
     pub id: String,
     pub q: i32,
@@ -34,7 +34,7 @@ pub struct RendererPatch {
     pub material_inventory_count: usize,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererOrganism {
     pub id: String,
     pub x_metres: f64,
