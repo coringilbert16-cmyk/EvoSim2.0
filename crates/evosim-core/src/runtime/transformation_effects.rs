@@ -1265,6 +1265,11 @@ impl SimulationRuntimeState {
                 self.organisms[index] = organism.with_materials(next_materials)?;
                 Ok(())
             }
+            TransformationAccountingLocation::OrganismAtpReserve => {
+                // ATP reserve is updated only by apply_transformation_atp_effect;
+                // it is never a generic material inventory.
+                Err(RuntimeStateError::InvalidAtpOwner)
+            }
             TransformationAccountingLocation::AssembledStructure => {
                 let (structure_ref, region_ref) = owner_ref.split_once('/').unwrap_or((owner_ref, ""));
                 let mut owner_match = None;
