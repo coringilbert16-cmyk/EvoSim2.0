@@ -1,14 +1,26 @@
 //! Read-only, renderer-oriented projection of authoritative simulation state.
 //!
-//! This DTO intentionally contains presentation-safe primitives rather than
-//! exposing the engine's mutable/domain object graph. Its versioned JSON form
-//! is the wire contract for a later browser bridge.
+//! The projection exports explicit material owners and physical structure
+//! declarations without creating a second simulation authority. Knowledge
+//! states remain explicit: unresolved or aggregate-only pools are not rendered
+//! as empty inventories or silently expanded into guessed constituents.
 
-use crate::SimulationSnapshot;
+use crate::{
+    body_geometry::BodyShape,
+    environment::PatchMaterialPhase,
+    material::MaterialInventoryEntry,
+    organism::{
+        AcquiredMaterialContents, OrganismProductInventoryContents,
+        OrganismStructureContents, PeptidoglycanCarrierContents,
+        ResourcePoolContents, StructureComposition,
+    },
+    quantity::MaterialQuantity,
+    SimulationSnapshot,
+};
 use serde::Serialize;
 
 /// Version of the renderer projection contract, independent of engine snapshot schema.
-pub const RENDERER_PROJECTION_SCHEMA_VERSION: u32 = 1;
+pub const RENDERER_PROJECTION_SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererProjection {
@@ -24,6 +36,36 @@ pub struct RendererProjection {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererMaterial {
+    pub material_id: String,
+    pub material_version: u32,
+    /// Exact quantity as a decimal string. This preserves integer counts
+    /// without lossy conversion through an IEEE-754 JSON number.
+    pub quantity_value: String,
+    pub quantity_basis: String,
+}
+
+fn project_material(entry: &MaterialInventoryEntry) -> RendererMaterial {
+    let (quantity_value, quantity_basis) = match entry.quantity() {
+        MaterialQuantity::Amount(value) => (value.value().to_string(), "mol"),
+        MaterialQuantity::Mass(value) => (value.value().to_string(), "kg"),
+        MaterialQuantity::Count(value) => (value.to_string(), "count"),
+    };
+    RendererMaterial {
+        material_id: entry.material_id().as_str().to_owned(),
+        material_version: entry.material_version(),
+        quantity_value,
+        quantity_basis: quantity_basis.to_owned(),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererPhaseMaterial {
+    pub material: RendererMaterial,
+    pub phase: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererPatch {
     pub id: String,
     pub q: i32,
@@ -31,7 +73,81 @@ pub struct RendererPatch {
     pub temperature_kelvin: f64,
     pub ph: f64,
     pub pressure_pascal: Option<f64>,
-    pub material_inventory_count: usize,
+    pub material_inventory: Vec<RendererMaterial>,
+    /// None means phase allocation is not represented, not that the patch has
+    /// no material in any phase.
+    pub phase_material_inventory: Option<Vec<RendererPhaseMaterial>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererBodyGeometry {
+    pub profile_id: String,
+    pub profile_version: u32,
+    pub status: String,
+    pub shape: String,
+    pub total_length_metres: f64,
+    pub diameter_metres: f64,
+    pub volume_cubic_metres: f64,
+    pub surface_area_square_metres: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererSurfaceRegion {
+    pub region_id: String,
+    pub integrity: String,
+    pub function: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererStructure {
+    pub id: String,
+    pub kind: String,
+    pub definition_version: u32,
+    pub architecture: Option<String>,
+    pub integrity: String,
+    pub function: String,
+    pub composition_status: String,
+    pub materials: Vec<RendererMaterial>,
+    pub surface_regions: Option<Vec<RendererSurfaceRegion>>,
+    pub regional_material_allocations: Option<Vec<RendererRegionAllocation>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererRegionAllocation {
+    pub region_id: String,
+    pub materials: Vec<RendererMaterial>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererResourcePool {
+    pub resource_type: String,
+    pub contents_status: String,
+    pub materials: Vec<RendererMaterial>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererPgCarrier {
+    pub contents_status: String,
+    pub material_id: Option<String>,
+    pub material_version: Option<u32>,
+    pub available: Option<RendererMaterialQuantity>,
+    pub engaged: Option<RendererMaterialQuantity>,
+    pub recovery_recycling: Option<RendererMaterialQuantity>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererMaterialQuantity {
+    pub value: String,
+    pub basis: String,
+}
+
+fn project_quantity(quantity: MaterialQuantity) -> RendererMaterialQuantity {
+    let (value, basis) = match quantity {
+        MaterialQuantity::Amount(value) => (value.value().to_string(), "mol"),
+        MaterialQuantity::Mass(value) => (value.value().to_string(), "kg"),
+        MaterialQuantity::Count(value) => (value.to_string(), "count"),
+    };
+    RendererMaterialQuantity { value, basis: basis.to_owned() }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -41,7 +157,18 @@ pub struct RendererOrganism {
     pub y_metres: f64,
     pub heading: String,
     pub footprint: Vec<(i32, i32)>,
-    pub has_profile_bound_body_geometry: bool,
+    pub body_geometry: Option<RendererBodyGeometry>,
+    pub structures_status: String,
+    pub structures: Vec<RendererStructure>,
+    pub pg_carrier: RendererPgCarrier,
+    pub resource_pools: Vec<RendererResourcePool>,
+    pub atp_reserve_mol: f64,
+    pub acquired_material_status: String,
+    pub acquired_material: Vec<RendererMaterial>,
+    pub product_inventory_status: String,
+    pub product_inventory: Vec<RendererMaterial>,
+    pub cytosolic_solutes_status: String,
+    pub cytosolic_solutes: Vec<RendererMaterial>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -54,12 +181,168 @@ pub struct RendererTransaction {
     pub state_change_domains: Vec<String>,
 }
 
+fn project_body_geometry(
+    geometry: &crate::body_geometry::OrganismBodyGeometry,
+) -> RendererBodyGeometry {
+    let (shape, total_length_metres, diameter_metres) = match geometry.shape() {
+        BodyShape::Capsule { total_length_metres, diameter_metres } =>
+            ("capsule", total_length_metres, diameter_metres),
+    };
+    RendererBodyGeometry {
+        profile_id: geometry.profile_id().as_str().to_owned(),
+        profile_version: geometry.profile_version(),
+        status: format!("{:?}", geometry.status()),
+        shape: shape.to_owned(),
+        total_length_metres,
+        diameter_metres,
+        volume_cubic_metres: geometry.volume_cubic_metres(),
+        surface_area_square_metres: geometry.surface_area_square_metres(),
+    }
+}
+
+fn project_structure(structure: &crate::organism::StructureState) -> RendererStructure {
+    let (composition_status, materials) = match structure.composition() {
+        StructureComposition::Present(entries) =>
+            ("present".to_owned(), entries.iter().map(project_material).collect()),
+        StructureComposition::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    let surface_regions = structure.surface_regions().map(|regions| regions.iter().map(|region|
+        RendererSurfaceRegion {
+            region_id: region.region_id().to_owned(),
+            integrity: format!("{:?}", region.integrity()),
+            function: format!("{:?}", region.function()),
+        }
+    ).collect());
+    let regional_material_allocations = structure.regional_material_allocations().map(|allocations|
+        allocations.iter().map(|allocation| RendererRegionAllocation {
+            region_id: allocation.region_id().to_owned(),
+            materials: allocation.materials().iter().map(project_material).collect(),
+        }).collect()
+    );
+    RendererStructure {
+        id: structure.id().as_str().to_owned(),
+        kind: format!("{:?}", structure.kind()),
+        definition_version: structure.definition_version(),
+        architecture: structure.architecture().map(|value| format!("{value:?}")),
+        integrity: format!("{:?}", structure.integrity()),
+        function: format!("{:?}", structure.function()),
+        composition_status,
+        materials,
+        surface_regions,
+        regional_material_allocations,
+    }
+}
+
+fn project_resource_pool(pool: &crate::organism::ResourcePoolState) -> RendererResourcePool {
+    let (contents_status, materials) = match pool.contents() {
+        ResourcePoolContents::Present(entries) =>
+            ("present".to_owned(), entries.iter().map(project_material).collect()),
+        ResourcePoolContents::Adaptive(_) => ("adaptive".to_owned(), Vec::new()),
+        ResourcePoolContents::Mixed(_) => ("mixed".to_owned(), Vec::new()),
+        ResourcePoolContents::Bounded(_) => ("bounded".to_owned(), Vec::new()),
+        ResourcePoolContents::ExplicitlyAbsent => ("explicitly_absent".to_owned(), Vec::new()),
+        ResourcePoolContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    RendererResourcePool {
+        resource_type: format!("{:?}", pool.resource_type()),
+        contents_status,
+        materials,
+    }
+}
+
+fn project_organism(organism: &crate::organism::OrganismStateAggregate) -> RendererOrganism {
+    let spatial = organism.spatial_state();
+    let position = spatial.position();
+    let (structures_status, structures) = match organism.structures().structures() {
+        OrganismStructureContents::Present(structures) =>
+            ("present".to_owned(), structures.iter().map(project_structure).collect()),
+        OrganismStructureContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    let pg_carrier = match organism.structures().pg_carrier() {
+        PeptidoglycanCarrierContents::Present(carrier) => RendererPgCarrier {
+            contents_status: "present".to_owned(),
+            material_id: Some(carrier.material_id().as_str().to_owned()),
+            material_version: Some(carrier.material_version()),
+            available: Some(project_quantity(carrier.available())),
+            engaged: Some(project_quantity(carrier.engaged())),
+            recovery_recycling: Some(project_quantity(carrier.recovery_recycling())),
+        },
+        PeptidoglycanCarrierContents::ExplicitlyAbsent => RendererPgCarrier {
+            contents_status: "explicitly_absent".to_owned(),
+            material_id: None, material_version: None, available: None, engaged: None,
+            recovery_recycling: None,
+        },
+        PeptidoglycanCarrierContents::Unresolved => RendererPgCarrier {
+            contents_status: "unresolved".to_owned(),
+            material_id: None, material_version: None, available: None, engaged: None,
+            recovery_recycling: None,
+        },
+    };
+    let resources = organism.materials().resources();
+    let acquired = organism.materials().acquired_material().contents();
+    let (acquired_material_status, acquired_material) = match acquired {
+        AcquiredMaterialContents::Present(entries) =>
+            ("present".to_owned(), entries.iter().map(project_material).collect()),
+        AcquiredMaterialContents::ExplicitlyAbsent => ("explicitly_absent".to_owned(), Vec::new()),
+        AcquiredMaterialContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    let products = organism.materials().product_inventory().contents();
+    let (product_inventory_status, product_inventory) = match products {
+        OrganismProductInventoryContents::Present(entries) =>
+            ("present".to_owned(), entries.iter().map(project_material).collect()),
+        OrganismProductInventoryContents::ExplicitlyAbsent => ("explicitly_absent".to_owned(), Vec::new()),
+        OrganismProductInventoryContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    let solutes = organism.materials().cytosolic_solutes().contents();
+    let (cytosolic_solutes_status, cytosolic_solutes) = match solutes {
+        OrganismProductInventoryContents::Present(entries) =>
+            ("present".to_owned(), entries.iter().map(project_material).collect()),
+        OrganismProductInventoryContents::ExplicitlyAbsent => ("explicitly_absent".to_owned(), Vec::new()),
+        OrganismProductInventoryContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    RendererOrganism {
+        id: organism.organism_id().as_str().to_owned(),
+        x_metres: position.x_metres(),
+        y_metres: position.y_metres(),
+        heading: format!("{:?}", spatial.heading()),
+        footprint: spatial.footprint().patches().iter()
+            .map(|coordinate| (coordinate.q(), coordinate.r())).collect(),
+        body_geometry: organism.body_geometry().map(project_body_geometry),
+        structures_status,
+        structures,
+        pg_carrier,
+        resource_pools: resources.pools().iter().map(project_resource_pool).collect(),
+        atp_reserve_mol: resources.atp_reserve().amount().value(),
+        acquired_material_status,
+        acquired_material,
+        product_inventory_status,
+        product_inventory,
+        cytosolic_solutes_status,
+        cytosolic_solutes,
+    }
+}
+
 /// Project the supplied immutable engine snapshot without mutating it or
 /// creating a second copy of simulation state as an authority.
 pub fn project_snapshot<P>(snapshot: &SimulationSnapshot<P>) -> RendererProjection {
     let world = snapshot.world();
     let patches = world.patches().iter().map(|patch| {
         let conditions = patch.conditions();
+        let phase_material_inventory = patch.phase_material_inventories().map(|entries| entries.iter()
+            .map(|entry| RendererPhaseMaterial {
+                material: RendererMaterial {
+                    material_id: entry.material_id().as_str().to_owned(),
+                    material_version: entry.material_version(),
+                    quantity: project_quantity(entry.quantity()).value,
+                    quantity_basis: project_quantity(entry.quantity()).basis,
+                },
+                phase: match entry.phase() {
+                    PatchMaterialPhase::Aqueous => "aqueous",
+                    PatchMaterialPhase::MineralSolid => "mineral_solid",
+                    PatchMaterialPhase::OrganicParticles => "organic_particles",
+                    PatchMaterialPhase::OtherOccupied => "other_occupied",
+                }.to_owned(),
+            }).collect());
         RendererPatch {
             id: patch.id().as_str().to_owned(),
             q: patch.coordinate().q(),
@@ -67,24 +350,13 @@ pub fn project_snapshot<P>(snapshot: &SimulationSnapshot<P>) -> RendererProjecti
             temperature_kelvin: conditions.temperature().value(),
             ph: conditions.ph().value(),
             pressure_pascal: conditions.pressure().map(|value| value.value()),
-            material_inventory_count: patch.material_inventories().len(),
+            material_inventory: patch.material_inventories().iter().map(project_material).collect(),
+            phase_material_inventory,
         }
     }).collect();
 
-    let organisms = snapshot.runtime_state().organisms().iter().map(|organism| {
-        let spatial = organism.spatial_state();
-        let position = spatial.position();
-        RendererOrganism {
-            id: organism.organism_id().as_str().to_owned(),
-            x_metres: position.x_metres(),
-            y_metres: position.y_metres(),
-            heading: format!("{:?}", spatial.heading()),
-            footprint: spatial.footprint().patches().iter()
-                .map(|coordinate| (coordinate.q(), coordinate.r()))
-                .collect(),
-            has_profile_bound_body_geometry: organism.body_geometry().is_some(),
-        }
-    }).collect();
+    let organisms = snapshot.runtime_state().organisms().iter()
+        .map(project_organism).collect();
 
     let committed_transactions = snapshot.committed_transactions().iter().map(|transaction| {
         RendererTransaction {
@@ -94,8 +366,7 @@ pub fn project_snapshot<P>(snapshot: &SimulationSnapshot<P>) -> RendererProjecti
             definition_version: transaction.definition_version().to_owned(),
             state_change_count: transaction.state_changes().len(),
             state_change_domains: transaction.state_changes().iter()
-                .map(|change| format!("{:?}", change.domain()))
-                .collect(),
+                .map(|change| format!("{:?}", change.domain())).collect(),
         }
     }).collect();
 
@@ -112,12 +383,8 @@ pub fn project_snapshot<P>(snapshot: &SimulationSnapshot<P>) -> RendererProjecti
     }
 }
 
-
 impl RendererProjection {
     /// Serialize this immutable projection using the versioned renderer JSON contract.
-    ///
-    /// Only the renderer DTO is serialized; engine domain objects and mutable runtime
-    /// state are deliberately not exposed to the browser.
     pub fn to_json(&self) -> Result<String, serde_json::Error> {
         serde_json::to_string(self)
     }
@@ -127,8 +394,34 @@ impl RendererProjection {
 mod serialization_tests {
     use super::*;
 
+    fn empty_organism() -> RendererOrganism {
+        RendererOrganism {
+            id: "founder-0".to_owned(),
+            x_metres: 0.0,
+            y_metres: 0.0,
+            heading: "East".to_owned(),
+            footprint: vec![(0, 0), (1, 0)],
+            body_geometry: None,
+            structures_status: "unresolved".to_owned(),
+            structures: Vec::new(),
+            pg_carrier: RendererPgCarrier {
+                contents_status: "unresolved".to_owned(),
+                material_id: None, material_version: None, available: None,
+                engaged: None, recovery_recycling: None,
+            },
+            resource_pools: Vec::new(),
+            atp_reserve_mol: 0.0,
+            acquired_material_status: "unresolved".to_owned(),
+            acquired_material: Vec::new(),
+            product_inventory_status: "explicitly_absent".to_owned(),
+            product_inventory: Vec::new(),
+            cytosolic_solutes_status: "explicitly_absent".to_owned(),
+            cytosolic_solutes: Vec::new(),
+        }
+    }
+
     #[test]
-    fn renderer_projection_serializes_versioned_world_and_organism_state() {
+    fn renderer_projection_serializes_exact_patch_material_and_founder_geometry() {
         let projection = RendererProjection {
             projection_schema_version: RENDERER_PROJECTION_SCHEMA_VERSION,
             engine_version: "0.1.0".to_owned(),
@@ -143,16 +436,23 @@ mod serialization_tests {
                 temperature_kelvin: 293.15,
                 ph: 7.2,
                 pressure_pascal: Some(101_325.0),
-                material_inventory_count: 1,
+                material_inventory: vec![RendererMaterial {
+                    material_id: "material:aspartate".to_owned(),
+                    material_version: 1,
+                    quantity_value: "0.000000000000001".to_owned(),
+                    quantity_basis: "mol".to_owned(),
+                }],
+                phase_material_inventory: Some(vec![RendererPhaseMaterial {
+                    material: RendererMaterial {
+                        material_id: "material:aspartate".to_owned(),
+                        material_version: 1,
+                        quantity_value: "0.000000000000001".to_owned(),
+                        quantity_basis: "mol".to_owned(),
+                    },
+                    phase: "aqueous".to_owned(),
+                }]),
             }],
-            organisms: vec![RendererOrganism {
-                id: "founder-0".to_owned(),
-                x_metres: 0.0,
-                y_metres: 0.0,
-                heading: "East".to_owned(),
-                footprint: vec![(0, 0), (1, 0)],
-                has_profile_bound_body_geometry: true,
-            }],
+            organisms: vec![empty_organism()],
             committed_transactions: vec![RendererTransaction {
                 id: "transaction-1".to_owned(),
                 request_id: "request-1".to_owned(),
@@ -167,16 +467,19 @@ mod serialization_tests {
         let decoded: serde_json::Value =
             serde_json::from_str(&json).expect("serialized projection should be valid JSON");
 
-        assert_eq!(decoded["projection_schema_version"], 1);
+        assert_eq!(decoded["projection_schema_version"], 2);
         assert_eq!(decoded["tick"], 12);
         assert_eq!(decoded["patches"][0]["ph"], 7.2);
+        assert_eq!(decoded["patches"][0]["material_inventory"][0]["material_id"], "material:aspartate");
+        assert_eq!(decoded["patches"][0]["material_inventory"][0]["quantity_basis"], "mol");
+        assert_eq!(decoded["patches"][0]["phase_material_inventory"][0]["phase"], "aqueous");
         assert_eq!(decoded["organisms"][0]["id"], "founder-0");
         assert_eq!(decoded["organisms"][0]["footprint"][1][0], 1);
         assert_eq!(decoded["committed_transactions"][0]["id"], "transaction-1");
     }
 
     #[test]
-    fn renderer_projection_preserves_absent_environment_pressure_as_null() {
+    fn renderer_projection_preserves_absent_pressure_and_unresolved_material_owners() {
         let projection = RendererProjection {
             projection_schema_version: RENDERER_PROJECTION_SCHEMA_VERSION,
             engine_version: "0.1.0".to_owned(),
@@ -191,16 +494,19 @@ mod serialization_tests {
                 temperature_kelvin: 293.15,
                 ph: 7.2,
                 pressure_pascal: None,
-                material_inventory_count: 0,
+                material_inventory: Vec::new(),
+                phase_material_inventory: None,
             }],
-            organisms: Vec::new(),
+            organisms: vec![empty_organism()],
             committed_transactions: Vec::new(),
         };
 
         let decoded: serde_json::Value = serde_json::from_str(
             &projection.to_json().expect("projection should serialize"),
-        )
-        .expect("serialized projection should be valid JSON");
+        ).expect("serialized projection should be valid JSON");
         assert!(decoded["patches"][0]["pressure_pascal"].is_null());
+        assert!(decoded["patches"][0]["phase_material_inventory"].is_null());
+        assert_eq!(decoded["organisms"][0]["structures_status"], "unresolved");
+        assert_eq!(decoded["organisms"][0]["pg_carrier"]["contents_status"], "unresolved");
     }
 }
