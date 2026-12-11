@@ -476,13 +476,17 @@ The mechanical work is now split into reviewable, dependency-ordered contracts:
 - PR #105: compare local stress only with the matching failure mode; retain excess stress in Pa.
 - PR #106: evidence-backed proportional mapping from excess stress to typed material deficit, bounded by available material.
 
-All listed PRs remain unmerged and must be reviewed in dependency order. No production failure strengths, section moduli, load shares, event moments or damage-yield calibrations have been assigned. The stress/strength/damage calculations are proposals only; no organism state has been mutated.
+All listed PRs remain unmerged and must be reviewed in dependency order. No production failure strengths, section moduli, load shares, event moments or damage-yield calibrations have been assigned.
+
+The runtime transformation staging path now applies a regional material delta and its before/after condition transition to the same candidate structure. Matching regional material input/output effects are excluded from the generic inventory pass, preventing double application. The existing transaction record must exactly match the proposal's regional effects before the candidate can be committed. The regional PG allocation remains authoritative; no second wall ledger is introduced.
+
+Tests now cover localized material removal with a Damaged/Impaired region, source-state immutability, and additional material loss while retaining the already Damaged/Impaired condition. These tests exercise the owned structure candidate operation; full runtime commit/replay and transaction-to-repair integration remain to be qualified.
 
 ### Remaining mechanical gates
 
-1. Add the atomic regional damage operation using the existing TransformationRegionalStructureEffect and transaction evidence. The regional PG allocation remains authoritative; no second wall ledger.
-2. Ensure the same commit removes the exact bounded material deficit and transitions the affected region to Damaged and Impaired, with a causal transaction record discoverable by the existing RegionalRepairDemand.
-3. Add boundary, no-op, overload, exhaustion, replay and failed-commit tests.
-4. Connect the committed deficit to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
+1. Add runtime-level tests proving regional damage proposal staging, exact transaction evidence, and atomic publication/failure behavior.
+2. Verify that committed damage transactions are discoverable by RegionalRepairDemand, including multiple damage events before repair and exact cumulative deficits.
+3. Add boundary, exhaustion, replay, stale snapshot and failed-commit tests at the runtime boundary.
+4. Connect committed deficits to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
 
-The pure mechanical pipeline now reaches a bounded, typed regional damage proposal. The next work is state mutation and transaction integration, not more general physics.
+The mechanical pipeline now reaches an atomic regional candidate update with transaction-evidence matching at the commit boundary. The next work is end-to-end runtime qualification and repair integration, not more general physics.
