@@ -1495,6 +1495,42 @@ mod tests {
     }
 
     #[test]
+    fn catalytic_capability_can_create_a_profile_scoped_organism_instance() {
+        let profile = ProfileId::new("profile:m1-catalytic-instance").unwrap();
+        let reaction = CatalyticTransformationReference::new(
+            TransformationDefinitionId::new("mvs.pg.glms_udp_glcnac_precursor").unwrap(),
+            1,
+        ).unwrap();
+        let evidence = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(vec![reaction]),
+            provenance(&profile, "transformation identity"),
+            &profile,
+        ).unwrap();
+        let definition = CatalyticCapabilityDefinition::new(
+            CapabilityId::new("capability:m1.glms-catalysis").unwrap(),
+            1,
+            profile.clone(),
+            FunctionalMachineryClass::Fm06ConstituentProcessing,
+            evidence,
+        ).unwrap();
+        let expression = CapabilityExpressionState::new(
+            ParameterStatus::Approved,
+            Some(1.0),
+            provenance(&profile, "1"),
+            &profile,
+        ).unwrap();
+        let instance = CapabilityInstanceState::new_catalytic(
+            &definition,
+            StructureId::new("structure:m1-enzyme-host").unwrap(),
+            expression,
+        ).unwrap();
+        assert_eq!(instance.capability_id(), definition.capability_id());
+        assert_eq!(instance.machinery_class(), FunctionalMachineryClass::Fm06ConstituentProcessing);
+        assert_eq!(instance.profile_id(), &profile);
+    }
+
+    #[test]
     fn catalytic_capability_rejects_empty_resolved_reaction_set() {
         let profile = ProfileId::new("profile:m1-reference").unwrap();
         let evidence = EvidenceValue::new(
