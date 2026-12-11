@@ -460,7 +460,7 @@ mod tests {
             crate::organism::StructureKind::PeptidoglycanSacculus,
             MaterialDefinitionReference::new(crate::identity::MaterialDefinitionId::new("material:pg").unwrap(), 1).unwrap(),
             "pg-midpoint", StressPascal::new(2.0e6).unwrap(),
-            MaterialQuantity::Amount(crate::quantity::crate::quantity::AmountOfSubstanceMol::new(4.0e-18).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(4.0e-18).unwrap()),
             crate::material::FailureStrengthEvidenceClass::Estimated,
             vec!["source:analogue".to_owned()], "hydrated wall analogue",
             "proportional material-yield calibration from excess stress",
@@ -477,7 +477,7 @@ mod tests {
         let result = derive_localized_mechanical_damage_deficit(
             assessment, &property, crate::organism::StructureKind::PeptidoglycanSacculus,
             "pg-midpoint", &material,
-            MaterialQuantity::Amount(crate::quantity::crate::quantity::AmountOfSubstanceMol::new(3.0e-18).unwrap()),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0e-18).unwrap()),
         ).unwrap();
         assert!((match result.requested_deficit() { MaterialQuantity::Amount(v) => v.value(), _ => 0.0 } - 4.0e-18).abs() < 1.0e-30);
         assert!((match result.bounded_deficit() { MaterialQuantity::Amount(v) => v.value(), _ => 0.0 } - 3.0e-18).abs() < 1.0e-30);
