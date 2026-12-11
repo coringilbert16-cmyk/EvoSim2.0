@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use crate::{
     aggregate_effect::AggregatePartitionDefinition,
     aggregate_chemistry::AggregateChemicalEffectDefinition,
-    capability::CapabilityRealizerDefinition,
+    capability::{CapabilityRealizerDefinition, CatalyticCapabilityDefinition},
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
     material::{MechanicalFailureMode, FailureStrengthEvidenceClass},
@@ -27,6 +27,7 @@ pub struct ProfileDefinition {
     id: ProfileId,
     version: u32,
     capabilities: Vec<CapabilityRealizerDefinition>,
+    catalytic_capabilities: Vec<CatalyticCapabilityDefinition>,
     required_capabilities: Vec<CapabilityRequirement>,
     required_machinery_classes: Vec<FunctionalMachineryClass>,
     transformations: Vec<TransformationDefinition>,
@@ -484,7 +485,75 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new(), mechanical_damage_yields: Vec::new(), mreb_profile_binding: None })
+        Ok(Self { id, version, capabilities, catalytic_capabilities: Vec::new(), required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new(), mechanical_damage_yields: Vec::new(), mreb_profile_binding: None })
+    }
+
+    /// Attach profile-scoped catalytic machinery definitions. These are
+    /// distinct from transport capability definitions and identify exact
+    /// versioned chemical transformations.
+    pub fn with_catalytic_capabilities(
+        mut self,
+        definitions: Vec<CatalyticCapabilityDefinition>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen: HashSet<(CapabilityId, u32)> = self.capabilities.iter()
+            .map(|definition| (definition.capability_id().clone(), definition.definition_version()))
+            .collect();
+        for definition in &definitions {
+            if definition.profile_id() != &self.id {
+                return Err(ProfileCatalogError::CapabilityProfileMismatch {
+                    capability_id: definition.capability_id().clone(),
+                });
+            }
+            let key = (definition.capability_id().clone(), definition.definition_version());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateCapabilityDefinition {
+                    capability_id: key.0,
+                    capability_version: key.1,
+                });
+            }
+        }
+        for requirement in &self.required_capabilities {
+            if !self.capabilities.iter().any(|definition|
+                definition.capability_id() == requirement.capability_id()
+                    && definition.definition_version() == requirement.definition_version()
+            ) && !definitions.iter().any(|definition|
+                definition.capability_id() == requirement.capability_id()
+                    && definition.definition_version() == requirement.definition_version()
+            ) {
+                return Err(ProfileCatalogError::RequiredCapabilityDefinitionNotFound {
+                    capability_id: requirement.capability_id().clone(),
+                    capability_version: requirement.definition_version(),
+                });
+            }
+        }
+        self.catalytic_capabilities = definitions;
+        Ok(self)
+    }
+
+    pub fn catalytic_capabilities(&self) -> &[CatalyticCapabilityDefinition] {
+        &self.catalytic_capabilities
+    }
+
+    pub fn resolve_catalytic_capability(
+        &self,
+        capability_id: &CapabilityId,
+        definition_version: u32,
+    ) -> Option<&CatalyticCapabilityDefinition> {
+        self.catalytic_capabilities.iter().find(|definition|
+            definition.capability_id() == capability_id
+                && definition.definition_version() == definition_version
+        )
+    }
+
+    fn resolve_capability_machinery_class(
+        &self,
+        capability_id: &CapabilityId,
+        definition_version: u32,
+    ) -> Option<FunctionalMachineryClass> {
+        self.resolve_capability(capability_id, definition_version)
+            .map(CapabilityRealizerDefinition::machinery_class)
+            .or_else(|| self.resolve_catalytic_capability(capability_id, definition_version)
+                .map(CatalyticCapabilityDefinition::machinery_class))
     }
 
     /// Attach the biological MreB reference to this exact immutable profile.
@@ -632,7 +701,8 @@ impl ProfileDefinition {
                     capability_version: requirement.definition_version(),
                 });
             }
-            if self.resolve_capability(requirement.capability_id(), requirement.definition_version()).is_none() {
+            if self.resolve_capability(requirement.capability_id(), requirement.definition_version()).is_none()
+                && self.resolve_catalytic_capability(requirement.capability_id(), requirement.definition_version()).is_none() {
                 return Err(ProfileCatalogError::RequiredCapabilityDefinitionNotFound {
                     capability_id: requirement.capability_id().clone(),
                     capability_version: requirement.definition_version(),
@@ -1085,6 +1155,7 @@ impl ProfileDefinition {
     pub fn id(&self) -> &ProfileId { &self.id }
     pub const fn version(&self) -> u32 { self.version }
     pub fn capabilities(&self) -> &[CapabilityRealizerDefinition] { &self.capabilities }
+    pub fn catalytic_capabilities(&self) -> &[CatalyticCapabilityDefinition] { &self.catalytic_capabilities }
     pub fn required_capabilities(&self) -> &[CapabilityRequirement] { &self.required_capabilities }
     pub fn required_machinery_classes(&self) -> &[FunctionalMachineryClass] { &self.required_machinery_classes }
 
@@ -1238,7 +1309,8 @@ impl ProfileCatalog {
                         && definition.version() == transformation_requirement.definition_version()
                 ).expect("required transformation definitions are validated by the profile builder");
                 for (capability_id, capability_version) in definition.required_capabilities() {
-                    if profile.resolve_capability(capability_id, *capability_version).is_none() {
+                    if profile.resolve_capability(capability_id, *capability_version).is_none()
+                        && profile.resolve_catalytic_capability(capability_id, *capability_version).is_none() {
                         return Err(ProfileCatalogError::RequiredTransformationCapabilityDefinitionNotFound {
                             transformation_id: definition.id().clone(),
                             transformation_version: definition.version(),
@@ -1262,14 +1334,14 @@ impl ProfileCatalog {
             // Dependency-presence check only: this does not prove that machinery
             // is instantiated, activated, supplied or renewable.
             for requirement in profile.required_capabilities() {
-                let realizer = profile.resolve_capability(
+                let machinery_class = profile.resolve_capability_machinery_class(
                     requirement.capability_id(), requirement.definition_version(),
                 ).expect("required capability definitions are validated by the profile builder");
-                if !profile.required_machinery_classes().contains(&realizer.machinery_class()) {
+                if !profile.required_machinery_classes().contains(&machinery_class) {
                     return Err(ProfileCatalogError::RequiredCapabilityMachineryClassNotDeclared {
                         capability_id: requirement.capability_id().clone(),
                         capability_version: requirement.definition_version(),
-                        machinery_class: realizer.machinery_class(),
+                        machinery_class,
                     });
                 }
             }
