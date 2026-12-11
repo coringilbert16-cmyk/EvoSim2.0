@@ -4,7 +4,7 @@
 //! local outer-fibre stress using profile-pinned section modulus. This is not
 //! a general-purpose physics engine and does not mutate organism state.
 
-use crate::{identity::EventId, quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, StressPascal}};
+use crate::{identity::EventId, material::{MechanicalFailureMode, MechanicalFailureStrengthProperty}, quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, StressPascal}};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BendingStressError {
@@ -61,6 +61,51 @@ pub struct OrientedStructureBendingResponse {
 impl OrientedStructureBendingResponse {
     pub const fn response(&self) -> StructureBendingResponse { self.response }
     pub const fn stress_side(&self) -> BendingStressSide { self.stress_side }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailureAssessmentError { FailureModeMismatch }
+
+/// Comparison of a derived local stress with the exact profile-selected
+/// material failure strength. Excess stress is retained in stress units and
+/// is not itself converted into a material quantity or damage debit.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MechanicalFailureAssessment {
+    failure_mode: MechanicalFailureMode,
+    applied_stress: StressPascal,
+    failure_strength: StressPascal,
+    excess_stress: StressPascal,
+    exceeded: bool,
+}
+impl MechanicalFailureAssessment {
+    pub const fn failure_mode(&self) -> MechanicalFailureMode { self.failure_mode }
+    pub const fn applied_stress(&self) -> StressPascal { self.applied_stress }
+    pub const fn failure_strength(&self) -> StressPascal { self.failure_strength }
+    pub const fn excess_stress(&self) -> StressPascal { self.excess_stress }
+    pub const fn exceeded(&self) -> bool { self.exceeded }
+}
+
+/// Compare stress only with a strength property for the matching failure mode.
+/// Tensile and compressive values are not interchangeable.
+pub fn assess_mechanical_failure(
+    response: OrientedStructureBendingResponse,
+    property: &MechanicalFailureStrengthProperty,
+) -> Result<MechanicalFailureAssessment, FailureAssessmentError> {
+    let mode = match response.stress_side() {
+        BendingStressSide::Tensile => MechanicalFailureMode::Tensile,
+        BendingStressSide::Compressive => MechanicalFailureMode::Compressive,
+    };
+    if property.failure_mode() != mode {
+        return Err(FailureAssessmentError::FailureModeMismatch);
+    }
+    let applied_stress = response.response().outer_fibre_stress();
+    let strength = property.strength();
+    let exceeded = applied_stress.value() > strength.value();
+    let excess_stress = StressPascal::new(if exceeded { applied_stress.value() - strength.value() } else { 0.0 })
+        .expect("nonnegative finite stress difference");
+    Ok(MechanicalFailureAssessment {
+        failure_mode: mode, applied_stress, failure_strength: strength, excess_stress, exceeded,
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -124,6 +169,39 @@ pub fn derive_event_structure_response(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn failure_assessment_uses_matching_mode_and_reports_excess_stress_only() {
+        let event = TransverseBendingEvent::new(
+            crate::identity::EventId::new("event:bend:failure-test").unwrap(),
+            4, "pg-region", BendingMomentNewtonMetre::new(4.0e-15).unwrap(),
+            BendingStressSide::Tensile,
+        ).unwrap();
+        let response = derive_event_structure_response(
+            &event, 1.0, BendingSectionModulusCubicMetre::new(2.0e-21).unwrap(),
+        ).unwrap();
+        let property = MechanicalFailureStrengthProperty::new(
+            crate::identity::MaterialDefinitionId::new("material:pg").unwrap(), 1,
+            MechanicalFailureMode::Tensile, StressPascal::new(1.0e6).unwrap(),
+            crate::material::FailureStrengthEvidenceClass::Inferred,
+            vec!["source:test".to_owned()], "test analogue", "test transfer",
+            vec!["test assumption".to_owned()],
+            crate::material::FailureStrengthUncertainty::NotEstablished { rationale: "fixture".to_owned() },
+        ).unwrap();
+        let assessment = assess_mechanical_failure(response, &property).unwrap();
+        assert!(assessment.exceeded());
+        assert!((assessment.excess_stress().value() - 1.0e6).abs() < 1.0e-6);
+
+        let compressive = MechanicalFailureStrengthProperty::new(
+            crate::identity::MaterialDefinitionId::new("material:pg").unwrap(), 1,
+            MechanicalFailureMode::Compressive, StressPascal::new(1.0e6).unwrap(),
+            crate::material::FailureStrengthEvidenceClass::Direct,
+            vec!["source:test".to_owned()], "test analogue", "direct",
+            vec!["test assumption".to_owned()],
+            crate::material::FailureStrengthUncertainty::NotEstablished { rationale: "fixture".to_owned() },
+        ).unwrap();
+        assert_eq!(assess_mechanical_failure(response, &compressive), Err(FailureAssessmentError::FailureModeMismatch));
+    }
 
     #[test]
     fn discrete_event_pins_tick_region_moment_and_stress_side() {
