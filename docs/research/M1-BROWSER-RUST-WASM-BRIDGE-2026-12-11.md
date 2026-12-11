@@ -48,11 +48,17 @@ CI run [#48883822962](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/r
 
 The smoke test initially caught a renderer identity issue: world IDs were emitted using Rust debug formatting rather than the stable opaque ID value. The projection now exports the exact `WorldId` and `SnapshotId` strings.
 
+## Real-browser verification
+
+The GUI CI now installs Chromium and runs `web/scripts/browser-smoke.mjs` against the built Vite production preview. The test confirms the browser itself renders exactly 721 SVG patch circles from the WASM projection, shows 721 world patches and zero founder cells, advances the visible tick from 0 to 1 using the Step button, and emits no uncaught page errors. It captures `m1-reference-world.png` as a CI artifact.
+
+CI run [#48884443986](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48884443986) passed native Rust checks, wasm32 compilation, Node WASM smoke, TypeScript/Vite production build, and Chromium browser smoke. The screenshot artifact is [available from the run](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48884443986/artifacts/16574180622).
+
 ## Limits — do not overstate this milestone
 
-This proves that the real Rust M1 environment can be initialized in WebAssembly and that the browser frontend is wired to consume its authoritative projection. It does **not** prove a human has visually inspected the running browser page, and it does not yet demonstrate M1.
+This proves that the real Rust M1 environment initializes in WebAssembly, the React frontend consumes its authoritative projection, and Chromium renders the 721-patch environment. It does not yet demonstrate M1.
 
-There is still no initialized or published founder in this browser run. The projection therefore correctly reports zero organisms. The bridge does not execute biological or environmental processes: Step advances only the foundation clock. The M1 founder remains blocked on explicit T0 materials, genome, machinery/capability instances, ATP and provenance, followed by strict validation and publication into the world.
+There is still no initialized or published founder in this browser run; the verified screenshot correctly shows zero founder cells. The projection therefore correctly reports zero organisms. The bridge does not execute biological or environmental processes: Step advances only the foundation clock. The M1 founder remains blocked on explicit T0 materials, genome, machinery/capability instances, ATP and provenance, followed by strict validation and publication into the world.
 
 ## Next implementation gate
 
@@ -61,3 +67,8 @@ There is still no initialized or published founder in this browser run. The proj
 3. Publish the validated founder into the authoritative finite world and verify occupancy/footprint constraints.
 4. Confirm the same snapshot renders the founder's body geometry, structures and resource ownership in the browser.
 5. Only then assess the visible M1 demonstration against the acceptance checklist.
+
+
+## Follow-up browser verification — 2026-12-11
+
+Added Playwright Chromium coverage and CI screenshot artifact. The browser test verifies the rendered patch count and live tick control, not merely WASM compilation or Node-side JSON. This closes the first visual-environment gate. The founder publication/rendering gate remains open.
