@@ -2180,3 +2180,63 @@ The target uses existing regional PG allocations and the shared Transformation E
 **Status: source audit complete; typed regional condition/material transaction trace is the next implementation dependency.** Existing `StructureState::apply_regional_material_change` conserves parent/regional PG material and the shared runtime can apply region-targeted material effects to a candidate organism. The ordinary shared `TransformationProposal` path does not yet retain those structural material deltas as a typed transaction record. The detailed aggregate-chemistry transaction record is a precedent but does not cover every generic transformation path. The current generic runtime also has no paired typed regional integrity/function effect, so material removal/insertion cannot yet atomically publish the matching Damaged/Impaired or restored region condition.
 
 **Next implementation slice:** extend the existing proposal/transaction contract with a typed regional structure effect (organism, structure/version, region, material ID/version, basis, direction, quantity and before/after condition); stage material and condition effects on the same candidate; publish through the existing AUD-089 transaction boundary; and make the committed damage transaction queryable by D8. This is causal transaction evidence, not a second inventory/ledger. Test with explicit synthetic quantities only. D6 chemistry and D7 assembly remain separate prerequisites for production execution. See [BCC204](research/BALANCED-CLOSURE-CYCLE-204-CAUSAL-REGIONAL-PG-DAMAGE-REPAIR-TRACE.md).
+
+
+---
+
+## M1 mechanical structural response — approved direction and execution plan (2026-12-11)
+
+**Plan:** [M1 Mechanical Structural Response and Damage Plan](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md)  
+**Implementation tracker:** [Issue #96 — derive independent mechanical resistance for wall and internal structure](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/96)  
+**Governing decision family:** `EVO-STRUCT-001`, with material, transformation, evolutionary and spatial constraints from `EVO-MAT-001`, `EVO-TRANS-001`, `EVO-EVOL-001`, `EVO-ENER-001`, and `EVO-SPAT-001`.
+
+### Approved architectural direction
+
+The cell wall and internal structural material are distinct load-bearing systems. Each requires its own constituents, supporting geometry, organization and independently derived mechanical resistance. Both resulting resistance values can change through mutation of heritable structural traits. They must respond independently to the same disturbance; no shared organism-wide strength or health scalar is permitted.
+
+This is an architectural/profile requirement, not approval of any numerical physical parameter. M1 does not implement mutation or reproduction; it must preserve the ability for future mutations to alter the two structural systems independently.
+
+### Verified implementation baseline
+
+- `StructureKind` contains `PeptidoglycanSacculus` and generic `InternalAssembly`.
+- `StructureState` owns versioned composition and categorical integrity/function, but its current contract excludes geometry and mechanical calibration.
+- Regional material allocation is PG-specific. PR #95 adds typed regional PG material/condition effects and transaction-derived repair-demand discovery, but remains open/unmerged.
+- Profile-pinned capsule geometry and 2D footprint projection are implemented. They do not define PG wall thickness or internal load-bearing geometry.
+- The current integration code does not contain constituent mechanical-property records, a derived resistance calculation or a mechanical disturbance operation.
+- The existence of `InternalAssembly` does not establish that the M1 founder actually instantiates a defined internal structure.
+
+### Ordered work and dependencies
+
+1. **Reconcile geometry and regional PG state:** complete remaining Issue #94 aggregate/snapshot/renderer-contract work; review PR #95 and merge only with explicit approval. Reuse existing geometry, structure ownership and atomic regional transactions.
+2. **Audit the M1 internal structure:** inspect the actual founder profile/initializer and establish whether `InternalAssembly` is instantiated, its essential function, constituents, geometry and owner. Do not assume a named cytoskeleton or organism-specific mechanism.
+3. **Close the minimum structural physical specification:** independently identify wall and internal constituents, geometry, organization, load-bearing configuration, one selected M1 failure mode, compatible stress units, evidence and provenance. Unknown values remain UNDECIDED.
+4. **Implement independent derived resistance:** extend existing versioned material/structure contracts. Derive each value from its own constituent properties, composition, geometry and organization. Do not maintain a separate resistance/health ledger.
+5. **Implement one controlled mechanical event:** compare each structure independently with the same localized load. Test no-op below threshold, boundary, overload, localization, differential response and deterministic replay.
+6. **Record exact PG damage:** overload is not itself a material quantity. A calibrated, dimensionally valid mapping must produce a finite constituent-material deficit, committed through the existing regional PG transaction. No guessed damage coefficient or material debit.
+7. **Close numeric D6 demand and budget:** BCC205's exact repair-deficit dependency remains controlling. Source/route research can proceed in parallel, but final quantitative precursor/source pools must be derived from the actual recorded damage deficit and complete route dependencies.
+8. **Complete D6/D7/D8 repair:** D6 supplies finite precursors, D7 incorporates material into the damaged PG region, and D8 coordinates independently atomic child operations. Internal-structure repair is required only if the approved M1 essential-function contract establishes that it is necessary.
+9. **Complete Issue #67 renderer proof:** display committed Rust geometry, resistance inputs/results, affected structure/region, damage and repair; no frontend-invented behavior.
+10. **Run full M1 qualification:** finite resources, both independently represented structural systems, differential mechanical response, quantitatively accounted PG damage, finite-resource repair and sustained founder viability over the required horizon.
+
+### M1 qualification — additional mandatory checks
+
+- [ ] Founder contains both the cell-wall structure and an explicitly defined internal structural-material system.
+- [ ] Each system has its own version-pinned constituent specification, supporting geometry/organization and independently derived resistance.
+- [ ] Both resistance calculations use compatible, declared stress/failure modes and units; all physical inputs have provenance and profile scope.
+- [ ] The same controlled disturbance produces a verified differential response between the two structures.
+- [ ] At least one localized PG region sustains damage with exact material removal recorded in the existing transaction/owner system.
+- [ ] Existing D8 maintenance restores the PG region through finite D6/D7 operations; no hidden healing or categorical reset.
+- [ ] Internal structural function remains adequate, or any damage to an essential internal structure is accounted for and repaired through an approved operation.
+- [ ] Snapshot/restore and deterministic replay preserve the structures, inputs, derived resistance results (or reproducible derivation inputs), localized state and transaction evidence.
+- [ ] Renderer values reconcile with committed engine state and transaction records.
+- [ ] Mutation execution is not required for M1; future independent mutability of wall and internal structural traits is preserved in the model contract.
+
+### Explicitly unresolved; do not invent
+
+PG wall thickness/coverage/areal density/cross-link organization; internal-structure geometry and exact constituents; constituent mechanical properties; the first failure mode and effective-resistance calculation; environmental mechanical-load calibration; overload coefficient and conversion to material deficit; numeric damage and repair quantities; any internal-structure repair route. The approved 2.0 × 0.8 µm capsule is body geometry only and cannot be used to infer these values.
+
+### Scope guard
+
+No general-purpose mechanics engine, fluid dynamics, collision physics, finite-element analysis, molecular mesh, multiple damage mechanisms, generic health score, parallel damage ledger, mutation execution, population evolution, generalized turnover or new repair subsystem. Preserve the 721-patch one-layer M1 world, 100 µm depth, 1.0 nL per patch, overlapping 2D footprints and explicit exclusion of aqueous displacement.
+
+**M1 status remains NOT DEMONSTRATED.** Mechanical test completion is one qualification slice, not M1 completion. The full M1 exit criteria and existing D6/D7/D8, finite-source, renderer and finite-horizon viability gates remain controlling.
