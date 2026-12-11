@@ -2417,3 +2417,16 @@ The synthetic damage-to-commit integration gate is complete. Production damage c
 - [ ] Deliver the engine-backed renderer and a reproducible finite-resource M1 run (Issue #67).
 
 The three integration PRs were merged into `implementation/step-0-foundation` after their exact-head Rust/GUI CI checks passed. The board synchronization remains outstanding because the tldraw editor did not return a verifiable read/edit result in this session. M1 remains **NOT DEMONSTRATED**.
+
+
+## M1 founder materials and visible-renderer work — 2026-12-11
+
+The founder/environment audit has been extended with quantitative membrane and PG evidence and an engine-backed renderer contract:
+
+- `docs/research/M1-MEMBRANE-AND-PEPTIDOGLYCAN-MATERIAL-BUDGET-AUDIT.md` derives ~5.02655 µm² capsule surface area, a literature-scaled candidate membrane inventory (~14.4–20.1 million phospholipids; ~18.3–25.6 fg using a provisional E. coli average lipid mass), and a geometry-scaled candidate PG amount (~2.01 million DAP-bearing repeat units). These remain candidate estimates, not approved production T0 quantities. Exact M1 20 °C membrane species/ratios and PG muropeptide/cross-link distribution remain unresolved.
+- `docs/research/M1-RENDERER-AUTHORITATIVE-SNAPSHOT-CONTRACT.md` defines the first visible slice: one exact-profile founder rendered inside the finite reference world from a Rust-owned snapshot projection.
+- Existing `SimulationState::snapshot()` already captures the pinned configuration, world/organism runtime state, profile/material catalogs, tick and process history. The contained `VersionedState` also retains the in-memory transaction registry. However, this is a Rust clone/restore object, not a wire format: there is no current serde/JSON export, WASM crate or local API service.
+- The next renderer engineering task is therefore a narrow Rust-owned, versioned DTO projection from the existing snapshot and transaction registry, followed by a minimal bridge (evaluate WASM first, compare with local API) and a T0 environment/founder view. The TypeScript UI must remain presentation-only.
+- The tldraw board remains the authoritative plan, but automated editor calls timed out; no board update is claimed.
+
+M1 remains **NOT DEMONSTRATED**. No production founder initializer, complete finite source manifest, engine-backed renderer, or visible reproducible M1 run has been delivered by this audit.
