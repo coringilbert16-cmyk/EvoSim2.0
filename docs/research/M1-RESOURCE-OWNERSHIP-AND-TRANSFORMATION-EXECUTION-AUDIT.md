@@ -1,7 +1,7 @@
 # M1 resource ownership and transformation execution audit
 
-**Status:** Architecture audit completed; no production pool quantities or executable pathway flux added.  
-**Audited revision:** `m1/dap-succinylase-pathway-definitions` at `e0421f669ae46805652b5627818f5a68054b82d1`.  
+**Status:** Ownership audit completed; ATP accounting correction implemented in PR #108 and CI-verified. No production pool quantities or executable pathway flux added.  
+**Audited revision:** `implementation/step-0-foundation` at `7d46147200cb9d5ad3ff51635f8397f563192185` (pre-correction baseline).  
 **Purpose:** Establish whether the existing organism ownership and transaction architecture can support finite-resource NADPH regeneration and mDAP precursor synthesis without introducing a parallel inventory.
 
 ## Findings
@@ -47,19 +47,15 @@ Consequently, profile inclusion and a valid pathway dependency graph do not impl
 
 ## Issues to resolve before the first pathway execution
 
-### A. Reconcile ATP material accounting with the ATP reserve debit
+### A. ATP material/reserve accounting — resolved by PR #108
 
-The LysC definition declares ATP as a consumed cytosolic material input and also declares one ATP consumed per extent through `TransformationAtpSpecification::PerExtent`. The shared runtime applies consumed material-port effects and the ATP-reserve effect independently. Unless these are explicitly proven to represent distinct quantities, this can debit the same ATP twice.
+The audit confirmed a real inconsistency: LysC represented ATP as both a consumed cytosolic material input and a separate ATP-reserve debit; glucokinase declared the reserve debit but omitted ATP from its chemical input ports, preventing a fully balanced port ledger.
 
-The glucokinase definition, by contrast, declares an ATP-reserve debit but no ATP material input port, while declaring ADP as a cytosolic coproduct.
+PR #108 introduces `TransformationAccountingLocation::OrganismAtpReserve`, owned as `<organism-id>/atp`. ATP remains a typed chemical participant in reaction stoichiometry and elemental balance, but reserve-owned ATP ports are not independently debited or credited through cytosolic material inventories. The existing ATP effect updates the single reserve exactly once. ADP remains an ordinary cytosolic coproduct.
 
-Before executing either pathway, establish one consistent conservation contract for ATP and ADP:
-- identify whether the ATP reserve is the authoritative ATP molecule inventory or a distinct energy-accounting reserve;
-- ensure each reaction consumes ATP exactly once;
-- ensure the ADP coproduct and ATP reserve change are consistent; and
-- add tests that detect double debit or unbacked ADP production.
+The validator requires reserve-owned ports to use canonical ATP material identity/version and to match the declared per-extent ATP stoichiometry. LysC and glucokinase now both declare ATP at this reserve location. Runtime regression tests verify one reserve debit, ADP credit, and atomic rejection when ATP is insufficient.
 
-Do not fix this by silently removing an input or changing pool quantities. The accounting semantics must be explicit and consistent across both reactions.
+PR #108 CI passed Rust engine checks and GUI typecheck/build. The correction is not yet merged at this document revision. No ATP starting quantity, new inventory, or production flux is introduced.
 
 ### B. Establish source ownership and evidence without seeding resources
 
@@ -84,14 +80,21 @@ No production rate, pool amount, enzyme quantity or startup reserve should be in
 
 ## Recommended implementation order
 
-1. Resolve the ATP/ADP conservation contract and add regression tests for the LysC/glucokinase accounting distinction.
+1. Merge PR #108 after exact-head CI and diff review; verify post-merge integration CI.
 2. Trace and document authoritative source/initialization ownership for glucose, NADP(H), ATP and retained cofactors. Preserve unresolved quantities rather than seeding them.
-3. Implement one minimal, snapshot-bound executable transformation using already evidenced finite inputs and the generic proposal/commit path.
-4. Reuse that path for the oxidative PPP sequence, then the mDAP sequence, once their source pools and capability evidence are available.
-5. Only then connect mDAP output to the existing exact regional PG repair demand.
+3. Close the finite source manifest and startup budget before implementing a production reaction extent.
+4. Implement one minimal, snapshot-bound executable transformation using evidenced finite inputs and the generic proposal/commit path.
+5. Reuse that path for the oxidative PPP and mDAP sequences, then connect mDAP output to the exact regional PG repair demand.
 
 ## Explicit non-goals
 
 This audit does not add pool quantities, create free metabolites, assign enzyme abundance or catalytic rates, alter the M1 initial field, implement pathway flux, expand the repair pathway, or demonstrate organism viability.
 
 **M1 remains NOT DEMONSTRATED.**
+
+
+## Follow-up verification — 2026-12-11
+
+PRs #97–#107 have now been merged into `implementation/step-0-foundation`. The integrated mechanical contracts record localized damage and causal repair demand; the mDAP and NADPH pathways remain definitions rather than executable flux.
+
+PR #108 addresses the ATP issue described above. Its exact-head Rust engine and GUI CI passed on commit `9e68de1da7f134438a5a4bf602751c23fd2ced77`. It remains open pending integration. M1 remains **NOT DEMONSTRATED**.

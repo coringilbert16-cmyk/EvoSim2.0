@@ -65,6 +65,10 @@ pub enum TransformationAccountingLocation {
     OrganismProductInventory,
     /// Organism-owned dissolved solutes in the cytosol, separate from R1-R10.
     OrganismCytosolicSolutes,
+    /// The single organism-owned molar ATP reserve. ATP ports at this location
+    /// are stoichiometric material participants backed by the ATP reserve, not
+    /// a second cytosolic ATP inventory.
+    OrganismAtpReserve,
     AssembledStructure,
     EnvironmentalOutput,
     /// Environmental inventory with an explicitly declared physical phase.

@@ -286,12 +286,14 @@ impl SimulationRuntimeState {
             TransformationAccountingLocation::OrganismAcquiredMaterial
             | TransformationAccountingLocation::OrganismResourcePool(_)
             | TransformationAccountingLocation::OrganismProductInventory
-            | TransformationAccountingLocation::OrganismCytosolicSolutes => {
+            | TransformationAccountingLocation::OrganismCytosolicSolutes
+            | TransformationAccountingLocation::OrganismAtpReserve => {
                 let expected_sublocation = match location {
                     TransformationAccountingLocation::OrganismAcquiredMaterial => "acquired".to_owned(),
                     TransformationAccountingLocation::OrganismResourcePool(resource_type) => format!("R{}", resource_type.ordinal()),
                     TransformationAccountingLocation::OrganismProductInventory => "products".to_owned(),
                     TransformationAccountingLocation::OrganismCytosolicSolutes => "cytosol".to_owned(),
+                    TransformationAccountingLocation::OrganismAtpReserve => "atp".to_owned(),
                     _ => unreachable!("matched organism-owned accounting location"),
                 };
                 if sublocation != expected_sublocation {

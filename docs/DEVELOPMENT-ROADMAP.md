@@ -2371,4 +2371,17 @@ Next: implement the sourced failure-strength property contract, then profile-pin
 - [x] Verify regional overdraw rejection without partial publication, alongside stale-snapshot, mismatched-evidence and replay rejection.
 - [ ] Damage repair/finite-resource qualification; connect D6 → D7 → D8.
 
-All PRs #99–#106 are separate, open and unmerged; review in dependency order after #97 and #98. No production mechanical calibration values have been invented. See [mechanical plan §19](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#19-mechanical-implementation-progress--2026-12-11).
+PRs #97–#107 are now merged into `implementation/step-0-foundation` in dependency order. Their exact-head CI runs passed before merge; the post-merge integration run for #107 must be checked independently. No production mechanical calibration values have been invented. See [mechanical plan §19](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#19-mechanical-implementation-progress--2026-12-11).
+
+
+### Current M1 integration checkpoint — 2026-12-11
+
+- [x] PRs #97–#107: mechanical structural architecture, transverse-bending assessment, localized transactional damage/repair-demand recording, mDAP pathway definitions and NADPH candidate definitions merged into integration.
+- [x] PR #108 ATP accounting correction: exact-head Rust engine and GUI typecheck/build CI passed; ATP chemical stoichiometry is now routed through the single authoritative ATP reserve without a second cytosolic debit. Pending merge and post-merge CI.
+- [ ] Production M1 founder initializer with actual MreB-like scaffold constituent identity and finite T0 quantity.
+- [ ] Evidence-backed production mechanical geometry/strength/load calibration; no production damage values selected.
+- [ ] Close finite environmental/founder source manifest and ATP/NADP(H)/cofactor startup budget (Issue #88).
+- [ ] Implement snapshot-bound executable D6/D7/D8 repair with finite-resource accounting.
+- [ ] Implement engine-backed renderer snapshot/event bridge and visible deterministic M1 run (Issue #67).
+
+M1 remains **NOT DEMONSTRATED**.
