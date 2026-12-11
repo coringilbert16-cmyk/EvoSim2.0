@@ -136,7 +136,7 @@ The mechanical work is therefore dependent on, and must not bypass, the D6 finit
 
 ### Gate 0 — Reconcile existing work before adding mechanics
 
-- [ ] Confirm PR #95's regional PG effects and transaction-derived demand discovery against the current integration head; merge only through the project's normal explicit approval.
+- [x] PR #95 regional PG effects and transaction-derived demand discovery reconciled against integration and merged on 2026-12-11 as `03513340bef35efaaf83a7f02b1c06b1130f63eb`; post-merge CI run #48793605805 is running.
 - [ ] Complete the remaining Issue #94 geometry/aggregate/snapshot acceptance. Do not reimplement the existing capsule geometry or 2D footprint projection.
 - [ ] Audit the actual M1 founder profile/initializer to determine whether an `InternalAssembly` is instantiated, its intended function, constituents and owner. Record absence or unresolved state honestly.
 
@@ -229,8 +229,8 @@ The current code does **not** instantiate a defined `InternalAssembly` in an M1 
 ### PR and geometry reconciliation
 
 - Integration head is `74c0f6569b1cd283b7154d8dba73b679e8ae334b`; it is eight commits ahead of the common base `c35e2134500aa2cf4b300a5b50794369113bdddc`. Those six integration-only changes are documentation updates, not changes to the PG transaction code.
-- PR #95 remains open/draft/unmerged. Its branch is 20 commits ahead and 8 behind the integration branch, with its branch-only changes in the regional PG transaction/material path. The integration-only commits since the merge base are documentation-only. This indicates a manageable documentation divergence, not authorization to merge; the PR must still be reconciled and reviewed at its exact head.
-- PR #93 remains open/draft/unmerged. Its branch is 5 commits ahead and 8 behind the integration branch; the integration-only changes are documentation-only. No source/profile or founder implementation is introduced by that PR.
+- PR #95 was subsequently refreshed against integration and merged as `03513340bef35efaaf83a7f02b1c06b1130f63eb` after exact-diff review and successful pre-merge CI.
+- PR #93 remains open/draft/unmerged. After the PR #95 merge, its branch is 5 commits ahead and 14 behind integration; its four changed paths are documentation only, so it remains a separate documentation integration task. No source/profile or founder implementation is introduced by that PR.
 - Issue #94 remains open for its remaining acceptance work. Existing profile-pinned capsule geometry and 2D footprint projection are present; neither establishes wall geometry or internal structural geometry.
 
 ### Gate 0 disposition
@@ -238,7 +238,7 @@ The current code does **not** instantiate a defined `InternalAssembly` in an M1 
 - [x] Audit current M1 founder requirements and the generic structure model.
 - [x] Determine whether M1 currently instantiates `InternalAssembly`: **no**.
 - [x] Establish whether a production founder initializer/profile declares its function and constituents: **no such declaration/initializer is present in the inspected M1 code**.
-- [ ] Reconcile and review PR #95 against the current integration head; do not merge without explicit approval.
+- [x] Reconcile and review PR #95 against integration; merged after exact-diff review and passing pre-merge CI (2026-12-11).
 - [ ] Complete remaining Issue #94 acceptance.
 - [ ] Obtain an explicit, evidence-supported definition of the internal structure's essential function before choosing its constituents, geometry or failure mode.
 
@@ -256,3 +256,15 @@ Before Gate 1 can close, the internal structure must have a defined *job*. The m
 The internal scaffold is located in the organism's physical interior, not in environmental patch space. This does not change the 2D patch projection, permit new collision rules, add aqueous displacement or require a general 3D mechanics engine. The minimum spatial representation should be selected only after identifying the coarse load path needed by the chosen M1 failure mode. Renderer contract tests should reconcile displayed geometry/state with committed engine data and verify clone/snapshot/restore and deterministic replay.
 
 **Implementation consequence:** bring the renderer contract forward into the structure-specification and derived-resistance work. Do not postpone visualization until the end; use renderer requirements to expose missing physical geometry/organization fields early.
+
+## 11. PR #95 integration checkpoint — 2026-12-11
+
+PR #95 was refreshed against the current integration branch, exact changed-file scope reviewed, and merged by squash as `03513340bef35efaaf83a7f02b1c06b1130f63eb`.
+
+- Scope merged: typed regional structure material/condition effects, transaction-boundary matching, preservation of authoritative regional material allocations, aggregate geometry preservation on structure rebuild, and transaction-derived regional PG repair-demand discovery.
+- No mechanical resistance model, internal scaffold mechanics, disturbance operation, D6/D7 repair orchestration or production damage quantity was added.
+- The refreshed branch was 0 commits behind integration and changed only the nine intended Rust source/test paths.
+- CI on refreshed PR head `669926d2a3bf81694b9d9703b6eaab3520b43226` passed (run #48793412306: Rust engine and GUI typecheck/build).
+- Post-merge CI on integration commit `03513340bef35efaaf83a7f02b1c06b1130f63eb` was triggered as run #48793605805; its final result is tracked separately.
+
+PR #93 remains separate. Its five ahead commits affect documentation only, and it is now 14 commits behind integration following the PR #95 merge. Refresh/review it separately; do not mix source-profile documentation into the regional PG transaction implementation.
