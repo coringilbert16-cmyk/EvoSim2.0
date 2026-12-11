@@ -267,6 +267,28 @@ mod tests {
             AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
         ).unwrap();
 
+        let carrier = m1_founder_pg_carrier_pool().unwrap();
+        let PeptidoglycanCarrierContents::Present(carrier_pool) = &carrier else {
+            panic!("T0 carrier baseline is present");
+        };
+        assert_eq!(carrier_pool.available(), MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT));
+        assert_eq!(carrier_pool.engaged(), MaterialQuantity::Count(0));
+        assert_eq!(carrier_pool.recovery_recycling(), MaterialQuantity::Count(0));
+        assert!(matches!(
+            build_m1_founder_structures_with_pg_carrier(
+                &materials, PeptidoglycanCarrierContents::Unresolved,
+            ),
+            Err(M1FounderBaselineBuildError::PgCarrierUnresolved),
+        ));
+        let strict_structures = build_m1_founder_structures_with_pg_carrier(
+            &materials, carrier,
+        ).unwrap();
+        assert!(matches!(
+            strict_structures.pg_carrier(),
+            PeptidoglycanCarrierContents::Present(pool)
+                if pool.total().unwrap() == MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT)
+        ));
+
         let structures = build_m1_founder_structures(&materials).unwrap();
         let OrganismStructureContents::Present(structures) = structures.structures() else {
             panic!("baseline structures are explicitly present");
