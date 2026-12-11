@@ -457,7 +457,7 @@ pub(super) fn validate_proposal(
             }
         }
     }
-    match definition.atp() {
+    let atp_result = match definition.atp() {
         TransformationAtpSpecification::Neutral if !proposal.atp_effect().is_neutral() => {
             Err(TransformationEvaluationReason::AtpEffectMismatch)
         }
@@ -479,6 +479,50 @@ pub(super) fn validate_proposal(
             }
         }
         TransformationAtpSpecification::Unresolved => Ok(()),
+    };
+    atp_result?;
+    validate_atp_reserve_port_contract(definition)
+}
+
+fn validate_atp_reserve_port_contract(
+    definition: &TransformationDefinition,
+) -> Result<(), TransformationEvaluationReason> {
+    const ATP_MATERIAL_ID: &str = "material:chebi-30616-atp";
+    let inputs: Vec<_> = definition.inputs().iter()
+        .filter(|port| port.location() == TransformationAccountingLocation::OrganismAtpReserve)
+        .collect();
+    let outputs: Vec<_> = definition.outputs().iter()
+        .filter(|port| port.location() == TransformationAccountingLocation::OrganismAtpReserve)
+        .collect();
+    if inputs.is_empty() && outputs.is_empty() {
+        // Preserve legacy abstract ATP-reserve transformations. New chemistry
+        // pathways should declare ATP as a typed reserve-owned port.
+        return Ok(());
+    }
+    if inputs.len() > 1 || outputs.len() > 1 {
+        return Err(TransformationEvaluationReason::AtpEffectMismatch);
+    }
+    for port in inputs.iter().map(|port| port.material())
+        .chain(outputs.iter().map(|port| port.material()))
+    {
+        if port.material_id().as_str() != ATP_MATERIAL_ID || port.material_version() != 1 {
+            return Err(TransformationEvaluationReason::AtpEffectMismatch);
+        }
+    }
+    let (consumed, produced) = match definition.atp() {
+        TransformationAtpSpecification::PerExtent { consumed, produced } => (consumed, produced),
+        TransformationAtpSpecification::Neutral | TransformationAtpSpecification::Unresolved =>
+            return Err(TransformationEvaluationReason::AtpEffectMismatch),
+    };
+    match (inputs.first(), outputs.first()) {
+        (Some(input), Some(output))
+            if input.stoichiometric_coefficient() == consumed
+                && output.stoichiometric_coefficient() == produced => Ok(()),
+        (Some(input), None)
+            if input.stoichiometric_coefficient() == consumed && produced.numerator() == 0 => Ok(()),
+        (None, Some(output))
+            if consumed.numerator() == 0 && output.stoichiometric_coefficient() == produced => Ok(()),
+        _ => Err(TransformationEvaluationReason::AtpEffectMismatch),
     }
 }
 
