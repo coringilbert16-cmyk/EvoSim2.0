@@ -1420,6 +1420,51 @@ mod tests {
     }
 
     #[test]
+    fn catalytic_capability_is_a_first_class_profile_machinery_realizer() {
+        use crate::capability::{CatalyticCapabilityDefinition, EvidenceValue};
+        use crate::configuration::{ParameterProvenance, ParameterStatus};
+
+        let profile_id = ProfileId::new("profile:m1-catalytic-machinery").unwrap();
+        let capability_id = CapabilityId::new("capability:m1.glms-catalysis").unwrap();
+        let provenance = ParameterProvenance::new(
+            "transformation identity",
+            "test evidence",
+            "unresolved catalytic reference for profile closure test",
+            profile_id.clone(),
+        ).unwrap();
+        let evidence = EvidenceValue::new(
+            ParameterStatus::Unresolved,
+            None,
+            provenance,
+            &profile_id,
+        ).unwrap();
+        let catalytic = CatalyticCapabilityDefinition::new(
+            capability_id.clone(),
+            1,
+            profile_id.clone(),
+            FunctionalMachineryClass::Fm06ConstituentProcessing,
+            evidence,
+        ).unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new())
+            .unwrap()
+            .with_catalytic_capabilities(vec![catalytic]).unwrap()
+            .with_required_capabilities(vec![
+                CapabilityRequirement::new(capability_id.clone(), 1).unwrap(),
+            ]).unwrap()
+            .with_required_machinery_classes(vec![
+                FunctionalMachineryClass::Fm06ConstituentProcessing,
+            ]).unwrap();
+
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-catalytic-machinery").unwrap(),
+            vec![profile],
+        ).unwrap();
+        let resolved = catalog.resolve_profile(&profile_id, 1).unwrap();
+        assert!(resolved.resolve_catalytic_capability(&capability_id, 1).is_some());
+        assert!(resolved.resolve_capability(&capability_id, 1).is_none());
+    }
+
+    #[test]
     fn required_capability_must_declare_its_realizer_machinery_class() {
         let profile_id = ProfileId::new("profile:m1-machinery-closure").unwrap();
         let capability_id = CapabilityId::new("capability:d1-glucose-acquisition").unwrap();
