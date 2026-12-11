@@ -38,6 +38,9 @@ pub enum FounderProfileError {
     BendingGeometryRegionNotFound,
     BendingGeometryStrengthSelectionMissing,
     BendingGeometryProfileMismatch,
+    BendingLoadShareStructureNotDeclared,
+    BendingLoadShareRegionNotFound,
+    BendingLoadShareGeometryMissing,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -67,6 +70,9 @@ impl std::fmt::Display for FounderProfileError {
             Self::BendingGeometryRegionNotFound => f.write_str("profile bending geometry references a region absent from the founder body geometry"),
             Self::BendingGeometryStrengthSelectionMissing => f.write_str("profile bending geometry has no matching selected failure-strength material"),
             Self::BendingGeometryProfileMismatch => f.write_str("founder body geometry does not match the exact selected profile version"),
+            Self::BendingLoadShareStructureNotDeclared => f.write_str("bending load share references a structure without a profile architecture declaration"),
+            Self::BendingLoadShareRegionNotFound => f.write_str("bending load share references a region absent from founder body geometry"),
+            Self::BendingLoadShareGeometryMissing => f.write_str("bending load share has no matching profile-pinned section geometry"),
         }
     }
 }
@@ -176,6 +182,36 @@ pub fn validate_profile_bending_section_geometry(
             )
         {
             return Err(FounderProfileError::MechanicalFailureStrengthPropertyNotFound);
+        }
+    }
+    Ok(())
+}
+
+/// Validate the complete profile-pinned bending load-sharing declaration
+/// against exact founder geometry and structure-specific section properties.
+pub fn validate_profile_bending_load_shares(
+    envelope: &FounderSeedEnvelope,
+    catalog: &ProfileCatalog,
+    profile_version: u32,
+) -> Result<(), FounderProfileError> {
+    let profile = catalog.resolve_profile(envelope.profile_id(), profile_version)
+        .ok_or(FounderProfileError::ProfileVersionNotFound)?;
+    let body = envelope.organism().body_geometry()
+        .ok_or(FounderProfileError::BendingGeometryProfileMismatch)?;
+    if body.profile_id() != envelope.profile_id() || body.profile_version() != profile_version {
+        return Err(FounderProfileError::BendingGeometryProfileMismatch);
+    }
+    for share in profile.bending_load_shares() {
+        if !profile.structure_declarations().iter().any(|d| d.structure_kind() == share.structure_kind()) {
+            return Err(FounderProfileError::BendingLoadShareStructureNotDeclared);
+        }
+        if !body.surface_regions().iter().any(|r| r.id() == share.region_id()) {
+            return Err(FounderProfileError::BendingLoadShareRegionNotFound);
+        }
+        if !profile.bending_section_geometries().iter().any(|g|
+            g.structure_kind() == share.structure_kind() && g.region_id() == share.region_id()
+        ) {
+            return Err(FounderProfileError::BendingLoadShareGeometryMissing);
         }
     }
     Ok(())

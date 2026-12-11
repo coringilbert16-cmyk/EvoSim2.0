@@ -4,7 +4,7 @@
 //! organism model. The catalog resolves exact profile and capability versions;
 //! it never selects a latest version or supplies missing biological defaults.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     aggregate_effect::AggregatePartitionDefinition,
@@ -40,6 +40,7 @@ pub struct ProfileDefinition {
     structure_declarations: Vec<ProfileStructureDeclaration>,
     mechanical_failure_strength_declarations: Vec<ProfileMechanicalFailureStrengthDeclaration>,
     bending_section_geometries: Vec<ProfileBendingSectionGeometry>,
+    bending_load_shares: Vec<ProfileBendingLoadShare>,
 }
 
 /// One profile-pinned coarse physical architecture for a structure kind.
@@ -156,6 +157,59 @@ impl ProfileBendingSectionGeometry {
     pub fn derivation_method(&self) -> &str { &self.derivation_method }
     pub fn assumptions(&self) -> &[String] { &self.assumptions }
     pub const fn uncertainty(&self) -> Option<(BendingSectionModulusCubicMetre, BendingSectionModulusCubicMetre)> { self.uncertainty }
+}
+
+/// Evidence-backed share of the external bending moment carried by one
+/// structural system in one named body region. Shares for all declared
+/// contributors in a region must sum to one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileBendingLoadShare {
+    structure_kind: StructureKind,
+    region_id: String,
+    share: f64,
+    evidence_class: FailureStrengthEvidenceClass,
+    sources: Vec<String>,
+    physical_context: String,
+    derivation_method: String,
+    assumptions: Vec<String>,
+}
+
+impl ProfileBendingLoadShare {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        structure_kind: StructureKind,
+        region_id: impl Into<String>,
+        share: f64,
+        evidence_class: FailureStrengthEvidenceClass,
+        sources: Vec<String>,
+        physical_context: impl Into<String>,
+        derivation_method: impl Into<String>,
+        assumptions: Vec<String>,
+    ) -> Result<Self, ProfileCatalogError> {
+        if !matches!(structure_kind, StructureKind::PeptidoglycanSacculus | StructureKind::InternalAssembly) {
+            return Err(ProfileCatalogError::MechanicalStrengthForUnsupportedStructure(structure_kind));
+        }
+        let region_id = region_id.into();
+        let physical_context = physical_context.into();
+        let derivation_method = derivation_method.into();
+        if !share.is_finite() || !(0.0..=1.0).contains(&share) {
+            return Err(ProfileCatalogError::InvalidBendingLoadShare);
+        }
+        if region_id.trim().is_empty() || sources.is_empty() || sources.iter().any(|v| v.trim().is_empty())
+            || physical_context.trim().is_empty() || derivation_method.trim().is_empty()
+            || assumptions.is_empty() || assumptions.iter().any(|v| v.trim().is_empty()) {
+            return Err(ProfileCatalogError::InvalidBendingLoadShareEvidence);
+        }
+        Ok(Self { structure_kind, region_id, share, evidence_class, sources, physical_context, derivation_method, assumptions })
+    }
+    pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub const fn share(&self) -> f64 { self.share }
+    pub const fn evidence_class(&self) -> FailureStrengthEvidenceClass { self.evidence_class }
+    pub fn sources(&self) -> &[String] { &self.sources }
+    pub fn physical_context(&self) -> &str { &self.physical_context }
+    pub fn derivation_method(&self) -> &str { &self.derivation_method }
+    pub fn assumptions(&self) -> &[String] { &self.assumptions }
 }
 
 /// Binds one required constituent-material target slot to an exact required
@@ -368,7 +422,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new() })
     }
 
     /// Declare the exact spatial architecture of each profile-owned structure kind.
@@ -444,6 +498,32 @@ impl ProfileDefinition {
     pub fn bending_section_geometries(&self) -> &[ProfileBendingSectionGeometry] {
         &self.bending_section_geometries
     }
+
+    /// Declare evidence-backed structure-specific shares of transverse bending load.
+    pub fn with_bending_load_shares(
+        mut self,
+        shares: Vec<ProfileBendingLoadShare>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(shares.len());
+        for share in &shares {
+            let key = (share.structure_kind(), share.region_id().to_owned());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateBendingLoadShare {
+                    structure_kind: key.0, region_id: key.1,
+                });
+            }
+        }
+        let mut regions: HashMap<String, f64> = HashMap::new();
+        for share in &shares {
+            *regions.entry(share.region_id().to_owned()).or_insert(0.0) += share.share();
+        }
+        if regions.values().any(|total| (*total - 1.0).abs() > 1.0e-9) {
+            return Err(ProfileCatalogError::BendingLoadSharesDoNotSumToOne);
+        }
+        self.bending_load_shares = shares;
+        Ok(self)
+    }
+    pub fn bending_load_shares(&self) -> &[ProfileBendingLoadShare] { &self.bending_load_shares }
 
     /// Declare the exact capability definitions required for founder readiness.
     pub fn with_required_capabilities(mut self, required: Vec<CapabilityRequirement>) -> Result<Self, ProfileCatalogError> {
@@ -939,6 +1019,10 @@ pub enum ProfileCatalogError {
     MechanicalStrengthForUnsupportedStructure(StructureKind),
     DuplicateMechanicalFailureStrengthDeclaration { structure_kind: StructureKind, material: MaterialDefinitionReference, failure_mode: MechanicalFailureMode },
     InvalidBendingSectionGeometryEvidence,
+    InvalidBendingLoadShare,
+    InvalidBendingLoadShareEvidence,
+    DuplicateBendingLoadShare { structure_kind: StructureKind, region_id: String },
+    BendingLoadSharesDoNotSumToOne,
     InvalidBendingSectionGeometryUncertainty,
     DuplicateBendingSectionGeometry { structure_kind: StructureKind, material: MaterialDefinitionReference, region_id: String },
     ZeroCapabilityVersion,
@@ -978,6 +1062,10 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::MechanicalStrengthForUnsupportedStructure(kind) => write!(f, "mechanical failure strength cannot be assigned to non-load-bearing structure kind {kind:?}"),
             Self::DuplicateMechanicalFailureStrengthDeclaration { structure_kind, material, failure_mode } => write!(f, "profile repeats {failure_mode:?} failure strength selection for {structure_kind:?} material {} version {}", material.material_id(), material.material_version()),
             Self::InvalidBendingSectionGeometryEvidence => f.write_str("bending section geometry requires a region, source, physical context, derivation method and assumptions"),
+            Self::InvalidBendingLoadShare => f.write_str("bending load share must be finite and within [0, 1]"),
+            Self::InvalidBendingLoadShareEvidence => f.write_str("bending load share requires a region, source, physical context, derivation method and assumptions"),
+            Self::DuplicateBendingLoadShare { structure_kind, region_id } => write!(f, "duplicate bending load share for {structure_kind:?} in region {region_id}"),
+            Self::BendingLoadSharesDoNotSumToOne => f.write_str("bending load shares for each region must sum to one"),
             Self::InvalidBendingSectionGeometryUncertainty => f.write_str("bending section geometry uncertainty must contain the operational estimate"),
             Self::DuplicateBendingSectionGeometry { structure_kind, material, region_id } => write!(f, "duplicate bending section geometry for {structure_kind:?}, material {} version {}, region {region_id}", material.material_id(), material.material_version()),
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
@@ -1837,6 +1925,66 @@ mod bending_section_geometry_tests {
                 Some((BendingSectionModulusCubicMetre::new(3.0e-21).unwrap(), BendingSectionModulusCubicMetre::new(4.0e-21).unwrap())),
             ).unwrap_err(),
             ProfileCatalogError::InvalidBendingSectionGeometryUncertainty,
+        );
+    }
+}
+
+
+#[cfg(test)]
+mod bending_load_share_tests {
+    use super::*;
+    use crate::material::FailureStrengthEvidenceClass;
+
+    fn share(kind: StructureKind, region: &str, value: f64) -> ProfileBendingLoadShare {
+        ProfileBendingLoadShare::new(
+            kind, region, value, FailureStrengthEvidenceClass::Inferred,
+            vec!["doi:10.example/load-transfer".to_owned()],
+            "bacterial cell wall and cortical scaffold under transverse bending",
+            "estimate load partition from relative structural stiffness and coupling",
+            vec!["coupling is represented by a regional effective load-share estimate".to_owned()],
+        ).unwrap()
+    }
+
+    #[test]
+    fn profile_requires_evidence_backed_load_shares_to_sum_to_one_per_region() {
+        let profile_id = ProfileId::new("profile:m1-load-share").unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_bending_load_shares(vec![
+                share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.65),
+                share(StructureKind::InternalAssembly, "midpoint", 0.35),
+            ]).unwrap();
+        let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:m1-load-share").unwrap(), vec![profile]).unwrap();
+        let resolved = catalog.resolve_profile(&profile_id, 1).unwrap();
+        assert_eq!(resolved.bending_load_shares().len(), 2);
+        assert_eq!(resolved.bending_load_shares()[0].evidence_class(), FailureStrengthEvidenceClass::Inferred);
+    }
+
+    #[test]
+    fn profile_rejects_incomplete_duplicate_or_invalid_load_shares() {
+        let profile_id = ProfileId::new("profile:m1-load-share-invalid").unwrap();
+        assert_eq!(
+            ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_bending_load_shares(vec![
+                    share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.6),
+                    share(StructureKind::InternalAssembly, "midpoint", 0.3),
+                ]).unwrap_err(),
+            ProfileCatalogError::BendingLoadSharesDoNotSumToOne,
+        );
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_bending_load_shares(vec![
+                    share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.5),
+                    share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.5),
+                ]),
+            Err(ProfileCatalogError::DuplicateBendingLoadShare { .. })
+        ));
+        assert_eq!(
+            ProfileBendingLoadShare::new(
+                StructureKind::InternalAssembly, "midpoint", f64::NAN,
+                FailureStrengthEvidenceClass::Estimated, vec!["source:test".to_owned()],
+                "test", "test", vec!["test".to_owned()],
+            ).unwrap_err(),
+            ProfileCatalogError::InvalidBendingLoadShare,
         );
     }
 }
