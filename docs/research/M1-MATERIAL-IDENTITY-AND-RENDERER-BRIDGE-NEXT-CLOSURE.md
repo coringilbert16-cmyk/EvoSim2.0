@@ -49,3 +49,18 @@ Expose that projection through the smallest compatible bridge. Evaluate a WASM w
 The first visible slice must show the actual 721-patch M1 world and an exact-profile founder at T0, using values projected from the same authoritative Rust state. It must show the founder's approved capsule geometry and distinguish known membrane/wall structure from unresolved thickness or composition. It should allow inspection of local material inventory/provenance and committed transaction history. The browser must not independently invent world, founder, geometry, material amounts, or transaction records.
 
 This pass did **not** implement the founder initializer, production membrane/PG stock, the renderer projection, serialization, a WASM bridge, or a local API. No build, test, or CI result is claimed from source inspection alone. M1 remains NOT DEMONSTRATED until the visible engine-backed founder is running in the rendered environment and the post-T0 maintenance/viability acceptance gate is passed.
+
+
+## 6. Follow-up implementation boundary check — browser integration
+
+A second source pass inspected the current frontend and the exact public accessors:
+
+- `web/src/App.tsx` constructs `PreviewClient`, initializes a preview-only `SimulationSnapshot`, and labels the UI `ENGINE SKELETON`. The world panel explicitly says it is an empty world; save/load serializes only the preview DTO.
+- `web/package.json` has React/Vite dependencies only. There is no Rust/WASM package, generated binding, local API client, or engine transport dependency.
+- The Cargo workspace contains only `evosim-core`; the core crate has no dependencies. CI currently checks Rust formatting/clippy/tests and the GUI TypeScript/Vite build, but no WASM target or integration test.
+- The Rust projection can read patch coordinates, inventories and environmental conditions through public `World`/`Patch` accessors; organisms expose spatial state, optional body geometry, materials, structures, machinery, information, condition, cytosol and compartment topology through aggregate accessors.
+- The snapshot exposes world/runtime/revision/tick. The transaction registry is owned by `VersionedState`, but `SimulationSnapshot` does not currently expose it through a public accessor. The smallest safe API change is a read-only snapshot accessor for committed transactions (or a projection method inside the owning crate), not a second history store.
+
+**Bridge sequencing decision:** do not add a WASM dependency or change the workspace based only on assumptions. First define and test a pure Rust renderer projection using existing public domain accessors, with a read-only path to committed transaction records. Then add the thinnest WASM wrapper and verify `wasm32-unknown-unknown` compilation, generated bindings, browser initialization and the ordinary native CI checks. If target compilation proves incompatible, evaluate a local API as a documented alternative. This order isolates projection correctness from transport failures.
+
+**No implementation claim:** this follow-up remains source inspection and planning. It has not changed `App.tsx`, `PreviewClient`, Cargo dependencies, Rust modules, or CI. The next code change should be the tested Rust projection and snapshot transaction accessor, not a visual mock or premature WASM shell.
