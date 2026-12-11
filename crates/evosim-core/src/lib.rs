@@ -3118,7 +3118,7 @@ mod tests {
                 BendingStressSide, TransverseBendingEvent,
             },
             organism::{
-                AcquiredMaterialContents, AcquiredMaterialInventory, OrganismStateAggregate,
+                OrganismStateAggregate,
                 OrganismStructureContents, OrganismStructureState, PeptidoglycanCarrierContents,
                 ResourcePoolContents, StructureComposition, StructureRegionMaterialAllocation,
                 StructureState, StructureSurfaceRegionState, StructuralFunction, StructuralIntegrity,
@@ -3176,7 +3176,7 @@ mod tests {
             ).unwrap()],
             Vec::new(),
             TransformationKineticSpecification::EvidenceBoundExtent,
-            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAccountingRule::IdentityPreservingTransfer,
             TransformationAtpSpecification::Neutral,
         ).unwrap();
         let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
