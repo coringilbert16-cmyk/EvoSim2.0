@@ -75,6 +75,7 @@ pub enum M1FounderInitializationError {
     ProfileNotFound,
     MissingM1StructureDeclaration,
     MissingM1MachineryClassDeclaration,
+    MissingM1MachineryCapabilityDefinition,
     Baseline(M1FounderBaselineBuildError),
     Machinery(FunctionalMachineryError),
     Information(InformationStateError),
@@ -96,6 +97,7 @@ impl std::fmt::Display for M1FounderInitializationError {
             Self::ProfileNotFound => f.write_str("M1 founder profile/version is absent from the pinned profile catalog"),
             Self::MissingM1StructureDeclaration => f.write_str("selected profile does not declare all required M1 founder structures and architectures"),
             Self::MissingM1MachineryClassDeclaration => f.write_str("selected profile does not declare every required M1 machinery class"),
+            Self::MissingM1MachineryCapabilityDefinition => f.write_str("selected profile lacks an execution-ready required capability definition for one or more M1 machinery classes"),
             Self::Baseline(error) => write!(f, "M1 founder structural baseline failed: {error}"),
             Self::Machinery(error) => write!(f, "M1 founder machinery construction failed: {error}"),
             Self::Information(error) => write!(f, "M1 founder information construction failed: {error}"),
@@ -168,6 +170,15 @@ pub fn initialize_m1_founder_t0(
         .any(|required| !profile.required_machinery_classes().contains(required))
     {
         return Err(M1FounderInitializationError::MissingM1MachineryClassDeclaration);
+    }
+    if crate::founder::M1BaselineRequirements::required_machinery_classes().iter().any(|required_class| {
+        !profile.required_capabilities().iter().any(|requirement| {
+            profile.resolve_capability(
+                requirement.capability_id(), requirement.definition_version(),
+            ).is_some_and(|definition| definition.machinery_class() == *required_class)
+        })
+    }) {
+        return Err(M1FounderInitializationError::MissingM1MachineryCapabilityDefinition);
     }
 
     let pg_carrier = m1_founder_pg_carrier_pool()
