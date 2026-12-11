@@ -14,8 +14,8 @@ The MReB profile reference is therefore not merely disconnected from an existing
 ## Current code boundaries
 
 1. `m1_catalog::mreb_reference` defines the E. coli K-12 slow-growth reference, explicit unresolved scaffold-incorporation and filament-organization states, and `MrebProfileBinding`. The binding resolves only an exact profile ID/version.
-2. `ProfileDefinition` in `profile.rs` owns structure declarations and mechanical profile selections, but currently has no MReB reference field or accessor.
-3. `validate_founder_profile` resolves the exact selected profile version and checks genome/profile binding, capabilities, structures, and machinery. It does not resolve an MReB reference.
+2. `ProfileDefinition` in `profile.rs` now owns an optional `MrebProfileBinding`. Its builder rejects a binding whose profile ID or version differs from the exact profile definition.
+3. `validate_founder_profile` resolves the exact selected profile version and checks genome/profile binding, capabilities, structures, and machinery. It now also requires and resolves the exact MReB binding whenever the selected profile declares the MReB-like cortical network.
 4. `FounderSeedEnvelope` and `OrganismStateAggregate` carry the actual founder state. No production M1 constructor currently assembles them from an evidence-backed profile.
 5. PR #110 adds a separate structural-readiness gate on its own branch. It is not in the ancestry of PR #114, so the MReB integration work must preserve the existing PR dependency structure rather than silently treating #110 as merged.
 
@@ -32,7 +32,7 @@ The next implementation should:
 - Keep scaffold fraction and metric filament organization unresolved. A coarse architecture family is approved, but exact filament count, locations, lengths, cross-section, coverage, resistance and load share are not.
 - Make mechanical readiness fail closed unless the scaffold fraction and required metric geometry are both resolved with provenance and uncertainty.
 - Ensure the future production initializer cannot create positive constituent quantities, regional allocations, or renderer geometry from unresolved reference inputs. It must accept explicit, separately evidenced finite T0 inventory and profile geometry inputs or remain blocked.
-- Add tests at the profile-catalog and founder-validation boundary for missing binding, exact ID/version match, ID mismatch, version mismatch, and unresolved mechanical readiness.
+- [x] Add profile-level tests for exact ID/version match, ID mismatch and version mismatch.\n- [ ] Add founder-validation integration tests for missing binding and exact binding resolution; add explicit tests proving unresolved scaffold inputs cannot enter a mechanical-ready path.
 
 ## Structural-readiness interaction
 
@@ -50,6 +50,6 @@ The profile-reference integration can be completed independently of the finite i
 
 ## Verification and scope
 
-This is an audit checkpoint only. It does not claim a production initializer, code integration, tests, CI, finite founder inventory, scaffold geometry, mechanical resistance, or renderer proof.
+This checkpoint records the audit and the first code integration in PR #115. Exact-head CI passed the Rust engine and GUI typecheck/build jobs. It still does not provide a production initializer, founder-validation integration tests, finite founder inventory, scaffold geometry, mechanical resistance, or renderer proof.
 
 **M1 remains NOT DEMONSTRATED.**
