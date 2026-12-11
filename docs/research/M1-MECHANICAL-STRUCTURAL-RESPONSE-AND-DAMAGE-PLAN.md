@@ -524,3 +524,6 @@ Focused tests cover exact material/waste equality, regional identity and conditi
 4. Only then consider the adapter complete; production M1 remains blocked on founder initialization and evidence-backed production inputs.
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+Exact-head CI passed on commit `11483a7d90949bde2d842752d4b58a177fb215d5`: Rust formatting, Clippy with warnings denied, all workspace tests, and GUI typecheck/build. The remaining acceptance gap is the full run-pinned `SimulationState::commit_transformation` integration test.
