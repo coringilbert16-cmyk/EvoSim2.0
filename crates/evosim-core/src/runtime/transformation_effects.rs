@@ -738,11 +738,11 @@ impl SimulationRuntimeState {
         definition: &TransformationDefinition,
         proposal: &TransformationProposal,
     ) -> Result<(), RuntimeStateError> {
-        let mut seen = std::collections::HashSet::new();
+        // A region may lose or regain several distinct materials in one
+        // operation, but it receives exactly one before/after condition
+        // transition. Group the material deltas before mutating the candidate.
+        let mut groups: Vec<Vec<&crate::transformation::TransformationRegionalStructureEffect>> = Vec::new();
         for effect in proposal.regional_structure_effects() {
-            if !seen.insert((effect.structure_id().to_owned(), effect.region_id().to_owned())) {
-                return Err(RuntimeStateError::DuplicateRegionalStructureEffect);
-            }
             let owner_ref = effect.owner_reference();
             let material_matches = match effect.material_change() {
                 crate::transformation::RegionalStructureMaterialChange::Remove => {
@@ -779,10 +779,29 @@ impl SimulationRuntimeState {
                 return Err(RuntimeStateError::RegionalStructureEffectPortMismatch);
             }
 
+            if let Some(group) = groups.iter_mut().find(|group| {
+                group[0].structure_id() == effect.structure_id()
+                    && group[0].region_id() == effect.region_id()
+            }) {
+                if group[0].expected_integrity() != effect.expected_integrity()
+                    || group[0].expected_function() != effect.expected_function()
+                    || group[0].next_integrity() != effect.next_integrity()
+                    || group[0].next_function() != effect.next_function()
+                {
+                    return Err(RuntimeStateError::DuplicateRegionalStructureEffect);
+                }
+                group.push(effect);
+            } else {
+                groups.push(vec![effect]);
+            }
+        }
+
+        for group in groups {
+            let first = group[0];
             let mut owner_match = None;
             for (organism_index, organism) in self.organisms.iter().enumerate() {
                 let OrganismStructureContents::Present(structures) = organism.structures().structures() else { continue; };
-                if let Some(structure_index) = structures.iter().position(|structure| structure.id().as_str() == effect.structure_id()) {
+                if let Some(structure_index) = structures.iter().position(|structure| structure.id().as_str() == first.structure_id()) {
                     if owner_match.is_some() { return Err(RuntimeStateError::AmbiguousStructureOwner); }
                     owner_match = Some((organism_index, structure_index));
                 }
@@ -792,9 +811,9 @@ impl SimulationRuntimeState {
             let OrganismStructureContents::Present(structures) = organism.structures().structures() else {
                 return Err(RuntimeStateError::OwnerInventoryUnresolved);
             };
-            let mut next_structures = structures.clone();
-            next_structures[structure_index] = next_structures[structure_index].clone()
-                .apply_regional_material_and_condition_change(
+            let mut replacement = structures[structure_index].clone();
+            for effect in group {
+                replacement = replacement.apply_regional_material_change(
                     effect.region_id(),
                     effect.material_id(),
                     effect.material_version(),
@@ -803,14 +822,22 @@ impl SimulationRuntimeState {
                         crate::transformation::RegionalStructureMaterialChange::Insert => RegionalMaterialChange::Insert,
                         crate::transformation::RegionalStructureMaterialChange::Remove => RegionalMaterialChange::Remove,
                     },
-                    effect.expected_integrity(),
-                    effect.expected_function(),
-                    effect.next_integrity(),
-                    effect.next_function(),
-                )
-                .map_err(|error| RuntimeStateError::OrganismState(
+                ).map_err(|error| RuntimeStateError::OrganismState(
                     OrganismStateAggregateError::InvalidStructureState(error),
                 ))?;
+            }
+            replacement = replacement.apply_regional_condition_transition(
+                first.region_id(),
+                first.expected_integrity(),
+                first.expected_function(),
+                first.next_integrity(),
+                first.next_function(),
+            ).map_err(|error| RuntimeStateError::OrganismState(
+                OrganismStateAggregateError::InvalidStructureState(error),
+            ))?;
+
+            let mut next_structures = structures.clone();
+            next_structures[structure_index] = replacement;
             let next_structure_state = OrganismStructureState::new(
                 OrganismStructureContents::Present(next_structures),
                 organism.structures().pg_carrier().clone(),
