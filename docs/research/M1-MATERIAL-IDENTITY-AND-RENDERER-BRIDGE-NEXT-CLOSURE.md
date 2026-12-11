@@ -64,3 +64,18 @@ A second source pass inspected the current frontend and the exact public accesso
 **Bridge sequencing decision:** do not add a WASM dependency or change the workspace based only on assumptions. First define and test a pure Rust renderer projection using existing public domain accessors, with a read-only path to committed transaction records. Then add the thinnest WASM wrapper and verify `wasm32-unknown-unknown` compilation, generated bindings, browser initialization and the ordinary native CI checks. If target compilation proves incompatible, evaluate a local API as a documented alternative. This order isolates projection correctness from transport failures.
 
 **No implementation claim:** this follow-up remains source inspection and planning. It has not changed `App.tsx`, `PreviewClient`, Cargo dependencies, Rust modules, or CI. The next code change should be the tested Rust projection and snapshot transaction accessor, not a visual mock or premature WASM shell.
+
+
+## 7. First implementation slice opened — renderer projection
+
+**2026-12-11, PR #119 (draft):** added `crates/evosim-core/src/renderer_projection.rs` and exposed it as `renderer_projection`. Added read-only `SimulationSnapshot::engine_version()` and `SimulationSnapshot::committed_transactions()` accessors; the latter reads directly from the existing `VersionedState` registry.
+
+The projection currently includes:
+- snapshot/projection schema versions, engine version, tick and state revision;
+- every authoritative world patch's ID, axial coordinate, temperature, pH, optional pressure and material-inventory entry count;
+- each runtime organism's ID, continuous position, heading, explicit footprint and whether profile-bound body geometry is attached;
+- committed transaction identity, request/definition identity, state-change count and state-change domains.
+
+The projection intentionally does not invent material quantities, body thickness, wall composition or a founder. It is a native Rust read-only DTO, not yet serialized and not yet connected to the browser. Transaction identifiers are currently retained as debug-formatted opaque values; the wire contract should use stable explicit identifier formatting before serialization.
+
+**Validation:** GitHub Actions run `48852932541` was started for commit `c9353f672965415382be8cc32421efbaa5080a5a`. GUI build completed successfully; Rust checks were still running at the time this note was written. Do not treat the projection as validated until the Rust job completes and the diff is reviewed. PR #119 remains draft.
