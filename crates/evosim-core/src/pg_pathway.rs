@@ -539,6 +539,9 @@ mod tests {
         ).unwrap();
         assert_eq!(profile.required_transformations().len(), 8);
         assert_eq!(profile.required_transformation_dependencies().len(), 9);
+        assert_eq!(profile.catalytic_capabilities().len(), 8);
+        assert_eq!(profile.required_capabilities().len(), 8);
+        assert!(profile.transformations().iter().all(|definition| definition.required_capabilities().len() == 1));
         let catalog = ProfileCatalog::new(
             CatalogVersionId::new("catalog:mdap-precursor-test").unwrap(), vec![profile],
         ).unwrap();
@@ -638,6 +641,9 @@ mod tests {
         let profile = with_glm_udp_glcnac_pathway(ProfileDefinition::new(profile, 1, Vec::new()).unwrap()).unwrap();
         assert_eq!(profile.required_transformations().len(), 4);
         assert_eq!(profile.required_transformation_dependencies().len(), 3);
+        assert_eq!(profile.catalytic_capabilities().len(), 3);
+        assert_eq!(profile.required_capabilities().len(), 3);
+        assert!(profile.transformations().iter().all(|definition| definition.required_capabilities().len() == 1));
         let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:glm-test").unwrap(), vec![profile]).unwrap();
         assert_eq!(catalog.profiles()[0].transformations().len(), 4);
     }
@@ -665,6 +671,9 @@ mod tests {
         let profile = with_dap_succinylase_pathway(ProfileDefinition::new(profile, 1, Vec::new()).unwrap()).unwrap();
         assert_eq!(profile.required_transformations().len(), 4);
         assert_eq!(profile.required_transformation_dependencies().len(), 3);
+        assert_eq!(profile.catalytic_capabilities().len(), 4);
+        assert_eq!(profile.required_capabilities().len(), 4);
+        assert!(profile.transformations().iter().all(|definition| definition.required_capabilities().len() == 1));
         let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:dap-succinylase-test").unwrap(), vec![profile]).unwrap();
         assert_eq!(catalog.profiles()[0].transformations().len(), 4);
     }
