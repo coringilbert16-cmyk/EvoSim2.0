@@ -2516,3 +2516,6 @@ This is a projection-fidelity improvement only. It does not implement the browse
 
 
 The first CI attempt for this renderer change caught a test-only field-name error (the interval endpoint exposes `value`, not `quantity_value`). The assertion was corrected in commit `744bc27f1a32122202754e5fb013b8240e1fdf1a`; the corrected commit is awaiting Rust/GUI CI. The earlier failing run is not counted as verification.
+
+
+**Verification complete:** latest branch head `9ee2e4d39314ea3a486330a2a76a374a0feea43c` passed both Rust engine and GUI typecheck/build in CI run [#48879628686](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48879628686). The run includes the renderer v3 code and the mixed-pool regression. This confirms code/test success, not a browser bridge or M1 demonstration.
