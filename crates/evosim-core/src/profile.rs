@@ -13,7 +13,7 @@ use crate::{
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
     identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
-    organism::FunctionalMachineryClass,
+    organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     transformation::TransformationDefinition,
     target_demand::{ProfileTargetDemandDeclaration, TargetDemandParameterKind, TargetDemandSlot, TargetDemandValue},
 };
@@ -35,6 +35,34 @@ pub struct ProfileDefinition {
     required_target_demand_slots: Vec<TargetDemandSlot>,
     target_demand_route_bindings: Vec<TargetDemandRouteBinding>,
     target_demand_seed_stock_bindings: Vec<TargetDemandSeedStockBinding>,
+    structure_declarations: Vec<ProfileStructureDeclaration>,
+}
+
+/// One profile-pinned coarse physical architecture for a structure kind.
+/// The declaration selects topology/placement family, not unapproved dimensions
+/// or material quantities.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ProfileStructureDeclaration {
+    structure_kind: StructureKind,
+    architecture: StructureArchitecture,
+}
+
+impl ProfileStructureDeclaration {
+    pub fn new(
+        structure_kind: StructureKind,
+        architecture: StructureArchitecture,
+    ) -> Result<Self, ProfileCatalogError> {
+        if !architecture.compatible_with(structure_kind) {
+            return Err(ProfileCatalogError::StructureArchitectureKindMismatch {
+                structure_kind,
+                architecture,
+            });
+        }
+        Ok(Self { structure_kind, architecture })
+    }
+
+    pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
+    pub const fn architecture(&self) -> StructureArchitecture { self.architecture }
 }
 
 /// Binds one required constituent-material target slot to an exact required
@@ -247,7 +275,35 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new() })
+    }
+
+    /// Declare the exact spatial architecture of each profile-owned structure kind.
+    /// A profile version cannot contain multiple competing architectures for one kind.
+    pub fn with_structure_declarations(
+        mut self,
+        declarations: Vec<ProfileStructureDeclaration>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(declarations.len());
+        for declaration in &declarations {
+            if !seen.insert(declaration.structure_kind()) {
+                return Err(ProfileCatalogError::DuplicateStructureDeclaration(
+                    declaration.structure_kind(),
+                ));
+            }
+            if !declaration.architecture().compatible_with(declaration.structure_kind()) {
+                return Err(ProfileCatalogError::StructureArchitectureKindMismatch {
+                    structure_kind: declaration.structure_kind(),
+                    architecture: declaration.architecture(),
+                });
+            }
+        }
+        self.structure_declarations = declarations;
+        Ok(self)
+    }
+
+    pub fn structure_declarations(&self) -> &[ProfileStructureDeclaration] {
+        &self.structure_declarations
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -739,6 +795,8 @@ pub struct ProfileCatalog {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileCatalogError {
     ZeroProfileVersion,
+    StructureArchitectureKindMismatch { structure_kind: StructureKind, architecture: StructureArchitecture },
+    DuplicateStructureDeclaration(StructureKind),
     ZeroCapabilityVersion,
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
@@ -771,6 +829,8 @@ impl std::fmt::Display for ProfileCatalogError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
+            Self::StructureArchitectureKindMismatch { structure_kind, architecture } => write!(f, "profile architecture {architecture:?} is incompatible with structure kind {structure_kind:?}"),
+            Self::DuplicateStructureDeclaration(kind) => write!(f, "profile declares more than one physical architecture for structure kind {kind:?}"),
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
             Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
