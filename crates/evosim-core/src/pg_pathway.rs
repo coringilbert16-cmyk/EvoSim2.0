@@ -326,6 +326,28 @@ mod tests {
         assert_eq!(catalog.profiles()[0].transformations().len(), 8);
     }
 
+
+    #[test]
+    fn all_meso_dap_precursor_ports_resolve_in_the_canonical_m1_material_catalog() {
+        let material_catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("catalog:mdap-pathway-port-resolution").unwrap(),
+        ).unwrap();
+        let profile = ProfileId::new("profile:mdap-pathway-port-resolution").unwrap();
+        for definition in mdap_succinylase_precursor_transformations(&profile) {
+            for port in definition.inputs().iter().chain(definition.outputs()) {
+                assert!(
+                    material_catalog.resolve_definition(
+                        port.material().material_id(),
+                        port.material().material_version(),
+                    ).is_some(),
+                    "unresolved material port {} in transformation {}",
+                    port.id(),
+                    definition.id().as_str(),
+                );
+            }
+        }
+    }
+
     #[test]
     fn glm_definitions_include_every_reactant_and_coproduct() {
         let profile = ProfileId::new("profile:glm-test").unwrap();
