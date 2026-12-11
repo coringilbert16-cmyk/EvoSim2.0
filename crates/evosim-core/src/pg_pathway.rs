@@ -4,6 +4,7 @@
 //! handoffs. They do not assert calibrated kinetics, enzyme abundance,
 //! cofactor occupancy, substrate availability, or successful runtime flux.
 use crate::{
+    organism::InternalResourceType,
     identity::{MaterialDefinitionId, ProfileId, TransformationDefinitionId},
     organism::MaterialDefinitionReference,
     profile::{ProfileCatalogError, ProfileDefinition, TransformationDependency, TransformationRequirement},
@@ -242,6 +243,93 @@ pub fn with_meso_dap_succinylase_precursor_pathway(
         .with_required_transformation_dependencies(dependencies)
 }
 
+
+/// Glucose entry plus the oxidative pentose-phosphate branch, a profile-pinnable
+/// NADPH regeneration candidate. It produces two NADPH per glucose-6-phosphate
+/// across ZWF/PGL/GND; it does not select finite glucose/NADP(H) pools or capacity.
+pub fn glucose_oxppp_nadph_transformations(profile: &ProfileId) -> Vec<TransformationDefinition> {
+    let glucose = mat("material:glucose");
+    let g6p = "material:chebi-61548-d-glucose-6-phosphate";
+    let atp_use = TransformationAtpSpecification::PerExtent {
+        consumed: RationalCoefficient::new(1, 1).expect("one ATP per extent"),
+        produced: RationalCoefficient::new(0, 1).expect("no ATP produced"),
+    };
+    let glucokinase = TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.energy.glucokinase_glucose_6_phosphate").unwrap(),
+        1, profile.clone(), TransformationFunctionalCategory::Synthesis,
+        "Glucokinase: D-glucose + ATP -> D-glucose-6-phosphate + ADP + H+.",
+        vec![TransformationInputPort::new(
+            "glucose", TransformationAccountingLocation::OrganismResourcePool(
+                InternalResourceType::UsableCarbohydrates,
+            ), glucose, MaterialQuantityBasis::AmountOfSubstance, true,
+            TransformationInputDisposition::Consumed,
+        ).expect("static glucokinase glucose input")],
+        vec![
+            output("glucose-6-phosphate", g6p, TransformationOutputKind::Intermediate),
+            output("adp", "material:chebi-456216-adp", TransformationOutputKind::Coproduct),
+            output("proton", "material:chebi-15378-proton", TransformationOutputKind::Coproduct),
+        ],
+        Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion, atp_use,
+    ).expect("static glucokinase definition");
+    vec![
+        glucokinase,
+        definition(profile, "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase",
+            "ZWF: glucose-6-phosphate + NADP+ -> 6-phosphoglucono-1,5-lactone + NADPH + H+.",
+            vec![input("glucose-6-phosphate", g6p),
+                 input("nadp-plus", "material:chebi-58349-nadp-plus")],
+            vec![output("6-phosphogluono-1-5-lactone",
+                        "material:chebi-57955-6-phospho-d-glucono-1-5-lactone",
+                        TransformationOutputKind::Intermediate),
+                 output("nadph", "material:chebi-57783-nadph", TransformationOutputKind::Coproduct),
+                 output("proton", "material:chebi-15378-proton", TransformationOutputKind::Coproduct)]),
+        definition(profile, "mvs.energy.pgl_6_phosphogluconolactonase",
+            "PGL: 6-phosphoglucono-1,5-lactone + water -> 6-phosphogluconate + H+.",
+            vec![input("6-phosphogluono-1-5-lactone",
+                       "material:chebi-57955-6-phospho-d-glucono-1-5-lactone"),
+                 input("water", "material:chebi-15377-water")],
+            vec![output("6-phosphogluconate", "material:chebi-58759-6-phospho-d-gluconate",
+                        TransformationOutputKind::Intermediate),
+                 output("proton", "material:chebi-15378-proton", TransformationOutputKind::Coproduct)]),
+        definition(profile, "mvs.energy.gnd_6_phosphogluconate_dehydrogenase",
+            "GND: 6-phosphogluconate + NADP+ -> D-ribulose-5-phosphate + CO2 + NADPH.",
+            vec![input("6-phosphogluconate", "material:chebi-58759-6-phospho-d-gluconate"),
+                 input("nadp-plus", "material:chebi-58349-nadp-plus")],
+            vec![output("ribulose-5-phosphate", "material:chebi-58121-d-ribulose-5-phosphate",
+                        TransformationOutputKind::Product),
+                 output("carbon-dioxide", "material:chebi-16526-carbon-dioxide",
+                        TransformationOutputKind::Coproduct),
+                 output("nadph", "material:chebi-57783-nadph", TransformationOutputKind::Coproduct)]),
+    ]
+}
+
+/// Pin the glucose → oxidative PPP candidate as an explicit four-step NADPH
+/// route. Profile inclusion is a route choice; finite pool quantities, glucose
+/// allocation and catalytic capability remain separate runtime requirements.
+pub fn with_glucose_oxppp_nadph_pathway(
+    profile: ProfileDefinition,
+) -> Result<ProfileDefinition, ProfileCatalogError> {
+    let profile_id = profile.id().clone();
+    let definitions = glucose_oxppp_nadph_transformations(&profile_id);
+    let requirements = definitions.iter()
+        .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
+        .collect();
+    let dependency = |producer: usize, output: &str, consumer: usize, input: &str| {
+        TransformationDependency::new(
+            definitions[producer].id().clone(), definitions[producer].version(), output,
+            definitions[consumer].id().clone(), definitions[consumer].version(), input,
+        ).expect("static oxPPP pathway dependency")
+    };
+    let dependencies = vec![
+        dependency(0, "glucose-6-phosphate", 1, "glucose-6-phosphate"),
+        dependency(1, "6-phosphogluono-1-5-lactone", 2, "6-phosphogluono-1-5-lactone"),
+        dependency(2, "6-phosphogluconate", 3, "6-phosphogluconate"),
+    ];
+    profile.with_transformations(definitions)?
+        .with_required_transformations(requirements)?
+        .with_required_transformation_dependencies(dependencies)
+}
+
 /// Add exact required Glm definitions and all three intermediate handoffs.
 pub fn with_glm_udp_glcnac_pathway(profile: ProfileDefinition) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
@@ -355,6 +443,47 @@ mod tests {
                     port.id(),
                     definition.id().as_str(),
                 );
+            }
+        }
+    }
+
+
+    #[test]
+    fn glucose_oxppp_pathway_pins_four_steps_and_three_intermediate_handoffs() {
+        let profile_id = ProfileId::new("profile:oxppp-nadph-test").unwrap();
+        let definitions = glucose_oxppp_nadph_transformations(&profile_id);
+        assert_eq!(definitions.len(), 4);
+        assert_eq!(definitions[0].atp(), TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 1).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        });
+        assert_eq!(definitions[0].inputs()[0].location(),
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates));
+        assert_eq!(definitions[1].outputs().iter().filter(|p| p.id() == "nadph").count(), 1);
+        assert_eq!(definitions[3].outputs().iter().filter(|p| p.id() == "nadph").count(), 1);
+        let profile = with_glucose_oxppp_nadph_pathway(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap(),
+        ).unwrap();
+        assert_eq!(profile.required_transformations().len(), 4);
+        assert_eq!(profile.required_transformation_dependencies().len(), 3);
+    }
+
+    #[test]
+    fn oxppp_pathway_ports_resolve_in_the_canonical_m1_material_catalog() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("catalog:oxppp-port-resolution").unwrap(),
+        ).unwrap();
+        let profile = ProfileId::new("profile:oxppp-port-resolution").unwrap();
+        for definition in glucose_oxppp_nadph_transformations(&profile) {
+            for port in definition.inputs().iter() {
+                assert!(catalog.resolve_definition(
+                    port.material().material_id(), port.material().material_version(),
+                ).is_some(), "unresolved input {} in {}", port.id(), definition.id().as_str());
+            }
+            for port in definition.outputs().iter() {
+                assert!(catalog.resolve_definition(
+                    port.material().material_id(), port.material().material_version(),
+                ).is_some(), "unresolved output {} in {}", port.id(), definition.id().as_str());
             }
         }
     }
