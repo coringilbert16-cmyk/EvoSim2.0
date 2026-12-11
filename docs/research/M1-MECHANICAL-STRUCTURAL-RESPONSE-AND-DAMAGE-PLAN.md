@@ -275,3 +275,42 @@ PR #93 remains separate. Its five ahead commits affect documentation only, and i
 PR #93 was refreshed against integration and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d16d00bb4`. Its four intended documentation paths were reviewed: the decision register, development roadmap, BCC205 finite-input checkpoint, and M1 synthetic-lake T0 environmental profile. The profile document was updated to reflect PR #95's completed regional transaction foundation and the approved internal-scaffold/renderer contract. No production environmental field, concentration, founder pool, reaction yield or D6 execution was introduced.
 
 Refreshed PR CI passed (run #48794488434, Rust engine and GUI typecheck/build). Post-merge integration CI passed (run #48794653886). PR #93 and PR #95 are both closed/merged. M1 remains NOT DEMONSTRATED.
+
+
+## 13. Gate 1 renderer/material/structure audit — 2026-12-11
+
+The current integration code establishes useful foundations, but it does not yet provide the physical mechanical or renderer contracts required by this plan.
+
+### Existing material catalog
+
+`crates/evosim-core/src/material.rs` already has:
+- immutable, exact-versioned `MaterialDefinition` records;
+- chemical composition metadata, including optional heterogeneous composition;
+- a separate exact-versioned `MaterialDensityProperty` with density basis, phase, reference temperature/pressure, source and uncertainty;
+- catalog validation that density properties and heterogeneous constituents resolve to exact material ID/version pairs.
+
+It does **not** currently define constituent elastic modulus, failure stress/strength, failure strain, toughness, anisotropy, or any other mechanical property. Do not overload density or chemical composition as mechanical strength. The existing density-property model is a useful precedent for versioned sourced physical properties, not a strength model to copy without selecting the required mechanics.
+
+### Existing structure/profile contracts
+
+- `StructureKind` includes `InternalAssembly`, but `StructureState` still owns only composition, aggregate integrity/function, surface-region conditions and (for PG) regional material allocations. It has no spatial geometry, topology/connectivity, mechanical property or derived resistance.
+- `OrganismBodyGeometry` is a profile-versioned analytic capsule with normalized surface-region coordinates. It describes the organism body, not wall thickness/coverage or interior scaffold geometry.
+- `ProfileDefinition` currently declares capabilities, machinery classes, transformations/dependencies, aggregate effects and target-demand routes/seed-stock bindings. It does not declare physical structural assemblies, constituent organization, structure geometry or mechanical traits.
+- `FounderProfile` validates exact profile/capability/machinery/material references, but does not validate the presence or physical definition of an internal scaffold.
+- PR #95 now provides atomic regional PG material/condition transactions and causal repair-demand discovery; it does not supply wall thickness, spatial damage geometry or mechanical calibration.
+
+### Actual renderer status
+
+The biological renderer is not implemented yet. `web/src/App.tsx` labels itself an engine skeleton, displays an empty-world placeholder and uses `PreviewClient`; `web/src/simulation/types.ts` exposes only schema version, engine version, run ID, seed and tick. The preview adapter advances a synthetic tick and is explicitly not a Rust engine bridge. `control-center/renderer.js` is a local development/control-center process UI, not the organism renderer.
+
+Therefore the physical depiction is visually tractable, but not currently a small isolated renderer task. The substantial dependency is the authoritative engine-side physical representation and a versioned Rust-to-renderer snapshot/event bridge. Build the two together: engine data defines structure identity, spatial extent, geometry/topology, composition/organization, derived resistance and committed condition/damage; the renderer displays those fields without inventing biological state.
+
+### Gate 1 consequences
+
+1. Extend the existing organism-owned structure/profile contract rather than creating a parallel renderer-only or generic physics object.
+2. Keep body geometry, external PG wall geometry, and internal scaffold geometry as distinct but explicitly related physical representations.
+3. Choose the coarsest spatial representation that can express the selected M1 load path and show visible changes. Do not commit to a mesh or filament topology before the load-bearing function and evidence require it.
+4. Extend the renderer-facing snapshot/event schema only after the engine structure schema is agreed; preserve versioning, deterministic replay and snapshot/restore.
+5. Add renderer contract acceptance now, but do not pretend the current preview is an M1 visualization.
+
+No mechanical material values, wall thickness, scaffold dimensions or numerical geometry have been selected by this audit.
