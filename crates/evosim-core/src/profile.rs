@@ -1565,3 +1565,65 @@ mod tests {
     }
 
 }
+
+
+#[cfg(test)]
+mod structure_architecture_tests {
+    use super::*;
+
+    #[test]
+    fn profile_pins_one_compatible_architecture_per_structure_kind() {
+        let profile_id = ProfileId::new("profile:m1-mreb-architecture").unwrap();
+        let membrane = ProfileStructureDeclaration::new(
+            StructureKind::CytoplasmicMembrane,
+            StructureArchitecture::CytoplasmicMembraneBilayer,
+        ).unwrap();
+        let wall = ProfileStructureDeclaration::new(
+            StructureKind::PeptidoglycanSacculus,
+            StructureArchitecture::PeptidoglycanSacculusShell,
+        ).unwrap();
+        let scaffold = ProfileStructureDeclaration::new(
+            StructureKind::InternalAssembly,
+            StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+        ).unwrap();
+
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_structure_declarations(vec![membrane, wall, scaffold]).unwrap();
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-mreb-architecture").unwrap(),
+            vec![profile],
+        ).unwrap();
+        let resolved = catalog.resolve_profile(&profile_id, 1).unwrap();
+        assert_eq!(resolved.structure_declarations().len(), 3);
+        assert_eq!(
+            resolved.structure_declarations()[2].architecture(),
+            StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+        );
+        assert!(catalog.resolve_profile(&profile_id, 2).is_none());
+    }
+
+    #[test]
+    fn profile_rejects_duplicate_or_incompatible_structure_architecture() {
+        assert_eq!(
+            ProfileStructureDeclaration::new(
+                StructureKind::PeptidoglycanSacculus,
+                StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+            ).unwrap_err(),
+            ProfileCatalogError::StructureArchitectureKindMismatch {
+                structure_kind: StructureKind::PeptidoglycanSacculus,
+                architecture: StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+            },
+        );
+
+        let profile_id = ProfileId::new("profile:m1-duplicate-structure").unwrap();
+        let declaration = ProfileStructureDeclaration::new(
+            StructureKind::InternalAssembly,
+            StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+        ).unwrap();
+        assert_eq!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_structure_declarations(vec![declaration, declaration]).unwrap_err(),
+            ProfileCatalogError::DuplicateStructureDeclaration(StructureKind::InternalAssembly),
+        );
+    }
+}
