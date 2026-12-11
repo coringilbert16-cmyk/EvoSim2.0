@@ -119,3 +119,15 @@ This audit does not claim a production M1 founder, calibrated metabolic flux, co
 - **Still missing:** selected production realizer definitions/instances and finite inputs for most machinery classes; full PG/membrane/expression maintenance routes; production founder bootstrap and renderer bridge.
 
 **M1 remains NOT DEMONSTRATED.**
+
+
+## 8. Follow-up correction — MReB factory binding implemented
+
+Commit `82867d3ca16d95dfda5ced428007b46a52f359a8` updates `m1_profile.rs`:
+
+- `M1FounderProfileInputs` now carries an optional exact `MrebProfileBinding`; the factory returns `MissingMrebProfileBinding` when absent.
+- The factory attaches the supplied binding through `with_mreb_profile_binding`, which checks exact profile ID/version.
+- The assembly test supplies the existing slow-growth E. coli K-12 reference and asserts the total-pool reference remains separate from unresolved scaffold fraction and filament geometry.
+- No structural molecule count, scaffold fraction, filament geometry, or mechanical resistance is inferred by this change.
+
+This closes the missing-binding defect in the factory. It does **not** yet prove a complete founder passes `validate_founder_profile` or `initialize_m1_founder_t0`; that requires a real genome, structures, capability instances/realizers and material catalog. CI status for this commit is pending/unreported at the time of this note.
