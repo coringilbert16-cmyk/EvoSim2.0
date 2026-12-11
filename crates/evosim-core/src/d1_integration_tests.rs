@@ -1785,9 +1785,10 @@ fn shared_engine_requires_and_accepts_a_catalytic_capability_instance() {
 
     let base = &fixture.state.runtime_state().organisms()[0];
     let structures = base.structures();
-    let host = match structures.structures() {
-        OrganismStructureContents::Present(values) => values.first().unwrap().id().clone(),
-        OrganismStructureContents::Unresolved => panic!("fixture structures are resolved"),
+    let host = match base.machinery().contents() {
+        FunctionalMachineryContents::Present(values) =>
+            values.first().unwrap().host_structure().clone(),
+        FunctionalMachineryContents::Unresolved => panic!("fixture machinery is resolved"),
     };
     let realizer = FunctionalRealizerState::new(
         capability_id.clone(),
