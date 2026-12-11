@@ -501,3 +501,12 @@ PRs #97–#106 are merged into the integration branch. The mechanical pipeline n
 ATP/ADP ownership was separately audited and corrected in PR #108: ATP is now a chemical participant backed by the single organism ATP reserve, not a second cytosolic material stock. PR #108's exact-head CI passed and it is pending merge at this checkpoint.
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+## 21. M1 founder structural readiness gate — 2026-12-11
+
+PR #110 adds a fail-closed M1 structural bundle gate to founder/profile validation. A profile selecting the MreB-like cortical network must also declare exactly one membrane bilayer and one PG sacculus shell. The founder must contain positive, explicit constituent composition for all three structures; approved body geometry pinned to the exact profile ID/version; membrane and PG region states that exactly cover the body geometry's surface regions; and conservative region-owned PG material allocations.
+
+The gate reuses the already approved 2.0 × 0.8 µm profile capsule representation and existing PG regional ownership. Synthetic test quantities are fixtures only. This is a readiness contract, not the production founder initializer: it does not choose the MreB-like material identity/version or finite T0 quantity, filament geometry, PG composition/coverage, or production mechanical parameters. Those remain evidence and profile-selection blockers. PR #110 is open pending CI.
+
+M1 remains **NOT DEMONSTRATED**.
