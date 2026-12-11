@@ -686,7 +686,7 @@ mod serialization_tests {
             "kg",
         );
         assert_eq!(
-            projected.unresolved_remainder.as_ref().unwrap().maximum.quantity_value,
+            projected.unresolved_remainder.as_ref().unwrap().maximum.value,
             "0.5",
         );
         // The total is intentionally unavailable because mol and kg are unlike bases.
