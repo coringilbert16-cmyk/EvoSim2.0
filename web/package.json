@@ -7,7 +7,7 @@
     "dev": "vite",
     "predev": "npm run build:wasm",
     "prebuild": "npm run build:wasm",
-    "build:wasm": "node scripts/build-wasm.mjs",
+    "build:wasm": "node scripts/build-wasm.mjs && node scripts/smoke-wasm.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
