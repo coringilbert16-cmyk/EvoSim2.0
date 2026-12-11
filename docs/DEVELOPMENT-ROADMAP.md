@@ -2300,3 +2300,14 @@ The 2.0 × 0.8 µm founder capsule is approved, but PG coverage, wall areal dens
 PR #93 was refreshed and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d16d00bb4`. Its documentation-only scope adds the M1 synthetic lake T0 environmental profile and BCC205 D6 finite-input dependency checkpoint, and synchronizes the decision register and roadmap. The profile was reconciled with PR #95's merged regional transaction foundation and the approved internal scaffold/renderer contract. No new production environmental fields, concentrations, founder pools, reaction yields or D6 execution were added.
 
 Refreshed PR CI passed (run #48794488434); post-merge integration CI passed (run #48794653886). PRs #93 and #95 are both closed/merged. M1 remains **NOT DEMONSTRATED**.
+
+
+### Gate 1 material/structure/renderer audit — 2026-12-11
+
+The material catalog already supports immutable exact-versioned material definitions, chemical/heterogeneous composition and sourced density properties with basis, phase, reference conditions and uncertainty. It does not yet define mechanical strength/failure properties. Density and chemistry must not be repurposed as strength.
+
+The organism structure contract has composition and categorical condition plus PG regional allocations, but no internal spatial geometry/topology or derived resistance. ProfileDefinition does not yet declare structural assemblies or their geometry/organization. The approved analytic capsule describes body geometry only; it does not determine PG wall geometry or scaffold geometry.
+
+The biological renderer is still an empty-world engine skeleton. `web/src/App.tsx` uses a preview-only adapter; the snapshot schema contains only run metadata and tick. `control-center/renderer.js` is a development control panel, not the organism renderer. Thus visual depiction is feasible once physical state exists, but requires a real engine-owned structure representation and versioned Rust-to-renderer snapshot/event bridge. Design those contracts together; do not let the frontend invent geometry or state.
+
+Next Gate 1 work: define the minimum spatial representation for the external PG wall and internal scaffold, exact relationship to existing capsule geometry and regions, and selected load path; then specify only the mechanical material properties needed for the chosen failure mode. Specific values/topology remain unresolved.
