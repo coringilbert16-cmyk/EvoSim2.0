@@ -330,11 +330,14 @@ pub fn project_snapshot<P>(snapshot: &SimulationSnapshot<P>) -> RendererProjecti
         let conditions = patch.conditions();
         let phase_material_inventory = patch.phase_material_inventories().map(|entries| entries.iter()
             .map(|entry| RendererPhaseMaterial {
-                material: RendererMaterial {
-                    material_id: entry.material_id().as_str().to_owned(),
-                    material_version: entry.material_version(),
-                    quantity: project_quantity(entry.quantity()).value,
-                    quantity_basis: project_quantity(entry.quantity()).basis,
+                material: {
+                    let quantity = project_quantity(entry.quantity());
+                    RendererMaterial {
+                        material_id: entry.material_id().as_str().to_owned(),
+                        material_version: entry.material_version(),
+                        quantity_value: quantity.value,
+                        quantity_basis: quantity.basis,
+                    }
                 },
                 phase: match entry.phase() {
                     PatchMaterialPhase::Aqueous => "aqueous",
