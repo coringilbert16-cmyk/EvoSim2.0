@@ -2284,3 +2284,12 @@ The scaffold occupies the organism's physical interior, not environmental patch 
 PR #95 was reconciled against the current integration branch, its exact nine-file Rust source/test diff reviewed, refreshed CI passed (Rust engine and GUI typecheck/build, run #48793412306), and it was squash-merged as `03513340bef35efaaf83a7f02b1c06b1130f63eb`. This integrates the typed regional material/condition effect, exact AUD-089 transaction evidence, atomic commit-boundary matching, aggregate geometry preservation on structure rebuild, and causal PG repair-demand discovery. It does not implement mechanical resistance, a mechanical disturbance, production damage quantities or D6/D7/D8 repair orchestration.
 
 PR #93 remains separate and open: five commits ahead / fourteen behind integration, documentation-only diff. Refresh and review it independently.
+
+
+### M1 synthetic lake T0 profile and BCC205 D6 budget — 2026-12-10
+
+The owner-approved M1 environment is a fictional, purpose-designed lake scenario. The source-profile framework is documented in [M1-SYNTHETIC-LAKE-T0-ENVIRONMENTAL-PROFILE.md](research/M1-SYNTHETIC-LAKE-T0-ENVIRONMENTAL-PROFILE.md). The finite L-aspartate field remains unchanged; no other production nutrient fields or quantities are selected.
+
+BCC205 reconciles the first-profile mDAP succinylase dependency graph against finite environmental stocks, founder startup pools, internal intermediates, retained cofactors and coproduct ownership. Numeric source/founder budgets remain blocked by exact PG repair demand and executable source/producer routes. T0 ATP is required to be positive, but its sufficient amount is unresolved. D4 aspartate uptake remains disabled.
+
+The 2.0 × 0.8 µm founder capsule is approved, but PG coverage, wall areal density/mass, composition and production damage quantity remain unresolved. Do not infer PG demand from body area. PR #95 has now integrated the causal regional material/condition transaction and repair-demand evidence. Next: define the production mechanical disturbance and calibrated material deficit; derive the exact repair demand; then close the finite D6 source/producer and startup energy budget from that demand. See [BCC205](research/BALANCED-CLOSURE-CYCLE-205-D6-FINITE-INPUT-BUDGET-BOOTSTRAP-CLOSURE.md) and [Issue #88](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88).
