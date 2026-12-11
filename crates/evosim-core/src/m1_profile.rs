@@ -12,6 +12,7 @@ use crate::{
     identity::{CapabilityId, CatalogVersionId, ProfileId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     pg_pathway::with_m1_pg_precursor_pathways,
+    m1_catalog::mreb_reference::MrebProfileBinding,
     profile::{
         CapabilityRequirement, ProfileCatalog, ProfileCatalogError,
         ProfileDefinition, ProfileStructureDeclaration, TransformationDependency,
@@ -33,6 +34,9 @@ pub struct M1FounderProfileInputs {
     pub transformations: Vec<TransformationDefinition>,
     /// Exact transformation handoffs between the supplied transformations.
     pub transformation_dependencies: Vec<TransformationDependency>,
+    /// Exact profile-scoped MreB reference. Its unresolved scaffold fields remain unresolved;
+    /// this binding does not assign scaffold abundance or mechanical strength.
+    pub mreb_profile_binding: MrebProfileBinding,
 }
 
 #[derive(Debug)]
@@ -163,6 +167,7 @@ pub fn build_m1_founder_profile_catalog(
         M1BaselineRequirements::required_machinery_classes().to_vec(),
     )?
     .with_structure_declarations(structures)?
+    .with_mreb_profile_binding(inputs.mreb_profile_binding)?
     .with_transformations(inputs.transformations)?
     .with_required_transformations(transformation_requirements)?
     .with_required_transformation_dependencies(inputs.transformation_dependencies)?;
@@ -180,6 +185,7 @@ mod tests {
         },
         configuration::{ParameterProvenance, ParameterStatus},
         identity::MaterialDefinitionId,
+        m1_catalog::mreb_reference::{EcoliK12MrebProfileReference, MrebProfileBinding},
     };
 
     fn capability(
@@ -256,6 +262,9 @@ mod tests {
             1,
             M1FounderProfileInputs {
                 transport_capabilities,
+                mreb_profile_binding: MrebProfileBinding::new(
+                    profile_id.clone(), 1, EcoliK12MrebProfileReference::slow_growth_founder_reference(),
+                ).unwrap(),
                 ..M1FounderProfileInputs::default()
             },
         ).unwrap();
@@ -269,5 +278,10 @@ mod tests {
         assert_eq!(profile.catalytic_capabilities().len(), 11);
         assert_eq!(profile.required_transformations().len(), 12);
         assert_eq!(profile.required_capabilities().len(), 22);
+        let mreb = profile.mreb_profile_binding().expect("exact MreB profile binding");
+        let reference = mreb.resolve_exact(&profile_id, 1).unwrap();
+        assert_eq!(reference.total_pool().molecules_per_cell(), 17_000);
+        assert_eq!(reference.scaffold_fraction(), None);
+        assert!(!reference.mechanical_geometry_is_resolved());
     }
 }
