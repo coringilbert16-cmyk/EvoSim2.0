@@ -2444,7 +2444,7 @@
                 "atp", "organism:1/atp", atp, extent,
             ).unwrap()],
             vec![TransformationOutputEffect::new(
-                "adp", "organism:1/cytosol", adp, extent,
+                "adp", "organism:1/cytosol", adp.clone(), extent,
             ).unwrap()],
             Vec::new(),
             TransformationAtpEffect::new(
@@ -2514,7 +2514,7 @@
                 "atp", "organism:1/atp", atp, extent,
             ).unwrap()],
             vec![TransformationOutputEffect::new(
-                "adp", "organism:1/cytosol", adp, extent,
+                "adp", "organism:1/cytosol", adp.clone(), extent,
             ).unwrap()],
             Vec::new(),
             TransformationAtpEffect::new(
