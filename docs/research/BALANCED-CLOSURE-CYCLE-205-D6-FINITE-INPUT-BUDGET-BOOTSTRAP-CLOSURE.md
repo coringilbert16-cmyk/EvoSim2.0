@@ -114,3 +114,10 @@ The implementation baseline has advanced, but the finite budget remains intentio
 The existing aspartate field remains unchanged and D4 remains disabled. No new environmental field, intracellular pool, cofactor occupancy, production mechanical calibration or reaction yield is approved by this checkpoint.
 
 **M1 remains NOT DEMONSTRATED.**
+
+
+## Founder structural readiness checkpoint — 2026-12-11
+
+PR #110 adds a profile-aware, fail-closed M1 founder structural gate. It requires the exact membrane, PG shell and MreB-like scaffold architecture; positive explicit constituent composition; approved profile/version-pinned capsule geometry; exact membrane/PG surface-region coverage; and conservative PG regional material allocations. Tests use synthetic fixtures only.
+
+This does not establish a production MreB-like constituent material identity or T0 quantity, scaffold metric geometry, PG coverage/composition, or production mechanical calibration. Those remain unresolved and must be supported before a production founder initializer can assign values. M1 remains **NOT DEMONSTRATED**.
