@@ -134,6 +134,18 @@ Tests now assert the Glm, DAP succinylase, and complete twelve-reaction profile 
 
 The enzyme assignment provenance distinguishes explicit Rhea-linked reactions from curated pathway assignments. This is a traceable pathway mapping, not independent experimental evidence for enzyme abundance or catalytic rates.
 
+## Follow-up implementation: live engine and founder integration
+
+The catalytic capability path is now connected beyond profile metadata:
+
+- Added `CapabilityInstanceState::new_catalytic` so the founder can hold an organism-owned expression/host instance for a catalytic profile definition.
+- The M1 strict initializer now counts both transport and catalytic definitions when checking whether every required machinery class has an exact capability definition.
+- The shared transformation evaluator now resolves either capability type. For a catalytic definition it requires approved/derived exact reaction references and verifies that the current transformation ID/version is one of the reactions assigned to that capability.
+- The evaluator then applies the same live-state gates used for transport capabilities: exact organism profile binding, capability instance, matching machinery class and host structure, positive expression, functional realizer, and intact/functional host structure.
+- A dedicated integration test proves that a catalytic transformation is blocked as `RequiredCapabilityNotInstantiated` when its organism-owned capability instance is absent, and proceeds past that gate when the instance is present.
+
+CI passed on commit `8523dd05c4337466ef4e15f510f7986c5a6f0840`: Rust formatting, Clippy, workspace tests, and GUI typecheck/build. The subsequent test-fixture host-selection cleanup is running separately.
+
 ### Remaining boundary
 
 This is a typed reaction-to-machinery contract, **not yet an enzyme kinetic model or proof of runtime catalysis**. It does not assign catalytic rates, abundance, active-site occupancy, operating-domain calibration, or demonstrate flux. Existing Glm/DAP transformations still need their required capability IDs populated and real profile-scoped catalytic definitions attached. The canonical M1 profile and all twelve required machinery classes remain incomplete.
