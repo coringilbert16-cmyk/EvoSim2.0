@@ -38,15 +38,23 @@ impl RegionalRepairMaterialDeficit {
     pub const fn quantity(&self) -> RegionalStructureQuantityRecord { self.quantity }
 }
 
-/// Repair demand derived exclusively from one committed transaction.
-///
-/// A single transaction is required so the repair remains causally tied to one
-/// damage operation. Multiple matching damage transactions are ambiguous and
-/// fail closed rather than being silently summed or replayed.
+/// One committed damage operation contributing to the current unrepaired deficit.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegionalRepairDamageOperation {
+    transaction_id: TransactionId,
+    request_id: OperationRequestId,
+}
+impl RegionalRepairDamageOperation {
+    pub fn transaction_id(&self) -> &TransactionId { &self.transaction_id }
+    pub fn request_id(&self) -> &OperationRequestId { &self.request_id }
+}
+
+/// Repair demand derived from all committed damage operations since the most
+/// recent committed regional repair. Deficits remain individually attributed
+/// to their source effects; no untyped or lossy summation is performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegionalRepairDemand {
-    damage_transaction_id: TransactionId,
-    damage_request_id: OperationRequestId,
+    damage_operations: Vec<RegionalRepairDamageOperation>,
     structure_id: String,
     region_id: String,
     deficits: Vec<RegionalRepairMaterialDeficit>,
@@ -62,7 +70,8 @@ impl RegionalRepairDemand {
             return Err(RegionalRepairDemandError::EmptyTarget);
         }
 
-        let mut found: Option<(&Transaction, Vec<&RegionalStructureEffectRecord>)> = None;
+        let mut damage_operations = Vec::new();
+        let mut deficits = Vec::new();
         for transaction in transactions.transactions() {
             let matching_region = transaction.regional_structure_effects().iter()
                 .filter(|effect| effect.structure_id() == structure_id
@@ -71,37 +80,40 @@ impl RegionalRepairDemand {
             if matching_region.is_empty() {
                 continue;
             }
-            // Later repair transactions for this same region legitimately
-            // contain insertion effects and a transition away from Damaged /
-            // Impaired. They are not additional damage events and must not
-            // make discovery of the original causal deficit ambiguous.
-            let damage_effects = match classify_damage_effects(&matching_region)? {
-                Some(effects) => effects,
-                None => continue,
-            };
-            if found.is_some() {
-                return Err(RegionalRepairDemandError::MultipleDamageTransactions);
+
+            match classify_regional_effects(&matching_region)? {
+                RegionalEffectClassification::Damage(effects) => {
+                    damage_operations.push(RegionalRepairDamageOperation {
+                        transaction_id: transaction.id().clone(),
+                        request_id: transaction.request_id().clone(),
+                    });
+                    deficits.extend(effects.into_iter().map(RegionalRepairMaterialDeficit::from_effect));
+                }
+                RegionalEffectClassification::Repair => {
+                    // A committed repair closes the prior damage episode. Only
+                    // subsequent damage operations can create new demand.
+                    damage_operations.clear();
+                    deficits.clear();
+                }
+                RegionalEffectClassification::Unrelated => {}
             }
-            found = Some((transaction, damage_effects));
         }
 
-        let (transaction, effects) = found.ok_or(RegionalRepairDemandError::NoCommittedDamage)?;
-        if effects.is_empty() {
+        if damage_operations.is_empty() {
+            return Err(RegionalRepairDemandError::NoCommittedDamage);
+        }
+        if deficits.is_empty() {
             return Err(RegionalRepairDemandError::NoMaterialDeficit);
         }
         Ok(Self {
-            damage_transaction_id: transaction.id().clone(),
-            damage_request_id: transaction.request_id().clone(),
+            damage_operations,
             structure_id: structure_id.to_owned(),
             region_id: region_id.to_owned(),
-            deficits: effects.into_iter()
-                .map(RegionalRepairMaterialDeficit::from_effect)
-                .collect(),
+            deficits,
         })
     }
 
-    pub fn damage_transaction_id(&self) -> &TransactionId { &self.damage_transaction_id }
-    pub fn damage_request_id(&self) -> &OperationRequestId { &self.damage_request_id }
+    pub fn damage_operations(&self) -> &[RegionalRepairDamageOperation] { &self.damage_operations }
     pub fn structure_id(&self) -> &str { &self.structure_id }
     pub fn region_id(&self) -> &str { &self.region_id }
     pub fn deficits(&self) -> &[RegionalRepairMaterialDeficit] { &self.deficits }
@@ -112,7 +124,6 @@ pub enum RegionalRepairDemandError {
     EmptyTarget,
     NoCommittedDamage,
     NotAnEligibleDamageTransition,
-    MultipleDamageTransactions,
     NoMaterialDeficit,
 }
 
@@ -120,38 +131,65 @@ impl fmt::Display for RegionalRepairDemandError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::EmptyTarget => f.write_str("regional repair target must identify a structure and region"),
-            Self::NoCommittedDamage => f.write_str("no committed regional damage transaction matches the requested structure and region"),
-            Self::NotAnEligibleDamageTransition => f.write_str("regional transaction does not record material removal ending in Damaged and Impaired condition"),
-            Self::MultipleDamageTransactions => f.write_str("multiple committed damage transactions match the same regional repair target"),
+            Self::NoCommittedDamage => f.write_str("no unrepaired committed regional damage transaction matches the requested structure and region"),
+            Self::NotAnEligibleDamageTransition => f.write_str("regional transaction does not record a consistent damage or repair transition for the target region"),
             Self::NoMaterialDeficit => f.write_str("eligible regional damage transaction records no material deficit"),
         }
     }
 }
 impl std::error::Error for RegionalRepairDemandError {}
 
+enum RegionalEffectClassification<'a> {
+    Damage(Vec<&'a RegionalStructureEffectRecord>),
+    Repair,
+    Unrelated,
+}
 
-/// Classify all effects for one structure/region within a single transaction.
-/// An insertion or condition recovery in a later transaction is not another
-/// damage event; a mixed damage/non-damage payload in one transaction fails
-/// closed because it cannot represent one unambiguous causal damage operation.
-fn classify_damage_effects<'a>(
+/// Classify one transaction's complete effect set for a region. Multiple
+/// material removals may form one damage operation; multiple insertions may
+/// form one repair. Mixed or inconsistent effects fail closed.
+fn classify_regional_effects<'a>(
     matching: &[&'a RegionalStructureEffectRecord],
-) -> Result<Option<Vec<&'a RegionalStructureEffectRecord>>, RegionalRepairDemandError> {
-    let damage = matching.iter()
-        .filter(|effect| {
-            effect.material_change() == RegionalStructureMaterialChange::Remove
-                && effect.next_integrity() == StructuralIntegrity::Damaged
-                && effect.next_function() == StructuralFunction::Impaired
-        })
-        .copied()
-        .collect::<Vec<_>>();
-    if damage.is_empty() {
-        return Ok(None);
+) -> Result<RegionalEffectClassification<'a>, RegionalRepairDemandError> {
+    let all_damage = matching.iter().all(|effect| {
+        effect.material_change() == RegionalStructureMaterialChange::Remove
+            && effect.next_integrity() == StructuralIntegrity::Damaged
+            && effect.next_function() == StructuralFunction::Impaired
+            && matches!(
+                (effect.expected_integrity(), effect.expected_function()),
+                (StructuralIntegrity::Intact, StructuralFunction::Functional)
+                    | (StructuralIntegrity::Damaged, StructuralFunction::Impaired)
+            )
+    });
+    if all_damage {
+        return Ok(RegionalEffectClassification::Damage(matching.to_vec()));
     }
-    if damage.len() != matching.len() {
+
+    let all_repair = matching.iter().all(|effect| {
+        effect.material_change() == RegionalStructureMaterialChange::Insert
+            && effect.expected_integrity() == StructuralIntegrity::Damaged
+            && effect.expected_function() == StructuralFunction::Impaired
+            && effect.next_integrity() == StructuralIntegrity::Intact
+            && effect.next_function() == StructuralFunction::Functional
+    });
+    if all_repair {
+        return Ok(RegionalEffectClassification::Repair);
+    }
+
+    let contains_damage_or_repair = matching.iter().any(|effect| {
+        (effect.material_change() == RegionalStructureMaterialChange::Remove
+            && effect.next_integrity() == StructuralIntegrity::Damaged
+            && effect.next_function() == StructuralFunction::Impaired)
+            || (effect.material_change() == RegionalStructureMaterialChange::Insert
+                && effect.expected_integrity() == StructuralIntegrity::Damaged
+                && effect.expected_function() == StructuralFunction::Impaired
+                && effect.next_integrity() == StructuralIntegrity::Intact
+                && effect.next_function() == StructuralFunction::Functional)
+    });
+    if contains_damage_or_repair {
         return Err(RegionalRepairDemandError::NotAnEligibleDamageTransition);
     }
-    Ok(Some(damage))
+    Ok(RegionalEffectClassification::Unrelated)
 }
 
 #[cfg(test)]
