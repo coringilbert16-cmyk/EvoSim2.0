@@ -20,6 +20,8 @@ use crate::{
 
 const CYTOSOL: TransformationAccountingLocation =
     TransformationAccountingLocation::OrganismCytosolicSolutes;
+const ATP_RESERVE: TransformationAccountingLocation =
+    TransformationAccountingLocation::OrganismAtpReserve;
 
 fn mat(id: &str) -> MaterialDefinitionReference {
     MaterialDefinitionReference::new(
@@ -30,6 +32,12 @@ fn mat(id: &str) -> MaterialDefinitionReference {
 
 fn input(id: &str, material: &str) -> TransformationInputPort {
     input_with_disposition(id, material, TransformationInputDisposition::Consumed)
+}
+fn atp_input(id: &str, material: &str) -> TransformationInputPort {
+    TransformationInputPort::new(
+        id, ATP_RESERVE, mat(material), MaterialQuantityBasis::AmountOfSubstance,
+        true, TransformationInputDisposition::Consumed,
+    ).expect("static ATP-reserve input")
 }
 
 fn retained(id: &str, material: &str) -> TransformationInputPort {
@@ -175,7 +183,7 @@ pub fn dap_common_spine_transformations(profile: &ProfileId) -> Vec<Transformati
         TransformationDefinitionId::new("mvs.pg.lysc_aspartate_kinase").unwrap(),
         1, profile.clone(), TransformationFunctionalCategory::Synthesis,
         "LysC: L-aspartate + ATP -> 4-phospho-L-aspartate + ADP; Mg2+ retained (Rhea 23776).",
-        vec![input("l-aspartate", aspartate), input("atp", atp), retained("magnesium-cofactor", magnesium)],
+        vec![input("l-aspartate", aspartate), atp_input("atp", atp), retained("magnesium-cofactor", magnesium)],
         vec![output("4-phospho-l-aspartate", phosphoaspartate, TransformationOutputKind::Intermediate),
              output("adp", adp, TransformationOutputKind::Coproduct)],
         Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
@@ -258,12 +266,15 @@ pub fn glucose_oxppp_nadph_transformations(profile: &ProfileId) -> Vec<Transform
         TransformationDefinitionId::new("mvs.energy.glucokinase_glucose_6_phosphate").unwrap(),
         1, profile.clone(), TransformationFunctionalCategory::Synthesis,
         "Glucokinase: D-glucose + ATP -> D-glucose-6-phosphate + ADP + H+.",
-        vec![TransformationInputPort::new(
-            "glucose", TransformationAccountingLocation::OrganismResourcePool(
-                InternalResourceType::UsableCarbohydrates,
-            ), glucose, MaterialQuantityBasis::AmountOfSubstance, true,
-            TransformationInputDisposition::Consumed,
-        ).expect("static glucokinase glucose input")],
+        vec![
+            TransformationInputPort::new(
+                "glucose", TransformationAccountingLocation::OrganismResourcePool(
+                    InternalResourceType::UsableCarbohydrates,
+                ), glucose, MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Consumed,
+            ).expect("static glucokinase glucose input"),
+            atp_input("atp", "material:chebi-30616-atp"),
+        ],
         vec![
             output("glucose-6-phosphate", g6p, TransformationOutputKind::Intermediate),
             output("adp", "material:chebi-456216-adp", TransformationOutputKind::Coproduct),
