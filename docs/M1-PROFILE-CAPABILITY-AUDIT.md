@@ -104,4 +104,24 @@ This is a source-level coverage assessment, not a claim that every named class h
 - No capability should be called execution-ready until its exact mechanism, accepted inputs, operating domain, evidence, and runtime effect are defined and validated.
 - The strict founder initializer should continue to reject incomplete profiles rather than silently supplying defaults.
 
+## Follow-up implementation: typed catalytic capability foundation
+
+After the audit, the first mechanism-specific capability type has been added without changing or weakening the existing transport contract.
+
+- `CatalyticCapabilityDefinition` is a separate profile-scoped type from `CapabilityRealizerDefinition`.
+- It carries exact capability ID/version, machinery class, and evidence-backed references to one or more exact transformation ID/versions.
+- Empty resolved reaction sets, duplicate references, zero versions, and profile-scope mismatches are rejected.
+- `ProfileDefinition` can register and resolve catalytic capabilities independently of transport capabilities.
+- The existing required-capability catalog closure now recognizes either kind and still checks the exact machinery class is declared.
+- A catalytic capability reference must resolve to an exact profile transformation, and that transformation must reciprocally require the same capability ID/version. This prevents a decorative, disconnected enzyme label from passing profile validation.
+- Founder profile validation recognizes catalytic capability definitions, checks their exact transformation references, and verifies every reaction input/output material identity exists in the run-pinned material catalog.
+
+Tests cover exact catalytic reaction references, empty-set rejection, and profile machinery-class closure. CI passed on commit `fd501012fefb00326a385fed12232edf67a8573b`: Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+### Remaining boundary
+
+This is a typed reaction-to-machinery contract, **not yet an enzyme kinetic model or proof of runtime catalysis**. It does not assign catalytic rates, abundance, active-site occupancy, operating-domain calibration, or demonstrate flux. Existing Glm/DAP transformations still need their required capability IDs populated and real profile-scoped catalytic definitions attached. The canonical M1 profile and all twelve required machinery classes remain incomplete.
+
+**Revised next step:** bind the existing Glm and DAP reaction definitions to exact named enzyme capability IDs, add provenance for those mappings, and validate the complete pathway/profile closure. Do not call the pathway execution-ready until runtime execution and evidence-bounded kinetics are also addressed.
+
 **Audit conclusion:** The next implementation task is a small, explicit generalization of the capability contract, followed by the first real mechanism-specific capability and its transformation binding. Building a canonical profile before that would only package the current gaps.
