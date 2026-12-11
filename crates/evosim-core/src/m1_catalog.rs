@@ -94,6 +94,10 @@ pub fn build_m1_reference_material_catalog(
             "material:cg-peptidoglycan-repeat-unit",
             "Coarse-grained peptidoglycan disaccharide-peptide repeat-unit equivalent",
         ),
+        (
+            "material:cg-undecaprenyl-carrier",
+            "Coarse-grained undecaprenyl phosphate/pyrophosphate carrier equivalent",
+        ),
     ] {
         definitions.push(MaterialDefinition::new(
             MaterialDefinitionId::new(id).unwrap(),
