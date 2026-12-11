@@ -1928,3 +1928,63 @@ mod bending_section_geometry_tests {
         );
     }
 }
+
+
+#[cfg(test)]
+mod bending_load_share_tests {
+    use super::*;
+    use crate::material::FailureStrengthEvidenceClass;
+
+    fn share(kind: StructureKind, region: &str, value: f64) -> ProfileBendingLoadShare {
+        ProfileBendingLoadShare::new(
+            kind, region, value, FailureStrengthEvidenceClass::Inferred,
+            vec!["doi:10.example/load-transfer".to_owned()],
+            "bacterial cell wall and cortical scaffold under transverse bending",
+            "estimate load partition from relative structural stiffness and coupling",
+            vec!["coupling is represented by a regional effective load-share estimate".to_owned()],
+        ).unwrap()
+    }
+
+    #[test]
+    fn profile_requires_evidence_backed_load_shares_to_sum_to_one_per_region() {
+        let profile_id = ProfileId::new("profile:m1-load-share").unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_bending_load_shares(vec![
+                share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.65),
+                share(StructureKind::InternalAssembly, "midpoint", 0.35),
+            ]).unwrap();
+        let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:m1-load-share").unwrap(), vec![profile]).unwrap();
+        let resolved = catalog.resolve_profile(&profile_id, 1).unwrap();
+        assert_eq!(resolved.bending_load_shares().len(), 2);
+        assert_eq!(resolved.bending_load_shares()[0].evidence_class(), FailureStrengthEvidenceClass::Inferred);
+    }
+
+    #[test]
+    fn profile_rejects_incomplete_duplicate_or_invalid_load_shares() {
+        let profile_id = ProfileId::new("profile:m1-load-share-invalid").unwrap();
+        assert_eq!(
+            ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+                .with_bending_load_shares(vec![
+                    share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.6),
+                    share(StructureKind::InternalAssembly, "midpoint", 0.3),
+                ]).unwrap_err(),
+            ProfileCatalogError::BendingLoadSharesDoNotSumToOne,
+        );
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_bending_load_shares(vec![
+                    share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.5),
+                    share(StructureKind::PeptidoglycanSacculus, "midpoint", 0.5),
+                ]),
+            Err(ProfileCatalogError::DuplicateBendingLoadShare { .. })
+        ));
+        assert_eq!(
+            ProfileBendingLoadShare::new(
+                StructureKind::InternalAssembly, "midpoint", f64::NAN,
+                FailureStrengthEvidenceClass::Estimated, vec!["source:test".to_owned()],
+                "test", "test", vec!["test".to_owned()],
+            ).unwrap_err(),
+            ProfileCatalogError::InvalidBendingLoadShare,
+        );
+    }
+}
