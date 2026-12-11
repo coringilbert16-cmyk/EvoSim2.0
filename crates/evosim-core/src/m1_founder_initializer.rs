@@ -1,0 +1,206 @@
+//! Strict assembly boundary for the first M1 founder seed.
+//!
+//! The initializer reuses the authoritative organism/material/structure
+//! aggregates. It does not invent genome, PG-carrier, machinery, ATP, acquired
+//! stock, or provenance values. Those must be supplied as explicit typed T0
+//! inputs and resolved against the exact run-pinned catalogs.
+
+use crate::{
+    body_geometry::OrganismBodyGeometry,
+    environment::OrganismSpatialState,
+    founder::{
+        FounderSeedEnvelope, FounderSeedProvenance,
+    },
+    founder_profile::{validate_founder_profile, FounderProfileError},
+    identity::{
+        CatalogVersionId, GenomeProfileBinding, OrganismId, ProfileId, RunId,
+    },
+    material::MaterialCatalog,
+    m1_founder_baseline::{
+        build_m1_founder_structures_with_pg_carrier, m1_founder_body_geometry,
+        M1FounderBaselineBuildError,
+    },
+    organism::{
+        CapabilityInstanceState, FunctionalMachineryContents, FunctionalMachineryError,
+        FunctionalRealizerState, GenomeProfileBinding as _, HeritableInformationState,
+        InformationStateError, OrganismConditionState, OrganismInformationContents,
+        OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
+        OrganismStateAggregate, OrganismStateAggregateError, PeptidoglycanCarrierContents,
+    },
+    profile::{ProfileCatalog, ProfileCatalogError},
+};
+
+/// All biological values that are not derivable from the accepted geometric
+/// baseline. Every field is required: the caller cannot silently inherit an
+/// empty, zero, or fabricated value from the initializer.
+pub struct M1FounderT0Inputs {
+    pub run_id: RunId,
+    pub profile_id: ProfileId,
+    pub profile_version: u32,
+    pub organism_id: OrganismId,
+    pub spatial_state: OrganismSpatialState,
+    pub materials: OrganismMaterialState,
+    pub pg_carrier: PeptidoglycanCarrierContents,
+    pub genome: HeritableInformationState,
+    pub machinery_realizers: Vec<FunctionalRealizerState>,
+    pub capability_instances: Vec<CapabilityInstanceState>,
+    pub condition: OrganismConditionState,
+    pub provenance: FounderSeedProvenance,
+}
+
+/// Successful local construction means the complete typed seed can be
+/// validated against its exact profile and material catalogs. World occupancy,
+/// profile-required bootstrap feasibility and source-science evidence are
+/// still checked by the existing run-level founder assessment.
+pub struct M1FounderInitialization {
+    seed: FounderSeedEnvelope,
+    geometry: OrganismBodyGeometry,
+}
+
+impl M1FounderInitialization {
+    pub fn seed(&self) -> &FounderSeedEnvelope { &self.seed }
+    pub fn geometry(&self) -> &OrganismBodyGeometry { &self.geometry }
+    pub fn into_seed(self) -> FounderSeedEnvelope { self.seed }
+}
+
+#[derive(Debug)]
+pub enum M1FounderInitializationError {
+    ZeroProfileVersion,
+    ProfileCatalogVersionMismatch,
+    MaterialCatalogVersionMismatch,
+    ProfileNotFound,
+    MissingM1StructureDeclaration,
+    MissingM1MachineryClassDeclaration,
+    Baseline(M1FounderBaselineBuildError),
+    Machinery(FunctionalMachineryError),
+    Information(InformationStateError),
+    Aggregate(OrganismStateAggregateError),
+    Provenance(crate::founder::FounderProvenanceError),
+    Profile(FounderProfileError),
+}
+
+impl std::fmt::Display for M1FounderInitializationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ZeroProfileVersion => f.write_str("M1 founder requires a non-zero exact profile version"),
+            Self::ProfileCatalogVersionMismatch => f.write_str("M1 founder profile catalog does not match the pinned catalog version"),
+            Self::MaterialCatalogVersionMismatch => f.write_str("M1 founder material catalog does not match the pinned catalog version"),
+            Self::ProfileNotFound => f.write_str("M1 founder profile/version is absent from the pinned profile catalog"),
+            Self::MissingM1StructureDeclaration => f.write_str("selected profile does not declare all required M1 founder structures and architectures"),
+            Self::MissingM1MachineryClassDeclaration => f.write_str("selected profile does not declare every required M1 machinery class"),
+            Self::Baseline(error) => write!(f, "M1 founder structural baseline failed: {error}"),
+            Self::Machinery(error) => write!(f, "M1 founder machinery construction failed: {error}"),
+            Self::Information(error) => write!(f, "M1 founder information construction failed: {error}"),
+            Self::Aggregate(error) => write!(f, "M1 founder organism aggregate construction failed: {error}"),
+            Self::Provenance(error) => write!(f, "M1 founder material provenance failed: {error}"),
+            Self::Profile(error) => write!(f, "M1 founder profile validation failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for M1FounderInitializationError {}
+
+/// Assemble and validate one founder against the exact profile and material
+/// catalog versions pinned by the caller's run configuration.
+pub fn initialize_m1_founder_t0(
+    inputs: M1FounderT0Inputs,
+    expected_profile_catalog_version: &CatalogVersionId,
+    expected_material_catalog_version: &CatalogVersionId,
+    profile_catalog: &ProfileCatalog,
+    material_catalog: &MaterialCatalog,
+) -> Result<M1FounderInitialization, M1FounderInitializationError> {
+    if inputs.profile_version == 0 {
+        return Err(M1FounderInitializationError::ZeroProfileVersion);
+    }
+    if profile_catalog.catalog_version() != expected_profile_catalog_version {
+        return Err(M1FounderInitializationError::ProfileCatalogVersionMismatch);
+    }
+    if material_catalog.version_id() != expected_material_catalog_version {
+        return Err(M1FounderInitializationError::MaterialCatalogVersionMismatch);
+    }
+    let profile = profile_catalog.resolve_profile(&inputs.profile_id, inputs.profile_version)
+        .ok_or(M1FounderInitializationError::ProfileNotFound)?;
+
+    for (kind, architecture) in [
+        (
+            crate::organism::StructureKind::CytoplasmicMembrane,
+            crate::organism::StructureArchitecture::CytoplasmicMembraneBilayer,
+        ),
+        (
+            crate::organism::StructureKind::PeptidoglycanSacculus,
+            crate::organism::StructureArchitecture::PeptidoglycanSacculusShell,
+        ),
+        (
+            crate::organism::StructureKind::InternalAssembly,
+            crate::organism::StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+        ),
+    ] {
+        if !profile.structure_declarations().iter().any(|declaration|
+            declaration.structure_kind() == kind && declaration.architecture() == architecture
+        ) {
+            return Err(M1FounderInitializationError::MissingM1StructureDeclaration);
+        }
+    }
+    if crate::founder::M1BaselineRequirements::required_machinery_classes().iter()
+        .any(|required| !profile.required_machinery_classes().contains(required))
+    {
+        return Err(M1FounderInitializationError::MissingM1MachineryClassDeclaration);
+    }
+
+    let structures = build_m1_founder_structures_with_pg_carrier(
+        &inputs.materials, inputs.pg_carrier,
+    ).map_err(M1FounderInitializationError::Baseline)?;
+
+    let machinery = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(inputs.machinery_realizers),
+        &structures,
+    ).and_then(|machinery| machinery.with_capability_instances(inputs.capability_instances))
+      .map_err(M1FounderInitializationError::Machinery)?;
+
+    let information = OrganismInformationState::new(
+        OrganismInformationContents::Present(inputs.genome),
+        &inputs.materials,
+    ).and_then(|information| information.with_profile_binding(GenomeProfileBinding::new(
+        match information.contents() {
+            OrganismInformationContents::Present(genome) => genome.genome_id().clone(),
+            OrganismInformationContents::Unresolved => unreachable!("present information was supplied"),
+        },
+        match information.contents() {
+            OrganismInformationContents::Present(genome) => genome.genome_version().clone(),
+            OrganismInformationContents::Unresolved => unreachable!("present information was supplied"),
+        },
+        inputs.profile_id.clone(),
+    )))
+    .map_err(M1FounderInitializationError::Information)?;
+
+    let organism = OrganismStateAggregate::new(
+        inputs.organism_id,
+        inputs.spatial_state,
+        inputs.materials,
+        structures,
+        machinery,
+        information,
+        inputs.condition,
+    ).map_err(M1FounderInitializationError::Aggregate)?;
+
+    let geometry = m1_founder_body_geometry(inputs.profile_id.clone(), inputs.profile_version)
+        .map_err(|error| M1FounderInitializationError::Baseline(error))?;
+    let organism = organism.with_body_geometry(geometry.clone(), inputs.profile_version)
+        .map_err(M1FounderInitializationError::Aggregate)?;
+
+    let seed = FounderSeedEnvelope::new(
+        inputs.run_id,
+        inputs.profile_id,
+        organism,
+        inputs.provenance,
+    ).map_err(M1FounderInitializationError::Provenance)?;
+    seed.provenance().validate_catalog(material_catalog)
+        .map_err(M1FounderInitializationError::Provenance)?;
+    validate_founder_profile(
+        &seed,
+        profile_catalog,
+        expected_profile_catalog_version,
+        inputs.profile_version,
+    ).map_err(M1FounderInitializationError::Profile)?;
+
+    Ok(M1FounderInitialization { seed, geometry })
+}
