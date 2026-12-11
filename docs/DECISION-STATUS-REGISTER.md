@@ -2207,3 +2207,10 @@ This does not approve or implement mechanical resistance values, a disturbance l
 **Unresolved:** aspartate acquisition (D4 disabled); glucose field and production D1 realizer; sufficient T0 ATP reserve; NADPH regeneration; pyruvate and succinyl-CoA production/allocation; glutamate source and shared demand; Mg2+/PLP/Zn2+ occupancy and renewal; coproduct ownership/reuse; PG coverage/areal density/mass and causal production damage quantity. No numeric nutrient or founder pool quantities are selected.
 
 **Next gate:** Issue #94 already has profile-pinned body geometry, 2D hex-footprint projection and surface-region ID binding in Rust. Complete aggregate-level binding regressions and snapshot/restore round-trip; then define the localized production damage operation and exact material deficit. Use that demand to close the finite D6 budget and bootstrap ATP/redox pools. Do not populate speculative source fields or implement a reaction with missing finite inputs. See [BCC205](research/BALANCED-CLOSURE-CYCLE-205-D6-FINITE-INPUT-BUDGET-BOOTSTRAP-CLOSURE.md), [M1 synthetic lake profile](research/M1-SYNTHETIC-LAKE-T0-ENVIRONMENTAL-PROFILE.md), [Issue #88](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88), and [Issue #94](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/94).
+
+
+### M1 synthetic lake T0 profile and BCC205 — PR #93 merged (2026-12-11)
+
+PR #93 was refreshed against integration and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d16d00bb4`. It adds the synthetic lake T0 environmental profile and BCC205 finite-input dependency checkpoint, and synchronizes the roadmap/decision register. The source profile now reflects the merged PR #95 regional PG transaction foundation and the approved internal scaffold/renderer contract. It does not add new production nutrient fields, concentrations, founder pools, reaction yields or D6 execution.
+
+Refreshed PR CI passed (run #48794488434) and post-merge integration CI passed (run #48794653886). PR #93 and PR #95 are both closed/merged. M1 remains NOT DEMONSTRATED.
