@@ -28,6 +28,16 @@ Published kinetic data exist for several of the mapped enzymes, but most measure
 | DapE | E. coli DapE records report Km ≈0.40–0.41 mM for N-succinyl-LL-DAP and kcat ≈266 s⁻¹. | pH 7.0, 37 °C; Zn²⁺-dependent metalloenzyme. Metal occupancy affects activity. | Existing retained Zn²⁺ participant is necessary but not sufficient; active metal occupancy must be represented in the rate model. |
 | DapF | E. coli DapF data summarized from Hor et al. (2013): Km ≈124 μM and kcat ≈104 s⁻¹ for LL-DAP. | The retrieved summary does not expose the original assay temperature/pH. | Do not treat the secondary summary as a complete assay record; retrieve the primary paper before calibration. |
 
+## DapB cofactor evidence: reconciled interpretation
+
+The earlier cofactor warning needs a narrower conclusion. The 1995 E. coli primary study reports an ordered mechanism and says NADH is about twice as effective as NADPH by relative V/K. A later 2016 study of recombinant His-tagged E. coli DHDPR reports that both NADH and NADPH are accepted and describes similar kinetic properties; its reported DHDP Km and coupled-assay context do not provide a complete matched rate law for both reduced nucleotides.
+
+The profile's NADPH route is therefore still a valid candidate and does not need to be replaced on this evidence alone. The model must not imply NADPH exclusivity, and the kinetic evaluator should preserve the ordered binding requirement and exact nucleotide identity. A future profile decision may select NADPH, NADH, or a competing-pool model only when the corresponding substrate pools and kinetic evidence are explicitly represented.
+
+Sources:
+- Reddy, Sacchettini & Blanchard (1995), DOI 10.1021/bi00011a002.
+- Trigoso et al. (2016), DOI 10.1371/journal.pone.0146525.
+
 ## GlmM activation: refined primary-source finding
 
 The GlmM gap is more specific than a missing Michaelis constant:
