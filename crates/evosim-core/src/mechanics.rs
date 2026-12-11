@@ -4,7 +4,18 @@
 //! local outer-fibre stress using profile-pinned section modulus. This is not
 //! a general-purpose physics engine and does not mutate organism state.
 
-use crate::{identity::EventId, material::{MechanicalFailureMode, MechanicalFailureStrengthProperty}, organism::MaterialDefinitionReference, profile::ProfileMechanicalDamageYield, quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, StressPascal}};
+use crate::{
+    identity::{EventId, OperationRequestId, SnapshotId, TransformationDefinitionId},
+    material::{MechanicalFailureMode, MechanicalFailureStrengthProperty},
+    organism::{MaterialDefinitionReference, StructuralFunction, StructuralIntegrity, StructureKind},
+    profile::ProfileMechanicalDamageYield,
+    quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, StressPascal},
+    transformation::{
+        RegionalStructureMaterialChange, TransformationAtpEffect, TransformationInputEffect,
+        TransformationOutputEffect, TransformationProposal, TransformationProposalError,
+        TransformationRegionalStructureEffect,
+    },
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BendingStressError {
@@ -239,9 +250,209 @@ fn min_material_quantity(
     }
 }
 
+
+/// Errors returned while adapting a calculated deficit to the shared
+/// regional-structure transformation contract.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MechanicalDamageProposalError {
+    UnsupportedStructureKind,
+    UnsupportedPriorCondition,
+    Proposal(TransformationProposalError),
+}
+
+impl From<TransformationProposalError> for MechanicalDamageProposalError {
+    fn from(value: TransformationProposalError) -> Self {
+        Self::Proposal(value)
+    }
+}
+
+/// Adapt one calculated PG-region deficit into the ordinary typed operation
+/// proposal. A zero deficit is a no-op. The proposal removes the exact material
+/// from the assembled structure and accounts for the same quantity as aqueous
+/// environmental waste; the regional effect owns the condition transition.
+///
+/// This adapter deliberately rejects internal assemblies until they have the
+/// same authoritative regional material-allocation support as the PG sacculus.
+/// It also refuses to overwrite degraded/nonfunctional states.
+#[allow(clippy::too_many_arguments)]
+pub fn build_regional_mechanical_damage_proposal(
+    deficit: &LocalizedMechanicalDamageDeficit,
+    request_id: OperationRequestId,
+    definition_id: TransformationDefinitionId,
+    definition_version: u32,
+    snapshot_id: SnapshotId,
+    structure_id: &str,
+    aqueous_patch_owner_ref: &str,
+    expected_integrity: StructuralIntegrity,
+    expected_function: StructuralFunction,
+) -> Result<Option<TransformationProposal>, MechanicalDamageProposalError> {
+    if deficit.bounded_deficit().is_zero() {
+        return Ok(None);
+    }
+    if deficit.structure_kind() != StructureKind::PeptidoglycanSacculus {
+        return Err(MechanicalDamageProposalError::UnsupportedStructureKind);
+    }
+    if !matches!(
+        (expected_integrity, expected_function),
+        (StructuralIntegrity::Intact, StructuralFunction::Functional)
+            | (StructuralIntegrity::Damaged, StructuralFunction::Impaired)
+    ) {
+        return Err(MechanicalDamageProposalError::UnsupportedPriorCondition);
+    }
+
+    let quantity = deficit.bounded_deficit();
+    let material = deficit.material().clone();
+    let region_owner_ref = format!("{}/{}", structure_id, deficit.region_id());
+    let input = TransformationInputEffect::new(
+        "regional-damage-material-input",
+        region_owner_ref,
+        material.clone(),
+        quantity,
+    )?;
+    let output = TransformationOutputEffect::new(
+        "regional-damage-aqueous-waste-output",
+        aqueous_patch_owner_ref,
+        material.clone(),
+        quantity,
+    )?;
+    let regional_effect = TransformationRegionalStructureEffect::new(
+        structure_id,
+        deficit.region_id(),
+        material.material_id().clone(),
+        material.material_version(),
+        quantity,
+        RegionalStructureMaterialChange::Remove,
+        expected_integrity,
+        expected_function,
+        StructuralIntegrity::Damaged,
+        StructuralFunction::Impaired,
+    )?;
+
+    let proposal = TransformationProposal::new_with_port_effects(
+        request_id,
+        definition_id,
+        definition_version,
+        snapshot_id,
+        quantity,
+        vec![input],
+        vec![output],
+        Vec::new(),
+        TransformationAtpEffect::neutral(),
+    )?
+    .with_regional_structure_effects(vec![regional_effect]);
+
+    Ok(Some(proposal))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+    fn damage_deficit(kind: StructureKind, quantity: MaterialQuantity) -> LocalizedMechanicalDamageDeficit {
+        LocalizedMechanicalDamageDeficit {
+            structure_kind: kind,
+            material: MaterialDefinitionReference::new(
+                crate::identity::MaterialDefinitionId::new("material:pg-test").unwrap(), 2,
+            ).unwrap(),
+            region_id: "surface:midpoint".to_owned(),
+            excess_stress: StressPascal::new(2.0e6).unwrap(),
+            requested_deficit: quantity,
+            bounded_deficit: quantity,
+        }
+    }
+
+    #[test]
+    fn regional_damage_adapter_preserves_exact_material_and_accounts_matching_aqueous_waste() {
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0e-18).unwrap());
+        let deficit = damage_deficit(StructureKind::PeptidoglycanSacculus, quantity);
+        let proposal = build_regional_mechanical_damage_proposal(
+            &deficit,
+            crate::identity::OperationRequestId::new("request:damage-adapter").unwrap(),
+            crate::identity::TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
+            1,
+            crate::identity::SnapshotId::new("snapshot:damage-adapter").unwrap(),
+            "structure:pg",
+            "patch:lake-1",
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().unwrap();
+
+        assert_eq!(proposal.extent(), quantity);
+        assert_eq!(proposal.input_effects().len(), 1);
+        assert_eq!(proposal.output_effects().len(), 1);
+        assert_eq!(proposal.input_effects()[0].port_id(), "regional-damage-material-input");
+        assert_eq!(proposal.input_effects()[0].owner_ref(), "structure:pg/surface:midpoint");
+        assert_eq!(proposal.input_effects()[0].material(), deficit.material());
+        assert_eq!(proposal.input_effects()[0].quantity(), quantity);
+        assert_eq!(proposal.output_effects()[0].port_id(), "regional-damage-aqueous-waste-output");
+        assert_eq!(proposal.output_effects()[0].owner_ref(), "patch:lake-1");
+        assert_eq!(proposal.output_effects()[0].material(), deficit.material());
+        assert_eq!(proposal.output_effects()[0].quantity(), quantity);
+
+        let effects = proposal.regional_structure_effects();
+        assert_eq!(effects.len(), 1);
+        assert_eq!(effects[0].structure_id(), "structure:pg");
+        assert_eq!(effects[0].region_id(), "surface:midpoint");
+        assert_eq!(effects[0].material_id(), deficit.material().material_id());
+        assert_eq!(effects[0].material_version(), 2);
+        assert_eq!(effects[0].quantity(), quantity);
+        assert_eq!(effects[0].material_change(), RegionalStructureMaterialChange::Remove);
+        assert_eq!(effects[0].expected_integrity(), StructuralIntegrity::Intact);
+        assert_eq!(effects[0].expected_function(), StructuralFunction::Functional);
+        assert_eq!(effects[0].next_integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(effects[0].next_function(), StructuralFunction::Impaired);
+        assert!(proposal.atp_effect().is_neutral());
+    }
+
+    #[test]
+    fn regional_damage_adapter_is_noop_for_zero_deficit() {
+        let deficit = damage_deficit(
+            StructureKind::PeptidoglycanSacculus,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.0).unwrap()),
+        );
+        let result = build_regional_mechanical_damage_proposal(
+            &deficit,
+            crate::identity::OperationRequestId::new("request:damage-noop").unwrap(),
+            crate::identity::TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
+            1,
+            crate::identity::SnapshotId::new("snapshot:damage-noop").unwrap(),
+            "structure:pg",
+            "patch:lake-1",
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn regional_damage_adapter_fails_closed_for_unaccounted_structures_and_degraded_states() {
+        let quantity = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-18).unwrap());
+        let scaffold = damage_deficit(StructureKind::InternalAssembly, quantity);
+        let args = || (
+            crate::identity::OperationRequestId::new("request:damage-guard").unwrap(),
+            crate::identity::TransformationDefinitionId::new("transformation:regional-damage").unwrap(),
+            crate::identity::SnapshotId::new("snapshot:damage-guard").unwrap(),
+        );
+        let (request, definition, snapshot) = args();
+        assert_eq!(
+            build_regional_mechanical_damage_proposal(
+                &scaffold, request, definition, 1, snapshot, "structure:mreb",
+                "patch:lake-1", StructuralIntegrity::Intact, StructuralFunction::Functional,
+            ),
+            Err(MechanicalDamageProposalError::UnsupportedStructureKind),
+        );
+
+        let pg = damage_deficit(StructureKind::PeptidoglycanSacculus, quantity);
+        let (request, definition, snapshot) = args();
+        assert_eq!(
+            build_regional_mechanical_damage_proposal(
+                &pg, request, definition, 1, snapshot, "structure:pg",
+                "patch:lake-1", StructuralIntegrity::Degraded, StructuralFunction::Nonfunctional,
+            ),
+            Err(MechanicalDamageProposalError::UnsupportedPriorCondition),
+        );
+    }
 
     #[test]
     fn excess_stress_maps_proportionally_to_localized_deficit_and_caps_at_available_material() {
