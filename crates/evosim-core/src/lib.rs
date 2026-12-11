@@ -3352,6 +3352,7 @@ mod tests {
             basis.as_str(),
             vec![
                 StateChangeReference::new(StateChangeDomain::Structure, owner_ref).unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, owner_ref).unwrap(),
                 StateChangeReference::new(StateChangeDomain::MaterialInventory, "patch-0-0").unwrap(),
             ],
             vec!["conservation:regional-pg-material-to-aqueous-waste".to_owned()],
