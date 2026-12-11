@@ -1328,6 +1328,27 @@ impl CapabilityInstanceState {
         })
     }
 
+    /// Construct an organism-owned instance for a catalytic capability.
+    /// Expression and host structure are instance state; the profile definition
+    /// supplies only the exact capability identity and machinery class.
+    pub fn new_catalytic(
+        definition: &CatalyticCapabilityDefinition,
+        host_structure: StructureId,
+        expression: CapabilityExpressionState,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if expression.provenance().profile_scope() != definition.profile_id() {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        Ok(Self {
+            capability_id: definition.capability_id().clone(),
+            definition_version: definition.definition_version(),
+            host_structure,
+            profile_id: definition.profile_id().clone(),
+            machinery_class: definition.machinery_class(),
+            expression,
+        })
+    }
+
     pub fn capability_id(&self) -> &CapabilityId {
         &self.capability_id
     }
