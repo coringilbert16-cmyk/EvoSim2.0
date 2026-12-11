@@ -308,7 +308,7 @@ mod tests {
             TransformationInputDisposition::Retained);
         assert_eq!(definitions[3].outputs().iter().find(|p| p.id() == "s-thdpa").unwrap().material().material_id().as_str(),
             "material:chebi-16845-s-tetrahydrodipicolinate");
-        assert!(definitions[1].inputs().iter().any(|p| p.material().id().as_str() == "material:chebi-57783-nadph"));
+        assert!(definitions[1].inputs().iter().any(|p| p.material().material_id().as_str() == "material:chebi-57783-nadph"));
         assert!(definitions[3].inputs().iter().any(|p| p.material().id().as_str() == "material:chebi-57783-nadph"));
     }
 
