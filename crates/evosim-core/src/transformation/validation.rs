@@ -233,18 +233,40 @@ pub(super) fn validate_required_capabilities(
         }
     };
     for (capability_id, version) in definition.required_capabilities() {
-        let capability_definition = profile.resolve_capability(capability_id, *version).ok_or(
-            CapabilityValidationFailure::Invalid(
-                TransformationEvaluationReason::RequiredCapabilityDefinitionNotInProfile,
-            ),
-        )?;
-        if !capability_definition.accepted_substrates().is_execution_ready()
-            || !capability_definition.response_law().is_execution_ready()
+        let machinery_class = if let Some(capability_definition) =
+            profile.resolve_capability(capability_id, *version)
         {
-            return Err(CapabilityValidationFailure::Deferred(
-                TransformationEvaluationReason::RequiredCapabilityDefinitionUnresolved,
+            if !capability_definition.accepted_substrates().is_execution_ready()
+                || !capability_definition.response_law().is_execution_ready()
+            {
+                return Err(CapabilityValidationFailure::Deferred(
+                    TransformationEvaluationReason::RequiredCapabilityDefinitionUnresolved,
+                ));
+            }
+            capability_definition.machinery_class()
+        } else if let Some(capability_definition) =
+            profile.resolve_catalytic_capability(capability_id, *version)
+        {
+            let reactions = capability_definition.catalyzed_transformations().value()
+                .filter(|reactions| capability_definition.catalyzed_transformations().is_execution_ready()
+                    && !reactions.is_empty())
+                .ok_or(CapabilityValidationFailure::Deferred(
+                    TransformationEvaluationReason::RequiredCapabilityDefinitionUnresolved,
+                ))?;
+            if !reactions.iter().any(|reaction|
+                reaction.transformation_id() == definition.id()
+                    && reaction.transformation_version() == definition.version()
+            ) {
+                return Err(CapabilityValidationFailure::Invalid(
+                    TransformationEvaluationReason::RequiredCapabilityDoesNotCatalyzeTransformation,
+                ));
+            }
+            capability_definition.machinery_class()
+        } else {
+            return Err(CapabilityValidationFailure::Invalid(
+                TransformationEvaluationReason::RequiredCapabilityDefinitionNotInProfile,
             ));
-        }
+        };
         let instance = organism.machinery().capability_instances().iter().find(|instance| {
             instance.capability_id() == capability_id && instance.definition_version() == *version
         }).ok_or(CapabilityValidationFailure::Infeasible(
@@ -255,8 +277,8 @@ pub(super) fn validate_required_capabilities(
                 TransformationEvaluationReason::RequiredCapabilityNotRealized,
             ))?;
         if instance.profile_id() != context.active_profile()
-            || instance.machinery_class() != capability_definition.machinery_class()
-            || realizer.class() != capability_definition.machinery_class()
+            || instance.machinery_class() != machinery_class
+            || realizer.class() != machinery_class
             || instance.host_structure() != realizer.host_structure()
         {
             return Err(CapabilityValidationFailure::Invalid(
