@@ -1840,13 +1840,25 @@ fn shared_engine_requires_and_accepts_a_catalytic_capability_instance() {
         "fructose-6-phosphate",
         "glucosamine-6-phosphate",
     );
-    let proposal = TransformationProposal::new(
+    let extent = MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-18).unwrap());
+    let input_effects = definition.inputs().iter().map(|port|
+        TransformationInputEffect::new(
+            port.id(), "test:input-owner", port.material().clone(), extent,
+        ).unwrap()
+    ).collect();
+    let output_effects = definition.outputs().iter().map(|port|
+        TransformationOutputEffect::new(
+            port.id(), "test:output-owner", port.material().clone(), extent,
+        ).unwrap()
+    ).collect();
+    let proposal = TransformationProposal::new_with_port_effects(
         request.id().clone(),
         definition.id().clone(),
         definition.version(),
         snapshot.clone(),
-        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-18).unwrap()),
-        Vec::new(),
+        extent,
+        input_effects,
+        output_effects,
         Vec::new(),
         TransformationAtpEffect::neutral(),
     ).unwrap();
