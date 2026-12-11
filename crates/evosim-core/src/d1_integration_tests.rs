@@ -7,7 +7,6 @@ use crate::{
     d3::{D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState, D3ProtonGradientDirection, D3ProtonLactateRatio},
     capability::{
         CapabilityExpressionState, CapabilityInstanceState, evaluate_d1, CapabilityRealizerDefinition,
-        CatalyticCapabilityDefinition,
         CapabilitySubstrateReference, ChemicalActivityGradientState,
         CompartmentFreeSubstrateState, D1AcquisitionProposal, D1EvaluationContext,
         D1EvaluationStatus, EvidenceValue, PatchBoundExternalFreeSubstrate,
