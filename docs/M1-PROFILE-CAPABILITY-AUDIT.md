@@ -1,0 +1,107 @@
+# M1 Profile and Capability Coverage Audit
+
+**Audit date:** 2026-12-11  
+**Audited branch:** `implementation/step-0-foundation`  
+**Purpose:** Determine whether the current engine can define a canonical, execution-ready M1 founder profile without inventing machinery or misusing existing abstractions.
+
+## Result
+
+**The canonical M1 profile cannot yet be constructed honestly.** The blocker is not simply that a profile factory is missing. The production code currently has no canonical M1 capability definitions, and the capability-definition type is transport-specific: it records accepted substrate identities plus a versioned transport response-law reference. That is not an adequate representation of enzyme catalysis, biosynthesis, energy metabolism, information expression, repair, or maintenance coordination.
+
+There is a second, independent gap: the existing peptidoglycan and energy pathway transformations are not bound to exact capability definitions. Their transformation constructors currently pass an empty required-capability list. The pathway chemistry therefore exists as balanced, profile-scoped transformation definitions, but it is not yet executable through machinery-backed capability requirements.
+
+Do not add twelve placeholder capability records, reuse transport-law references for enzymes, or mark the profile complete based only on the presence of twelve machinery-class labels.
+
+## What the code already provides
+
+| Existing component | What it genuinely provides | What it does not establish |
+|---|---|---|
+| `ProfileDefinition` / `ProfileCatalog` (`profile.rs`) | Versioned profiles; exact capability and transformation resolution; required capability and machinery-class declarations; transformation-to-capability closure validation | A production M1 profile, real capability implementations, or biological readiness |
+| `CapabilityRealizerDefinition` (`capability.rs`) | Profile-scoped machinery class, accepted-substrate evidence, and a versioned transport response-law reference | A general enzyme/reaction/repair/information-processing model |
+| `TransformationDefinition` (`transformation.rs`) | Exact input/output ports, accounting locations, ATP specification, kinetics category, and required capability references | A physical enzyme or machinery realization unless exact capability requirements are attached |
+| `pg_pathway.rs` | Profile-scoped Glm, DAP common-spine, Dap succinylase, glucokinase and oxPPP transformation definitions; selected intermediate dependencies | Enzyme abundance, capability instances, calibrated kinetics, stock availability, or actual flux |
+| `m1_catalog.rs` | A caller-versioned material identity catalog composed from existing chemistry plus explicitly coarse-grained founder materials | A canonical profile or finite material stock |
+| `M1BaselineRequirements` (`founder.rs`) | The twelve coarse M1 machinery classes that founder readiness expects | The twelve machinery implementations themselves |
+
+## The twelve required M1 machinery classes
+
+The exact readiness list in `M1BaselineRequirements::REQUIRED_MACHINERY` is:
+
+1. FM01 — Boundary passive exchange
+2. FM02 — Glucose acquisition
+3. FM03 — Homolactic carbon / ATP
+4. FM04 — Lactate disposition
+5. FM05 — Defined-source acquisition
+6. FM06 — Constituent processing
+7. FM07 — Amino-acid supply
+8. FM08 — Peptidoglycan lifecycle
+9. FM09 — Membrane-lipid renewal
+10. FM10 — Nucleotide / cofactor supply
+11. FM11 — Information-expression machinery renewal
+12. FM13 — Maintenance coordination
+
+FM12 ion/pH/osmotic homeostasis exists in the broader machinery enum but is not in this particular twelve-class M1 founder readiness list. Do not silently substitute it for one of the required classes.
+
+At present, there are **no production-created `CapabilityRealizerDefinition` values** in the audited core source. The constructor occurrences are in test fixtures. The sole concrete example, `capability:d1-passive-glucose` / `capability:d1-glucose-acquisition`, is test scaffolding, not a production M1 capability catalog.
+
+## Existing pathway-to-machinery disconnect
+
+The helper `pg_pathway.rs::definition` calls `TransformationDefinition::new(..., Vec::new(), ...)`, so the four Glm reactions, the DAP common-spine reactions, the Dap succinylase reactions, and the shared helper-built pathway reactions currently carry no required capability IDs.
+
+The pathway definitions include, among others:
+
+- `mvs.pg.glms_udp_glcnac_precursor`
+- `mvs.pg.glmm_glucosamine_phosphate_mutase`
+- `mvs.pg.glmu_acetyltransferase`
+- `mvs.pg.glmu_uridyltransferase`
+- `mvs.pg.dapd_succinyl_transfer`
+- `mvs.pg.dapc_succinyl_dap_aminotransfer`
+- `mvs.pg.dape_n-succinyl-dap_desuccinylase`
+- `mvs.pg.dapf_ll_to_meso_dap_epimerization`
+- `mvs.pg.asd_aspartate_semialdehyde_dehydrogenase`
+- `mvs.pg.dapa_dipicolinate_synthase`
+- `mvs.pg.dapb_htpa_reductase`
+
+The profile catalog already has the right closure mechanism: a required transformation may name exact capability ID/version pairs, and catalog validation checks that each is both defined and required by the profile. The missing work is to create biologically meaningful capability definitions and attach those exact references to the relevant transformations.
+
+The glucose/oxPPP builder also contains explicit reaction definitions, but it does not by itself create an uptake transporter or prove finite glucose/NADP(H) availability. The code comments already distinguish these concerns.
+
+## Machinery coverage disposition
+
+This is a source-level coverage assessment, not a claim that every named class has zero related code. Some underlying chemistry or state domains exist, but none currently closes the full path from a typed machinery definition, through a functional founder realizer, to a transformation/runtime effect.
+
+| Required class | Existing relevant foundation | Remaining closure |
+|---|---|---|
+| FM01 Boundary passive exchange | Transport-oriented capability data model; test-only passive-glucose example | Production transport capability, realizer, substrate/domain evidence and execution path |
+| FM02 Glucose acquisition | Glucokinase and oxPPP chemistry; material identity | Uptake mechanism, finite source stock, capability-to-transformation binding and runtime execution |
+| FM03 Homolactic carbon / ATP | ATP reserve and transformation accounting foundations | Actual fermentation route, machinery definition, balanced pathway and executable capability binding |
+| FM04 Lactate disposition | Material/transaction abstractions | Lactate production/disposition route and machinery-backed execution |
+| FM05 Defined-source acquisition | M1 world has an L-aspartate field | Profile-compatible uptake mechanism and response law valid for the M1 environmental domain; uptake is not enabled |
+| FM06 Constituent processing | DAP common-spine and succinylase transformation chemistry | Enzyme capability definitions for each required step and exact transformation bindings |
+| FM07 Amino-acid supply | GlmS consumes glutamine; DapC consumes glutamate; material identities exist | Amino-acid acquisition/supply machinery, finite stocks, and capability/runtime bindings |
+| FM08 Peptidoglycan lifecycle | PG precursor chemistry, structural PG owner and coarse carrier pool | Mur pathway completion, lipid I/II/carrier cycle, polymerization/incorporation, turnover and repair |
+| FM09 Membrane-lipid renewal | Coarse PE/PG/cardiolipin structural allocations | Lipid synthesis/acquisition pathway, membrane insertion/renewal and executable machinery |
+| FM10 Nucleotide / cofactor supply | ATP/NADPH accounting and selected cofactor identities; oxPPP chemistry | Full nucleotide/cofactor regeneration/supply routes and machinery-linked execution |
+| FM11 Information-expression machinery renewal | Genome/information state and profile binding | Transcription/translation, expression-to-realizer construction, protein turnover and renewal |
+| FM13 Maintenance coordination | Founder condition and structural damage state foundations | A real coordination/control mechanism linking damage, repair, resource demand and functional recovery |
+
+## Correct next engineering sequence
+
+1. **Generalize the capability contract.** Separate generic machinery identity/realizer requirements from mechanism-specific execution contracts. Transport response laws should remain appropriate for transport; enzyme catalysis and other machinery must use their own typed, versioned mechanism definitions.
+2. **Define the minimum execution-ready capability model for M1.** It must bind a capability to the correct machinery class, exact host structure, mechanism, required material identities/cofactors, evidence/provenance, and an executable response/operation contract. Avoid adding unused abstractions.
+3. **Bind transformations to exact capabilities.** Replace empty required-capability lists only when the matching capability definitions exist. Preserve exact ID/version closure already enforced by `ProfileCatalog`.
+4. **Compose a canonical M1 profile factory** from verified capabilities, transformations, dependencies, structure declarations, MreB binding, and material catalog version. The factory must fail closed if any required class or route is incomplete.
+5. **Construct real founder instances** with the exact capability instances and physical realizers, then validate substrate/cofactor availability and provenance.
+6. **Run the founder in the approved M1 environment** and connect the same authoritative engine state to the renderer.
+
+## Acceptance guardrails
+
+- A machinery-class declaration is not an implementation.
+- A balanced transformation is not proof of an enzyme, flux, or available substrate.
+- A material catalog entry is not finite stock.
+- A test fixture is not a production capability.
+- A transport response-law reference must not be used to disguise a missing enzyme or repair model.
+- No capability should be called execution-ready until its exact mechanism, accepted inputs, operating domain, evidence, and runtime effect are defined and validated.
+- The strict founder initializer should continue to reject incomplete profiles rather than silently supplying defaults.
+
+**Audit conclusion:** The next implementation task is a small, explicit generalization of the capability contract, followed by the first real mechanism-specific capability and its transformation binding. Building a canonical profile before that would only package the current gaps.
