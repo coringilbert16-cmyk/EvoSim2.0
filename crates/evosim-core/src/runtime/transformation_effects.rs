@@ -540,6 +540,11 @@ impl SimulationRuntimeState {
                     && regional.material_version() == effect.material().material_version()
                     && regional.quantity() == effect.quantity()
             });
+            if port.location() == TransformationAccountingLocation::OrganismAtpReserve {
+                // ATP's chemical identity participates in reaction balance, but
+                // its one physical stock is debited by the ATP-reserve effect below.
+                continue;
+            }
             if !is_regional_structure_delta && matches!(
                 port.disposition(),
                 crate::transformation::TransformationInputDisposition::Consumed
@@ -565,6 +570,11 @@ impl SimulationRuntimeState {
                     && regional.material_version() == effect.material().material_version()
                     && regional.quantity() == effect.quantity()
             });
+            if port.location() == TransformationAccountingLocation::OrganismAtpReserve {
+                // ATP production is published to the same reserve, not to a
+                // parallel chemical-material inventory.
+                continue;
+            }
             if !is_regional_structure_delta {
                 staged.apply_transformation_material_effect(
                     port.location(), effect.owner_ref(), effect.material().material_id(),
@@ -577,6 +587,18 @@ impl SimulationRuntimeState {
         staged.stage_transformation_phase_volume_effects(proposal.phase_volume_effects())?;
 
         let atp_effect = proposal.atp_effect();
+        let declared_atp_owners = proposal.input_effects().iter().filter_map(|effect| {
+            definition.inputs().iter().find(|port| port.id() == effect.port_id())
+                .filter(|port| port.location() == TransformationAccountingLocation::OrganismAtpReserve)
+                .map(|_| effect.owner_ref())
+        }).chain(proposal.output_effects().iter().filter_map(|effect| {
+            definition.outputs().iter().find(|port| port.id() == effect.port_id())
+                .filter(|port| port.location() == TransformationAccountingLocation::OrganismAtpReserve)
+                .map(|_| effect.owner_ref())
+        }));
+        if declared_atp_owners.into_iter().any(|owner| Some(owner) != atp_owner_ref) {
+            return Err(RuntimeStateError::InvalidAtpOwner);
+        }
         if !atp_effect.is_neutral() {
             let owner_ref = atp_owner_ref.ok_or(RuntimeStateError::AtpOwnerRequired)?;
             staged.apply_transformation_atp_effect(owner_ref, atp_effect)?;
@@ -1234,6 +1256,9 @@ impl SimulationRuntimeState {
                             next_inventory = next_inventory.with_capacity_limits(limits.to_vec())?;
                         }
                         materials.with_product_inventory(next_inventory)?
+                    }
+                    TransformationAccountingLocation::OrganismAtpReserve => {
+                        return Err(RuntimeStateError::InvalidAtpOwner);
                     }
                     _ => unreachable!("matched organism-owned inventory location"),
                 };
