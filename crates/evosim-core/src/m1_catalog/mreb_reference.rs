@@ -1,14 +1,13 @@
 //! Evidence-bearing, profile-scoped E. coli K-12 MreB reference inputs.
 //!
 //! This is a biological reference estimate, not a finite founder inventory.
-//! In particular, the total cellular pool is not interchangeable with the
-//! amount incorporated into the load-bearing cortical scaffold.
+//! Total cellular abundance, scaffold incorporation and filament geometry are
+//! separate inputs. Missing scaffold inputs must never be converted into
+//! fabricated mechanical resistance.
 
 /// Growth context attached to an MreB abundance reference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MrebGrowthCondition {
-    SlowGrowth,
-}
+pub enum MrebGrowthCondition { SlowGrowth }
 
 /// Evidence-backed total cellular MreB abundance for one profile condition.
 #[derive(Debug, Clone, PartialEq)]
@@ -22,15 +21,13 @@ pub struct MrebTotalPoolReference {
 }
 
 impl MrebTotalPoolReference {
-    /// The approved slow-growth E. coli reference: approximately 17,000
-    /// total cellular molecules per cell (Kruse et al., 2003).
+    /// Approved slow-growth E. coli reference: approximately 17,000 total
+    /// cellular molecules per cell (Kruse et al., 2003).
     pub fn ecoli_k12_slow_growth() -> Self {
         let molecules_per_cell = 17_000_u64;
         let molecular_mass_da = 36_958_u32;
-        // 1 Da = 1.66053906892e-24 g; 1 fg = 1e-15 g.
-        let estimated_total_mass_fg =
-            molecules_per_cell as f64 * molecular_mass_da as f64
-                * 1.660_539_068_92e-24 / 1.0e-15;
+        let estimated_total_mass_fg = molecules_per_cell as f64
+            * molecular_mass_da as f64 * 1.660_539_068_92e-24 / 1.0e-15;
         Self {
             growth_condition: MrebGrowthCondition::SlowGrowth,
             molecules_per_cell,
@@ -40,7 +37,6 @@ impl MrebTotalPoolReference {
             context: "Approximate quantitative-immunoblot estimate for slowly growing E. coli cells; reference estimate, not exact inventory.",
         }
     }
-
     pub const fn growth_condition(&self) -> MrebGrowthCondition { self.growth_condition }
     pub const fn molecules_per_cell(&self) -> u64 { self.molecules_per_cell }
     pub const fn molecular_mass_da(&self) -> u32 { self.molecular_mass_da }
@@ -50,15 +46,9 @@ impl MrebTotalPoolReference {
 }
 
 /// Status of the share of total MreB assigned to the mechanical scaffold.
-///
-/// The unresolved variant is intentional: no numeric value is inferred from
-/// another species, an in-vitro assay, membrane localization, or morphology.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MrebScaffoldIncorporation {
-    Unresolved {
-        reason: &'static str,
-        evidence_review: &'static [&'static str],
-    },
+    Unresolved { reason: &'static str, evidence_review: &'static [&'static str] },
     EstimatedFraction {
         estimate: f64,
         lower_bound: f64,
@@ -79,42 +69,92 @@ impl MrebScaffoldIncorporation {
             ],
         }
     }
-
     pub fn estimated_fraction(
-        estimate: f64,
-        lower_bound: f64,
-        upper_bound: f64,
-        evidence_reference: &'static str,
-        physical_context: &'static str,
+        estimate: f64, lower_bound: f64, upper_bound: f64,
+        evidence_reference: &'static str, physical_context: &'static str,
     ) -> Option<Self> {
         if !estimate.is_finite() || !lower_bound.is_finite() || !upper_bound.is_finite()
             || lower_bound < 0.0 || upper_bound > 1.0
             || lower_bound > estimate || estimate > upper_bound
             || evidence_reference.trim().is_empty() || physical_context.trim().is_empty()
-        {
-            return None;
-        }
-        Some(Self::EstimatedFraction {
-            estimate, lower_bound, upper_bound, evidence_reference, physical_context,
-        })
+        { return None; }
+        Some(Self::EstimatedFraction { estimate, lower_bound, upper_bound, evidence_reference, physical_context })
     }
-
     pub const fn resolved_fraction(&self) -> Option<f64> {
-        match self {
-            Self::Unresolved { .. } => None,
-            Self::EstimatedFraction { estimate, .. } => Some(*estimate),
-        }
+        match self { Self::Unresolved { .. } => None, Self::EstimatedFraction { estimate, .. } => Some(*estimate) }
     }
 }
 
-/// Complete MreB evidence input for the current founder profile.
-///
-/// This does not seed inventory or assign a mechanical strength. Consumers
-/// requiring scaffold mass/resistance must reject the unresolved state.
+/// Evidence status for metric filament organization. This is distinct from
+/// the already-approved coarse architecture family.
+#[derive(Debug, Clone, PartialEq)]
+pub enum MrebFilamentOrganization {
+    Unresolved {
+        reason: &'static str,
+        evidence_review: &'static [&'static str],
+    },
+    EstimatedGeometry {
+        typical_length_nm: f64,
+        minimum_length_nm: f64,
+        maximum_length_nm: f64,
+        orientation_relative_to_long_axis_degrees: f64,
+        evidence_reference: &'static str,
+        physical_context: &'static str,
+        limitations: &'static str,
+    },
+}
+
+impl MrebFilamentOrganization {
+    pub fn unresolved_for_ecoli_k12_slow_growth() -> Self {
+        Self::Unresolved {
+            reason: "Condition-matched filament count, length distribution, orientation distribution, cross-section and spatial coverage are not established for the selected slow-growth founder.",
+            evidence_review: &[
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC7075873/",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC5018124/",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC3727927/",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC204487/",
+            ],
+        }
+    }
+
+    /// Accept a future measured/derived geometry only with a valid bounded
+    /// length interval, valid orientation and explicit source/context/limits.
+    pub fn estimated_geometry(
+        typical_length_nm: f64,
+        minimum_length_nm: f64,
+        maximum_length_nm: f64,
+        orientation_relative_to_long_axis_degrees: f64,
+        evidence_reference: &'static str,
+        physical_context: &'static str,
+        limitations: &'static str,
+    ) -> Option<Self> {
+        if !typical_length_nm.is_finite() || !minimum_length_nm.is_finite()
+            || !maximum_length_nm.is_finite() || !orientation_relative_to_long_axis_degrees.is_finite()
+            || minimum_length_nm <= 0.0 || minimum_length_nm > typical_length_nm
+            || typical_length_nm > maximum_length_nm
+            || !(0.0..=180.0).contains(&orientation_relative_to_long_axis_degrees)
+            || evidence_reference.trim().is_empty() || physical_context.trim().is_empty()
+            || limitations.trim().is_empty()
+        { return None; }
+        Some(Self::EstimatedGeometry {
+            typical_length_nm, minimum_length_nm, maximum_length_nm,
+            orientation_relative_to_long_axis_degrees, evidence_reference,
+            physical_context, limitations,
+        })
+    }
+
+    pub const fn is_resolved(&self) -> bool {
+        matches!(self, Self::EstimatedGeometry { .. })
+    }
+}
+
+/// Complete MreB evidence input for the current founder profile. This is not
+/// a finite T0 inventory seed and does not itself assign mechanical strength.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EcoliK12MrebProfileReference {
     total_pool: MrebTotalPoolReference,
     scaffold_incorporation: MrebScaffoldIncorporation,
+    filament_organization: MrebFilamentOrganization,
 }
 
 impl EcoliK12MrebProfileReference {
@@ -122,13 +162,18 @@ impl EcoliK12MrebProfileReference {
         Self {
             total_pool: MrebTotalPoolReference::ecoli_k12_slow_growth(),
             scaffold_incorporation: MrebScaffoldIncorporation::unresolved_for_ecoli_k12_slow_growth(),
+            filament_organization: MrebFilamentOrganization::unresolved_for_ecoli_k12_slow_growth(),
         }
     }
-
     pub const fn total_pool(&self) -> &MrebTotalPoolReference { &self.total_pool }
     pub const fn scaffold_incorporation(&self) -> &MrebScaffoldIncorporation { &self.scaffold_incorporation }
-    pub const fn scaffold_fraction(&self) -> Option<f64> {
-        self.scaffold_incorporation.resolved_fraction()
+    pub const fn filament_organization(&self) -> &MrebFilamentOrganization { &self.filament_organization }
+    pub const fn scaffold_fraction(&self) -> Option<f64> { self.scaffold_incorporation.resolved_fraction() }
+
+    /// A scaffold mechanical model is eligible for derivation only when both
+    /// the incorporated fraction and metric organization are evidenced.
+    pub const fn mechanical_geometry_is_resolved(&self) -> bool {
+        self.scaffold_fraction().is_some() && self.filament_organization.is_resolved()
     }
 }
 
@@ -144,25 +189,45 @@ mod tests {
         assert_eq!(profile.total_pool().molecular_mass_da(), 36_958);
         assert!((profile.total_pool().estimated_total_mass_fg() - 1.043).abs() < 0.002);
         assert_eq!(profile.scaffold_fraction(), None);
-        assert!(matches!(
-            profile.scaffold_incorporation(),
-            MrebScaffoldIncorporation::Unresolved { .. }
-        ));
+        assert!(matches!(profile.scaffold_incorporation(), MrebScaffoldIncorporation::Unresolved { .. }));
+        assert!(matches!(profile.filament_organization(), MrebFilamentOrganization::Unresolved { .. }));
+        assert!(!profile.mechanical_geometry_is_resolved());
     }
 
     #[test]
     fn estimated_scaffold_fraction_requires_a_bounded_valid_value_and_provenance() {
-        assert!(MrebScaffoldIncorporation::estimated_fraction(
-            0.4, 0.3, 0.5, "paper:condition-matched", "live E. coli K-12 slow growth",
-        ).is_some());
-        assert!(MrebScaffoldIncorporation::estimated_fraction(
-            0.5, 0.6, 0.7, "paper", "context",
+        assert!(MrebScaffoldIncorporation::estimated_fraction(0.4, 0.3, 0.5, "paper", "live E. coli K-12 slow growth").is_some());
+        assert!(MrebScaffoldIncorporation::estimated_fraction(0.5, 0.6, 0.7, "paper", "context").is_none());
+        assert!(MrebScaffoldIncorporation::estimated_fraction(0.5, 0.4, 1.2, "paper", "context").is_none());
+        assert!(MrebScaffoldIncorporation::estimated_fraction(0.5, 0.4, 0.6, "", "context").is_none());
+    }
+
+    #[test]
+    fn filament_geometry_requires_bounded_lengths_and_provenance() {
+        let geometry = MrebFilamentOrganization::estimated_geometry(
+            250.0, 200.0, 300.0, 90.0, "paper", "condition-matched live E. coli K-12",
+            "Measured distribution does not directly establish load-bearing cross-section.",
+        );
+        assert!(geometry.is_some());
+        assert!(MrebFilamentOrganization::estimated_geometry(
+            250.0, 300.0, 200.0, 90.0, "paper", "context", "limits",
         ).is_none());
-        assert!(MrebScaffoldIncorporation::estimated_fraction(
-            0.5, 0.4, 1.2, "paper", "context",
+        assert!(MrebFilamentOrganization::estimated_geometry(
+            250.0, 200.0, 300.0, 181.0, "paper", "context", "limits",
         ).is_none());
-        assert!(MrebScaffoldIncorporation::estimated_fraction(
-            0.5, 0.4, 0.6, "", "context",
-        ).is_none());
+    }
+
+    #[test]
+    fn scaffold_mechanical_readiness_requires_both_fraction_and_geometry() {
+        let mut profile = EcoliK12MrebProfileReference::slow_growth_founder_reference();
+        profile.scaffold_incorporation = MrebScaffoldIncorporation::estimated_fraction(
+            0.4, 0.3, 0.5, "condition-matched study", "slow-growth E. coli K-12",
+        ).unwrap();
+        assert!(!profile.mechanical_geometry_is_resolved());
+        profile.filament_organization = MrebFilamentOrganization::estimated_geometry(
+            250.0, 200.0, 300.0, 90.0, "condition-matched study",
+            "slow-growth E. coli K-12", "No cross-section or strength implied.",
+        ).unwrap();
+        assert!(profile.mechanical_geometry_is_resolved());
     }
 }
