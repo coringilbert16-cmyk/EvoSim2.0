@@ -3232,3 +3232,47 @@ mod regional_structure_effect_tests {
         assert_eq!(original.surface_regions().unwrap()[0].integrity(), StructuralIntegrity::Damaged);
     }
 }
+
+
+#[cfg(test)]
+mod structure_architecture_tests {
+    use super::*;
+    use crate::identity::StructureId;
+
+    #[test]
+    fn internal_assembly_accepts_mreb_like_cortical_architecture() {
+        let scaffold = StructureState::new(
+            StructureId::new("structure:m1-internal-scaffold").unwrap(),
+            StructureKind::InternalAssembly,
+            1,
+            StructureComposition::Unresolved,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap().with_architecture(
+            StructureArchitecture::MreBLikeCorticalFilamentNetwork,
+        ).unwrap();
+
+        assert_eq!(
+            scaffold.architecture(),
+            Some(StructureArchitecture::MreBLikeCorticalFilamentNetwork),
+        );
+        assert!(matches!(scaffold.composition(), StructureComposition::Unresolved));
+    }
+
+    #[test]
+    fn structure_rejects_architecture_from_another_physical_kind() {
+        let scaffold = StructureState::new(
+            StructureId::new("structure:m1-invalid-scaffold").unwrap(),
+            StructureKind::InternalAssembly,
+            1,
+            StructureComposition::Unresolved,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+
+        assert_eq!(
+            scaffold.with_architecture(StructureArchitecture::PeptidoglycanSacculusShell).unwrap_err(),
+            StructureStateError::StructureArchitectureKindMismatch,
+        );
+    }
+}
