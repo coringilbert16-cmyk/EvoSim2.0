@@ -87,12 +87,10 @@ The authoritative tldraw planning board was located, but its editor was not avai
 ## Next implementation order
 
 1. Complete the branch/PR ancestry reconciliation without merging without owner approval.
-2. Add the narrow mechanical-proposal-to-ordinary-transformation adapter and tests using synthetic fixtures only.
-3. Add the missing mechanics-to-proposal adapter and one integration test that feeds its output into the already-tested synthetic AUD-089 regional-damage path.
-4. Retain the existing PR #106 tests as the transaction acceptance baseline; do not duplicate them in a new subsystem.
-5. Wire that operation to a real production M1 founder only after the founder initializer and evidence-backed inputs exist.
-6. Connect transaction-derived repair demand to finite D6/D7 operations and D8 coordination.
-7. Implement the renderer snapshot/event bridge against the same engine-owned state.
-8. Qualify finite-resource viability and renderer reconciliation.
-
+2. Add the narrow mechanics-result-to-ordinary-transformation adapter and one integration test that exercises the full run-pinned SimulationState commit wrapper using synthetic fixtures.
+3. Retain the existing PR #106 regional candidate/AUD-089 tests as the transaction acceptance baseline; do not duplicate their functionality in a new subsystem.
+4. Wire the operation to a real production M1 founder only after the founder initializer and evidence-backed inputs exist.
+5. Connect transaction-derived repair demand to finite D6/D7 operations and D8 coordination.
+6. Implement the renderer snapshot/event bridge against the same engine-owned state.
+7. Qualify finite-resource viability and renderer reconciliation.
 **M1 remains NOT DEMONSTRATED.** No new biological quantities, mechanical constants or production inventories were selected in this audit.
