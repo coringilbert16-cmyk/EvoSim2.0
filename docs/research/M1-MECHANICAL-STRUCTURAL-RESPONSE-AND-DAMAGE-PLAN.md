@@ -208,9 +208,9 @@ The current code does **not** instantiate a defined `InternalAssembly` in an M1 
 
 ### PR and geometry reconciliation
 
-- Integration head is `74c0f6569b1cd283b7154d8dba73b679e8ae334b`; it is six commits ahead of the common base `c35e2134500aa2cf4b300a5b50794369113bdddc`. Those six integration-only changes are documentation updates, not changes to the PG transaction code.
-- PR #95 remains open/draft/unmerged. Its branch is 20 commits ahead and 6 behind the integration branch, with its branch-only changes in the regional PG transaction/material path. The integration-only commits since the merge base are documentation-only. This indicates a manageable documentation divergence, not authorization to merge; the PR must still be reconciled and reviewed at its exact head.
-- PR #93 remains open/draft/unmerged. Its branch is 5 commits ahead and 6 behind the integration branch; the integration-only changes are documentation-only. No source/profile or founder implementation is introduced by that PR.
+- Integration head is `74c0f6569b1cd283b7154d8dba73b679e8ae334b`; it is eight commits ahead of the common base `c35e2134500aa2cf4b300a5b50794369113bdddc`. Those six integration-only changes are documentation updates, not changes to the PG transaction code.
+- PR #95 remains open/draft/unmerged. Its branch is 20 commits ahead and 8 behind the integration branch, with its branch-only changes in the regional PG transaction/material path. The integration-only commits since the merge base are documentation-only. This indicates a manageable documentation divergence, not authorization to merge; the PR must still be reconciled and reviewed at its exact head.
+- PR #93 remains open/draft/unmerged. Its branch is 5 commits ahead and 8 behind the integration branch; the integration-only changes are documentation-only. No source/profile or founder implementation is introduced by that PR.
 - Issue #94 remains open for its remaining acceptance work. Existing profile-pinned capsule geometry and 2D footprint projection are present; neither establishes wall geometry or internal structural geometry.
 
 ### Gate 0 disposition
