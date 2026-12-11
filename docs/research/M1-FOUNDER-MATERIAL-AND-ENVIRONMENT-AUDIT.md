@@ -98,3 +98,16 @@ The existing issue #67 acceptance criteria correctly describe this requirement. 
 - `crates/evosim-core/src/m1_configuration.rs`
 - `web/src/App.tsx`, `web/src/simulation/previewClient.ts`
 - GitHub Issues #96 (founder/structure), #88 (finite environment and D6 inputs), #67 (engine-backed renderer).
+
+
+## 2026-12-11 follow-up — corrected implementation status
+
+This audit predates several implementation increments. The following statements above are now stale and must not be used as the current status:
+
+- **Founder initializer:** a strict `initialize_m1_founder_t0` constructor now exists in `crates/evosim-core/src/m1_founder_initializer.rs`. It reuses the current organism/material/structure owners, builds the finite structural baseline and PG carrier, binds geometry and genome to the exact profile version, checks exact catalogs/provenance, and validates the founder profile. It is not yet possible to supply a complete production input bundle because the eleven non-FM06 capability definitions, positive startup ATP, positive finite acquired-material stock, exact R10/genome-carrier identity, and complete source/bootstrap evidence are not closed.
+- **Environment renderer:** the former `PreviewClient` and empty-world placeholder have been removed. The React app now loads the Rust engine compiled to WebAssembly and consumes schema-v3 projection JSON from the authoritative `SimulationState`. Playwright Chromium CI verifies all 721 SVG patches, the visible L-aspartate field, the Step control advancing the Rust tick, and zero fabricated founders. See `docs/research/M1-BROWSER-RUST-WASM-BRIDGE-2026-12-11.md` and the screenshot artifact in CI run #48884443986.
+- **Current founder visibility:** the environment is now genuinely visible in the browser, but the organism count remains zero. The React view does not yet render an organism footprint/body overlay.
+
+The strict constructor is not equivalent to a publishable founder. The existing `assess_founder_batch_integrated` remains read-only preflight and currently retains unresolved source-provenance/profile-compatibility and profile-requiredness/bootstrap-feasibility domains. No founder has been published into the world.
+
+The current exact blocker inventory and work order are recorded in `docs/research/M1-FOUNDER-T0-READINESS-AUDIT-2026-12-11.md`. The next work is to close the actual profile/T0 inputs and publication gates without promoting test-only capability fixtures or inventing ATP/acquired-stock quantities.
