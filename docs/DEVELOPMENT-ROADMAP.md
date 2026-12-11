@@ -2440,3 +2440,23 @@ M1 remains **NOT DEMONSTRATED**. No production founder initializer, complete fin
 - [ ] Production founder initializer remains the immediate M1 blocker. It must construct one profile-bound aggregate from explicit finite T0 membrane, PG, scaffold, information, startup-resource and provenance inputs, and must reject unresolved required quantities rather than inventing them.
 
 **M1 remains NOT DEMONSTRATED.** This verification closes the native DTO serialization slice only; it does not demonstrate a founder in the rendered environment.
+
+
+## Comprehensive M1 status reconciliation — 2026-12-11 (supersedes earlier checkpoint summaries)
+
+Audit record: [M1 current-state audit](research/M1-CURRENT-STATE-AUDIT-2026-12-11.md). Audited integration head before this documentation update: `498ddc0b9142be17bd96419c8103887193206f78`.
+
+- [x] Mechanical transverse-bending calculation, proportional bounded PG deficit, typed regional damage proposal and synthetic run-pinned atomic damage commit are implemented and tested. This is a synthetic PG path, not production M1 calibration; internal-scaffold damage is not supported by the current regional adapter.
+- [x] Regional repair-demand discovery from committed damage transactions exists. It does not execute D6 synthesis, D7 assembly/incorporation or D8 repair coordination.
+- [x] Eleven catalytic enzyme capabilities map to twelve PG precursor transformations, with reciprocal profile closure and live organism capability/host checks.
+- [x] Typed catalytic kinetic-evidence contract is implemented and CI-verified. It records mechanism, substrate affinity/turnover and assay context; it does not calculate enzyme flux. GlmM activation/phosphorylation and active enzyme abundance remain unresolved. DapB's NADH/NADPH evidence must not be represented as NADPH exclusivity.
+- [ ] Canonical M1 profile/catalog covering all twelve required machinery classes and complete execution-ready capabilities.
+- [ ] Successful production founder/run initialization with complete genome, finite T0 inputs, machinery instances, ATP/acquired stock, and provenance. The strict local initializer exists but fails closed without these inputs.
+- [ ] Resolve the provisional 8,000-MreB-to-scaffold allocation against the evidence boundary that whole-cell abundance is not scaffold-incorporated stock.
+- [ ] Complete finite environmental/startup source budget. Current production world has only finite L-aspartate populated; D4 uptake remains disabled. D1–D5 integrated proofs use synthetic fixtures.
+- [ ] Executable catalytic flux, full D6 precursor production, D7 assembly/incorporation and D8 finite-resource repair.
+- [ ] Production wall/scaffold geometry and mechanical resistance/yield calibration.
+- [ ] Expand the Rust renderer DTO to expose actual inventories, geometry, structures and transaction deltas; implement browser bridge and visible authoritative T0 founder.
+- [ ] Synchronize this checkpoint with the authoritative tldraw board; the live editor could not be inspected in this audit.
+
+**M1 remains NOT DEMONSTRATED.** Do not call the organism autonomous or near-complete until the reproducible engine-backed founder/environment run and finite-resource biological acceptance are achieved.
