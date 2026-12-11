@@ -73,6 +73,35 @@ pub fn build_m1_reference_material_catalog(
     ));
     let mut definitions = base.definitions().to_vec();
     definitions.push(mreb);
+
+    // Explicit coarse-grained founder inventory tokens. Their Count basis is
+    // a molecule/repeat-unit equivalent, not an exact molecular species.
+    // Molecular-species detail remains unresolved in the T0 baseline document.
+    for (id, name) in [
+        (
+            "material:cg-phosphatidylethanolamine",
+            "Coarse-grained phosphatidylethanolamine lipid-family equivalent",
+        ),
+        (
+            "material:cg-phosphatidylglycerol",
+            "Coarse-grained phosphatidylglycerol lipid-family equivalent",
+        ),
+        (
+            "material:cg-cardiolipin",
+            "Coarse-grained cardiolipin lipid-family equivalent",
+        ),
+        (
+            "material:cg-peptidoglycan-repeat-unit",
+            "Coarse-grained peptidoglycan disaccharide-peptide repeat-unit equivalent",
+        ),
+    ] {
+        definitions.push(MaterialDefinition::new(
+            MaterialDefinitionId::new(id).unwrap(),
+            1,
+            name,
+        ).unwrap());
+    }
+
     MaterialCatalog::new(
         catalog_version_id,
         definitions,
