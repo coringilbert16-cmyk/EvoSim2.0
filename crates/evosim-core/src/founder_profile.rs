@@ -12,7 +12,7 @@ use crate::{
     material::MaterialCatalog,
     body_geometry::{GeometryStatus, OrganismBodyGeometry},
     profile::ProfileDefinition,
-    organism::{StructureKind, StructureArchitecture, StructureState, OrganismStructureContents},
+    organism::{StructureArchitecture, StructureKind, StructureState},
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
