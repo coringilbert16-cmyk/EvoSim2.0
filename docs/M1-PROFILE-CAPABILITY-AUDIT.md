@@ -183,3 +183,15 @@ The factory requires approved/derived substrate and response-law evidence on eve
 ### Capability-type correction
 
 The profile factory input contract has been generalized to accept either transport or catalytic capability definitions for non-FM06 machinery classes, with exact caller-supplied transformation definitions and dependency handoffs for catalytic capabilities. This avoids the unsupported assumption that every non-FM06 class is a transport function. All supplied capability evidence must be execution-ready; the factory does not invent missing definitions or chemistry.
+
+
+
+## Explicit correction after reuse audit — 2026-12-11
+
+The original sections “Existing pathway-to-machinery disconnect” and “Machinery coverage disposition” above contain pre-implementation findings and must not be read as the current source state. The eleven FM06 catalytic definitions and twelve reciprocal Glm/mDAP precursor transformation bindings are now production code in `pg_pathway.rs`. The correct current distinction is:
+- production catalytic capability definitions exist for the eleven FM06 enzyme activities;
+- no production transport `CapabilityRealizerDefinition` values were found for the remaining required M1 classes; transport examples outside the PG catalytic factory are test fixtures;
+- the D1→D2, D4 glutamate→D5 and D4 glutamine vertical slices are integration regressions using synthetic parameters, not production M1 realizer definitions or calibrated biological routes;
+- FM06 precursor chemistry is not complete PG synthesis/assembly, and the kinetic evidence contract does not calculate flux.
+
+The canonical profile factory added later still has an integration defect: it declares an MreB-like internal structure but omits the exact `MrebProfileBinding` required by `validate_founder_profile`. Its unit test proves profile schema assembly only; it does not yet prove strict founder validation. See [M1 existing machinery and pathway reuse audit](research/M1-EXISTING-MACHINERY-REUSE-AUDIT-2026-12-11.md) for the complete corrected class-by-class matrix and evidence boundaries.
