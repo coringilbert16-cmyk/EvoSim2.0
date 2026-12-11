@@ -2368,7 +2368,7 @@ Next: implement the sourced failure-strength property contract, then profile-pin
 - [x] Support multiple material deficits in one regional damage transaction with one shared condition transition.
 - [x] Accumulate successive damage transactions until a committed repair; clear the prior demand episode after repair.
 - [x] Verify stale-snapshot rejection, mismatched regional transaction-evidence rejection, and replay rejection without a second material debit.
-- [ ] Verify exhausted-region/overdraw and failed-commit behavior.
+- [x] Verify regional overdraw rejection without partial publication, alongside stale-snapshot, mismatched-evidence and replay rejection.
 - [ ] Damage repair/finite-resource qualification; connect D6 → D7 → D8.
 
 All PRs #99–#106 are separate, open and unmerged; review in dependency order after #97 and #98. No production mechanical calibration values have been invented. See [mechanical plan §19](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#19-mechanical-implementation-progress--2026-12-11).
