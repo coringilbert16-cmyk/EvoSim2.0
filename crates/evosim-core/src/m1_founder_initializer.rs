@@ -6,6 +6,7 @@
 //! inputs and resolved against the exact run-pinned catalogs.
 
 use crate::{
+    capability::CapabilityInstanceState,
     body_geometry::OrganismBodyGeometry,
     environment::OrganismSpatialState,
     founder::{
