@@ -827,6 +827,23 @@ impl ProfileDefinition {
                 });
             }
         }
+        for capability in &self.catalytic_capabilities {
+            if let Some(reactions) = capability.catalyzed_transformations().value() {
+                for reaction in reactions {
+                    if !transformations.iter().any(|definition|
+                        definition.id() == reaction.transformation_id()
+                            && definition.version() == reaction.transformation_version()
+                    ) {
+                        return Err(ProfileCatalogError::CatalyticTransformationDefinitionNotFound {
+                            capability_id: capability.capability_id().clone(),
+                            capability_version: capability.definition_version(),
+                            transformation_id: reaction.transformation_id().clone(),
+                            transformation_version: reaction.transformation_version(),
+                        });
+                    }
+                }
+            }
+        }
         for requirement in &self.required_transformations {
             if !transformations.iter().any(|definition| definition.id() == requirement.definition_id() && definition.version() == requirement.definition_version()) {
                 return Err(ProfileCatalogError::RequiredTransformationDefinitionNotFound {
@@ -1203,6 +1220,7 @@ pub enum ProfileCatalogError {
     RequiredCapabilityMachineryClassNotDeclared { capability_id: CapabilityId, capability_version: u32, machinery_class: FunctionalMachineryClass },
     RequiredTransformationCapabilityDefinitionNotFound { transformation_id: TransformationDefinitionId, transformation_version: u32, capability_id: CapabilityId, capability_version: u32 },
     RequiredTransformationCapabilityNotRequired { transformation_id: TransformationDefinitionId, transformation_version: u32, capability_id: CapabilityId, capability_version: u32 },
+    CatalyticTransformationDefinitionNotFound { capability_id: CapabilityId, capability_version: u32, transformation_id: TransformationDefinitionId, transformation_version: u32 },
     DuplicateRequiredMachineryClass(FunctionalMachineryClass),
     DuplicateProfileVersion { profile_id: ProfileId, profile_version: u32 },
     CapabilityProfileMismatch { capability_id: CapabilityId },
@@ -1250,6 +1268,7 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::RequiredCapabilityMachineryClassNotDeclared { capability_id, capability_version, machinery_class } => write!(f, "required capability {capability_id} version {capability_version} is realized by {machinery_class:?}, but that machinery class is not declared as required by the profile"),
             Self::RequiredTransformationCapabilityDefinitionNotFound { transformation_id, transformation_version, capability_id, capability_version } => write!(f, "required transformation {transformation_id} version {transformation_version} refers to missing capability definition {capability_id} version {capability_version}"),
             Self::RequiredTransformationCapabilityNotRequired { transformation_id, transformation_version, capability_id, capability_version } => write!(f, "required transformation {transformation_id} version {transformation_version} depends on capability {capability_id} version {capability_version}, which is not declared required by the profile"),
+            Self::CatalyticTransformationDefinitionNotFound { capability_id, capability_version, transformation_id, transformation_version } => write!(f, "catalytic capability {capability_id} version {capability_version} references missing transformation {transformation_id} version {transformation_version}"),
             Self::DuplicateRequiredMachineryClass(class) => write!(f, "required machinery class {class:?} is duplicated"),
             Self::DuplicateProfileVersion { profile_id, profile_version } => write!(
                 f, "profile catalog contains duplicate profile {profile_id} version {profile_version}"
