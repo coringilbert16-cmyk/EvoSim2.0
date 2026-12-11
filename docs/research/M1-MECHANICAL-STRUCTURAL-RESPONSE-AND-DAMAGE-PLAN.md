@@ -498,7 +498,7 @@ The mechanical pipeline now reaches committed, transaction-recorded regional dam
 
 PRs #97–#106 are merged into the integration branch. The mechanical pipeline now provides a committed, transaction-recorded regional damage event and typed repair demand, but it does not yet establish production founder structure, production calibration, or completed biological repair. PR #107's mDAP/NADPH definitions are also merged, but remain non-executable pathway definitions.
 
-ATP/ADP ownership was separately audited and corrected in PR #108: ATP is now a chemical participant backed by the single organism ATP reserve, not a second cytosolic material stock. PR #108's exact-head CI passed and it is pending merge at this checkpoint.
+ATP/ADP ownership was separately audited and corrected in PR #108: ATP is now a chemical participant backed by the single organism ATP reserve, not a second cytosolic material stock. PR #108 is merged.
 
 M1 remains **NOT DEMONSTRATED**.
 
@@ -535,3 +535,26 @@ Exact-head CI passed on commit `a674ad0bece268d59f1fc66ff3c3e1e3419600c4`: Rust 
 5. Connect committed structure/condition state to the biological renderer through the versioned engine snapshot/event boundary.
 
 The bounded synthetic damage-to-commit integration gate is now passed. This is not production damage calibration, repair completion, or an M1 demonstration. M1 remains **NOT DEMONSTRATED**.
+
+
+## 22. Founder/integration consolidation — 2026-12-11
+
+The following integration work is now merged into `implementation/step-0-foundation`:
+
+- **PR #109:** aggregate-level exact profile/version geometry binding, membrane/PG region cross-validation, and snapshot round-trip coverage for body geometry, explicit footprint and localized PG state. This verifies persistence and aggregate consistency; it does not instantiate a production founder.
+- **PR #117:** adapter from the bounded localized mechanical deficit to the existing typed regional transformation proposal. It debits exact PG region material, credits equal material identity/quantity to aqueous waste, applies the regional condition transition and commits through the run-pinned `SimulationState::commit_transformation` wrapper. The end-to-end test uses synthetic profile, strength and yield fixtures.
+- **PR #118:** founder structural-bundle readiness and profile-scoped E. coli K-12 MreB reference evidence. The 347-aa / 36,958-Da protein identity and approximate 17,000-molecule slow-growth total-cell pool are reference inputs only. The scaffold-incorporated fraction, finite founder allocation and metric filament organization remain unresolved.
+
+### Updated next implementation gates
+
+1. Create the production M1 founder initializer using the exact profile-declared membrane, PG sacculus and MreB-like internal scaffold, with finite material allocations and conservation across structure ownership.
+2. Establish PG wall coverage and a defensible material-density/thickness basis. The approved 2.0 × 0.8 µm capsule gives body geometry, not wall mass.
+3. Resolve the scaffold-incorporated MReB fraction and minimum metric filament organization; do not treat the total cellular pool as the assembled scaffold.
+4. Select production profile-owned strength, section geometry, load share and damage-yield inputs for the actual founder. Preserve source class and uncertainty; the synthetic PR #117 calibration is not a production value.
+5. Add the production M1 profile-owned regional-damage transformation definition.
+6. Connect transaction-derived regional repair demand to finite D6 synthesis, D7 precursor/PG assembly and incorporation, and D8 coordination.
+7. Connect committed geometry, regional wall state and transactions to the engine-backed renderer and qualify a deterministic finite-resource M1 run.
+
+The adapter/transaction connection is now implemented and tested with synthetic run-pinned inputs. The remaining task is productionization: populate the actual founder and replace synthetic fixtures with evidence-backed profile data, then close finite-resource repair and renderer acceptance. No parallel damage, inventory or transaction system is required.
+
+M1 remains **NOT DEMONSTRATED**.
