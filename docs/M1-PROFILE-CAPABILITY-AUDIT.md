@@ -118,6 +118,22 @@ After the audit, the first mechanism-specific capability type has been added wit
 
 Tests cover exact catalytic reaction references, empty-set rejection, and profile machinery-class closure. CI passed on commit `fd501012fefb00326a385fed12232edf67a8573b`: Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
 
+## Follow-up implementation: Glm and mDAP enzyme bindings
+
+The existing selected peptidoglycan precursor pathways are now connected to named catalytic capability definitions.
+
+- Added eleven profile-scoped enzyme capabilities: GlmS, GlmM, bifunctional GlmU, LysC, Asd, DapA, DapB, DapD, DapC, DapE and DapF.
+- The twelve corresponding transformation definitions now require their exact capability ID/version.
+- The GlmU capability references both its acetyltransferase and uridyltransferase reactions.
+- Added `with_m1_pg_precursor_pathways`, which composes the four Glm reactions and eight-step mDAP precursor chain, all eleven catalytic capabilities, twelve exact transformation requirements, and twelve material handoffs.
+- The smaller Glm, DAP succinylase, and full mDAP precursor profile builders also attach the corresponding enzyme capabilities.
+- Profile closure checks are reciprocal: each catalytic capability must reference an exact transformation, and that transformation must require that exact capability ID/version. The profile catalog repeats this check at its final acceptance boundary.
+- Founder material-reference validation checks every input and output material used by a catalytic capability's referenced reactions against the run-pinned material catalog.
+
+Tests now assert the Glm, DAP succinylase, and complete twelve-reaction profile closures. CI passed on commit `205269ea156f6ab8e9657d7e0184d1e0a4e02c30`: Rust formatting, Clippy, workspace tests, and GUI typecheck/build.
+
+The enzyme assignment provenance distinguishes explicit Rhea-linked reactions from curated pathway assignments. This is a traceable pathway mapping, not independent experimental evidence for enzyme abundance or catalytic rates.
+
 ### Remaining boundary
 
 This is a typed reaction-to-machinery contract, **not yet an enzyme kinetic model or proof of runtime catalysis**. It does not assign catalytic rates, abundance, active-site occupancy, operating-domain calibration, or demonstrate flux. Existing Glm/DAP transformations still need their required capability IDs populated and real profile-scoped catalytic definitions attached. The canonical M1 profile and all twelve required machinery classes remain incomplete.
