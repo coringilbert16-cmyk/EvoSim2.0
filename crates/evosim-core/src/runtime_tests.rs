@@ -2647,11 +2647,15 @@
             "material:pg-sacculus",
             MaterialQuantity::Mass(MassKg::new(10.0).unwrap()),
         );
+        let crosslink_entry = inventory_entry(
+            "material:pg-crosslink",
+            MaterialQuantity::Mass(MassKg::new(2.0).unwrap()),
+        );
         let pg = StructureState::new(
             StructureId::new("structure:pg").unwrap(),
             StructureKind::PeptidoglycanSacculus,
             1,
-            StructureComposition::Present(vec![pg_entry.clone()]),
+            StructureComposition::Present(vec![pg_entry.clone(), crosslink_entry.clone()]),
             StructuralIntegrity::Intact,
             StructuralFunction::Functional,
         ).unwrap().with_surface_regions(vec![
@@ -2661,7 +2665,9 @@
                 StructuralFunction::Functional,
             ).unwrap(),
         ]).unwrap().with_regional_material_allocations(vec![
-            StructureRegionMaterialAllocation::new("surface:outer", vec![pg_entry]).unwrap(),
+            StructureRegionMaterialAllocation::new(
+                "surface:outer", vec![pg_entry, crosslink_entry],
+            ).unwrap(),
         ]).unwrap();
 
         let OrganismStructureContents::Present(mut structures) = base.structures().structures().clone() else {
@@ -2684,45 +2690,82 @@
         let material = MaterialDefinitionReference::new(
             MaterialDefinitionId::new("material:pg-sacculus").unwrap(), 1,
         ).unwrap();
+        let crosslink_material = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:pg-crosslink").unwrap(), 1,
+        ).unwrap();
         let definition = TransformationDefinition::new(
             TransformationDefinitionId::new("test.regional-pg-damage").unwrap(),
             1, ProfileId::new("profile:regional-pg-damage-test").unwrap(),
             TransformationFunctionalCategory::AssemblyAndConstruction,
-            "Remove a bounded quantity of PG from one region and mark that region damaged.",
-            vec![TransformationInputPort::new(
-                "regional-pg-damage-input",
-                TransformationAccountingLocation::AssembledStructure,
-                material.clone(), MaterialQuantityBasis::Mass, true,
-                TransformationInputDisposition::Consumed,
-            ).unwrap()],
-            vec![TransformationOutputPort::new(
-                "shed-fragment-output",
-                TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
-                material.clone(), MaterialQuantityBasis::Mass, true,
-                TransformationOutputKind::Waste,
-            ).unwrap()],
+            "Remove multiple PG constituents from one region in a single damage operation.",
+            vec![
+                TransformationInputPort::new(
+                    "regional-pg-damage-input",
+                    TransformationAccountingLocation::AssembledStructure,
+                    material.clone(), MaterialQuantityBasis::Mass, true,
+                    TransformationInputDisposition::Consumed,
+                ).unwrap(),
+                TransformationInputPort::new(
+                    "regional-crosslink-damage-input",
+                    TransformationAccountingLocation::AssembledStructure,
+                    crosslink_material.clone(), MaterialQuantityBasis::Mass, true,
+                    TransformationInputDisposition::Consumed,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputPort::new(
+                    "shed-fragment-output",
+                    TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                    material.clone(), MaterialQuantityBasis::Mass, true,
+                    TransformationOutputKind::Waste,
+                ).unwrap(),
+                TransformationOutputPort::new(
+                    "shed-crosslink-fragment-output",
+                    TransformationAccountingLocation::EnvironmentalMaterialInPhase(PatchMaterialPhase::Aqueous),
+                    crosslink_material.clone(), MaterialQuantityBasis::Mass, true,
+                    TransformationOutputKind::Waste,
+                ).unwrap(),
+            ],
             Vec::new(),
             TransformationKineticSpecification::EvidenceBoundExtent,
             TransformationAccountingRule::ConstituentBalancedConversion,
             TransformationAtpSpecification::Neutral,
         ).unwrap();
         let quantity = MaterialQuantity::Mass(MassKg::new(1.5).unwrap());
+        let crosslink_quantity = MaterialQuantity::Mass(MassKg::new(0.25).unwrap());
         let owner_ref = "structure:pg/surface:outer";
         let proposal = TransformationProposal::new_with_port_effects(
             OperationRequestId::new("request:regional-pg-damage").unwrap(),
             definition.id().clone(), definition.version(),
-            SnapshotId::new("snapshot:regional-pg-damage").unwrap(), quantity,
-            vec![TransformationInputEffect::new(
-                "regional-pg-damage-input", owner_ref, material.clone(), quantity,
-            ).unwrap()],
-            vec![TransformationOutputEffect::new(
-                "shed-fragment-output", "patch:0", material.clone(), quantity,
-            ).unwrap()],
+            SnapshotId::new("snapshot:regional-pg-damage").unwrap(),
+            quantity,
+            vec![
+                TransformationInputEffect::new(
+                    "regional-pg-damage-input", owner_ref, material.clone(), quantity,
+                ).unwrap(),
+                TransformationInputEffect::new(
+                    "regional-crosslink-damage-input", owner_ref, crosslink_material.clone(), crosslink_quantity,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new(
+                    "shed-fragment-output", "patch:0", material.clone(), quantity,
+                ).unwrap(),
+                TransformationOutputEffect::new(
+                    "shed-crosslink-fragment-output", "patch:0", crosslink_material.clone(), crosslink_quantity,
+                ).unwrap(),
+            ],
             Vec::new(), TransformationAtpEffect::neutral(),
         ).unwrap().with_regional_structure_effects(vec![
             TransformationRegionalStructureEffect::new(
                 "structure:pg", "surface:outer", material.material_id().clone(),
                 material.material_version(), quantity, RegionalStructureMaterialChange::Remove,
+                StructuralIntegrity::Intact, StructuralFunction::Functional,
+                StructuralIntegrity::Damaged, StructuralFunction::Impaired,
+            ).unwrap(),
+            TransformationRegionalStructureEffect::new(
+                "structure:pg", "surface:outer", crosslink_material.material_id().clone(),
+                crosslink_material.material_version(), crosslink_quantity, RegionalStructureMaterialChange::Remove,
                 StructuralIntegrity::Intact, StructuralFunction::Functional,
                 StructuralIntegrity::Damaged, StructuralFunction::Impaired,
             ).unwrap(),
@@ -2770,30 +2813,32 @@
         let staged_pg = staged_structures.iter()
             .find(|structure| structure.id().as_str() == "structure:pg").unwrap();
         let StructureComposition::Present(parent) = staged_pg.composition() else {
-            panic!("staged PG composition remains resolved");
+            panic!("committed PG composition remains resolved");
         };
         assert_eq!(parent[0].quantity(), MaterialQuantity::Mass(MassKg::new(8.5).unwrap()));
+        assert_eq!(parent[1].quantity(), MaterialQuantity::Mass(MassKg::new(1.75).unwrap()));
         let allocation = staged_pg.regional_material_allocations().unwrap().iter()
             .find(|region| region.region_id() == "surface:outer").unwrap();
         assert_eq!(allocation.materials()[0].quantity(), MaterialQuantity::Mass(MassKg::new(8.5).unwrap()));
+        assert_eq!(allocation.materials()[1].quantity(), MaterialQuantity::Mass(MassKg::new(1.75).unwrap()));
         let region = staged_pg.surface_regions().unwrap().iter()
             .find(|region| region.region_id() == "surface:outer").unwrap();
         assert_eq!(region.integrity(), StructuralIntegrity::Damaged);
         assert_eq!(region.function(), StructuralFunction::Impaired);
 
-        let debris = state.value().world().patches()[0].phase_material_inventories().unwrap().iter()
-            .find(|entry| entry.material_id() == material.material_id()).unwrap();
-        assert_eq!(debris.quantity(), quantity);
+        let phase_inventory = state.value().world().patches()[0].phase_material_inventories().unwrap();
+        assert_eq!(phase_inventory.iter()
+            .find(|entry| entry.material_id() == material.material_id()).unwrap().quantity(), quantity);
+        assert_eq!(phase_inventory.iter()
+            .find(|entry| entry.material_id() == crosslink_material.material_id()).unwrap().quantity(), crosslink_quantity);
         let repair_demand = crate::regional_repair::RegionalRepairDemand::discover(
             state.transactions(), "structure:pg", "surface:outer",
         ).unwrap();
-        assert_eq!(repair_demand.deficits().len(), 1);
-        assert_eq!(repair_demand.deficits()[0].material_version(), material.material_version());
-        assert_eq!(repair_demand.deficits()[0].quantity().basis(), MaterialQuantityBasis::Mass);
-        assert_eq!(repair_demand.deficits()[0].quantity().value_bits_or_count(), 1.5_f64.to_bits());
+        assert_eq!(repair_demand.damage_operations().len(), 1);
+        assert_eq!(repair_demand.deficits().len(), 2);
     }
 
-    #[test]
+        #[test]
     fn d1_requires_exact_intact_functional_cytoplasmic_membrane_host() {
         let host = StructureId::new("structure:membrane").unwrap();
         let functional = organism(ResourcePoolContents::ExplicitlyAbsent);
