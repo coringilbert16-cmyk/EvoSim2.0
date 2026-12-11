@@ -29,9 +29,10 @@ mod tests {
     use super::*;
     use crate::{
         environment::{
-            OrganismHeading, OrganismSpatialState, PatchCoordinate, SpatialFootprint, WorldPosition,
+            BoundaryCondition, EnvironmentalConditions, OrganismHeading, OrganismSpatialState,
+            Patch, PatchCoordinate, SpatialFootprint, WorldGeometry, WorldOrigin, WorldPosition, World,
         },
-        identity::{CapabilityId, MaterialDefinitionId, OrganismId, StructureId},
+        identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, SnapshotId, StructureId, WorldId},
         material::{MaterialDefinition, MaterialInventoryEntry},
         organism::{
             AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
@@ -40,9 +41,12 @@ mod tests {
             OrganismConditionState, OrganismInformationContents, OrganismInformationState, OrganismMachineryState,
             OrganismMaterialState, OrganismResourceState, OrganismStructureState,
             PeptidoglycanCarrierContents, ResourcePoolContents, ResourcePoolState,
-            StructureComposition, StructureState, StructuralFunction, StructuralIntegrity,
+            StructureComposition, StructureRegionMaterialAllocation, StructureState,
+            StructureSurfaceRegionState, StructuralFunction, StructuralIntegrity,
         },
-        quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity},
+        quantity::{AmountOfSubstanceMol, LengthMetre, MassKg, MaterialQuantity, PhValue, PressurePascal, TemperatureKelvin},
+        runtime::SimulationRuntimeState,
+        transaction::VersionedState,
     };
 
     fn material_entry(id: &str, quantity: MaterialQuantity) -> MaterialInventoryEntry {
@@ -131,6 +135,92 @@ mod tests {
             condition,
         )
         .unwrap()
+    }
+
+    fn geometry_bound_organism() -> OrganismStateAggregate {
+        use crate::{
+            body_geometry::{BodyShape, GeometryStatus, OrganismBodyGeometry, SurfaceCoordinateRegion},
+            organism::OrganismStructureContents,
+        };
+        let (envelope, _, _, _) = profile_bound_founder_with_expression(0.5, true);
+        let base = envelope.organism();
+        let profile_id = base.information().profile_binding().unwrap().profile_id().clone();
+        let OrganismStructureContents::Present(existing) = base.structures().structures() else {
+            panic!("founder fixture has resolved structures");
+        };
+        let original_membrane = &existing[0];
+        let membrane_region = StructureSurfaceRegionState::new(
+            "surface:whole", StructuralIntegrity::Intact, StructuralFunction::Functional,
+        ).unwrap();
+        let membrane = StructureState::new(
+            original_membrane.id().clone(), original_membrane.kind(),
+            original_membrane.definition_version(), original_membrane.composition().clone(),
+            original_membrane.integrity(), original_membrane.function(),
+        ).unwrap().with_surface_regions(vec![membrane_region]).unwrap();
+
+        let pg_material = material_entry(
+            "material:pg-sacculus-test",
+            MaterialQuantity::Mass(MassKg::new(0.25).unwrap()),
+        );
+        let pg_region = StructureSurfaceRegionState::new(
+            "surface:whole", StructuralIntegrity::Intact, StructuralFunction::Functional,
+        ).unwrap();
+        let pg = StructureState::new(
+            StructureId::new("structure:pg").unwrap(),
+            StructureKind::PeptidoglycanSacculus,
+            1,
+            StructureComposition::Present(vec![pg_material.clone()]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap()
+            .with_surface_regions(vec![pg_region]).unwrap()
+            .with_regional_material_allocations(vec![
+                StructureRegionMaterialAllocation::new("surface:whole", vec![pg_material]).unwrap(),
+            ]).unwrap();
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![membrane, pg]),
+            base.structures().pg_carrier().clone(),
+            base.materials(),
+        ).unwrap();
+        let organism = OrganismStateAggregate::new(
+            base.organism_id().clone(),
+            base.spatial_state().clone(),
+            base.materials().clone(),
+            structures,
+            base.machinery().clone(),
+            base.information().clone(),
+            base.condition().clone(),
+        ).unwrap();
+        // This fixture deliberately includes one explicit surface region shared
+        // by membrane and PG so the aggregate's cross-structure binding is tested.
+        let _geometry = OrganismBodyGeometry::new(
+            profile_id,
+            1,
+            GeometryStatus::Approved,
+            BodyShape::Capsule {
+                total_length_metres: 2.0e-6,
+                diameter_metres: 0.8e-6,
+            },
+            vec![SurfaceCoordinateRegion::new("surface:whole", 0.0, 1.0, 0.0, 1.0).unwrap()],
+        ).unwrap();
+        organism
+    }
+
+    fn m1_test_geometry(
+        profile_id: ProfileId,
+        region_id: &str,
+    ) -> crate::body_geometry::OrganismBodyGeometry {
+        use crate::body_geometry::{BodyShape, GeometryStatus, OrganismBodyGeometry, SurfaceCoordinateRegion};
+        OrganismBodyGeometry::new(
+            profile_id,
+            1,
+            GeometryStatus::Approved,
+            BodyShape::Capsule {
+                total_length_metres: 2.0e-6,
+                diameter_metres: 0.8e-6,
+            },
+            vec![SurfaceCoordinateRegion::new(region_id, 0.0, 1.0, 0.0, 1.0).unwrap()],
+        ).unwrap()
     }
 
     fn profile_bound_founder_with_expression(
@@ -236,6 +326,91 @@ mod tests {
         let catalog_version = CatalogVersionId::new("catalog:t0-machinery-readiness").unwrap();
         let catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
         (envelope, catalog, catalog_version, 1)
+    }
+
+    #[test]
+    fn aggregate_body_geometry_requires_exact_profile_version_and_known_membrane_pg_regions() {
+        let organism = geometry_bound_organism();
+        let profile_id = organism.information().profile_binding().unwrap().profile_id().clone();
+        let geometry = m1_test_geometry(profile_id.clone(), "surface:whole");
+        assert!(organism.clone().with_body_geometry(geometry.clone(), 1).is_ok());
+
+        let wrong_profile = m1_test_geometry(ProfileId::new("profile:wrong").unwrap(), "surface:whole");
+        assert_eq!(
+            organism.clone().with_body_geometry(wrong_profile, 1).unwrap_err(),
+            crate::organism::OrganismStateAggregateError::BodyGeometryProfileMismatch,
+        );
+        assert_eq!(
+            organism.clone().with_body_geometry(geometry.clone(), 2).unwrap_err(),
+            crate::organism::OrganismStateAggregateError::BodyGeometryProfileVersionMismatch,
+        );
+        let unknown_region = m1_test_geometry(profile_id, "surface:unknown");
+        assert_eq!(
+            organism.with_body_geometry(unknown_region, 1).unwrap_err(),
+            crate::organism::OrganismStateAggregateError::UnknownStructureSurfaceRegion("surface:whole".to_owned()),
+        );
+    }
+
+    #[test]
+    fn geometry_and_localized_pg_state_survive_aggregate_rebuild_and_clone() {
+        let organism = geometry_bound_organism();
+        let profile_id = organism.information().profile_binding().unwrap().profile_id().clone();
+        let geometry = m1_test_geometry(profile_id, "surface:whole");
+        let attached = organism.with_body_geometry(geometry.clone(), 1).unwrap();
+
+        // with_materials is a common aggregate rebuild path used by runtime
+        // staging. It must preserve the profile-pinned geometry and PG region.
+        let rebuilt = attached.with_materials(attached.materials().clone()).unwrap();
+        assert_eq!(rebuilt.body_geometry(), Some(&geometry));
+        assert_eq!(rebuilt.spatial_state(), attached.spatial_state());
+        assert_eq!(rebuilt.structures(), attached.structures());
+
+        let crate::organism::OrganismStructureContents::Present(structures) =
+            rebuilt.structures().structures() else {
+                panic!("localized structures remain present");
+            };
+        let pg = structures.iter().find(|s| s.kind() == StructureKind::PeptidoglycanSacculus).unwrap();
+        assert_eq!(pg.surface_regions().unwrap()[0].region_id(), "surface:whole");
+        assert_eq!(pg.regional_material_allocations().unwrap()[0].region_id(), "surface:whole");
+
+        // Exercise the actual in-memory versioned snapshot owner, not just an
+        // isolated aggregate clone. The explicit footprint and localized PG
+        // state must round-trip together with the profile-pinned body geometry.
+        let world_geometry = WorldGeometry::new(
+            LengthMetre::new(1.0).unwrap(),
+            LengthMetre::new(1.0).unwrap(),
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+        ).unwrap();
+        let patch = Patch::new(
+            PatchId::new("patch:geometry").unwrap(),
+            PatchCoordinate::new(0, 0),
+            Vec::new(),
+            EnvironmentalConditions::new(
+                TemperatureKelvin::new(293.15).unwrap(),
+                PhValue::new(7.0).unwrap(),
+                Some(PressurePascal::new(101_325.0).unwrap()),
+            ),
+        ).unwrap();
+        let world = World::new(
+            WorldId::new("world:geometry-snapshot").unwrap(),
+            world_geometry,
+            BoundaryCondition::Closed,
+            vec![patch],
+        ).unwrap();
+        rebuilt.validate_body_footprint(&world).unwrap();
+        let spatially_validated = rebuilt.with_validated_spatial_state(
+            rebuilt.spatial_state().clone(), &world,
+        ).unwrap();
+        let mut runtime = SimulationRuntimeState::new(world);
+        runtime.register_organism(spatially_validated).unwrap();
+        let snapshot = VersionedState::new(
+            SnapshotId::new("snapshot:geometry-roundtrip").unwrap(), runtime,
+        );
+        let restored = snapshot.clone();
+        let restored_organism = &restored.value().organisms()[0];
+        assert_eq!(restored_organism.body_geometry(), Some(&geometry));
+        assert_eq!(restored_organism.spatial_state(), rebuilt.spatial_state());
+        assert_eq!(restored_organism.structures(), rebuilt.structures());
     }
 
     #[test]
