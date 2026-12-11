@@ -2799,13 +2799,59 @@
         ).unwrap().with_regional_structure_effects(proposal.regional_structure_effects());
         let mut request = request;
         let mut state = VersionedState::new(snapshot.clone(), runtime);
+
+        // A transaction whose regional evidence differs from the proposal is
+        // rejected before candidate publication or request/execution mutation.
+        let before_failed_commit = state.clone();
+        let mut mismatched_request = request.clone();
+        let mut mismatched_execution = execution.clone();
+        let mismatched_transaction = transaction.clone().with_regional_structure_effects(&[]);
+        assert!(matches!(
+            state.commit_transformation_candidate(
+                &snapshot, resulting.clone(), &definition, &proposal, None,
+                &mut mismatched_request, &mut mismatched_execution, mismatched_transaction,
+            ),
+            Err(TransformationCommitError::RegionalStructureTransactionRecordMismatch),
+        ));
+        assert_eq!(state, before_failed_commit);
+        assert!(mismatched_request.outcome_history().is_empty());
+        assert!(mismatched_execution.events().is_empty());
+
+        // A stale basis is likewise failure-atomic.
+        let stale_basis = SnapshotId::new("snapshot:regional-pg-damage-stale").unwrap();
+        let mut stale_request = request.clone();
+        let mut stale_execution = execution.clone();
+        assert!(matches!(
+            state.commit_transformation_candidate(
+                &stale_basis, resulting.clone(), &definition, &proposal, None,
+                &mut stale_request, &mut stale_execution, transaction.clone(),
+            ),
+            Err(TransformationCommitError::Candidate(RuntimeStateError::StaleSnapshot)),
+        ));
+        assert_eq!(state, before_failed_commit);
+        assert!(stale_request.outcome_history().is_empty());
+        assert!(stale_execution.events().is_empty());
+
         state.commit_transformation_candidate(
             &snapshot, resulting.clone(), &definition, &proposal, None,
-            &mut request, &mut execution, transaction,
+            &mut request, &mut execution, transaction.clone(),
         ).unwrap();
         assert_eq!(state.revision(), &resulting);
         assert_eq!(state.transactions().transactions().len(), 1);
         assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+
+        // Replaying the same proposal against its old basis cannot publish a
+        // second damage debit or duplicate the transaction.
+        let committed_state = state.clone();
+        assert!(matches!(
+            state.commit_transformation_candidate(
+                &snapshot, resulting.clone(), &definition, &proposal, None,
+                &mut request, &mut execution, transaction,
+            ),
+            Err(TransformationCommitError::Candidate(RuntimeStateError::StaleSnapshot)),
+        ));
+        assert_eq!(state, committed_state);
+        assert_eq!(state.transactions().transactions().len(), 1);
 
         let OrganismStructureContents::Present(staged_structures) = state.value().organisms()[0].structures().structures() else {
             panic!("committed structure set remains resolved");
