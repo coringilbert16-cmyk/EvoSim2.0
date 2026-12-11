@@ -1,27 +1,46 @@
 //! Canonical M1 founder profile assembly.
 //!
-//! The factory composes the already-curated PG precursor pathway and the
-//! approved founder structure/machinery requirements. Non-PG capabilities are
-//! supplied by the caller as exact, profile-scoped, execution-ready definitions;
-//! this module never invents transport laws, substrates, or machinery identity.
+//! The factory composes the approved founder structure/machinery requirements
+//! and the curated FM06 PG precursor pathway. Other machinery definitions are
+//! supplied by the caller as exact, profile-scoped transport and/or catalytic
+//! capabilities with their associated transformation definitions. Nothing is
+//! invented here: missing classes or unresolved evidence fail closed.
 
 use crate::{
-    capability::{CapabilityRealizerDefinition},
+    capability::{CapabilityRealizerDefinition, CatalyticCapabilityDefinition},
     founder::M1BaselineRequirements,
     identity::{CapabilityId, CatalogVersionId, ProfileId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     pg_pathway::with_m1_pg_precursor_pathways,
     profile::{
         CapabilityRequirement, ProfileCatalog, ProfileCatalogError,
-        ProfileDefinition, ProfileStructureDeclaration,
+        ProfileDefinition, ProfileStructureDeclaration, TransformationDependency,
+        TransformationRequirement,
     },
+    transformation::TransformationDefinition,
 };
+
+#[derive(Debug, Default)]
+pub struct M1FounderProfileInputs {
+    /// Non-FM06 transport capabilities, each with execution-ready substrate
+    /// and response-law evidence.
+    pub transport_capabilities: Vec<CapabilityRealizerDefinition>,
+    /// Non-FM06 catalytic capabilities. Their exact transformation definitions
+    /// must be included in `transformations`.
+    pub catalytic_capabilities: Vec<CatalyticCapabilityDefinition>,
+    /// Caller-supplied exact transformation definitions; all are made required
+    /// by this M1 profile factory.
+    pub transformations: Vec<TransformationDefinition>,
+    /// Exact transformation handoffs between the supplied transformations.
+    pub transformation_dependencies: Vec<TransformationDependency>,
+}
 
 #[derive(Debug)]
 pub enum M1FounderProfileBuildError {
     MissingMachineryCapability(FunctionalMachineryClass),
-    UnexpectedFm06TransportCapability(CapabilityId),
+    UnexpectedFm06Capability(CapabilityId),
     CapabilityEvidenceNotExecutionReady(CapabilityId),
+    CatalyticEvidenceNotExecutionReady(CapabilityId),
     Profile(ProfileCatalogError),
 }
 
@@ -30,10 +49,12 @@ impl std::fmt::Display for M1FounderProfileBuildError {
         match self {
             Self::MissingMachineryCapability(class) =>
                 write!(f, "M1 profile requires an evidence-backed capability for {class:?}"),
-            Self::UnexpectedFm06TransportCapability(id) =>
-                write!(f, "FM06 constituent processing is assembled from the curated catalytic pathway; unexpected transport capability {id}"),
+            Self::UnexpectedFm06Capability(id) =>
+                write!(f, "FM06 constituent processing is assembled from the curated PG pathway; unexpected additional capability {id}"),
             Self::CapabilityEvidenceNotExecutionReady(id) =>
-                write!(f, "M1 capability {id} does not have approved or derived substrate and response-law evidence"),
+                write!(f, "M1 transport capability {id} does not have approved or derived substrate and response-law evidence"),
+            Self::CatalyticEvidenceNotExecutionReady(id) =>
+                write!(f, "M1 catalytic capability {id} does not have approved or derived reaction evidence"),
             Self::Profile(error) => write!(f, "M1 profile catalog assembly failed: {error}"),
         }
     }
@@ -47,20 +68,21 @@ impl From<ProfileCatalogError> for M1FounderProfileBuildError {
 
 /// Build the single canonical M1 profile catalog entry.
 ///
-/// The caller must supply every non-FM06 capability as a complete typed
-/// definition. FM06 is populated by the curated 11-enzyme/12-transformation PG
-/// precursor pathway. This function establishes profile closure only: it does
-/// not create organism machinery instances, genome, material stock, startup
-/// ATP, or prove bootstrap feasibility.
+/// The caller supplies every non-FM06 capability as a typed transport and/or
+/// catalytic definition. All supplied non-FM06 transformations are required
+/// by the profile. FM06 is populated by the curated 11-enzyme/12-transformation
+/// PG precursor pathway. This establishes profile closure only: it does not
+/// create organism machinery instances, genome, material stock, startup ATP,
+/// or prove bootstrap feasibility.
 pub fn build_m1_founder_profile_catalog(
     catalog_version: CatalogVersionId,
     profile_id: ProfileId,
     profile_version: u32,
-    non_pg_capabilities: Vec<CapabilityRealizerDefinition>,
+    inputs: M1FounderProfileInputs,
 ) -> Result<ProfileCatalog, M1FounderProfileBuildError> {
-    for capability in &non_pg_capabilities {
+    for capability in &inputs.transport_capabilities {
         if capability.machinery_class() == FunctionalMachineryClass::Fm06ConstituentProcessing {
-            return Err(M1FounderProfileBuildError::UnexpectedFm06TransportCapability(
+            return Err(M1FounderProfileBuildError::UnexpectedFm06Capability(
                 capability.capability_id().clone(),
             ));
         }
@@ -72,23 +94,47 @@ pub fn build_m1_founder_profile_catalog(
             ));
         }
     }
+    for capability in &inputs.catalytic_capabilities {
+        if capability.machinery_class() == FunctionalMachineryClass::Fm06ConstituentProcessing {
+            return Err(M1FounderProfileBuildError::UnexpectedFm06Capability(
+                capability.capability_id().clone(),
+            ));
+        }
+        if !capability.catalyzed_transformations().is_execution_ready() {
+            return Err(M1FounderProfileBuildError::CatalyticEvidenceNotExecutionReady(
+                capability.capability_id().clone(),
+            ));
+        }
+    }
 
     for required in M1BaselineRequirements::required_machinery_classes() {
         if *required == FunctionalMachineryClass::Fm06ConstituentProcessing {
             continue;
         }
-        if !non_pg_capabilities.iter().any(|capability|
-            capability.machinery_class() == *required
-        ) {
+        let has_transport = inputs.transport_capabilities.iter()
+            .any(|capability| capability.machinery_class() == *required);
+        let has_catalytic = inputs.catalytic_capabilities.iter()
+            .any(|capability| capability.machinery_class() == *required);
+        if !has_transport && !has_catalytic {
             return Err(M1FounderProfileBuildError::MissingMachineryCapability(*required));
         }
     }
 
-    let requirements = non_pg_capabilities.iter().map(|capability|
+    let mut requirements = inputs.transport_capabilities.iter().map(|capability|
         CapabilityRequirement::new(
             capability.capability_id().clone(),
             capability.definition_version(),
         )
+    ).collect::<Result<Vec<_>, _>>()?;
+    requirements.extend(inputs.catalytic_capabilities.iter().map(|capability|
+        CapabilityRequirement::new(
+            capability.capability_id().clone(),
+            capability.definition_version(),
+        )
+    ).collect::<Result<Vec<_>, _>>()?);
+
+    let transformation_requirements = inputs.transformations.iter().map(|definition|
+        TransformationRequirement::new(definition.id().clone(), definition.version())
     ).collect::<Result<Vec<_>, _>>()?;
 
     let structures = vec![
@@ -109,13 +155,17 @@ pub fn build_m1_founder_profile_catalog(
     let profile = ProfileDefinition::new(
         profile_id,
         profile_version,
-        non_pg_capabilities,
+        inputs.transport_capabilities,
     )?
+    .with_catalytic_capabilities(inputs.catalytic_capabilities)?
     .with_required_capabilities(requirements)?
     .with_required_machinery_classes(
         M1BaselineRequirements::required_machinery_classes().to_vec(),
     )?
-    .with_structure_declarations(structures)?;
+    .with_structure_declarations(structures)?
+    .with_transformations(inputs.transformations)?
+    .with_required_transformations(transformation_requirements)?
+    .with_required_transformation_dependencies(inputs.transformation_dependencies)?;
 
     let profile = with_m1_pg_precursor_pathways(profile)?;
     Ok(ProfileCatalog::new(catalog_version, vec![profile])?)
@@ -180,7 +230,7 @@ mod tests {
             CatalogVersionId::new("catalog:test:m1-profile").unwrap(),
             ProfileId::new("profile:test:m1-founder").unwrap(),
             1,
-            Vec::new(),
+            M1FounderProfileInputs::default(),
         );
         assert!(matches!(
             result,
@@ -193,7 +243,7 @@ mod tests {
     #[test]
     fn canonical_profile_factory_composes_exact_founder_structure_and_pg_pathway_closure() {
         let profile_id = ProfileId::new("profile:test:m1-founder").unwrap();
-        let non_pg = M1BaselineRequirements::required_machinery_classes().iter()
+        let transport_capabilities = M1BaselineRequirements::required_machinery_classes().iter()
             .copied()
             .filter(|class| *class != FunctionalMachineryClass::Fm06ConstituentProcessing)
             .enumerate()
@@ -204,7 +254,10 @@ mod tests {
             CatalogVersionId::new("catalog:test:m1-profile").unwrap(),
             profile_id.clone(),
             1,
-            non_pg,
+            M1FounderProfileInputs {
+                transport_capabilities,
+                ..M1FounderProfileInputs::default()
+            },
         ).unwrap();
         let profile = catalog.resolve_profile(&profile_id, 1).unwrap();
 
