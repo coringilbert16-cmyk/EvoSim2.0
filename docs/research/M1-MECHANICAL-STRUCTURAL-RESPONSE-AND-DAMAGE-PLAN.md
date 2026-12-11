@@ -314,3 +314,33 @@ Therefore the physical depiction is visually tractable, but not currently a smal
 5. Add renderer contract acceptance now, but do not pretend the current preview is an M1 visualization.
 
 No mechanical material values, wall thickness, scaffold dimensions or numerical geometry have been selected by this audit.
+
+
+## 14. Evidence review — internal scaffold candidate (2026-12-11)
+
+The strongest directly relevant candidate found so far for a rod-shaped prokaryotic founder is an **MreB-like actin-homolog cortical filament system**. This remains a candidate for owner approval, not an approved constituent identity or a claim that the M1 organism has already been assigned a particular species/protein.
+
+### Supporting evidence
+
+- Wang et al. (2010, PNAS; DOI: 10.1073/pnas.0911517107) used optical trapping on live *E. coli* and found that disrupting MreB reduced cell bending stiffness by about 30% on average; their model attributes a substantial fraction of whole-cell bending rigidity to MreB mechanically coupled to the PG wall. This is direct evidence that an intracellular bacterial filament system can contribute independently to cell mechanical integrity. [PubMed](https://pubmed.ncbi.nlm.nih.gov/20439764/) · [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2889055/).
+- Esue et al. (2006, Journal of Bacteriology; DOI: 10.1128/JB.188.3.968-976.2006) measured MreB filament networks in vitro and found stiff, bundled/gel-like assemblies with mechanical properties capable of contributing to bacterial mechanics. Their paper explicitly notes that the exact in-vivo mechanism of direct versus PG-mediated support was then unresolved. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1347329/).
+- Jiang et al. (2011, Biophysical Journal; DOI: 10.1016/j.bpj.2011.06.005) model MreB as a dynamic helical bundle beneath the inner membrane, mechanically coupled to and reinforcing the PG wall. This supports a coarse coupled-composite interpretation, but its estimated geometric/mechanical parameters are model-specific and must not be copied as M1 values. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3136767/).
+- The PG sacculus is itself a flexible, load-bearing network rather than a perfectly rigid shell; it withstands turgor while allowing reversible expansion. [Doyle & Marquis, 1994](https://pubmed.ncbi.nlm.nih.gov/8162443/) · [Höltje et al., 2008 review](https://academic.oup.com/femsre/article/32/2/149/2683904).
+
+### What this supports—and what it does not
+
+This evidence supports a distinct internal cortical filament system that contributes to whole-cell stiffness and is mechanically coupled to the PG wall. It also supports keeping wall and scaffold as two independently represented structures whose mechanical contributions can be evaluated separately and then coupled through an explicit load path.
+
+It does **not** yet supply a transferable M1 failure stress, ultimate strength, fracture threshold, modulus for the expressed network, filament count, bundle diameter, exact helical pitch, protein concentration, or a validated stress-to-material-deficit mapping. The 30% whole-cell bending-stiffness change is not a failure-stress value and must not be converted into one.
+
+### Leading renderer geometry candidate
+
+For a rod/capsule-shaped founder, the simplest evidence-aligned visualization candidate is a membrane-proximal cortical network of coarse helical/circumferential filament bundles on the cytoplasmic side of the membrane, distinct from the external PG sacculus. Show its actual coarse topology and anchoring/coupling only to the extent represented in engine state. Do not fill the entire cytoplasm with decorative filaments or depict a dense molecular mesh. End-cap coverage, exact pitch, bundle count and dimensions remain unresolved.
+
+### Alternatives and scope
+
+- Crescentin-like intermediate filaments are specialized for curved/helical morphologies such as *Caulobacter crescentus*; they are not the leading candidate for the approved straight capsule geometry.
+- FtsZ is primarily a division-ring system and would introduce a division-specific structure outside the current non-dividing M1 maintenance target.
+- A generic MreB-like coarse scaffold is therefore the leading candidate for the approved function, but its exact inclusion and expressed structure remain subject to user approval and profile-specific evidence.
+
+**Next decision:** whether to use an MreB-like cortical filament scaffold as the M1 implementation candidate, while retaining the generic scaffold abstraction in the engine architecture so future organisms can express different internal structures. No numerical mechanical parameters are approved by this evidence review.
