@@ -1335,6 +1335,32 @@ impl ProfileCatalog {
                     profile_version: key.1,
                 });
             }
+            for capability in profile.catalytic_capabilities() {
+                if let Some(reactions) = capability.catalyzed_transformations().value() {
+                    for reaction in reactions {
+                        let transformation = profile.transformations().iter().find(|definition|
+                            definition.id() == reaction.transformation_id()
+                                && definition.version() == reaction.transformation_version()
+                        ).ok_or_else(|| ProfileCatalogError::CatalyticTransformationDefinitionNotFound {
+                            capability_id: capability.capability_id().clone(),
+                            capability_version: capability.definition_version(),
+                            transformation_id: reaction.transformation_id().clone(),
+                            transformation_version: reaction.transformation_version(),
+                        })?;
+                        if !transformation.required_capabilities().iter().any(|(id, version)|
+                            id == capability.capability_id()
+                                && *version == capability.definition_version()
+                        ) {
+                            return Err(ProfileCatalogError::CatalyticCapabilityNotRequiredByTransformation {
+                                capability_id: capability.capability_id().clone(),
+                                capability_version: capability.definition_version(),
+                                transformation_id: reaction.transformation_id().clone(),
+                                transformation_version: reaction.transformation_version(),
+                            });
+                        }
+                    }
+                }
+            }
             // Every required transformation must resolve each exact capability
             // it declares, and that capability must itself be required for founder
             // readiness. Catalog validation is order-independent and version-exact.
