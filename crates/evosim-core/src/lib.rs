@@ -41,6 +41,7 @@ pub mod transaction;
 pub mod target_demand;
 pub mod transformation;
 pub mod request;
+pub mod renderer_projection;
 
 #[cfg(test)]
 mod d1_integration_tests;
@@ -1872,6 +1873,17 @@ pub struct SimulationSnapshot<P> {
 }
 
 impl<P> SimulationSnapshot<P> {
+    /// Engine version that produced this immutable snapshot.
+    pub fn engine_version(&self) -> &str {
+        &self.engine_version
+    }
+
+    /// Read-only committed transaction history retained by the authoritative
+    /// versioned runtime state. No detached history is constructed.
+    pub fn committed_transactions(&self) -> &[Transaction] {
+        self.runtime_state.transactions().transactions()
+    }
+
     pub const fn schema_version(&self) -> u32 {
         self.schema_version
     }
