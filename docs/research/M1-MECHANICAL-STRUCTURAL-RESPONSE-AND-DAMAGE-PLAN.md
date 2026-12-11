@@ -476,7 +476,7 @@ The mechanical work is now split into reviewable, dependency-ordered contracts:
 - PR #105: compare local stress only with the matching failure mode; retain excess stress in Pa.
 - PR #106: evidence-backed proportional mapping from excess stress to typed material deficit, bounded by available material.
 
-All listed PRs remain unmerged and must be reviewed in dependency order. No production failure strengths, section moduli, load shares, event moments or damage-yield calibrations have been assigned.
+PRs #97–#106 have now been merged into `implementation/step-0-foundation` in dependency order. Exact-head CI passed for each PR before integration. No production failure strengths, section moduli, load shares, event moments or damage-yield calibrations have been assigned.
 
 The runtime transformation staging path now applies a regional material delta and its before/after condition transition to the same candidate structure. Matching regional material input/output effects are excluded from the generic inventory pass, preventing double application. The existing transaction record must exactly match the proposal's regional effects before the candidate can be committed. The regional PG allocation remains authoritative; no second wall ledger is introduced.
 
@@ -486,7 +486,18 @@ RegionalRepairDemand now retains every damage operation since the most recent co
 
 ### Remaining mechanical gates
 
-1. Complete failure-atomicity coverage for all commit failure paths; overdraw, stale snapshot, mismatched transaction evidence and replay rejection are now tested.
-2. Connect committed deficits to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
+1. Create the production M1 founder initializer and bind its profile-declared membrane, PG sacculus and MreB-like internal scaffold to real finite constituent allocations.
+2. Establish evidence-backed production geometry and failure-strength selections for the wall and scaffold; retain uncertainty and do not invent damage calibration values.
+3. Connect committed deficits to executable D6 → D7 → D8 repair and demonstrate repair under finite resources.
+4. Connect the committed structure/condition state to the biological renderer through the versioned engine snapshot/event boundary.
 
 The mechanical pipeline now reaches committed, transaction-recorded regional damage, supports multiple material deficits and successive damage events, and derives repair demand only for the current unrepaired episode. The next work is connecting the causal deficit to executable repair, not more general physics.
+
+
+## 20. Integration checkpoint — 2026-12-11
+
+PRs #97–#106 are merged into the integration branch. The mechanical pipeline now provides a committed, transaction-recorded regional damage event and typed repair demand, but it does not yet establish production founder structure, production calibration, or completed biological repair. PR #107's mDAP/NADPH definitions are also merged, but remain non-executable pathway definitions.
+
+ATP/ADP ownership was separately audited and corrected in PR #108: ATP is now a chemical participant backed by the single organism ATP reserve, not a second cytosolic material stock. PR #108's exact-head CI passed and it is pending merge at this checkpoint.
+
+M1 remains **NOT DEMONSTRATED**.
