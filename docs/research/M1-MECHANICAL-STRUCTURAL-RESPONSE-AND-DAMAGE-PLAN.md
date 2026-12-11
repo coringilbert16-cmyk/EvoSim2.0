@@ -268,3 +268,10 @@ PR #95 was refreshed against the current integration branch, exact changed-file 
 - Post-merge CI on integration commit `03513340bef35efaaf83a7f02b1c06b1130f63eb` was triggered as run #48793605805; its final result is tracked separately.
 
 PR #93 remains separate. Its five ahead commits affect documentation only, and it is now 14 commits behind integration following the PR #95 merge. Refresh/review it separately; do not mix source-profile documentation into the regional PG transaction implementation.
+
+
+## 12. PR #93 integration checkpoint — 2026-12-11
+
+PR #93 was refreshed against integration and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d16d00bb4`. Its four intended documentation paths were reviewed: the decision register, development roadmap, BCC205 finite-input checkpoint, and M1 synthetic-lake T0 environmental profile. The profile document was updated to reflect PR #95's completed regional transaction foundation and the approved internal-scaffold/renderer contract. No production environmental field, concentration, founder pool, reaction yield or D6 execution was introduced.
+
+Refreshed PR CI passed (run #48794488434, Rust engine and GUI typecheck/build). Post-merge integration CI passed (run #48794653886). PR #93 and PR #95 are both closed/merged. M1 remains NOT DEMONSTRATED.
