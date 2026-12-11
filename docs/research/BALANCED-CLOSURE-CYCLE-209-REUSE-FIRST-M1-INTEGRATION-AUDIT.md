@@ -37,7 +37,9 @@ The implemented pieces are not yet an end-to-end M1 demonstration. In particular
 
 The mechanical module is a deterministic calculation layer. It does not mutate organism state. It yields a `LocalizedMechanicalDamageDeficit` containing structure kind, material reference, region, excess stress, requested deficit and bounded deficit.
 
-The existing transformation system can express and commit the corresponding regional material change. The missing code is a narrow adapter/orchestrator that:
+The ordinary transformation/transaction machinery is already proven with a synthetic damage fixture in PR #106. That test manually constructs the typed proposal and verifies multiple regional PG material removals, matching waste outputs to the aqueous environment, one local condition transition, transaction evidence matching, stale-snapshot and overdraw rejection, successful atomic publication, and replay protection. Therefore the transaction pipeline itself does not need to be rebuilt or re-proven. What is not yet demonstrated is the automatic connection from the real mechanics calculation result to that proposal.
+
+The remaining code is a narrow adapter/orchestrator that:
 
 1. resolves the actual founder structure, region, local available material and exact profile declarations;
 2. evaluates the transverse-bending event for each declared load-bearing structure independently;
@@ -46,7 +48,7 @@ The existing transformation system can express and commit the corresponding regi
 5. accounts for shed material through an explicit supported waste destination (or rejects until that destination is defined);
 6. constructs the normal operation request, execution evidence and AUD-089 transaction;
 7. calls the existing `SimulationState::commit_transformation` path; and
-8. verifies that a failed or stale commit publishes neither material nor condition changes.
+8. adds an integration test proving the actual mechanical result drives the already-tested proposal/commit path without duplicating or changing the accounting rules.
 
 No new damage ledger, state owner or commit coordinator is warranted.
 
@@ -86,10 +88,11 @@ The authoritative tldraw planning board was located, but its editor was not avai
 
 1. Complete the branch/PR ancestry reconciliation without merging without owner approval.
 2. Add the narrow mechanical-proposal-to-ordinary-transformation adapter and tests using synthetic fixtures only.
-3. Exercise the existing AUD-089 path end-to-end: below-threshold no-op, overload, exact regional debit, waste disposition, condition transition, stale snapshot and late commit failure.
-4. Wire that operation to a real production M1 founder only after the founder initializer and evidence-backed inputs exist.
-5. Connect transaction-derived repair demand to finite D6/D7 operations and D8 coordination.
-6. Implement the renderer snapshot/event bridge against the same engine-owned state.
-7. Qualify finite-resource viability and renderer reconciliation.
+3. Add the missing mechanics-to-proposal adapter and one integration test that feeds its output into the already-tested synthetic AUD-089 regional-damage path.
+4. Retain the existing PR #106 tests as the transaction acceptance baseline; do not duplicate them in a new subsystem.
+5. Wire that operation to a real production M1 founder only after the founder initializer and evidence-backed inputs exist.
+6. Connect transaction-derived repair demand to finite D6/D7 operations and D8 coordination.
+7. Implement the renderer snapshot/event bridge against the same engine-owned state.
+8. Qualify finite-resource viability and renderer reconciliation.
 
 **M1 remains NOT DEMONSTRATED.** No new biological quantities, mechanical constants or production inventories were selected in this audit.
