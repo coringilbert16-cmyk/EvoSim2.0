@@ -1776,3 +1776,67 @@ mod structure_architecture_tests {
         );
     }
 }
+
+
+#[cfg(test)]
+mod bending_section_geometry_tests {
+    use super::*;
+    use crate::{identity::MaterialDefinitionId, material::FailureStrengthEvidenceClass, quantity::BendingSectionModulusCubicMetre};
+
+    fn geometry(region: &str) -> ProfileBendingSectionGeometry {
+        ProfileBendingSectionGeometry::new(
+            StructureKind::PeptidoglycanSacculus,
+            MaterialDefinitionReference::new(MaterialDefinitionId::new("material:pg").unwrap(), 1).unwrap(),
+            region,
+            BendingSectionModulusCubicMetre::new(2.0e-21).unwrap(),
+            FailureStrengthEvidenceClass::Inferred,
+            vec!["doi:10.example/analogue".to_owned()],
+            "hydrated sacculus in a rod-shaped bacterial analogue",
+            "derive section modulus from measured shell dimensions and capsule geometry",
+            vec!["analogue dimensions transferred with stated uncertainty".to_owned()],
+            Some((
+                BendingSectionModulusCubicMetre::new(1.0e-21).unwrap(),
+                BendingSectionModulusCubicMetre::new(3.0e-21).unwrap(),
+            )),
+        ).unwrap()
+    }
+
+    #[test]
+    fn profile_retains_evidence_backed_bending_geometry_per_region() {
+        let profile_id = ProfileId::new("profile:m1-bending-geometry").unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_bending_section_geometries(vec![geometry("wall-midpoint")]).unwrap();
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-bending-geometry").unwrap(), vec![profile],
+        ).unwrap();
+        let resolved = catalog.resolve_profile(&profile_id, 1).unwrap();
+        let selected = &resolved.bending_section_geometries()[0];
+        assert_eq!(selected.region_id(), "wall-midpoint");
+        assert_eq!(selected.section_modulus().value(), 2.0e-21);
+        assert_eq!(selected.evidence_class(), FailureStrengthEvidenceClass::Inferred);
+        assert_eq!(selected.uncertainty().unwrap().0.value(), 1.0e-21);
+    }
+
+    #[test]
+    fn profile_rejects_duplicate_region_geometry_and_unbounded_evidence_gaps() {
+        let profile_id = ProfileId::new("profile:m1-bending-geometry-duplicate").unwrap();
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_bending_section_geometries(vec![geometry("wall-midpoint"), geometry("wall-midpoint")]),
+            Err(ProfileCatalogError::DuplicateBendingSectionGeometry { .. })
+        ));
+        assert_eq!(
+            ProfileBendingSectionGeometry::new(
+                StructureKind::InternalAssembly,
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:mreb").unwrap(), 1).unwrap(),
+                "scaffold-midpoint",
+                BendingSectionModulusCubicMetre::new(2.0e-21).unwrap(),
+                FailureStrengthEvidenceClass::Estimated,
+                vec!["source:test".to_owned()],
+                "test context", "test derivation", vec!["test assumption".to_owned()],
+                Some((BendingSectionModulusCubicMetre::new(3.0e-21).unwrap(), BendingSectionModulusCubicMetre::new(4.0e-21).unwrap())),
+            ).unwrap_err(),
+            ProfileCatalogError::InvalidBendingSectionGeometryUncertainty,
+        );
+    }
+}
