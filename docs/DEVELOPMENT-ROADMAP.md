@@ -2240,3 +2240,29 @@ PG wall thickness/coverage/areal density/cross-link organization; internal-struc
 No general-purpose mechanics engine, fluid dynamics, collision physics, finite-element analysis, molecular mesh, multiple damage mechanisms, generic health score, parallel damage ledger, mutation execution, population evolution, generalized turnover or new repair subsystem. Preserve the 721-patch one-layer M1 world, 100 µm depth, 1.0 nL per patch, overlapping 2D footprints and explicit exclusion of aqueous displacement.
 
 **M1 status remains NOT DEMONSTRATED.** Mechanical test completion is one qualification slice, not M1 completion. The full M1 exit criteria and existing D6/D7/D8, finite-source, renderer and finite-horizon viability gates remain controlling.
+
+
+## M1 mechanical structural response — Gate 0 audit checkpoint (2026-12-11)
+
+**Current integration head:** `74c0f6569b1cd283b7154d8dba73b679e8ae334b`. See [the mechanical structural response plan](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md) and [Issue #96](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/96).
+
+**Founder audit result — internal structure is not yet implemented or specified:**
+
+- `StructureKind::InternalAssembly` is only a generic enum option; no M1 founder instance is created.
+- `M1BaselineRequirements` requires one cytoplasmic membrane and one PG sacculus only. It has no internal-assembly requirement.
+- `ProfileDefinition` does not declare structural assemblies or their functions/constituents.
+- The inspected founder module provides seed-envelope validation and non-publishing assessment, not a production M1 founder initializer that constructs a defined internal assembly.
+- Consequently, the internal system's essential function, constituents, material owner, geometry and organization remain unresolved. Do not add an empty or invented `InternalAssembly` merely to satisfy the mechanical checklist.
+
+**Gate 0 checklist update:**
+
+- [x] Audit the M1 founder structure requirements and generic structure representation.
+- [x] Verify whether `InternalAssembly` is instantiated: **no**.
+- [x] Verify whether the M1 production profile declares its function/constituents: **no**.
+- [ ] Reconcile PR #95 against current integration head and review exact branch head; PR remains open/draft/unmerged.
+- [ ] Complete remaining Issue #94 geometry/aggregate/snapshot acceptance.
+- [ ] Obtain an approved functional definition for the internal structural system before specifying its material or geometry.
+
+**Branch reconciliation:** PR #95 is 20 commits ahead / 6 behind; PR #93 is 5 ahead / 6 behind. The six integration-only commits since their common base are documentation-only. This reduces likely source conflict but does not replace exact-head review or authorize merging either PR.
+
+**Next step:** resolve the internal structure's essential function first (internal shape support, load distribution/coupling to the wall, or another explicit role). Then select only evidence-supported constituents and coarse geometry needed for that function. No strength values, wall thickness, internal dimensions or damage calibration are approved. M1 remains **NOT DEMONSTRATED**.
