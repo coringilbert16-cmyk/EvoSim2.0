@@ -107,6 +107,8 @@ define_si_quantity!(TemperatureKelvin, "K");
 define_si_quantity!(PressurePascal, "Pa");
 // Mechanical stress/failure strength. Kept distinct from pressure despite sharing SI units.
 define_si_quantity!(StressPascal, "Pa");
+// Geometric section modulus used to derive bending stress from bending moment.
+define_si_quantity!(BendingSectionModulusCubicMetre, "m^3");
 
 /// Mass density is a material/phase property, not mass concentration. The
 /// density basis and reference conditions belong to the versioned material
