@@ -2393,7 +2393,8 @@ M1 remains **NOT DEMONSTRATED**.
 - [x] Exact structure-region material debit is paired with an equal aqueous environmental waste output and an explicit regional condition transition.
 - [x] Zero deficit is a no-op; internal assemblies without regional material allocations and degraded/nonfunctional prior conditions fail closed.
 - [x] Adapter selects exactly one required consumed AssembledStructure input and one required aqueous Waste output matching material ID/version and quantity basis from the supplied definition; missing/ambiguous ports are rejected.
-- [ ] Add the profile-owned M1 regional-damage definition and exercise the adapter through the full run-pinned `SimulationState::commit_transformation` wrapper.
-- [x] Exact-head CI passed on commit `11483a7d90949bde2d842752d4b58a177fb215d5`: Rust formatting, Clippy with warnings denied, full workspace tests, and GUI typecheck/build.
+- [ ] Add the production M1 profile-owned regional-damage definition; the current run-pinned definition is a synthetic integration fixture.
+- [x] Drive a synthetic bending event through stress derivation, failure assessment, bounded deficit, adapter and run-pinned `SimulationState::commit_transformation`; verify regional material reduction, Damaged/Impaired condition and aqueous waste credit.
+- [x] Exact-head CI passed on commit `a674ad0bece268d59f1fc66ff3c3e1e3419600c4`: Rust formatting, Clippy with warnings denied, full workspace tests, and GUI typecheck/build.
 
-PR #117 is open for review and M1 remains **NOT DEMONSTRATED**.
+The synthetic damage-to-commit integration gate is complete. Production damage calibration, founder initialization, D6 → D7 → D8 repair and renderer proof remain open; M1 remains **NOT DEMONSTRATED**.
