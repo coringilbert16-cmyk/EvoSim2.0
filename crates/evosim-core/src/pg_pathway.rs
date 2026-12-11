@@ -309,13 +309,13 @@ mod tests {
         assert_eq!(definitions[3].outputs().iter().find(|p| p.id() == "s-thdpa").unwrap().material().material_id().as_str(),
             "material:chebi-16845-s-tetrahydrodipicolinate");
         assert!(definitions[1].inputs().iter().any(|p| p.material().material_id().as_str() == "material:chebi-57783-nadph"));
-        assert!(definitions[3].inputs().iter().any(|p| p.material().id().as_str() == "material:chebi-57783-nadph"));
+        assert!(definitions[3].inputs().iter().any(|p| p.material().material_id().as_str() == "material:chebi-57783-nadph"));
     }
 
     #[test]
     fn profile_pins_full_mdp_succinylase_precursor_chain_and_seven_handoffs() {
         let profile = ProfileId::new("profile:mdap-precursor-test").unwrap();
-        let profile = with_mdp_succinylase_precursor_pathway(
+        let profile = with_meso_dap_succinylase_precursor_pathway(
             ProfileDefinition::new(profile, 1, Vec::new()).unwrap(),
         ).unwrap();
         assert_eq!(profile.required_transformations().len(), 8);
