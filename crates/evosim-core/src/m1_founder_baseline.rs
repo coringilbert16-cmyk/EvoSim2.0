@@ -53,6 +53,9 @@ fn count_entry(id: &str, count: u64) -> Result<MaterialInventoryEntry, MaterialD
 
 #[derive(Debug)]
 pub enum M1FounderBaselineBuildError {
+    PgCarrierUnresolved,
+    PgCarrierAbsent,
+    PgCarrierNotPositive,
     Material(MaterialDefinitionError),
     Structure(StructureStateError),
     Geometry(BodyGeometryError),
@@ -61,6 +64,9 @@ pub enum M1FounderBaselineBuildError {
 impl std::fmt::Display for M1FounderBaselineBuildError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::PgCarrierUnresolved => f.write_str("M1 founder requires an explicitly quantified PG carrier pool"),
+            Self::PgCarrierAbsent => f.write_str("M1 founder cannot start without a PG carrier pool"),
+            Self::PgCarrierNotPositive => f.write_str("M1 founder PG carrier pool must have positive total stock"),
             Self::Material(error) => write!(f, "founder baseline material construction failed: {error}"),
             Self::Structure(error) => write!(f, "founder baseline structure construction failed: {error}"),
             Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error:?}"),
@@ -83,8 +89,31 @@ impl From<BodyGeometryError> for M1FounderBaselineBuildError {
 /// Build the finite T0 membrane, PG sacculus and MreB-like cortical assembly
 /// using the existing structure/material owner model. No resource or acquired
 /// stock is created; each quantity has exactly one structural owner.
+/// The carrier state is explicit and must be supplied by the founder initializer.
+pub fn build_m1_founder_structures_with_pg_carrier(
+    materials: &OrganismMaterialState,
+    pg_carrier: PeptidoglycanCarrierContents,
+) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
+    match &pg_carrier {
+        PeptidoglycanCarrierContents::Present(carrier) if carrier.has_positive_total() => {}
+        PeptidoglycanCarrierContents::Present(_) => return Err(M1FounderBaselineBuildError::PgCarrierNotPositive),
+        PeptidoglycanCarrierContents::ExplicitlyAbsent => return Err(M1FounderBaselineBuildError::PgCarrierAbsent),
+        PeptidoglycanCarrierContents::Unresolved => return Err(M1FounderBaselineBuildError::PgCarrierUnresolved),
+    }
+    build_m1_founder_structures_inner(materials, pg_carrier)
+}
+
+/// Provisional structural-only builder. Retains an unresolved carrier and
+/// therefore cannot by itself produce a publishable M1 founder.
 pub fn build_m1_founder_structures(
     materials: &OrganismMaterialState,
+) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
+    build_m1_founder_structures_inner(materials, PeptidoglycanCarrierContents::Unresolved)
+}
+
+fn build_m1_founder_structures_inner(
+    materials: &OrganismMaterialState,
+    pg_carrier: PeptidoglycanCarrierContents,
 ) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
     let membrane_entries = membrane_material_entries()?;
     let membrane = StructureState::new(
@@ -133,7 +162,7 @@ pub fn build_m1_founder_structures(
 
     Ok(OrganismStructureState::new(
         OrganismStructureContents::Present(vec![membrane, pg, mreb]),
-        PeptidoglycanCarrierContents::Unresolved,
+        pg_carrier,
         materials,
     )?)
 }
