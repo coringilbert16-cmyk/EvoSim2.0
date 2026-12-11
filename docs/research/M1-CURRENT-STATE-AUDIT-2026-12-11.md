@@ -147,3 +147,8 @@ The approved next workstream has begun. Code changes are on the same implementat
 - The authoritative tldraw board could not be edited because its live view remained in loading state. Board synchronization remains outstanding.
 
 The immediate next implementation target is now to populate the non-FM06 capability inputs from existing approved contracts and evidence, then supply the real founder T0 material/genome/ATP/provenance inputs. In parallel, build the narrowest browser bridge against renderer projection v2; do not create a second simulation engine.
+
+
+### Profile factory input generalization — 2026-12-11
+
+The first profile-factory draft required transport capability definitions for all eleven non-FM06 classes. That was too restrictive because some non-FM06 functions may be catalytic. The factory has been corrected: `M1FounderProfileInputs` accepts both transport and catalytic capability definitions, plus the exact transformation definitions and dependency handoffs required by any supplied catalytic capabilities. It verifies execution-ready evidence and requires every supplied non-FM06 transformation as part of the profile. FM06 remains owned by the curated PG precursor pathway. This avoids assuming that every non-FM06 machinery class is a transporter.
