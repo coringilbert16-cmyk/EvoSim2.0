@@ -1,0 +1,84 @@
+# M1 founder production capability reuse audit — 2026-12-11
+
+## Scope and decision
+
+This audit follows the strict founder initializer and canonical profile factory at PR #119 head `c9bd7bb1ea537c37ff67b079d1146cd81ede7778`.
+
+The correct next step is to reuse the existing runtime and transaction machinery, but not to mistake test fixtures, material identities, source-matching helpers, or metadata contracts for production biological capabilities.
+
+**Result:** the repository has useful reusable execution infrastructure and several domain-specific contracts. It does not yet contain a production-ready set of non-FM06 M1 capability definitions that can close the founder profile. No placeholder capabilities should be added just to satisfy the profile factory.
+
+## Evidence classification
+
+| Existing component | What is genuinely present | What it does not establish |
+|---|---|---|
+| D1 glucose acquisition in `lib.rs` runtime API | A specialized acquisition commit path validates the run-pinned profile, capability, material and transformation definitions, then stages and atomically commits the shared transformation. | A production M1 glucose capability definition, accepted response law, production transformation definition, transporter instance or calibrated uptake rate. |
+| `d1_integration_tests.rs` | End-to-end public `SimulationState` tests compose constructors and exercise the real atomic commit boundary. | Production biological evidence: fixture provenance explicitly identifies the examples as test-only. |
+| Shared transformation/transaction engine | Reusable owner-aware material transfer, evaluation, candidate staging and atomic commit infrastructure. | Any particular biological route, enzyme abundance, kinetic law, or source stock. |
+| `d4_source.rs` | Exact-material aqueous source matching, finite-stock cap and acquisition authorization. Concentration-to-moles conversion is explicit and requires supplied concentration and phase volume. | Uptake capability, free fraction/activity, transporter compatibility, energy coupling, or an inventory debit/credit by itself. |
+| `d3.rs` | A fail-closed proton-coupled lactate-export contract and snapshot-bound gradient/reserve accounting. | A selected transporter identity, proton:lactate ratio, gradient value, response law or actual D3 flux unless the profile supplies execution-ready evidence. |
+| `m1_catalog.rs` | Exact material identities for glucose, ATP, amino-acid/PG precursor chemistry, cofactors and several coarse-grained structural tokens. | Finite stock, accessibility, transporter capability, route activity, or a complete PG lifecycle catalog. |
+| `pg_pathway.rs` / FM06 | Eleven catalytic capability identities and twelve balanced precursor transformations assembled into the profile. | Full UDP-MurNAc-pentapeptide production, lipid I/II, polymerization, crosslinking, remodeling, calibrated flux or repair. |
+| `catalytic_kinetics.rs` | Evidence structures for turnover, substrate affinity, mechanism and assay conditions. | An executable mechanism-specific rate evaluator; the module explicitly says it does not calculate flux. |
+| `execution.rs` | Process and attempt lifecycle records, including D8 maintenance modes. | Scheduling, state mutation, biological process plans or successful operation commits. |
+
+## Machinery-class disposition
+
+The canonical profile requires FM01–FM11 and FM13. FM06 is supplied by the curated PG precursor pathway. The remaining classes must be supplied as execution-ready transport and/or catalytic definitions.
+
+| Class | Reusable code/evidence found | Production closure status | Exact remaining gap |
+|---|---|---|---|
+| FM01 Boundary/passive exchange | Shared transfer/transaction machinery; D1 acquisition adapter | **Open** | Profile-pinned membrane permeability/selectivity response law and accepted substrate set; no complete M1 FM01 definition. |
+| FM02 Glucose acquisition | D1 specialized atomic acquisition path; D1 test exercises it | **Partial infrastructure only** | Production capability definition, response-law evidence, transformation in the pinned profile, realizer and instance. The integration test's definition/provenance is not production evidence. |
+| FM03 Homolactic carbon/ATP | Glucose material identity, glucokinase chemistry and shared transformation evaluator | **Open** | A complete homolactic route with balanced pyruvate-to-lactate chemistry, ATP yield, cofactors, transformations, capability definitions and evidence-backed kinetics. Existing oxPPP is not this ATP-generating route. |
+| FM04 Lactate disposition | D3 proton-coupled export contract and gradient-energy reserve | **Open** | Exact transporter, proton:lactate stoichiometry, favourable gradient evidence, response law, compatible materials and an executable/committed export path. |
+| FM05 Defined-source acquisition | D4 finite aqueous source matching and existing acquisition/transaction contracts; D4/D5 integration coverage | **Partial infrastructure only** | Production source-specific transporter definitions and profile-pinned capability/response laws, with finite source inventory and atomic acquisition bindings. Test fixtures do not close it. |
+| FM06 Constituent processing | Curated PG precursor pathway | **Partial production definition** | The precursor portion exists; complete cell-wall synthesis/lifecycle and calibrated runtime flux remain absent. |
+| FM07 Amino-acid supply | DAP/common-spine chemistry and source identities; D4 source matching | **Open** | A complete production route from defined sources to required amino-acid pools, with source/transport, catalytic definitions, cofactors, kinetics and instances. |
+| FM08 PG lifecycle | PG precursor transformations, structural PG inventory and regional repair machinery | **Open** | Full precursor-to-polymer route, lipid carrier cycle, polymerization/crosslinking, remodeling, damage recognition and executable repair closure. |
+| FM09 Membrane-lipid renewal | PE/PG/cardiolipin family identities and finite membrane structural baseline | **Open** | Production synthesis/acquisition and turnover route definitions, capability instances, precursor/cofactor requirements and flux evidence. |
+| FM10 Nucleotide/cofactor supply | ATP/ADP, NAD(P), phosphate and cofactor material identities | **Open** | Production source and synthesis/recycling pathways, transport, catalytic capabilities, pool targets and executable bindings. |
+| FM11 Information expression/machinery renewal | Genome/profile identity binding and process-execution metadata | **Open** | Actual information-expression machinery, transcription/translation and component renewal routes, capability instances, material/cofactor demands and execution. |
+| FM13 Maintenance coordination | D8 maintenance mode and process/attempt metadata | **Open** | A genome/profile-derived maintenance plan and executable coordination/trigger logic that commits real material/energy/structure changes. |
+
+## What should be built next
+
+### 1. Close the D1/FM02 vertical slice using production evidence
+
+This is the best first implementation target because the runtime already has a specialized D1 commit boundary. The next code change should not recreate acquisition or transaction logic. It should add the exact M1 production capability and transformation definitions only after their substrate and response-law evidence is pinned, then construct a realizer/instance and test a finite environmental glucose debit against organism R6 credit through the existing atomic path.
+
+The existing D1 integration fixture is a regression template for the runtime boundary, not a source of production parameter values.
+
+### 2. Treat D2/FM03 as a separate biochemical decision
+
+Do not relabel the existing glucokinase or oxPPP chemistry as homolactic fermentation. The M1 ATP-producing route must be explicitly balanced and must identify its ATP/ADP, phosphate, redox/cofactor and product accounting. Its reaction extent must be bounded by finite substrate, enzyme evidence and the applicable energy/material owners.
+
+### 3. Reuse D4/D5 for FM05/FM07
+
+Keep the current aqueous stock matching and atomic transfer owners. Add source-specific production definitions and finite stock evidence. The D4 helper is a read-only match/authorization gate; it must be followed by the existing atomic debit/credit transaction. Do not create a second source inventory.
+
+### 4. Keep D3 closed until its evidence is real
+
+The proton-coupled export contract correctly refuses to infer transporter identity, stoichiometry, gradient or kinetics. Do not fill these fields with generic values to make lactate disappear. D3 needs an exact selected route and profile/snapshot-scoped evidence.
+
+## Founder blockers unchanged
+
+This capability audit does not resolve:
+- positive, evidence-derived startup ATP and a viable first-operation energy budget;
+- exact finite acquired-stock identity/composition/amount and source provenance;
+- a reference genome/version and distinct R10 nucleic-acid carrier material;
+- exact realizer and capability-instance set for the selected profile;
+- source-provenance/bootstrap assessment and publication into the active world;
+- rendering the published founder footprint/body/structures from the authoritative projection.
+
+The structural baseline is not the present blocker. The profile/capability closure and T0 resource/information inputs are.
+
+## Guardrails
+
+- A material catalog entry is an identity, not stock or a pathway.
+- A class declaration is not an execution-ready capability.
+- A capability definition is not an expressed/functional organism instance.
+- A transformation definition is not proof of available substrate, rate, flux or successful commit.
+- A test fixture is not production biological evidence.
+- A successful clock step is not a biological process.
+- M1 remains **NOT DEMONSTRATED** until the founder is initialized, published, visible in the renderer, and the agreed biological operations execute and reconcile.
