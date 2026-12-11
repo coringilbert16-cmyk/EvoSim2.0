@@ -36,12 +36,13 @@ pub struct M1FounderProfileInputs {
     pub transformation_dependencies: Vec<TransformationDependency>,
     /// Exact profile-scoped MreB reference. Its unresolved scaffold fields remain unresolved;
     /// this binding does not assign scaffold abundance or mechanical strength.
-    pub mreb_profile_binding: MrebProfileBinding,
+    pub mreb_profile_binding: Option<MrebProfileBinding>,
 }
 
 #[derive(Debug)]
 pub enum M1FounderProfileBuildError {
     MissingMachineryCapability(FunctionalMachineryClass),
+    MissingMrebProfileBinding,
     UnexpectedFm06Capability(CapabilityId),
     CapabilityEvidenceNotExecutionReady(CapabilityId),
     CatalyticEvidenceNotExecutionReady(CapabilityId),
@@ -51,6 +52,7 @@ pub enum M1FounderProfileBuildError {
 impl std::fmt::Display for M1FounderProfileBuildError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::MissingMrebProfileBinding => f.write_str("M1 profile requires an exact profile-scoped MreB evidence binding"),
             Self::MissingMachineryCapability(class) =>
                 write!(f, "M1 profile requires an evidence-backed capability for {class:?}"),
             Self::UnexpectedFm06Capability(id) =>
@@ -84,6 +86,10 @@ pub fn build_m1_founder_profile_catalog(
     profile_version: u32,
     inputs: M1FounderProfileInputs,
 ) -> Result<ProfileCatalog, M1FounderProfileBuildError> {
+    if inputs.mreb_profile_binding.is_none() {
+        return Err(M1FounderProfileBuildError::MissingMrebProfileBinding);
+    }
+
     for capability in &inputs.transport_capabilities {
         if capability.machinery_class() == FunctionalMachineryClass::Fm06ConstituentProcessing {
             return Err(M1FounderProfileBuildError::UnexpectedFm06Capability(
@@ -167,7 +173,7 @@ pub fn build_m1_founder_profile_catalog(
         M1BaselineRequirements::required_machinery_classes().to_vec(),
     )?
     .with_structure_declarations(structures)?
-    .with_mreb_profile_binding(inputs.mreb_profile_binding)?
+    .with_mreb_profile_binding(inputs.mreb_profile_binding.expect("validated above"))?
     .with_transformations(inputs.transformations)?
     .with_required_transformations(transformation_requirements)?
     .with_required_transformation_dependencies(inputs.transformation_dependencies)?;
@@ -262,9 +268,9 @@ mod tests {
             1,
             M1FounderProfileInputs {
                 transport_capabilities,
-                mreb_profile_binding: MrebProfileBinding::new(
+                mreb_profile_binding: Some(MrebProfileBinding::new(
                     profile_id.clone(), 1, EcoliK12MrebProfileReference::slow_growth_founder_reference(),
-                ).unwrap(),
+                ).unwrap()),
                 ..M1FounderProfileInputs::default()
             },
         ).unwrap();
