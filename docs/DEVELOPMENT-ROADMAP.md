@@ -2192,7 +2192,7 @@ The target uses existing regional PG allocations and the shared Transformation E
 
 ### Approved architectural direction
 
-The cell wall and internal structural material are distinct load-bearing systems. Each requires its own constituents, supporting geometry, organization and independently derived mechanical resistance. Both resulting resistance values can change through mutation of heritable structural traits. They must respond independently to the same disturbance; no shared organism-wide strength or health scalar is permitted.
+The cell wall and internal structural material are distinct load-bearing systems. Each requires its own constituents, supporting geometry, organization and independently derived mechanical resistance. The founder's initial PG structural specification/resistance is uniform across its declared regions; damage may create later localized differences. Both resulting resistance values can change through mutation of heritable structural traits. They must respond independently to the same disturbance; no shared organism-wide strength or health scalar is permitted.
 
 This is an architectural/profile requirement, not approval of any numerical physical parameter. M1 does not implement mutation or reproduction; it must preserve the ability for future mutations to alter the two structural systems independently.
 
