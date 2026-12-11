@@ -89,3 +89,22 @@ The T0 rendering slice is a prerequisite for, not a substitute for, the complete
 - Fake wall thickness, membrane composition or scaffold geometry.
 - A static image or mockup presented as a real simulation.
 - Broad UI polish before the engine-backed T0 state is visible.
+
+
+
+## 9. Renderer projection v2 implementation — 2026-12-11
+
+The native Rust projection has been expanded in `crates/evosim-core/src/renderer_projection.rs` and its schema version is now 2.
+
+The DTO now exposes:
+- exact patch material ID/version/quantity/basis and explicit phase allocations when present;
+- profile-bound body geometry (shape, dimensions, approval status, derived volume and surface area);
+- each organism-owned structure's kind, architecture, condition, composition status, exact materials, surface regions and regional allocations;
+- PG carrier available/engaged/recovery partitions;
+- R1–R10 pool knowledge states and present exact material entries, ATP reserve, acquired material, product inventory and cytosolic solutes;
+- functional machinery realizers, typed capability instances, opaque genome identity/version/integrity/profile binding and lifecycle state;
+- existing committed transaction summaries.
+
+Material quantity values are decimal strings paired with explicit units/bases so large integer molecule counts are not rounded by a JavaScript number conversion. Missing phase partitions and unresolved/aggregate-only owner states remain explicitly distinct from empty inventories.
+
+CI run #48874533769 passed both Rust engine and GUI checks. The projection is still a read-only native Rust DTO. There is no WASM/browser or local API bridge, and the UI still uses PreviewClient. The next renderer task is to transport this exact DTO to the browser and render the actual world/founder; do not duplicate simulation state in TypeScript.
