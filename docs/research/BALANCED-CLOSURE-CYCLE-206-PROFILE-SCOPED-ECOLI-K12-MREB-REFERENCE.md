@@ -1,8 +1,8 @@
-# BCC206 — Profile-scoped E. coli K-12 MreB reference identity and abundance bounds
+# BCC206 — Profile-scoped E. coli K-12 MreB reference identity and abundance
 
 **Date:** 2026-12-11  
-**Status:** User-approved reference basis; molecular identity admitted to the M1 material catalog. Total cellular abundance is bounded from published evidence. Scaffold-incorporated fraction and finite T0 amount remain unresolved.  
-**Scope:** Establish an evidence-traceable reference for the MreB-like cortical network without turning one bacterial species into a universal biological assumption.
+**Status:** Slow-growth total cellular reference approved; scaffold-incorporated fraction remains explicitly unresolved.  
+**Scope:** Establish an evidence-traceable MreB reference for the current M1 founder without turning one bacterial species or one growth condition into a universal biological assumption.
 
 ## Approved reference basis
 
@@ -19,42 +19,51 @@ The admitted material identity is:
 
 The material catalog entry records identity only. It does not assign an inventory quantity, scaffold fraction, polymer mass, filament count, filament length, spatial arrangement, failure strength or mechanical load share.
 
-## Total cellular abundance evidence
+## Approved slow-growth T0 total-pool reference
 
-Published quantitative immunoblotting reports approximately:
+The founder's initial reference condition is **slow growth**. Use the published estimate of approximately **17,000 total MreB molecules per cell** from quantitative immunoblotting as the profile's reference total-cellular pool.
 
-- 17,000 MreB molecules per cell under slow-growth conditions;
-- 40,000 MreB molecules per cell under rapid-growth conditions.
+Source: [Kruse et al., 2003 — Dysfunctional MreB inhibits chromosome segregation in Escherichia coli](https://pmc.ncbi.nlm.nih.gov/articles/PMC204487/).
 
-Source: [Quantitative MreB abundance study, PMC204487](https://pmc.ncbi.nlm.nih.gov/articles/PMC204487/).
+At a molecular mass of 36,958 Da, this corresponds to approximately **1.04 femtograms of total cellular MreB protein per cell**:
 
-At 36,958 Da per molecule, those reported totals correspond approximately to 1.04–2.45 femtograms of **total cellular MreB protein per cell**. This conversion is a derived upper-bound reference for the total pool, not a scaffold mass assignment.
+`17,000 molecules × 36,958 Da ÷ Avogadro's constant ≈ 1.04 fg`
 
-## Critical distinction: total protein versus scaffold-incorporated protein
+This is the total protein pool, not the amount in the cortical scaffold. The source reports an approximate condition-specific abundance, not a universal invariant or a measured confidence interval. Preserve it as an evidence-backed reference estimate with its slow-growth context; do not present the rounded value as exact biological truth.
 
-The reported copy number is total cellular MreB. It does not establish what fraction is polymerized, membrane-associated, organized into the cortical network, or mechanically load-bearing at a given growth state. MreB filament organization and length are condition-dependent; see [the MreB organization study, PubMed 23783036](https://pubmed.ncbi.nlm.nih.gov/23783036/).
+The same study reports approximately 40,000 molecules/cell under rapid growth. That higher-growth observation remains comparative evidence and is not the selected T0 state. Do not average the two conditions.
 
-Therefore the implementation must keep these quantities separate:
+## Scaffold-incorporated fraction: evidence review and decision
 
-1. **Total cellular MreB pool:** evidence-bounded by the reported 17,000–40,000 copies/cell range, with growth condition recorded.
-2. **Scaffold-incorporated fraction:** unresolved; must be established separately from evidence or retained as an explicit uncertain profile parameter.
-3. **Non-scaffold MreB pool:** the remainder of total cellular MreB; it must not be silently counted as load-bearing structure.
-4. **Finite T0 inventory:** not yet selected. Catalog membership is not an inventory and does not seed any molecules into the founder.
+**No defensible numeric E. coli K-12 scaffold-incorporated fraction is established by the evidence reviewed for this profile. Keep the fraction unresolved.**
 
-Do not use the midpoint of the reported range as a default. Do not select slow- or rapid-growth abundance until the founder's initial growth-state assumption is explicit. If a later profile chooses one condition, it must preserve the source, context and uncertainty.
+Relevant evidence and limits:
+
+- E. coli MreB forms filaments and can form bundles in vitro; this establishes polymerization capability, not the fraction polymerized inside a living slow-growing K-12 founder. [Purification and Characterization of Escherichia coli MreB](https://pmc.ncbi.nlm.nih.gov/articles/PMC3561565/).
+- Live-cell work describes filamentous, membrane-proximal MreB alongside a substantial cytoplasmic monomer population. It does not supply a transferable, condition-matched percentage for the slow-growth T0 profile. [Lipid-linked cell wall precursors regulate membrane association of bacterial actin MreB](https://pmc.ncbi.nlm.nih.gov/articles/PMC4270829/).
+- A frequently cited result reporting at least 50% assembled MreB concerns *Bacillus subtilis* MreB expressed in a heterologous system. It is not an E. coli K-12 slow-growth measurement and must not be copied into this profile. [PLOS ONE study](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0027035).
+- MreB membrane association and filament organization vary with molecular and cellular conditions; membrane association must not be treated as synonymous with polymerization or mechanical load-bearing. [MreB membrane association study](https://pmc.ncbi.nlm.nih.gov/articles/PMC4270829/).
+
+Accordingly, the profile must retain three distinct concepts:
+
+1. **Total cellular MreB:** selected reference estimate of ~17,000 molecules/cell under slow-growth conditions (~1.04 fg total protein).
+2. **Scaffold-incorporated MreB:** unresolved quantity/fraction. Do not infer a percentage from another species, an in-vitro assay, membrane localization alone, or filament images.
+3. **Non-scaffold MreB:** total pool not assigned to the scaffold. Its amount is also unresolved until the scaffold fraction is evidenced; it must not be silently counted as load-bearing structure.
+
+A numeric scaffold amount, scaffold mass, filament count, or mechanical contribution cannot be derived until the fraction and its measurement context are established. The unresolved state is intentional and must fail closed for any calculation that requires scaffold mass or scaffold resistance.
 
 ## Modeling boundary
 
-The coarse architecture remains the approved discontinuous, membrane-proximal MreB-like cortical filament network, not a continuous ring or a single long helix. Metric filament geometry, polymerized fraction, organization, scaffold mass and independent mechanical resistance remain separate decisions. The architecture reference does not supply those missing values.
+The coarse architecture remains the approved discontinuous, membrane-proximal MreB-like cortical filament network, not a continuous ring or a single long helix. Metric filament geometry, polymerized fraction, membrane association, scaffold incorporation, scaffold mass and independent mechanical resistance remain separate concepts.
 
-The 347-aa / 36,958-Da protein identity is now admitted to the canonical M1 material catalog at definition version 1. This catalog admission does not change the existing 721-patch environment, introduce environmental MreB, enable uptake, or alter the finite-source budget.
+The current work selects only the slow-growth total-pool reference. It does **not** seed 17,000 molecules into a founder inventory, allocate any amount to the scaffold, add environmental MreB, enable uptake, or alter the existing 721-patch environment and finite-source budget. A finite T0 inventory and scaffold-owned share still require explicit profile implementation and accounting.
 
-## Next evidence/implementation gates
+## Implementation gates
 
-1. Identify a defensible growth-condition-specific total MreB abundance for the founder's T0 state.
-2. Find evidence for, or explicitly model uncertainty in, the scaffold-incorporated fraction.
-3. Only then derive a finite T0 total MreB pool and the scaffold-owned share without double-counting.
-4. Establish metric filament organization and connect it to independent scaffold resistance.
-5. Keep all resulting values profile-scoped, version-pinned and provenance-bearing.
+1. Record the slow-growth T0 context and ~17,000-molecule total-pool reference as a profile-scoped, provenance-bearing estimate.
+2. Represent scaffold incorporation as an explicit unresolved value, not a hidden default or numeric placeholder.
+3. Block derivation of scaffold mass, filament quantity and scaffold mechanical resistance while that value is unresolved.
+4. When suitable E. coli K-12, condition-matched evidence is available, replace the unresolved value with a sourced estimate and uncertainty; then derive scaffold and non-scaffold shares from the one total pool without duplicate inventory.
+5. Establish metric filament organization and connect it to independent scaffold resistance only after the relevant evidence and profile inputs exist.
 
 **M1 remains NOT DEMONSTRATED.**
