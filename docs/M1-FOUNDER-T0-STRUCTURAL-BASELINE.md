@@ -91,10 +91,11 @@ This pool closes the local positive-carrier requirement for founder construction
 | Cytoplasmic membrane | coarse-grained PE | 12,566,370 | lipid molecule-equivalents |
 | Cytoplasmic membrane | coarse-grained PG | 3,351,032 | lipid molecule-equivalents |
 | Cytoplasmic membrane | coarse-grained CL | 837,758 | lipid molecule-equivalents |
-| PG sacculus | coarse-grained PG repeat unit | 2,010,619 | disaccharide-peptide repeat-unit equivalents |\n| PG carrier | coarse-grained UndP/UndPP carrier | 150,000 | carrier molecule-equivalents; all available at T0 by initialization convention |
+| PG sacculus | coarse-grained PG repeat unit | 2,010,619 | disaccharide-peptide repeat-unit equivalents |
+| PG carrier | coarse-grained UndP/UndPP carrier | 150,000 | carrier molecule-equivalents; all available at T0 by initialization convention |
 | Internal assembly | E. coli K-12 MreB protein | 8,000 | protein molecules; model allocation |
 
-All five entries are preassembled biological founder material at T0, not abiotic environmental stock. The counts are finite and separately owned by their structure. Do not duplicate them in acquired-material or resource-pool inventories.
+All six entries are preassembled biological founder material at T0, not abiotic environmental stock. The counts are finite and separately owned by their structure. Do not duplicate them in acquired-material or resource-pool inventories.
 
 ## Strict founder initializer contract
 
