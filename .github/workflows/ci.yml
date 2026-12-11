@@ -64,13 +64,19 @@ jobs:
           set +e
           npm install > npm-install.log 2>&1
           install_status=$?
+          npx playwright install --with-deps chromium > playwright-install.log 2>&1
+          playwright_install_status=$?
           npm run build > npm-build.log 2>&1
           build_status=$?
+          npm run test:browser > npm-browser-test.log 2>&1
+          browser_status=$?
           {
             echo "npm install exit: $install_status"
+            echo "Playwright browser install exit: $playwright_install_status"
             echo "npm run build exit: $build_status"
+            echo "npm run test:browser exit: $browser_status"
           } > gui-check-summary.txt
-          if [ "$install_status" -ne 0 ] || [ "$build_status" -ne 0 ]; then
+          if [ "$install_status" -ne 0 ] || [ "$playwright_install_status" -ne 0 ] || [ "$build_status" -ne 0 ] || [ "$browser_status" -ne 0 ]; then
             exit 1
           fi
       - name: Upload GUI diagnostics
@@ -80,7 +86,10 @@ jobs:
           name: gui-ci-diagnostics-${{ github.run_id }}
           path: |
             web/npm-install.log
+            web/playwright-install.log
             web/npm-build.log
+            web/npm-browser-test.log
             web/gui-check-summary.txt
+            web/artifacts/m1-reference-world.png
           if-no-files-found: warn
           retention-days: 7
