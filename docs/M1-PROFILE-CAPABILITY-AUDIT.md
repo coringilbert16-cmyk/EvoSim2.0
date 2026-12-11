@@ -178,3 +178,8 @@ The former conclusion that a canonical profile factory should wait until catalyt
 The factory requires approved/derived substrate and response-law evidence on every supplied non-FM06 capability and fails closed on missing classes. It does not invent transport laws, substrate identities or realizer definitions. Tests prove the missing-class failure and complete profile assembly using explicitly test-only fixtures.
 
 **Remaining production work:** provide evidence-backed definitions for those eleven non-FM06 classes; instantiate all capability/realizer machinery on the founder; supply genome, finite T0 resources, ATP and provenance; and pass the run-level bootstrap assessment. This factory assembles the profile contract only. It does not demonstrate an initialized or viable founder.
+
+
+### Capability-type correction
+
+The profile factory input contract has been generalized to accept either transport or catalytic capability definitions for non-FM06 machinery classes, with exact caller-supplied transformation definitions and dependency handoffs for catalytic capabilities. This avoids the unsupported assumption that every non-FM06 class is a transport function. All supplied capability evidence must be execution-ready; the factory does not invent missing definitions or chemistry.
