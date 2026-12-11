@@ -2530,3 +2530,12 @@ A Node runtime smoke test instantiates the actual WASM binary and verifies all 7
 CI run [#48883822962](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48883822962) passed native Rust formatting/Clippy/tests, wasm32 release compilation, WASM runtime smoke test, TypeScript typecheck and Vite production build. Detailed implementation boundary and remaining limitations: [M1 browser/Rust WASM bridge audit](research/M1-BROWSER-RUST-WASM-BRIDGE-2026-12-11.md).
 
 **Acceptance boundary:** the Rust engine and browser data path are connected and runtime-tested, but the page has not yet been visually inspected in a real browser in this session. No founder exists in the browser projection. Biological/environmental processes are not executed by the clock bridge. M1 remains NOT DEMONSTRATED until a strict T0 founder is initialized, published into this finite world, and visibly rendered from the same authoritative snapshot.
+
+
+### Follow-up — real browser visual verification
+
+The first browser bridge entry above stated that the page had not yet been visually inspected. That limitation is now closed for the environment-only milestone. Added Playwright Chromium smoke coverage in CI. It loads the production Vite build, waits for all 721 SVG patches, confirms the UI reports 721 patches and zero founders, clicks Step and confirms the visible Rust tick advances 0→1, and checks for uncaught browser errors. The test captures a screenshot artifact.
+
+CI run [#48884443986](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48884443986) passed the complete pipeline, including the browser test. Screenshot artifact: [m1-reference-world.png](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48884443986/artifacts/16574180622). The screenshot has been inspected: the 721-patch field and three brighter configured stock clusters are visible, and the inspector correctly reports zero founder cells.
+
+This closes the visible finite-environment gate. It does **not** close M1: the founder has not been initialized, published into the world, or rendered.
