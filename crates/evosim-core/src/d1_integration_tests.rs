@@ -6,7 +6,8 @@
 use crate::{
     d3::{D3GradientEnergyReserve, D3ProtonCoupledExportContract, D3ProtonElectrochemicalGradientState, D3ProtonGradientDirection, D3ProtonLactateRatio},
     capability::{
-        CapabilityExpressionState, CapabilityInstanceState, evaluate_d1, CapabilityExpressionState, CapabilityRealizerDefinition,
+        CapabilityExpressionState, CapabilityInstanceState, evaluate_d1, CapabilityRealizerDefinition,
+        CatalyticCapabilityDefinition,
         CapabilitySubstrateReference, ChemicalActivityGradientState,
         CompartmentFreeSubstrateState, D1AcquisitionProposal, D1EvaluationContext,
         D1EvaluationStatus, EvidenceValue, PatchBoundExternalFreeSubstrate,
@@ -48,7 +49,7 @@ use crate::{
         ResourcePoolState, StructureComposition, StructureKind, StructureState,
         StructuralFunction, StructuralIntegrity, OrganismCytosolState, OrganismLifecycleState,
     },
-    profile::{ProfileCatalog, ProfileDefinition},
+    profile::{CapabilityRequirement, ProfileCatalog, ProfileDefinition, TransformationRequirement},
     resolution::{CompositionEvidence, MixedResolutionPool},
     quantity::{
         AmountOfSubstanceMol, AreaSquareMetre, EnergyJoule, LengthMetre, MassKg, MaterialQuantity,
@@ -1761,6 +1762,117 @@ fn shared_d1_proposal(fixture: &D1Fixture) -> TransformationProposal {
         Vec::new(),
         TransformationAtpEffect::neutral(),
     ).unwrap()
+}
+
+#[test]
+fn shared_engine_requires_and_accepts_a_catalytic_capability_instance() {
+    let fixture = fixture();
+    let profile_id = ProfileId::new(PROFILE).unwrap();
+    let mut definitions = crate::pg_pathway::glm_udp_glcnac_transformations(&profile_id);
+    let definition = definitions.remove(0);
+    let catalytic = crate::pg_pathway::m1_pg_catalytic_capabilities(&profile_id)
+        .into_iter().next().unwrap();
+    let capability_id = catalytic.capability_id().clone();
+    let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+        .with_catalytic_capabilities(vec![catalytic.clone()]).unwrap()
+        .with_required_capabilities(vec![
+            CapabilityRequirement::new(capability_id.clone(), catalytic.definition_version()).unwrap(),
+        ]).unwrap()
+        .with_required_machinery_classes(vec![FunctionalMachineryClass::Fm06ConstituentProcessing]).unwrap()
+        .with_transformations(vec![definition.clone()]).unwrap()
+        .with_required_transformations(vec![
+            TransformationRequirement::new(definition.id().clone(), definition.version()).unwrap(),
+        ]).unwrap();
+
+    let base = &fixture.state.runtime_state().organisms()[0];
+    let structures = base.structures();
+    let host = match structures.structures() {
+        OrganismStructureContents::Present(values) => values.first().unwrap().id().clone(),
+        OrganismStructureContents::Unresolved => panic!("fixture structures are resolved"),
+    };
+    let realizer = FunctionalRealizerState::new(
+        capability_id.clone(),
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+        host.clone(),
+        FunctionalRealizerCondition::Functional,
+        Vec::new(),
+    );
+    let expression = CapabilityExpressionState::new(
+        ParameterStatus::Approved,
+        Some(1.0),
+        provenance(&profile_id, "1", "test catalytic capability expression"),
+        &profile_id,
+    ).unwrap();
+    let instance = CapabilityInstanceState::new_catalytic(
+        &catalytic, host, expression,
+    ).unwrap();
+    let machinery_with_instance = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(vec![realizer.clone()]),
+        structures,
+    ).unwrap().with_capability_instances(vec![instance]).unwrap();
+    let organism_with_instance = OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        base.materials().clone(),
+        base.structures().clone(),
+        machinery_with_instance,
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap();
+
+    let machinery_without_instance = OrganismMachineryState::new(
+        FunctionalMachineryContents::Present(vec![realizer]),
+        structures,
+    ).unwrap().with_capability_instances(Vec::new()).unwrap();
+    let organism_without_instance = OrganismStateAggregate::new(
+        base.organism_id().clone(),
+        base.spatial_state().clone(),
+        base.materials().clone(),
+        base.structures().clone(),
+        machinery_without_instance,
+        base.information().clone(),
+        base.condition().clone(),
+    ).unwrap();
+
+    let snapshot = fixture.proposal.snapshot_id().clone();
+    let request = request(
+        "request:m1-catalytic-runtime",
+        definition.id().as_str(),
+        "fructose-6-phosphate",
+        "glucosamine-6-phosphate",
+    );
+    let proposal = TransformationProposal::new(
+        request.id().clone(),
+        definition.id().clone(),
+        definition.version(),
+        snapshot.clone(),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-18).unwrap()),
+        Vec::new(),
+        Vec::new(),
+        TransformationAtpEffect::neutral(),
+    ).unwrap();
+
+    let evaluate = |organism: &OrganismStateAggregate| {
+        let context = TransformationEvaluationContext::new(&profile_id, &snapshot, None)
+            .with_profile_definition(&profile)
+            .with_profile_version(1)
+            .with_organism(organism);
+        TransformationEngine::evaluate(
+            &definition, &request, &context,
+            TransformationRuleResult::proposed(proposal.clone()),
+        )
+    };
+    let accepted = evaluate(&organism_with_instance);
+    assert_ne!(
+        accepted.reason(),
+        Some(TransformationEvaluationReason::RequiredCapabilityNotInstantiated),
+        "the catalytic capability instance should satisfy the live machinery gate",
+    );
+    let missing = evaluate(&organism_without_instance);
+    assert_eq!(
+        missing.reason(),
+        Some(TransformationEvaluationReason::RequiredCapabilityNotInstantiated),
+    );
 }
 
 #[test]
