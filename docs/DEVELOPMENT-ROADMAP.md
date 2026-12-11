@@ -2460,3 +2460,21 @@ Audit record: [M1 current-state audit](research/M1-CURRENT-STATE-AUDIT-2026-12-1
 - [ ] Synchronize this checkpoint with the authoritative tldraw board; the live editor could not be inspected in this audit.
 
 **M1 remains NOT DEMONSTRATED.** Do not call the organism autonomous or near-complete until the reproducible engine-backed founder/environment run and finite-resource biological acceptance are achieved.
+
+
+
+## Implementation progress — canonical M1 profile and renderer projection v2 (2026-12-11)
+
+- [x] Add a fail-closed canonical M1 profile catalog factory in `crates/evosim-core/src/m1_profile.rs`. It composes the three approved founder structure architectures, all twelve M1 machinery class requirements, and the existing 11-enzyme/12-transformation FM06 PG precursor pathway.
+- [x] Require caller-supplied, exact-profile, approved/derived transport capability definitions for all eleven non-FM06 machinery classes. Reject missing classes, an FM06 transport definition that conflicts with the catalytic pathway, and unresolved/provisional transport evidence.
+- [x] Test fail-closed missing-class behavior and full profile assembly with test-only capability fixtures. Test fixtures are not production capability definitions.
+- [x] Expand authoritative Rust renderer projection to schema v2: exact patch material inventories and phases; body geometry; structure compositions, architecture, conditions and regional allocations; PG carrier; R1–R10 pools; ATP; acquired/product/cytosolic inventories; machinery realizers and capability instances; genome identity/integrity/profile binding; lifecycle state; transaction summaries.
+- [x] Preserve exact material counts and quantity bases using decimal-string quantities; retain unresolved/aggregate-only knowledge states explicitly.
+- [ ] Supply production, evidence-backed definitions for the eleven non-FM06 machinery classes. The canonical factory does not invent these.
+- [ ] Supply production founder T0 genome, machinery instances, finite ATP/acquired material stocks and complete provenance; successfully initialize and publish the founder into the actual world.
+- [ ] Resolve the provisional MreB scaffold allocation without treating whole-cell abundance as scaffold-incorporated stock.
+- [ ] Implement the browser/WASM/API bridge for projection v2 and replace PreviewClient in engine-backed mode. No visible authoritative founder exists yet.
+- [ ] Close finite environment/startup resources, executable catalytic flux, D6/D7/D8, and production mechanical calibration.
+- [ ] Synchronize the updated status with the authoritative tldraw board; its live editor remained unavailable during this work session.
+
+CI: #48874358912 and #48874533769 passed (Rust engine and GUI typecheck/build). The latest audited implementation branch remains PR #119, open/draft. **M1 remains NOT DEMONSTRATED.**
