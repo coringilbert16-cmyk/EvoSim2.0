@@ -5,19 +5,17 @@
 //! a general-purpose physics engine and does not mutate organism state.
 
 use crate::{
-    identity::{EventId, OperationRequestId, ProfileId, SnapshotId, TransformationDefinitionId},
-    material::{MechanicalFailureMode, MechanicalFailureStrengthProperty},
     environment::PatchMaterialPhase,
+    identity::{EventId, OperationRequestId, SnapshotId},
+    material::{MechanicalFailureMode, MechanicalFailureStrengthProperty},
     organism::{MaterialDefinitionReference, StructuralFunction, StructuralIntegrity, StructureKind},
     profile::ProfileMechanicalDamageYield,
-    quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, MaterialQuantityBasis, StressPascal},
+    quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, StressPascal},
     transformation::{
-        RegionalStructureMaterialChange, TransformationAccountingLocation, TransformationAccountingRule,
-        TransformationAtpEffect, TransformationDefinition, TransformationFunctionalCategory,
-        TransformationInputDisposition, TransformationInputEffect, TransformationInputPort,
-        TransformationKineticSpecification, TransformationOutputEffect, TransformationOutputKind,
-        TransformationOutputPort, TransformationProposal, TransformationProposalError,
-        TransformationRegionalStructureEffect, TransformationAtpSpecification,
+        RegionalStructureMaterialChange, TransformationAccountingLocation, TransformationAtpEffect,
+        TransformationDefinition, TransformationInputDisposition, TransformationInputEffect,
+        TransformationOutputEffect, TransformationOutputKind, TransformationProposal,
+        TransformationProposalError, TransformationRegionalStructureEffect,
     },
 };
 
@@ -382,6 +380,15 @@ pub fn build_regional_mechanical_damage_proposal(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{
+        identity::{ProfileId, TransformationDefinitionId},
+        quantity::MaterialQuantityBasis,
+        transformation::{
+            TransformationAccountingRule, TransformationAtpSpecification,
+            TransformationFunctionalCategory, TransformationInputPort,
+            TransformationKineticSpecification, TransformationOutputPort,
+        },
+    };
 
 
     fn damage_deficit(kind: StructureKind, quantity: MaterialQuantity) -> LocalizedMechanicalDamageDeficit {
