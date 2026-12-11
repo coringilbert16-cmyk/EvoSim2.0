@@ -15,13 +15,13 @@ use crate::{
         OrganismProductInventoryContents, OrganismStructureContents,
         PeptidoglycanCarrierContents, ResourcePoolContents, StructureComposition,
     },
-    quantity::MaterialQuantity,
+    quantity::{MaterialQuantity, MaterialQuantityInterval},
     SimulationSnapshot,
 };
 use serde::Serialize;
 
 /// Version of the renderer projection contract, independent of engine snapshot schema.
-pub const RENDERER_PROJECTION_SCHEMA_VERSION: u32 = 2;
+pub const RENDERER_PROJECTION_SCHEMA_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererProjection {
@@ -120,10 +120,33 @@ pub struct RendererRegionAllocation {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererQuantityInterval {
+    pub minimum: RendererMaterialQuantity,
+    pub maximum: RendererMaterialQuantity,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererMaterialInterval {
+    pub material_id: String,
+    pub material_version: u32,
+    pub quantity: RendererQuantityInterval,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererResourcePool {
     pub resource_type: String,
     pub contents_status: String,
+    /// Exact identified constituents. Mixed pools retain these entries.
     pub materials: Vec<RendererMaterial>,
+    /// Total or unresolved quantity when the engine exposes it without
+    /// converting between unlike quantity bases.
+    pub total_quantity: Option<RendererQuantityInterval>,
+    pub unresolved_remainder: Option<RendererQuantityInterval>,
+    /// Jointly bounded allocations are not point quantities and must not be
+    /// treated as independently spendable material.
+    pub bounded_allocations: Vec<RendererMaterialInterval>,
+    pub resolution_level: Option<String>,
+    pub composition_evidence: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -149,6 +172,18 @@ fn project_quantity(quantity: MaterialQuantity) -> RendererMaterialQuantity {
         MaterialQuantity::Count(value) => (value.to_string(), "count"),
     };
     RendererMaterialQuantity { value, basis: basis.to_owned() }
+}
+
+fn project_interval(interval: MaterialQuantityInterval) -> RendererQuantityInterval {
+    RendererQuantityInterval {
+        minimum: project_quantity(interval.minimum()),
+        maximum: project_quantity(interval.maximum()),
+    }
+}
+
+fn exact_interval(quantity: MaterialQuantity) -> RendererQuantityInterval {
+    project_interval(MaterialQuantityInterval::new(quantity, quantity)
+        .expect("one valid material quantity forms an exact interval"))
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -264,12 +299,46 @@ fn project_structure(structure: &crate::organism::StructureState) -> RendererStr
 }
 
 fn project_resource_pool(pool: &crate::organism::ResourcePoolState) -> RendererResourcePool {
+    let mut total_quantity = None;
+    let mut unresolved_remainder = None;
+    let mut bounded_allocations = Vec::new();
+    let mut resolution_level = None;
+    let mut composition_evidence = None;
     let (contents_status, materials) = match pool.contents() {
         ResourcePoolContents::Present(entries) =>
             ("present".to_owned(), entries.iter().map(project_material).collect()),
-        ResourcePoolContents::Adaptive(_) => ("adaptive".to_owned(), Vec::new()),
-        ResourcePoolContents::Mixed(_) => ("mixed".to_owned(), Vec::new()),
-        ResourcePoolContents::Bounded(_) => ("bounded".to_owned(), Vec::new()),
+        ResourcePoolContents::Adaptive(adaptive) => {
+            total_quantity = Some(exact_interval(adaptive.total_quantity()));
+            resolution_level = Some(format!("{:?}", adaptive.resolution()));
+            if let Some(information) = adaptive.information() {
+                unresolved_remainder = Some(project_interval(information.unresolved_remainder()));
+            }
+            composition_evidence = adaptive.composition()
+                .map(|composition| composition.evidence().source_reference().to_owned())
+                .or_else(|| adaptive.quantity_composition()
+                    .map(|composition| composition.evidence().source_reference().to_owned()));
+            ("adaptive".to_owned(), Vec::new())
+        }
+        ResourcePoolContents::Mixed(mixed) => {
+            total_quantity = mixed.total_quantity().ok().map(exact_interval);
+            unresolved_remainder = Some(exact_interval(mixed.unresolved_remainder()));
+            composition_evidence = Some(mixed.evidence().source_reference().to_owned());
+            ("mixed".to_owned(), mixed.identified().iter().map(project_material).collect())
+        }
+        ResourcePoolContents::Bounded(bounded) => {
+            total_quantity = Some(project_interval(bounded.source_total()));
+            unresolved_remainder = Some(project_interval(bounded.unresolved_remainder()));
+            bounded_allocations = bounded.allocations().iter().map(|allocation|
+                RendererMaterialInterval {
+                    material_id: allocation.material_id().as_str().to_owned(),
+                    material_version: allocation.material_version(),
+                    quantity: project_interval(allocation.quantity()),
+                }
+            ).collect();
+            resolution_level = Some(format!("{:?}", bounded.information().target_resolution()));
+            composition_evidence = Some(bounded.evidence().source_reference().to_owned());
+            ("bounded".to_owned(), Vec::new())
+        }
         ResourcePoolContents::ExplicitlyAbsent => ("explicitly_absent".to_owned(), Vec::new()),
         ResourcePoolContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
     };
@@ -277,6 +346,11 @@ fn project_resource_pool(pool: &crate::organism::ResourcePoolState) -> RendererR
         resource_type: format!("{:?}", pool.resource_type()),
         contents_status,
         materials,
+        total_quantity,
+        unresolved_remainder,
+        bounded_allocations,
+        resolution_level,
+        composition_evidence,
     }
 }
 
