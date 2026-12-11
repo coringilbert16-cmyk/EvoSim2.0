@@ -9,7 +9,7 @@ use crate::{
     founder::FounderSeedEnvelope,
     identity::CatalogVersionId,
     profile::ProfileCatalog,
-    material::{MaterialCatalog, MechanicalFailureMode},
+    material::MaterialCatalog,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
