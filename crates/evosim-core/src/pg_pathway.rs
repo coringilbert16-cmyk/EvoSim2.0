@@ -13,7 +13,7 @@ use crate::{
         TransformationAtpSpecification, TransformationDefinition,
         TransformationFunctionalCategory, TransformationInputDisposition,
         TransformationInputPort, TransformationKineticSpecification,
-        TransformationOutputKind, TransformationOutputPort,
+        TransformationOutputKind, TransformationOutputPort, RationalCoefficient,
     },
 };
 
@@ -147,6 +147,99 @@ pub fn dap_succinylase_transformations(profile: &ProfileId) -> Vec<Transformatio
     ]
 }
 
+
+/// The four-reaction LysC → Asd → DapA → DapB common spine selected for
+/// first-profile mDAP synthesis. ATP use is explicit at LysC; NADPH is a
+/// stoichiometric substrate at Asd and DapB. Mg2+ is retained at LysC.
+pub fn dap_common_spine_transformations(profile: &ProfileId) -> Vec<TransformationDefinition> {
+    let aspartate = "material:chebi-29991-l-aspartate";
+    let atp = "material:chebi-30616-atp";
+    let phosphoaspartate = "material:chebi-57535-4-phospho-l-aspartate";
+    let adp = "material:chebi-456216-adp";
+    let magnesium = "material:chebi-18420-magnesium-2-plus";
+    let nadph = "material:chebi-57783-nadph";
+    let proton = "material:chebi-15378-proton";
+    let asa = "material:chebi-537519-l-aspartate-4-semialdehyde";
+    let phosphate = "material:chebi-43474-phosphate";
+    let nadp = "material:chebi-58349-nadp-plus";
+    let pyruvate = "material:chebi-15361-pyruvate";
+    let htpa = "material:chebi-67139-htpa";
+    let water = "material:chebi-15377-water";
+    let thdpa = "material:chebi-16845-s-tetrahydrodipicolinate";
+    let atp_use = TransformationAtpSpecification::PerExtent {
+        consumed: RationalCoefficient::new(1, 1).expect("one ATP per extent"),
+        produced: RationalCoefficient::new(0, 1).expect("no ATP produced"),
+    };
+    let lysc = TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.pg.lysc_aspartate_kinase").unwrap(),
+        1, profile.clone(), TransformationFunctionalCategory::Synthesis,
+        "LysC: L-aspartate + ATP -> 4-phospho-L-aspartate + ADP; Mg2+ retained (Rhea 23776).",
+        vec![input("l-aspartate", aspartate), input("atp", atp), retained("magnesium-cofactor", magnesium)],
+        vec![output("4-phospho-l-aspartate", phosphoaspartate, TransformationOutputKind::Intermediate),
+             output("adp", adp, TransformationOutputKind::Coproduct)],
+        Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion, atp_use,
+    ).expect("static LysC definition");
+    vec![
+        lysc,
+        definition(profile, "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase",
+            "Asd: 4-phospho-L-aspartate + NADPH + H+ -> L-aspartate-4-semialdehyde + phosphate + NADP+.",
+            vec![input("4-phospho-l-aspartate", phosphoaspartate),
+                 input("nadph", nadph), input("proton", proton)],
+            vec![output("l-aspartate-4-semialdehyde", asa, TransformationOutputKind::Intermediate),
+                 output("phosphate", phosphate, TransformationOutputKind::Coproduct),
+                 output("nadp-plus", nadp, TransformationOutputKind::Coproduct)]),
+        definition(profile, "mvs.pg.dapa_dipicolinate_synthase",
+            "DapA profile convention: L-aspartate-4-semialdehyde + pyruvate -> HTPA + water + H+.",
+            vec![input("l-aspartate-4-semialdehyde", asa), input("pyruvate", pyruvate)],
+            vec![output("htpa", htpa, TransformationOutputKind::Intermediate),
+                 output("water", water, TransformationOutputKind::Coproduct),
+                 output("proton", proton, TransformationOutputKind::Coproduct)]),
+        definition(profile, "mvs.pg.dapb_htpa_reductase",
+            "DapB reductive direction: HTPA + NADPH + H+ -> S-THDPA + NADP+ + water (reverse of Rhea 35331).",
+            vec![input("htpa", htpa), input("nadph", nadph), input("proton", proton)],
+            vec![output("s-thdpa", thdpa, TransformationOutputKind::Intermediate),
+                 output("nadp-plus", nadp, TransformationOutputKind::Coproduct),
+                 output("water", water, TransformationOutputKind::Coproduct)]),
+    ]
+}
+
+/// Full selected mDAP precursor spine: LysC → Asd → DapA → DapB → DapD → DapC → DapE → DapF.
+pub fn mdap_succinylase_precursor_transformations(profile: &ProfileId) -> Vec<TransformationDefinition> {
+    let mut definitions = dap_common_spine_transformations(profile);
+    definitions.extend(dap_succinylase_transformations(profile));
+    definitions
+}
+
+/// Pin the eight-reaction mDAP precursor chain and all seven exact intermediate handoffs.
+pub fn with_mdp_succinylase_precursor_pathway(
+    profile: ProfileDefinition,
+) -> Result<ProfileDefinition, ProfileCatalogError> {
+    let profile_id = profile.id().clone();
+    let definitions = mdap_succinylase_precursor_transformations(&profile_id);
+    let requirements = definitions.iter()
+        .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
+        .collect();
+    let dependency = |producer: usize, output: &str, consumer: usize, input: &str| {
+        TransformationDependency::new(
+            definitions[producer].id().clone(), definitions[producer].version(), output,
+            definitions[consumer].id().clone(), definitions[consumer].version(), input,
+        ).expect("static mDAP precursor dependency")
+    };
+    let dependencies = vec![
+        dependency(0, "4-phospho-l-aspartate", 1, "4-phospho-l-aspartate"),
+        dependency(1, "l-aspartate-4-semialdehyde", 2, "l-aspartate-4-semialdehyde"),
+        dependency(2, "htpa", 3, "htpa"),
+        dependency(3, "s-thdpa", 4, "s-thdpa"),
+        dependency(4, "n-succinyl-keto-intermediate", 5, "n-succinyl-keto-intermediate"),
+        dependency(5, "n-succinyl-ll-dap", 6, "n-succinyl-ll-dap"),
+        dependency(6, "ll-dap", 7, "ll-dap"),
+    ];
+    profile.with_transformations(definitions)?
+        .with_required_transformations(requirements)?
+        .with_required_transformation_dependencies(dependencies)
+}
+
 /// Add exact required Glm definitions and all three intermediate handoffs.
 pub fn with_glm_udp_glcnac_pathway(profile: ProfileDefinition) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
@@ -197,6 +290,39 @@ pub fn with_dap_succinylase_pathway(profile: ProfileDefinition) -> Result<Profil
 mod tests {
     use super::*;
     use crate::{identity::CatalogVersionId, profile::ProfileCatalog};
+
+
+    #[test]
+    fn mdap_succinylase_common_spine_pins_atp_redox_and_all_eight_reactions() {
+        let profile = ProfileId::new("profile:mdap-precursor-test").unwrap();
+        let definitions = mdap_succinylase_precursor_transformations(&profile);
+        assert_eq!(definitions.len(), 8);
+        let lysc = &definitions[0];
+        assert_eq!(lysc.atp(), TransformationAtpSpecification::PerExtent {
+            consumed: RationalCoefficient::new(1, 1).unwrap(),
+            produced: RationalCoefficient::new(0, 1).unwrap(),
+        });
+        assert_eq!(lysc.inputs().iter().find(|p| p.id() == "magnesium-cofactor").unwrap().disposition(),
+            TransformationInputDisposition::Retained);
+        assert_eq!(definitions[3].outputs().iter().find(|p| p.id() == "s-thdpa").unwrap().material().id().as_str(),
+            "material:chebi-16845-s-tetrahydrodipicolinate");
+        assert!(definitions[1].inputs().iter().any(|p| p.material().id().as_str() == "material:chebi-57783-nadph"));
+        assert!(definitions[3].inputs().iter().any(|p| p.material().id().as_str() == "material:chebi-57783-nadph"));
+    }
+
+    #[test]
+    fn profile_pins_full_mdp_succinylase_precursor_chain_and_seven_handoffs() {
+        let profile = ProfileId::new("profile:mdap-precursor-test").unwrap();
+        let profile = with_mdp_succinylase_precursor_pathway(
+            ProfileDefinition::new(profile, 1, Vec::new()).unwrap(),
+        ).unwrap();
+        assert_eq!(profile.required_transformations().len(), 8);
+        assert_eq!(profile.required_transformation_dependencies().len(), 7);
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:mdap-precursor-test").unwrap(), vec![profile],
+        ).unwrap();
+        assert_eq!(catalog.profiles()[0].transformations().len(), 8);
+    }
 
     #[test]
     fn glm_definitions_include_every_reactant_and_coproduct() {
