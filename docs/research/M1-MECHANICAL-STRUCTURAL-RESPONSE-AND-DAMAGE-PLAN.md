@@ -518,9 +518,9 @@ Focused tests cover exact material/waste equality, regional identity and conditi
 
 ### Remaining acceptance gates
 
-1. Confirm the exact profile-pinned transformation definition exposes the stable adapter input/output port IDs with AssembledStructure input and aqueous Waste output.
-2. Add an end-to-end test starting from a real synthetic bending event and failure assessment, passing through the adapter, and committing via run-pinned `SimulationState::commit_transformation`.
-3. Run and pass exact-head Rust and GUI CI.
+1. Add the profile-owned M1 regional-damage transformation definition with the required consumed AssembledStructure input and aqueous Waste output. The adapter now resolves these ports from the exact supplied definition by material ID/version and quantity basis, rejecting missing or ambiguous matches; the run wrapper must still prove that the supplied definition is the exact pinned profile definition.
+2. Add an end-to-end test starting from a synthetic bending event and failure assessment, passing through the adapter, and committing via run-pinned `SimulationState::commit_transformation`.
+3. The adapter code passed exact-head Rust formatting, Clippy with warnings denied, the full workspace test suite, and GUI typecheck/build on commit `11483a7d90949bde2d842752d4b58a177fb215d5`.
 4. Only then consider the adapter complete; production M1 remains blocked on founder initialization and evidence-backed production inputs.
 
 M1 remains **NOT DEMONSTRATED**.
