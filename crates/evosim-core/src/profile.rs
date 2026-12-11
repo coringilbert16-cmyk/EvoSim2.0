@@ -18,6 +18,7 @@ use crate::{
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     transformation::TransformationDefinition,
     target_demand::{ProfileTargetDemandDeclaration, TargetDemandParameterKind, TargetDemandSlot, TargetDemandValue},
+    m1_catalog::mreb_reference::MrebProfileBinding,
 };
 
 /// One immutable, versioned organism profile and its configured capabilities.
@@ -42,6 +43,7 @@ pub struct ProfileDefinition {
     bending_section_geometries: Vec<ProfileBendingSectionGeometry>,
     bending_load_shares: Vec<ProfileBendingLoadShare>,
     mechanical_damage_yields: Vec<ProfileMechanicalDamageYield>,
+    mreb_profile_binding: Option<MrebProfileBinding>,
 }
 
 /// One profile-pinned coarse physical architecture for a structure kind.
@@ -482,7 +484,23 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new(), mechanical_damage_yields: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new(), mechanical_damage_yields: Vec::new(), mreb_profile_binding: None })
+    }
+
+    /// Attach the biological MreB reference to this exact immutable profile.
+    /// The binding must already name this profile ID and version; no fallback is allowed.
+    pub fn with_mreb_profile_binding(
+        mut self,
+        binding: MrebProfileBinding,
+    ) -> Result<Self, ProfileCatalogError> {
+        binding.resolve_exact(&self.id, self.version)
+            .map_err(|_| ProfileCatalogError::MrebProfileBindingMismatch)?;
+        self.mreb_profile_binding = Some(binding);
+        Ok(self)
+    }
+
+    pub fn mreb_profile_binding(&self) -> Option<&MrebProfileBinding> {
+        self.mreb_profile_binding.as_ref()
     }
 
     /// Declare the exact spatial architecture of each profile-owned structure kind.
@@ -1093,6 +1111,7 @@ pub struct ProfileCatalog {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileCatalogError {
     ZeroProfileVersion,
+    MrebProfileBindingMismatch,
     StructureArchitectureKindMismatch { structure_kind: StructureKind, architecture: StructureArchitecture },
     DuplicateStructureDeclaration(StructureKind),
     MechanicalStrengthForUnsupportedStructure(StructureKind),
@@ -1139,6 +1158,7 @@ impl std::fmt::Display for ProfileCatalogError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
+            Self::MrebProfileBindingMismatch => f.write_str("MreB reference binding must match the exact profile ID and version"),
             Self::StructureArchitectureKindMismatch { structure_kind, architecture } => write!(f, "profile architecture {architecture:?} is incompatible with structure kind {structure_kind:?}"),
             Self::DuplicateStructureDeclaration(kind) => write!(f, "profile declares more than one physical architecture for structure kind {kind:?}"),
             Self::MechanicalStrengthForUnsupportedStructure(kind) => write!(f, "mechanical failure strength cannot be assigned to non-load-bearing structure kind {kind:?}"),
