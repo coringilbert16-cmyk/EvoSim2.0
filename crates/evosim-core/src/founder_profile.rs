@@ -123,7 +123,14 @@ pub fn validate_required_capability_material_references(
                     candidate.id() == reaction.transformation_id()
                         && candidate.version() == reaction.transformation_version()
                 ).ok_or(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady)?;
-                for port in transformation.inputs().iter().chain(transformation.outputs()) {
+                for port in transformation.inputs() {
+                    if material_catalog.resolve_definition(
+                        port.material().material_id(), port.material().material_version(),
+                    ).is_none() {
+                        return Err(FounderProfileError::RequiredCapabilitySubstrateMaterialNotFound);
+                    }
+                }
+                for port in transformation.outputs() {
                     if material_catalog.resolve_definition(
                         port.material().material_id(), port.material().material_version(),
                     ).is_none() {
