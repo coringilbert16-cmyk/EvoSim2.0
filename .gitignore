@@ -15,3 +15,5 @@ __pycache__/
 /control-center/release/
 /control-center/dist/
 /Cargo.lock
+
+/web/public/evosim_core.wasm
