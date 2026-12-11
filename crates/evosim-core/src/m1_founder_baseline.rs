@@ -13,7 +13,7 @@ use crate::{
     material::{MaterialDefinitionError, MaterialInventoryEntry},
     organism::{
         OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
-        PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
+        PeptidoglycanCarrierContents, PeptidoglycanCarrierPool, StructureArchitecture, StructureComposition,
         StructureKind, StructureRegionMaterialAllocation, StructureState,
         StructureStateError, StructureSurfaceRegionState, StructuralFunction,
         StructuralIntegrity,
@@ -30,6 +30,8 @@ pub const M1_FOUNDER_MEMBRANE_PE_LIPID_COUNT: u64 = 12_566_370;
 pub const M1_FOUNDER_MEMBRANE_PG_LIPID_COUNT: u64 = 3_351_032;
 pub const M1_FOUNDER_MEMBRANE_CL_LIPID_COUNT: u64 = 837_758;
 pub const M1_FOUNDER_PG_REPEAT_UNIT_COUNT: u64 = 2_010_619;
+/// Approximate whole-cell UndP/UndPP carrier pool from E. coli literature.
+pub const M1_FOUNDER_PG_CARRIER_COUNT: u64 = 150_000;
 
 /// Low-end working allocation from published whole-cell MreB abundance
 /// estimates. The assumption that this full count belongs to the cortical
@@ -40,6 +42,7 @@ pub const M1_FOUNDER_MEMBRANE_PE_ID: &str = "material:cg-phosphatidylethanolamin
 pub const M1_FOUNDER_MEMBRANE_PG_ID: &str = "material:cg-phosphatidylglycerol";
 pub const M1_FOUNDER_MEMBRANE_CL_ID: &str = "material:cg-cardiolipin";
 pub const M1_FOUNDER_PG_REPEAT_UNIT_ID: &str = "material:cg-peptidoglycan-repeat-unit";
+pub const M1_FOUNDER_PG_CARRIER_ID: &str = "material:cg-undecaprenyl-carrier";
 pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
 
 fn count_entry(id: &str, count: u64) -> Result<MaterialInventoryEntry, MaterialDefinitionError> {
@@ -185,6 +188,22 @@ pub fn m1_founder_body_geometry(
             "surface:whole", 0.0, 1.0, 0.0, 1.0,
         )?],
     )?)
+}
+
+/// Literature-bounded reusable UndP/UndPP carrier pool for the E. coli
+/// reference founder. The T0 initialization convention starts the complete
+/// carrier pool in the available state; engaged and recycling states begin at
+/// zero because no PG synthesis transaction is active at the initial tick.
+/// The coarse-grained identity does not distinguish phosphorylation state.
+pub fn m1_founder_pg_carrier_pool(
+) -> Result<PeptidoglycanCarrierContents, M1FounderBaselineBuildError> {
+    Ok(PeptidoglycanCarrierContents::Present(PeptidoglycanCarrierPool::new(
+        MaterialDefinitionId::new(M1_FOUNDER_PG_CARRIER_ID).expect("static material ID"),
+        1,
+        MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT),
+        MaterialQuantity::Count(0),
+        MaterialQuantity::Count(0),
+    )?))
 }
 
 /// Three finite membrane lipid-family allocations. Counts represent
