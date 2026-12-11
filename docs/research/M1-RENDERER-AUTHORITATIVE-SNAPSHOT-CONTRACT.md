@@ -21,6 +21,8 @@ Therefore the current UI cannot render a real founder. Do not relabel the previe
 
 The first slice should be deliberately narrow: initialize the approved M1 reference world plus one profile-bound founder aggregate, then render the cell in the world at T0. It does not need to wait for all D6-D8 chemistry to become executable.
 
+The core already has a useful source object: `SimulationState::snapshot()` returns a `SimulationSnapshot` containing the pinned run/environment configuration, optional pinned profile and material catalogs, runtime state, world/organism aggregates, tick and process-execution history. The runtime state is held in `VersionedState`, which also retains the authoritative in-memory `TransactionRegistry`. This should be projected from—not reconstructed independently by—the renderer export layer.
+
 The slice must include:
 
 1. Run identity: run ID, deterministic seed, exact profile ID/version, world ID, material-catalog revision, snapshot schema version, engine build/version.
@@ -33,7 +35,9 @@ The slice must include:
 
 ## 4. Versioned boundary
 
-Before choosing WASM versus a local process/API bridge, inspect the existing Rust snapshot and serialization contracts and select the smallest maintainable route. Do not duplicate Rust domain types by independently defining new biology in TypeScript.
+**Serialization gap:** the existing `SimulationSnapshot` is a typed Rust clone/restore value, not a wire format. The current core has no serde/JSON serialization layer, and the workspace has no WASM crate or local HTTP/API service. A narrow Rust-owned renderer projection is therefore needed before transport: map the authoritative snapshot and transaction registry into a versioned DTO, serialize that DTO, and expose it through the chosen bridge. Do not attempt to serialize every internal domain type or duplicate Rust domain types by independently defining new biology in TypeScript.
+
+The preferred first implementation should evaluate a small WASM wrapper around `evosim-core` (same browser process, no separate simulation server) against a local process/API bridge. Choose only after checking target compatibility and build complexity; the wrapper should expose initialization, one step, snapshot and restore, and return the Rust-owned versioned renderer DTO.
 
 The boundary should be versioned and typed, with:
 - an initialization request pinned to exact run/profile/catalog/world configuration;
