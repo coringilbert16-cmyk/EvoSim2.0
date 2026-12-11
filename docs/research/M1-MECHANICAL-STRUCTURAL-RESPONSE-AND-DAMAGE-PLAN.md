@@ -68,7 +68,7 @@ For each of the two structural systems, identify only the inputs required by the
 
 Do not assume that averaging constituent strengths is valid. The effective calculation must account for whether constituents act in series, in parallel, as a connected composite, or through another evidence-supported coarse organization.
 
-For the wall, use the existing capsule and bounded PG surface regions as the spatial reference. Wall thickness, coverage/areal density, cross-link organization and PG material strength remain unresolved. Body surface area alone does not determine any of them.
+For the wall, use the existing capsule and bounded PG surface regions as the spatial reference. The founder's initial PG structural specification and derived resistance are uniform across its declared PG regions; no regional specialization is introduced for M1. Damage may subsequently create localized regional differences. Wall thickness, coverage/areal density, cross-link organization and PG material strength remain unresolved. Body surface area alone does not determine any of them.
 
 For the internal structural system, first establish whether the existing `InternalAssembly` is the intended M1 representation and what it physically supports. Define only the geometry and organization needed for that function and the selected disturbance. Do not assume a bacterial cytoskeleton, specific protein network or named organism mechanism without profile evidence.
 
@@ -84,7 +84,7 @@ M1 does not require mutation or reproduction execution. It requires the two stru
 
 An environmental disturbance supplies a declared mechanical load; the organism's two structural systems independently supply their derived resistance.
 
-The first M1 event should be controlled and deterministic, with only the fields needed by the selected model: load magnitude/mode, affected spatial region, and duration or direction only if the chosen response law requires them. Do not add fluid dynamics, turbulence simulation, general collision detection, contact physics or continuous environmental stress fields.
+The first M1 event should be a controlled, discrete and deterministic disturbance, with only the fields needed by the selected model: load magnitude/mode, affected spatial region, and duration or direction only if the chosen response law requires them. Do not add fluid dynamics, turbulence simulation, general collision detection, contact physics or continuous environmental stress fields.
 
 For each affected structural system:
 
