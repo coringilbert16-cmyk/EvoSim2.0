@@ -725,6 +725,64 @@ impl TransformationPhaseVolumeEffect {
     pub fn disposition(&self) -> &TransformationPhaseVolumeDisposition { &self.disposition }
 }
 
+
+/// Direction of a material delta within one localized assembled-structure region.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionalStructureMaterialChange { Insert, Remove }
+
+/// Exact region-scoped structure effect carried by a transformation proposal.
+/// The material delta is explicit; condition transitions are never inferred
+/// from material quantity or from a generic assembled-structure port.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TransformationRegionalStructureEffect {
+    structure_id: String,
+    region_id: String,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    quantity: MaterialQuantity,
+    material_change: RegionalStructureMaterialChange,
+    expected_integrity: StructuralIntegrity,
+    expected_function: StructuralFunction,
+    next_integrity: StructuralIntegrity,
+    next_function: StructuralFunction,
+}
+
+impl TransformationRegionalStructureEffect {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        structure_id: impl Into<String>,
+        region_id: impl Into<String>,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        material_change: RegionalStructureMaterialChange,
+        expected_integrity: StructuralIntegrity,
+        expected_function: StructuralFunction,
+        next_integrity: StructuralIntegrity,
+        next_function: StructuralFunction,
+    ) -> Result<Self, TransformationProposalError> {
+        let structure_id = structure_id.into();
+        let region_id = region_id.into();
+        if structure_id.trim().is_empty() || region_id.trim().is_empty()
+            || material_version == 0 || !quantity.is_positive() {
+            return Err(TransformationProposalError::InvalidRegionalStructureEffect);
+        }
+        Ok(Self { structure_id, region_id, material_id, material_version, quantity,
+            material_change, expected_integrity, expected_function, next_integrity, next_function })
+    }
+    pub fn structure_id(&self) -> &str { &self.structure_id }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub fn owner_reference(&self) -> String { format!("{}/{}", self.structure_id, self.region_id) }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn quantity(&self) -> MaterialQuantity { self.quantity }
+    pub const fn material_change(&self) -> RegionalStructureMaterialChange { self.material_change }
+    pub const fn expected_integrity(&self) -> StructuralIntegrity { self.expected_integrity }
+    pub const fn expected_function(&self) -> StructuralFunction { self.expected_function }
+    pub const fn next_integrity(&self) -> StructuralIntegrity { self.next_integrity }
+    pub const fn next_function(&self) -> StructuralFunction { self.next_function }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct TransformationProposal {
     request_id: OperationRequestId,
@@ -738,6 +796,7 @@ pub struct TransformationProposal {
     constituent_balances: Vec<TransformationConstituentBalance>,
     atp_effect: TransformationAtpEffect,
     phase_volume_effects: Vec<TransformationPhaseVolumeEffect>,
+    regional_structure_effects: Vec<TransformationRegionalStructureEffect>,
 }
 
 impl TransformationProposal {
@@ -773,6 +832,7 @@ impl TransformationProposal {
             constituent_balances,
             atp_effect,
             phase_volume_effects: Vec::new(),
+            regional_structure_effects: Vec::new(),
         })
     }
 
@@ -813,7 +873,16 @@ impl TransformationProposal {
             constituent_balances,
             atp_effect,
             phase_volume_effects: Vec::new(),
+            regional_structure_effects: Vec::new(),
         })
+    }
+
+    pub fn with_regional_structure_effects(mut self, effects: Vec<TransformationRegionalStructureEffect>) -> Self {
+        self.regional_structure_effects = effects;
+        self
+    }
+    pub fn regional_structure_effects(&self) -> &[TransformationRegionalStructureEffect] {
+        &self.regional_structure_effects
     }
 
     pub fn request_id(&self) -> &OperationRequestId { &self.request_id }
@@ -839,6 +908,7 @@ pub enum TransformationProposalError {
     MissingMaterialTransfers,
     InvalidStoichiometricResult,
     InvalidPhaseVolumeEffect,
+    InvalidRegionalStructureEffect,
 }
 impl std::fmt::Display for TransformationProposalError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -850,6 +920,7 @@ impl std::fmt::Display for TransformationProposalError {
             Self::MissingMaterialTransfers => f.write_str("transformation proposal requires at least one material transfer"),
             Self::InvalidStoichiometricResult => f.write_str("stoichiometric result is outside the valid amount domain"),
             Self::InvalidPhaseVolumeEffect => f.write_str("phase-volume effects require exact patch ownership and nonblank physical basis/provenance"),
+            Self::InvalidRegionalStructureEffect => f.write_str("regional structure effects require exact structure/region/material references and a positive typed quantity"),
         }
     }
 }
