@@ -2277,3 +2277,10 @@ No general-purpose mechanics engine, fluid dynamics, collision physics, finite-e
 The scaffold occupies the organism's physical interior, not environmental patch space. This does not alter the 2D patch projection, introduce collision rules or aqueous displacement, or require a general 3D mechanics engine. Select only the coarsest evidence-supported geometry that can express the required internal support/load path. Bring renderer contract requirements forward into structure specification and resistance implementation so missing physical fields are discovered early.
 
 **Qualification addition:** verify the rendered scaffold and wall geometry/state against committed engine state, including localized changes, clone/snapshot/restore and deterministic replay.
+
+
+### PR #95 regional PG transaction integration (2026-12-11)
+
+PR #95 was reconciled against the current integration branch, its exact nine-file Rust source/test diff reviewed, refreshed CI passed (Rust engine and GUI typecheck/build, run #48793412306), and it was squash-merged as `03513340bef35efaaf83a7f02b1c06b1130f63eb`. This integrates the typed regional material/condition effect, exact AUD-089 transaction evidence, atomic commit-boundary matching, aggregate geometry preservation on structure rebuild, and causal PG repair-demand discovery. It does not implement mechanical resistance, a mechanical disturbance, production damage quantities or D6/D7/D8 repair orchestration.
+
+PR #93 remains separate and open: five commits ahead / fourteen behind integration, documentation-only diff. Refresh and review it independently.
