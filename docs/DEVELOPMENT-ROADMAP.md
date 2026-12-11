@@ -2519,3 +2519,14 @@ The first CI attempt for this renderer change caught a test-only field-name erro
 
 
 **Verification complete:** latest branch head `9ee2e4d39314ea3a486330a2a76a374a0feea43c` passed both Rust engine and GUI typecheck/build in CI run [#48879628686](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48879628686). The run includes the renderer v3 code and the mixed-pool regression. This confirms code/test success, not a browser bridge or M1 demonstration.
+
+
+## 2026-12-11 — Browser connected to authoritative Rust environment
+
+Implemented the first browser-to-engine bridge. The React frontend no longer uses the counter-only `PreviewClient`; it loads a WebAssembly build of `evosim-core`, initializes the existing 721-patch M1 reference environment through the existing catalog/configuration/world builders, and renders schema-v3 output from `project_snapshot`. Reset and tick controls now call the Rust bridge. The map shows patch coordinates and relative configured L-aspartate stock; the inspector truthfully reports zero organisms because no founder has been initialized or published.
+
+A Node runtime smoke test instantiates the actual WASM binary and verifies all 721 patch records, exact aspartate material entries, the configured 663-background/58-hotspot allocation split, zero fabricated founders, and Rust clock advancement from tick 0 to 1. The smoke test is part of `npm run build`; generated WASM is built locally/CI and not committed.
+
+CI run [#48883822962](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48883822962) passed native Rust formatting/Clippy/tests, wasm32 release compilation, WASM runtime smoke test, TypeScript typecheck and Vite production build. Detailed implementation boundary and remaining limitations: [M1 browser/Rust WASM bridge audit](research/M1-BROWSER-RUST-WASM-BRIDGE-2026-12-11.md).
+
+**Acceptance boundary:** the Rust engine and browser data path are connected and runtime-tested, but the page has not yet been visually inspected in a real browser in this session. No founder exists in the browser projection. Biological/environmental processes are not executed by the clock bridge. M1 remains NOT DEMONSTRATED until a strict T0 founder is initialized, published into this finite world, and visibly rendered from the same authoritative snapshot.
