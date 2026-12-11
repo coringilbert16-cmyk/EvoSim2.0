@@ -2345,3 +2345,8 @@ The first M1 mechanical disturbance is now approved as a controlled transverse b
 The same bend event loads the PG sacculus and MreB-like cortical network, but each structure's local bending stress and resistance are derived independently from its own geometry, organization and evidence-backed strength. Candidate comparison measure: local bending-induced normal stress in Pa, with a matching tensile/compressive failure mode. The body capsule geometry does not establish wall thickness or scaffold geometry. No production numerical strengths, geometry, bend magnitude or overload-to-material-deficit coefficient have been selected. Stress excess is not a material quantity and cannot be debited directly; localized PG damage still requires a dimensionally valid mapping and the existing regional transaction.
 
 Next: implement the sourced failure-strength property contract, then profile-pinned load-bearing geometry and deterministic bend event, followed by local stress derivation and threshold/sensitivity/replay tests. M1 remains **NOT DEMONSTRATED**.
+
+
+### M1 mechanical failure-strength property contract — 2026-12-11
+
+- [~] Implement the evidence-backed material failure-strength property contract. PR #99 adds typed stress, tensile/compressive modes, direct/inferred/estimated provenance, sources, physical context, derivation, assumptions, uncertainty, and exact material-version resolution. Remaining: profile-level selection/pinning, load-bearing geometry, deterministic bend event, local stress derivation and calibrated damage mapping. No production strengths assigned. See [mechanical plan §18](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#18-executable-failure-strength-property-contract).
