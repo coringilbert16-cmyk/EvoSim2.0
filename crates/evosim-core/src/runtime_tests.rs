@@ -2695,7 +2695,13 @@
                 material.clone(), MaterialQuantityBasis::Mass, true,
                 TransformationInputDisposition::Consumed,
             ).unwrap()],
-            Vec::new(), Vec::new(),
+            vec![TransformationOutputPort::new(
+                "shed-fragment-output",
+                TransformationAccountingLocation::EnvironmentalOutput,
+                material.clone(), MaterialQuantityBasis::Mass, true,
+                TransformationOutputKind::Waste,
+            ).unwrap()],
+            Vec::new(),
             TransformationKineticSpecification::EvidenceBoundExtent,
             TransformationAccountingRule::ConstituentBalancedConversion,
             TransformationAtpSpecification::Neutral,
@@ -2709,7 +2715,10 @@
             vec![TransformationInputEffect::new(
                 "regional-pg-damage-input", owner_ref, material.clone(), quantity,
             ).unwrap()],
-            Vec::new(), Vec::new(), TransformationAtpEffect::neutral(),
+            vec![TransformationOutputEffect::new(
+                "shed-fragment-output", "patch:0", material.clone(), quantity,
+            ).unwrap()],
+            Vec::new(), TransformationAtpEffect::neutral(),
         ).unwrap().with_regional_structure_effects(vec![
             TransformationRegionalStructureEffect::new(
                 "structure:pg", "surface:outer", material.material_id().clone(),
