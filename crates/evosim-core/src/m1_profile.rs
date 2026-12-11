@@ -237,6 +237,17 @@ mod tests {
     }
 
     #[test]
+    fn canonical_profile_factory_fails_closed_when_mreb_binding_is_missing() {
+        let result = build_m1_founder_profile_catalog(
+            CatalogVersionId::new("catalog:test:m1-profile").unwrap(),
+            ProfileId::new("profile:test:m1-founder").unwrap(),
+            1,
+            M1FounderProfileInputs::default(),
+        );
+        assert!(matches!(result, Err(M1FounderProfileBuildError::MissingMrebProfileBinding)));
+    }
+
+    #[test]
     fn canonical_profile_factory_fails_closed_on_missing_non_pg_machinery() {
         let result = build_m1_founder_profile_catalog(
             CatalogVersionId::new("catalog:test:m1-profile").unwrap(),
