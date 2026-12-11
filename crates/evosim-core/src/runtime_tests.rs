@@ -2728,10 +2728,44 @@
             ).unwrap(),
         ]);
 
-        let before = runtime.clone();
-        runtime.stage_transformation_effects(&definition, &proposal, None).unwrap();
-        let OrganismStructureContents::Present(staged_structures) = runtime.organisms()[0].structures().structures() else {
-            panic!("staged structure set remains resolved");
+        let snapshot = SnapshotId::new("snapshot:regional-pg-damage").unwrap();
+        let resulting = SnapshotId::new("snapshot:regional-pg-damage-next").unwrap();
+        let request = OperationRequest::new(
+            proposal.request_id().clone(), definition.id().clone(), definition.version_label(),
+            OperationRequestOrigin::External { context: "regional mechanical damage integration test".to_owned() },
+            vec![owner_ref.to_owned()], vec!["patch:0".to_owned()],
+        ).unwrap();
+        let mut execution = OperationExecution::new(
+            OperationExecutionId::new("execution:regional-pg-damage").unwrap(),
+            request.id().clone(), None, snapshot.as_str(),
+        ).unwrap();
+        let transaction = Transaction::new(
+            TransactionId::new("transaction:regional-pg-damage").unwrap(),
+            &request, &execution,
+            vec![
+                CommitScopeReference::new(CommitScopeDomain::Organism, "organism:1").unwrap(),
+                CommitScopeReference::new(CommitScopeDomain::Environment, "patch:0").unwrap(),
+            ],
+            snapshot.as_str(),
+            vec![
+                StateChangeReference::new(StateChangeDomain::Structure, owner_ref).unwrap(),
+                StateChangeReference::new(StateChangeDomain::MaterialInventory, "patch:0").unwrap(),
+            ],
+            vec!["conservation:regional-pg-material-to-aqueous-waste".to_owned()],
+            resulting.as_str(), "evidence:regional-pg-damage", "order:regional-pg-damage",
+        ).unwrap().with_regional_structure_effects(proposal.regional_structure_effects());
+        let mut request = request;
+        let mut state = VersionedState::new(snapshot.clone(), runtime);
+        state.commit_transformation_candidate(
+            &snapshot, resulting.clone(), &definition, &proposal, None,
+            &mut request, &mut execution, transaction,
+        ).unwrap();
+        assert_eq!(state.revision(), &resulting);
+        assert_eq!(state.transactions().transactions().len(), 1);
+        assert_eq!(request.latest_outcome(), Some(OperationRequestOutcome::Committed));
+
+        let OrganismStructureContents::Present(staged_structures) = state.value().organisms()[0].structures().structures() else {
+            panic!("committed structure set remains resolved");
         };
         let staged_pg = staged_structures.iter()
             .find(|structure| structure.id().as_str() == "structure:pg").unwrap();
@@ -2747,17 +2781,16 @@
         assert_eq!(region.integrity(), StructuralIntegrity::Damaged);
         assert_eq!(region.function(), StructuralFunction::Impaired);
 
-        // Candidate staging mutates only the candidate; the saved source is unchanged.
-        let OrganismStructureContents::Present(before_structures) = before.organisms()[0].structures().structures() else {
-            panic!("source structure set remains resolved");
-        };
-        let before_pg = before_structures.iter()
-            .find(|structure| structure.id().as_str() == "structure:pg").unwrap();
-        let StructureComposition::Present(before_parent) = before_pg.composition() else {
-            panic!("source PG composition remains resolved");
-        };
-        assert_eq!(before_parent[0].quantity(), MaterialQuantity::Mass(MassKg::new(10.0).unwrap()));
-        assert_eq!(before_pg.surface_regions().unwrap()[0].integrity(), StructuralIntegrity::Intact);
+        let debris = state.value().world().patches()[0].phase_material_inventories().unwrap().iter()
+            .find(|entry| entry.material_id() == material.material_id()).unwrap();
+        assert_eq!(debris.quantity(), quantity);
+        let repair_demand = crate::regional_repair::RegionalRepairDemand::discover(
+            state.transactions(), "structure:pg", "surface:outer",
+        ).unwrap();
+        assert_eq!(repair_demand.deficits().len(), 1);
+        assert_eq!(repair_demand.deficits()[0].material_version(), material.material_version());
+        assert_eq!(repair_demand.deficits()[0].quantity().basis(), MaterialQuantityBasis::Mass);
+        assert_eq!(repair_demand.deficits()[0].quantity().value_bits_or_count(), 1.5_f64.to_bits());
     }
 
     #[test]
