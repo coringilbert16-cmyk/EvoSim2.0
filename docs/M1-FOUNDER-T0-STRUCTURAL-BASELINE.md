@@ -106,11 +106,11 @@ The caller must supply:
 - spatial placement;
 - a complete existing `OrganismMaterialState` with positive ATP reserve and positive finite acquired stock;
 - intact heritable-information identity and carrier references;
-- all required machinery realizers and exact capability instances;
+- execution-ready profile capability definitions, all required machinery realizers and exact capability instances;
 - a living biological condition;
 - complete founder material provenance.
 
-The initializer creates the baseline UndP/UndPP carrier pool from the evidence-bounded 150,000 molecule-equivalent estimate, starts it all in the available state at T0, and checks it against the exact pinned material catalog. It verifies the profile catalog revision, required M1 structure declarations and all 12 required M1 machinery classes, binds the genome to the exact profile version, attaches the approved capsule geometry, and runs the existing founder-profile validator.
+The initializer creates the baseline UndP/UndPP carrier pool from the evidence-bounded 150,000 molecule-equivalent estimate, starts it all in the available state at T0, and checks it against the exact pinned material catalog. It verifies the profile catalog revision, required M1 structure declarations, all 12 required M1 machinery classes and an exact execution-ready capability definition for each class, binds the genome to the exact profile version, attaches the approved capsule geometry, and runs the existing founder-profile validator.
 
 It refuses to initialize when ATP is zero, acquired stock is absent/non-positive, the genome is compromised, the condition is not Living, the carrier pool is unresolved/non-positive, catalog versions mismatch, required profile declarations are absent, provenance does not match actual owners, or profile validation fails.
 
