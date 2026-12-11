@@ -5,8 +5,19 @@
 //! MreB polymerized fraction. See docs/M1-FOUNDER-T0-STRUCTURAL-BASELINE.md.
 
 use crate::{
-    identity::MaterialDefinitionId,
+    body_geometry::{
+        BodyGeometryError, BodyShape, GeometryStatus, OrganismBodyGeometry,
+        SurfaceCoordinateRegion,
+    },
+    identity::{MaterialDefinitionId, ProfileId, StructureId},
     material::{MaterialDefinitionError, MaterialInventoryEntry},
+    organism::{
+        OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
+        PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
+        StructureKind, StructureRegionMaterialAllocation, StructureState,
+        StructureStateError, StructureSurfaceRegionState, StructuralFunction,
+        StructuralIntegrity,
+    },
     quantity::MaterialQuantity,
 };
 
@@ -37,6 +48,114 @@ fn count_entry(id: &str, count: u64) -> Result<MaterialInventoryEntry, MaterialD
         1,
         MaterialQuantity::Count(count),
     )
+}
+
+
+#[derive(Debug)]
+pub enum M1FounderBaselineBuildError {
+    Material(MaterialDefinitionError),
+    Structure(StructureStateError),
+    Geometry(BodyGeometryError),
+}
+
+impl std::fmt::Display for M1FounderBaselineBuildError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Material(error) => write!(f, "founder baseline material construction failed: {error}"),
+            Self::Structure(error) => write!(f, "founder baseline structure construction failed: {error}"),
+            Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for M1FounderBaselineBuildError {}
+
+impl From<MaterialDefinitionError> for M1FounderBaselineBuildError {
+    fn from(error: MaterialDefinitionError) -> Self { Self::Material(error) }
+}
+impl From<StructureStateError> for M1FounderBaselineBuildError {
+    fn from(error: StructureStateError) -> Self { Self::Structure(error) }
+}
+impl From<BodyGeometryError> for M1FounderBaselineBuildError {
+    fn from(error: BodyGeometryError) -> Self { Self::Geometry(error) }
+}
+
+/// Build the finite T0 membrane, PG sacculus and MreB-like cortical assembly
+/// using the existing structure/material owner model. No resource or acquired
+/// stock is created; each quantity has exactly one structural owner.
+pub fn build_m1_founder_structures(
+    materials: &OrganismMaterialState,
+) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
+    let membrane_entries = membrane_material_entries()?;
+    let membrane = StructureState::new(
+        StructureId::new("structure:cytoplasmic-membrane").expect("static structure ID"),
+        StructureKind::CytoplasmicMembrane,
+        1,
+        StructureComposition::Present(membrane_entries),
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    )?
+    .with_architecture(StructureArchitecture::CytoplasmicMembraneBilayer)?
+    .with_surface_regions(vec![StructureSurfaceRegionState::new(
+        "surface:whole",
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    )?])?;
+
+    let pg_entries = peptidoglycan_material_entries()?;
+    let pg = StructureState::new(
+        StructureId::new("structure:peptidoglycan-sacculus").expect("static structure ID"),
+        StructureKind::PeptidoglycanSacculus,
+        1,
+        StructureComposition::Present(pg_entries.clone()),
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    )?
+    .with_architecture(StructureArchitecture::PeptidoglycanSacculusShell)?
+    .with_surface_regions(vec![StructureSurfaceRegionState::new(
+        "surface:whole",
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    )?])?
+    .with_regional_material_allocations(vec![
+        StructureRegionMaterialAllocation::new("surface:whole", pg_entries)?,
+    ])?;
+
+    let mreb = StructureState::new(
+        StructureId::new("structure:mreb-cortical-assembly").expect("static structure ID"),
+        StructureKind::InternalAssembly,
+        1,
+        StructureComposition::Present(mreb_assembly_material_entries()?),
+        StructuralIntegrity::Intact,
+        StructuralFunction::Functional,
+    )?
+    .with_architecture(StructureArchitecture::MreBLikeCorticalFilamentNetwork)?;
+
+    Ok(OrganismStructureState::new(
+        OrganismStructureContents::Present(vec![membrane, pg, mreb]),
+        PeptidoglycanCarrierContents::Unresolved,
+        materials,
+    )?)
+}
+
+/// Construct the approved analytic capsule geometry bound to an exact profile
+/// version. The surface region ID matches the membrane and PG owner records.
+pub fn m1_founder_body_geometry(
+    profile_id: ProfileId,
+    profile_version: u32,
+) -> Result<OrganismBodyGeometry, M1FounderBaselineBuildError> {
+    Ok(OrganismBodyGeometry::new(
+        profile_id,
+        profile_version,
+        GeometryStatus::Approved,
+        BodyShape::Capsule {
+            total_length_metres: M1_FOUNDER_CAPSULE_LENGTH_METRES,
+            diameter_metres: M1_FOUNDER_CAPSULE_DIAMETER_METRES,
+        },
+        vec![SurfaceCoordinateRegion::new(
+            "surface:whole", 0.0, 1.0, 0.0, 1.0,
+        )?],
+    )?)
 }
 
 /// Three finite membrane lipid-family allocations. Counts represent
