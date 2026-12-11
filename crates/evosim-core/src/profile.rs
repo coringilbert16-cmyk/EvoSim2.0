@@ -2073,3 +2073,57 @@ mod bending_load_share_tests {
         );
     }
 }
+
+
+#[cfg(test)]
+mod mechanical_damage_yield_tests {
+    use super::*;
+    use crate::{identity::MaterialDefinitionId, material::FailureStrengthEvidenceClass, quantity::{AmountOfSubstanceMol, StressPascal}};
+
+    fn yield_property() -> ProfileMechanicalDamageYield {
+        ProfileMechanicalDamageYield::new(
+            StructureKind::PeptidoglycanSacculus,
+            MaterialDefinitionReference::new(MaterialDefinitionId::new("material:pg-yield").unwrap(), 1).unwrap(),
+            "pg-midpoint", StressPascal::new(1.0e6).unwrap(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0e-18).unwrap()),
+            FailureStrengthEvidenceClass::Estimated,
+            vec!["doi:10.example/damage-analogue".to_owned()],
+            "hydrated sacculus under controlled bending",
+            "calibrated proportional material deficit per excess stress",
+            vec!["analogue response transferred with uncertainty".to_owned()],
+        ).unwrap()
+    }
+
+    #[test]
+    fn profile_retains_proportional_damage_yield_evidence() {
+        let id = ProfileId::new("profile:m1-damage-yield").unwrap();
+        let profile = ProfileDefinition::new(id.clone(), 1, Vec::new()).unwrap()
+            .with_mechanical_damage_yields(vec![yield_property()]).unwrap();
+        let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:m1-damage-yield").unwrap(), vec![profile]).unwrap();
+        let selected = &catalog.resolve_profile(&id, 1).unwrap().mechanical_damage_yields()[0];
+        assert_eq!(selected.reference_excess_stress().value(), 1.0e6);
+        assert_eq!(selected.evidence_class(), FailureStrengthEvidenceClass::Estimated);
+        assert_eq!(selected.reference_deficit().basis(), crate::quantity::MaterialQuantityBasis::AmountOfSubstance);
+    }
+
+    #[test]
+    fn profile_rejects_duplicate_damage_yield_and_zero_reference() {
+        let id = ProfileId::new("profile:m1-damage-yield-duplicate").unwrap();
+        assert!(matches!(
+            ProfileDefinition::new(id, 1, Vec::new()).unwrap()
+                .with_mechanical_damage_yields(vec![yield_property(), yield_property()]),
+            Err(ProfileCatalogError::DuplicateMechanicalDamageYield { .. })
+        ));
+        assert_eq!(
+            ProfileMechanicalDamageYield::new(
+                StructureKind::PeptidoglycanSacculus,
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:pg-yield").unwrap(), 1).unwrap(),
+                "pg-midpoint", StressPascal::new(0.0).unwrap(),
+                MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+                FailureStrengthEvidenceClass::Direct, vec!["source:test".to_owned()],
+                "test", "test", vec!["test".to_owned()],
+            ).unwrap_err(),
+            ProfileCatalogError::InvalidMechanicalDamageYield,
+        );
+    }
+}
