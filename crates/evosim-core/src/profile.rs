@@ -12,7 +12,8 @@ use crate::{
     capability::CapabilityRealizerDefinition,
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
-    material::MechanicalFailureMode,
+    material::{MechanicalFailureMode, FailureStrengthEvidenceClass},
+    quantity::BendingSectionModulusCubicMetre,
     identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     transformation::TransformationDefinition,
@@ -38,6 +39,7 @@ pub struct ProfileDefinition {
     target_demand_seed_stock_bindings: Vec<TargetDemandSeedStockBinding>,
     structure_declarations: Vec<ProfileStructureDeclaration>,
     mechanical_failure_strength_declarations: Vec<ProfileMechanicalFailureStrengthDeclaration>,
+    bending_section_geometries: Vec<ProfileBendingSectionGeometry>,
 }
 
 /// One profile-pinned coarse physical architecture for a structure kind.
@@ -91,6 +93,69 @@ impl ProfileMechanicalFailureStrengthDeclaration {
     pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
     pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
     pub const fn failure_mode(&self) -> MechanicalFailureMode { self.failure_mode }
+}
+
+/// Evidence-backed section modulus for one structure/material load path
+/// in one profile-defined bending region. It is a geometric property (m^3),
+/// not a failure strength or an assumed universal cell constant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileBendingSectionGeometry {
+    structure_kind: StructureKind,
+    material: MaterialDefinitionReference,
+    region_id: String,
+    section_modulus: BendingSectionModulusCubicMetre,
+    evidence_class: FailureStrengthEvidenceClass,
+    sources: Vec<String>,
+    physical_context: String,
+    derivation_method: String,
+    assumptions: Vec<String>,
+    uncertainty: Option<(BendingSectionModulusCubicMetre, BendingSectionModulusCubicMetre)>,
+}
+
+impl ProfileBendingSectionGeometry {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        structure_kind: StructureKind,
+        material: MaterialDefinitionReference,
+        region_id: impl Into<String>,
+        section_modulus: BendingSectionModulusCubicMetre,
+        evidence_class: FailureStrengthEvidenceClass,
+        sources: Vec<String>,
+        physical_context: impl Into<String>,
+        derivation_method: impl Into<String>,
+        assumptions: Vec<String>,
+        uncertainty: Option<(BendingSectionModulusCubicMetre, BendingSectionModulusCubicMetre)>,
+    ) -> Result<Self, ProfileCatalogError> {
+        if !matches!(structure_kind, StructureKind::PeptidoglycanSacculus | StructureKind::InternalAssembly) {
+            return Err(ProfileCatalogError::MechanicalStrengthForUnsupportedStructure(structure_kind));
+        }
+        let region_id = region_id.into();
+        let physical_context = physical_context.into();
+        let derivation_method = derivation_method.into();
+        if region_id.trim().is_empty() || sources.is_empty() || sources.iter().any(|s| s.trim().is_empty())
+            || physical_context.trim().is_empty() || derivation_method.trim().is_empty()
+            || assumptions.is_empty() || assumptions.iter().any(|a| a.trim().is_empty())
+        {
+            return Err(ProfileCatalogError::InvalidBendingSectionGeometryEvidence);
+        }
+        if let Some((minimum, maximum)) = uncertainty {
+            if minimum.value() > section_modulus.value() || section_modulus.value() > maximum.value()
+                || minimum.value() > maximum.value() {
+                return Err(ProfileCatalogError::InvalidBendingSectionGeometryUncertainty);
+            }
+        }
+        Ok(Self { structure_kind, material, region_id, section_modulus, evidence_class, sources, physical_context, derivation_method, assumptions, uncertainty })
+    }
+    pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub const fn section_modulus(&self) -> BendingSectionModulusCubicMetre { self.section_modulus }
+    pub const fn evidence_class(&self) -> FailureStrengthEvidenceClass { self.evidence_class }
+    pub fn sources(&self) -> &[String] { &self.sources }
+    pub fn physical_context(&self) -> &str { &self.physical_context }
+    pub fn derivation_method(&self) -> &str { &self.derivation_method }
+    pub fn assumptions(&self) -> &[String] { &self.assumptions }
+    pub const fn uncertainty(&self) -> Option<(BendingSectionModulusCubicMetre, BendingSectionModulusCubicMetre)> { self.uncertainty }
 }
 
 /// Binds one required constituent-material target slot to an exact required
@@ -303,7 +368,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new() })
     }
 
     /// Declare the exact spatial architecture of each profile-owned structure kind.
@@ -357,6 +422,27 @@ impl ProfileDefinition {
 
     pub fn mechanical_failure_strength_declarations(&self) -> &[ProfileMechanicalFailureStrengthDeclaration] {
         &self.mechanical_failure_strength_declarations
+    }
+
+    /// Pin section-modulus geometry per structural material and affected region.
+    pub fn with_bending_section_geometries(
+        mut self,
+        geometries: Vec<ProfileBendingSectionGeometry>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(geometries.len());
+        for geometry in &geometries {
+            let key = (geometry.structure_kind(), geometry.material().clone(), geometry.region_id().to_owned());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateBendingSectionGeometry {
+                    structure_kind: key.0, material: key.1, region_id: key.2,
+                });
+            }
+        }
+        self.bending_section_geometries = geometries;
+        Ok(self)
+    }
+    pub fn bending_section_geometries(&self) -> &[ProfileBendingSectionGeometry] {
+        &self.bending_section_geometries
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -852,6 +938,9 @@ pub enum ProfileCatalogError {
     DuplicateStructureDeclaration(StructureKind),
     MechanicalStrengthForUnsupportedStructure(StructureKind),
     DuplicateMechanicalFailureStrengthDeclaration { structure_kind: StructureKind, material: MaterialDefinitionReference, failure_mode: MechanicalFailureMode },
+    InvalidBendingSectionGeometryEvidence,
+    InvalidBendingSectionGeometryUncertainty,
+    DuplicateBendingSectionGeometry { structure_kind: StructureKind, material: MaterialDefinitionReference, region_id: String },
     ZeroCapabilityVersion,
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
@@ -888,6 +977,9 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::DuplicateStructureDeclaration(kind) => write!(f, "profile declares more than one physical architecture for structure kind {kind:?}"),
             Self::MechanicalStrengthForUnsupportedStructure(kind) => write!(f, "mechanical failure strength cannot be assigned to non-load-bearing structure kind {kind:?}"),
             Self::DuplicateMechanicalFailureStrengthDeclaration { structure_kind, material, failure_mode } => write!(f, "profile repeats {failure_mode:?} failure strength selection for {structure_kind:?} material {} version {}", material.material_id(), material.material_version()),
+            Self::InvalidBendingSectionGeometryEvidence => f.write_str("bending section geometry requires a region, source, physical context, derivation method and assumptions"),
+            Self::InvalidBendingSectionGeometryUncertainty => f.write_str("bending section geometry uncertainty must contain the operational estimate"),
+            Self::DuplicateBendingSectionGeometry { structure_kind, material, region_id } => write!(f, "duplicate bending section geometry for {structure_kind:?}, material {} version {}, region {region_id}", material.material_id(), material.material_version()),
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
             Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
@@ -1681,6 +1773,70 @@ mod structure_architecture_tests {
             ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
                 .with_structure_declarations(vec![declaration, declaration]).unwrap_err(),
             ProfileCatalogError::DuplicateStructureDeclaration(StructureKind::InternalAssembly),
+        );
+    }
+}
+
+
+#[cfg(test)]
+mod bending_section_geometry_tests {
+    use super::*;
+    use crate::{identity::MaterialDefinitionId, material::FailureStrengthEvidenceClass, quantity::BendingSectionModulusCubicMetre};
+
+    fn geometry(region: &str) -> ProfileBendingSectionGeometry {
+        ProfileBendingSectionGeometry::new(
+            StructureKind::PeptidoglycanSacculus,
+            MaterialDefinitionReference::new(MaterialDefinitionId::new("material:pg").unwrap(), 1).unwrap(),
+            region,
+            BendingSectionModulusCubicMetre::new(2.0e-21).unwrap(),
+            FailureStrengthEvidenceClass::Inferred,
+            vec!["doi:10.example/analogue".to_owned()],
+            "hydrated sacculus in a rod-shaped bacterial analogue",
+            "derive section modulus from measured shell dimensions and capsule geometry",
+            vec!["analogue dimensions transferred with stated uncertainty".to_owned()],
+            Some((
+                BendingSectionModulusCubicMetre::new(1.0e-21).unwrap(),
+                BendingSectionModulusCubicMetre::new(3.0e-21).unwrap(),
+            )),
+        ).unwrap()
+    }
+
+    #[test]
+    fn profile_retains_evidence_backed_bending_geometry_per_region() {
+        let profile_id = ProfileId::new("profile:m1-bending-geometry").unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_bending_section_geometries(vec![geometry("wall-midpoint")]).unwrap();
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-bending-geometry").unwrap(), vec![profile],
+        ).unwrap();
+        let resolved = catalog.resolve_profile(&profile_id, 1).unwrap();
+        let selected = &resolved.bending_section_geometries()[0];
+        assert_eq!(selected.region_id(), "wall-midpoint");
+        assert_eq!(selected.section_modulus().value(), 2.0e-21);
+        assert_eq!(selected.evidence_class(), FailureStrengthEvidenceClass::Inferred);
+        assert_eq!(selected.uncertainty().unwrap().0.value(), 1.0e-21);
+    }
+
+    #[test]
+    fn profile_rejects_duplicate_region_geometry_and_unbounded_evidence_gaps() {
+        let profile_id = ProfileId::new("profile:m1-bending-geometry-duplicate").unwrap();
+        assert!(matches!(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap()
+                .with_bending_section_geometries(vec![geometry("wall-midpoint"), geometry("wall-midpoint")]),
+            Err(ProfileCatalogError::DuplicateBendingSectionGeometry { .. })
+        ));
+        assert_eq!(
+            ProfileBendingSectionGeometry::new(
+                StructureKind::InternalAssembly,
+                MaterialDefinitionReference::new(MaterialDefinitionId::new("material:mreb").unwrap(), 1).unwrap(),
+                "scaffold-midpoint",
+                BendingSectionModulusCubicMetre::new(2.0e-21).unwrap(),
+                FailureStrengthEvidenceClass::Estimated,
+                vec!["source:test".to_owned()],
+                "test context", "test derivation", vec!["test assumption".to_owned()],
+                Some((BendingSectionModulusCubicMetre::new(3.0e-21).unwrap(), BendingSectionModulusCubicMetre::new(4.0e-21).unwrap())),
+            ).unwrap_err(),
+            ProfileCatalogError::InvalidBendingSectionGeometryUncertainty,
         );
     }
 }

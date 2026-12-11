@@ -34,6 +34,10 @@ pub enum FounderProfileError {
     RequiredStructureArchitectureMismatch,
     MechanicalStrengthStructureNotDeclared,
     MechanicalFailureStrengthPropertyNotFound,
+    BendingGeometryStructureNotDeclared,
+    BendingGeometryRegionNotFound,
+    BendingGeometryStrengthSelectionMissing,
+    BendingGeometryProfileMismatch,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -59,6 +63,10 @@ impl std::fmt::Display for FounderProfileError {
             Self::RequiredStructureArchitectureMismatch => f.write_str("founder structure architecture does not match the exact profile declaration"),
             Self::MechanicalStrengthStructureNotDeclared => f.write_str("profile selects a mechanical failure strength for a structure without a matching architecture declaration"),
             Self::MechanicalFailureStrengthPropertyNotFound => f.write_str("profile-selected mechanical failure strength is absent from the exact run-pinned material catalog"),
+            Self::BendingGeometryStructureNotDeclared => f.write_str("profile bending geometry references a structure without a profile architecture declaration"),
+            Self::BendingGeometryRegionNotFound => f.write_str("profile bending geometry references a region absent from the founder body geometry"),
+            Self::BendingGeometryStrengthSelectionMissing => f.write_str("profile bending geometry has no matching selected failure-strength material"),
+            Self::BendingGeometryProfileMismatch => f.write_str("founder body geometry does not match the exact selected profile version"),
         }
     }
 }
@@ -127,6 +135,46 @@ pub fn validate_profile_mechanical_failure_strengths(
             declaration.failure_mode(),
         );
         if property.is_none() {
+            return Err(FounderProfileError::MechanicalFailureStrengthPropertyNotFound);
+        }
+    }
+    Ok(())
+}
+
+/// Validate profile-pinned bending section geometry against the founder's
+/// exact body geometry, declared structures and selected material strengths.
+pub fn validate_profile_bending_section_geometry(
+    envelope: &FounderSeedEnvelope,
+    catalog: &ProfileCatalog,
+    profile_version: u32,
+    material_catalog: &MaterialCatalog,
+) -> Result<(), FounderProfileError> {
+    let profile = catalog.resolve_profile(envelope.profile_id(), profile_version)
+        .ok_or(FounderProfileError::ProfileVersionNotFound)?;
+    let body = envelope.organism().body_geometry()
+        .ok_or(FounderProfileError::BendingGeometryProfileMismatch)?;
+    if body.profile_id() != envelope.profile_id() || body.profile_version() != profile_version {
+        return Err(FounderProfileError::BendingGeometryProfileMismatch);
+    }
+    for geometry in profile.bending_section_geometries() {
+        if !profile.structure_declarations().iter().any(|d| d.structure_kind() == geometry.structure_kind()) {
+            return Err(FounderProfileError::BendingGeometryStructureNotDeclared);
+        }
+        if !body.surface_regions().iter().any(|r| r.id() == geometry.region_id()) {
+            return Err(FounderProfileError::BendingGeometryRegionNotFound);
+        }
+        if !profile.mechanical_failure_strength_declarations().iter().any(|d|
+            d.structure_kind() == geometry.structure_kind()
+                && d.material() == geometry.material()
+        ) {
+            return Err(FounderProfileError::BendingGeometryStrengthSelectionMissing);
+        }
+        if material_catalog.resolve_definition(geometry.material().material_id(), geometry.material().material_version()).is_none()
+            || !material_catalog.failure_strength_properties().iter().any(|p|
+                p.material_id() == geometry.material().material_id()
+                    && p.material_version() == geometry.material().material_version()
+            )
+        {
             return Err(FounderProfileError::MechanicalFailureStrengthPropertyNotFound);
         }
     }
