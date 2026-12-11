@@ -974,6 +974,7 @@ pub enum TransformationEvaluationReason {
     CapabilityProfileVersionNotPinned,
     RequiredCapabilityDefinitionNotInProfile,
     RequiredCapabilityDefinitionUnresolved,
+    RequiredCapabilityDoesNotCatalyzeTransformation,
     OrganismStateNotRetained,
     MachineryStateUnresolved,
     RequiredCapabilityNotInstantiated,
