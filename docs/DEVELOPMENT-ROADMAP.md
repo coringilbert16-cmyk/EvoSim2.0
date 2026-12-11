@@ -2385,3 +2385,12 @@ PRs #97–#107 are now merged into `implementation/step-0-foundation` in depende
 - [ ] Implement engine-backed renderer snapshot/event bridge and visible deterministic M1 run (Issue #67).
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+### Founder structural gate — 2026-12-11
+
+- [x] PR #110 adds profile-aware M1 structural readiness validation: membrane + PG shell + MreB-like cortical network; positive explicit composition; approved profile/version-pinned capsule geometry; matching membrane/PG surface regions; and conservative regional PG allocation. Synthetic fixtures only.
+- [ ] Production founder material selection and finite T0 allocation, especially exact MreB-like constituent identity/version and quantity.
+- [ ] Evidence-backed metric scaffold geometry and production PG/scaffold mechanical calibration.
+
+PR #110 is open pending CI. The gate prevents an incomplete founder from passing readiness; it does not supply missing biological values. M1 remains **NOT DEMONSTRATED**.
