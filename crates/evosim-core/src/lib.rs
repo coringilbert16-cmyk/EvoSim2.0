@@ -3413,5 +3413,7 @@ mod tests {
 
 }
 
+// The bridge needs exported C symbols; it contains no unsafe blocks or pointer dereferences.
 #[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code)]
 mod web_bridge;
