@@ -1021,10 +1021,6 @@ impl StructureState {
         Ok(self)
     }
 
-    pub const fn architecture(&self) -> Option<StructureArchitecture> {
-        self.architecture
-    }
-
     /// Attach localized condition state for profile-defined surface regions.
     /// Region material allocations are intentionally not inferred here.
     pub fn with_surface_regions(
