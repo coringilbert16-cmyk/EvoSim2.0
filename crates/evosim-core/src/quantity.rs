@@ -421,6 +421,32 @@ impl MaterialQuantity {
     }
 
 
+    /// Scale a material quantity by any finite nonnegative dimensionless
+    /// coefficient. Discrete counts must remain exactly integral.
+    pub fn checked_scale_nonnegative(self, coefficient: f64) -> Result<Self, QuantityError> {
+        if !coefficient.is_finite() || coefficient < 0.0 {
+            return Err(QuantityError::InvalidFraction);
+        }
+        match self {
+            Self::Amount(value) => {
+                let scaled = value.value() * coefficient;
+                if !scaled.is_finite() { return Err(QuantityError::Overflow); }
+                Ok(Self::Amount(AmountOfSubstanceMol::new(scaled)?))
+            }
+            Self::Mass(value) => {
+                let scaled = value.value() * coefficient;
+                if !scaled.is_finite() { return Err(QuantityError::Overflow); }
+                Ok(Self::Mass(MassKg::new(scaled)?))
+            }
+            Self::Count(value) => {
+                let scaled = (value as f64) * coefficient;
+                if !scaled.is_finite() || scaled > u64::MAX as f64 { return Err(QuantityError::Overflow); }
+                if scaled.fract() != 0.0 { return Err(QuantityError::InvalidFraction); }
+                Ok(Self::Count(scaled as u64))
+            }
+        }
+    }
+
     /// Allocate a dimensionless fraction of a quantity without changing its
     /// physical basis. Count allocations must be exactly integral; this method
     /// never rounds discrete entities into existence or silently loses them.
