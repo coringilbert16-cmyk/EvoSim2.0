@@ -242,7 +242,14 @@ mod tests {
             CatalogVersionId::new("catalog:test:m1-profile").unwrap(),
             ProfileId::new("profile:test:m1-founder").unwrap(),
             1,
-            M1FounderProfileInputs::default(),
+            M1FounderProfileInputs {
+                mreb_profile_binding: Some(MrebProfileBinding::new(
+                    ProfileId::new("profile:test:m1-founder").unwrap(),
+                    1,
+                    EcoliK12MrebProfileReference::slow_growth_founder_reference(),
+                ).unwrap()),
+                ..M1FounderProfileInputs::default()
+            },
         );
         assert!(matches!(
             result,
