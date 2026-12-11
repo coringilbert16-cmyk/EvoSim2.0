@@ -7,7 +7,7 @@
 
 use crate::{
     identity::{CatalogVersionId, MaterialDefinitionId},
-    quantity::{MassDensityKgPerCubicMetre, MaterialQuantity, PressurePascal, TemperatureKelvin},
+    quantity::{MassDensityKgPerCubicMetre, MaterialQuantity, PressurePascal, StressPascal, TemperatureKelvin},
 };
 use std::{collections::HashSet, fmt};
 
@@ -524,6 +524,83 @@ impl MaterialDensityProperty {
     }
 }
 
+/// Failure mode to which a strength threshold applies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MechanicalFailureMode { Tensile, Compressive }
+
+/// Provenance class for a failure-strength value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailureStrengthEvidenceClass { Direct, Inferred, Estimated }
+
+/// Explicit uncertainty for a failure-strength estimate.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FailureStrengthUncertainty {
+    Range { minimum: StressPascal, maximum: StressPascal },
+    NotEstablished { rationale: String },
+}
+
+/// Version-pinned strength for one material/assembly and loading mode.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MechanicalFailureStrengthProperty {
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    failure_mode: MechanicalFailureMode,
+    strength: StressPascal,
+    evidence_class: FailureStrengthEvidenceClass,
+    sources: Vec<String>,
+    physical_context: String,
+    derivation_method: String,
+    assumptions: Vec<String>,
+    uncertainty: FailureStrengthUncertainty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MechanicalFailureStrengthError {
+    ZeroMaterialVersion, EmptySources, EmptySource, EmptyPhysicalContext,
+    EmptyDerivationMethod, EmptyAssumptions, EmptyAssumption,
+    InvalidUncertaintyRange, EmptyUncertaintyRationale,
+}
+
+impl MechanicalFailureStrengthProperty {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        material_id: MaterialDefinitionId, material_version: u32,
+        failure_mode: MechanicalFailureMode, strength: StressPascal,
+        evidence_class: FailureStrengthEvidenceClass, sources: Vec<String>,
+        physical_context: impl Into<String>, derivation_method: impl Into<String>,
+        assumptions: Vec<String>, uncertainty: FailureStrengthUncertainty,
+    ) -> Result<Self, MechanicalFailureStrengthError> {
+        if material_version == 0 { return Err(MechanicalFailureStrengthError::ZeroMaterialVersion); }
+        if sources.is_empty() { return Err(MechanicalFailureStrengthError::EmptySources); }
+        if sources.iter().any(|v| v.trim().is_empty()) { return Err(MechanicalFailureStrengthError::EmptySource); }
+        let physical_context = physical_context.into();
+        if physical_context.trim().is_empty() { return Err(MechanicalFailureStrengthError::EmptyPhysicalContext); }
+        let derivation_method = derivation_method.into();
+        if derivation_method.trim().is_empty() { return Err(MechanicalFailureStrengthError::EmptyDerivationMethod); }
+        if assumptions.is_empty() { return Err(MechanicalFailureStrengthError::EmptyAssumptions); }
+        if assumptions.iter().any(|v| v.trim().is_empty()) { return Err(MechanicalFailureStrengthError::EmptyAssumption); }
+        match &uncertainty {
+            FailureStrengthUncertainty::Range { minimum, maximum }
+                if minimum.value() > strength.value() || strength.value() > maximum.value() || minimum.value() > maximum.value() =>
+                    return Err(MechanicalFailureStrengthError::InvalidUncertaintyRange),
+            FailureStrengthUncertainty::NotEstablished { rationale } if rationale.trim().is_empty() =>
+                    return Err(MechanicalFailureStrengthError::EmptyUncertaintyRationale),
+            _ => {}
+        }
+        Ok(Self { material_id, material_version, failure_mode, strength, evidence_class, sources, physical_context, derivation_method, assumptions, uncertainty })
+    }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn failure_mode(&self) -> MechanicalFailureMode { self.failure_mode }
+    pub const fn strength(&self) -> StressPascal { self.strength }
+    pub const fn evidence_class(&self) -> FailureStrengthEvidenceClass { self.evidence_class }
+    pub fn sources(&self) -> &[String] { &self.sources }
+    pub fn physical_context(&self) -> &str { &self.physical_context }
+    pub fn derivation_method(&self) -> &str { &self.derivation_method }
+    pub fn assumptions(&self) -> &[String] { &self.assumptions }
+    pub fn uncertainty(&self) -> &FailureStrengthUncertainty { &self.uncertainty }
+}
+
 /// Quantity of one specific material definition at a particular owner/location.
 /// This record does not itself mutate an inventory or transfer matter. Its
 /// material ID/version pair is a catalog reference; resolving that reference
@@ -572,6 +649,7 @@ pub struct MaterialCatalog {
     version_id: CatalogVersionId,
     definitions: Vec<MaterialDefinition>,
     density_properties: Vec<MaterialDensityProperty>,
+    failure_strength_properties: Vec<MechanicalFailureStrengthProperty>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -596,6 +674,8 @@ pub enum MaterialCatalogError {
         material_id: MaterialDefinitionId,
         material_version: u32,
     },
+    FailureStrengthReferencesUnknownDefinition { material_id: MaterialDefinitionId, material_version: u32 },
+    DuplicateFailureStrengthProperty { material_id: MaterialDefinitionId, material_version: u32, failure_mode: MechanicalFailureMode },
 }
 
 impl fmt::Display for MaterialCatalogError {
@@ -746,7 +826,44 @@ impl MaterialCatalog {
             version_id,
             definitions,
             density_properties,
+            failure_strength_properties: Vec::new(),
         })
+    }
+
+    /// Attach evidence-backed strengths to this immutable catalog.
+    pub fn with_failure_strength_properties(
+        mut self, properties: Vec<MechanicalFailureStrengthProperty>,
+    ) -> Result<Self, MaterialCatalogError> {
+        let mut seen = HashSet::with_capacity(properties.len());
+        for property in &properties {
+            let key = (property.material_id().clone(), property.material_version(), property.failure_mode());
+            if !seen.insert(key.clone()) {
+                return Err(MaterialCatalogError::DuplicateFailureStrengthProperty {
+                    material_id: key.0, material_version: key.1, failure_mode: key.2,
+                });
+            }
+            if self.resolve_definition(property.material_id(), property.material_version()).is_none() {
+                return Err(MaterialCatalogError::FailureStrengthReferencesUnknownDefinition {
+                    material_id: property.material_id().clone(), material_version: property.material_version(),
+                });
+            }
+        }
+        self.failure_strength_properties = properties;
+        Ok(self)
+    }
+
+    pub fn failure_strength_properties(&self) -> &[MechanicalFailureStrengthProperty] {
+        &self.failure_strength_properties
+    }
+
+    pub fn resolve_failure_strength(
+        &self, material_id: &MaterialDefinitionId, material_version: u32,
+        failure_mode: MechanicalFailureMode,
+    ) -> Option<&MechanicalFailureStrengthProperty> {
+        self.failure_strength_properties.iter().find(|property|
+            property.material_id() == material_id && property.material_version() == material_version
+                && property.failure_mode() == failure_mode
+        )
     }
 
     pub fn version_id(&self) -> &CatalogVersionId {
