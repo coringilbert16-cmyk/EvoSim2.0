@@ -2771,6 +2771,50 @@
             ).unwrap(),
         ]);
 
+        // Overdraw is rejected after waste-output staging on the isolated
+        // candidate; neither the regional PG stock nor environmental stock
+        // may be partially published.
+        let overdraw_quantity = MaterialQuantity::Mass(MassKg::new(11.0).unwrap());
+        let overdraw_crosslink = MaterialQuantity::Mass(MassKg::new(3.0).unwrap());
+        let overdraw_proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:regional-pg-overdraw").unwrap(),
+            definition.id().clone(), definition.version(),
+            SnapshotId::new("snapshot:regional-pg-damage").unwrap(), overdraw_quantity,
+            vec![
+                TransformationInputEffect::new(
+                    "regional-pg-damage-input", owner_ref, material.clone(), overdraw_quantity,
+                ).unwrap(),
+                TransformationInputEffect::new(
+                    "regional-crosslink-damage-input", owner_ref, crosslink_material.clone(), overdraw_crosslink,
+                ).unwrap(),
+            ],
+            vec![
+                TransformationOutputEffect::new(
+                    "shed-fragment-output", "patch:0", material.clone(), overdraw_quantity,
+                ).unwrap(),
+                TransformationOutputEffect::new(
+                    "shed-crosslink-fragment-output", "patch:0", crosslink_material.clone(), overdraw_crosslink,
+                ).unwrap(),
+            ],
+            Vec::new(), TransformationAtpEffect::neutral(),
+        ).unwrap().with_regional_structure_effects(vec![
+            TransformationRegionalStructureEffect::new(
+                "structure:pg", "surface:outer", material.material_id().clone(),
+                material.material_version(), overdraw_quantity, RegionalStructureMaterialChange::Remove,
+                StructuralIntegrity::Intact, StructuralFunction::Functional,
+                StructuralIntegrity::Damaged, StructuralFunction::Impaired,
+            ).unwrap(),
+            TransformationRegionalStructureEffect::new(
+                "structure:pg", "surface:outer", crosslink_material.material_id().clone(),
+                crosslink_material.material_version(), overdraw_crosslink, RegionalStructureMaterialChange::Remove,
+                StructuralIntegrity::Intact, StructuralFunction::Functional,
+                StructuralIntegrity::Damaged, StructuralFunction::Impaired,
+            ).unwrap(),
+        ]);
+        let before_overdraw = runtime.clone();
+        assert!(runtime.stage_transformation_effects(&definition, &overdraw_proposal, None).is_err());
+        assert_eq!(runtime, before_overdraw);
+
         let snapshot = SnapshotId::new("snapshot:regional-pg-damage").unwrap();
         let resulting = SnapshotId::new("snapshot:regional-pg-damage-next").unwrap();
         let request = OperationRequest::new(
