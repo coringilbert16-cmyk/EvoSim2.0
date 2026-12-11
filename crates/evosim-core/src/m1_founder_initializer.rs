@@ -175,7 +175,11 @@ pub fn initialize_m1_founder_t0(
         !profile.required_capabilities().iter().any(|requirement| {
             profile.resolve_capability(
                 requirement.capability_id(), requirement.definition_version(),
-            ).is_some_and(|definition| definition.machinery_class() == *required_class)
+            ).map(|definition| definition.machinery_class())
+                .or_else(|| profile.resolve_catalytic_capability(
+                    requirement.capability_id(), requirement.definition_version(),
+                ).map(|definition| definition.machinery_class()))
+                .is_some_and(|machinery_class| machinery_class == *required_class)
         })
     }) {
         return Err(M1FounderInitializationError::MissingM1MachineryCapabilityDefinition);
