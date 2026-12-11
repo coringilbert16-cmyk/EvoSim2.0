@@ -710,6 +710,8 @@ impl fmt::Display for MaterialCatalogError {
                 f,
                 "material composition contains a cycle through {material_id} version {material_version}"
             ),
+            Self::FailureStrengthReferencesUnknownDefinition { material_id, material_version } => write!(f, "failure strength references unknown material definition {material_id} version {material_version}"),
+            Self::DuplicateFailureStrengthProperty { material_id, material_version, failure_mode } => write!(f, "duplicate {failure_mode:?} failure strength for {material_id} version {material_version}"),
         }
     }
 }
@@ -1498,4 +1500,71 @@ mod tests {
             MaterialDefinitionError::ZeroVersion
         );
     }
+    #[test]
+    fn failure_strength_property_retains_evidence_and_uncertainty() {
+        let id = MaterialDefinitionId::new("material:pg-assembly").unwrap();
+        let strength = StressPascal::new(2.0e6).unwrap();
+        let property = MechanicalFailureStrengthProperty::new(
+            id.clone(), 1, MechanicalFailureMode::Tensile, strength,
+            FailureStrengthEvidenceClass::Inferred,
+            vec!["doi:10.example/source".to_owned()],
+            "hydrated bacterial sacculus analogue at 298 K",
+            "transfer from related-organism tensile test with hydration adjustment",
+            vec!["organism transfer is approximate".to_owned(), "loading orientation is comparable".to_owned()],
+            FailureStrengthUncertainty::Range {
+                minimum: StressPascal::new(1.0e6).unwrap(),
+                maximum: StressPascal::new(3.0e6).unwrap(),
+            },
+        ).unwrap();
+        assert_eq!(property.material_id(), &id);
+        assert_eq!(property.evidence_class(), FailureStrengthEvidenceClass::Inferred);
+        assert_eq!(property.strength().value(), 2.0e6);
+        assert_eq!(property.sources().len(), 1);
+        assert_eq!(property.assumptions().len(), 2);
+    }
+
+    #[test]
+    fn failure_strength_catalog_requires_exact_material_version_and_unique_mode() {
+        let id = MaterialDefinitionId::new("material:pg-assembly").unwrap();
+        let definition = MaterialDefinition::new(id.clone(), 1, "PG assembly").unwrap();
+        let make = || MechanicalFailureStrengthProperty::new(
+            id.clone(), 1, MechanicalFailureMode::Tensile, StressPascal::new(2.0e6).unwrap(),
+            FailureStrengthEvidenceClass::Estimated, vec!["source:analogue".to_owned()],
+            "hydrated assembly", "bounded analogue estimate", vec!["species transfer".to_owned()],
+            FailureStrengthUncertainty::NotEstablished { rationale: "source data do not support a defensible interval".to_owned() },
+        ).unwrap();
+        let catalog = MaterialCatalog::new(CatalogVersionId::new("catalog:strength").unwrap(), vec![definition.clone()], Vec::new()).unwrap()
+            .with_failure_strength_properties(vec![make()]).unwrap();
+        assert_eq!(catalog.resolve_failure_strength(&id, 1, MechanicalFailureMode::Tensile).unwrap().evidence_class(), FailureStrengthEvidenceClass::Estimated);
+        assert!(catalog.resolve_failure_strength(&id, 2, MechanicalFailureMode::Tensile).is_none());
+        assert_eq!(
+            MaterialCatalog::new(CatalogVersionId::new("catalog:duplicate").unwrap(), vec![definition.clone()], Vec::new()).unwrap()
+                .with_failure_strength_properties(vec![make(), make()]).unwrap_err(),
+            MaterialCatalogError::DuplicateFailureStrengthProperty { material_id: id.clone(), material_version: 1, failure_mode: MechanicalFailureMode::Tensile }
+        );
+        let unknown = MaterialDefinitionId::new("material:unknown").unwrap();
+        let orphan = MechanicalFailureStrengthProperty::new(
+            unknown.clone(), 1, MechanicalFailureMode::Tensile, StressPascal::new(1.0).unwrap(),
+            FailureStrengthEvidenceClass::Direct, vec!["source:test".to_owned()],
+            "test context", "direct measurement", vec!["test assumption".to_owned()],
+            FailureStrengthUncertainty::NotEstablished { rationale: "test fixture".to_owned() },
+        ).unwrap();
+        assert!(matches!(
+            MaterialCatalog::new(CatalogVersionId::new("catalog:orphan").unwrap(), vec![definition], Vec::new()).unwrap().with_failure_strength_properties(vec![orphan]),
+            Err(MaterialCatalogError::FailureStrengthReferencesUnknownDefinition { .. })
+        ));
+    }
+
+    #[test]
+    fn failure_strength_uncertainty_must_contain_operational_estimate() {
+        let result = MechanicalFailureStrengthProperty::new(
+            MaterialDefinitionId::new("material:x").unwrap(), 1, MechanicalFailureMode::Compressive,
+            StressPascal::new(10.0).unwrap(), FailureStrengthEvidenceClass::Direct,
+            vec!["source:test".to_owned()], "test context", "direct measurement",
+            vec!["test assumption".to_owned()],
+            FailureStrengthUncertainty::Range { minimum: StressPascal::new(11.0).unwrap(), maximum: StressPascal::new(12.0).unwrap() },
+        );
+        assert_eq!(result.unwrap_err(), MechanicalFailureStrengthError::InvalidUncertaintyRange);
+    }
+
 }
