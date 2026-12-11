@@ -2539,3 +2539,12 @@ The first browser bridge entry above stated that the page had not yet been visua
 CI run [#48884443986](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48884443986) passed the complete pipeline, including the browser test. Screenshot artifact: [m1-reference-world.png](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48884443986/artifacts/16574180622). The screenshot has been inspected: the 721-patch field and three brighter configured stock clusters are visible, and the inspector correctly reports zero founder cells.
 
 This closes the visible finite-environment gate. It does **not** close M1: the founder has not been initialized, published into the world, or rendered.
+
+
+## 2026-12-11 — Founder T0 readiness re-audit after browser milestone
+
+Corrected the older founder/environment audit: a strict T0 constructor already exists in `m1_founder_initializer.rs`; the blocker is no longer “missing initializer”. The constructor still cannot be given a production-ready bundle. It requires exact profile/material catalogs, all twelve machinery classes, positive ATP, positive finite acquired stock, intact genome with positive R10 carrier material, Living condition, exact realizer/capability instances and complete provenance. The canonical profile factory composes FM06 but requires caller-supplied execution-ready definitions for the other eleven classes; the available all-class helper is test-only and explicitly not biological evidence.
+
+The accepted finite structural baseline is already wired into the constructor (membrane family counts, PG repeat units, 8,000 MreB model allocation and 150,000-equivalent PG carrier). Do not reopen those accepted working values unless new evidence requires it. The unselected startup ATP amount, acquired-stock identity/quantity and R10 genome-carrier identity remain genuine blockers. The integrated founder assessor also remains read-only and leaves source-provenance/profile-compatibility and profile-requiredness/bootstrap-feasibility unresolved. The current browser UI reports zero organisms and does not yet draw organism footprints/body geometry.
+
+Detailed current blocker map and ordered implementation plan: [M1 founder T0 readiness audit](research/M1-FOUNDER-T0-READINESS-AUDIT-2026-12-11.md). This is the next workstream after the environment-only browser milestone.
