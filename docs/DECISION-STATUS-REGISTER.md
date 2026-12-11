@@ -2189,3 +2189,10 @@ The M1 internal structural system is a coarse intracellular structural scaffold 
 The scaffold must have engine/profile-owned physical spatial geometry and organization. The renderer is a first-class consumer of this physical structure contract: it depicts the same engine-owned geometry and committed condition/damage state, optionally through an interior/cutaway view. It must not invent structure geometry or maintain a parallel structural simulation. The same engine-to-renderer ownership rule applies to the PG wall and localized regions.
 
 The scaffold is in organism physical space, not environmental patch space. This decision does not change the 2D patch projection, introduce footprint collision or aqueous displacement, or require general 3D mechanics. Bring renderer contract requirements forward into structure specification and derived-resistance implementation. Exact constituents, coarse topology, geometry, mechanical data and selected load path remain subject to evidence and later approval.
+
+
+### M1 regional PG transaction foundation — PR #95 merged (2026-12-11)
+
+PR #95 was refreshed against integration, reviewed at its exact nine-file Rust source/test diff, passed refreshed CI (Rust engine and GUI typecheck/build, run #48793412306), and squash-merged as `03513340bef35efaaf83a7f02b1c06b1130f63eb`. It provides typed regional material/condition effects, exact transaction evidence and commit-boundary matching, preserves regional PG allocation as the authoritative material ledger, preserves geometry through structure-state rebuild, and discovers causal regional PG repair demand from committed damage transactions.
+
+This does not approve or implement mechanical resistance values, a disturbance law, damage-to-material calibration, D6/D7/D8 repair orchestration or production damage quantities. PR #93 remains a separate open documentation-only integration task.
