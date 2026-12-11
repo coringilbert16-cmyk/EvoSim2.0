@@ -72,7 +72,26 @@ For the wall, use the existing capsule and bounded PG surface regions as the spa
 
 For the internal structural system, first establish whether the existing `InternalAssembly` is the intended M1 representation and what it physically supports. Define only the geometry and organization needed for that function and the selected disturbance. Do not assume a bacterial cytoskeleton, specific protein network or named organism mechanism without profile evidence.
 
-### 3.3 Mutation boundary
+### 3.3 Internal scaffold and renderer contract
+
+The approved M1 internal structural function is a **coarse intracellular structural scaffold** that supports internal organization and distributes mechanical loads. This names its mechanical job, not its molecular identity. Do not assume a particular cytoskeleton, protein network, filament composition or topology without evidence and a matching material-catalog/profile contract.
+
+The scaffold must be represented as physical, spatially located structure in the organism model, not merely as a scalar strength value or an unlocated material inventory. Its minimum representation must eventually identify:
+
+1. its spatial extent/location within the cell interior, bounded by the existing cell-body geometry;
+2. its coarse load-bearing geometry/topology and connectivity sufficient to support the selected mechanical load path;
+3. the constituent materials and their organization;
+4. the relationship between that organization and the independently derived scaffold resistance.
+
+Do not prematurely select a mesh, filament network, rods, shell or other specific geometry. Choose the coarsest evidence-supported representation that can express internal support and load distribution for the selected M1 failure mode. The internal scaffold is distinct from the cytoplasmic membrane and external PG sacculus; it must not silently become a second wall or an unowned generic cytoplasm material pool.
+
+**Renderer coupling is a first-class contract, not a renderer-owned simulation model.** The engine/profile must own the scaffold's spatial geometry, structure identity, constituents/organization, derived resistance inputs/results and committed damage/condition state. The renderer consumes those authoritative values to depict the internal structure in the cell's physical space and show its shape/organization and any committed changes. It must not invent scaffold geometry, infer mechanical strength from pixels, or maintain an independent structural state. The same principle applies to the wall: wall geometry and localized state must be engine-backed, with the renderer displaying committed state.
+
+This is compatible with the existing 3D organism body geometry and 2D environmental patch projection. The scaffold's physical location is internal organism geometry; it does not create 3D patch occupancy, footprint collision, aqueous displacement or a general 3D environmental mechanics model. A 2D cutaway or other renderer view may be used to expose the interior, but the view is a projection of the same authoritative structure rather than a separate model.
+
+The renderer should be developed against the structure contract early enough to expose missing geometry/organization fields, not deferred until after the mechanics model is complete. Its acceptance tests must verify that rendered geometry, structure identity, localized condition and resistance readouts reconcile with committed engine state and survive clone/snapshot/restore and deterministic replay.
+
+### 3.4 Mutation boundary
 
 The two derived resistance values must be independently changeable through heritable structural traits. Candidate trait classes include constituent selection/relative production, geometry, arrangement, connectivity and assembly behavior.
 
@@ -157,6 +176,7 @@ The mechanical work is therefore dependent on, and must not bypass, the D6 finit
 ### Gate 5 — M1 qualification and renderer proof
 
 - [ ] Founder initializes both structural systems with independently derivable resistance and explicit profile provenance.
+- [ ] The internal scaffold has engine-owned spatial geometry/organization; the renderer visibly depicts that same structure and its committed state without frontend-invented geometry.
 - [ ] A controlled disturbance demonstrates different responses from the two systems; at least one test damages a localized PG region to exercise the first repair path.
 - [ ] The internal structure's response is tested independently (it may remain intact under the PG-damaging event).
 - [ ] The PG damage is quantitatively accounted and repaired from finite resources.
@@ -225,3 +245,14 @@ The current code does **not** instantiate a defined `InternalAssembly` in an M1 
 ### Next decision gate
 
 Before Gate 1 can close, the internal structure must have a defined *job*. The minimum useful question is whether it is intended to provide (a) internal support/shape stabilization, (b) mechanical load distribution or coupling to the wall, or (c) another explicitly named essential function. Do not conflate this with the cytoplasmic membrane, the PG sacculus, generic cytoplasm, or R8 structural-carbohydrate resource accounting. Once the function is selected, audit evidence and existing material identities for the narrowest defensible coarse representation. No numeric resistance or material property is approved by this checkpoint.
+
+
+## 10. Approved internal scaffold function and renderer coupling — 2026-12-11
+
+**User-approved function:** the M1 internal structural system is a coarse intracellular structural scaffold that supports internal organization and distributes mechanical loads. This approves its functional role only; it does not approve specific constituents, a named cytoskeleton, a particular mesh/filament topology, dimensions or mechanical values.
+
+**Renderer decision:** physical structure and renderer representation must be designed together. The engine/profile owns the internal scaffold's spatial geometry, organization, constituent composition, resistance derivation and committed state. The renderer consumes and depicts that state; it may provide an interior/cutaway view but may not invent geometry or become a second structural simulation. The same engine-to-renderer ownership rule applies to the PG wall and its localized state.
+
+The internal scaffold is located in the organism's physical interior, not in environmental patch space. This does not change the 2D patch projection, permit new collision rules, add aqueous displacement or require a general 3D mechanics engine. The minimum spatial representation should be selected only after identifying the coarse load path needed by the chosen M1 failure mode. Renderer contract tests should reconcile displayed geometry/state with committed engine data and verify clone/snapshot/restore and deterministic replay.
+
+**Implementation consequence:** bring the renderer contract forward into the structure-specification and derived-resistance work. Do not postpone visualization until the end; use renderer requirements to expose missing physical geometry/organization fields early.
