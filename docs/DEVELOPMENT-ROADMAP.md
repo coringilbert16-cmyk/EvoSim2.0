@@ -2380,8 +2380,8 @@ PRs #97–#107 are now merged into `implementation/step-0-foundation` in depende
 ### Current M1 integration checkpoint — 2026-12-11
 
 - [x] PRs #97–#107: mechanical structural architecture, transverse-bending assessment, localized transactional damage/repair-demand recording, mDAP pathway definitions and NADPH candidate definitions merged into integration.
-- [x] PR #108 ATP accounting correction: exact-head Rust engine and GUI typecheck/build CI passed; ATP chemical stoichiometry is now routed through the single authoritative ATP reserve without a second cytosolic debit. Pending merge and post-merge CI.
-- [ ] Production M1 founder initializer with actual MreB-like scaffold constituent identity and finite T0 quantity.
+- [x] PR #108 ATP accounting correction merged: ATP chemical stoichiometry is routed through the single authoritative ATP reserve without a second cytosolic debit.
+- [ ] Production M1 founder initializer with actual finite T0 membrane, PG and MreB-like scaffold allocations. PR #118 now supplies the profile-scoped MreB protein identity and total-pool reference, but scaffold-incorporated fraction, metric filament organization and finite structural allocation remain unresolved.
 - [ ] Evidence-backed production mechanical geometry/strength/load calibration; no production damage values selected.
 - [ ] Close finite environmental/founder source manifest and ATP/NADP(H)/cofactor startup budget (Issue #88).
 - [ ] Implement snapshot-bound executable D6/D7/D8 repair with finite-resource accounting.
@@ -2392,12 +2392,28 @@ M1 remains **NOT DEMONSTRATED**.
 
 ### M1 mechanical damage proposal adapter — 2026-12-11
 
-- [x] PR #117 adds the narrow adapter from a bounded `LocalizedMechanicalDamageDeficit` to the existing typed regional transformation proposal.
+- [x] PR #117 merged: adds the narrow adapter from a bounded `LocalizedMechanicalDamageDeficit` to the existing typed regional transformation proposal.
 - [x] Exact structure-region material debit is paired with an equal aqueous environmental waste output and an explicit regional condition transition.
 - [x] Zero deficit is a no-op; internal assemblies without regional material allocations and degraded/nonfunctional prior conditions fail closed.
 - [x] Adapter selects exactly one required consumed AssembledStructure input and one required aqueous Waste output matching material ID/version and quantity basis from the supplied definition; missing/ambiguous ports are rejected.
 - [ ] Add the production M1 profile-owned regional-damage definition; the current run-pinned definition is a synthetic integration fixture.
 - [x] Drive a synthetic bending event through stress derivation, failure assessment, bounded deficit, adapter and run-pinned `SimulationState::commit_transformation`; verify regional material reduction, Damaged/Impaired condition and aqueous waste credit.
-- [x] Exact-head CI passed on commit `a674ad0bece268d59f1fc66ff3c3e1e3419600c4`: Rust formatting, Clippy with warnings denied, full workspace tests, and GUI typecheck/build.
+- [x] Exact-head CI passed on commit `a674ad0bece268d59f1fc66ff3c3e1e3419600c4`; PR #117 was merged after green Rust engine and GUI checks.
 
 The synthetic damage-to-commit integration gate is complete. Production damage calibration, founder initialization, D6 → D7 → D8 repair and renderer proof remain open; M1 remains **NOT DEMONSTRATED**.
+
+
+### Founder and integration consolidation — 2026-12-11
+
+- [x] PR #109 merged: aggregate-level geometry/profile binding, membrane/PG surface-region cross-validation, and versioned snapshot round-trip coverage for body geometry, explicit footprint and localized wall state. This is acceptance coverage, not a production founder initializer.
+- [x] PR #117 merged: mechanical-deficit-to-typed-regional-proposal adapter, equal aqueous-waste accounting, condition transition and synthetic run-pinned bending-to-commit integration.
+- [x] PR #118 merged: consolidates founder structural-bundle readiness and profile-scoped MreB evidence. The MreB reference identity is E. coli K-12 MreB (347 aa; 36,958 Da), and the slow-growth total-cell pool reference is approximately 17,000 molecules/cell. These are identity/total-pool references, not a finite scaffold inventory.
+- [ ] Production founder initializer: instantiate the exact profile-declared membrane, PG sacculus and MreB-like internal scaffold in one authoritative organism aggregate, with finite and conserved T0 constituent allocations.
+- [ ] Resolve scaffold-incorporated MreB fraction and minimum metric filament organization. Do not convert total cellular MreB abundance into scaffold material by assumption.
+- [ ] Resolve PG wall coverage and material-density/thickness basis; body capsule geometry does not determine PG mass.
+- [ ] Bind the production founder to finite environmental/startup inventories and execution-ready D6 requirements (Issue #88).
+- [ ] Select evidence-backed production mechanical geometry, load shares, strengths and damage-yield calibration for both load-bearing structures (Issue #96).
+- [ ] Implement executable finite-resource D6/D7/D8 repair and connect transaction-derived demand to actual wall insertion.
+- [ ] Deliver the engine-backed renderer and a reproducible finite-resource M1 run (Issue #67).
+
+The three integration PRs were merged into `implementation/step-0-foundation` after their exact-head Rust/GUI CI checks passed. The board synchronization remains outstanding because the tldraw editor did not return a verifiable read/edit result in this session. M1 remains **NOT DEMONSTRATED**.
