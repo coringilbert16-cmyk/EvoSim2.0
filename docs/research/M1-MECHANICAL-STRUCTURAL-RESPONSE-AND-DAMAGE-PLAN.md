@@ -480,12 +480,13 @@ All listed PRs remain unmerged and must be reviewed in dependency order. No prod
 
 The runtime transformation staging path now applies a regional material delta and its before/after condition transition to the same candidate structure. Matching regional material input/output effects are excluded from the generic inventory pass, preventing double application. The existing transaction record must exactly match the proposal's regional effects before the candidate can be committed. The regional PG allocation remains authoritative; no second wall ledger is introduced.
 
-Tests now cover localized material removal with a Damaged/Impaired region, source-state immutability, and additional material loss while retaining the already Damaged/Impaired condition. A runtime integration test now commits the regional removal and condition change through VersionedState, checks the exact transaction evidence, confirms the shed material is phase-accounted as aqueous waste, and discovers the resulting typed repair deficit from the committed transaction.
+Tests now cover localized material removal, repeated damage while retaining Damaged/Impaired condition, and multiple material deficits in one region with only one condition transition. A runtime integration test commits the regional removals and condition change through VersionedState, checks exact transaction evidence, confirms shed material is phase-accounted as aqueous waste, and discovers the typed repair deficits from committed transaction history.
+
+RegionalRepairDemand now retains every damage operation since the most recent committed regional repair. It preserves each typed deficit separately (no lossy aggregation), clears the outstanding episode when a qualifying repair transaction commits, and permits a later damage episode to start independently.
 
 ### Remaining mechanical gates
 
 1. Add stale snapshot, mismatched transaction evidence, exhausted-region, failed-commit and replay tests at the runtime boundary.
-2. Extend RegionalRepairDemand to retain multiple damage events before repair and clear outstanding demand after a committed repair.
-3. Connect committed deficits to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
+2. Connect committed deficits to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
 
-The mechanical pipeline now reaches a committed, transaction-recorded regional damage event with transaction-derived typed repair demand. The next work is replay/failure qualification and robust repair-demand lifecycle handling, not more general physics.
+The mechanical pipeline now reaches committed, transaction-recorded regional damage, supports multiple material deficits and successive damage events, and derives repair demand only for the current unrepaired episode. The next work is replay/failure qualification and repair execution, not more general physics.
