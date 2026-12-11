@@ -2478,3 +2478,6 @@ Audit record: [M1 current-state audit](research/M1-CURRENT-STATE-AUDIT-2026-12-1
 - [ ] Synchronize the updated status with the authoritative tldraw board; its live editor remained unavailable during this work session.
 
 CI: #48874358912 and #48874533769 passed (Rust engine and GUI typecheck/build). The latest audited implementation branch remains PR #119, open/draft. **M1 remains NOT DEMONSTRATED.**
+
+
+**Profile-factory input correction (2026-12-11):** the factory accepts both transport and catalytic capability definitions for the eleven non-FM06 classes, plus their exact transformations and handoff dependencies. It does not assume those classes are all transporters. Production capability identities/evidence remain caller-supplied and unresolved until curated.
