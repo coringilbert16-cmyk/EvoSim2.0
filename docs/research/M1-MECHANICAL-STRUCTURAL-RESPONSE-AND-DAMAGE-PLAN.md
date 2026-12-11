@@ -486,7 +486,7 @@ RegionalRepairDemand now retains every damage operation since the most recent co
 
 ### Remaining mechanical gates
 
-1. Add explicit exhausted-region/overdraw and failed-commit tests; stale snapshot, mismatched transaction evidence and replay rejection are now covered at the VersionedState boundary.
+1. Complete failure-atomicity coverage for all commit failure paths; overdraw, stale snapshot, mismatched transaction evidence and replay rejection are now tested.
 2. Connect committed deficits to the already specified D6 → D7 → D8 repair chain and demonstrate repair under finite resources.
 
-The mechanical pipeline now reaches committed, transaction-recorded regional damage, supports multiple material deficits and successive damage events, and derives repair demand only for the current unrepaired episode. The next work is damage-boundary qualification and repair execution, not more general physics.
+The mechanical pipeline now reaches committed, transaction-recorded regional damage, supports multiple material deficits and successive damage events, and derives repair demand only for the current unrepaired episode. The next work is connecting the causal deficit to executable repair, not more general physics.
