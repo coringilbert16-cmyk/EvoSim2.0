@@ -238,7 +238,7 @@ mod tests {
         ).unwrap();
         assert_eq!(geometry.status(), GeometryStatus::Approved);
         assert_eq!(geometry.surface_regions().len(), 1);
-        assert_eq!(geometry.volume_cubic_metres(), M1_FOUNDER_VOLUME_CUBIC_METRES);
+        assert!((geometry.volume_cubic_metres() - M1_FOUNDER_VOLUME_CUBIC_METRES).abs() < 1.0e-30);
         assert!(matches!(
             structures[1].composition(),
             StructureComposition::Present(entries)
