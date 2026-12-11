@@ -2364,7 +2364,8 @@ Next: implement the sourced failure-strength property contract, then profile-pin
 - [x] PR #106: proportional excess-stress-to-material-deficit proposal, capped by available material.
 - [x] Stage regional PG material removal and the Damaged/Impaired condition transition on one candidate structure; require matching regional transaction evidence before commit.
 - [x] Test localized removal, source-state immutability, and repeated damage while retaining Damaged/Impaired condition.
-- [ ] Runtime-level transaction commit/replay/failed-commit qualification and transaction-to-repair discovery, including multiple pre-repair damage events.
+- [x] Commit regional removal and condition change atomically with exact transaction-effect matching; discover typed repair deficit from committed transaction evidence.
+- [ ] Runtime replay/stale-snapshot/mismatched-evidence/exhaustion qualification and multiple pre-repair damage events.
 - [ ] Damage repair/finite-resource qualification; connect D6 → D7 → D8.
 
 All PRs #99–#106 are separate, open and unmerged; review in dependency order after #97 and #98. No production mechanical calibration values have been invented. See [mechanical plan §19](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#19-mechanical-implementation-progress--2026-12-11).
