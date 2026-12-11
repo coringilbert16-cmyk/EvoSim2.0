@@ -2481,3 +2481,18 @@ CI: #48874358912 and #48874533769 passed (Rust engine and GUI typecheck/build). 
 
 
 **Profile-factory input correction (2026-12-11):** the factory accepts both transport and catalytic capability definitions for the eleven non-FM06 classes, plus their exact transformations and handoff dependencies. It does not assume those classes are all transporters. Production capability identities/evidence remain caller-supplied and unresolved until curated.
+
+
+
+## Existing M1 machinery reuse audit — 2026-12-11
+
+A source-level reuse audit has confirmed that the M1 work is not eleven wholly missing systems. The repository already has production FM06 catalytic capability definitions (11 enzyme activities / 12 exact Glm+mDAP precursor transformations), material chemistry identities for Glm/glucose/oxPPP/DAP and candidate cofactors, typed catalytic kinetic evidence, founder structure/initializer contracts, and tested D1→D2, D4→D5 and D4 glutamine transaction vertical slices. The latter are synthetic fixture regressions, not production-calibrated M1 routes.
+
+The corrected twelve-class map, reuse boundaries and concrete profile-factory defect are recorded in [M1 existing machinery and pathway reuse audit](research/M1-EXISTING-MACHINERY-REUSE-AUDIT-2026-12-11.md).
+
+Immediate tasks:
+- [ ] Add exact MReB profile binding to the canonical M1 profile factory and test the resulting catalog through strict founder-profile validation; the current factory omits a binding that the validator requires for its declared MReB-like structure.
+- [ ] Create an evidence-backed manifest mapping every required machinery class to existing production definitions, fixture-only examples, material owners, source evidence and missing founder instances.
+- [ ] Reuse D1→D2, D4 glutamate→D5 and D4 glutamine integration paths; do not duplicate their transaction/accounting machinery or promote synthetic fixture values.
+- [ ] Close production capability/finite-stock gaps for the selected glucose and nutrient sources, then finish PG carrier/assembly, membrane renewal, expression renewal and D8 maintenance.
+- [ ] Keep M1 marked NOT DEMONSTRATED until a complete founder is initialized in the finite world and displayed from the authoritative engine snapshot.
