@@ -557,7 +557,7 @@ mod tests {
             "invalid localized damage definition",
             vec![input], vec![wrong_output], Vec::new(),
             TransformationKineticSpecification::EvidenceBoundExtent,
-            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAccountingRule::IdentityPreservingTransfer,
             TransformationAtpSpecification::Neutral,
         ).unwrap();
         assert_eq!(
