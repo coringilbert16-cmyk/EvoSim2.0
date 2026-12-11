@@ -4,13 +4,63 @@
 //! local outer-fibre stress using profile-pinned section modulus. This is not
 //! a general-purpose physics engine and does not mutate organism state.
 
-use crate::quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, StressPascal};
+use crate::{identity::EventId, quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, StressPascal}};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BendingStressError {
     InvalidLoadShare,
     NonPositiveSectionModulus,
     NonFiniteResult,
+}
+
+/// Which side of the bent body region is under the selected axial stress.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BendingStressSide { Tensile, Compressive }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransverseBendingEventError {
+    EmptyRegionId,
+}
+
+/// One discrete, deterministic mechanical disturbance request.
+/// Magnitude and affected region are explicit inputs; no ambient abrasion,
+/// random collision or continuous environmental damage is implied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TransverseBendingEvent {
+    id: EventId,
+    tick: u64,
+    region_id: String,
+    applied_moment: BendingMomentNewtonMetre,
+    stress_side: BendingStressSide,
+}
+
+impl TransverseBendingEvent {
+    pub fn new(
+        id: EventId,
+        tick: u64,
+        region_id: impl Into<String>,
+        applied_moment: BendingMomentNewtonMetre,
+        stress_side: BendingStressSide,
+    ) -> Result<Self, TransverseBendingEventError> {
+        let region_id = region_id.into();
+        if region_id.trim().is_empty() { return Err(TransverseBendingEventError::EmptyRegionId); }
+        Ok(Self { id, tick, region_id, applied_moment, stress_side })
+    }
+    pub fn id(&self) -> &EventId { &self.id }
+    pub const fn tick(&self) -> u64 { self.tick }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub const fn applied_moment(&self) -> BendingMomentNewtonMetre { self.applied_moment }
+    pub const fn stress_side(&self) -> BendingStressSide { self.stress_side }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OrientedStructureBendingResponse {
+    response: StructureBendingResponse,
+    stress_side: BendingStressSide,
+}
+impl OrientedStructureBendingResponse {
+    pub const fn response(&self) -> StructureBendingResponse { self.response }
+    pub const fn stress_side(&self) -> BendingStressSide { self.stress_side }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -60,9 +110,44 @@ pub fn derive_structure_bending_response(
     })
 }
 
+/// Derive the response for one exact structure/region load-share under an
+/// explicit discrete event. Event orientation is carried through unchanged.
+pub fn derive_event_structure_response(
+    event: &TransverseBendingEvent,
+    load_share: f64,
+    section_modulus: BendingSectionModulusCubicMetre,
+) -> Result<OrientedStructureBendingResponse, BendingStressError> {
+    let response = derive_structure_bending_response(event.applied_moment(), load_share, section_modulus)?;
+    Ok(OrientedStructureBendingResponse { response, stress_side: event.stress_side() })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn discrete_event_pins_tick_region_moment_and_stress_side() {
+        let event = TransverseBendingEvent::new(
+            crate::identity::EventId::new("event:bend:1").unwrap(),
+            12, "wall-midpoint", BendingMomentNewtonMetre::new(2.0e-15).unwrap(),
+            BendingStressSide::Tensile,
+        ).unwrap();
+        assert_eq!(event.tick(), 12);
+        assert_eq!(event.region_id(), "wall-midpoint");
+        assert_eq!(event.stress_side(), BendingStressSide::Tensile);
+        let response = derive_event_structure_response(
+            &event, 0.6, BendingSectionModulusCubicMetre::new(2.0e-21).unwrap(),
+        ).unwrap();
+        assert_eq!(response.stress_side(), BendingStressSide::Tensile);
+        assert!((response.response().outer_fibre_stress().value() - 6.0e5).abs() < 1.0e-6);
+        assert_eq!(
+            TransverseBendingEvent::new(
+                crate::identity::EventId::new("event:bad").unwrap(), 0, " ",
+                BendingMomentNewtonMetre::new(1.0).unwrap(), BendingStressSide::Compressive,
+            ).unwrap_err(),
+            TransverseBendingEventError::EmptyRegionId,
+        );
+    }
 
     #[test]
     fn derives_distinct_structure_stress_from_explicit_load_share_and_geometry() {
