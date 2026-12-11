@@ -30,11 +30,11 @@
             PressurePascal, TemperatureKelvin, MaterialQuantityBasis,
         },
         transformation::{
-            TransformationAccountingRule,
+            TransformationAccountingLocation, TransformationAccountingRule,
             TransformationFunctionalCategory, TransformationInputDisposition,
             TransformationInputEffect, TransformationInputPort, TransformationKineticSpecification,
             TransformationOutputEffect, TransformationOutputKind, TransformationOutputPort,
-            TransformationAtpSpecification, TransformationProposal, TransformationMaterialTransfer, RationalCoefficient,
+            TransformationAtpEffect, TransformationAtpSpecification, TransformationProposal, TransformationMaterialTransfer, RationalCoefficient,
             RegionalStructureMaterialChange, TransformationRegionalStructureEffect,
         },
     };
@@ -303,6 +303,19 @@
             StructuralIntegrity::Intact,
             StructuralFunction::Functional,
         )
+    }
+
+    fn organism_with_atp_reserve(
+        r6_contents: ResourcePoolContents,
+        atp_amount: f64,
+    ) -> OrganismStateAggregate {
+        let base = organism(r6_contents);
+        let resources = OrganismResourceState::new(
+            base.materials().resources().pools().to_vec(),
+            AtpReserve::new(AmountOfSubstanceMol::new(atp_amount).unwrap()),
+        ).unwrap();
+        let materials = base.materials().with_resources(resources).unwrap();
+        base.with_materials(materials).unwrap()
     }
 
     fn organism_with_membrane_state(
@@ -2386,6 +2399,138 @@
         };
         assert_eq!(r6[0].quantity(), quantity);
         assert_eq!(organism.materials().resources().atp_reserve().amount().value(), 0.25);
+    }
+
+    #[test]
+    fn atp_material_stoichiometry_debits_the_single_atp_reserve_once_and_credits_adp() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism_with_atp_reserve(
+            ResourcePoolContents::ExplicitlyAbsent, 1.0,
+        )).unwrap();
+        let atp = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:chebi-30616-atp").unwrap(), 1,
+        ).unwrap();
+        let adp = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:chebi-456216-adp").unwrap(), 1,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.atp-reserve-to-adp").unwrap(),
+            1, ProfileId::new("profile:atp-reserve-test").unwrap(),
+            TransformationFunctionalCategory::Synthesis,
+            "Consume ATP from its one authoritative reserve and publish ADP as a cytosolic coproduct.",
+            vec![TransformationInputPort::new(
+                "atp", TransformationAccountingLocation::OrganismAtpReserve,
+                atp.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "adp", TransformationAccountingLocation::OrganismCytosolicSolutes,
+                adp.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::Coproduct,
+            ).unwrap()],
+            Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::PerExtent {
+                consumed: RationalCoefficient::new(1, 1).unwrap(),
+                produced: RationalCoefficient::new(0, 1).unwrap(),
+            },
+        ).unwrap();
+        let extent = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:atp-reserve-test").unwrap(),
+            definition.id().clone(), definition.version(),
+            SnapshotId::new("snapshot:atp-reserve-test").unwrap(), extent,
+            vec![TransformationInputEffect::new(
+                "atp", "organism:1/atp", atp, extent,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "adp", "organism:1/cytosol", adp, extent,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::new(
+                AmountOfSubstanceMol::new(0.25).unwrap(),
+                AmountOfSubstanceMol::new(0.0).unwrap(),
+            ),
+        ).unwrap();
+
+        runtime.stage_transformation_effects(
+            &definition, &proposal, Some("organism:1/atp"),
+        ).unwrap();
+
+        let organism = &runtime.organisms()[0];
+        assert_eq!(
+            organism.materials().resources().atp_reserve().amount(),
+            AmountOfSubstanceMol::new(0.75).unwrap(),
+        );
+        let OrganismProductInventoryContents::Present(entries) =
+            organism.materials().cytosolic_solutes().contents() else {
+                panic!("ADP is credited to the cytosolic solute owner");
+            };
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].material_id(), adp.material_id());
+        assert_eq!(entries[0].quantity(), extent);
+    }
+
+    #[test]
+    fn insufficient_atp_reserve_rejects_the_whole_chemical_effect() {
+        let mut runtime = SimulationRuntimeState::new(world());
+        runtime.register_organism(organism_with_atp_reserve(
+            ResourcePoolContents::ExplicitlyAbsent, 0.1,
+        )).unwrap();
+        let atp = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:chebi-30616-atp").unwrap(), 1,
+        ).unwrap();
+        let adp = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:chebi-456216-adp").unwrap(), 1,
+        ).unwrap();
+        let definition = TransformationDefinition::new(
+            TransformationDefinitionId::new("test.atp-reserve-insufficient").unwrap(),
+            1, ProfileId::new("profile:atp-reserve-test").unwrap(),
+            TransformationFunctionalCategory::Synthesis,
+            "Reject an ATP-consuming reaction when the authoritative reserve is insufficient.",
+            vec![TransformationInputPort::new(
+                "atp", TransformationAccountingLocation::OrganismAtpReserve,
+                atp.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationInputDisposition::Consumed,
+            ).unwrap()],
+            vec![TransformationOutputPort::new(
+                "adp", TransformationAccountingLocation::OrganismCytosolicSolutes,
+                adp.clone(), MaterialQuantityBasis::AmountOfSubstance, true,
+                TransformationOutputKind::Coproduct,
+            ).unwrap()],
+            Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+            TransformationAccountingRule::ConstituentBalancedConversion,
+            TransformationAtpSpecification::PerExtent {
+                consumed: RationalCoefficient::new(1, 1).unwrap(),
+                produced: RationalCoefficient::new(0, 1).unwrap(),
+            },
+        ).unwrap();
+        let extent = MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap());
+        let proposal = TransformationProposal::new_with_port_effects(
+            OperationRequestId::new("request:atp-insufficient").unwrap(),
+            definition.id().clone(), definition.version(),
+            SnapshotId::new("snapshot:atp-insufficient").unwrap(), extent,
+            vec![TransformationInputEffect::new(
+                "atp", "organism:1/atp", atp, extent,
+            ).unwrap()],
+            vec![TransformationOutputEffect::new(
+                "adp", "organism:1/cytosol", adp, extent,
+            ).unwrap()],
+            Vec::new(),
+            TransformationAtpEffect::new(
+                AmountOfSubstanceMol::new(0.25).unwrap(),
+                AmountOfSubstanceMol::new(0.0).unwrap(),
+            ),
+        ).unwrap();
+        let before = runtime.clone();
+
+        assert_eq!(
+            runtime.stage_transformation_effects(
+                &definition, &proposal, Some("organism:1/atp"),
+            ),
+            Err(RuntimeStateError::InsufficientAtp),
+        );
+        assert_eq!(runtime, before);
     }
 
     #[test]
