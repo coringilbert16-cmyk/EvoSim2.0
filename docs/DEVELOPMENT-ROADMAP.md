@@ -2263,6 +2263,6 @@ No general-purpose mechanics engine, fluid dynamics, collision physics, finite-e
 - [ ] Complete remaining Issue #94 geometry/aggregate/snapshot acceptance.
 - [ ] Obtain an approved functional definition for the internal structural system before specifying its material or geometry.
 
-**Branch reconciliation:** PR #95 is 20 commits ahead / 6 behind; PR #93 is 5 ahead / 6 behind. The six integration-only commits since their common base are documentation-only. This reduces likely source conflict but does not replace exact-head review or authorize merging either PR.
+**Branch reconciliation:** PR #95 is 20 commits ahead / 8 behind; PR #93 is 5 ahead / 8 behind. The eight integration-only commits since their common base are documentation-only. This reduces likely source conflict but does not replace exact-head review or authorize merging either PR.
 
 **Next step:** resolve the internal structure's essential function first (internal shape support, load distribution/coupling to the wall, or another explicit role). Then select only evidence-supported constituents and coarse geometry needed for that function. No strength values, wall thickness, internal dimensions or damage calibration are approved. M1 remains **NOT DEMONSTRATED**.
