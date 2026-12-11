@@ -2350,3 +2350,25 @@ Next: implement the sourced failure-strength property contract, then profile-pin
 ### M1 mechanical failure-strength property contract — 2026-12-11
 
 - [~] Implement the evidence-backed material failure-strength property contract. PR #99 adds typed stress, tensile/compressive modes, direct/inferred/estimated provenance, sources, physical context, derivation, assumptions, uncertainty, and exact material-version resolution. Remaining: profile-level selection/pinning, load-bearing geometry, deterministic bend event, local stress derivation and calibrated damage mapping. No production strengths assigned. See [mechanical plan §18](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#18-executable-failure-strength-property-contract).
+
+
+### M1 transverse-bending mechanical pipeline — 2026-12-11
+
+- [x] PR #99: evidence-backed, version-pinned failure-strength material properties.
+- [x] PR #100: profile selection and founder validation of exact strength properties.
+- [x] PR #101: profile-pinned section modulus per structure/material/region.
+- [x] PR #102: local bending stress from explicit moment share and section modulus.
+- [x] PR #103: evidence-backed regional load shares summing to one.
+- [x] PR #104: discrete transverse-bending event contract.
+- [x] PR #105: mode-correct stress-versus-strength assessment.
+- [x] PR #106: proportional excess-stress-to-material-deficit proposal, capped by available material.
+- [x] Stage regional PG material removal and the Damaged/Impaired condition transition on one candidate structure; require matching regional transaction evidence before commit.
+- [x] Test localized removal, source-state immutability, and repeated damage while retaining Damaged/Impaired condition.
+- [x] Commit regional removal and condition change atomically with exact transaction-effect matching; discover typed repair deficit from committed transaction evidence.
+- [x] Support multiple material deficits in one regional damage transaction with one shared condition transition.
+- [x] Accumulate successive damage transactions until a committed repair; clear the prior demand episode after repair.
+- [x] Verify stale-snapshot rejection, mismatched regional transaction-evidence rejection, and replay rejection without a second material debit.
+- [x] Verify regional overdraw rejection without partial publication, alongside stale-snapshot, mismatched-evidence and replay rejection.
+- [ ] Damage repair/finite-resource qualification; connect D6 → D7 → D8.
+
+All PRs #99–#106 are separate, open and unmerged; review in dependency order after #97 and #98. No production mechanical calibration values have been invented. See [mechanical plan §19](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md#19-mechanical-implementation-progress--2026-12-11).

@@ -3210,6 +3210,73 @@ mod regional_structure_effect_tests {
     }
 
     #[test]
+    fn localized_damage_removes_regional_material_and_marks_region_damaged_atomically() {
+        let original = accounted_pg();
+        let damaged = original.clone().apply_regional_material_and_condition_change(
+            "region:repair",
+            &MaterialDefinitionId::new("material:regional-effect-test").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+            RegionalMaterialChange::Remove,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+        ).unwrap();
+
+        let StructureComposition::Present(parent) = damaged.composition() else {
+            panic!("resolved parent composition expected");
+        };
+        assert_eq!(parent[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(8.5).unwrap()));
+        let region = damaged.surface_regions().unwrap().iter()
+            .find(|region| region.region_id() == "region:repair").unwrap();
+        assert_eq!(region.integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(region.function(), StructuralFunction::Impaired);
+        let allocation = damaged.regional_material_allocations().unwrap().iter()
+            .find(|region| region.region_id() == "region:repair").unwrap();
+        assert_eq!(allocation.materials()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.5).unwrap()));
+
+        // The operation returns a candidate; the source remains unchanged.
+        assert_eq!(original.composition(), &StructureComposition::Present(vec![entry(10.0)]));
+        assert_eq!(original.regional_material_allocations().unwrap()[0].materials()[0].quantity(),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()));
+    }
+
+    #[test]
+    fn additional_damage_can_reduce_an_already_damaged_region_without_resetting_condition() {
+        let first = accounted_pg().apply_regional_material_and_condition_change(
+            "region:repair",
+            &MaterialDefinitionId::new("material:regional-effect-test").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.5).unwrap()),
+            RegionalMaterialChange::Remove,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+        ).unwrap();
+        let second = first.apply_regional_material_and_condition_change(
+            "region:repair",
+            &MaterialDefinitionId::new("material:regional-effect-test").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.5).unwrap()),
+            RegionalMaterialChange::Remove,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+        ).unwrap();
+
+        let allocation = second.regional_material_allocations().unwrap().iter()
+            .find(|region| region.region_id() == "region:repair").unwrap();
+        assert_eq!(allocation.materials()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()));
+        let region = second.surface_regions().unwrap().iter()
+            .find(|region| region.region_id() == "region:repair").unwrap();
+        assert_eq!(region.integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(region.function(), StructuralFunction::Impaired);
+    }
+
+    #[test]
     fn regional_pg_condition_transition_rejects_stale_before_state_without_material_change() {
         let original = accounted_pg();
         let result = original.clone().apply_regional_material_and_condition_change(

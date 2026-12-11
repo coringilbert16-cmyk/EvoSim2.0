@@ -41,6 +41,9 @@ pub enum FounderProfileError {
     BendingLoadShareStructureNotDeclared,
     BendingLoadShareRegionNotFound,
     BendingLoadShareGeometryMissing,
+    MechanicalDamageYieldStructureNotDeclared,
+    MechanicalDamageYieldRegionNotFound,
+    MechanicalDamageYieldStrengthSelectionMissing,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -73,6 +76,9 @@ impl std::fmt::Display for FounderProfileError {
             Self::BendingLoadShareStructureNotDeclared => f.write_str("bending load share references a structure without a profile architecture declaration"),
             Self::BendingLoadShareRegionNotFound => f.write_str("bending load share references a region absent from founder body geometry"),
             Self::BendingLoadShareGeometryMissing => f.write_str("bending load share has no matching profile-pinned section geometry"),
+            Self::MechanicalDamageYieldStructureNotDeclared => f.write_str("mechanical damage yield references a structure without a profile architecture declaration"),
+            Self::MechanicalDamageYieldRegionNotFound => f.write_str("mechanical damage yield references a region absent from exact founder body geometry"),
+            Self::MechanicalDamageYieldStrengthSelectionMissing => f.write_str("mechanical damage yield has no matching profile-selected failure-strength material"),
         }
     }
 }
@@ -212,6 +218,40 @@ pub fn validate_profile_bending_load_shares(
             g.structure_kind() == share.structure_kind() && g.region_id() == share.region_id()
         ) {
             return Err(FounderProfileError::BendingLoadShareGeometryMissing);
+        }
+    }
+    Ok(())
+}
+
+/// Validate damage-yield calibration against the exact profile, body region,
+/// selected failure-strength material and run-pinned material catalog.
+pub fn validate_profile_mechanical_damage_yields(
+    envelope: &FounderSeedEnvelope,
+    catalog: &ProfileCatalog,
+    profile_version: u32,
+    material_catalog: &MaterialCatalog,
+) -> Result<(), FounderProfileError> {
+    let profile = catalog.resolve_profile(envelope.profile_id(), profile_version)
+        .ok_or(FounderProfileError::ProfileVersionNotFound)?;
+    let body = envelope.organism().body_geometry()
+        .ok_or(FounderProfileError::BendingGeometryProfileMismatch)?;
+    if body.profile_id() != envelope.profile_id() || body.profile_version() != profile_version {
+        return Err(FounderProfileError::BendingGeometryProfileMismatch);
+    }
+    for yield_property in profile.mechanical_damage_yields() {
+        if !profile.structure_declarations().iter().any(|d| d.structure_kind() == yield_property.structure_kind()) {
+            return Err(FounderProfileError::MechanicalDamageYieldStructureNotDeclared);
+        }
+        if !body.surface_regions().iter().any(|r| r.id() == yield_property.region_id()) {
+            return Err(FounderProfileError::MechanicalDamageYieldRegionNotFound);
+        }
+        if !profile.mechanical_failure_strength_declarations().iter().any(|d|
+            d.structure_kind() == yield_property.structure_kind() && d.material() == yield_property.material()
+        ) {
+            return Err(FounderProfileError::MechanicalDamageYieldStrengthSelectionMissing);
+        }
+        if material_catalog.resolve_definition(yield_property.material().material_id(), yield_property.material().material_version()).is_none() {
+            return Err(FounderProfileError::MechanicalFailureStrengthPropertyNotFound);
         }
     }
     Ok(())
