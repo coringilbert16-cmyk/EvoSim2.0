@@ -96,6 +96,25 @@ This pool closes the local positive-carrier requirement for founder construction
 
 All five entries are preassembled biological founder material at T0, not abiotic environmental stock. The counts are finite and separately owned by their structure. Do not duplicate them in acquired-material or resource-pool inventories.
 
+## Strict founder initializer contract
+
+The engine now exposes `initialize_m1_founder_t0` in `m1_founder_initializer.rs`. It assembles the approved geometry and finite structural owners with the existing organism aggregate. It does not create missing biological facts.
+
+The caller must supply:
+- exact run, organism, profile and profile-version identifiers;
+- spatial placement;
+- a complete existing `OrganismMaterialState` with positive ATP reserve and positive finite acquired stock;
+- intact heritable-information identity and carrier references;
+- all required machinery realizers and exact capability instances;
+- a living biological condition;
+- complete founder material provenance.
+
+The initializer creates the baseline UndP/UndPP carrier pool from the evidence-bounded 150,000 molecule-equivalent estimate, starts it all in the available state at T0, and checks it against the exact pinned material catalog. It verifies the profile catalog revision, required M1 structure declarations and all 12 required M1 machinery classes, binds the genome to the exact profile version, attaches the approved capsule geometry, and runs the existing founder-profile validator.
+
+It refuses to initialize when ATP is zero, acquired stock is absent/non-positive, the genome is compromised, the condition is not Living, the carrier pool is unresolved/non-positive, catalog versions mismatch, required profile declarations are absent, provenance does not match actual owners, or profile validation fails.
+
+This is a local seed-construction gate, not a declaration of M1 success. The existing run-level founder assessor still needs the actual run/world/occupancy and leaves scientific source-provenance/profile-compatibility and bootstrap-feasibility gates open pending their full validation. The initializer does not manufacture a genome sequence, capability definitions, transformation chemistry, environmental stocks, or missing material allocations.
+
 ## Explicitly not solved by this baseline
 
 1. Exact acyl-chain molecular species and per-species PE/PG/CL distributions at 20 °C.
