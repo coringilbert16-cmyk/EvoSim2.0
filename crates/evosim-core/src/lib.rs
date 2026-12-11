@@ -13,6 +13,7 @@ pub mod aggregate_effect;
 pub mod aggregate_chemistry;
 pub mod aggregate_feasible_set;
 pub mod capability;
+pub mod catalytic_kinetics;
 pub mod d3;
 pub mod d4_source;
 pub mod compartment;
