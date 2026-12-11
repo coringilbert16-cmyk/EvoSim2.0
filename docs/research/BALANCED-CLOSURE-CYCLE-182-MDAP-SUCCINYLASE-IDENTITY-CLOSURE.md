@@ -55,6 +55,19 @@ Existing exact catalog entries are reused for THDPA (ChEBI:16845), CoA (57287), 
 
 The new code is a **material-identity and reaction-balance increment only**. It does not add transformation definitions, kinetics, capability, quantities, hidden seed stocks, ATP costs, metal occupancy, or runtime transactions.
 
+## Follow-on implementation — profile-pinnable NADPH regeneration route
+
+PR #107 now adds four typed pathway definitions for the selected glucose-entry / oxidative pentose-phosphate candidate:
+
+1. Glucokinase: organism R6 glucose + ATP → glucose-6-phosphate + ADP + H+.
+2. ZWF: glucose-6-phosphate + NADP+ → 6-phosphoglucono-1,5-lactone + NADPH + H+.
+3. PGL: 6-phosphoglucono-1,5-lactone + water → 6-phosphogluconate + H+.
+4. GND: 6-phosphogluconate + NADP+ → ribulose-5-phosphate + CO2 + NADPH.
+
+The definitions pin three intermediate handoffs and resolve every material port against the canonical M1 identity catalog. Glucokinase's ATP debit is represented through the shared per-extent ATP contract; glucose is consumed from the organism's usable-carbohydrate (R6) pool. The two oxidative dehydrogenase steps each return NADPH to the cytosolic-solute owner.
+
+This is a profile-pinnable pathway-definition increment. It does not seed glucose-6-phosphate, NADP+, NADPH or any other pool; select numeric flux/capacity; connect D2 carbon allocation; establish enzyme machinery; or execute transactions. Profile inclusion is the explicit route-selection boundary, and finite pools remain required. The oxidative branch is not a free source of reducing power: it consumes finite glucose-6-phosphate and NADP+ and returns finite NADPH, NADP(H) balance must be preserved by downstream use, and carbon exits as ribulose-5-phosphate / CO2.
+
 ## Sources
 
 - Rhea:17325, DapD reaction: https://www.rhea-db.org/rhea/17325
