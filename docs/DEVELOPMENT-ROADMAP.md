@@ -2513,3 +2513,6 @@ Commit `ec8a6dd4bb90610097bbe38bad1d03b1191dd75b` advances the renderer projecti
 A regression test in commit `b5d5872e75118d023fd8af3f1caed2b1cb1e09a7` exercises a mixed pool containing a known molar glucose entry plus an unresolved mass remainder. It asserts that the identified glucose remains visible, the unresolved remainder remains separately dimensioned, and no invalid mol/kg total is manufactured. A follow-up test-field correction is in `e605a448a4934c7a39e83ad4b11221304c681207`.
 
 This is a projection-fidelity improvement only. It does not implement the browser/WASM bridge, initialize a founder, or make the renderer live. CI for the final code commit is the verification gate.
+
+
+The first CI attempt for this renderer change caught a test-only field-name error (the interval endpoint exposes `value`, not `quantity_value`). The assertion was corrected in commit `744bc27f1a32122202754e5fb013b8240e1fdf1a`; the corrected commit is awaiting Rust/GUI CI. The earlier failing run is not counted as verification.
