@@ -153,3 +153,12 @@ This is a typed reaction-to-machinery contract, **not yet an enzyme kinetic mode
 **Revised next step:** bind the existing Glm and DAP reaction definitions to exact named enzyme capability IDs, add provenance for those mappings, and validate the complete pathway/profile closure. Do not call the pathway execution-ready until runtime execution and evidence-bounded kinetics are also addressed.
 
 **Audit conclusion:** The next implementation task is a small, explicit generalization of the capability contract, followed by the first real mechanism-specific capability and its transformation binding. Building a canonical profile before that would only package the current gaps.
+
+
+## Superseding implementation status — 2026-12-11
+
+The opening audit result above describes the pre-catalytic implementation state and is superseded by the follow-up implementation sections below and by [the comprehensive current-state audit](research/M1-CURRENT-STATE-AUDIT-2026-12-11.md).
+
+Current verified status: eleven enzyme catalytic capabilities (GlmS, GlmM, GlmU, LysC, Asd, DapA, DapB, DapD, DapC, DapE, DapF) are mapped to twelve PG precursor transformations. Profile/catalog validation checks reciprocal exact ID/version bindings; the runtime checks organism-owned catalytic capability instance, expression, host and functional structure. The strict M1 seed initializer recognizes catalytic definitions. A typed kinetic-evidence contract is also implemented and CI-verified.
+
+This does **not** complete the canonical M1 profile or the twelve required machinery classes. The enzyme map covers FM06 precursor processing, not every founder machinery class. Kinetic evidence remains metadata, not a rate evaluator; no catalytic flux is calculated. GlmM activation state, active enzyme abundance, evidence at the M1 operating conditions and the finite source/energy/cofactor budget remain open. M1 is not demonstrated.
