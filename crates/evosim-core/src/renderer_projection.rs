@@ -682,7 +682,7 @@ mod serialization_tests {
         assert_eq!(projected.materials[0].quantity_value, "0.25");
         assert_eq!(projected.materials[0].quantity_basis, "mol");
         assert_eq!(
-            projected.unresolved_remainder.as_ref().unwrap().minimum.quantity_basis,
+            projected.unresolved_remainder.as_ref().unwrap().minimum.basis,
             "kg",
         );
         assert_eq!(
