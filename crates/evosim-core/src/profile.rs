@@ -4,7 +4,7 @@
 //! organism model. The catalog resolves exact profile and capability versions;
 //! it never selects a latest version or supplies missing biological defaults.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     aggregate_effect::AggregatePartitionDefinition,
