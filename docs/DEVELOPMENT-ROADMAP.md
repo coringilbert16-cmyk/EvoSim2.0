@@ -2392,7 +2392,8 @@ M1 remains **NOT DEMONSTRATED**.
 - [x] PR #117 adds the narrow adapter from a bounded `LocalizedMechanicalDamageDeficit` to the existing typed regional transformation proposal.
 - [x] Exact structure-region material debit is paired with an equal aqueous environmental waste output and an explicit regional condition transition.
 - [x] Zero deficit is a no-op; internal assemblies without regional material allocations and degraded/nonfunctional prior conditions fail closed.
-- [ ] Confirm profile-pinned transformation port definitions and exercise the adapter through the full run-pinned `SimulationState::commit_transformation` wrapper.
+- [x] Adapter selects exactly one required consumed AssembledStructure input and one required aqueous Waste output matching material ID/version and quantity basis from the supplied definition; missing/ambiguous ports are rejected.
+- [ ] Add the profile-owned M1 regional-damage definition and exercise the adapter through the full run-pinned `SimulationState::commit_transformation` wrapper.
 - [x] Exact-head CI passed on commit `11483a7d90949bde2d842752d4b58a177fb215d5`: Rust formatting, Clippy with warnings denied, full workspace tests, and GUI typecheck/build.
 
 PR #117 is open for review and M1 remains **NOT DEMONSTRATED**.
