@@ -1189,7 +1189,6 @@ impl ProfileDefinition {
     pub fn id(&self) -> &ProfileId { &self.id }
     pub const fn version(&self) -> u32 { self.version }
     pub fn capabilities(&self) -> &[CapabilityRealizerDefinition] { &self.capabilities }
-    pub fn catalytic_capabilities(&self) -> &[CatalyticCapabilityDefinition] { &self.catalytic_capabilities }
     pub fn required_capabilities(&self) -> &[CapabilityRequirement] { &self.required_capabilities }
     pub fn required_machinery_classes(&self) -> &[FunctionalMachineryClass] { &self.required_machinery_classes }
 
