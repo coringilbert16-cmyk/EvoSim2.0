@@ -13,7 +13,7 @@ use crate::{
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
     material::{MechanicalFailureMode, FailureStrengthEvidenceClass},
-    quantity::BendingSectionModulusCubicMetre,
+    quantity::{BendingSectionModulusCubicMetre, StressPascal},
     identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     transformation::TransformationDefinition,
@@ -41,6 +41,7 @@ pub struct ProfileDefinition {
     mechanical_failure_strength_declarations: Vec<ProfileMechanicalFailureStrengthDeclaration>,
     bending_section_geometries: Vec<ProfileBendingSectionGeometry>,
     bending_load_shares: Vec<ProfileBendingLoadShare>,
+    mechanical_damage_yields: Vec<ProfileMechanicalDamageYield>,
 }
 
 /// One profile-pinned coarse physical architecture for a structure kind.
@@ -205,6 +206,65 @@ impl ProfileBendingLoadShare {
     pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
     pub fn region_id(&self) -> &str { &self.region_id }
     pub const fn share(&self) -> f64 { self.share }
+    pub const fn evidence_class(&self) -> FailureStrengthEvidenceClass { self.evidence_class }
+    pub fn sources(&self) -> &[String] { &self.sources }
+    pub fn physical_context(&self) -> &str { &self.physical_context }
+    pub fn derivation_method(&self) -> &str { &self.derivation_method }
+    pub fn assumptions(&self) -> &[String] { &self.assumptions }
+}
+
+/// Evidence-backed conversion calibration from excess local stress to
+/// localized material deficit. The reference pair defines a proportional
+/// yield (material quantity per Pa) without confusing stress with mass/moles.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProfileMechanicalDamageYield {
+    structure_kind: StructureKind,
+    material: MaterialDefinitionReference,
+    region_id: String,
+    reference_excess_stress: StressPascal,
+    reference_deficit: MaterialQuantity,
+    evidence_class: FailureStrengthEvidenceClass,
+    sources: Vec<String>,
+    physical_context: String,
+    derivation_method: String,
+    assumptions: Vec<String>,
+}
+
+impl ProfileMechanicalDamageYield {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        structure_kind: StructureKind,
+        material: MaterialDefinitionReference,
+        region_id: impl Into<String>,
+        reference_excess_stress: StressPascal,
+        reference_deficit: MaterialQuantity,
+        evidence_class: FailureStrengthEvidenceClass,
+        sources: Vec<String>,
+        physical_context: impl Into<String>,
+        derivation_method: impl Into<String>,
+        assumptions: Vec<String>,
+    ) -> Result<Self, ProfileCatalogError> {
+        if !matches!(structure_kind, StructureKind::PeptidoglycanSacculus | StructureKind::InternalAssembly) {
+            return Err(ProfileCatalogError::MechanicalStrengthForUnsupportedStructure(structure_kind));
+        }
+        let region_id = region_id.into();
+        let physical_context = physical_context.into();
+        let derivation_method = derivation_method.into();
+        if reference_excess_stress.value() <= 0.0 || reference_deficit.is_zero() {
+            return Err(ProfileCatalogError::InvalidMechanicalDamageYield);
+        }
+        if region_id.trim().is_empty() || sources.is_empty() || sources.iter().any(|v| v.trim().is_empty())
+            || physical_context.trim().is_empty() || derivation_method.trim().is_empty()
+            || assumptions.is_empty() || assumptions.iter().any(|v| v.trim().is_empty()) {
+            return Err(ProfileCatalogError::InvalidMechanicalDamageYieldEvidence);
+        }
+        Ok(Self { structure_kind, material, region_id, reference_excess_stress, reference_deficit, evidence_class, sources, physical_context, derivation_method, assumptions })
+    }
+    pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub const fn reference_excess_stress(&self) -> StressPascal { self.reference_excess_stress }
+    pub const fn reference_deficit(&self) -> MaterialQuantity { self.reference_deficit }
     pub const fn evidence_class(&self) -> FailureStrengthEvidenceClass { self.evidence_class }
     pub fn sources(&self) -> &[String] { &self.sources }
     pub fn physical_context(&self) -> &str { &self.physical_context }
@@ -422,7 +482,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new(), bending_section_geometries: Vec::new(), bending_load_shares: Vec::new(), mechanical_damage_yields: Vec::new() })
     }
 
     /// Declare the exact spatial architecture of each profile-owned structure kind.
@@ -524,6 +584,25 @@ impl ProfileDefinition {
         Ok(self)
     }
     pub fn bending_load_shares(&self) -> &[ProfileBendingLoadShare] { &self.bending_load_shares }
+
+    /// Pin proportional excess-stress-to-material-deficit calibration per structure/material/region.
+    pub fn with_mechanical_damage_yields(
+        mut self,
+        yields: Vec<ProfileMechanicalDamageYield>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(yields.len());
+        for yield_property in &yields {
+            let key = (yield_property.structure_kind(), yield_property.material().clone(), yield_property.region_id().to_owned());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateMechanicalDamageYield {
+                    structure_kind: key.0, material: key.1, region_id: key.2,
+                });
+            }
+        }
+        self.mechanical_damage_yields = yields;
+        Ok(self)
+    }
+    pub fn mechanical_damage_yields(&self) -> &[ProfileMechanicalDamageYield] { &self.mechanical_damage_yields }
 
     /// Declare the exact capability definitions required for founder readiness.
     pub fn with_required_capabilities(mut self, required: Vec<CapabilityRequirement>) -> Result<Self, ProfileCatalogError> {
@@ -1023,6 +1102,9 @@ pub enum ProfileCatalogError {
     InvalidBendingLoadShareEvidence,
     DuplicateBendingLoadShare { structure_kind: StructureKind, region_id: String },
     BendingLoadSharesDoNotSumToOne,
+    InvalidMechanicalDamageYield,
+    InvalidMechanicalDamageYieldEvidence,
+    DuplicateMechanicalDamageYield { structure_kind: StructureKind, material: MaterialDefinitionReference, region_id: String },
     InvalidBendingSectionGeometryUncertainty,
     DuplicateBendingSectionGeometry { structure_kind: StructureKind, material: MaterialDefinitionReference, region_id: String },
     ZeroCapabilityVersion,
@@ -1066,6 +1148,9 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::InvalidBendingLoadShareEvidence => f.write_str("bending load share requires a region, source, physical context, derivation method and assumptions"),
             Self::DuplicateBendingLoadShare { structure_kind, region_id } => write!(f, "duplicate bending load share for {structure_kind:?} in region {region_id}"),
             Self::BendingLoadSharesDoNotSumToOne => f.write_str("bending load shares for each region must sum to one"),
+            Self::InvalidMechanicalDamageYield => f.write_str("damage yield requires positive reference excess stress and material deficit"),
+            Self::InvalidMechanicalDamageYieldEvidence => f.write_str("damage yield requires a region, source, physical context, derivation method and assumptions"),
+            Self::DuplicateMechanicalDamageYield { structure_kind, material, region_id } => write!(f, "duplicate mechanical damage yield for {structure_kind:?}, material {} version {}, region {region_id}", material.material_id(), material.material_version()),
             Self::InvalidBendingSectionGeometryUncertainty => f.write_str("bending section geometry uncertainty must contain the operational estimate"),
             Self::DuplicateBendingSectionGeometry { structure_kind, material, region_id } => write!(f, "duplicate bending section geometry for {structure_kind:?}, material {} version {}, region {region_id}", material.material_id(), material.material_version()),
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
