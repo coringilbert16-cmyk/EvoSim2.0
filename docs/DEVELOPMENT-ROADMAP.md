@@ -2266,3 +2266,14 @@ No general-purpose mechanics engine, fluid dynamics, collision physics, finite-e
 **Branch reconciliation:** PR #95 is 20 commits ahead / 8 behind; PR #93 is 5 ahead / 8 behind. The eight integration-only commits since their common base are documentation-only. This reduces likely source conflict but does not replace exact-head review or authorize merging either PR.
 
 **Next step:** resolve the internal structure's essential function first (internal shape support, load distribution/coupling to the wall, or another explicit role). Then select only evidence-supported constituents and coarse geometry needed for that function. No strength values, wall thickness, internal dimensions or damage calibration are approved. M1 remains **NOT DEMONSTRATED**.
+
+
+### Approved internal scaffold function and renderer coupling (2026-12-11)
+
+**Decision:** the M1 internal structural system is a coarse intracellular scaffold whose function is to support internal organization and distribute mechanical loads. This is a functional definition only; specific constituents, named protein networks, geometry/topology and strength values remain unresolved pending evidence.
+
+**Renderer is coupled to the physical structure contract from the beginning.** The engine/profile owns the scaffold's spatial location, coarse geometry/topology, constituent organization, resistance inputs/results and committed condition/damage state. The renderer consumes and depicts that same state; it must not invent geometry or maintain an independent structure simulation. Use an interior/cutaway view if it helps reveal the structure. Apply the same ownership rule to the PG wall and its localized condition.
+
+The scaffold occupies the organism's physical interior, not environmental patch space. This does not alter the 2D patch projection, introduce collision rules or aqueous displacement, or require a general 3D mechanics engine. Select only the coarsest evidence-supported geometry that can express the required internal support/load path. Bring renderer contract requirements forward into structure specification and resistance implementation so missing physical fields are discovered early.
+
+**Qualification addition:** verify the rendered scaffold and wall geometry/state against committed engine state, including localized changes, clone/snapshot/restore and deterministic replay.
