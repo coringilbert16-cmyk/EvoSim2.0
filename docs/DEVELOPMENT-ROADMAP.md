@@ -2302,17 +2302,20 @@ PR #93 was refreshed and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d1
 Refreshed PR CI passed (run #48794488434); post-merge integration CI passed (run #48794653886). PRs #93 and #95 are both closed/merged. M1 remains **NOT DEMONSTRATED**.
 
 
-### Gate 1 material/structure/renderer audit — 2026-12-11
+### Gate 1 material/structure/renderer audit — superseded by BCC209 (2026-12-11)
 
-The material catalog already supports immutable exact-versioned material definitions, chemical/heterogeneous composition and sourced density properties with basis, phase, reference conditions and uncertainty. It does not yet define mechanical strength/failure properties. Density and chemistry must not be repurposed as strength.
+The earlier Gate 1 description below this heading is superseded by [BCC209 — Reuse-first M1 integration audit](research/BALANCED-CLOSURE-CYCLE-209-REUSE-FIRST-M1-INTEGRATION-AUDIT.md). The earlier wording incorrectly described several already-implemented mechanical and regional-transaction primitives as absent.
 
-The organism structure contract has composition and categorical condition plus PG regional allocations, but no internal spatial geometry/topology or derived resistance. ProfileDefinition does not yet declare structural assemblies or their geometry/organization. The approved analytic capsule describes body geometry only; it does not determine PG wall geometry or scaffold geometry.
+Current verified state:
 
-The biological renderer is still an empty-world engine skeleton. `web/src/App.tsx` uses a preview-only adapter; the snapshot schema contains only run metadata and tick. `control-center/renderer.js` is a development control panel, not the organism renderer. Thus visual depiction is feasible once physical state exists, but requires a real engine-owned structure representation and versioned Rust-to-renderer snapshot/event bridge. Design those contracts together; do not let the frontend invent geometry or state.
+- `mechanics.rs` contains a discrete transverse-bending event, structure-specific stress derivation from profile load share and section modulus, failure-mode-matched stress assessment, and evidence-calibrated proportional material-deficit proposals bounded by available material. These are calculations/proposals; they do not themselves publish organism state.
+- `StructureState` owns composition and condition. PG regional allocations are authoritative and conserve their parent composition. Its regional material-change operation returns a validated replacement structure.
+- `TransformationRegionalStructureEffect` carries typed regional insert/remove and before/after condition effects. Runtime staging applies these to an isolated candidate; `SimulationState::commit_transformation` uses the existing shared AUD-089 transaction path.
+- `RegionalRepairDemand::discover` derives outstanding deficits from committed transaction evidence. It does not execute D6 synthesis, D7 assembly, or D8 scheduling.
+- Profile-level strength, section-modulus, load-share and damage-yield declarations exist, but no production M1 values are approved. The code does not yet derive each structure's effective resistance from its constituent material properties, composition and spatial organization.
+- A production M1 founder initializer and an engine-backed biological renderer/snapshot bridge remain absent. The current internal architecture declaration is coarse; it does not supply metric scaffold topology or placement.
 
-Next Gate 1 work: define the minimum spatial representation for the external PG wall and internal scaffold, exact relationship to existing capsule geometry and regions, and selected load path; then specify only the mechanical material properties needed for the chosen failure mode. Specific values/topology remain unresolved.
-
-
+Do not build replacement damage, inventory, regional accounting, transaction or repair-demand systems. The next implementation should connect the mechanical proposal to the existing typed transformation and AUD-089 commit path, then connect committed demand to the existing D6/D7/D8 machinery. See BCC209 for the reuse map and precise gaps.
 ### Internal scaffold evidence candidate — 2026-12-11
 
 For the approved rod/capsule founder, an MreB-like actin-homolog cortical filament network is the leading evidence-supported candidate for the internal scaffold. Optical-trap experiments on live E. coli found MreB disruption reduced cell bending stiffness by about 30% on average, with the cytoskeleton mechanically coupled to PG (Wang et al. 2010, DOI 10.1073/pnas.0911517107). In-vitro MreB bundles exhibit stiffness; a later model describes a dynamic helical bundle beneath the inner membrane reinforcing PG. This supports a distinct but coupled internal scaffold/wall representation. It does not supply an M1 failure stress, transferable dimensions, bundle count, protein concentration or stress-to-material-loss calibration. The cited bending-stiffness change must not be treated as failure strength.

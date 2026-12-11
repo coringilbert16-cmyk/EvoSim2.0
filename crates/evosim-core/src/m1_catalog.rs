@@ -6,9 +6,11 @@
 //! inventory, source accessibility, transporter capability or route activity.
 //! The caller supplies the final catalog revision pinned by the configuration/run.
 
+pub mod mreb_reference;
+
 use crate::{
-    identity::CatalogVersionId,
-    material::{MaterialCatalog, MaterialCatalogError},
+    identity::{CatalogVersionId, MaterialDefinitionId},
+    material::{ChemicalComposition, MaterialCatalog, MaterialCatalogError, MaterialComposition, MaterialDefinition},
     pg_chemistry::{
         extend_material_catalog_with_dap_asd_dapa_dapb,
         extend_material_catalog_with_dap_c_plp_candidate,
@@ -27,8 +29,9 @@ use crate::{
 /// components currently represented by production definitions.
 ///
 /// This composes Glm, glucose phosphorylation, oxPPP, the DAP common spine,
-/// the mDAP succinylase route and retained cofactor candidate identities.
-/// It is not the complete D6/peptidoglycan catalog: MurA/B, MurC-F, the full
+/// the mDAP succinylase route, retained cofactor candidates, and the
+/// profile-scoped E. coli K-12 MreB reference protein identity. It is not the
+/// complete D6/peptidoglycan catalog: MurA/B, MurC-F, the full
 /// UDP-MurNAc-pentapeptide chain, undecaprenyl carrier, lipid I/II and envelope
 /// assembly/turnover identities remain outside this factory. Catalog
 /// membership never implies an environmental or intracellular inventory,
@@ -53,13 +56,33 @@ pub fn build_m1_reference_material_catalog(
     let plp = extend_material_catalog_with_dap_c_plp_candidate(
         &succinylase, catalog_version_id.clone(),
     )?;
-    extend_material_catalog_with_dap_e_zinc_candidate(&plp, catalog_version_id)
+    let base = extend_material_catalog_with_dap_e_zinc_candidate(&plp, catalog_version_id.clone())?;
+
+    // This is a profile-scoped molecular identity reference, not a claim that
+    // all cellular MreB is polymerized or incorporated into the scaffold.
+    // Sequence/mass and abundance evidence are documented in BCC206.
+    let mreb = MaterialDefinition::new(
+        MaterialDefinitionId::new("material:ecoli-k12-mreb-protein").unwrap(),
+        1,
+        "E. coli K-12 MreB protein (reference identity)",
+    ).unwrap().with_composition(MaterialComposition::ChemicallyDefined(
+        ChemicalComposition::new(
+            "E. coli K-12 MreB; 347 amino acids; molecular mass 36,958 Da;              profile-scoped protein identity; see BCC206 for evidence and limits",
+            None,
+        ).unwrap(),
+    ));
+    let mut definitions = base.definitions().to_vec();
+    definitions.push(mreb);
+    MaterialCatalog::new(
+        catalog_version_id,
+        definitions,
+        base.density_properties().to_vec(),
+    )?.with_failure_strength_properties(base.failure_strength_properties().to_vec())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::material::MaterialComposition;
 
     #[test]
     fn catalog_contains_exact_versioned_m1_source_and_route_identities() {
@@ -68,7 +91,7 @@ mod tests {
         ).unwrap();
 
         assert_eq!(catalog.version_id().as_str(), "test:m1-reference-catalog-v1");
-        assert!(catalog.definitions().len() >= 35);
+        assert!(catalog.definitions().len() >= 36);
 
         let expected = [
             ("29991", "material:chebi-29991-l-aspartate", "C4H6NO4", -1),
@@ -108,6 +131,16 @@ mod tests {
             assert!(identity.contains(&format!("formula={formula}")));
             assert!(identity.contains(&format!("formal_charge={charge}")));
         }
+
+        let mreb = catalog.definitions().iter()
+            .find(|entry| entry.id().as_str() == "material:ecoli-k12-mreb-protein")
+            .expect("profile-scoped MreB protein identity is admitted");
+        assert_eq!(mreb.version(), 1);
+        let Some(MaterialComposition::ChemicallyDefined(composition)) = mreb.composition() else {
+            panic!("MreB protein must retain its chemical identity");
+        };
+        assert!(composition.identity().contains("347 amino acids"));
+        assert!(composition.identity().contains("36,958 Da"));
     }
 
     #[test]
@@ -120,5 +153,9 @@ mod tests {
             .unwrap();
         assert_eq!(aspartate.version(), 1);
         assert_eq!(catalog.version_id().as_str(), "catalog:m1-reference:2026-12-10");
+        let mreb = catalog.definitions().iter()
+            .find(|entry| entry.id().as_str() == "material:ecoli-k12-mreb-protein")
+            .unwrap();
+        assert_eq!(mreb.version(), 1);
     }
 }
