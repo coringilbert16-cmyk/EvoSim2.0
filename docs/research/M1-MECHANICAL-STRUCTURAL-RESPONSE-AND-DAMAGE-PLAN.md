@@ -26,7 +26,7 @@ This is an extension of the existing Materials, Structures, Reactions, Energy an
 
 ## 2. What the code currently provides
 
-Audited against integration branch `implementation/step-0-foundation` at `48e26061e1bf979e7ea9aabb00504ffe75496bd9`, and the regional-structure implementation on PR #95 at `6c33e5f8195c43ead936b0541cf7a33a5457fbfe`.
+Audited against integration branch `implementation/step-0-foundation` at `74c0f6569b1cd283b7154d8dba73b679e8ae334b`. PR #95 remains a separate, unmerged branch and is assessed against that integration head below.
 
 - `StructureKind` includes `PeptidoglycanSacculus` and generic `InternalAssembly`.
 - `StructureState` owns versioned structure identity, composition, aggregate integrity/function and optional surface-region condition.
@@ -187,3 +187,41 @@ M1 remains **NOT DEMONSTRATED** until all existing biological, finite-resource, 
 - Preserve the 721-patch, one-layer M1 world, 100 µm depth and 1.0 nL per-patch aqueous volume; no aqueous displacement calculation and no footprint collision rule.
 - Renderer remains a consumer of committed Rust state, never an independent source of structural behavior.
 - Any expansion beyond the minimum selected M1 failure mode requires a demonstrated M1 dependency and explicit scope approval.
+
+
+## 9. Gate 0 audit checkpoint — 2026-12-11
+
+**Integration baseline:** `implementation/step-0-foundation` at `74c0f6569b1cd283b7154d8dba73b679e8ae334b`.
+
+### Founder/internal-structure finding
+
+The current code does **not** instantiate a defined `InternalAssembly` in an M1 founder:
+
+- `StructureKind::InternalAssembly` exists only as a generic structure-kind option. It does not define an internal material, a physical structure, a function, geometry, organization or mechanical properties.
+- `M1BaselineRequirements::REQUIRED_STRUCTURES` in `crates/evosim-core/src/founder.rs` requires exactly one `CytoplasmicMembrane` and one `PeptidoglycanSacculus`. It does not require `InternalAssembly`.
+- The M1 founder gate checks the presence/condition of those two structures and the PG carrier; it has no internal-assembly requirement or validation.
+- `ProfileDefinition` in `crates/evosim-core/src/profile.rs` declares capabilities, machinery, transformations, aggregate effects and target-demand routes. It has no structural-assembly declaration for the founder.
+- `founder.rs` defines a seed envelope and non-publishing assessment/validation path. The inspected M1 code does not provide a production founder initializer that constructs a profile-defined internal assembly. Test-only partial-founder fixtures are not production profile evidence.
+- `StructureState` can hold generic composition and categorical condition, but its contract explicitly omits geometry and mechanical calibration. Its regional material allocation is PG-specific.
+
+**Conclusion:** The internal structural system is an approved architectural requirement but is currently absent as a defined M1 founder structure. Its function, constituent identities/quantities, ownership, geometry and organization are not established by the current production profile contract. Do not add a generic `InternalAssembly` instance with invented composition or assign it a biological role by default.
+
+### PR and geometry reconciliation
+
+- Integration head is `74c0f6569b1cd283b7154d8dba73b679e8ae334b`; it is six commits ahead of the common base `c35e2134500aa2cf4b300a5b50794369113bdddc`. Those six integration-only changes are documentation updates, not changes to the PG transaction code.
+- PR #95 remains open/draft/unmerged. Its branch is 20 commits ahead and 6 behind the integration branch, with its branch-only changes in the regional PG transaction/material path. The integration-only commits since the merge base are documentation-only. This indicates a manageable documentation divergence, not authorization to merge; the PR must still be reconciled and reviewed at its exact head.
+- PR #93 remains open/draft/unmerged. Its branch is 5 commits ahead and 6 behind the integration branch; the integration-only changes are documentation-only. No source/profile or founder implementation is introduced by that PR.
+- Issue #94 remains open for its remaining acceptance work. Existing profile-pinned capsule geometry and 2D footprint projection are present; neither establishes wall geometry or internal structural geometry.
+
+### Gate 0 disposition
+
+- [x] Audit current M1 founder requirements and the generic structure model.
+- [x] Determine whether M1 currently instantiates `InternalAssembly`: **no**.
+- [x] Establish whether a production founder initializer/profile declares its function and constituents: **no such declaration/initializer is present in the inspected M1 code**.
+- [ ] Reconcile and review PR #95 against the current integration head; do not merge without explicit approval.
+- [ ] Complete remaining Issue #94 acceptance.
+- [ ] Obtain an explicit, evidence-supported definition of the internal structure's essential function before choosing its constituents, geometry or failure mode.
+
+### Next decision gate
+
+Before Gate 1 can close, the internal structure must have a defined *job*. The minimum useful question is whether it is intended to provide (a) internal support/shape stabilization, (b) mechanical load distribution or coupling to the wall, or (c) another explicitly named essential function. Do not conflate this with the cytoplasmic membrane, the PG sacculus, generic cytoplasm, or R8 structural-carbohydrate resource accounting. Once the function is selected, audit evidence and existing material identities for the narrowest defensible coarse representation. No numeric resistance or material property is approved by this checkpoint.
