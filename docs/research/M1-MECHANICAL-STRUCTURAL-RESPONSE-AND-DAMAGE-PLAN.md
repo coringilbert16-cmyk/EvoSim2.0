@@ -26,20 +26,20 @@ This is an extension of the existing Materials, Structures, Reactions, Energy an
 
 ## 2. What the code currently provides
 
-Audited against integration branch `implementation/step-0-foundation` at `74c0f6569b1cd283b7154d8dba73b679e8ae334b`. PR #95 remains a separate, unmerged branch and is assessed against that integration head below.
+Audited against the current M1 integration work through PR #115 and the reusable engine foundation. The following distinguishes implemented primitives from an end-to-end M1 demonstration.
 
-- `StructureKind` includes `PeptidoglycanSacculus` and generic `InternalAssembly`.
-- `StructureState` owns versioned structure identity, composition, aggregate integrity/function and optional surface-region condition.
-- Regional material allocation is currently implemented specifically for the PG sacculus, not generically for every structure.
-- PR #95 adds typed regional material/condition effects, transaction evidence, commit-boundary matching and repair-demand discovery from committed regional removals. It remains open/unmerged; its latest known CI passed.
-- `OrganismBodyGeometry` provides profile-version-pinned analytic capsule geometry and normalized axial/circumferential surface regions. The approved M1 capsule is 2.0 µm total length by 0.8 µm diameter; its derived volume and surface area are body geometry, not wall geometry.
-- The body footprint is a separate 2D projection onto the finite hex world. Organism footprints may overlap; this work must not add footprint collision or aqueous-displacement rules.
-- The current `StructureState` contract explicitly excludes geometry, permeability, mechanical calibration and numeric capacity. No derived mechanical resistance or mechanical-disturbance operation exists in the audited integration code.
-- `InternalAssembly` being an available enum variant does not prove that the M1 founder profile instantiates an internal structure with defined constituents, geometry or mechanical function.
-- The current profile target-demand declarations cover PG constituents/route/cofactors, not a complete mechanical-property model for both structural systems.
+- **Mechanical calculation (mechanics.rs):** a discrete TransverseBendingEvent; structure/region-specific stress from applied bending moment, explicit load share and section modulus; tension/compression-aware failure assessment against a matching material failure mode; and a proportional excess-stress-to-material-deficit proposal using a profile evidence/calibration pair. The requested deficit is bounded by the available exact material quantity. This module computes a proposal and does not mutate or publish organism state.
+- **Profile inputs (profile.rs):** versioned declarations exist for constituent failure-strength selection, bending section geometry, per-structure load share and proportional damage yield. They require provenance, physical context, derivation and assumptions. No production M1 numerical strength, section modulus, load share or damage-yield calibration has been approved.
+- **Structure ownership (organism.rs):** StructureState owns composition and condition. PG-only StructureRegionMaterialAllocation partitions incorporated PG material across declared surface regions and validates exact conservation against parent composition. apply_regional_material_change returns a validated replacement structure and updates regional and parent composition together. It is not a second inventory.
+- **Typed operation effects (transformation.rs):** TransformationRegionalStructureEffect expresses the exact structure/region/material/version/quantity, insert/remove direction and expected/next integrity/function. It is attached to the ordinary TransformationProposal; corresponding material ports must identify the same assembled-structure owner and quantity.
+- **Runtime staging (runtime/transformation_effects.rs):** the generic transformation staging path verifies regional effects against their consumed/inserted assembled-structure ports, groups effects by structure/region, applies material changes and one condition transition to an isolated candidate, and rejects inconsistent or mixed effects.
+- **Atomic publication (lib.rs, runtime.rs, transaction.rs):** SimulationState::commit_transformation validates the exact run-pinned profile/material definitions, proposal and execution context, commit scopes and state-change evidence, then calls the existing candidate/AUD-089 publication path. Regional structure effects are retained in transaction evidence and checked against the proposal. This is reusable for damage and repair; no parallel transaction engine is needed.
+- **Repair-demand discovery (regional_repair.rs):** RegionalRepairDemand::discover scans committed regional transaction effects and returns exact material ID/version/quantity deficits attributed to causal damage operations since the latest repair. It is demand discovery only: no precursor synthesis, PG assembly, incorporation, or D8 scheduling occurs here.
+- **Geometry and architecture:** OrganismBodyGeometry owns profile-version-pinned capsule geometry and named surface regions; the 2D footprint is a separate environmental projection. StructureArchitecture and profile structure declarations identify coarse architecture families. They do not yet supply metric PG wall geometry or metric internal scaffold placement/topology.
+- **MReB profile evidence:** the exact-profile binding and slow-growth total-pool reference are evidence/identity inputs. The scaffold-incorporated fraction and metric filament geometry remain unresolved; total cellular abundance is not a scaffold inventory.
+- **Still missing:** a production M1 founder initializer; an adapter/orchestrator that turns the mechanical deficit proposal into the ordinary typed transformation proposal and committed operation; evidence-backed production values and independently derived effective resistance for PG and scaffold; executable D6/D7/D8 repair; and an engine-backed renderer/snapshot/event bridge.
 
-These are implementation observations, not new scientific approvals.
-
+**Reuse rule:** extend these contracts and their ordinary transaction path. Do not add a second geometry model, structural inventory, damage ledger, regional material ledger, commit coordinator or repair-demand store.
 ## 3. Physical model boundary
 
 ### 3.1 Separate material properties from structure resistance
