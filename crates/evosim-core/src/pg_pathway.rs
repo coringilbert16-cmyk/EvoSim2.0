@@ -4,10 +4,12 @@
 //! handoffs. They do not assert calibrated kinetics, enzyme abundance,
 //! cofactor occupancy, substrate availability, or successful runtime flux.
 use crate::{
-    organism::InternalResourceType,
-    identity::{MaterialDefinitionId, ProfileId, TransformationDefinitionId},
+    capability::{CatalyticCapabilityDefinition, CatalyticTransformationReference, EvidenceValue},
+    configuration::{ParameterProvenance, ParameterStatus},
+    organism::{InternalResourceType, FunctionalMachineryClass},
+    identity::{CapabilityId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
     organism::MaterialDefinitionReference,
-    profile::{ProfileCatalogError, ProfileDefinition, TransformationDependency, TransformationRequirement},
+    profile::{CapabilityRequirement, ProfileCatalogError, ProfileDefinition, TransformationDependency, TransformationRequirement},
     quantity::MaterialQuantityBasis,
     transformation::{
         TransformationAccountingLocation, TransformationAccountingRule,
@@ -77,6 +79,95 @@ fn definition(
     ).expect("static pathway definition")
 }
 
+fn definition_with_capabilities(
+    profile: &ProfileId,
+    id: &str,
+    purpose: &str,
+    inputs: Vec<TransformationInputPort>,
+    outputs: Vec<TransformationOutputPort>,
+    required_capabilities: Vec<(CapabilityId, u32)>,
+) -> TransformationDefinition {
+    TransformationDefinition::new(
+        TransformationDefinitionId::new(id).expect("static transformation ID"),
+        1, profile.clone(), TransformationFunctionalCategory::Synthesis, purpose,
+        inputs, outputs, required_capabilities, TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::ConstituentBalancedConversion,
+        TransformationAtpSpecification::Neutral,
+    ).expect("static pathway definition")
+}
+
+fn enzyme_definition(
+    profile: &ProfileId,
+    id: &str,
+    capability_id: &str,
+    purpose: &str,
+    inputs: Vec<TransformationInputPort>,
+    outputs: Vec<TransformationOutputPort>,
+) -> TransformationDefinition {
+    definition_with_capabilities(
+        profile, id, purpose, inputs, outputs,
+        vec![(CapabilityId::new(capability_id).expect("static enzyme capability ID"), 1)],
+    )
+}
+
+fn catalytic_capability(
+    profile: &ProfileId,
+    capability_id: &str,
+    transformations: &[&str],
+    source: &str,
+) -> CatalyticCapabilityDefinition {
+    let references = transformations.iter().map(|id|
+        CatalyticTransformationReference::new(
+            TransformationDefinitionId::new(*id).expect("static transformation ID"), 1,
+        ).expect("static transformation reference")
+    ).collect();
+    let provenance = ParameterProvenance::new(
+        "transformation identity",
+        source,
+        "The enzyme is named in the curated pathway reaction definition; this capability binds it to the exact versioned transformation without asserting kinetics or flux.",
+        profile.clone(),
+    ).expect("static catalytic capability provenance");
+    let evidence = EvidenceValue::new(
+        ParameterStatus::Derived, Some(references), provenance, profile,
+    ).expect("static catalytic capability evidence");
+    CatalyticCapabilityDefinition::new(
+        CapabilityId::new(capability_id).expect("static enzyme capability ID"),
+        1, profile.clone(), FunctionalMachineryClass::Fm06ConstituentProcessing,
+        evidence,
+    ).expect("static catalytic capability definition")
+}
+
+/// Named enzyme-to-reaction mappings for the selected Glm and mDAP precursor
+/// routes. This records pathway identity only; it does not calibrate kinetics,
+/// establish enzyme abundance, or claim that any reaction has runtime flux.
+pub fn m1_pg_catalytic_capabilities(profile: &ProfileId) -> Vec<CatalyticCapabilityDefinition> {
+    vec![
+        catalytic_capability(profile, "capability:m1.glms-catalysis",
+            &["mvs.pg.glms_udp_glcnac_precursor"], "M1 PG pathway assignment; Rhea 13238 (GlmS)"),
+        catalytic_capability(profile, "capability:m1.glmm-catalysis",
+            &["mvs.pg.glmm_glucosamine_phosphate_mutase"], "M1 PG pathway assignment; reverse Rhea 23424 (GlmM)"),
+        catalytic_capability(profile, "capability:m1.glmu-bifunctional-catalysis",
+            &["mvs.pg.glmu_acetyltransferase", "mvs.pg.glmu_uridyltransferase"],
+            "M1 PG pathway assignment; Rhea 13725 and Rhea 13509 (GlmU)"),
+        catalytic_capability(profile, "capability:m1.lysc-catalysis",
+            &["mvs.pg.lysc_aspartate_kinase"], "M1 mDAP pathway assignment; Rhea 23776 (LysC)"),
+        catalytic_capability(profile, "capability:m1.asd-catalysis",
+            &["mvs.pg.asd_aspartate_semialdehyde_dehydrogenase"], "Curated M1 mDAP pathway enzyme assignment (Asd)"),
+        catalytic_capability(profile, "capability:m1.dapa-catalysis",
+            &["mvs.pg.dapa_dipicolinate_synthase"], "Curated M1 mDAP pathway enzyme assignment (DapA)"),
+        catalytic_capability(profile, "capability:m1.dapb-catalysis",
+            &["mvs.pg.dapb_htpa_reductase"], "Curated M1 mDAP pathway enzyme assignment (DapB)"),
+        catalytic_capability(profile, "capability:m1.dapd-catalysis",
+            &["mvs.pg.dapd_succinyl_transfer"], "M1 mDAP pathway assignment; Rhea 17326 (DapD)"),
+        catalytic_capability(profile, "capability:m1.dapc-catalysis",
+            &["mvs.pg.dapc_succinyl_dap_aminotransfer"], "M1 mDAP pathway assignment; Rhea 11962 (DapC)"),
+        catalytic_capability(profile, "capability:m1.dape-catalysis",
+            &["mvs.pg.dape_n-succinyl-dap_desuccinylase"], "M1 mDAP pathway assignment; Rhea 22611 (DapE)"),
+        catalytic_capability(profile, "capability:m1.dapf-catalysis",
+            &["mvs.pg.dapf_ll_to_meso_dap_epimerization"], "Curated M1 mDAP pathway enzyme assignment (DapF)"),
+    ]
+}
+
 /// Four net reactions using the exact ChEBI/Rhea ionic participants in the PG identity register.
 pub fn glm_udp_glcnac_transformations(profile: &ProfileId) -> Vec<TransformationDefinition> {
     let f6p = "material:chebi-61527-d-fructose-6-phosphate";
@@ -92,22 +183,22 @@ pub fn glm_udp_glcnac_transformations(profile: &ProfileId) -> Vec<Transformation
     let udp_glcnac = "material:chebi-57705-udp-n-acetyl-alpha-d-glucosamine";
     let diphosphate = "material:chebi-33019-diphosphate";
     vec![
-        definition(profile, "mvs.pg.glms_udp_glcnac_precursor",
+        enzyme_definition(profile, "mvs.pg.glms_udp_glcnac_precursor", "capability:m1.glms-catalysis",
             "GlmS: fructose-6-phosphate + glutamine -> glucosamine-6-phosphate + glutamate (Rhea 13238).",
             vec![input("fructose-6-phosphate", f6p), input("glutamine", gln)],
             vec![output("glucosamine-6-phosphate", g6p, TransformationOutputKind::Intermediate),
                  output("glutamate", glu, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.glmm_glucosamine_phosphate_mutase",
+        enzyme_definition(profile, "mvs.pg.glmm_glucosamine_phosphate_mutase", "capability:m1.glmm-catalysis",
             "GlmM net pathway direction: glucosamine-6-phosphate -> alpha-D-glucosamine-1-phosphate (reverse of Rhea 23424).",
             vec![input("glucosamine-6-phosphate", g6p)],
             vec![output("glucosamine-1-phosphate", g1p, TransformationOutputKind::Intermediate)]),
-        definition(profile, "mvs.pg.glmu_acetyltransferase",
+        enzyme_definition(profile, "mvs.pg.glmu_acetyltransferase", "capability:m1.glmu-bifunctional-catalysis",
             "GlmU acetyltransferase: glucosamine-1-phosphate + acetyl-CoA -> N-acetyl-glucosamine-1-phosphate + CoA + H+ (Rhea 13725).",
             vec![input("glucosamine-1-phosphate", g1p), input("acetyl-coa", acetyl_coa)],
             vec![output("n-acetyl-glucosamine-1-phosphate", nag1p, TransformationOutputKind::Intermediate),
                  output("coa", coa, TransformationOutputKind::Coproduct),
                  output("proton", proton, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.glmu_uridyltransferase",
+        enzyme_definition(profile, "mvs.pg.glmu_uridyltransferase", "capability:m1.glmu-bifunctional-catalysis",
             "GlmU uridyltransferase: N-acetyl-glucosamine-1-phosphate + UTP + H+ -> UDP-GlcNAc + diphosphate (Rhea 13509).",
             vec![input("n-acetyl-glucosamine-1-phosphate", nag1p), input("utp", utp), input("proton", proton)],
             vec![output("udp-glcnac", udp_glcnac, TransformationOutputKind::Product),
@@ -132,24 +223,24 @@ pub fn dap_succinylase_transformations(profile: &ProfileId) -> Vec<Transformatio
     let succinate = "material:chebi-30031-succinate";
     let meso_dap = "material:chebi-57791-meso-dap-dizwitterion";
     vec![
-        definition(profile, "mvs.pg.dapd_succinyl_transfer",
+        enzyme_definition(profile, "mvs.pg.dapd_succinyl_transfer", "capability:m1.dapd-catalysis",
             "DapD: S-THDPA + succinyl-CoA + water -> N-succinyl-2-amino-6-oxoheptanedioate + CoA (Rhea 17326).",
             vec![input("s-thdpa", thdpa), input("succinyl-coa", succinyl_coa), input("water", water)],
             vec![output("n-succinyl-keto-intermediate", keto_succinyl, TransformationOutputKind::Intermediate),
                  output("coa", coa, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.dapc_succinyl_dap_aminotransfer",
+        enzyme_definition(profile, "mvs.pg.dapc_succinyl_dap_aminotransfer", "capability:m1.dapc-catalysis",
             "DapC biosynthetic direction: N-succinyl-keto intermediate + L-glutamate -> N-succinyl-LL-DAP + 2-oxoglutarate; PLP retained (Rhea 11962).",
             vec![input("n-succinyl-keto-intermediate", keto_succinyl),
                  input("l-glutamate", glutamate), retained("plp-cofactor", plp)],
             vec![output("n-succinyl-ll-dap", succinyl_ll_dap, TransformationOutputKind::Intermediate),
                  output("2-oxoglutarate", oxoglutarate, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.dape_n-succinyl-dap_desuccinylase",
+        enzyme_definition(profile, "mvs.pg.dape_n-succinyl-dap_desuccinylase", "capability:m1.dape-catalysis",
             "DapE: N-succinyl-LL-DAP + water -> LL-DAP + succinate; Zn2+ retained catalytic metal (Rhea 22611).",
             vec![input("n-succinyl-ll-dap", succinyl_ll_dap),
                  input("water", water), retained("zinc-cofactor", zinc)],
             vec![output("ll-dap", ll_dap, TransformationOutputKind::Intermediate),
                  output("succinate", succinate, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.dapf_ll_to_meso_dap_epimerization",
+        enzyme_definition(profile, "mvs.pg.dapf_ll_to_meso_dap_epimerization", "capability:m1.dapf-catalysis",
             "DapF: LL-DAP <-> meso-DAP stereochemical epimerization; no net cofactor participant.",
             vec![input("ll-dap", ll_dap)],
             vec![output("meso-dap", meso_dap, TransformationOutputKind::Product)]),
@@ -186,25 +277,26 @@ pub fn dap_common_spine_transformations(profile: &ProfileId) -> Vec<Transformati
         vec![input("l-aspartate", aspartate), atp_input("atp", atp), retained("magnesium-cofactor", magnesium)],
         vec![output("4-phospho-l-aspartate", phosphoaspartate, TransformationOutputKind::Intermediate),
              output("adp", adp, TransformationOutputKind::Coproduct)],
-        Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+        vec![(CapabilityId::new("capability:m1.lysc-catalysis").unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
         TransformationAccountingRule::ConstituentBalancedConversion, atp_use,
     ).expect("static LysC definition");
     vec![
         lysc,
-        definition(profile, "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase",
+        enzyme_definition(profile, "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase", "capability:m1.asd-catalysis",
             "Asd: 4-phospho-L-aspartate + NADPH + H+ -> L-aspartate-4-semialdehyde + phosphate + NADP+.",
             vec![input("4-phospho-l-aspartate", phosphoaspartate),
                  input("nadph", nadph), input("proton", proton)],
             vec![output("l-aspartate-4-semialdehyde", asa, TransformationOutputKind::Intermediate),
                  output("phosphate", phosphate, TransformationOutputKind::Coproduct),
                  output("nadp-plus", nadp, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.dapa_dipicolinate_synthase",
+        enzyme_definition(profile, "mvs.pg.dapa_dipicolinate_synthase", "capability:m1.dapa-catalysis",
             "DapA profile convention: L-aspartate-4-semialdehyde + pyruvate -> HTPA + water + H+.",
             vec![input("l-aspartate-4-semialdehyde", asa), input("pyruvate", pyruvate)],
             vec![output("htpa", htpa, TransformationOutputKind::Intermediate),
                  output("water", water, TransformationOutputKind::Coproduct),
                  output("proton", proton, TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.pg.dapb_htpa_reductase",
+        enzyme_definition(profile, "mvs.pg.dapb_htpa_reductase", "capability:m1.dapb-catalysis",
             "DapB reductive direction: HTPA + NADPH + H+ -> S-THDPA + NADP+ + water (reverse of Rhea 35331).",
             vec![input("htpa", htpa), input("nadph", nadph), input("proton", proton)],
             vec![output("s-thdpa", thdpa, TransformationOutputKind::Intermediate),
