@@ -2496,3 +2496,20 @@ Immediate tasks:
 - [ ] Reuse D1→D2, D4 glutamate→D5 and D4 glutamine integration paths; do not duplicate their transaction/accounting machinery or promote synthetic fixture values.
 - [ ] Close production capability/finite-stock gaps for the selected glucose and nutrient sources, then finish PG carrier/assembly, membrane renewal, expression renewal and D8 maintenance.
 - [ ] Keep M1 marked NOT DEMONSTRATED until a complete founder is initialized in the finite world and displayed from the authoritative engine snapshot.
+
+
+## 2026-12-11 — Renderer resource-resolution fidelity
+
+The Rust renderer projection previously emitted an empty material list for every `Mixed`, `Bounded`, and `Adaptive` resource pool. That hid identified material inside mixed pools (including pools used by the existing D1/D2 and D4/D5 integration paths), even though the engine retains those identities.
+
+Commit `ec8a6dd4bb90610097bbe38bad1d03b1191dd75b` advances the renderer projection contract to schema v3 and preserves:
+
+- identified material entries inside mixed pools;
+- exact unresolved remainders and exact total quantities when their quantity bases are compatible;
+- bounded constituent quantity intervals and their joint non-point status;
+- adaptive aggregate total, resolution level, available unresolved-remainder information and composition evidence reference;
+- source evidence references for mixed and bounded composition records.
+
+A regression test in commit `b5d5872e75118d023fd8af3f1caed2b1cb1e09a7` exercises a mixed pool containing a known molar glucose entry plus an unresolved mass remainder. It asserts that the identified glucose remains visible, the unresolved remainder remains separately dimensioned, and no invalid mol/kg total is manufactured. A follow-up test-field correction is in `e605a448a4934c7a39e83ad4b11221304c681207`.
+
+This is a projection-fidelity improvement only. It does not implement the browser/WASM bridge, initialize a founder, or make the renderer live. CI for the final code commit is the verification gate.
