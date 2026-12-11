@@ -8,7 +8,7 @@
 use crate::{
     configuration::{ParameterProvenance, ParameterStatus},
     environment::Patch,
-    identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId},
+    identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId, TransformationDefinitionId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
     quantity::{AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval},
 };
@@ -87,6 +87,93 @@ impl CapabilitySubstrateReference {
 
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
+}
+
+/// Exact, profile-scoped reference to a chemical transformation catalyzed by
+/// one machinery capability. This identifies the reaction contract; it does
+/// not claim enzyme abundance, kinetics, substrate availability, or flux.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct CatalyticTransformationReference {
+    transformation_id: TransformationDefinitionId,
+    transformation_version: u32,
+}
+
+impl CatalyticTransformationReference {
+    pub fn new(
+        transformation_id: TransformationDefinitionId,
+        transformation_version: u32,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if transformation_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        Ok(Self { transformation_id, transformation_version })
+    }
+
+    pub fn transformation_id(&self) -> &TransformationDefinitionId {
+        &self.transformation_id
+    }
+
+    pub const fn transformation_version(&self) -> u32 {
+        self.transformation_version
+    }
+}
+
+/// A catalytic machinery definition is deliberately separate from transport:
+/// it names exact reactions that this machinery can catalyze and carries
+/// profile-scoped evidence provenance. Runtime abundance and physical host
+/// structure remain organism-owned state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CatalyticCapabilityDefinition {
+    capability_id: CapabilityId,
+    definition_version: u32,
+    profile_id: ProfileId,
+    machinery_class: FunctionalMachineryClass,
+    catalyzed_transformations: EvidenceValue<Vec<CatalyticTransformationReference>>,
+}
+
+impl CatalyticCapabilityDefinition {
+    pub fn new(
+        capability_id: CapabilityId,
+        definition_version: u32,
+        profile_id: ProfileId,
+        machinery_class: FunctionalMachineryClass,
+        catalyzed_transformations: EvidenceValue<Vec<CatalyticTransformationReference>>,
+    ) -> Result<Self, CapabilityDefinitionError> {
+        if definition_version == 0 {
+            return Err(CapabilityDefinitionError::InvalidVersion);
+        }
+        if catalyzed_transformations.provenance().profile_scope() != &profile_id {
+            return Err(CapabilityDefinitionError::ProfileScopeMismatch);
+        }
+        if let Some(transformations) = catalyzed_transformations.value() {
+            if transformations.is_empty() {
+                return Err(CapabilityDefinitionError::EmptyCatalyticTransformationSet);
+            }
+            for (index, transformation) in transformations.iter().enumerate() {
+                if transformations[..index].contains(transformation) {
+                    return Err(CapabilityDefinitionError::DuplicateCatalyticTransformation);
+                }
+            }
+        }
+        Ok(Self {
+            capability_id,
+            definition_version,
+            profile_id,
+            machinery_class,
+            catalyzed_transformations,
+        })
+    }
+
+    pub fn capability_id(&self) -> &CapabilityId { &self.capability_id }
+    pub const fn definition_version(&self) -> u32 { self.definition_version }
+    pub fn profile_id(&self) -> &ProfileId { &self.profile_id }
+    pub const fn machinery_class(&self) -> FunctionalMachineryClass { self.machinery_class }
+    pub fn catalyzed_transformations(&self) -> &EvidenceValue<Vec<CatalyticTransformationReference>> {
+        &self.catalyzed_transformations
+    }
+    pub const fn is_evidence_complete(&self) -> bool {
+        self.catalyzed_transformations.is_resolved()
+    }
 }
 
 /// A sourced, versioned response-law reference. The law's equations and
@@ -1275,6 +1362,8 @@ pub enum CapabilityDefinitionError {
     EmptyLawReference,
     EmptySubstrateSet,
     DuplicateSubstrate,
+    EmptyCatalyticTransformationSet,
+    DuplicateCatalyticTransformation,
     InvalidExpressionAbundance,
     ExpressionUnitMustBeDimensionless,
     FreeSubstrateUnitMismatch,
@@ -1303,6 +1392,8 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::ResolvedValueMissing => f.write_str("resolved capability evidence must carry a value"),
             Self::EmptyLawReference => f.write_str("transport response-law reference must identify a law and supported domain"),
             Self::EmptySubstrateSet => f.write_str("a resolved substrate-acceptance set cannot be empty"),
+            Self::EmptyCatalyticTransformationSet => f.write_str("a resolved catalytic capability must identify at least one exact transformation"),
+            Self::DuplicateCatalyticTransformation => f.write_str("a catalytic capability cannot repeat an exact transformation reference"),
             Self::DuplicateSubstrate => f.write_str("substrate-acceptance set cannot contain duplicate material identities"),
             Self::InvalidExpressionAbundance => f.write_str("relative expression abundance must be finite and nonnegative"),
             Self::ExpressionUnitMustBeDimensionless => f.write_str("relative expression abundance provenance must use unit symbol 1"),
@@ -1356,6 +1447,51 @@ mod tests {
         assert!(!definition.is_evidence_complete());
         assert!(definition.accepted_substrates().value().is_none());
         assert!(definition.response_law().value().is_none());
+    }
+
+    #[test]
+    fn catalytic_capability_requires_exact_versioned_reaction_references() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let reference = CatalyticTransformationReference::new(
+            TransformationDefinitionId::new("mvs.pg.glms_udp_glcnac_precursor").unwrap(),
+            1,
+        ).unwrap();
+        let evidence = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(vec![reference.clone()]),
+            provenance(&profile, "transformation identity"),
+            &profile,
+        ).unwrap();
+        let definition = CatalyticCapabilityDefinition::new(
+            CapabilityId::new("capability:m1.glms-catalysis").unwrap(),
+            1,
+            profile,
+            FunctionalMachineryClass::Fm06ConstituentProcessing,
+            evidence,
+        ).unwrap();
+        assert!(definition.is_evidence_complete());
+        assert_eq!(definition.catalyzed_transformations().value().unwrap()[0], reference);
+    }
+
+    #[test]
+    fn catalytic_capability_rejects_empty_resolved_reaction_set() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let evidence = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(Vec::new()),
+            provenance(&profile, "transformation identity"),
+            &profile,
+        ).unwrap();
+        assert_eq!(
+            CatalyticCapabilityDefinition::new(
+                CapabilityId::new("capability:m1.empty-catalyst").unwrap(),
+                1,
+                profile,
+                FunctionalMachineryClass::Fm06ConstituentProcessing,
+                evidence,
+            ),
+            Err(CapabilityDefinitionError::EmptyCatalyticTransformationSet),
+        );
     }
 
     #[test]
