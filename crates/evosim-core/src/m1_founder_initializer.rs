@@ -184,8 +184,6 @@ pub fn initialize_m1_founder_t0(
 
     let genome_id = inputs.genome.genome_id().clone();
     let genome_version = inputs.genome.genome_version().clone();
-    let genome_id = inputs.genome.genome_id().clone();
-    let genome_version = inputs.genome.genome_version().clone();
     let information = OrganismInformationState::new(
         OrganismInformationContents::Present(inputs.genome),
         &inputs.materials,
@@ -207,7 +205,7 @@ pub fn initialize_m1_founder_t0(
     ).map_err(M1FounderInitializationError::Aggregate)?;
 
     let geometry = m1_founder_body_geometry(inputs.profile_id.clone(), inputs.profile_version)
-        .map_err(|error| M1FounderInitializationError::Baseline(error))?;
+        .map_err(M1FounderInitializationError::Baseline)?;
     let organism = organism.with_body_geometry(geometry.clone(), inputs.profile_version)
         .map_err(M1FounderInitializationError::Aggregate)?;
 
