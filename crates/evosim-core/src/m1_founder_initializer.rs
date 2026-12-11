@@ -18,14 +18,14 @@ use crate::{
     material::MaterialCatalog,
     m1_founder_baseline::{
         build_m1_founder_structures_with_pg_carrier, m1_founder_body_geometry,
-        M1FounderBaselineBuildError,
+        m1_founder_pg_carrier_pool, M1FounderBaselineBuildError,
     },
     organism::{
         FunctionalMachineryContents, FunctionalMachineryError,
         FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
         InformationStateError, OrganismConditionState, OrganismInformationContents,
         OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
-        OrganismStateAggregate, OrganismStateAggregateError, PeptidoglycanCarrierContents,
+        OrganismStateAggregate, OrganismStateAggregateError,
     },
     profile::ProfileCatalog,
 };
@@ -40,7 +40,6 @@ pub struct M1FounderT0Inputs {
     pub organism_id: OrganismId,
     pub spatial_state: OrganismSpatialState,
     pub materials: OrganismMaterialState,
-    pub pg_carrier: PeptidoglycanCarrierContents,
     pub genome: HeritableInformationState,
     pub machinery_realizers: Vec<FunctionalRealizerState>,
     pub capability_instances: Vec<CapabilityInstanceState>,
@@ -146,8 +145,10 @@ pub fn initialize_m1_founder_t0(
         return Err(M1FounderInitializationError::MissingM1MachineryClassDeclaration);
     }
 
+    let pg_carrier = m1_founder_pg_carrier_pool()
+        .map_err(M1FounderInitializationError::Baseline)?;
     let structures = build_m1_founder_structures_with_pg_carrier(
-        &inputs.materials, inputs.pg_carrier,
+        &inputs.materials, pg_carrier,
     ).map_err(M1FounderInitializationError::Baseline)?;
 
     let machinery = OrganismMachineryState::new(
