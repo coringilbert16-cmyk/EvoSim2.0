@@ -2152,3 +2152,29 @@ This closes the deterministic geometric mapping convention and provides a moveme
 ## EVO-SPAT-002 — 3D organism body, 2D non-exclusive patch projection
 
 **Status: USER-APPROVED / IMPLEMENTED (2026-12-10).** Organisms retain profile-scoped 3D body geometry and derived body volume/surface area. Their environmental patch representation is a 2D projection only. Do not calculate or allocate aqueous displacement from organism body volume; patch aqueous-volume ledgers are independent and do not include organism-body occupancy. The 2D footprint is not an exclusive reservation and is not a collision model: multiple organisms may occupy the same patch footprint without conflict. SpatialOccupancy stores a set of organism IDs per patch and registration/movement do not reject overlap. Use `occupants()` to enumerate all organisms on a patch; legacy `occupant()` returns `None` when the patch has zero or multiple occupants. The body-to-hex projection is a geometric/rendering/indexing mapping, not a physical volume allocation. No 3D collision, exclusion, or interpenetration model is asserted; if a future operation needs one, it must be separately justified and approved.
+
+
+---
+
+## 2026-12-11 — Mechanical structural response extension under EVO-STRUCT-001
+
+**Approval scope:** The project owner approved the following architectural direction in conversation on 2026-12-11. It extends the existing Structures foundation and is recorded as an approved project requirement pending its matching board-card synchronization. It does not approve numeric physical calibration.
+
+- The cell wall and internal structural material are two distinct load-bearing systems.
+- Each has independent constituent composition, supporting geometry, organization and derived mechanical resistance.
+- Both resistance values can change through mutation of heritable structural traits.
+- The same disturbance is evaluated independently against each structure; their responses may differ.
+- Resistance is derived from underlying physical state, not maintained as a separate mutable health/strength statistic.
+- M1 preserves future mutability but does not implement mutation or reproduction.
+
+**Scientific/parameter status:** Architectural separation and independent derivation are APPROVED. The physical values and selected coarse-grained mechanical law remain UNDECIDED until evidence and profile approval.
+
+**Required derivation inputs:** versioned constituent identities/properties, composition/quantity, load-bearing geometry, organization/connectivity/load path, selected stress/failure mode, and applicable profile/environment conditions. Load and resistance must be compatible (for example, both in Pa for the same declared failure mode). Do not assume constituent strengths can be arithmetically averaged.
+
+**Damage contract:** retain the approved proportional-overload principle (D = k\,\max(0,L-R)) only as a conceptual relation until the dimensional meaning of (D), coefficient (k), and conversion into a finite material deficit are explicitly specified and calibrated. Stress excess is not itself a mass, amount or count. The exact deficit must be recorded as a causal regional material removal through existing atomic transaction ownership.
+
+**M1 boundary:** both structures must be instantiated and independently evaluated; one controlled disturbance must demonstrate differential response; at least one localized PG region must be damaged and repaired through finite D6/D7 operations coordinated by D8. Internal-structure repair is required only if its approved essential-function role makes it necessary. Mutation execution, reproduction, population evolution and general mechanics simulation remain outside M1.
+
+**Implementation tracker:** [Issue #96](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/96). Full ordered plan and acceptance checks: [M1 Mechanical Structural Response and Damage Plan](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md).
+
+**Traceability:** `EVO-STRUCT-001` governs the structure model; `EVO-MAT-001` material identity/composition; `EVO-TRANS-001` shared operations and atomic effects; `EVO-EVOL-001` heritable mutability/evolutionary neutrality; `EVO-ENER-001` finite ATP accounting; `EVO-SPAT-001` spatial representation. The board's Structures & Information governing card is `shape:structures-foundation-approved`. Board read-back/edit is pending because the live tldraw editor did not become available during this audit; do not claim full board synchronization yet.
