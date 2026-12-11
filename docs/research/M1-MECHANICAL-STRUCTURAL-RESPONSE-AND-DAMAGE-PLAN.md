@@ -344,3 +344,30 @@ For a rod/capsule-shaped founder, the simplest evidence-aligned visualization ca
 - A generic MreB-like coarse scaffold is therefore the leading candidate for the approved function, but its exact inclusion and expressed structure remain subject to user approval and profile-specific evidence.
 
 **Next decision:** whether to use an MreB-like cortical filament scaffold as the M1 implementation candidate, while retaining the generic scaffold abstraction in the engine architecture so future organisms can express different internal structures. No numerical mechanical parameters are approved by this evidence review.
+
+
+## 15. MreB-like architecture approval and first engine implementation — 2026-12-11
+
+The owner approved the MreB-like cortical filament network as the concrete M1 internal-scaffold implementation candidate, while retaining the generic `InternalAssembly` structure kind for future organisms.
+
+The first implementation adds:
+- `StructureArchitecture` to the engine-owned organism model, with compatible coarse forms for the cytoplasmic membrane bilayer, PG sacculus shell, and MreB-like cortical filament network.
+- A separate optional architecture field on `StructureState`; material composition remains a distinct owner/accounting concern.
+- Exact-profile-version `ProfileStructureDeclaration` records and validation against the founder's actual structure instances.
+- M1 founder requirements for exactly one membrane, PG sacculus and internal assembly, with the expected architecture for each. The MreB-like internal assembly must have resolved, positive composition before the M1 structural readiness gate can pass.
+- Tests for compatible/incompatible architecture assignment and duplicate/incompatible profile declarations.
+
+The MreB-like architecture is a coarse spatial/topological contract: membrane-proximal cortical filament network. It is not a species-specific MreB protein assertion and does not set filament count, pitch, diameter, concentration, mass, or mechanical properties. The internal assembly's composition remains unresolved until a profile-specific constituent material identity/version and quantity are established. This is intentional; no placeholder protein material or invented amount is introduced.
+
+The architecture values are now owned by Rust structure state and profile declarations, so a future renderer can display the same engine-selected form. The renderer bridge and actual biological visualization are not implemented by this change. It must consume committed engine state and derive its drawing from the declared architecture plus profile-pinned body geometry; it must not invent biological geometry or state.
+
+### Remaining gates
+
+1. Add the approved M1 architecture declarations to the actual M1 profile/founder construction path when that production initializer exists. The audit found no production M1 founder initializer to modify yet.
+2. Resolve the actual MreB-like constituent material identity/version and its finite T0 quantity from profile evidence.
+3. Specify any metric filament geometry needed by the selected M1 load mode; do not infer pitch/count/diameter from the architecture label.
+4. Define sourced mechanical properties for PG constituents and scaffold constituents, select one shared stress/failure mode, and derive independent structure resistance from composition, geometry and organization.
+5. Implement the controlled mechanical event, calibrated damage-to-material deficit, regional PG commit and D6/D7/D8 repair.
+6. Extend the engine snapshot/event boundary and biological renderer to display the wall and internal scaffold from committed Rust state.
+
+M1 remains **NOT DEMONSTRATED**. This implementation establishes architecture identity and profile binding, not physical mechanical resistance or a production founder.
