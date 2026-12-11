@@ -174,6 +174,20 @@ mod tests {
         };
         assert!(composition.identity().contains("347 amino acids"));
         assert!(composition.identity().contains("36,958 Da"));
+
+        for id in [
+            "material:cg-phosphatidylethanolamine",
+            "material:cg-phosphatidylglycerol",
+            "material:cg-cardiolipin",
+            "material:cg-peptidoglycan-repeat-unit",
+            "material:cg-undecaprenyl-carrier",
+        ] {
+            let definition = catalog.definitions().iter()
+                .find(|entry| entry.id().as_str() == id)
+                .unwrap_or_else(|| panic!("coarse-grained founder identity {id} is admitted"));
+            assert_eq!(definition.version(), 1);
+            assert!(definition.composition().is_none());
+        }
     }
 
     #[test]
