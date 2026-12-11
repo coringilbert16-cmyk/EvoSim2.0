@@ -212,7 +212,7 @@ pub fn mdap_succinylase_precursor_transformations(profile: &ProfileId) -> Vec<Tr
 }
 
 /// Pin the eight-reaction mDAP precursor chain and all seven exact intermediate handoffs.
-pub fn with_mdp_succinylase_precursor_pathway(
+pub fn with_meso_dap_succinylase_precursor_pathway(
     profile: ProfileDefinition,
 ) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
@@ -230,7 +230,9 @@ pub fn with_mdp_succinylase_precursor_pathway(
         dependency(0, "4-phospho-l-aspartate", 1, "4-phospho-l-aspartate"),
         dependency(1, "l-aspartate-4-semialdehyde", 2, "l-aspartate-4-semialdehyde"),
         dependency(2, "htpa", 3, "htpa"),
+        dependency(2, "proton", 3, "proton"),
         dependency(3, "s-thdpa", 4, "s-thdpa"),
+        dependency(3, "water", 4, "water"),
         dependency(4, "n-succinyl-keto-intermediate", 5, "n-succinyl-keto-intermediate"),
         dependency(5, "n-succinyl-ll-dap", 6, "n-succinyl-ll-dap"),
         dependency(6, "ll-dap", 7, "ll-dap"),
@@ -317,7 +319,7 @@ mod tests {
             ProfileDefinition::new(profile, 1, Vec::new()).unwrap(),
         ).unwrap();
         assert_eq!(profile.required_transformations().len(), 8);
-        assert_eq!(profile.required_transformation_dependencies().len(), 7);
+        assert_eq!(profile.required_transformation_dependencies().len(), 9);
         let catalog = ProfileCatalog::new(
             CatalogVersionId::new("catalog:mdap-precursor-test").unwrap(), vec![profile],
         ).unwrap();
