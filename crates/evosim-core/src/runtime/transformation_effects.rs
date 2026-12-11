@@ -533,7 +533,14 @@ impl SimulationRuntimeState {
                 .ok_or(RuntimeStateError::TransformationEffectResolution(
                     TransformationEffectResolutionError::InputPortNotFound,
                 ))?;
-            if matches!(
+            let is_regional_structure_delta = proposal.regional_structure_effects().iter().any(|regional| {
+                regional.material_change() == crate::transformation::RegionalStructureMaterialChange::Remove
+                    && regional.owner_reference() == effect.owner_ref()
+                    && regional.material_id() == effect.material().material_id()
+                    && regional.material_version() == effect.material().material_version()
+                    && regional.quantity() == effect.quantity()
+            });
+            if !is_regional_structure_delta && matches!(
                 port.disposition(),
                 crate::transformation::TransformationInputDisposition::Consumed
                     | crate::transformation::TransformationInputDisposition::Transferred
@@ -551,10 +558,19 @@ impl SimulationRuntimeState {
                 .ok_or(RuntimeStateError::TransformationEffectResolution(
                     TransformationEffectResolutionError::OutputPortNotFound,
                 ))?;
-            staged.apply_transformation_material_effect(
-                port.location(), effect.owner_ref(), effect.material().material_id(),
-                effect.material().material_version(), effect.quantity(), true,
-            )?;
+            let is_regional_structure_delta = proposal.regional_structure_effects().iter().any(|regional| {
+                regional.material_change() == crate::transformation::RegionalStructureMaterialChange::Insert
+                    && regional.owner_reference() == effect.owner_ref()
+                    && regional.material_id() == effect.material().material_id()
+                    && regional.material_version() == effect.material().material_version()
+                    && regional.quantity() == effect.quantity()
+            });
+            if !is_regional_structure_delta {
+                staged.apply_transformation_material_effect(
+                    port.location(), effect.owner_ref(), effect.material().material_id(),
+                    effect.material().material_version(), effect.quantity(), true,
+                )?;
+            }
         }
 
         staged.stage_regional_structure_condition_effects(definition, proposal)?;
@@ -778,8 +794,15 @@ impl SimulationRuntimeState {
             };
             let mut next_structures = structures.clone();
             next_structures[structure_index] = next_structures[structure_index].clone()
-                .apply_regional_condition_transition(
+                .apply_regional_material_and_condition_change(
                     effect.region_id(),
+                    effect.material_id(),
+                    effect.material_version(),
+                    effect.quantity(),
+                    match effect.material_change() {
+                        crate::transformation::RegionalStructureMaterialChange::Insert => RegionalMaterialChange::Insert,
+                        crate::transformation::RegionalStructureMaterialChange::Remove => RegionalMaterialChange::Remove,
+                    },
                     effect.expected_integrity(),
                     effect.expected_function(),
                     effect.next_integrity(),
