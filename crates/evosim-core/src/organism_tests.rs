@@ -1210,3 +1210,133 @@
         let updated = with_acquired.with_resources(resources).unwrap();
         assert_eq!(updated.d3_gradient_energy_reserve(), Some(&reserve));
     }
+
+
+#[cfg(test)]
+mod body_geometry_aggregate_acceptance_tests {
+    use super::*;
+    use crate::body_geometry::{BodyShape, GeometryStatus, OrganismBodyGeometry, SurfaceCoordinateRegion};
+
+    fn geometry(profile: ProfileId, region_id: &str) -> OrganismBodyGeometry {
+        OrganismBodyGeometry::new(
+            profile,
+            3,
+            GeometryStatus::Approved,
+            BodyShape::Capsule {
+                total_length_metres: 2.0e-6,
+                diameter_metres: 0.8e-6,
+            },
+            vec![SurfaceCoordinateRegion::new(region_id, 0.0, 1.0, 0.0, 1.0).unwrap()],
+        ).unwrap()
+    }
+
+    fn aggregate(region_id: &str) -> OrganismStateAggregate {
+        let profile = ProfileId::new("profile:m1-founder").unwrap();
+        let mut pools = empty_pool_set();
+        pools[9] = ResourcePoolState::new(
+            InternalResourceType::HeritableInformationMaterial,
+            ResourcePoolContents::Present(vec![entry(
+                "material:r10-carrier", 1, MaterialQuantity::Count(1),
+            )]),
+        ).unwrap();
+        let materials = OrganismMaterialState::new(
+            OrganismResourceState::new(
+                pools, AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            ).unwrap(),
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::Unresolved).unwrap(),
+        ).unwrap();
+        let information = OrganismInformationState::new(
+            OrganismInformationContents::Present(HeritableInformationState::new(
+                GenomeId::new("genome:m1-founder").unwrap(),
+                GenomeVersionId::new("genome-version:1").unwrap(),
+                InformationIntegrity::Intact,
+                vec![MaterialDefinitionReference::new(
+                    MaterialDefinitionId::new("material:r10-carrier").unwrap(), 1,
+                ).unwrap()],
+            ).unwrap()),
+            &materials,
+        ).unwrap().with_profile_binding(GenomeProfileBinding::new(
+            GenomeId::new("genome:m1-founder").unwrap(),
+            GenomeVersionId::new("genome-version:1").unwrap(),
+            profile.clone(),
+        )).unwrap();
+
+        let membrane = structure(
+            "structure:membrane", StructureKind::CytoplasmicMembrane, StructureComposition::Unresolved,
+        ).with_surface_regions(vec![
+            StructureSurfaceRegionState::new(region_id, StructuralIntegrity::Intact, StructuralFunction::Functional).unwrap(),
+        ]).unwrap();
+        let pg = structure(
+            "structure:pg", StructureKind::PeptidoglycanSacculus, StructureComposition::Unresolved,
+        ).with_surface_regions(vec![
+            StructureSurfaceRegionState::new(region_id, StructuralIntegrity::Intact, StructuralFunction::Functional).unwrap(),
+        ]).unwrap();
+        let structures = OrganismStructureState::new(
+            OrganismStructureContents::Present(vec![membrane, pg]),
+            PeptidoglycanCarrierContents::Unresolved,
+            &materials,
+        ).unwrap();
+        let machinery = OrganismMachineryState::new(
+            FunctionalMachineryContents::Unresolved, &structures,
+        ).unwrap();
+        let spatial = OrganismSpatialState::new(
+            WorldPosition::new(0.0, 0.0).unwrap(),
+            OrganismHeading::H0,
+            SpatialFootprint::new(vec![PatchCoordinate::new(0, 0)]).unwrap(),
+        );
+        OrganismStateAggregate::new(
+            OrganismId::new("organism:m1-founder").unwrap(),
+            spatial,
+            materials,
+            structures,
+            machinery,
+            information,
+            OrganismConditionState::new(OrganismConditionContents::Unresolved),
+        ).unwrap()
+    }
+
+    #[test]
+    fn body_geometry_requires_exact_profile_binding_and_known_membrane_and_pg_regions() {
+        let profile = ProfileId::new("profile:m1-founder").unwrap();
+        let base = aggregate("region:body");
+        assert_eq!(
+            base.clone().with_body_geometry(geometry(profile.clone(), "region:unknown"), 3),
+            Err(OrganismStateAggregateError::UnknownStructureSurfaceRegion("region:body".to_owned())),
+        );
+        let attached = base.with_body_geometry(geometry(profile.clone(), "region:body"), 3).unwrap();
+        assert_eq!(attached.body_geometry().unwrap().profile_id(), &profile);
+        assert_eq!(
+            attached.clone().with_body_geometry(geometry(profile.clone(), "region:body"), 2),
+            Err(OrganismStateAggregateError::BodyGeometryProfileVersionMismatch),
+        );
+        let wrong_profile = geometry(ProfileId::new("profile:other").unwrap(), "region:body");
+        assert_eq!(
+            aggregate("region:body").with_body_geometry(wrong_profile, 3),
+            Err(OrganismStateAggregateError::BodyGeometryProfileMismatch),
+        );
+    }
+
+    #[test]
+    fn aggregate_clone_and_structure_rebuild_preserve_profile_geometry_and_regions() {
+        let profile = ProfileId::new("profile:m1-founder").unwrap();
+        let attached = aggregate("region:body")
+            .with_body_geometry(geometry(profile, "region:body"), 3).unwrap();
+
+        // VersionedState's in-memory snapshot/restore boundary is clone-based.
+        // This regression deliberately asserts exact value preservation, not
+        // durable serialization or cross-process persistence.
+        let snapshot = attached.clone();
+        let restored = snapshot.clone();
+        assert_eq!(restored, attached);
+        assert_eq!(restored.body_geometry(), attached.body_geometry());
+
+        let rebuilt = restored.with_structure_state(restored.structures().clone()).unwrap();
+        assert_eq!(rebuilt.body_geometry(), attached.body_geometry());
+        let OrganismStructureContents::Present(regions) = rebuilt.structures().structures() else {
+            panic!("structure state remains present");
+        };
+        assert!(regions.iter().all(|structure| {
+            structure.surface_regions().unwrap().iter().any(|region| region.region_id() == "region:body")
+        }));
+    }
+}

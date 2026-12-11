@@ -14,14 +14,16 @@ use crate::aggregate_chemistry::{
 use crate::identity::{
     OperationRequestId, SnapshotId, TransactionId, TransformationDefinitionId,
 };
-use crate::quantity::{EnergyJoule, MaterialQuantityInterval};
+use crate::quantity::{EnergyJoule, MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval};
 use crate::operation_execution::{OperationExecution, OperationExecutionError, OperationExecutionEventKind};
 use crate::request::{OperationRequest, OperationRequestError, OperationRequestOutcome};
 use crate::transformation::{
     TransformationAccountingLocation, TransformationPhaseVolumeCategory,
     TransformationPhaseVolumeDirection, TransformationPhaseVolumeDisposition,
-    TransformationPhaseVolumeEffect,
+    TransformationPhaseVolumeEffect, TransformationRegionalStructureEffect,
+    RegionalStructureMaterialChange,
 };
+use crate::organism::{StructuralFunction, StructuralIntegrity};
 
 /// Authoritative state domain included in one atomic transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -654,6 +656,78 @@ impl BoundedPoolTransferRecord {
     pub fn conservation_reference(&self) -> &str { &self.conservation_reference }
 }
 
+/// Exact quantity representation retained in a regional structure transaction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionalStructureQuantityRecord {
+    AmountOfSubstanceBits(u64),
+    MassBits(u64),
+    Count(u64),
+}
+
+impl RegionalStructureQuantityRecord {
+    fn from_quantity(quantity: MaterialQuantity) -> Self {
+        match quantity {
+            MaterialQuantity::Amount(value) => Self::AmountOfSubstanceBits(value.value().to_bits()),
+            MaterialQuantity::Mass(value) => Self::MassBits(value.value().to_bits()),
+            MaterialQuantity::Count(value) => Self::Count(value),
+        }
+    }
+    pub const fn basis(self) -> MaterialQuantityBasis {
+        match self {
+            Self::AmountOfSubstanceBits(_) => MaterialQuantityBasis::AmountOfSubstance,
+            Self::MassBits(_) => MaterialQuantityBasis::Mass,
+            Self::Count(_) => MaterialQuantityBasis::Count,
+        }
+    }
+    pub const fn value_bits_or_count(self) -> u64 {
+        match self { Self::AmountOfSubstanceBits(v) | Self::MassBits(v) | Self::Count(v) => v }
+    }
+}
+
+/// AUD-089 evidence for one exact region-localized structural material delta
+/// and its condition transition. This is transaction evidence, not a second
+/// material ledger; regional allocations on organism state remain authoritative.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegionalStructureEffectRecord {
+    structure_id: String,
+    region_id: String,
+    material_id: String,
+    material_version: u32,
+    quantity: RegionalStructureQuantityRecord,
+    material_change: RegionalStructureMaterialChange,
+    expected_integrity: StructuralIntegrity,
+    expected_function: StructuralFunction,
+    next_integrity: StructuralIntegrity,
+    next_function: StructuralFunction,
+}
+
+impl RegionalStructureEffectRecord {
+    pub fn from_effect(effect: &TransformationRegionalStructureEffect) -> Self {
+        Self {
+            structure_id: effect.structure_id().to_owned(),
+            region_id: effect.region_id().to_owned(),
+            material_id: effect.material_id().as_str().to_owned(),
+            material_version: effect.material_version(),
+            quantity: RegionalStructureQuantityRecord::from_quantity(effect.quantity()),
+            material_change: effect.material_change(),
+            expected_integrity: effect.expected_integrity(),
+            expected_function: effect.expected_function(),
+            next_integrity: effect.next_integrity(),
+            next_function: effect.next_function(),
+        }
+    }
+    pub fn structure_id(&self) -> &str { &self.structure_id }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub fn material_id(&self) -> &str { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
+    pub const fn quantity(&self) -> RegionalStructureQuantityRecord { self.quantity }
+    pub const fn material_change(&self) -> RegionalStructureMaterialChange { self.material_change }
+    pub const fn expected_integrity(&self) -> StructuralIntegrity { self.expected_integrity }
+    pub const fn expected_function(&self) -> StructuralFunction { self.expected_function }
+    pub const fn next_integrity(&self) -> StructuralIntegrity { self.next_integrity }
+    pub const fn next_function(&self) -> StructuralFunction { self.next_function }
+}
+
 /// Complete record of one successful underlying operation commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Transaction {
@@ -673,6 +747,7 @@ pub struct Transaction {
     bounded_pool_transfer: Option<BoundedPoolTransferRecord>,
     aggregate_partition: Option<AggregatePartitionRecord>,
     aggregate_chemical_effect: Option<AggregateChemicalEffectRecord>,
+    regional_structure_effects: Vec<RegionalStructureEffectRecord>,
 }
 
 impl Transaction {
@@ -723,6 +798,7 @@ impl Transaction {
             bounded_pool_transfer: None,
             aggregate_partition: None,
             aggregate_chemical_effect: None,
+            regional_structure_effects: Vec::new(),
         })
     }
 
@@ -746,6 +822,20 @@ impl Transaction {
     pub fn bounded_pool_transfer(&self) -> Option<&BoundedPoolTransferRecord> { self.bounded_pool_transfer.as_ref() }
     pub fn aggregate_partition(&self) -> Option<&AggregatePartitionRecord> { self.aggregate_partition.as_ref() }
     pub fn aggregate_chemical_effect(&self) -> Option<&AggregateChemicalEffectRecord> { self.aggregate_chemical_effect.as_ref() }
+    pub fn regional_structure_effects(&self) -> &[RegionalStructureEffectRecord] { &self.regional_structure_effects }
+    pub fn with_regional_structure_effects(
+        mut self,
+        effects: &[TransformationRegionalStructureEffect],
+    ) -> Self {
+        self.regional_structure_effects = effects.iter().map(RegionalStructureEffectRecord::from_effect).collect();
+        self
+    }
+    pub fn matches_regional_structure_effects(
+        &self,
+        effects: &[TransformationRegionalStructureEffect],
+    ) -> bool {
+        self.regional_structure_effects == effects.iter().map(RegionalStructureEffectRecord::from_effect).collect::<Vec<_>>()
+    }
     pub fn with_aggregate_chemical_effect(mut self, record: AggregateChemicalEffectRecord) -> Self {
         self.aggregate_chemical_effect = Some(record);
         self
@@ -1423,4 +1513,46 @@ mod tests {
         assert!(execution.events().is_empty());
     }
 
+}
+
+
+#[cfg(test)]
+mod regional_structure_effect_record_tests {
+    use super::*;
+    use crate::identity::MaterialDefinitionId;
+    use crate::organism::{StructuralFunction, StructuralIntegrity};
+    use crate::quantity::AmountOfSubstanceMol;
+    use crate::transformation::{RegionalStructureMaterialChange, TransformationRegionalStructureEffect};
+
+    #[test]
+    fn regional_structure_record_preserves_exact_typed_damage_and_repair_trace() {
+        let effect = TransformationRegionalStructureEffect::new(
+            "structure:founder-pg",
+            "region:septal-1",
+            MaterialDefinitionId::new("material:pg-subunit").unwrap(),
+            7,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.125).unwrap()),
+            RegionalStructureMaterialChange::Remove,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+        ).unwrap();
+
+        let record = RegionalStructureEffectRecord::from_effect(&effect);
+        assert_eq!(record.structure_id(), "structure:founder-pg");
+        assert_eq!(record.region_id(), "region:septal-1");
+        assert_eq!(record.material_id(), "material:pg-subunit");
+        assert_eq!(record.material_version(), 7);
+        assert_eq!(
+            record.quantity(),
+            RegionalStructureQuantityRecord::AmountOfSubstanceBits(0.125_f64.to_bits()),
+        );
+        assert_eq!(record.quantity().basis(), MaterialQuantityBasis::AmountOfSubstance);
+        assert_eq!(record.material_change(), RegionalStructureMaterialChange::Remove);
+        assert_eq!(record.expected_integrity(), StructuralIntegrity::Intact);
+        assert_eq!(record.expected_function(), StructuralFunction::Functional);
+        assert_eq!(record.next_integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(record.next_function(), StructuralFunction::Impaired);
+    }
 }

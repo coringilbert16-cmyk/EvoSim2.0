@@ -833,6 +833,8 @@ pub enum StructureStateError {
     RegionalAccountingNonPositiveChange,
     RegionalAccountingInvalidMaterialVersion,
     RegionalMaterialQuantity(QuantityError),
+    RegionalConditionRegionNotFound,
+    RegionalConditionBeforeStateMismatch,
 }
 
 impl std::fmt::Display for StructureStateError {
@@ -880,6 +882,8 @@ impl std::fmt::Display for StructureStateError {
             Self::RegionalAccountingNonPositiveChange => f.write_str("regional material changes require a positive quantity"),
             Self::RegionalAccountingInvalidMaterialVersion => f.write_str("regional material change requires a nonzero material definition version"),
             Self::RegionalMaterialQuantity(error) => write!(f, "invalid regional material quantity: {error}"),
+            Self::RegionalConditionRegionNotFound => f.write_str("regional condition change references an unknown surface region"),
+            Self::RegionalConditionBeforeStateMismatch => f.write_str("regional condition change before-state does not match the committed region condition"),
         }
     }
 }
@@ -1137,6 +1141,71 @@ impl StructureState {
         let allocations = self.regional_material_allocations.take()
             .ok_or(StructureStateError::RegionalAccountingRequiresRegionalOperation)?;
         self.with_regional_material_allocations(allocations)
+    }
+
+    /// Apply one typed regional PG material effect and its corresponding
+    /// localized condition transition to a single candidate structure.
+    ///
+    /// The expected before-state is checked against the selected region before
+    /// any candidate is returned. Material partition and parent composition
+    /// are updated through the existing conservative regional operation; the
+    /// condition transition is then applied to that same owned candidate.
+    /// Callers publish only the returned structure at their atomic commit
+    /// boundary, so neither half can be committed independently.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_regional_material_and_condition_change(
+        self,
+        region_id: &str,
+        material_id: &MaterialDefinitionId,
+        material_version: u32,
+        quantity: MaterialQuantity,
+        material_change: RegionalMaterialChange,
+        expected_integrity: StructuralIntegrity,
+        expected_function: StructuralFunction,
+        next_integrity: StructuralIntegrity,
+        next_function: StructuralFunction,
+    ) -> Result<Self, StructureStateError> {
+        let mut candidate = self;
+        let regions = candidate.surface_regions.as_mut()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        let region = regions.iter_mut().find(|region| region.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalConditionRegionNotFound)?;
+        if region.integrity() != expected_integrity || region.function() != expected_function {
+            return Err(StructureStateError::RegionalConditionBeforeStateMismatch);
+        }
+
+        candidate = candidate.apply_regional_material_change(
+            region_id, material_id, material_version, quantity, material_change,
+        )?;
+        let regions = candidate.surface_regions.as_mut()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        let region = regions.iter_mut().find(|region| region.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalConditionRegionNotFound)?;
+        region.integrity = next_integrity;
+        region.function = next_function;
+        Ok(candidate)
+    }
+
+    /// Apply a localized condition transition after the matching material
+    /// delta has been staged on this candidate structure.
+    pub fn apply_regional_condition_transition(
+        mut self,
+        region_id: &str,
+        expected_integrity: StructuralIntegrity,
+        expected_function: StructuralFunction,
+        next_integrity: StructuralIntegrity,
+        next_function: StructuralFunction,
+    ) -> Result<Self, StructureStateError> {
+        let regions = self.surface_regions.as_mut()
+            .ok_or(StructureStateError::RegionalAccountingRequiresSurfaceState)?;
+        let region = regions.iter_mut().find(|region| region.region_id() == region_id)
+            .ok_or(StructureStateError::RegionalConditionRegionNotFound)?;
+        if region.integrity() != expected_integrity || region.function() != expected_function {
+            return Err(StructureStateError::RegionalConditionBeforeStateMismatch);
+        }
+        region.integrity = next_integrity;
+        region.function = next_function;
+        Ok(self)
     }
 
     /// Replace the parent composition while retaining localized condition.
@@ -2795,6 +2864,32 @@ impl OrganismStateAggregate {
 
     /// Rebuild the organism aggregate with replacement material/resource
     /// state while revalidating structures, machinery and information links.
+    /// Rebuild the aggregate with a replacement structure state while
+    /// preserving its other validated state and profile-pinned geometry.
+    pub fn with_structure_state(
+        &self,
+        structures: OrganismStructureState,
+    ) -> Result<Self, OrganismStateAggregateError> {
+        let rebuilt = Self::new(
+            self.organism_id.clone(),
+            self.spatial_state.clone(),
+            self.materials.clone(),
+            structures,
+            self.machinery.clone(),
+            self.information.clone(),
+            self.condition.clone(),
+        )?;
+        let rebuilt = if let Some(geometry) = &self.body_geometry {
+            rebuilt.with_body_geometry(geometry.clone(), geometry.profile_version())?
+        } else { rebuilt };
+        let rebuilt = if let Some(topology) = &self.compartment_topology {
+            rebuilt.with_compartment_topology(topology.clone())?
+        } else { rebuilt };
+        if let Some(cytosol) = &self.cytosol {
+            rebuilt.with_cytosol_state(cytosol.clone())
+        } else { Ok(rebuilt) }
+    }
+
     pub fn with_materials(
         &self,
         materials: OrganismMaterialState,
@@ -3001,5 +3096,88 @@ mod regional_pg_accounting_tests {
             StructureRegionMaterialAllocation::new("region:a", vec![entry("material:membrane-test", 10.0)]).unwrap(),
         ]);
         assert_eq!(result.unwrap_err(), StructureStateError::RegionalAccountingRequiresPeptidoglycan);
+    }
+}
+
+
+#[cfg(test)]
+mod regional_structure_effect_tests {
+    use super::*;
+    use crate::quantity::AmountOfSubstanceMol;
+
+    fn entry(amount: f64) -> MaterialInventoryEntry {
+        MaterialInventoryEntry::new(
+            MaterialDefinitionId::new("material:regional-effect-test").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(amount).unwrap()),
+        ).unwrap()
+    }
+
+    fn accounted_pg() -> StructureState {
+        StructureState::new(
+            StructureId::new("structure:regional-effect-test").unwrap(),
+            StructureKind::PeptidoglycanSacculus,
+            1,
+            StructureComposition::Present(vec![entry(10.0)]),
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap()
+        .with_surface_regions(vec![
+            StructureSurfaceRegionState::new("region:repair", StructuralIntegrity::Damaged, StructuralFunction::Impaired).unwrap(),
+            StructureSurfaceRegionState::new("region:other", StructuralIntegrity::Intact, StructuralFunction::Functional).unwrap(),
+        ]).unwrap()
+        .with_regional_material_allocations(vec![
+            StructureRegionMaterialAllocation::new("region:repair", vec![entry(4.0)]).unwrap(),
+            StructureRegionMaterialAllocation::new("region:other", vec![entry(6.0)]).unwrap(),
+        ]).unwrap()
+    }
+
+    #[test]
+    fn regional_pg_material_and_condition_transition_are_one_candidate_operation() {
+        let original = accounted_pg();
+        let repaired = original.clone().apply_regional_material_and_condition_change(
+            "region:repair",
+            &MaterialDefinitionId::new("material:regional-effect-test").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            RegionalMaterialChange::Insert,
+            StructuralIntegrity::Damaged,
+            StructuralFunction::Impaired,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        ).unwrap();
+
+        let StructureComposition::Present(parent) = repaired.composition() else { panic!("resolved parent composition expected"); };
+        assert_eq!(parent[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(12.0).unwrap()));
+        let region = repaired.surface_regions().unwrap().iter()
+            .find(|region| region.region_id() == "region:repair").unwrap();
+        assert_eq!(region.integrity(), StructuralIntegrity::Intact);
+        assert_eq!(region.function(), StructuralFunction::Functional);
+        let allocation = repaired.regional_material_allocations().unwrap().iter()
+            .find(|region| region.region_id() == "region:repair").unwrap();
+        assert_eq!(allocation.materials()[0].quantity(), MaterialQuantity::Amount(AmountOfSubstanceMol::new(6.0).unwrap()));
+
+        // Candidate construction never mutates the source state.
+        assert_eq!(original.surface_regions().unwrap()[0].integrity(), StructuralIntegrity::Damaged);
+        assert_eq!(original.surface_regions().unwrap()[0].function(), StructuralFunction::Impaired);
+    }
+
+    #[test]
+    fn regional_pg_condition_transition_rejects_stale_before_state_without_material_change() {
+        let original = accounted_pg();
+        let result = original.clone().apply_regional_material_and_condition_change(
+            "region:repair",
+            &MaterialDefinitionId::new("material:regional-effect-test").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+            RegionalMaterialChange::Insert,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+            StructuralIntegrity::Intact,
+            StructuralFunction::Functional,
+        );
+        assert_eq!(result.unwrap_err(), StructureStateError::RegionalConditionBeforeStateMismatch);
+        assert_eq!(original.composition(), &StructureComposition::Present(vec![entry(10.0)]));
+        assert_eq!(original.surface_regions().unwrap()[0].integrity(), StructuralIntegrity::Damaged);
     }
 }
