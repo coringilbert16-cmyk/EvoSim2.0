@@ -91,3 +91,26 @@ This checkpoint does not add nutrient concentrations, environmental fields, intr
 - BCC203–204 — first regional PG repair target and causal damage/repair trace.
 - M1 D6 peptidoglycan precursor implementation boundary.
 - M1 synthetic lake T0 environmental profile.
+
+
+## 2026-12-11 implementation checkpoint
+
+The implementation baseline has advanced, but the finite budget remains intentionally unpopulated.
+
+- **Mechanical damage:** PRs #97–#106 are merged. The engine now defines independent wall/scaffold mechanical response and can commit localized regional PG material loss with exact transaction evidence and causal repair-demand discovery. This is not yet a production-calibrated founder disturbance: production constituent quantities, wall/scaffold geometry, failure strengths, load shares, event magnitude and damage-yield selection remain unresolved.
+- **mDAP chemistry:** PR #107 is merged. The first-profile pathway now has eight typed definitions (LysC, Asd, DapA, DapB, DapD, DapC, DapE, DapF) and exact intermediate handoffs. This is pathway definition, not proposal generation or committed flux.
+- **NADPH regeneration:** PR #107 also defines a four-reaction glucose/oxidative-PPP candidate (glucokinase, ZWF, PGL, GND). It has no selected production glucose/NADP(H) stocks, enzyme capacities, D2 carbon allocation or executable extent.
+- **ATP/ADP:** PR #108 is merged and post-merge CI passed. The ATP reserve is the single authoritative ATP stock for ATP-reserve-owned chemical ports. ATP participates in reaction stoichiometry without a second cytosolic ATP debit; ADP remains an explicitly owned cytosolic coproduct. No T0 ATP amount was selected or seeded.
+- **Integration:** PRs #97–#108 are merged into `implementation/step-0-foundation`; post-merge CI for #108 passed (run #48830585890).
+
+### Revised critical path
+
+1. Close Issue #94's remaining geometry/footprint and snapshot/restore acceptance; do not rederive already implemented capsule geometry.
+2. Close Issue #96's production founder/scaffold declaration: exact M1 scaffold constituent identity and finite allocation, minimum metric geometry, and sourced independent PG/scaffold resistance inputs. No arbitrary protein amount or structural dimensions.
+3. Select only evidence-supported production mechanical parameters and a deterministic event profile. Then derive the exact localized PG deficit through the existing regional transaction path. Until this exists, no numeric precursor demand is defensible.
+4. Reconcile the finite environmental/founder source manifest against that exact repair-demand vector, including glucose, glutamate/glutamine, orthophosphate, ATP startup, NADP(H), pyruvate, succinyl-CoA and retained Mg2+/PLP/Zn2+.
+5. Implement the first executable D6 operation only when every input has a finite owner, compatible access/catalytic capability, exact material identity and coproduct disposition. Continue to D7 assembly and D8 coordination only after that slice is transactionally demonstrated.
+
+The existing aspartate field remains unchanged and D4 remains disabled. No new environmental field, intracellular pool, cofactor occupancy, production mechanical calibration or reaction yield is approved by this checkpoint.
+
+**M1 remains NOT DEMONSTRATED.**
