@@ -37,7 +37,7 @@ The implemented pieces are not yet an end-to-end M1 demonstration. In particular
 
 The mechanical module is a deterministic calculation layer. It does not mutate organism state. It yields a `LocalizedMechanicalDamageDeficit` containing structure kind, material reference, region, excess stress, requested deficit and bounded deficit.
 
-The ordinary transformation/transaction machinery is already proven with a synthetic damage fixture in PR #106. That test manually constructs the typed proposal and verifies multiple regional PG material removals, matching waste outputs to the aqueous environment, one local condition transition, transaction evidence matching, stale-snapshot and overdraw rejection, successful atomic publication, and replay protection. Therefore the transaction pipeline itself does not need to be rebuilt or re-proven. What is not yet demonstrated is the automatic connection from the real mechanics calculation result to that proposal.
+The ordinary transformation/transaction machinery is already proven with a synthetic damage fixture in PR #106. That test manually constructs the typed proposal and verifies multiple regional PG material removals, matching waste outputs to the aqueous environment, one local condition transition, transaction evidence matching, stale-snapshot and overdraw rejection, successful atomic publication, and replay protection. It exercises the VersionedState candidate/AUD-089 commit boundary; it does not exercise the full SimulationState run-pinned profile/material validation wrapper. Therefore the regional candidate/transaction mechanism does not need to be rebuilt or re-proven. What is not yet demonstrated is the automatic connection from the real mechanics calculation result to that proposal and the full run-level commit wrapper.
 
 The remaining code is a narrow adapter/orchestrator that:
 
@@ -48,7 +48,7 @@ The remaining code is a narrow adapter/orchestrator that:
 5. accounts for shed material through an explicit supported waste destination (or rejects until that destination is defined);
 6. constructs the normal operation request, execution evidence and AUD-089 transaction;
 7. calls the existing `SimulationState::commit_transformation` path; and
-8. adds an integration test proving the actual mechanical result drives the already-tested proposal/commit path without duplicating or changing the accounting rules.
+8. adds an integration test proving the actual mechanical result drives the already-tested proposal/commit path, then exercises the full run-pinned SimulationState commit wrapper without duplicating or changing the accounting rules.
 
 No new damage ledger, state owner or commit coordinator is warranted.
 
