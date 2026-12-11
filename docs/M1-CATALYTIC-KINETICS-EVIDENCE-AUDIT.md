@@ -28,6 +28,22 @@ Published kinetic data exist for several of the mapped enzymes, but most measure
 | DapE | E. coli DapE records report Km ≈0.40–0.41 mM for N-succinyl-LL-DAP and kcat ≈266 s⁻¹. | pH 7.0, 37 °C; Zn²⁺-dependent metalloenzyme. Metal occupancy affects activity. | Existing retained Zn²⁺ participant is necessary but not sufficient; active metal occupancy must be represented in the rate model. |
 | DapF | E. coli DapF data summarized from Hor et al. (2013): Km ≈124 μM and kcat ≈104 s⁻¹ for LL-DAP. | The retrieved summary does not expose the original assay temperature/pH. | Do not treat the secondary summary as a complete assay record; retrieve the primary paper before calibration. |
 
+## GlmM activation: refined primary-source finding
+
+The GlmM gap is more specific than a missing Michaelis constant:
+
+- The 1999 primary kinetic study identifies a classical ping-pong bi-bi mechanism. GlcN-1,6-diphosphate is both the first product and the second substrate in the two half-reactions; the enzyme cycles between phosphorylated and dephosphorylated forms.
+- The 2000 primary study shows that purified E. coli GlmM can autophosphorylate in vitro from ATP, with a divalent cation required, and identifies Ser102 as the phosphorylation site.
+- Crucially, that 2000 study states that the source of the enzyme's initial phosphorylation **in vivo was not known**. The in-vitro ATP result is not sufficient evidence to declare an ATP-driven activation route in the M1 cell.
+
+Therefore the next GlmM implementation must keep three things distinct: (1) the enzyme's phospho-state, (2) the GlcN-1,6-diphosphate intermediate/substrate participating in the ping-pong cycle, and (3) the unresolved biological source of initial enzyme phosphorylation. Do not simply add GlcN-1,6-diphosphate as an ordinary consumed pathway input, and do not silently make ATP autophosphorylation the in-vivo activation route.
+
+A PubChem record exists for glucosamine 1,6-diphosphate (CID 129662371; formula C6H15NO11P2), but this audit has not established a sufficiently curated, pH-7.2 ionic species identity for the run-pinned material catalog. The existing pathway catalog should not receive a guessed formal charge or a synthetic ChEBI identifier. Resolve the exact chemical identity/speciation before admitting it as a material definition.
+
+Primary sources:
+- Jolly et al., 1999, *Reaction mechanism of phosphoglucosamine mutase from E. coli*, DOI 10.1046/j.1432-1327.1999.00373.x.
+- Jolly et al., 2000, *Autophosphorylation of phosphoglucosamine mutase from E. coli*, DOI 10.1128/JB.182.5.1280-1285.2000.
+
 ## Cross-cutting modelling requirements
 
 1. **Temperature correction:** the M1 environment is 20 °C. A 37 °C kcat is not a 20 °C kcat. Use an experimentally supported activation energy or temperature series for the same enzyme; otherwise preserve the rate as unresolved at M1 temperature.
