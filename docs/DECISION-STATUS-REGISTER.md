@@ -2214,3 +2214,12 @@ This does not approve or implement mechanical resistance values, a disturbance l
 PR #93 was refreshed against integration and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d16d00bb4`. It adds the synthetic lake T0 environmental profile and BCC205 finite-input dependency checkpoint, and synchronizes the roadmap/decision register. The source profile now reflects the merged PR #95 regional PG transaction foundation and the approved internal scaffold/renderer contract. It does not add new production nutrient fields, concentrations, founder pools, reaction yields or D6 execution.
 
 Refreshed PR CI passed (run #48794488434) and post-merge integration CI passed (run #48794653886). PR #93 and PR #95 are both closed/merged. M1 remains NOT DEMONSTRATED.
+
+
+## M1 integration and ATP accounting checkpoint — 2026-12-11
+
+**Integrated:** PRs #97–#107 have been merged into `implementation/step-0-foundation`. This includes the approved MreB-like scaffold architecture contract, evidence-backed mechanical properties and transverse-bending pipeline, localized regional PG damage with causal repair-demand records, and profile-pinnable mDAP/NADPH pathway definitions. These merges do not assign production mechanical calibration values, finite startup pools, or executable pathway flux.
+
+**ATP accounting correction:** PR #108 introduces an explicit ATP-reserve accounting location. ATP reaction ports remain in chemical stoichiometry but are backed by the single organism ATP reserve; they do not create a parallel cytosolic ATP inventory or double-debit the reserve. ADP remains a cytosolic coproduct. Regression tests cover one ATP debit and insufficient-reserve atomic rejection. Exact-head CI passed; merge and post-merge CI remain pending.
+
+**Still open:** production M1 founder/scaffold allocation and geometry; evidence-backed production mechanical calibration; finite source/startup budget (Issue #88); executable D6/D7/D8 repair; engine-backed renderer and visible M1 qualification (Issue #67). No new resource quantities are approved. M1 remains **NOT DEMONSTRATED**.
