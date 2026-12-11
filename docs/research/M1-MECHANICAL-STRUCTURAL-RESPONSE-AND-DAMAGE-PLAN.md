@@ -558,3 +558,12 @@ The following integration work is now merged into `implementation/step-0-foundat
 The adapter/transaction connection is now implemented and tested with synthetic run-pinned inputs. The remaining task is productionization: populate the actual founder and replace synthetic fixtures with evidence-backed profile data, then close finite-resource repair and renderer acceptance. No parallel damage, inventory or transaction system is required.
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+## 23. Comprehensive implementation reconciliation — 2026-12-11
+
+See [M1 current-state audit](M1-CURRENT-STATE-AUDIT-2026-12-11.md) for the full code/document/checklist/board audit.
+
+This supersedes the early §2 statement that the mechanical adapter and commit path are missing. The later §§21–22 correctly record that the localized PG damage adapter and synthetic bending-to-atomic-commit test are implemented. The production M1 profile-owned damage definition and calibrated wall/scaffold properties remain open; the adapter is PG-only and does not yet damage the internal scaffold.
+
+The same audit confirms that repair-demand discovery is implemented but D6/D7/D8 biological repair is not; the renderer projection is a narrow serialized DTO but the browser bridge and actual founder view are absent; and the strict founder seed initializer is not a successful production M1 run. Preserve these distinctions in subsequent updates.
