@@ -9,6 +9,7 @@ use crate::{
     founder::FounderSeedEnvelope,
     identity::CatalogVersionId,
     profile::ProfileCatalog,
+    material::MaterialCatalog,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,6 +32,8 @@ pub enum FounderProfileError {
     RequiredMachineryClassNotFunctional,
     RequiredStructureMissing,
     RequiredStructureArchitectureMismatch,
+    MechanicalStrengthStructureNotDeclared,
+    MechanicalFailureStrengthPropertyNotFound,
 }
 
 impl std::fmt::Display for FounderProfileError {
@@ -54,6 +57,8 @@ impl std::fmt::Display for FounderProfileError {
             Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
             Self::RequiredStructureMissing => f.write_str("founder is missing a structure declared by the exact profile version"),
             Self::RequiredStructureArchitectureMismatch => f.write_str("founder structure architecture does not match the exact profile declaration"),
+            Self::MechanicalStrengthStructureNotDeclared => f.write_str("profile selects a mechanical failure strength for a structure without a matching architecture declaration"),
+            Self::MechanicalFailureStrengthPropertyNotFound => f.write_str("profile-selected mechanical failure strength is absent from the exact run-pinned material catalog"),
         }
     }
 }
@@ -84,6 +89,45 @@ pub fn validate_required_capability_material_references(
             ).is_none() {
                 return Err(FounderProfileError::RequiredCapabilitySubstrateMaterialNotFound);
             }
+        }
+    }
+    Ok(())
+}
+
+/// Validate every profile-selected structural failure-strength property
+/// against the exact run-pinned material catalog. This is separate from
+/// architecture validation because the profile catalog does not own materials.
+pub fn validate_profile_mechanical_failure_strengths(
+    envelope: &FounderSeedEnvelope,
+    catalog: &ProfileCatalog,
+    profile_version: u32,
+    material_catalog: &MaterialCatalog,
+) -> Result<(), FounderProfileError> {
+    let profile = catalog
+        .resolve_profile(envelope.profile_id(), profile_version)
+        .ok_or(FounderProfileError::ProfileVersionNotFound)?;
+    let structures = match envelope.organism().structures().structures() {
+        crate::organism::OrganismStructureContents::Present(structures) => structures,
+        crate::organism::OrganismStructureContents::Unresolved => {
+            return Err(FounderProfileError::RequiredStructureMissing);
+        }
+    };
+    for declaration in profile.mechanical_failure_strength_declarations() {
+        if !profile.structure_declarations().iter().any(|structure|
+            structure.structure_kind() == declaration.structure_kind()
+        ) {
+            return Err(FounderProfileError::MechanicalStrengthStructureNotDeclared);
+        }
+        if !structures.iter().any(|structure| structure.kind() == declaration.structure_kind()) {
+            return Err(FounderProfileError::RequiredStructureMissing);
+        }
+        let property = material_catalog.resolve_failure_strength(
+            declaration.material().material_id(),
+            declaration.material().material_version(),
+            declaration.failure_mode(),
+        );
+        if property.is_none() {
+            return Err(FounderProfileError::MechanicalFailureStrengthPropertyNotFound);
         }
     }
     Ok(())
