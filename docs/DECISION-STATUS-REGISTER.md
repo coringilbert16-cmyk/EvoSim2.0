@@ -2178,3 +2178,14 @@ This closes the deterministic geometric mapping convention and provides a moveme
 **Implementation tracker:** [Issue #96](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/96). Full ordered plan and acceptance checks: [M1 Mechanical Structural Response and Damage Plan](research/M1-MECHANICAL-STRUCTURAL-RESPONSE-AND-DAMAGE-PLAN.md).
 
 **Traceability:** `EVO-STRUCT-001` governs the structure model; `EVO-MAT-001` material identity/composition; `EVO-TRANS-001` shared operations and atomic effects; `EVO-EVOL-001` heritable mutability/evolutionary neutrality; `EVO-ENER-001` finite ATP accounting; `EVO-SPAT-001` spatial representation. The board's Structures & Information governing card is `shape:structures-foundation-approved`. Board read-back/edit is pending because the live tldraw editor did not become available during this audit; do not claim full board synchronization yet.
+
+
+### EVO-STRUCT-001 — M1 internal scaffold function and renderer coupling (2026-12-11)
+
+**Status: APPROVED FUNCTION / APPROVED OWNERSHIP BOUNDARY; physical implementation details remain UNDECIDED.**
+
+The M1 internal structural system is a coarse intracellular structural scaffold whose function is to support internal organization and distribute mechanical loads. This does not select a named cytoskeleton/protein network, constituent identities, topology, dimensions or numerical mechanical properties.
+
+The scaffold must have engine/profile-owned physical spatial geometry and organization. The renderer is a first-class consumer of this physical structure contract: it depicts the same engine-owned geometry and committed condition/damage state, optionally through an interior/cutaway view. It must not invent structure geometry or maintain a parallel structural simulation. The same engine-to-renderer ownership rule applies to the PG wall and localized regions.
+
+The scaffold is in organism physical space, not environmental patch space. This decision does not change the 2D patch projection, introduce footprint collision or aqueous displacement, or require general 3D mechanics. Bring renderer contract requirements forward into structure specification and derived-resistance implementation. Exact constituents, coarse topology, geometry, mechanical data and selected load path remain subject to evidence and later approval.
