@@ -168,6 +168,28 @@ pub fn m1_pg_catalytic_capabilities(profile: &ProfileId) -> Vec<CatalyticCapabil
     ]
 }
 
+fn with_catalytic_machinery(
+    profile: ProfileDefinition,
+    definitions: Vec<CatalyticCapabilityDefinition>,
+) -> Result<ProfileDefinition, ProfileCatalogError> {
+    let mut required = profile.required_capabilities().to_vec();
+    for definition in &definitions {
+        let requirement = CapabilityRequirement::new(
+            definition.capability_id().clone(), definition.definition_version(),
+        )?;
+        if !required.contains(&requirement) {
+            required.push(requirement);
+        }
+    }
+    let mut classes = profile.required_machinery_classes().to_vec();
+    if !classes.contains(&FunctionalMachineryClass::Fm06ConstituentProcessing) {
+        classes.push(FunctionalMachineryClass::Fm06ConstituentProcessing);
+    }
+    profile.with_catalytic_capabilities(definitions)?
+        .with_required_capabilities(required)?
+        .with_required_machinery_classes(classes)
+}
+
 /// Four net reactions using the exact ChEBI/Rhea ionic participants in the PG identity register.
 pub fn glm_udp_glcnac_transformations(profile: &ProfileId) -> Vec<TransformationDefinition> {
     let f6p = "material:chebi-61527-d-fructose-6-phosphate";
@@ -318,6 +340,8 @@ pub fn with_meso_dap_succinylase_precursor_pathway(
 ) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
     let definitions = mdap_succinylase_precursor_transformations(&profile_id);
+    let catalytic = m1_pg_catalytic_capabilities(&profile_id).into_iter().skip(3).collect();
+    let profile = with_catalytic_machinery(profile, catalytic)?;
     let requirements = definitions.iter()
         .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
         .collect();
@@ -437,6 +461,8 @@ pub fn with_glucose_oxppp_nadph_pathway(
 pub fn with_glm_udp_glcnac_pathway(profile: ProfileDefinition) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
     let definitions = glm_udp_glcnac_transformations(&profile_id);
+    let catalytic = m1_pg_catalytic_capabilities(&profile_id).into_iter().take(3).collect();
+    let profile = with_catalytic_machinery(profile, catalytic)?;
     let requirements = definitions.iter()
         .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
         .collect();
@@ -460,6 +486,8 @@ pub fn with_glm_udp_glcnac_pathway(profile: ProfileDefinition) -> Result<Profile
 pub fn with_dap_succinylase_pathway(profile: ProfileDefinition) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
     let definitions = dap_succinylase_transformations(&profile_id);
+    let catalytic = m1_pg_catalytic_capabilities(&profile_id).into_iter().skip(7).collect();
+    let profile = with_catalytic_machinery(profile, catalytic)?;
     let requirements = definitions.iter()
         .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
         .collect();
