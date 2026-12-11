@@ -2147,3 +2147,38 @@ mod mechanical_damage_yield_tests {
         );
     }
 }
+
+
+#[cfg(test)]
+mod mreb_profile_binding_tests {
+    use super::*;
+    use crate::m1_catalog::mreb_reference::{
+        EcoliK12MrebProfileReference, MrebProfileBinding,
+    };
+
+    #[test]
+    fn profile_accepts_only_mreb_binding_for_its_exact_identity_and_version() {
+        let id = ProfileId::new("profile:m1-mreb-binding").unwrap();
+        let other_id = ProfileId::new("profile:other-mreb-binding").unwrap();
+        let reference = EcoliK12MrebProfileReference::slow_growth_founder_reference();
+
+        let exact = MrebProfileBinding::new(id.clone(), 4, reference.clone()).unwrap();
+        let profile = ProfileDefinition::new(id.clone(), 4, Vec::new()).unwrap()
+            .with_mreb_profile_binding(exact).unwrap();
+        assert!(profile.mreb_profile_binding().is_some());
+
+        let wrong_id = MrebProfileBinding::new(other_id, 4, reference.clone()).unwrap();
+        assert_eq!(
+            ProfileDefinition::new(id.clone(), 4, Vec::new()).unwrap()
+                .with_mreb_profile_binding(wrong_id).unwrap_err(),
+            ProfileCatalogError::MrebProfileBindingMismatch,
+        );
+
+        let wrong_version = MrebProfileBinding::new(id.clone(), 3, reference).unwrap();
+        assert_eq!(
+            ProfileDefinition::new(id, 4, Vec::new()).unwrap()
+                .with_mreb_profile_binding(wrong_version).unwrap_err(),
+            ProfileCatalogError::MrebProfileBindingMismatch,
+        );
+    }
+}
