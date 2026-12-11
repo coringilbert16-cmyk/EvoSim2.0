@@ -501,3 +501,26 @@ PRs #97–#106 are merged into the integration branch. The mechanical pipeline n
 ATP/ADP ownership was separately audited and corrected in PR #108: ATP is now a chemical participant backed by the single organism ATP reserve, not a second cytosolic material stock. PR #108's exact-head CI passed and it is pending merge at this checkpoint.
 
 M1 remains **NOT DEMONSTRATED**.
+
+
+## 21. Mechanical-deficit proposal adapter — 2026-12-11
+
+PR #117 adds `build_regional_mechanical_damage_proposal` in `mechanics.rs`. It adapts one bounded localized PG deficit into the ordinary transformation proposal representation already consumed by the shared runtime:
+
+- The input effect identifies the exact assembled structure/region owner, material ID/version and bounded quantity.
+- The output effect identifies the aqueous patch owner and carries the same material ID/version and quantity as waste.
+- The regional structure effect records material removal and the explicit before/after condition transition.
+- A zero bounded deficit produces no proposal.
+- Internal assemblies are rejected until their regional material allocation is authoritative and supported by the existing staging path.
+- Prior states other than Intact/Functional or Damaged/Impaired are rejected, preventing a new damage event from silently resetting Degraded/Nonfunctional state.
+
+Focused tests cover exact material/waste equality, regional identity and condition transition, zero-deficit no-op, and fail-closed structure/condition guards. The adapter is proposal construction only; it does not commit state.
+
+### Remaining acceptance gates
+
+1. Confirm the exact profile-pinned transformation definition exposes the stable adapter input/output port IDs with AssembledStructure input and aqueous Waste output.
+2. Add an end-to-end test starting from a real synthetic bending event and failure assessment, passing through the adapter, and committing via run-pinned `SimulationState::commit_transformation`.
+3. Run and pass exact-head Rust and GUI CI.
+4. Only then consider the adapter complete; production M1 remains blocked on founder initialization and evidence-backed production inputs.
+
+M1 remains **NOT DEMONSTRATED**.
