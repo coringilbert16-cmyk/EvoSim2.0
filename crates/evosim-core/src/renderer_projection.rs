@@ -10,9 +10,10 @@ use crate::{
     environment::PatchMaterialPhase,
     material::MaterialInventoryEntry,
     organism::{
-        AcquiredMaterialContents, OrganismProductInventoryContents,
-        OrganismStructureContents, PeptidoglycanCarrierContents,
-        ResourcePoolContents, StructureComposition,
+        AcquiredMaterialContents, FunctionalMachineryContents,
+        OrganismConditionContents, OrganismInformationContents,
+        OrganismProductInventoryContents, OrganismStructureContents,
+        PeptidoglycanCarrierContents, ResourcePoolContents, StructureComposition,
     },
     quantity::MaterialQuantity,
     SimulationSnapshot,
@@ -151,6 +152,25 @@ fn project_quantity(quantity: MaterialQuantity) -> RendererMaterialQuantity {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererMachineryRealizer {
+    pub capability_id: String,
+    pub machinery_class: String,
+    pub host_structure_id: String,
+    pub condition: String,
+    pub dependencies: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RendererCapabilityInstance {
+    pub capability_id: String,
+    pub definition_version: u32,
+    pub profile_id: String,
+    pub machinery_class: String,
+    pub host_structure_id: String,
+    pub expression_state: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RendererOrganism {
     pub id: String,
     pub x_metres: f64,
@@ -169,6 +189,16 @@ pub struct RendererOrganism {
     pub product_inventory: Vec<RendererMaterial>,
     pub cytosolic_solutes_status: String,
     pub cytosolic_solutes: Vec<RendererMaterial>,
+    pub machinery_status: String,
+    pub machinery_realizers: Vec<RendererMachineryRealizer>,
+    pub capability_instances: Vec<RendererCapabilityInstance>,
+    pub information_status: String,
+    pub genome_id: Option<String>,
+    pub genome_version: Option<String>,
+    pub genome_integrity: Option<String>,
+    pub genome_profile_id: Option<String>,
+    pub lifecycle_status: String,
+    pub lifecycle_state: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -300,6 +330,48 @@ fn project_organism(organism: &crate::organism::OrganismStateAggregate) -> Rende
         OrganismProductInventoryContents::ExplicitlyAbsent => ("explicitly_absent".to_owned(), Vec::new()),
         OrganismProductInventoryContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
     };
+    let (machinery_status, machinery_realizers) = match organism.machinery().contents() {
+        FunctionalMachineryContents::Present(realizers) => (
+            "present".to_owned(),
+            realizers.iter().map(|realizer| RendererMachineryRealizer {
+                capability_id: realizer.capability_id().as_str().to_owned(),
+                machinery_class: format!("{:?}", realizer.class()),
+                host_structure_id: realizer.host_structure().as_str().to_owned(),
+                condition: format!("{:?}", realizer.condition()),
+                dependencies: realizer.dependencies().iter().map(|dependency|
+                    format!("{dependency:?}")
+                ).collect(),
+            }).collect(),
+        ),
+        FunctionalMachineryContents::Unresolved => ("unresolved".to_owned(), Vec::new()),
+    };
+    let capability_instances = organism.machinery().capability_instances().iter()
+        .map(|instance| RendererCapabilityInstance {
+            capability_id: instance.capability_id().as_str().to_owned(),
+            definition_version: instance.definition_version(),
+            profile_id: instance.profile_id().as_str().to_owned(),
+            machinery_class: format!("{:?}", instance.machinery_class()),
+            host_structure_id: instance.host_structure().as_str().to_owned(),
+            expression_state: format!("{:?}", instance.expression()),
+        }).collect();
+    let (information_status, genome_id, genome_version, genome_integrity) =
+        match organism.information().contents() {
+            OrganismInformationContents::Present(information) => (
+                "present".to_owned(),
+                Some(information.genome_id().as_str().to_owned()),
+                Some(information.genome_version().as_str().to_owned()),
+                Some(format!("{:?}", information.integrity())),
+            ),
+            OrganismInformationContents::Unresolved =>
+                ("unresolved".to_owned(), None, None, None),
+        };
+    let genome_profile_id = organism.information().profile_binding()
+        .map(|binding| binding.profile_id().as_str().to_owned());
+    let (lifecycle_status, lifecycle_state) = match organism.condition().contents() {
+        OrganismConditionContents::Present(condition) =>
+            ("present".to_owned(), Some(format!("{:?}", condition.lifecycle()))),
+        OrganismConditionContents::Unresolved => ("unresolved".to_owned(), None),
+    };
     RendererOrganism {
         id: organism.organism_id().as_str().to_owned(),
         x_metres: position.x_metres(),
@@ -319,6 +391,16 @@ fn project_organism(organism: &crate::organism::OrganismStateAggregate) -> Rende
         product_inventory,
         cytosolic_solutes_status,
         cytosolic_solutes,
+        machinery_status,
+        machinery_realizers,
+        capability_instances,
+        information_status,
+        genome_id,
+        genome_version,
+        genome_integrity,
+        genome_profile_id,
+        lifecycle_status,
+        lifecycle_state,
     }
 }
 
@@ -420,6 +502,16 @@ mod serialization_tests {
             product_inventory: Vec::new(),
             cytosolic_solutes_status: "explicitly_absent".to_owned(),
             cytosolic_solutes: Vec::new(),
+            machinery_status: "unresolved".to_owned(),
+            machinery_realizers: Vec::new(),
+            capability_instances: Vec::new(),
+            information_status: "unresolved".to_owned(),
+            genome_id: None,
+            genome_version: None,
+            genome_integrity: None,
+            genome_profile_id: None,
+            lifecycle_status: "unresolved".to_owned(),
+            lifecycle_state: None,
         }
     }
 
