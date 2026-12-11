@@ -954,9 +954,9 @@ impl StructureRegionMaterialAllocation {
     pub fn materials(&self) -> &[MaterialInventoryEntry] { &self.materials }
 }
 
-/// One aggregate structure. Geometry, permeability, mechanical calibration and
-/// numeric capacity are intentionally absent until an enabled operation
-/// requires a supported representation.
+/// One aggregate structure. Coarse architecture identity is explicit, while
+/// metric geometry, permeability, mechanical calibration and numeric capacity
+/// remain absent until an enabled operation requires a supported representation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StructureState {
     id: StructureId,
