@@ -61,7 +61,7 @@ impl std::fmt::Display for FounderProfileError {
             Self::CapabilityDefinitionNotFound => f.write_str("founder capability instance definition/version is absent from the resolved profile"),
             Self::RequiredCapabilityMissing => f.write_str("founder is missing a capability definition required by the resolved profile"),
             Self::RequiredCapabilityNotExpressed => f.write_str("a required capability has no execution-ready, positive expression state at T0"),
-            Self::RequiredCapabilityDefinitionNotExecutionReady => f.write_str("a required capability lacks approved/derived accepted-substrate evidence or a versioned response-law reference"),
+            Self::RequiredCapabilityDefinitionNotExecutionReady => f.write_str("a required capability lacks execution-ready mechanism evidence (transport response law or exact catalytic transformation references)"),
             Self::RequiredCapabilitySubstrateMaterialNotFound => f.write_str("a required capability accepted-substrate material identity/version is absent from the run-pinned material catalog"),
             Self::RequiredCapabilityRealizerNotFunctional => f.write_str("a required capability realizer is absent, impaired, or hosted by a nonfunctional structure at T0"),
             Self::RequiredMachineryClassMissing => f.write_str("founder is missing a machinery class required by the resolved profile"),
@@ -100,17 +100,39 @@ pub fn validate_required_capability_material_references(
         .resolve_profile(envelope.profile_id(), profile_version)
         .ok_or(FounderProfileError::ProfileVersionNotFound)?;
     for required in profile.required_capabilities() {
-        let definition = profile.resolve_capability(
+        if let Some(definition) = profile.resolve_capability(
             required.capability_id(), required.definition_version(),
-        ).ok_or(FounderProfileError::CapabilityDefinitionNotFound)?;
-        let substrates = definition.accepted_substrates().value()
-            .ok_or(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady)?;
-        for substrate in substrates {
-            if material_catalog.resolve_definition(
-                substrate.material_id(), substrate.material_version(),
-            ).is_none() {
-                return Err(FounderProfileError::RequiredCapabilitySubstrateMaterialNotFound);
+        ) {
+            let substrates = definition.accepted_substrates().value()
+                .ok_or(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady)?;
+            for substrate in substrates {
+                if material_catalog.resolve_definition(
+                    substrate.material_id(), substrate.material_version(),
+                ).is_none() {
+                    return Err(FounderProfileError::RequiredCapabilitySubstrateMaterialNotFound);
+                }
             }
+        } else if let Some(definition) = profile.resolve_catalytic_capability(
+            required.capability_id(), required.definition_version(),
+        ) {
+            let reactions = definition.catalyzed_transformations().value()
+                .filter(|reactions| !reactions.is_empty())
+                .ok_or(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady)?;
+            for reaction in reactions {
+                let transformation = profile.transformations().iter().find(|candidate|
+                    candidate.id() == reaction.transformation_id()
+                        && candidate.version() == reaction.transformation_version()
+                ).ok_or(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady)?;
+                for port in transformation.inputs().iter().chain(transformation.outputs()) {
+                    if material_catalog.resolve_definition(
+                        port.material().material_id(), port.material().material_version(),
+                    ).is_none() {
+                        return Err(FounderProfileError::RequiredCapabilitySubstrateMaterialNotFound);
+                    }
+                }
+            }
+        } else {
+            return Err(FounderProfileError::CapabilityDefinitionNotFound);
         }
     }
     Ok(())
@@ -303,9 +325,8 @@ pub fn validate_founder_profile(
         if instance.profile_id() != profile.id() {
             return Err(FounderProfileError::CapabilityInstanceProfileMismatch);
         }
-        if profile
-            .resolve_capability(instance.capability_id(), instance.definition_version())
-            .is_none()
+        if profile.resolve_capability(instance.capability_id(), instance.definition_version()).is_none()
+            && profile.resolve_catalytic_capability(instance.capability_id(), instance.definition_version()).is_none()
         {
             return Err(FounderProfileError::CapabilityDefinitionNotFound);
         }
@@ -368,13 +389,27 @@ pub fn validate_founder_profile(
                 && instance.definition_version() == required.definition_version()
                 && instance.profile_id() == profile.id()
         }).ok_or(FounderProfileError::RequiredCapabilityMissing)?;
-        let definition = profile.resolve_capability(
+        let execution_ready = if let Some(definition) = profile.resolve_capability(
             required.capability_id(), required.definition_version(),
-        ).ok_or(FounderProfileError::CapabilityDefinitionNotFound)?;
-        if !definition.accepted_substrates().is_execution_ready()
-            || definition.accepted_substrates().value().is_none_or(|substrates| substrates.is_empty())
-            || !definition.response_law().is_execution_ready()
-        {
+        ) {
+            definition.accepted_substrates().is_execution_ready()
+                && definition.accepted_substrates().value().is_some_and(|substrates| !substrates.is_empty())
+                && definition.response_law().is_execution_ready()
+        } else if let Some(definition) = profile.resolve_catalytic_capability(
+            required.capability_id(), required.definition_version(),
+        ) {
+            definition.catalyzed_transformations().is_execution_ready()
+                && definition.catalyzed_transformations().value().is_some_and(|reactions| !reactions.is_empty())
+                && definition.catalyzed_transformations().value().is_some_and(|reactions| reactions.iter().all(|reaction|
+                    profile.transformations().iter().any(|transformation|
+                        transformation.id() == reaction.transformation_id()
+                            && transformation.version() == reaction.transformation_version()
+                    )
+                ))
+        } else {
+            return Err(FounderProfileError::CapabilityDefinitionNotFound);
+        };
+        if !execution_ready {
             return Err(FounderProfileError::RequiredCapabilityDefinitionNotExecutionReady);
         }
         if !instance.expression().is_execution_ready()
