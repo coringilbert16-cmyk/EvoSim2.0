@@ -63,7 +63,7 @@ impl std::fmt::Display for M1FounderBaselineBuildError {
         match self {
             Self::Material(error) => write!(f, "founder baseline material construction failed: {error}"),
             Self::Structure(error) => write!(f, "founder baseline structure construction failed: {error}"),
-            Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error}"),
+            Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error:?}"),
         }
     }
 }
