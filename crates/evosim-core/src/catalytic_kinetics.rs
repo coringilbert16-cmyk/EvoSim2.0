@@ -7,7 +7,6 @@
 
 use crate::{
     capability::EvidenceValue,
-    configuration::{ParameterProvenance, ParameterStatus},
     identity::{CapabilityId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
     quantity::{ConcentrationMolPerCubicMetre, PhValue, TemperatureKelvin},
 };
@@ -246,7 +245,7 @@ impl std::error::Error for CatalyticKineticEvidenceError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::configuration::ParameterProvenance;
+    use crate::configuration::{ParameterProvenance, ParameterStatus};
 
     fn provenance(profile: &ProfileId, unit: &str) -> ParameterProvenance {
         ParameterProvenance::new(unit, "test source", "test evidence scope", profile.clone()).unwrap()
