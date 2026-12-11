@@ -1110,23 +1110,25 @@ mod dap_succinylase_identity_tests {
         let dapd_right_charge: i8 = [-3, -4].into_iter().sum();
         assert_eq!(dapd_left_charge, dapd_right_charge);
 
+        // Biosynthetic DapC direction: keto-succinyl intermediate + L-glutamate
+        // -> N-succinyl-LL-DAP + 2-oxoglutarate (Rhea 11962).
         let dapc_left = [
-            [11, 16, 2, 7, 0, 0],     // N-succinyl-LL-DAP
-            [5, 4, 0, 5, 0, 0],       // 2-oxoglutarate
-        ].into_iter().fold([0; 6], |mut total, formula| {
-            for i in 0..6 { total[i] += formula[i]; }
-            total
-        });
-        let dapc_right = [
             [11, 12, 1, 8, 0, 0],     // N-succinyl-2-amino-6-oxoheptanedioate
             [5, 8, 1, 4, 0, 0],       // L-glutamate, ChEBI:29985
         ].into_iter().fold([0; 6], |mut total, formula| {
             for i in 0..6 { total[i] += formula[i]; }
             total
         });
+        let dapc_right = [
+            [11, 16, 2, 7, 0, 0],    // N-succinyl-LL-DAP
+            [5, 4, 0, 5, 0, 0],      // 2-oxoglutarate
+        ].into_iter().fold([0; 6], |mut total, formula| {
+            for i in 0..6 { total[i] += formula[i]; }
+            total
+        });
         assert_eq!(dapc_left, dapc_right);
-        let dapc_left_charge: i8 = [-2, -2].into_iter().sum();
-        let dapc_right_charge: i8 = [-3, -1].into_iter().sum();
+        let dapc_left_charge: i8 = [-3, -1].into_iter().sum();
+        let dapc_right_charge: i8 = [-2, -2].into_iter().sum();
         assert_eq!(dapc_left_charge, dapc_right_charge);
 
         let dape_left = [
