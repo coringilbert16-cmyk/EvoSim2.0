@@ -13,7 +13,7 @@ use crate::{
     },
     founder_profile::{validate_founder_profile, FounderProfileError},
     identity::{
-        CatalogVersionId, GenomeProfileBinding, OrganismId, ProfileId, RunId,
+        CatalogVersionId, OrganismId, ProfileId, RunId,
     },
     material::MaterialCatalog,
     m1_founder_baseline::{
@@ -22,12 +22,12 @@ use crate::{
     },
     organism::{
         CapabilityInstanceState, FunctionalMachineryContents, FunctionalMachineryError,
-        FunctionalRealizerState, GenomeProfileBinding as _, HeritableInformationState,
+        FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
         InformationStateError, OrganismConditionState, OrganismInformationContents,
         OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
         OrganismStateAggregate, OrganismStateAggregateError, PeptidoglycanCarrierContents,
     },
-    profile::{ProfileCatalog, ProfileCatalogError},
+    profile::ProfileCatalog,
 };
 
 /// All biological values that are not derivable from the accepted geometric
@@ -156,18 +156,14 @@ pub fn initialize_m1_founder_t0(
     ).and_then(|machinery| machinery.with_capability_instances(inputs.capability_instances))
       .map_err(M1FounderInitializationError::Machinery)?;
 
+    let genome_id = inputs.genome.genome_id().clone();
+    let genome_version = inputs.genome.genome_version().clone();
     let information = OrganismInformationState::new(
         OrganismInformationContents::Present(inputs.genome),
         &inputs.materials,
     ).and_then(|information| information.with_profile_binding(GenomeProfileBinding::new(
-        match information.contents() {
-            OrganismInformationContents::Present(genome) => genome.genome_id().clone(),
-            OrganismInformationContents::Unresolved => unreachable!("present information was supplied"),
-        },
-        match information.contents() {
-            OrganismInformationContents::Present(genome) => genome.genome_version().clone(),
-            OrganismInformationContents::Unresolved => unreachable!("present information was supplied"),
-        },
+        genome_id,
+        genome_version,
         inputs.profile_id.clone(),
     )))
     .map_err(M1FounderInitializationError::Information)?;
