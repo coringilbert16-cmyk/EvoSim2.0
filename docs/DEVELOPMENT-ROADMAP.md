@@ -2293,3 +2293,10 @@ The owner-approved M1 environment is a fictional, purpose-designed lake scenario
 BCC205 reconciles the first-profile mDAP succinylase dependency graph against finite environmental stocks, founder startup pools, internal intermediates, retained cofactors and coproduct ownership. Numeric source/founder budgets remain blocked by exact PG repair demand and executable source/producer routes. T0 ATP is required to be positive, but its sufficient amount is unresolved. D4 aspartate uptake remains disabled.
 
 The 2.0 × 0.8 µm founder capsule is approved, but PG coverage, wall areal density/mass, composition and production damage quantity remain unresolved. Do not infer PG demand from body area. PR #95 has now integrated the causal regional material/condition transaction and repair-demand evidence. Next: define the production mechanical disturbance and calibrated material deficit; derive the exact repair demand; then close the finite D6 source/producer and startup energy budget from that demand. See [BCC205](research/BALANCED-CLOSURE-CYCLE-205-D6-FINITE-INPUT-BUDGET-BOOTSTRAP-CLOSURE.md) and [Issue #88](https://github.com/coringilbert16-cmyk/EvoSim2.0/issues/88).
+
+
+### PR #93 synthetic lake source-profile integration (2026-12-11)
+
+PR #93 was refreshed and merged separately as `552ebbbbf2c110dc3ff0ef59108cf77d16d00bb4`. Its documentation-only scope adds the M1 synthetic lake T0 environmental profile and BCC205 D6 finite-input dependency checkpoint, and synchronizes the decision register and roadmap. The profile was reconciled with PR #95's merged regional transaction foundation and the approved internal scaffold/renderer contract. No new production environmental fields, concentrations, founder pools, reaction yields or D6 execution were added.
+
+Refreshed PR CI passed (run #48794488434); post-merge integration CI passed (run #48794653886). PRs #93 and #95 are both closed/merged. M1 remains **NOT DEMONSTRATED**.
