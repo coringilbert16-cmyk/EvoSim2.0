@@ -6,6 +6,8 @@
 //! inventory, source accessibility, transporter capability or route activity.
 //! The caller supplies the final catalog revision pinned by the configuration/run.
 
+pub mod mreb_reference;
+
 use crate::{
     identity::{CatalogVersionId, MaterialDefinitionId},
     material::{ChemicalComposition, MaterialCatalog, MaterialCatalogError, MaterialComposition, MaterialDefinition},
