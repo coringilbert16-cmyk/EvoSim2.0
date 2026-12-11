@@ -10,6 +10,9 @@ use crate::{
     identity::CatalogVersionId,
     profile::ProfileCatalog,
     material::MaterialCatalog,
+    body_geometry::{GeometryStatus, OrganismBodyGeometry},
+    profile::ProfileDefinition,
+    organism::{StructureKind, StructureArchitecture, StructureState, OrganismStructureContents},
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,6 +35,12 @@ pub enum FounderProfileError {
     RequiredMachineryClassNotFunctional,
     RequiredStructureMissing,
     RequiredStructureArchitectureMismatch,
+    M1BodyGeometryMissing,
+    M1BodyGeometryNotApproved,
+    M1BodyGeometryProfileMismatch,
+    M1StructureCompositionUnresolved,
+    M1SurfaceRegionCoverageMismatch,
+    M1RegionalPgAllocationMissing,
     MechanicalStrengthStructureNotDeclared,
     MechanicalFailureStrengthPropertyNotFound,
     BendingGeometryStructureNotDeclared,
@@ -67,6 +76,12 @@ impl std::fmt::Display for FounderProfileError {
             Self::RequiredMachineryClassNotFunctional => f.write_str("a required machinery class has no functional realizer hosted by an intact, functional structure at T0"),
             Self::RequiredStructureMissing => f.write_str("founder is missing a structure declared by the exact profile version"),
             Self::RequiredStructureArchitectureMismatch => f.write_str("founder structure architecture does not match the exact profile declaration"),
+            Self::M1BodyGeometryMissing => f.write_str("M1 founder requires profile-pinned physical body geometry"),
+            Self::M1BodyGeometryNotApproved => f.write_str("M1 founder body geometry must be explicitly approved for the selected profile"),
+            Self::M1BodyGeometryProfileMismatch => f.write_str("M1 founder body geometry does not match the exact profile ID/version"),
+            Self::M1StructureCompositionUnresolved => f.write_str("M1 membrane, PG sacculus and cortical scaffold require explicit positive constituent composition"),
+            Self::M1SurfaceRegionCoverageMismatch => f.write_str("M1 membrane and PG region states must exactly cover the approved body surface regions"),
+            Self::M1RegionalPgAllocationMissing => f.write_str("M1 PG sacculus requires conservative region-owned allocations of its incorporated material"),
             Self::MechanicalStrengthStructureNotDeclared => f.write_str("profile selects a mechanical failure strength for a structure without a matching architecture declaration"),
             Self::MechanicalFailureStrengthPropertyNotFound => f.write_str("profile-selected mechanical failure strength is absent from the exact run-pinned material catalog"),
             Self::BendingGeometryStructureNotDeclared => f.write_str("profile bending geometry references a structure without a profile architecture declaration"),
@@ -84,6 +99,77 @@ impl std::fmt::Display for FounderProfileError {
 }
 
 impl std::error::Error for FounderProfileError {}
+
+/// Enforce the production structural minimum when a profile selects the
+/// MreB-like M1 architecture. This is deliberately a readiness gate, not a
+/// constructor that invents constituent identities, quantities or geometry.
+fn validate_m1_structural_bundle(
+    profile: &ProfileDefinition,
+    structures: &[StructureState],
+    body: Option<&OrganismBodyGeometry>,
+    profile_version: u32,
+) -> Result<(), FounderProfileError> {
+    let m1_scaffold_selected = profile.structure_declarations().iter().any(|declaration|
+        declaration.structure_kind() == StructureKind::InternalAssembly
+            && declaration.architecture() == StructureArchitecture::MreBLikeCorticalFilamentNetwork
+    );
+    if !m1_scaffold_selected {
+        return Ok(());
+    }
+
+    for (kind, architecture) in [
+        (StructureKind::CytoplasmicMembrane, StructureArchitecture::CytoplasmicMembraneBilayer),
+        (StructureKind::PeptidoglycanSacculus, StructureArchitecture::PeptidoglycanSacculusShell),
+        (StructureKind::InternalAssembly, StructureArchitecture::MreBLikeCorticalFilamentNetwork),
+    ] {
+        let declaration_count = profile.structure_declarations().iter()
+            .filter(|declaration| declaration.structure_kind() == kind
+                && declaration.architecture() == architecture).count();
+        if declaration_count != 1 {
+            return Err(FounderProfileError::RequiredStructureMissing);
+        }
+        let matching: Vec<_> = structures.iter().filter(|structure| structure.kind() == kind).collect();
+        if matching.len() != 1 || matching[0].architecture() != Some(architecture) {
+            return Err(FounderProfileError::RequiredStructureMissing);
+        }
+        if !matching[0].has_positive_composition() {
+            return Err(FounderProfileError::M1StructureCompositionUnresolved);
+        }
+    }
+
+    let body = body.ok_or(FounderProfileError::M1BodyGeometryMissing)?;
+    if body.status() != GeometryStatus::Approved {
+        return Err(FounderProfileError::M1BodyGeometryNotApproved);
+    }
+    if body.profile_id() != profile.id() || body.profile_version() != profile_version {
+        return Err(FounderProfileError::M1BodyGeometryProfileMismatch);
+    }
+    if body.surface_regions().is_empty() {
+        return Err(FounderProfileError::M1SurfaceRegionCoverageMismatch);
+    }
+
+    let membrane = structures.iter().find(|structure| structure.kind() == StructureKind::CytoplasmicMembrane)
+        .ok_or(FounderProfileError::RequiredStructureMissing)?;
+    let pg = structures.iter().find(|structure| structure.kind() == StructureKind::PeptidoglycanSacculus)
+        .ok_or(FounderProfileError::RequiredStructureMissing)?;
+    let geometry_regions: Vec<_> = body.surface_regions().iter().map(|region| region.id()).collect();
+    for structure in [membrane, pg] {
+        let Some(regions) = structure.surface_regions() else {
+            return Err(FounderProfileError::M1SurfaceRegionCoverageMismatch);
+        };
+        let mut structure_regions: Vec<_> = regions.iter().map(|region| region.region_id()).collect();
+        structure_regions.sort_unstable();
+        let mut expected_regions = geometry_regions.clone();
+        expected_regions.sort_unstable();
+        if structure_regions != expected_regions {
+            return Err(FounderProfileError::M1SurfaceRegionCoverageMismatch);
+        }
+    }
+    if pg.regional_material_allocations().is_none_or(|allocations| allocations.is_empty()) {
+        return Err(FounderProfileError::M1RegionalPgAllocationMissing);
+    }
+    Ok(())
+}
 
 /// Validate every required capability substrate against the exact material
 /// catalog supplied by the active run. This is deliberately separate from
@@ -315,6 +401,9 @@ pub fn validate_founder_profile(
             return Err(FounderProfileError::RequiredStructureArchitectureMismatch);
         }
     }
+    validate_m1_structural_bundle(
+        profile, structures, envelope.organism().body_geometry(), profile_version,
+    )?;
 
     let realizers = match envelope.organism().machinery().contents() {
         crate::organism::FunctionalMachineryContents::Present(realizers) => realizers,
@@ -381,3 +470,119 @@ pub fn validate_founder_profile(
 
     Ok(())
 }
+
+
+#[cfg(test)]
+mod m1_structural_bundle_tests {
+    use super::*;
+    use crate::{
+        body_geometry::{BodyShape, SurfaceCoordinateRegion},
+        identity::{MaterialDefinitionId, ProfileId, StructureId},
+        material::MaterialInventoryEntry,
+        organism::{
+            StructureComposition, StructureSurfaceRegionState, StructureRegionMaterialAllocation,
+            StructuralIntegrity, StructuralFunction,
+        },
+        profile::ProfileStructureDeclaration,
+        quantity::{MassKg, MaterialQuantity},
+    };
+
+    fn entry(id: &str) -> MaterialInventoryEntry {
+        MaterialInventoryEntry::new(
+            MaterialDefinitionId::new(id).unwrap(), 1,
+            MaterialQuantity::Mass(MassKg::new(1.0).unwrap()),
+        ).unwrap()
+    }
+
+    fn fixture() -> (ProfileDefinition, Vec<StructureState>, OrganismBodyGeometry) {
+        let profile_id = ProfileId::new("profile:m1-structural-gate-test").unwrap();
+        let profile = ProfileDefinition::new(profile_id.clone(), 1, Vec::new()).unwrap()
+            .with_structure_declarations(vec![
+                ProfileStructureDeclaration::new(StructureKind::CytoplasmicMembrane,
+                    StructureArchitecture::CytoplasmicMembraneBilayer).unwrap(),
+                ProfileStructureDeclaration::new(StructureKind::PeptidoglycanSacculus,
+                    StructureArchitecture::PeptidoglycanSacculusShell).unwrap(),
+                ProfileStructureDeclaration::new(StructureKind::InternalAssembly,
+                    StructureArchitecture::MreBLikeCorticalFilamentNetwork).unwrap(),
+            ]).unwrap();
+        let region = "surface:whole";
+        let membrane = StructureState::new(
+            StructureId::new("structure:membrane").unwrap(), StructureKind::CytoplasmicMembrane,
+            1, StructureComposition::Present(vec![entry("fixture:membrane")]),
+            StructuralIntegrity::Intact, StructuralFunction::Functional,
+        ).unwrap().with_architecture(StructureArchitecture::CytoplasmicMembraneBilayer).unwrap()
+            .with_surface_regions(vec![StructureSurfaceRegionState::new(
+                region, StructuralIntegrity::Intact, StructuralFunction::Functional,
+            ).unwrap()]).unwrap();
+        let pg_entry = entry("fixture:pg");
+        let pg = StructureState::new(
+            StructureId::new("structure:pg").unwrap(), StructureKind::PeptidoglycanSacculus,
+            1, StructureComposition::Present(vec![pg_entry.clone()]),
+            StructuralIntegrity::Intact, StructuralFunction::Functional,
+        ).unwrap().with_architecture(StructureArchitecture::PeptidoglycanSacculusShell).unwrap()
+            .with_surface_regions(vec![StructureSurfaceRegionState::new(
+                region, StructuralIntegrity::Intact, StructuralFunction::Functional,
+            ).unwrap()]).unwrap()
+            .with_regional_material_allocations(vec![StructureRegionMaterialAllocation::new(
+                region, vec![pg_entry],
+            ).unwrap()]).unwrap();
+        let scaffold = StructureState::new(
+            StructureId::new("structure:scaffold").unwrap(), StructureKind::InternalAssembly,
+            1, StructureComposition::Present(vec![entry("fixture:mreb-like-constituent")]),
+            StructuralIntegrity::Intact, StructuralFunction::Functional,
+        ).unwrap().with_architecture(StructureArchitecture::MreBLikeCorticalFilamentNetwork).unwrap();
+        let geometry = OrganismBodyGeometry::new(
+            profile_id, 1, GeometryStatus::Approved,
+            BodyShape::Capsule { total_length_metres: 2.0e-6, diameter_metres: 0.8e-6 },
+            vec![SurfaceCoordinateRegion::new(region, 0.0, 1.0, 0.0, 1.0).unwrap()],
+        ).unwrap();
+        (profile, vec![membrane, pg, scaffold], geometry)
+    }
+
+    #[test]
+    fn m1_structural_gate_accepts_explicit_profile_pinned_structure_bundle() {
+        let (profile, structures, geometry) = fixture();
+        assert_eq!(validate_m1_structural_bundle(&profile, &structures, Some(&geometry), 1), Ok(()));
+    }
+
+    #[test]
+    fn m1_structural_gate_rejects_missing_body_geometry_and_unallocated_pg() {
+        let (profile, structures, geometry) = fixture();
+        assert_eq!(
+            validate_m1_structural_bundle(&profile, &structures, None, 1),
+            Err(FounderProfileError::M1BodyGeometryMissing),
+        );
+        let mut unallocated = structures.clone();
+        let pg = StructureState::new(
+            StructureId::new("structure:pg").unwrap(), StructureKind::PeptidoglycanSacculus,
+            1, StructureComposition::Present(vec![entry("fixture:pg")]),
+            StructuralIntegrity::Intact, StructuralFunction::Functional,
+        ).unwrap().with_architecture(StructureArchitecture::PeptidoglycanSacculusShell).unwrap()
+            .with_surface_regions(vec![StructureSurfaceRegionState::new(
+                "surface:whole", StructuralIntegrity::Intact, StructuralFunction::Functional,
+            ).unwrap()]).unwrap();
+        unallocated[1] = pg;
+        assert_eq!(
+            validate_m1_structural_bundle(&profile, &unallocated, Some(&geometry), 1),
+            Err(FounderProfileError::M1RegionalPgAllocationMissing),
+        );
+    }
+
+    #[test]
+    fn m1_structural_gate_rejects_unapproved_or_mismatched_geometry() {
+        let (profile, structures, geometry) = fixture();
+        let candidate = OrganismBodyGeometry::new(
+            profile.id().clone(), 1, GeometryStatus::Candidate, geometry.shape(),
+            geometry.surface_regions().to_vec(),
+        ).unwrap();
+        assert_eq!(
+            validate_m1_structural_bundle(&profile, &structures, Some(&candidate), 1),
+            Err(FounderProfileError::M1BodyGeometryNotApproved),
+        );
+        assert_eq!(
+            validate_m1_structural_bundle(&profile, &structures, Some(&geometry), 2),
+            Err(FounderProfileError::M1BodyGeometryProfileMismatch),
+        );
+    }
+}
+
