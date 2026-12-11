@@ -4,7 +4,7 @@
 //! local outer-fibre stress using profile-pinned section modulus. This is not
 //! a general-purpose physics engine and does not mutate organism state.
 
-use crate::{identity::EventId, material::{MechanicalFailureMode, MechanicalFailureStrengthProperty}, quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, StressPascal}};
+use crate::{identity::EventId, material::{MechanicalFailureMode, MechanicalFailureStrengthProperty}, organism::MaterialDefinitionReference, profile::ProfileMechanicalDamageYield, quantity::{BendingMomentNewtonMetre, BendingSectionModulusCubicMetre, MaterialQuantity, StressPascal}};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BendingStressError {
@@ -61,6 +61,33 @@ pub struct OrientedStructureBendingResponse {
 impl OrientedStructureBendingResponse {
     pub const fn response(&self) -> StructureBendingResponse { self.response }
     pub const fn stress_side(&self) -> BendingStressSide { self.stress_side }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MechanicalDamageError {
+    MaterialReferenceMismatch,
+    QuantityBasisMismatch,
+    QuantityScalingFailed,
+}
+
+/// A requested proportional material deficit and the portion bounded by
+/// available regional material. This is a damage proposal, not a state commit.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LocalizedMechanicalDamageDeficit {
+    structure_kind: crate::organism::StructureKind,
+    material: MaterialDefinitionReference,
+    region_id: String,
+    excess_stress: StressPascal,
+    requested_deficit: MaterialQuantity,
+    bounded_deficit: MaterialQuantity,
+}
+impl LocalizedMechanicalDamageDeficit {
+    pub const fn structure_kind(&self) -> crate::organism::StructureKind { self.structure_kind }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub fn region_id(&self) -> &str { &self.region_id }
+    pub const fn excess_stress(&self) -> StressPascal { self.excess_stress }
+    pub const fn requested_deficit(&self) -> MaterialQuantity { self.requested_deficit }
+    pub const fn bounded_deficit(&self) -> MaterialQuantity { self.bounded_deficit }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -166,9 +193,84 @@ pub fn derive_event_structure_response(
     Ok(OrientedStructureBendingResponse { response, stress_side: event.stress_side() })
 }
 
+/// Convert positive excess stress into a proportional material deficit
+/// using the profile's evidence-backed reference pair. The result is capped
+/// at the available quantity in the exact material/region. It never treats
+/// pascals as a mass or molar debit.
+pub fn derive_localized_mechanical_damage_deficit(
+    assessment: MechanicalFailureAssessment,
+    yield_property: &ProfileMechanicalDamageYield,
+    structure_kind: crate::organism::StructureKind,
+    region_id: &str,
+    material: &MaterialDefinitionReference,
+    available_material: MaterialQuantity,
+) -> Result<LocalizedMechanicalDamageDeficit, MechanicalDamageError> {
+    if yield_property.structure_kind() != structure_kind
+        || yield_property.region_id() != region_id
+        || yield_property.material() != material {
+        return Err(MechanicalDamageError::MaterialReferenceMismatch);
+    }
+    let reference = yield_property.reference_deficit();
+    if reference.basis() != available_material.basis() {
+        return Err(MechanicalDamageError::QuantityBasisMismatch);
+    }
+    let scale = assessment.excess_stress().value() / yield_property.reference_excess_stress().value();
+    let requested_deficit = reference.checked_scale_nonnegative(scale)
+        .map_err(|_| MechanicalDamageError::QuantityScalingFailed)?;
+    let bounded_deficit = min_material_quantity(requested_deficit, available_material)?;
+    Ok(LocalizedMechanicalDamageDeficit {
+        structure_kind, material: material.clone(), region_id: region_id.to_owned(),
+        excess_stress: assessment.excess_stress(), requested_deficit, bounded_deficit,
+    })
+}
+
+fn min_material_quantity(
+    requested: MaterialQuantity,
+    available: MaterialQuantity,
+) -> Result<MaterialQuantity, MechanicalDamageError> {
+    match (requested, available) {
+        (MaterialQuantity::Amount(a), MaterialQuantity::Amount(b)) =>
+            Ok(MaterialQuantity::Amount(if a.value() <= b.value() { a } else { b })),
+        (MaterialQuantity::Mass(a), MaterialQuantity::Mass(b)) =>
+            Ok(MaterialQuantity::Mass(if a.value() <= b.value() { a } else { b })),
+        (MaterialQuantity::Count(a), MaterialQuantity::Count(b)) =>
+            Ok(MaterialQuantity::Count(a.min(b))),
+        _ => Err(MechanicalDamageError::QuantityBasisMismatch),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn excess_stress_maps_proportionally_to_localized_deficit_and_caps_at_available_material() {
+        let property = ProfileMechanicalDamageYield::new(
+            crate::organism::StructureKind::PeptidoglycanSacculus,
+            MaterialDefinitionReference::new(crate::identity::MaterialDefinitionId::new("material:pg").unwrap(), 1).unwrap(),
+            "pg-midpoint", StressPascal::new(2.0e6).unwrap(),
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(4.0e-18).unwrap()),
+            crate::material::FailureStrengthEvidenceClass::Estimated,
+            vec!["source:analogue".to_owned()], "hydrated wall analogue",
+            "proportional material-yield calibration from excess stress",
+            vec!["calibration applies to this structure and region".to_owned()],
+        ).unwrap();
+        let assessment = MechanicalFailureAssessment {
+            failure_mode: MechanicalFailureMode::Tensile,
+            applied_stress: StressPascal::new(3.0e6).unwrap(),
+            failure_strength: StressPascal::new(1.0e6).unwrap(),
+            excess_stress: StressPascal::new(2.0e6).unwrap(),
+            exceeded: true,
+        };
+        let material = property.material().clone();
+        let result = derive_localized_mechanical_damage_deficit(
+            assessment, &property, crate::organism::StructureKind::PeptidoglycanSacculus,
+            "pg-midpoint", &material,
+            MaterialQuantity::Amount(crate::quantity::AmountOfSubstanceMol::new(3.0e-18).unwrap()),
+        ).unwrap();
+        assert!((match result.requested_deficit() { MaterialQuantity::Amount(v) => v.value(), _ => 0.0 } - 4.0e-18).abs() < 1.0e-30);
+        assert!((match result.bounded_deficit() { MaterialQuantity::Amount(v) => v.value(), _ => 0.0 } - 3.0e-18).abs() < 1.0e-30);
+    }
 
     #[test]
     fn failure_assessment_uses_matching_mode_and_reports_excess_stress_only() {
