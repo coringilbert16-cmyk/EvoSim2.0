@@ -12,6 +12,7 @@ use crate::{
     capability::CapabilityRealizerDefinition,
     organism::MaterialDefinitionReference,
     quantity::MaterialQuantity,
+    material::MechanicalFailureMode,
     identity::{CatalogVersionId, CapabilityId, ProfileId, TransformationDefinitionId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
     transformation::TransformationDefinition,
@@ -36,6 +37,7 @@ pub struct ProfileDefinition {
     target_demand_route_bindings: Vec<TargetDemandRouteBinding>,
     target_demand_seed_stock_bindings: Vec<TargetDemandSeedStockBinding>,
     structure_declarations: Vec<ProfileStructureDeclaration>,
+    mechanical_failure_strength_declarations: Vec<ProfileMechanicalFailureStrengthDeclaration>,
 }
 
 /// One profile-pinned coarse physical architecture for a structure kind.
@@ -63,6 +65,32 @@ impl ProfileStructureDeclaration {
 
     pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
     pub const fn architecture(&self) -> StructureArchitecture { self.architecture }
+}
+
+/// Selects an exact catalogued failure mode for one constituent of a
+/// profile-owned load-bearing structure. The material catalog supplies the
+/// evidence-backed strength; the profile pins which property is active.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ProfileMechanicalFailureStrengthDeclaration {
+    structure_kind: StructureKind,
+    material: MaterialDefinitionReference,
+    failure_mode: MechanicalFailureMode,
+}
+
+impl ProfileMechanicalFailureStrengthDeclaration {
+    pub fn new(
+        structure_kind: StructureKind,
+        material: MaterialDefinitionReference,
+        failure_mode: MechanicalFailureMode,
+    ) -> Result<Self, ProfileCatalogError> {
+        if !matches!(structure_kind, StructureKind::PeptidoglycanSacculus | StructureKind::InternalAssembly) {
+            return Err(ProfileCatalogError::MechanicalStrengthForUnsupportedStructure(structure_kind));
+        }
+        Ok(Self { structure_kind, material, failure_mode })
+    }
+    pub const fn structure_kind(&self) -> StructureKind { self.structure_kind }
+    pub fn material(&self) -> &MaterialDefinitionReference { &self.material }
+    pub const fn failure_mode(&self) -> MechanicalFailureMode { self.failure_mode }
 }
 
 /// Binds one required constituent-material target slot to an exact required
@@ -275,7 +303,7 @@ impl ProfileDefinition {
                 });
             }
         }
-        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new() })
+        Ok(Self { id, version, capabilities, required_capabilities: Vec::new(), required_machinery_classes: Vec::new(), transformations: Vec::new(), required_transformations: Vec::new(), required_transformation_dependencies: Vec::new(), aggregate_partition_definitions: Vec::new(), aggregate_chemical_effect_definitions: Vec::new(), target_demand: None, required_target_demand_slots: Vec::new(), target_demand_route_bindings: Vec::new(), target_demand_seed_stock_bindings: Vec::new(), structure_declarations: Vec::new(), mechanical_failure_strength_declarations: Vec::new() })
     }
 
     /// Declare the exact spatial architecture of each profile-owned structure kind.
@@ -304,6 +332,31 @@ impl ProfileDefinition {
 
     pub fn structure_declarations(&self) -> &[ProfileStructureDeclaration] {
         &self.structure_declarations
+    }
+
+    /// Pin the failure-strength properties used by this exact profile version.
+    /// Each structure/material/mode tuple may be declared only once.
+    pub fn with_mechanical_failure_strength_declarations(
+        mut self,
+        declarations: Vec<ProfileMechanicalFailureStrengthDeclaration>,
+    ) -> Result<Self, ProfileCatalogError> {
+        let mut seen = HashSet::with_capacity(declarations.len());
+        for declaration in &declarations {
+            let key = (declaration.structure_kind(), declaration.material().clone(), declaration.failure_mode());
+            if !seen.insert(key.clone()) {
+                return Err(ProfileCatalogError::DuplicateMechanicalFailureStrengthDeclaration {
+                    structure_kind: key.0,
+                    material: key.1,
+                    failure_mode: key.2,
+                });
+            }
+        }
+        self.mechanical_failure_strength_declarations = declarations;
+        Ok(self)
+    }
+
+    pub fn mechanical_failure_strength_declarations(&self) -> &[ProfileMechanicalFailureStrengthDeclaration] {
+        &self.mechanical_failure_strength_declarations
     }
 
     /// Declare the exact capability definitions required for founder readiness.
@@ -797,6 +850,8 @@ pub enum ProfileCatalogError {
     ZeroProfileVersion,
     StructureArchitectureKindMismatch { structure_kind: StructureKind, architecture: StructureArchitecture },
     DuplicateStructureDeclaration(StructureKind),
+    MechanicalStrengthForUnsupportedStructure(StructureKind),
+    DuplicateMechanicalFailureStrengthDeclaration { structure_kind: StructureKind, material: MaterialDefinitionReference, failure_mode: MechanicalFailureMode },
     ZeroCapabilityVersion,
     DuplicateRequiredCapability { capability_id: CapabilityId, capability_version: u32 },
     RequiredCapabilityDefinitionNotFound { capability_id: CapabilityId, capability_version: u32 },
@@ -831,6 +886,8 @@ impl std::fmt::Display for ProfileCatalogError {
             Self::ZeroProfileVersion => f.write_str("profile version must be greater than zero"),
             Self::StructureArchitectureKindMismatch { structure_kind, architecture } => write!(f, "profile architecture {architecture:?} is incompatible with structure kind {structure_kind:?}"),
             Self::DuplicateStructureDeclaration(kind) => write!(f, "profile declares more than one physical architecture for structure kind {kind:?}"),
+            Self::MechanicalStrengthForUnsupportedStructure(kind) => write!(f, "mechanical failure strength cannot be assigned to non-load-bearing structure kind {kind:?}"),
+            Self::DuplicateMechanicalFailureStrengthDeclaration { structure_kind, material, failure_mode } => write!(f, "profile repeats {failure_mode:?} failure strength selection for {structure_kind:?} material {} version {}", material.material_id(), material.material_version()),
             Self::ZeroCapabilityVersion => f.write_str("required capability version must be greater than zero"),
             Self::DuplicateRequiredCapability { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is duplicated"),
             Self::RequiredCapabilityDefinitionNotFound { capability_id, capability_version } => write!(f, "required capability {capability_id} version {capability_version} is absent from profile definitions"),
