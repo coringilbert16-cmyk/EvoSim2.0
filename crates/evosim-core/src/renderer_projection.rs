@@ -636,7 +636,7 @@ mod serialization_tests {
         let decoded: serde_json::Value =
             serde_json::from_str(&json).expect("serialized projection should be valid JSON");
 
-        assert_eq!(decoded["projection_schema_version"], 2);
+        assert_eq!(decoded["projection_schema_version"], 3);
         assert_eq!(decoded["tick"], 12);
         assert_eq!(decoded["patches"][0]["ph"], 7.2);
         assert_eq!(decoded["patches"][0]["material_inventory"][0]["material_id"], "material:aspartate");
@@ -645,6 +645,56 @@ mod serialization_tests {
         assert_eq!(decoded["organisms"][0]["id"], "founder-0");
         assert_eq!(decoded["organisms"][0]["footprint"][1][0], 1);
         assert_eq!(decoded["committed_transactions"][0]["id"], "transaction-1");
+    }
+
+    #[test]
+    fn renderer_projection_preserves_identified_material_inside_mixed_resource_pool() {
+        use crate::{
+            identity::MaterialDefinitionId,
+            material::MaterialInventoryEntry,
+            organism::{InternalResourceType, ResourcePoolContents, ResourcePoolState},
+            quantity::{AmountOfSubstanceMol, MassKg},
+            resolution::{CompositionEvidence, MixedResolutionPool},
+        };
+
+        let identified = MaterialInventoryEntry::new(
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(0.25).unwrap()),
+        ).unwrap();
+        let mixed = MixedResolutionPool::new_with_quantity_remainder(
+            vec![identified],
+            MaterialQuantity::Mass(MassKg::new(0.5).unwrap()),
+            CompositionEvidence::new(
+                "evidence:renderer-mixed-pool",
+                "identified glucose plus unresolved mass remainder",
+            ).unwrap(),
+        ).unwrap();
+        let pool = ResourcePoolState::new(
+            InternalResourceType::UsableCarbohydrates,
+            ResourcePoolContents::Mixed(mixed),
+        ).unwrap();
+
+        let projected = project_resource_pool(&pool);
+        assert_eq!(projected.contents_status, "mixed");
+        assert_eq!(projected.materials.len(), 1);
+        assert_eq!(projected.materials[0].material_id, "material:glucose");
+        assert_eq!(projected.materials[0].quantity_value, "0.25");
+        assert_eq!(projected.materials[0].quantity_basis, "mol");
+        assert_eq!(
+            projected.unresolved_remainder.as_ref().unwrap().minimum.quantity_basis,
+            "kg",
+        );
+        assert_eq!(
+            projected.unresolved_remainder.as_ref().unwrap().maximum.quantity_value,
+            "0.5",
+        );
+        // The total is intentionally unavailable because mol and kg are unlike bases.
+        assert!(projected.total_quantity.is_none());
+        assert_eq!(
+            projected.composition_evidence.as_deref(),
+            Some("evidence:renderer-mixed-pool"),
+        );
     }
 
     #[test]
