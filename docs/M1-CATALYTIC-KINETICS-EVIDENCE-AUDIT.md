@@ -66,12 +66,12 @@ Primary sources:
 
 ## Recommended implementation order
 
-1. Add a typed catalytic kinetic-law contract separate from `TransformationKineticSpecification::EvidenceBoundExtent`. It should distinguish single-substrate, multi-substrate sequential, ping-pong, and ordered mechanisms, with explicit operating-condition and evidence metadata.
-2. Add the GlmM activation/phosphorylation state to the pathway model before attempting a GlmM rate law.
-3. Add evidence-bounded active enzyme abundance to organism machinery instances. Relative expression alone is insufficient to compute flux.
-4. Populate only the kinetic parameters whose primary source, substrate identities, pH, temperature, and assay method are verified. Keep the rest explicitly unresolved.
-5. Implement a snapshot-bound catalytic evaluator that computes a proposed extent from the enzyme law and exact substrate/cofactor pools, then passes that extent into the existing transformation engine. Preserve the engine's existing capability-instance, host, material-accounting, and conservation checks.
-6. Validate against published in-vitro rates at their actual assay conditions before using any temperature/pH-adjusted M1 estimates.
+1. **Completed foundation:** the typed catalytic kinetic-evidence contract now distinguishes mechanism classes and retains exact substrate identities, kinetic parameter evidence, and assay-condition provenance. It remains separate from `TransformationKineticSpecification::EvidenceBoundExtent`.
+2. Represent GlmM's enzyme phosphorylation state and its GlcN-1,6-diphosphate ping-pong intermediate separately. Keep the in-vivo initial phosphorylation source unresolved until supported by evidence; do not add an unverified material identity or assume ATP-driven activation.
+3. Add evidence-bounded active enzyme abundance to organism machinery instances. Relative expression alone is insufficient to compute flux; do not invent copy numbers.
+4. Populate only the kinetic parameters whose primary source, substrate identities, pH, temperature, assay method, and enzyme variant are verified. Keep the rest explicitly unresolved. Preserve DapB's ordered nucleotide-first mechanism and avoid implying NADPH exclusivity.
+5. Bind the kinetic evidence records to exact profile/capability/transformation versions, then implement a snapshot-bound catalytic evaluator that computes a proposed extent from the mechanism-specific law and exact substrate/cofactor pools. Pass that extent into the existing transformation engine so its capability-instance, host, material-accounting, and conservation checks remain authoritative.
+6. Validate each implemented law against published in-vitro rates at the source's actual assay conditions before using any temperature/pH-adjusted M1 estimates.
 
 ## Source register
 
@@ -86,4 +86,4 @@ Primary sources:
 - DapE E. coli kinetic/cofactor record: [UniProt P0AED7](https://www.uniprot.org/uniprotkb/P0AED7/entry); [Lin et al. primary study reference](https://pubmed.ncbi.nlm.nih.gov/3276674/).
 - DapF E. coli kinetic values summarized in [Lamer et al., 2025, Protein Science](https://doi.org/10.1002/pro.70139), citing Hor et al. (2013).
 
-**Conclusion:** The catalytic identity and live machinery gates are now connected, but the next blocker is a real, evidence-bounded flux evaluator. Do not relabel externally supplied extents as enzyme kinetics, and do not extrapolate assay values to 20 °C without supporting evidence.
+**Conclusion:** Catalytic identity and live machinery gates are connected, and a typed evidence container is implemented and CI-verified. The system still does not calculate enzyme flux. The next blocker is representing required enzyme states and evidence-backed active enzyme abundance, then implementing and validating mechanism-specific rate laws. Do not relabel externally supplied extents as enzyme kinetics, and do not extrapolate assay values to 20 °C without supporting evidence.
