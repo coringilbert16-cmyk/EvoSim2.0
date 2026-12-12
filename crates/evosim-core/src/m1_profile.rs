@@ -77,10 +77,11 @@ impl From<ProfileCatalogError> for M1FounderProfileBuildError {
 
 /// Build the single canonical M1 profile catalog entry.
 ///
-/// The caller supplies every non-FM06 capability as a typed transport and/or
-/// catalytic definition. All supplied non-FM06 transformations are required
-/// by the profile. FM06 is populated by the curated 11-enzyme/12-transformation
-/// PG precursor pathway. This establishes profile closure only: it does not
+/// The caller supplies every non-FM06/FM10 capability as a typed transport
+/// and/or catalytic definition. All supplied non-curated transformations are
+/// required by the profile. FM06 and FM10 are populated by the curated
+/// 15-enzyme/16-transformation PG-precursor plus NADPH-regeneration closure.
+/// This establishes profile closure only: it does not
 /// create organism machinery instances, genome, material stock, startup ATP,
 /// or prove bootstrap feasibility.
 pub fn build_m1_founder_profile_catalog(
