@@ -43,3 +43,12 @@ This manifest separates (1) production definitions, (2) executable transaction m
 ## Acceptance statement
 
 This manifest is a source map, not an M1 pass. M1 remains **NOT DEMONSTRATED** until a complete founder is initialized, accepted by strict validation, published into the finite environment, and visibly rendered from authoritative runtime state.
+
+
+## 2026-12-12 implementation and scope reconciliation
+
+The strict T0 constructor now exists in `m1_founder_initializer.rs`; the current gap is a production-complete input bundle and publication flow. The Rust/WASM bridge and Chromium browser smoke test now render the real 721-patch environment, but the browser still has zero founders and does not demonstrate biological operation.
+
+D1's approved mechanism remains selective passive/facilitated whole-glucose transfer with zero direct ATP effect (BCC57). Do not substitute E. coli PTS. The approved M1 profile is synthetic monoderm lactic-acid-bacterium-like; no exact species is adopted.
+
+Important profile/material caveat: the code currently assigns 8,000 E. coli-reference MreB molecules to the cortical structure, but BCC206 leaves the scaffold-incorporated fraction unresolved. This is a conflict requiring correction before founder construction. The 75/20/5 PE/PG/cardiolipin baseline also needs an explicit applicability check against the approved M1 profile; see the 2026-12-12 cross-artifact audit.
