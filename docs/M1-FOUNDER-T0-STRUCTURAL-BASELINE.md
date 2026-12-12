@@ -137,3 +137,10 @@ The founder may be rendered with these explicitly estimated finite structural qu
 - Defeu Soufo & Graumann (2003), “Dysfunctional MreB inhibits chromosome segregation in Escherichia coli,” *Molecular Microbiology*. https://pmc.ncbi.nlm.nih.gov/articles/PMC204487/
 - “Membrane molecular crowding enhances MreB polymerization to shape synthetic cells from spheres to rods” (2020). https://pmc.ncbi.nlm.nih.gov/articles/PMC6994999/
 - “Role of Membrane Fluidity in Pressure Resistance of Escherichia coli NCTC 8164” (2002), temperature-dependent fatty-acid table. https://pmc.ncbi.nlm.nih.gov/articles/PMC134404/
+
+
+## 2026-12-12 correction — MReB scaffold allocation
+
+The 8,000-molecule MReB cortical-assembly allocation described above is **superseded and must not be treated as an accepted positive scaffold inventory**. BCC206 approves approximately 17,000 total cellular E. coli K-12 MreB molecules as a profile-scoped reference, but explicitly leaves the scaffold-incorporated fraction unresolved. Total abundance cannot be assigned wholesale or partially to the scaffold without evidence.
+
+The current source builder still assigns 8,000 molecules to the internal assembly. That is a code/documentation conflict and must be reconciled before the founder can pass strict initialization. The coarse MreB-like architecture remains approved; its positive constituent inventory, filament geometry and mechanical resistance do not.
