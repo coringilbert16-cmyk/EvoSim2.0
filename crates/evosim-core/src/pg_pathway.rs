@@ -872,15 +872,15 @@ mod tests {
                 && edge.input_port_id() == "nadph"
         ));
         assert!(profile.required_transformation_dependencies().iter().any(|edge|
-            edge.producer().as_str() == "mvs.energy.gnd_6_phosphogluconate_dehydrogenase"
+            edge.producer_id().as_str() == "mvs.energy.gnd_6_phosphogluconate_dehydrogenase"
                 && edge.output_port_id() == "nadph"
-                && edge.consumer().as_str() == "mvs.pg.dapb_htpa_reductase"
+                && edge.consumer_id().as_str() == "mvs.pg.dapb_htpa_reductase"
                 && edge.input_port_id() == "nadph"
         ));
         assert!(profile.required_transformation_dependencies().iter().any(|edge|
-            edge.producer().as_str() == "mvs.pg.glms_udp_glcnac_precursor"
+            edge.producer_id().as_str() == "mvs.pg.glms_udp_glcnac_precursor"
                 && edge.output_port_id() == "glutamate"
-                && edge.consumer().as_str() == "mvs.pg.dapc_succinyl_dap_aminotransfer"
+                && edge.consumer_id().as_str() == "mvs.pg.dapc_succinyl_dap_aminotransfer"
                 && edge.input_port_id() == "glutamate"
         ));
     }
