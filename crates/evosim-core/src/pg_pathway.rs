@@ -738,6 +738,11 @@ mod tests {
         ).unwrap();
         assert_eq!(profile.required_transformations().len(), 4);
         assert_eq!(profile.required_transformation_dependencies().len(), 3);
+        assert_eq!(profile.catalytic_capabilities().len(), 4);
+        assert_eq!(profile.required_capabilities().len(), 4);
+        assert!(profile.required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm10NucleotideCofactorSupply
+        ));
     }
 
     #[test]
@@ -836,4 +841,48 @@ mod tests {
         let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:dap-succinylase-test").unwrap(), vec![profile]).unwrap();
         assert_eq!(catalog.profiles()[0].transformations().len(), 4);
     }
+    #[test]
+    fn combined_m1_d6_profile_closes_nadph_and_glutamate_handoffs() {
+        let profile_id = ProfileId::new("profile:m1-d6-closed-route").unwrap();
+        let profile = with_m1_d6_precursor_and_nadph_regeneration_pathways(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap(),
+        ).unwrap();
+
+        assert_eq!(profile.transformations().len(), 16);
+        assert_eq!(profile.required_transformations().len(), 16);
+        assert_eq!(profile.required_transformation_dependencies().len(), 18);
+        assert_eq!(profile.catalytic_capabilities().len(), 15);
+        assert_eq!(profile.required_capabilities().len(), 15);
+        assert!(profile.required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm06ConstituentProcessing
+        ));
+        assert!(profile.required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm10NucleotideCofactorSupply
+        ));
+
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-d6-closed-route").unwrap(),
+            vec![profile],
+        ).unwrap();
+        let profile = &catalog.profiles()[0];
+        assert!(profile.required_transformation_dependencies().iter().any(|edge|
+            edge.producer().as_str() == "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase"
+                && edge.output_port_id() == "nadph"
+                && edge.consumer().as_str() == "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase"
+                && edge.input_port_id() == "nadph"
+        ));
+        assert!(profile.required_transformation_dependencies().iter().any(|edge|
+            edge.producer().as_str() == "mvs.energy.gnd_6_phosphogluconate_dehydrogenase"
+                && edge.output_port_id() == "nadph"
+                && edge.consumer().as_str() == "mvs.pg.dapb_htpa_reductase"
+                && edge.input_port_id() == "nadph"
+        ));
+        assert!(profile.required_transformation_dependencies().iter().any(|edge|
+            edge.producer().as_str() == "mvs.pg.glms_udp_glcnac_precursor"
+                && edge.output_port_id() == "glutamate"
+                && edge.consumer().as_str() == "mvs.pg.dapc_succinyl_dap_aminotransfer"
+                && edge.input_port_id() == "glutamate"
+        ));
+    }
+
 }
