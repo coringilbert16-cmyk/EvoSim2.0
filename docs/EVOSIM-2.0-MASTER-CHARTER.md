@@ -90,3 +90,14 @@ The user approved the following governing direction, recorded in [BCC59](researc
 - Evolution follows, and is not required to prove, successful reproduction.
 
 Preserve the existing milestone boundary: M1 proves a viable self-maintaining founder; M2 proves reproduction and viable offspring establishment; M3 covers evolutionary dynamics. The overall pre-evolution organism proof requires M1 and M2 acceptance. This amendment does not newly select mechanisms, source recipes, numerical values or reproductive strategy.
+
+
+## Biological parameter ranges and emergent viability — EVO-BIO-002 (ESTABLISHED 2026-12-12)
+
+Biological parameters are generally represented as physically constrained, configurable ranges rather than universal fixed values. Keep three questions distinct: physical/chemical admissibility, functional viability demonstrated by actual modeled operation, and environmental competitiveness among configurations that function. The latter two are context-dependent outcomes, not synonyms for physical validity.
+
+A parameter interval is not a probability distribution. Do not infer uniform sampling or any other sampling law from interval endpoints. Preserve parameter dependencies and validate coupled configurations; independently valid values can form an impossible or unsupported combination. Record evidence class, source, profile applicability, assumptions and uncertainty. A concrete founder is one realized instance and must retain traceability to the broader configured range.
+
+Goldilocks zones should normally emerge from process response and interactions among traits and environmental conditions, not be hard-coded as universal optima. This principle does not authorize preferred environmental operating ranges that conflict with the existing universal-physical-validity policy. It does not select numerical ranges or a sampling algorithm.
+
+The detailed contract and implementation sequence are in [Biological Parameter Ranges, Viability and Environmental Fit](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md).
