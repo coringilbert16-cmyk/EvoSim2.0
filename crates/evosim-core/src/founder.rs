@@ -1295,10 +1295,30 @@ pub enum FounderMaterialOrigin {
     AbioticCompositeStock,
 }
 
+/// Explicit basis for a material's source classification. Provisional estimates
+/// are acceptable for an initial founder, but remain visibly distinguishable
+/// from established source records.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderMaterialSourceEvidence {
+    Established { basis: String },
+    ProvisionalEstimate { rationale: String, uncertainty: String },
+}
+
+impl FounderMaterialSourceEvidence {
+    fn is_usable(&self) -> bool {
+        match self {
+            Self::Established { basis } => !basis.trim().is_empty(),
+            Self::ProvisionalEstimate { rationale, uncertainty } =>
+                !rationale.trim().is_empty() && !uncertainty.trim().is_empty(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FounderMaterialProvenance {
     reference: MaterialDefinitionReference,
     origin: FounderMaterialOrigin,
+    source_evidence: Option<FounderMaterialSourceEvidence>,
 }
 
 impl FounderMaterialProvenance {
@@ -1306,7 +1326,23 @@ impl FounderMaterialProvenance {
         reference: MaterialDefinitionReference,
         origin: FounderMaterialOrigin,
     ) -> Self {
-        Self { reference, origin }
+        Self { reference, origin, source_evidence: None }
+    }
+
+    pub fn with_source_evidence(
+        mut self,
+        evidence: FounderMaterialSourceEvidence,
+    ) -> Self {
+        self.source_evidence = Some(evidence);
+        self
+    }
+
+    pub fn has_usable_source_evidence(&self) -> bool {
+        self.source_evidence.as_ref().is_some_and(FounderMaterialSourceEvidence::is_usable)
+    }
+
+    pub fn source_evidence(&self) -> Option<&FounderMaterialSourceEvidence> {
+        self.source_evidence.as_ref()
     }
 
     pub fn reference(&self) -> &MaterialDefinitionReference {
@@ -2007,8 +2043,12 @@ pub fn assess_founder_batch_integrated(
 
     // Resolve the bootstrap/profile gate only from the actual integrated checks.
     // Source provenance remains a separate blocker until its evidence is supplied.
-    for (report, profile_result) in baseline.reports.iter_mut().zip(&profile_results) {
+    for ((report, profile_result), seed) in baseline.reports.iter_mut()
+        .zip(&profile_results)
+        .zip(seeds)
+    {
         resolve_profile_bootstrap_gate(report, profile_result);
+        resolve_source_provenance_gate(report, seed.provenance());
     }
 
     Ok(IntegratedFounderBatchAssessment { baseline, profile_results })
@@ -2024,6 +2064,26 @@ fn resolve_profile_bootstrap_gate(
     if profile_result.is_ok() {
         report.unresolved_domains.retain(|domain| {
             *domain != FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility
+        });
+    }
+}
+
+/// Resolve the material-source gate only when every owned material has an
+/// explicit, non-empty evidence basis. A provisional estimate is sufficient
+/// for this bootstrap stage, but its uncertainty remains recorded on the
+/// individual material provenance entry.
+fn resolve_source_provenance_gate(
+    report: &mut FounderReadinessReport,
+    provenance: &FounderSeedProvenance,
+) {
+    let has_complete_evidence = matches!(
+        provenance.contents(),
+        FounderSeedProvenanceContents::Present(records)
+            if !records.is_empty() && records.iter().all(FounderMaterialProvenance::has_usable_source_evidence)
+    );
+    if has_complete_evidence {
+        report.unresolved_domains.retain(|domain| {
+            *domain != FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility
         });
     }
 }
