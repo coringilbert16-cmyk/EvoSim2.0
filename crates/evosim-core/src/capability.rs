@@ -3363,4 +3363,26 @@ mod tests {
         assert_eq!(proposal.source_patch_id(), patch.id());
     }
 
+    #[test]
+    fn canonical_m1_d1_capability_is_passive_glucose_and_pins_the_rate_law() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let definition = m1_d1_passive_glucose_capability(&profile);
+
+        assert_eq!(
+            definition.capability_id().as_str(),
+            "capability:d1-passive-glucose"
+        );
+        assert_eq!(
+            definition.machinery_class(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition
+        );
+        let law = definition.response_law().value().unwrap();
+        assert_eq!(law.law_id(), "law:passive-facilitated-glucose");
+        assert_eq!(law.law_version(), 1);
+        let accepted = definition.accepted_substrates().value().unwrap();
+        assert_eq!(accepted.len(), 1);
+        assert_eq!(accepted[0].material_id().as_str(), "material:glucose");
+        assert_eq!(accepted[0].material_version(), 1);
+    }
+
 }
