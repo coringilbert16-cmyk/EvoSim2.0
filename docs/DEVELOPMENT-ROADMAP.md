@@ -2610,3 +2610,9 @@ The strict M1 Founder initializer now requires one matching required range for e
 ### Verification note — CI run 48984474419
 
 The first CI run for this integration was on pre-fix head `88ce2fc265e3f80049cbb87bca7bd0a604d28a6d`. Rust formatting completed, but clippy/tests stopped at a moved `glucose_id` in the canonical configuration test. The GUI build independently found that the browser bridge still called the environment builder with the old argument list; the browser smoke test then could not start because the WASM build failed. Both compile issues were corrected in later commits. The latest head at this note is `81e400d754001285e65baf3d0a9c12a604f03435`, for which no workflow run is currently associated. Therefore current code is **not yet verified**; rerun full Rust and GUI CI on the latest head before treating this integration as complete.
+
+## 2026-12-12 — Render both finite environmental source fields
+
+The renderer now projects and displays the actual glucose inventories already present in the Rust world. Each patch shows uniform D-glucose stock as a blue outer marker and relative L-aspartate stock as a teal inner marker. The inspector reports the authoritative per-patch and total glucose amounts. The browser regression checks 721 patch groups, both map layers, 1.000e-17 mol per patch and 7.210e-15 mol total.
+
+Exact-head CI run #48984934240 passed Rust fmt, Clippy, 645 workspace tests, WASM build/smoke test, GUI production build and browser smoke test. The browser still correctly reports zero Founder organisms. This is environment visibility, not Founder rendering or M1 acceptance.
