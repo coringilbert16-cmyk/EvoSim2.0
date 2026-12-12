@@ -3101,13 +3101,13 @@ mod tests {
             profile,
         ).unwrap();
         let km_evidence = ParameterEvidence::LiteratureComparator {
-            citation: "Weisser et al. (1995), Zymomonas mobilis Glf glucose transport kinetics".into(),
-            comparator: "Apparent glucose Km 4.1 mM for a Glf-like facilitated-diffusion system.".into(),
+            organism_or_source_scope: "Zymomonas mobilis Glf expressed in Escherichia coli K-12.".into(),
+            conditions: "Facilitated-diffusion glucose uptake; apparent Km 4.1 mM.".into(),
             transfer_limitations: "Heterologous transporter/host conditions; not a measured M1 parameter. A separate monoderm Bifidobacterium facilitator comparator has still lower affinity.".into(),
         };
         let vmax_evidence = ParameterEvidence::LiteratureComparator {
-            citation: "Weisser et al. (1995), Glf-specific glucose uptake capacity at 15 C".into(),
-            comparator: "75 nmol/min/mg dry cell mass, converted to 1.25e-3 mol/(s*kg dry mass).".into(),
+            organism_or_source_scope: "Zymomonas mobilis Glf expressed in Escherichia coli K-12.".into(),
+            conditions: "Glucose Vmax 75 nmol/min/mg dry cell mass at 15 C; converted to 1.25e-3 mol/(s*kg dry mass).".into(),
             transfer_limitations: "Effective whole-cell comparator capacity includes expression and host context; no M1-specific transporter abundance or 20 C correction is assumed.".into(),
         };
         D1PassiveFacilitatedRateLaw::new(
