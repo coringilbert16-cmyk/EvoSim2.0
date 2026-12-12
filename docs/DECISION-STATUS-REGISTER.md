@@ -2255,8 +2255,8 @@ Provisional candidate values include:
 - ATP: 3.5 mM nominal, 2.4–3.5 mM active-state comparator range; amount derived from the estimated intracellular volume.
 - Membrane: 16.8 million coarse lipid equivalents; 67% PG headgroup comparator with the remainder retained as an unresolved other-lipid aggregate.
 - PG: 31.9 nm whole-wall comparator thickness at pH 7, with its preparation/chemotype limits; 37.5% cross-link index comparator; 32.8 fg nominal model-derived PG mass estimate using the 8.2% amino-sugar comparator and an approximate 2× mDAP pentapeptide mass conversion.
-- MReB: approximately 716 single-protofilament contour-equivalent scaffold monomers derived from native E. coli polymer count/length and axial spacing, not the heterologous 50% polymerization result.
-- PG carrier: 150,000-equivalent whole-cell comparator as a low-confidence first-run hypothesis, with an explicit T0 available/engaged/recovery partition.
+- MReB: approximately 716 single-protofilament contour-equivalent monomers is an exploratory cross-study estimate only. It is not an admissible M1 T0 scaffold quantity: the approved profile reference still leaves scaffold incorporation and organization unresolved. Do not wire it into the Founder or derive mechanical resistance from it.
+- PG carrier: 150,000-equivalent whole-cell comparator as a low-confidence first-run point candidate, with an explicit T0 available/engaged/recovery partition now materialized by the provisional structural builder.
 - Wet PG mechanics: 3 MPa nominal tensile strength and 10 MPa nominal modulus, with cross-study sensitivity brackets and strong transfer limitations.
 
 The values are experimental inputs only. They do not alter the approved M1 phenotype, D1 passive uptake mechanism, D2 homolactic transformation, DapD→DapC→DapE→DapF route, ATP accounting, material conservation, or milestone boundaries. The heterologous MReB 50% assembled fraction remains rejected as an M1 transfer. The 150,000 carrier estimate and all other comparator values remain provisional, not universal defaults.
@@ -2264,3 +2264,14 @@ The values are experimental inputs only. They do not alter the approved M1 pheno
 This configuration does not close missing mechanisms: D1's passive-realizer law at the chosen freshwater glucose concentration, D3 lactate export, D4 aspartate uptake, finite D6 precursor/cofactor budget, D7 PG assembly lifecycle, production capability definitions/instances, genome/R10 carrier, finite acquired stock, or D8 damage/repair orchestration remain open. No M1 viability claim is made.
 
 **Board synchronization:** repository records are updated; live tldraw synchronization remains pending until the board can be read and edited. Do not claim the board is synchronized yet.
+
+
+## 2026-12-12 implementation update — provisional T0 values are now typed inputs
+
+The provisional 10 nM glucose scenario is now materialized in the canonical M1 environment configuration as finite D-glucose stock in all 721 aqueous patches: 1.0e-17 mol per patch and 7.21e-15 mol total. The exact catalog identity/version is required. This is finite source stock only; it does not implement or authorize D1 uptake.
+
+The structural T0 builder now creates the 16.8-million membrane-lipid point as 11,256,000 PG-family plus 5,544,000 other-family equivalents; 32.8 fg nominal PG mass with an exact parent-to-`surface:whole` regional allocation; and 150,000 total PG carrier equivalents partitioned as available at T0. The canonical catalog includes an explicit unresolved other-membrane-lipid-family token rather than fabricating a PE/cardiolipin split.
+
+Profile-scoped material parameter ranges are generated alongside these values. The strict Founder initializer validates exact profile scope, material identity/version, quantity basis, interval membership and complete coverage of each actual structural material entry and carrier total. The range records are retained by the initialization result.
+
+**MReB remains a hard blocker.** The 716-equivalent estimate is exploratory only and is deliberately not used. The existing approved profile reference leaves scaffold incorporation and filament organization unresolved; the provisional builder requires caller-supplied MReB composition and the strict initializer remains fail-closed without it. D1 transport execution, D3 disposition, finite D6 precursor/cofactor budget, complete execution-ready machinery/genome inputs and damage/repair orchestration also remain open. No Founder initialization, self-maintenance or M1 pass is claimed.
