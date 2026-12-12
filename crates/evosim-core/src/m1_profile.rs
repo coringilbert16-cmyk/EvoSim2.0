@@ -7,7 +7,10 @@
 //! invented here: missing classes or unresolved evidence fail closed.
 
 use crate::{
-    capability::{CapabilityRealizerDefinition, CatalyticCapabilityDefinition},
+    capability::{
+        m1_d1_passive_glucose_capability, CapabilityRealizerDefinition,
+        CatalyticCapabilityDefinition,
+    },
     founder::M1BaselineRequirements,
     identity::{CapabilityId, CatalogVersionId, ProfileId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
@@ -23,11 +26,11 @@ use crate::{
 
 #[derive(Debug, Default)]
 pub struct M1FounderProfileInputs {
-    /// Transport capabilities other than the curated FM06 PG and FM10 NADPH
-    /// pathway machinery, each with execution-ready substrate and response-law evidence.
+    /// Transport capabilities other than the canonical FM02 D1 and curated
+    /// FM06 PG/FM10 NADPH pathway machinery, each with execution-ready evidence.
     pub transport_capabilities: Vec<CapabilityRealizerDefinition>,
     /// Catalytic capabilities other than the curated FM06 PG and FM10 NADPH
-    /// pathway machinery. Their exact transformation definitions must be included in `transformations`.
+    /// pathway machinery. Their exact transformation definitions must be included in transformations.
     pub catalytic_capabilities: Vec<CatalyticCapabilityDefinition>,
     /// Caller-supplied exact transformation definitions; all are made required
     /// by this M1 profile factory.
@@ -43,6 +46,7 @@ pub struct M1FounderProfileInputs {
 pub enum M1FounderProfileBuildError {
     MissingMachineryCapability(FunctionalMachineryClass),
     MissingMrebProfileBinding,
+    UnexpectedFm02Capability(CapabilityId),
     UnexpectedFm06Capability(CapabilityId),
     UnexpectedFm10Capability(CapabilityId),
     CapabilityEvidenceNotExecutionReady(CapabilityId),
@@ -56,6 +60,8 @@ impl std::fmt::Display for M1FounderProfileBuildError {
             Self::MissingMrebProfileBinding => f.write_str("M1 profile requires an exact profile-scoped MreB evidence binding"),
             Self::MissingMachineryCapability(class) =>
                 write!(f, "M1 profile requires an evidence-backed capability for {class:?}"),
+            Self::UnexpectedFm02Capability(id) =>
+                write!(f, "FM02 glucose acquisition is assembled from the canonical passive D1 definition; unexpected additional capability {id}"),
             Self::UnexpectedFm06Capability(id) =>
                 write!(f, "FM06 constituent processing is assembled from the curated PG pathway; unexpected additional capability {id}"),
             Self::UnexpectedFm10Capability(id) =>
@@ -77,10 +83,10 @@ impl From<ProfileCatalogError> for M1FounderProfileBuildError {
 
 /// Build the single canonical M1 profile catalog entry.
 ///
-/// The caller supplies every non-FM06/FM10 capability as a typed transport
-/// and/or catalytic definition. All supplied non-curated transformations are
-/// required by the profile. FM06 and FM10 are populated by the curated
-/// 15-enzyme/16-transformation PG-precursor plus NADPH-regeneration closure.
+/// The caller supplies every non-FM02/FM06/FM10 capability as a typed
+/// transport and/or catalytic definition. D1, FM06 and FM10 are supplied by
+/// the canonical passive-glucose and curated 15-enzyme/16-transformation
+/// PG-precursor plus NADPH-regeneration closures.
 /// This establishes profile closure only: it does not
 /// create organism machinery instances, genome, material stock, startup ATP,
 /// or prove bootstrap feasibility.
@@ -95,6 +101,11 @@ pub fn build_m1_founder_profile_catalog(
     }
 
     for capability in &inputs.transport_capabilities {
+        if capability.machinery_class() == FunctionalMachineryClass::Fm02GlucoseAcquisition {
+            return Err(M1FounderProfileBuildError::UnexpectedFm02Capability(
+                capability.capability_id().clone(),
+            ));
+        }
         if capability.machinery_class() == FunctionalMachineryClass::Fm06ConstituentProcessing {
             return Err(M1FounderProfileBuildError::UnexpectedFm06Capability(
                 capability.capability_id().clone(),
@@ -132,7 +143,8 @@ pub fn build_m1_founder_profile_catalog(
     }
 
     for required in M1BaselineRequirements::required_machinery_classes() {
-        if *required == FunctionalMachineryClass::Fm06ConstituentProcessing
+        if *required == FunctionalMachineryClass::Fm02GlucoseAcquisition
+            || *required == FunctionalMachineryClass::Fm06ConstituentProcessing
             || *required == FunctionalMachineryClass::Fm10NucleotideCofactorSupply
         {
             continue;
@@ -146,12 +158,17 @@ pub fn build_m1_founder_profile_catalog(
         }
     }
 
+    let d1_capability = m1_d1_passive_glucose_capability(&profile_id);
     let mut requirements = inputs.transport_capabilities.iter().map(|capability|
         CapabilityRequirement::new(
             capability.capability_id().clone(),
             capability.definition_version(),
         )
     ).collect::<Result<Vec<_>, _>>()?;
+    requirements.push(CapabilityRequirement::new(
+        d1_capability.capability_id().clone(),
+        d1_capability.definition_version(),
+    )?);
     requirements.extend(inputs.catalytic_capabilities.iter().map(|capability|
         CapabilityRequirement::new(
             capability.capability_id().clone(),
@@ -178,10 +195,12 @@ pub fn build_m1_founder_profile_catalog(
         )?,
     ];
 
+    let mut transport_capabilities = inputs.transport_capabilities;
+    transport_capabilities.push(d1_capability);
     let profile = ProfileDefinition::new(
         profile_id,
         profile_version,
-        inputs.transport_capabilities,
+        transport_capabilities,
     )?
     .with_catalytic_capabilities(inputs.catalytic_capabilities)?
     .with_required_capabilities(requirements)?
@@ -291,7 +310,8 @@ mod tests {
         let profile_id = ProfileId::new("profile:test:m1-founder").unwrap();
         let transport_capabilities = M1BaselineRequirements::required_machinery_classes().iter()
             .copied()
-            .filter(|class| *class != FunctionalMachineryClass::Fm06ConstituentProcessing
+            .filter(|class| *class != FunctionalMachineryClass::Fm02GlucoseAcquisition
+                && *class != FunctionalMachineryClass::Fm06ConstituentProcessing
                 && *class != FunctionalMachineryClass::Fm10NucleotideCofactorSupply)
             .enumerate()
             .map(|(index, class)| capability(&profile_id, index, class))
