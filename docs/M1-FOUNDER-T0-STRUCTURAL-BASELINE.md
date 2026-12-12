@@ -186,7 +186,7 @@ The evidence-bounded candidate is now:
 - profile-scoped sensitivity range 938–1,974;
 - derived from 7.3 detected polymers per E. coli cell × 500 nm mean contour length ÷ 5.1 nm axial spacing × two antiparallel strands;
 - exact catalog identity material:ecoli-k12-mreb-protein version 1, used only as a single-protein mechanism comparator for synthetic M1;
-- no soluble/non-scaffold MReB pool initialized. The separate 17,000-molecule total-cellular comparator is not seeded, avoiding a duplicate owner.
+- no soluble/non-scaffold MReB pool initialized. The separate 17,000-molecule total-cellular comparator is not seeded wholesale; only the 1,432-equivalent scaffold portion is initialized, with no soluble remainder owner.
 
 The provisional structural-energy T0 builder now creates this MReB composition and matching range alongside the membrane, PG, carrier and ATP candidates. The strict initializer validates the MReB entry against exact material identity/version and interval membership. The M1 profile reference still records the comparator's scaffold fraction as unresolved; the selected T0 quantity is a separate explicit provisional assumption.
 
