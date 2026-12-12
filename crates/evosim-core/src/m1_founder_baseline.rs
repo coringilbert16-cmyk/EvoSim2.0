@@ -1,4 +1,17 @@
-//! Evidence-bounded T0 structural quantities for the first M1 founder.
+//! Eviden
+        range(
+            "parameter:m1-mreb-scaffold-subunits",
+            M1_FOUNDER_MREB_ID,
+            mreb_material_version,
+            MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_MIN),
+            MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_MAX),
+            "count",
+            "Two-strand monomer-equivalent estimate for the synthetic MReB-like scaffold; derived from native E. coli polymer number/length and antiparallel double-filament evidence.",
+            ParameterEvidence::ModelDerived {
+                derivation: "7.3 detected polymers per cell × 500 nm mean contour length ÷ 5.1 nm axial spacing × 2 antiparallel strands = 1,432 monomer equivalents; 328–690 nm mutant contour lengths propagate to 938–1,974 equivalents.".into(),
+                assumptions: "E. coli K-12 is used only as a single-protein mechanism comparator. Transfer to synthetic M1 is uncertain; polymer bundles and M1-specific expression are not directly measured. No soluble MReB pool is initialized in this first T0 candidate.".into(),
+            },
+        )?,ce-bounded T0 structural quantities for the first M1 founder.
 //!
 //! Counts are explicit coarse-grained molecule/repeat-unit equivalents. They
 //! do not imply unresolved acyl-chain identities, PG crosslink topology or
@@ -312,6 +325,7 @@ pub fn build_m1_provisional_founder_structural_t0_bundle(
     (M1FounderStructureT0Inputs, Vec<MaterialQuantityParameterRange>),
     M1FounderBaselineBuildError,
 > {
+    let mreb_material_version = provisional_mreb_material_version(&mreb_composition)?;
     let structural_inputs = build_m1_provisional_founder_structure_t0_inputs(
         material_catalog,
         membrane_material_version,
@@ -324,6 +338,7 @@ pub fn build_m1_provisional_founder_structural_t0_bundle(
         membrane_material_version,
         pg_material_version,
         carrier_material_version,
+        mreb_material_version,
     )?;
     Ok((structural_inputs, parameter_ranges))
 }
@@ -337,6 +352,30 @@ pub struct M1FounderStructuralEnergyT0Bundle {
     pub structural_parameter_ranges: Vec<MaterialQuantityParameterRange>,
     pub atp_reserve: AtpReserve,
     pub atp_reserve_parameter: ConfigurationParameter<AmountOfSubstanceMol>,
+}
+
+/// Convenience first-run builder: selects the evidence-bounded MReB scaffold
+/// point and builds the matching structural parameter range automatically.
+pub fn build_m1_provisional_founder_structural_energy_t0_bundle_from_evidence(
+    material_catalog: &MaterialCatalog,
+    profile_id: ProfileId,
+    membrane_material_version: u32,
+    pg_material_version: u32,
+    carrier_material_version: u32,
+    mreb_material_version: u32,
+) -> Result<M1FounderStructuralEnergyT0Bundle, M1FounderBaselineBuildError> {
+    let mreb_composition = m1_provisional_founder_mreb_composition(
+        material_catalog,
+        mreb_material_version,
+    )?;
+    build_m1_provisional_founder_structural_energy_t0_bundle(
+        material_catalog,
+        profile_id,
+        membrane_material_version,
+        pg_material_version,
+        carrier_material_version,
+        mreb_composition,
+    )
 }
 
 /// Assemble all currently assignable structural and energy T0 values together
@@ -375,6 +414,7 @@ pub fn m1_provisional_founder_structural_parameter_ranges(
     membrane_material_version: u32,
     pg_material_version: u32,
     carrier_material_version: u32,
+    mreb_material_version: u32,
 ) -> Result<Vec<MaterialQuantityParameterRange>, M1FounderBaselineBuildError> {
     let range = |parameter_id: &str,
                  material_id: &str,
