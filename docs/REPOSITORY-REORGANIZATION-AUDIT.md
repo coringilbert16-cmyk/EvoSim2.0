@@ -178,3 +178,17 @@ The current documentation set already has distinct primary responsibilities:
 - Treat any proposed removal or relocation of a scientific document as a separate content/traceability review, not routine cleanup.
 
 **Stage 2 conclusion:** The documentation structure is already substantially consolidated. The safe action is to preserve its authority boundaries and improve only clearly stale or broken navigation when specifically verified. No scientific or M1/founder document was edited in this stage.
+
+
+## 14. Duplicate-tip branch reference audit
+
+The identical-tip groups identified above were checked against pull-request history:
+
+| Branch group | Pull-request evidence | Finding |
+|---|---|---|
+| `audit/dec04-balanced-closure-sync` / `audit/m1-integrated-closure-2026-12-04` | PR #3 references the first branch. It is **closed but not merged** and its title explicitly says to preserve documentation content before deletion. No PR was found with the second branch as its head. | **Do not delete either branch.** PR #3 is a preservation warning, not a retirement approval. The two branches share a tip, but the unmerged PR's documentation disposition must be resolved independently. |
+| `m1/issue-88-compose-source-catalog` / `m1/issue-88-multi-material-fields` / `m1/issue-88-source-class-metadata` | PR #90 references the first branch and is merged; PR #89 references the second and is merged; PR #91 references the third and is merged. | Their associated work has merged through the recorded PRs and all three branch tips are identical. They are **strong retirement candidates**, but deletion remains deferred until a final check for open issue references, protection rules and any non-PR operational use. |
+
+The PR search is a reference check, not proof that every commit unique to a branch is present in the active implementation branch. Before deleting any candidate, compare its tip against the active implementation branch and confirm that all required changes are present there. Preserve GitHub's merged/closed PR records; deleting a branch must not delete or rewrite those records.
+
+**Stage 3 interim conclusion:** One duplicate-tip group is explicitly marked for preservation by its closed, unmerged PR and must remain untouched. The three Issue #88 branch aliases have merged PR references and are plausible retirement candidates, but this audit does not delete them. No branch was deleted, merged or force-updated.
