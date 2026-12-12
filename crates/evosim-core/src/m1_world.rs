@@ -14,7 +14,7 @@ use std::{collections::HashSet, fmt};
 
 use crate::{
     configuration::{MaterialSourceClass, ParameterStatus},
-    d4_source::D4AqueousSourceError,
+    d4_source::{molar_amount_from_nanomolar_concentration, D4AqueousSourceError},
     environment::{
         BoundaryCondition, EnvironmentalConditions, Patch,
         PatchMaterialPhase, PatchPhaseVolumes, PhaseMaterialInventoryEntry,
@@ -31,8 +31,11 @@ use crate::{
     quantity::{MaterialQuantity, MaterialQuantityBasis, PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre},
 };
 
-/// Exact ChEBI identity required for the L-aspartate field material.
+/// Exact ChEBI identities required for the M1 aqueous source fields.
 pub const M1_ASPARTATE_CHEMICAL_IDENTITY: &str = "CHEBI:29991";
+pub const M1_GLUCOSE_CHEMICAL_IDENTITY: &str = "CHEBI:4167";
+/// Provisional finite glucose concentration selected for the first Founder run.
+pub const M1_REFERENCE_GLUCOSE_NANOMOLAR: f64 = 10.0;
 
 /// Approved initial-MVS conditions applied to every patch in the M1 world.
 /// Canonical values: 293.15 K, pH 7.2, and 101325 Pa.
@@ -284,6 +287,77 @@ pub fn m1_reference_aspartate_material_field(
         MaterialSourceClass::EnvironmentalStock,
         "derived:BCC192-field-and-BCC193-patch-volume",
         "Finite molar inventory derived from the approved synthetic nM field multiplied by the exact 1.0 nL geometric patch volume; hotspot concentrations remain scenario assumptions.",
+        ParameterStatus::Derived,
+        true,
+        assignments,
+    )
+}
+
+/// Convert the approved first-run glucose scenario into an exact-version,
+/// finite aqueous source inventory across all 721 patches. The 10 nM value is
+/// a provisional freshwater scenario allocation, not a direct glucose-only
+/// measurement. It is materialized once at T0; this helper creates no
+/// replenishment or uptake capability.
+pub fn m1_reference_glucose_material_field(
+    material_id: MaterialDefinitionId,
+    material_version: u32,
+    origin: WorldOrigin,
+    material_catalog: &MaterialCatalog,
+) -> Result<M1AqueousMaterialField, M1ReferenceWorldError> {
+    if material_version == 0 {
+        return Err(M1ReferenceWorldError::ZeroMaterialVersion);
+    }
+    let definition = material_catalog
+        .resolve_definition(&material_id, material_version)
+        .ok_or_else(|| M1ReferenceWorldError::UnknownMaterialDefinition {
+            material_id: material_id.as_str().to_owned(),
+            material_version,
+        })?;
+    let chemical_identity = match definition.composition() {
+        Some(MaterialComposition::ChemicallyDefined(composition)) => {
+            Some(composition.identity().to_owned())
+        }
+        Some(MaterialComposition::Heterogeneous(_)) => Some("heterogeneous composition".into()),
+        None => None,
+    };
+    if !chemical_identity.as_deref().is_some_and(|identity| {
+        identity
+            .split(|character: char| {
+                !character.is_ascii_alphanumeric() && character != ':' && character != '-'
+            })
+            .any(|token| token.eq_ignore_ascii_case(M1_GLUCOSE_CHEMICAL_IDENTITY))
+    }) {
+        return Err(M1ReferenceWorldError::MaterialChemicalIdentityMismatch {
+            material_id: material_id.as_str().to_owned(),
+            material_version,
+            actual_identity: chemical_identity,
+        });
+    }
+
+    let geometry = WorldGeometry::m1_reference(origin)
+        .map_err(|error| M1ReferenceWorldError::InvalidWorld(error.to_string()))?;
+    let assignments = m1_reference_aspartate_initial_field()
+        .into_iter()
+        .map(|assignment| {
+            let amount = molar_amount_from_nanomolar_concentration(
+                M1_REFERENCE_GLUCOSE_NANOMOLAR,
+                geometry.patch_volume(),
+            )
+            .map_err(M1ReferenceWorldError::InvalidInventoryConversion)?;
+            Ok(M1AqueousMaterialPatchAssignment::present(
+                assignment.coordinate(),
+                MaterialQuantity::Amount(amount),
+            ))
+        })
+        .collect::<Result<Vec<_>, M1ReferenceWorldError>>()?;
+
+    M1AqueousMaterialField::new(
+        material_id,
+        material_version,
+        MaterialQuantityBasis::AmountOfSubstance,
+        MaterialSourceClass::EnvironmentalStock,
+        "derived:2026-12-12-M1-provisional-glucose-field",
+        "Finite 10 nM D-glucose allocation in each 1.0 nL patch (1.0e-17 mol per patch); 5-20 nM is retained as an exploratory scenario bracket, not a glucose-specific measured interval.",
         ParameterStatus::Derived,
         true,
         assignments,
