@@ -176,3 +176,18 @@ The strict Founder initializer now checks that each actual structural inventory 
 The provisional nominal ATP reserve is 2.10 × 10⁻¹⁸ mol (3.5 mM × 0.600 fL). `m1_provisional_founder_atp_reserve` constructs both the authoritative `AtpReserve` and a profile-scoped provisional `ConfigurationParameter` from the same amount. `M1FounderT0Inputs` now requires that parameter, and `initialize_m1_founder_t0` rejects it if it is optional, unresolved, scoped to another profile, or different from the ATP amount in the organism's existing resource state. The initialization result retains the parameter so the provenance is not discarded when the Founder is assembled.
 
 This binds the ATP starting estimate to actual state. It does not prove the ATP reserve can be regenerated, that startup precursor budgets close, or that the Founder is self-maintaining.
+
+## 2026-12-12 current implementation update — MReB provisional T0 value assigned
+
+The earlier historical notes in this document stating that MReB had no admissible positive T0 scaffold value are superseded for the first experimental T0 candidate.
+
+The evidence-bounded candidate is now:
+- 1,432 MReB monomer-equivalents in the structural scaffold;
+- profile-scoped sensitivity range 938–1,974;
+- derived from 7.3 detected polymers per E. coli cell × 500 nm mean contour length ÷ 5.1 nm axial spacing × two antiparallel strands;
+- exact catalog identity material:ecoli-k12-mreb-protein version 1, used only as a single-protein mechanism comparator for synthetic M1;
+- no soluble/non-scaffold MReB pool initialized. The separate 17,000-molecule total-cellular comparator is not seeded, avoiding a duplicate owner.
+
+The provisional structural-energy T0 builder now creates this MReB composition and matching range alongside the membrane, PG, carrier and ATP candidates. The strict initializer validates the MReB entry against exact material identity/version and interval membership. The M1 profile reference still records the comparator's scaffold fraction as unresolved; the selected T0 quantity is a separate explicit provisional assumption.
+
+This closes the question “what positive MReB scaffold amount should the first run start with?” It does **not** close filament segment geometry, higher-order bundle multiplicity, membrane attachment, load share, resistance or repair. The MReB molecule count must not be used by itself to infer mechanical strength.
