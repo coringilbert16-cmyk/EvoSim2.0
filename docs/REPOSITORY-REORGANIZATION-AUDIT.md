@@ -219,3 +219,33 @@ The PR search is a reference check, not proof that every commit unique to a bran
 The workflow is functional and already captures useful diagnostics. The safest immediate improvement is the non-mutating Rust formatting check. The missing npm lockfile means dependency reproducibility is a separate decision, not a one-line CI substitution. The PR-template N/A path is a small maintainability improvement, but should be implemented separately from scientific contract changes.
 
 No workflow, hook, package manifest, lockfile, or PR-template file was changed during this audit.
+
+
+## 16. PR #121 verification result
+
+Workflow run [48971993208](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48971993208) completed with mixed results:
+
+| Check | Result | Detail |
+|---|---|---|
+| GUI typecheck/build/browser tests | Passed | Job completed successfully. |
+| Rust Clippy | Passed | Exit status 0. |
+| Rust workspace tests | Passed | Exit status 0; 630 tests were run. |
+| Rust formatting check | Failed | `cargo fmt --all -- --check` found existing formatting differences in `crates/evosim-core/src/aggregate_chemistry.rs`. |
+
+The formatting failure is not caused by a source change in this PR: the reorganization branch changes no Rust files. Correcting the formatting would modify production Rust code and is outside the approved repository-organization scope. The check-only CI change is retained because it correctly exposes formatting drift instead of silently rewriting files in CI.
+
+**Disposition:** PR #121 is not ready to merge while its required Rust job is failing. Keep it open and draft. The appropriate resolution is to handle the pre-existing Rust formatting drift in a separately scoped code-maintenance change, or explicitly decide how CI should treat pre-existing formatting debt. Do not broaden this reorganization PR into production code edits.
+
+## 17. Issue #88 branch ancestry and protection check
+
+All three Issue #88 branches were compared directly with `implementation/step-0-foundation`:
+
+- `m1/issue-88-compose-source-catalog`
+- `m1/issue-88-multi-material-fields`
+- `m1/issue-88-source-class-metadata`
+
+Each comparison reports the candidate branch is fully behind the active implementation branch, with no commits ahead. Their current tips are therefore already ancestors of the active branch, in addition to the corresponding PRs #89, #90 and #91 being merged.
+
+The repository integration did not grant access to read branch-protection settings (GitHub returned 403 for the protection endpoint). Therefore branch protection cannot be confirmed from this audit connection. No branch deletion was attempted.
+
+**Disposition:** The three branches are content/history-retired candidates: their tips are merged into the active implementation history and have no unique commits. They can be removed only after an authorized repository administrator confirms there is no branch protection or external automation/reference dependency. The December 4 audit branches remain preserved because PR #3 is closed unmerged and explicitly carries a preserve-before-delete warning.
