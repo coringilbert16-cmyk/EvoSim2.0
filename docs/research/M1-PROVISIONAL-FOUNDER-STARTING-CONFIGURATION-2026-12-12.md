@@ -128,14 +128,14 @@ Evidence:
 | MReB Young’s modulus | 5 GPa | Model-derived actin-homolog comparator |
 | Whole-cell stiffness contribution | Approximately one half in an E. coli model | Comparator check only; not an M1 load-share coefficient |
 
-The nominal 716 scaffold monomer equivalents are derived from the native E. coli imaging comparator's 7.3 detected polymers per cell, 500 nm mean length and the 5.1 nm axial monomer spacing. This assumes one protofilament per detected contour and therefore undercounts if the observed structures are bundles. It is a conservative first-run contour-equivalent estimate, not a measured M1 fraction. The 17,000-molecule total pool comes from a separate slow-growth E. coli reference. These distinct datasets are combined only as a low-confidence profile estimate; sensitivity must include the 143–716 contour-equivalent range and a separate bundle-multiplicity uncertainty. Do not use the heterologous B. subtilis MreB/S2-cell report's “at least 50% polymerized” result as an M1 scaffold fraction; the 2026-12-12 evidence audit explicitly rejects that transfer.
+The nominal 716 scaffold monomer equivalents are derived from the native E. coli imaging comparator's 7.3 detected polymers per cell, 500 nm mean length and the 5.1 nm axial monomer spacing. The measured mean length had an 80% confidence interval of 490–510 nm; MreB mutants in the same study showed 328–690 nm mean polymer lengths, which supplies an exploratory sensitivity bracket. This assumes one protofilament per detected contour and therefore undercounts if the observed structures are bundles. It is a conservative first-run contour-equivalent estimate, not a measured M1 fraction. The 17,000-molecule total pool comes from a separate slow-growth E. coli reference. These distinct datasets are combined only as a low-confidence profile estimate; sensitivity must include the 469–987 contour-equivalent mutant-length bracket and a separate bundle-multiplicity uncertainty. Do not use the heterologous B. subtilis MreB/S2-cell report's “at least 50% polymerized” result as an M1 scaffold fraction; the 2026-12-12 evidence audit explicitly rejects that transfer.
 
 The model must preserve the discontinuous membrane-proximal network; it must not turn it into a continuous shell.
 
 Evidence:
 - BCC206 total-cellular MReB abundance and identity audit.
 - BCC207 filament-organization evidence audit.
-- Native E. coli polymer count, length and orientation study: https://pmc.ncbi.nlm.nih.gov/articles/PMC5018124/
+- Native E. coli polymer count, length, angle and mutant-length study: https://pmc.ncbi.nlm.nih.gov/articles/PMC5018124/
 - Heterologous 50% polymerization study, explicitly excluded from the M1 fraction: https://pmc.ncbi.nlm.nih.gov/articles/PMC3206058/
 - Dersch et al. (2020), MReB membrane-associated polymerization and bundle structure: https://pmc.ncbi.nlm.nih.gov/articles/PMC7641798/
 - MreB filament mechanical model: 3.9 nm protofilament diameter, approximately 5 GPa Young's modulus, and an E. coli model in which the MreB bundle contributes about half of whole-cell stiffness: https://pmc.ncbi.nlm.nih.gov/articles/PMC3136767/
