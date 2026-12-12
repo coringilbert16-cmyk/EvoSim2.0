@@ -149,7 +149,7 @@ These values are provisional material-property comparators, not M1 measurements.
 
 Sources:
 - Wet B. subtilis PG bacterial-thread tensile strength and modulus: https://pubmed.ncbi.nlm.nih.gov/2518734/
-- Secondary B. subtilis bacterial-thread preparation comparator: https://www.sciencedirect.com/science/article/pii/014181308990069X
+- B. subtilis cell-wall tensile strength after removal of residual culture medium: https://pubmed.ncbi.nlm.nih.gov/1898920/
 
 ### Reusable PG carrier pool
 
