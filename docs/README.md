@@ -25,6 +25,7 @@ When records disagree, do not silently choose one. Follow the board's decision a
 | Software boundaries | [Architecture](ARCHITECTURE.md) |
 | Scientific model and initial MVS | [Master Charter](EVOSIM-2.0-MASTER-CHARTER.md) |
 | Biological parameter ranges, viability and environmental fit | [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md) |
+| Provisional first-run M1 Founder values and evidence | [M1 Provisional Founder Starting Configuration](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md) |
 | Specification-to-code responsibilities | [Specification-Implementation Map](SPECIFICATION-IMPLEMENTATION-MAP.md) |
 | Cross-artifact update procedure | [Traceability Protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) |
 | Repository cleanup decisions | [Repository Cleanup Record](REPOSITORY-CLEANUP.md) |
