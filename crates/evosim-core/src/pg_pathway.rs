@@ -495,21 +495,24 @@ pub fn with_glucose_oxppp_nadph_pathway(
     let definitions = glucose_oxppp_nadph_transformations(&profile_id);
     let catalytic = m1_oxppp_catalytic_capabilities(&profile_id);
     let profile = with_catalytic_machinery(profile, catalytic)?;
-    let requirements = definitions.iter()
-        .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
-        .collect();
+    let mut requirements = profile.required_transformations().to_vec();
+    requirements.extend(definitions.iter()
+        .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1")));
     let dependency = |producer: usize, output: &str, consumer: usize, input: &str| {
         TransformationDependency::new(
             definitions[producer].id().clone(), definitions[producer].version(), output,
             definitions[consumer].id().clone(), definitions[consumer].version(), input,
         ).expect("static oxPPP pathway dependency")
     };
-    let dependencies = vec![
+    let mut dependencies = profile.required_transformation_dependencies().to_vec();
+    dependencies.extend(vec![
         dependency(0, "glucose-6-phosphate", 1, "glucose-6-phosphate"),
         dependency(1, "6-phosphogluono-1-5-lactone", 2, "6-phosphogluono-1-5-lactone"),
         dependency(2, "6-phosphogluconate", 3, "6-phosphogluconate"),
-    ];
-    profile.with_transformations(definitions)?
+    ]);
+    let mut all_transformations = profile.transformations().to_vec();
+    all_transformations.extend(definitions);
+    profile.with_transformations(all_transformations)?
         .with_required_transformations(requirements)?
         .with_required_transformation_dependencies(dependencies)
 }
