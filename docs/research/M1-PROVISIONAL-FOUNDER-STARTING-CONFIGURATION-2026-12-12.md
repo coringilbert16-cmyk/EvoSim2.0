@@ -276,6 +276,30 @@ At 10 nM external glucose (1.0 × 10⁻⁵ mol/m³), zero internal glucose, 200 
 
 **Remaining D1 integration:** the simulation clock currently advances integer ticks without a physical duration. The rate law therefore requires an explicit TimeSeconds operation window; the scheduler does not yet supply that window automatically. M1-specific transporter expression is also unresolved. The first production test must measure ATP maintenance demand and compare it with this uptake estimate before changing the environment or mechanism.
 
+
+## 6.2 D6 precursor and NADPH regeneration route — profile-level integration
+
+The canonical M1 profile builder now composes the existing 12 PG-precursor transformations (four Glm steps plus eight mDAP steps) with the existing four-step oxidative pentose-phosphate NADPH route. It requires **16 transformations, 15 catalytic capability definitions and 18 explicit material handoffs**.
+
+The integrated route now binds:
+- ZWF's NADPH output to the aspartate-semialdehyde dehydrogenase NADPH input;
+- GND's NADPH output to the DapB reductase NADPH input; and
+- GlmS's L-glutamate coproduct to the DapC L-glutamate input.
+
+The four oxidative-PPP enzyme steps (glucokinase, ZWF, PGL and GND) now have exact profile-scoped catalytic capability definitions under FM10. The 11 Glm/mDAP enzyme capabilities remain under FM06. The canonical M1 profile factory supplies these 15 curated catalytic definitions itself; the caller still supplies the other ten non-FM06/FM10 capability definitions. The profile now requires 25 capabilities in total.
+
+This is **pathway identity and capability closure**, not a functioning D6 flux demonstration. Remaining finite inputs include:
+- Glm route: fructose-6-phosphate, glutamine, acetyl-CoA and UTP;
+- mDAP route: L-aspartate, pyruvate and succinyl-CoA;
+- cofactor pools: NADP+, Mg2+, PLP and Zn2+;
+- water/proton availability and the finite ATP reserve.
+
+GlmS can supply the L-glutamate consumed by DapC once its own glutamine and fructose-6-phosphate inputs are available. The oxidative PPP can supply the two NADPH equivalents consumed by Asd and DapB once glucose and a finite NADP+ pool are available. The 10 nM D1 glucose estimate is very slow, so the NADPH route is likely substrate-limited until the first run is measured.
+
+The GlmU reaction consumes UTP to form UDP-GlcNAc; no UTP synthesis/salvage route or finite UTP starting quantity is yet connected. This is a material and energy-budget gap, not permission to create UTP for free. The route also stops at UDP-GlcNAc and meso-DAP: UDP-MurNAc-pentapeptide assembly, lipid-II carrier loading/cycling, translocation, glycan polymerization and cross-linking remain outside this precursor closure.
+
+**ATP accounting correction:** the earlier audit's possible double-debit concern is resolved by the shared runtime contract. The existing regression test atp_material_stoichiometry_debits_the_single_atp_reserve_once_and_credits_adp verifies that an ATP material input plus its matching per-extent ATP specification debit the authoritative ATP reserve once and credit ADP once. This is software accounting evidence, not proof that the biological pathway is viable.
+
 ## 7. First-run failure diagnosis
 
 Record, at minimum, each operation/tick's (including explicit elapsed seconds for kinetic operations):
