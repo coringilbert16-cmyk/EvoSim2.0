@@ -170,10 +170,10 @@ The 150,000 value is a provisional comparator, not an exact M1 count. It replace
 
 A Lactococcus lactis fermentation study measured 3.5 mM ATP during its exponential phase at intracellular pH 7.2 and 2.4 mM during early deceleration. The study's conditions (30 °C, glucose-fed anaerobic fermentation) differ from M1's 20 °C synthetic freshwater environment, so this is a close functional comparator, not a direct M1 measurement.
 
-For the amount conversion, use the same study's intracellular-volume relationship of approximately 1.67 µL per mg dry cell mass. With a 200 fg nominal dry mass, the derived intracellular aqueous volume is approximately 0.334 fL. Therefore:
+For the amount conversion, use the same study's stated average intracellular volume of approximately 3 mL per g dry cell mass (3 µL per mg). With a 200 fg nominal dry mass, the derived intracellular aqueous volume is approximately 0.600 fL. Therefore:
 
-- Nominal ATP reserve: 3.5 mM × 0.334 fL ≈ 1.17 × 10⁻¹⁸ mol.
-- Active-state sensitivity at 2.4 mM: approximately 8.02 × 10⁻¹⁹ mol.
+- Nominal ATP reserve: 3.5 mM × 0.600 fL ≈ 2.10 × 10⁻¹⁸ mol.
+- Active-state sensitivity at 2.4 mM: approximately 1.44 × 10⁻¹⁸ mol.
 
 This is one organism-owned ATP reserve, not a second cytosolic ATP pool. ATP remains the single abstract spendable intracellular energy currency. D1 has exactly zero direct ATP effect; D2 retains the approved net yield of 2 ATP equivalents per glucose equivalent.
 
