@@ -150,3 +150,15 @@ This also changes the D2 starting substrate: the main route supplies glucose-6-p
 No numerical uptake kinetics, PTS protein abundances, or founder pool sizes are adopted from review-level values in this audit. Those require exact strain/condition evidence and model-scope decisions.
 
 **Decision:** pause production D1 parameterization. First resolve the founder's intended strain/condition and whether the periplasm is an explicit compartment. Then model the PTS route through existing transformation and atomic commit machinery. This is a correction to the earlier proposed “passive glucose uptake” vertical slice, not a reason to build a second transaction engine.
+
+
+## Compartment support check
+
+The current compartment model is topology-only. `CompartmentState` can describe nested regions separated by a referenced structure, but its module documentation explicitly states that it does not create material inventories, transport permissions, or energetic effects. Organism free-substrate state currently exposes an internal-cytosol substrate compartment; there is no production periplasmic inventory/phase owner or periplasm-to-cytosol transport accounting in this path.
+
+Therefore the immediate D1 design should not assume that merely adding a periplasm node makes the porin/PTS route executable. There are two valid modeling scopes to choose between:
+
+1. **Coarse-grained envelope boundary:** represent outer-membrane porin passage as an explicitly documented boundary abstraction and model the PTS operation as the actual environmental-to-cytosolic group-translocation transaction, with PEP consumption and glucose-6-phosphate/pyruvate outputs. The abstraction must clearly state that the periplasm is not separately inventoried.
+2. **Explicit periplasm:** extend the existing ownership/inventory/transaction model so periplasmic glucose is a real owner/location, then model passive porin entry and PTS inner-membrane group translocation as separate operations. This is more detailed and requires a deliberate extension of material ownership and rendering, not just topology metadata.
+
+The current architecture supports representing compartment relationships but does not yet implement option 2's material accounting. No periplasm inventory or new compartment transaction layer has been added.
