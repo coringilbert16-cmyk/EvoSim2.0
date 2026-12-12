@@ -2647,3 +2647,13 @@ The provisional 3.5 mM ATP concentration at the 200 fg nominal dry-mass point co
 **Verification boundary:** focused tests cover the nominal reserve, wrong profile scope and mismatch against the authoritative ATP value. These changes are committed on PR #124; the current head still requires a fresh CI run before these new tests are treated as passing.
 
 **Next:** determine whether the existing MReB evidence is sufficient to select a bounded provisional scaffold composition for T0 without pretending it establishes load-bearing resistance. Keep the resistance calculation blocked until material/geometry evidence supports it.
+
+## 2026-12-12 — Canonical M1 D6 precursor/NADPH route composition
+
+The canonical M1 profile factory now composes the existing 12 PG-precursor transformations (four Glm plus eight mDAP) with the existing four-step oxidative PPP NADPH regeneration route. The combined profile requires 16 transformations, 15 catalytic capability definitions (11 FM06 PG enzymes and four FM10 oxidative-PPP enzymes), and 18 explicit material handoffs. Cross-pathway handoffs bind ZWF→Asd NADPH, GND→DapB NADPH, and GlmS L-glutamate→DapC L-glutamate. The profile factory supplies these curated FM06/FM10 definitions; ten other machinery capability definitions remain caller-supplied. Total required capabilities remain 25.
+
+The oxidative-PPP steps now have exact capability IDs and the correct FM10 machinery class. The pathway builders append to existing profile transformations/dependencies rather than replacing caller-supplied content.
+
+**Boundary:** this closes pathway identity and capability definitions only. It does not establish executable D6 flux, finite source quantities, enzyme abundance, reaction extents or viability. Still missing finite sources include F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA and NADP+, plus Mg2+, PLP and Zn2+ cofactors. GlmU's UTP input has no connected synthesis/salvage route or assigned finite starting quantity. PG assembly beyond UDP-GlcNAc and meso-DAP (UDP-MurNAc-pentapeptide, lipid II, carrier cycling, translocation, polymerization and cross-linking) remains open.
+
+**ATP accounting correction:** the previously noted possible double debit is resolved by the existing runtime contract and regression test: ATP material stoichiometry plus its matching per-extent ATP specification debit the authoritative ATP reserve once and credit ADP once. This is software accounting verification only.
