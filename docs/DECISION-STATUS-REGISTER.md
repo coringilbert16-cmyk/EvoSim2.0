@@ -2303,3 +2303,9 @@ Exact code-head CI run #48986921512 on 4063fc421bf1d9851c977dfec2a5fe581d1db495 
 **ATP T0 binding (2026-12-12):** the nominal 3.5 mM ATP concentration and 0.600 fL intracellular-volume estimate produce a 2.10e-18 mol reserve. The code constructs the one authoritative organism ATP reserve and a profile-scoped provisional parameter from the same typed amount; strict Founder initialization rejects a profile mismatch or any difference from the actual ATP reserve. The combined `M1FounderStructuralEnergyT0Bundle` packages this ATP record with the exact-version membrane, PG and carrier inputs/ranges. This is a starting-state configuration contract, not proof of ATP bootstrap sufficiency or regeneration.
 
 **Verification boundary:** the ATP binding and combined structural-energy bundle passed Rust workspace checks and tests in CI run #48987136203 at code commit `6f81607a341a1dde6e3ea6f511a071262a779141`. The branch later advanced with additional capability-layer code not covered by that run. MReB scaffold composition remains unresolved; no Founder is initialized and M1 remains NOT DEMONSTRATED.
+
+## 2026-12-12 canonical D1 profile binding
+
+The canonical M1 profile now includes the approved FM02 passive-glucose capability definition, pinned to the same response-law identity/version as the D1 kinetic primitive. It accepts exact glucose material version 1 and does not select PTS, proton symport or ATP-driven uptake. Duplicate caller-supplied FM02 definitions fail closed. The profile supplies FM02 plus the 15 curated FM06/FM10 catalytic definitions; nine other machinery capability definitions remain caller-supplied (25 required in total).
+
+The actual membrane-protein material/quantity, D1 capability instance/expression and physical tick-duration scheduling remain unresolved. This is a capability-definition integration, not a production transporter or M1 demonstration.
