@@ -319,35 +319,24 @@ PR #75 changed exactly three paths: `docs/README.md` and the two BCC21/BCC22 res
 PR #39's earlier cleanup branch is not yet content-verified. Its PR changed 15 paths, including substantial Rust module/test extraction as well as documentation. Because its head diverges from the active branch, ancestry alone cannot establish that all changes are present. Preserve `cleanup/repository-simplification` until a path-by-path blob/content reconciliation is complete. The same preserve-until-reconciled rule applies to the other merged-but-divergent branches listed in section 19.
 
 
-## 21. Follow-up cleanup pass: README and CI reproducibility
+## 21. Final scope correction: keep PR #121 repository-only
 
 ### Root README
 
-Removed repeated Windows Control Center setup instructions. The root README now gives the launcher instructions once and delegates the detailed developer workflow to `docs/LOCAL-DEVELOPMENT-WINDOWS.md`. This is a documentation-only change; no startup behavior or application code changed.
+Removed repeated Windows Control Center setup instructions. The root README now gives the launcher instructions once and delegates the detailed developer workflow to `docs/LOCAL-DEVELOPMENT-WINDOWS.md`. This is documentation-only; no startup behavior or application code changed.
 
-### PR #121 Rust formatting check
+### CI workflow
 
-The latest PR #121 CI run (run 48972614885) reports:
-- GUI typecheck/build/browser checks: passed.
-- Rust Clippy: passed.
-- Rust workspace tests: passed.
-- Rust formatting check: failed.
+The initial PR changed `cargo fmt --all` to `cargo fmt --all -- --check`. That exposed pre-existing formatting differences in 47 Rust files, although Clippy and workspace tests passed and the GUI checks passed. Those files are outside this repository-only cleanup.
 
-The captured formatter output identifies **47 existing Rust source files** with formatting differences, spanning the core crate. These include production and test files, including M1/founder-related files. They are outside this repository-organization scope and were not modified. The formatting check is intentionally non-mutating; do not run a workspace-wide formatter and commit the resulting source changes as a cleanup shortcut.
+Rather than pull a broad Rust formatting change into this PR, the workflow file has been restored byte-for-byte to the base branch version. PR #121 therefore no longer changes CI behavior. This preserves the currently working workflow and leaves the formatting-policy question for a separately authorized task.
 
-**Disposition:** PR #121 remains draft and unmerged. The formatting baseline must be addressed separately under an explicitly approved code-maintenance scope, or the project must establish a clean formatting baseline through a separately reviewed change. Do not weaken the formatting gate merely to make this documentation PR pass.
+### Final boundary
 
-### Dependency lockfiles: evidence and next step
+PR #121 is limited to:
+- the repository organization audit document;
+- the documentation index link to that audit;
+- the concise root README correction;
+- the pull-request template's explicit N/A path for administrative/documentation-only changes.
 
-The repository currently ignores root `Cargo.lock`, and `web/package-lock.json` is absent. The GUI workflow uses `npm install`, so dependency resolution is not fully pinned for CI. A lockfile is generally appropriate for an application/workspace that is built and run as a product, but the Cargo workspace's exact policy and package graph should be verified before changing the ignore rule or adding generated lock data.
-
-**Disposition:** record as a follow-up, not an automatic edit. The GUI lockfile should be generated from the declared web package manifest using the project's supported Node/npm toolchain and then CI should switch to `npm ci` in a separate, independently verified change. Review Cargo workspace/package metadata and existing release expectations before deciding to track `Cargo.lock`.
-
-### Other safe cleanup candidates
-
-- Audit root README and documentation-guide links for stale or duplicated navigation; avoid rewriting scientific documents.
-- Build a more useful research archive index without renaming or deleting historical records.
-- Reconcile merged-but-divergent historical branches at file-content level before retirement.
-- Inspect tracked generated artifacts and stale scripts, but remove only items proven unused and reproducible.
-
-No M1/founder, scientific, renderer, or simulation implementation files were changed in this pass.
+No Rust source, GUI source, simulation behavior, scientific decision, renderer behavior, dependency manifests, or CI workflow changes are included. No additional cleanup work is proposed by this PR.
