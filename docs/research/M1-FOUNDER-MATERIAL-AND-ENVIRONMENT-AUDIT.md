@@ -111,3 +111,15 @@ This audit predates several implementation increments. The following statements 
 The strict constructor is not equivalent to a publishable founder. The existing `assess_founder_batch_integrated` remains read-only preflight and currently retains unresolved source-provenance/profile-compatibility and profile-requiredness/bootstrap-feasibility domains. No founder has been published into the world.
 
 The current exact blocker inventory and work order are recorded in `docs/research/M1-FOUNDER-T0-READINESS-AUDIT-2026-12-11.md`. The next work is to close the actual profile/T0 inputs and publication gates without promoting test-only capability fixtures or inventing ATP/acquired-stock quantities.
+
+
+## 2026-12-12 status correction
+
+This document is a historical audit snapshot. The following statements above are superseded:
+- A strict T0 constructor now exists in `m1_founder_initializer.rs`; the current blocker is the absence of a complete production input bundle, not absence of an initializer.
+- The browser now uses the Rust/WASM bridge and renders the actual 721-patch M1 reference environment. The old preview-only client description is obsolete.
+- The browser still reports zero founder organisms; no founder has been published or visibly rendered.
+
+See [M1 founder T0 readiness audit](M1-FOUNDER-T0-READINESS-AUDIT-2026-12-11.md), [M1 browser Rust/WASM bridge](M1-BROWSER-RUST-WASM-BRIDGE-2026-12-11.md), and [2026-12-12 project-intent cross-artifact audit](M1-PROJECT-INTENT-CROSS-ARTIFACT-AUDIT-2026-12-12.md).
+
+The 8,000-MReB scaffold allocation described in this historical document must not be treated as resolved: BCC206 explicitly leaves scaffold incorporation unresolved. D1 remains the approved passive/facilitated whole-glucose route, not E. coli PTS.
