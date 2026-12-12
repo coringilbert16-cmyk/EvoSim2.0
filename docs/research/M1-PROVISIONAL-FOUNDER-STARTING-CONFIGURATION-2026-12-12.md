@@ -83,7 +83,7 @@ The 16.8-million nominal count is calculated from the 5.02655 µm² reference su
 
 The 67% PG-family fraction is a profile-scoped comparator estimate, not a universal bacterial ratio. The remainder must be represented as an explicit coarse-grained “other membrane lipid families” aggregate rather than silently assigned to PE or cardiolipin. Exact lysyl-PG, cardiolipin, PE and other family proportions, acyl-chain species, molecular masses and membrane-protein allocation remain unresolved.
 
-**Implementation consequence:** the material catalog needs an explicit coarse-grained other-lipid identity if the current PE/PG/cardiolipin tokens cannot represent the aggregate without mislabeling it. No exact lipid species should be fabricated.
+**Implementation:** the material catalog now contains `material:cg-other-membrane-lipid-family` for this unresolved 33% aggregate. The provisional structural builder assigns 11,256,000 PG-family equivalents and 5,544,000 other-family equivalents (16.8 million total), without assigning the remainder to PE or cardiolipin. No exact lipid species are fabricated.
 
 ### Peptidoglycan sacculus
 
@@ -186,6 +186,11 @@ Sources:
 - Even et al. (2002), Lactococcus lactis energetic parameters, ATP concentrations and 3 mL/g intracellular-volume conversion: https://onlinelibrary.wiley.com/doi/full/10.1046/j.1365-2958.2002.03086.x
 - Bakken & Olsen (1983), bacterial dry-matter content and cell-volume conversion: https://pubmed.ncbi.nlm.nih.gov/16346263/
 - Loferer-Krössbacher et al. (1998), alternative bacterial dry-mass allometry, retained as a high comparator but not used as the first-run upper bound: https://pmc.ncbi.nlm.nih.gov/articles/PMC106103/
+
+
+**2026-12-12 structural-input integration:** the existing M1 structural T0 builder now assembles the membrane family entries, 32.8 fg nominal coarse-grained PG mass, a one-region `surface:whole` PG allocation that exactly equals the parent PG inventory, and the 150,000-equivalent carrier pool with all stock initially available. A matching profile-scoped parameter-range builder supplies the membrane, PG and carrier bounds. The strict Founder initializer now validates that every actual structural material entry and the carrier total has exactly one required range with matching profile scope, material ID/version, quantity basis and interval membership. The range records are retained in the initialization result.
+
+**Remaining hard boundary:** the helper deliberately requires the caller to supply the MReB composition. The approved MReB profile reference still marks scaffold incorporation and organization unresolved, so the 716-equivalent cross-study value is not silently inserted. Until this is resolved, strict Founder initialization still fails closed at the MReB structural composition gate. The structural inputs/ranges are now connected to the initializer contract, but they do not by themselves produce a publishable Founder.
 
 ## 4. Process and capability state
 
