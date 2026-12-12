@@ -308,3 +308,12 @@ A merged PR does **not** automatically mean its source branch is redundant. Squa
 - `implementation/bcc162-aggregate-chemical-effects`: merged PR #38 and its tip is an ancestor of the active implementation branch.
 
 These are candidates only. The connection cannot inspect repository rulesets and provides no branch-delete action, so no branch has been deleted. All other branches remain preserved pending a positive evidence-based disposition.
+
+
+## 20. Content-level verification of PR #75 documentation salvage
+
+PR #75 changed exactly three paths: `docs/README.md` and the two BCC21/BCC22 research records. Each of those three paths exists on the active implementation branch, and its current Git blob SHA exactly matches the corresponding PR #75 file blob. Thus the content introduced by PR #75 is present byte-for-byte in the active branch despite the original salvage branch's divergent commit ancestry.
+
+**Disposition:** `cleanup/pr3-documentation-salvage` is now a verified content-redundant branch candidate. Keep the PR record and the active-branch files; the source branch itself can be retired after an administrator confirms ruleset/external-reference safety. No deletion was attempted.
+
+PR #39's earlier cleanup branch is not yet content-verified. Its PR changed 15 paths, including substantial Rust module/test extraction as well as documentation. Because its head diverges from the active branch, ancestry alone cannot establish that all changes are present. Preserve `cleanup/repository-simplification` until a path-by-path blob/content reconciliation is complete. The same preserve-until-reconciled rule applies to the other merged-but-divergent branches listed in section 19.
