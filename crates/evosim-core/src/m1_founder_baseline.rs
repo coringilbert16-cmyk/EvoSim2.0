@@ -37,6 +37,14 @@ pub const M1_FOUNDER_MEMBRANE_PG_EQUIVALENTS: u64 = 11_256_000;
 pub const M1_FOUNDER_MEMBRANE_OTHER_EQUIVALENTS: u64 = 5_544_000;
 pub const M1_FOUNDER_PG_MASS_KG: f64 = 3.28e-17;
 pub const M1_FOUNDER_PG_CARRIER_TOTAL: u64 = 150_000;
+/// E. coli K-12 MreB is used only as a single-protein mechanism comparator for
+/// the synthetic M1 MReB-like scaffold; it is not a whole-organism template.
+pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
+/// 7.3 detected polymers × 500 nm / 5.1 nm axial spacing × two antiparallel strands.
+pub const M1_FOUNDER_MREB_SCAFFOLD_EQUIVALENTS: u64 = 1_432;
+/// Mutant contour-length sensitivity (328–690 nm), two strands per polymer.
+pub const M1_FOUNDER_MREB_SCAFFOLD_MIN: u64 = 938;
+pub const M1_FOUNDER_MREB_SCAFFOLD_MAX: u64 = 1_974;
 /// Nominal first-run ATP reserve: 3.5 mM × 0.600 fL intracellular aqueous
 /// volume. This is a provisional literature-comparator point, not an ATP
 /// production yield or a maintenance-viability claim.
@@ -83,6 +91,7 @@ pub enum M1FounderBaselineBuildError {
     PgCarrierNotPositive,
     StructureCompositionUnresolved(StructureKind),
     PgRegionalAllocationsUnresolved,
+    MrebCompositionInvalid,
     Structure(StructureStateError),
     Geometry(BodyGeometryError),
     MaterialIdentityUnavailable { material_id: String, material_version: u32 },
@@ -99,6 +108,7 @@ impl std::fmt::Display for M1FounderBaselineBuildError {
             Self::PgCarrierNotPositive => f.write_str("M1 founder PG carrier pool must have positive total stock"),
             Self::StructureCompositionUnresolved(kind) => write!(f, "M1 founder {kind:?} composition is unresolved or has no positive material"),
             Self::PgRegionalAllocationsUnresolved => f.write_str("M1 founder PG regional material allocation is unresolved"),
+            Self::MrebCompositionInvalid => f.write_str("M1 provisional MReB scaffold must be one positive, versioned MReB reference-material inventory entry"),
             Self::Structure(error) => write!(f, "founder baseline structure construction failed: {error}"),
             Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error:?}"),
             Self::MaterialIdentityUnavailable { material_id, material_version } => write!(f, "provisional Founder material {material_id}@{material_version} is absent from the pinned catalog"),
@@ -148,6 +158,47 @@ fn require_positive_composition(
             Err(M1FounderBaselineBuildError::StructureCompositionUnresolved(kind))
         }
     }
+}
+
+/// Build the provisional M1 MReB-like scaffold composition from the
+/// evidence-bounded first-run count. The reference protein identity is a
+/// mechanism comparator; its sequence is not asserted as the synthetic M1
+/// genome. The soluble comparator pool is deliberately not initialized here.
+pub fn m1_provisional_founder_mreb_composition(
+    material_catalog: &MaterialCatalog,
+    material_version: u32,
+) -> Result<StructureComposition, M1FounderBaselineBuildError> {
+    let material_id = MaterialDefinitionId::new(M1_FOUNDER_MREB_ID)
+        .expect("static M1 MReB reference identity");
+    if material_version == 0 || material_catalog.resolve_definition(&material_id, material_version).is_none() {
+        return Err(M1FounderBaselineBuildError::MaterialIdentityUnavailable {
+            material_id: M1_FOUNDER_MREB_ID.to_owned(),
+            material_version,
+        });
+    }
+    Ok(StructureComposition::Present(vec![
+        MaterialInventoryEntry::new(
+            material_id,
+            material_version,
+            MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_EQUIVALENTS),
+        )?,
+    ]))
+}
+
+fn provisional_mreb_material_version(
+    composition: &StructureComposition,
+) -> Result<u32, M1FounderBaselineBuildError> {
+    let StructureComposition::Present(entries) = composition else {
+        return Err(M1FounderBaselineBuildError::MrebCompositionInvalid);
+    };
+    if entries.len() != 1
+        || entries[0].material_id().as_str() != M1_FOUNDER_MREB_ID
+        || !matches!(entries[0].quantity(), MaterialQuantity::Count(_))
+        || !entries[0].quantity().is_positive()
+    {
+        return Err(M1FounderBaselineBuildError::MrebCompositionInvalid);
+    }
+    Ok(entries[0].material_version())
 }
 
 /// Build a publishable structural set only from caller-supplied, positive,
