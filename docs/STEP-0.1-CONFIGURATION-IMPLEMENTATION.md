@@ -239,3 +239,10 @@ Implementation order:
 6. Add adversarial tests before adding any random sampling/distribution behavior.
 
 See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). This decision does not select numeric values, sampling distributions, or an evolution algorithm.
+
+
+## First implementation slice — material-valued biological ranges
+
+`configuration.rs` now defines `MaterialQuantityParameterRange`, which reuses `MaterialQuantityInterval` and the existing profile-scoped `ParameterProvenance`. It records a stable parameter ID, typed material bounds, evidence class, and required/optional status. Evidence classes distinguish direct measurement, literature comparator, model-derived and provisional estimate; each evidence record is validated for nonblank supporting detail. A provisional estimate requires both rationale and uncertainty.
+
+A range supports checking whether a concrete material quantity lies within its bounds and participates in the existing `RunParameterSet` profile/duplicate-ID checks. This does not sample, assign a distribution, prove viability, or yet retain a realized founder value as persistent metadata. Cross-parameter constraints and non-material parameter intervals remain subsequent work. See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md).
