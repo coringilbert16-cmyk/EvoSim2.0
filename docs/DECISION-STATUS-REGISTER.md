@@ -2251,10 +2251,10 @@ The detailed contract, safeguards and staged implementation requirements are in 
 This authorizes a revisable first-run configuration, not universal biological constants and not arbitrary defaults. Every value must retain its evidence class, transfer limitation, assumptions and uncertainty. The first-run candidate is documented in [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md).
 
 Provisional candidate values include:
-- Freshwater glucose: 10 nM per 1 nL patch, with 5–20 nM sensitivity range.
+- Freshwater glucose: 10 nM per 1 nL patch as a provisional allocation within the observed low-nanomolar/tens-of-nanomolar free-sugar pool; 5–20 nM is an exploratory scenario bracket, not a glucose-specific measured interval.
 - ATP: 3.5 mM nominal, 2.4–3.5 mM active-state comparator range; amount derived from the estimated intracellular volume.
 - Membrane: 16.8 million coarse lipid equivalents; 67% PG headgroup comparator with the remainder retained as an unresolved other-lipid aggregate.
-- PG: 31.9 nm whole-wall comparator thickness at pH 7, with its preparation/chemotype limits; 37.5% cross-link index comparator; 32.8 fg nominal model-derived PG mass estimate.
+- PG: 31.9 nm whole-wall comparator thickness at pH 7, with its preparation/chemotype limits; 37.5% cross-link index comparator; 32.8 fg nominal model-derived PG mass estimate using the 8.2% amino-sugar comparator and an approximate 2× mDAP pentapeptide mass conversion.
 - MReB: approximately 716 single-protofilament contour-equivalent scaffold monomers derived from native E. coli polymer count/length and axial spacing, not the heterologous 50% polymerization result.
 - PG carrier: 150,000-equivalent whole-cell comparator as a low-confidence first-run hypothesis, with an explicit T0 available/engaged/recovery partition.
 - Wet PG mechanics: 3 MPa nominal tensile strength and 10 MPa nominal modulus, with cross-study sensitivity brackets and strong transfer limitations.
