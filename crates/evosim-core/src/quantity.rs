@@ -100,7 +100,7 @@ define_si_quantity!(AmountOfSubstanceMol, "mol");
 define_si_quantity!(ConcentrationMolPerCubicMetre, "mol/m^3");
 define_si_quantity!(MassKg, "kg");
 define_si_quantity!(TimeSeconds, "s");
-/// Specific molar transport rate per unit dry cell mass.
+// Specific molar transport rate per unit dry cell mass.
 define_si_quantity!(MolarRatePerKilogramSecond, "mol/(s*kg)");
 define_si_quantity!(EnergyJoule, "J");
 define_si_quantity!(AreaSquareMetre, "m^2");
