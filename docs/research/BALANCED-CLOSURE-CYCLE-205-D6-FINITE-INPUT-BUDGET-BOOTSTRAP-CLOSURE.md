@@ -121,3 +121,12 @@ The existing aspartate field remains unchanged and D4 remains disabled. No new e
 The earlier checkpoint's statement that no numerical glucose source was selected is superseded for the first M1 test candidate: a provisional 10 nM D-glucose field is now materialized as finite stock in all 721 patches, exact-version checked and rendered from Rust state. A provisional Glf-comparator passive-facilitated D1 rate law is implemented, but the scheduler still does not map ticks to physical duration and the production D1 capability instance remains open.
 
 This does not close the D6 bootstrap budget. The D6 pathway still requires explicit finite source quantities and executable routes for L-aspartate uptake, glutamate, pyruvate, succinyl-CoA, NADP+/NADPH and required cofactors, plus a closed ATP budget. The environmental glucose field is only a finite source; it is not intracellular stock, a D1 uptake event or a D6 precursor supply. No D6 production run or M1 viability is claimed.
+
+
+## 2026-12-12 D6 route composition update
+
+The canonical M1 profile now combines the Glm/mDAP precursor route with the four-step oxidative PPP NADPH route (16 transformations, 15 catalytic capability definitions, 18 material handoffs). ZWF and GND NADPH outputs are connected to Asd and DapB; GlmS L-glutamate is connected to DapC. The oxPPP enzyme steps have explicit FM10 capability definitions.
+
+This closes route identity only. Finite F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA, NADP+ and Mg2+/PLP/Zn2+ cofactor pools remain unresolved. GlmU UTP supply/salvage and downstream PG assembly/carrier cycling remain open. The route is not yet executable as a production D6 flux.
+
+The prior possible ATP double-debit concern is superseded by the runtime regression test confirming one authoritative ATP reserve debit and one ADP credit for ATP material stoichiometry plus its matching per-extent ATP effect.
