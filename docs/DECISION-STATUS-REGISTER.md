@@ -2241,7 +2241,7 @@ The following distinctions are ESTABLISHED:
 
 This decision does not approve numerical bounds, distributions, a founder inventory, or universal biological optima. It does not override the existing environmental-configuration policy of universal physical validity only, nor does it authorize preferred biological operating ranges as hard environmental validation constraints.
 
-The detailed contract, safeguards and staged implementation requirements are in [Biological Parameter Ranges, Viability and Environmental Fit](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). The authoritative tldraw board crosswalk remains to be synchronized; this repository record must not be represented as a completed board update.
+The detailed contract, safeguards and staged implementation requirements are in [Biological Parameter Ranges, Viability and Environmental Fit](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). The authoritative tldraw card `shape:evo-bio-002-parameter-ranges` is synchronized with the approved principle and the 2026-12-12 implementation status.
 
 
 ## 2026-12-12 — Provisional M1 Founder first-run configuration (EVO-M1-START-001)
