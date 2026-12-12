@@ -656,12 +656,6 @@ impl MaterialQuantityParameterRange {
                 value: expected_unit.to_owned(),
             });
         }
-        if interval.maximum().basis() != interval.minimum().basis() {
-            return Err(ConfigurationError::UnitValueMismatch {
-                declared: expected_unit.to_owned(),
-                value: "incompatible interval basis".to_owned(),
-            });
-        }
         evidence.validate()?;
         Ok(Self { id, interval, provenance, evidence, required })
     }
@@ -696,9 +690,6 @@ impl MaterialQuantityParameterRange {
 
     pub fn validate_for_run(&self) -> Result<(), ConfigurationError> {
         self.evidence.validate()?;
-        if self.required && self.provenance.profile_scope().as_str().trim().is_empty() {
-            return Err(ConfigurationError::ProfileScopeMismatch);
-        }
         Ok(())
     }
 }
@@ -1213,6 +1204,7 @@ pub enum ConfigurationError {
     EmptyUnit,
     EmptySource,
     EmptyRationale,
+    IncompleteParameterEvidence,
     UnitValueMismatch {
         declared: String,
         value: String,
