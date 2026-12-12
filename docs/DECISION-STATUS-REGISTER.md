@@ -2296,3 +2296,6 @@ The canonical M1 profile factory now includes the 12-step Glm/mDAP PG-precursor 
 This is identity/capability closure, not D6 runtime execution. Finite F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA and NADP+ source pools remain unassigned; Mg2+, PLP and Zn2+ cofactor quantities and enzyme abundance remain open. GlmU UTP supply/salvage and downstream PG assembly/carrier lifecycle are not closed. The 10 nM glucose/D1 uptake rate may limit NADPH supply severely.
 
 The earlier possible ATP double-debit concern is superseded: the existing runtime regression test confirms ATP material stoichiometry and the matching per-extent ATP effect debit the authoritative reserve once and credit ADP once. This is software accounting evidence only.
+
+
+Exact code-head CI run #48986921512 on 4063fc421bf1d9851c977dfec2a5fe581d1db495 passed formatting, Clippy with warnings denied, 655 workspace tests, GUI build and browser smoke (721 authoritative patches, tick 0→1, Founder count zero). This verifies software contracts only; it does not establish production D6 flux or M1 viability.
