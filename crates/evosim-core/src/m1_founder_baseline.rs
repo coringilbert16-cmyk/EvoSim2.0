@@ -12,7 +12,7 @@ use crate::{
     identity::{ProfileId, StructureId},
     organism::{
         OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
-        PeptidoglycanCarrierContents, PeptidoglycanCarrierPool, StructureArchitecture, StructureComposition,
+        PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
         StructureKind, StructureRegionMaterialAllocation, StructureState,
         StructureStateError, StructureSurfaceRegionState, StructuralFunction,
         StructuralIntegrity,
