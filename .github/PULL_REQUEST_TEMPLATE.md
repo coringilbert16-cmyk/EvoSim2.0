@@ -4,6 +4,8 @@
 
 ## Scientific and architectural traceability
 
+For purely administrative, repository-maintenance or documentation-navigation changes, write `N/A — <reason>` for fields that do not apply. Do not invent scientific decision IDs or board cards. For scientific or implementation changes, complete every applicable field.
+
 - **Decision ID(s):**
 - **Board page and exact card/shape ID:**
 - **Decision status:** ESTABLISHED / PROVISIONAL / UNDECIDED / SUPERSEDED
