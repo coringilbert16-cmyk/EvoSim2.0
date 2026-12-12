@@ -411,8 +411,8 @@ fn validate_m1_founder_structural_parameter_ranges(
 mod tests {
     use super::*;
     use crate::{
-        configuration::{ParameterEvidence, ParameterProvenance},
-        identity::{CatalogVersionId, MaterialDefinitionId, ParameterId},
+        configuration::ParameterProvenance,
+        identity::{CatalogVersionId, MaterialDefinitionId},
         material::MaterialInventoryEntry,
         m1_founder_baseline::{
             build_m1_founder_structures_with_t0_inputs,
@@ -424,7 +424,7 @@ mod tests {
             InternalResourceType, OrganismResourceState, ResourcePoolContents,
             ResourcePoolState,
         },
-        quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval},
+        quantity::{AmountOfSubstanceMol, MaterialQuantity},
     };
 
     fn empty_material_state() -> OrganismMaterialState {
