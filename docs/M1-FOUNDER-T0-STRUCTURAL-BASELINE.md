@@ -1,14 +1,14 @@
 # M1 Founder T0 Structural Baseline (provisional)
 
-Status: architecture and geometry are retained. A user-approved provisional first-run parameter set now supplies evidence-bounded candidate values for membrane, PG, MReB, carrier and ATP (see the linked provisional configuration). These values are not yet bound into the strict production initializer and do not constitute a published Founder or M1 demonstration.
+Status: architecture and geometry are retained. Evidence-backed provisional values for membrane, PG and carrier now have a typed T0 builder and profile-scoped parameter ranges validated by the strict Founder initializer. ATP remains a separate caller-supplied reserve. MReB scaffold composition and organization remain unresolved; the exploratory 716-equivalent cross-study estimate is not an admissible T0 value. These inputs do not yet produce a published Founder or M1 demonstration.
 
 ## Provisional first-run values — 2026-12-12
 
 The earlier unresolved-only baseline is superseded for the purpose of preparing one experimental T0 candidate by [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md). That configuration records evidence, transfer limitations and uncertainty for each provisional value. It does not establish universal ranges or claim that the candidate is biologically calibrated.
 
-Key provisional values include a 16.8-million coarse-grained membrane lipid count with a PG-dominant headgroup estimate; 32.8 fg model-derived PG mass; 31.9 nm whole-wall comparator thickness; approximately 716 MReB scaffold contour-equivalent monomers derived from native E. coli filament observations; a 150,000-equivalent UndP/UndPP carrier pool; and an ATP reserve derived from 3.5 mM intracellular ATP and estimated intracellular volume. The MReB 50% heterologous polymerization figure is explicitly excluded.
+Key provisional values include a 16.8-million coarse-grained membrane lipid count (11,256,000 PG-family plus 5,544,000 other-family equivalents); 32.8 fg model-derived PG mass; 31.9 nm whole-wall comparator thickness; a 150,000-equivalent UndP/UndPP carrier pool; and an ATP reserve derived from 3.5 mM intracellular ATP and estimated intracellular volume. The 716 MReB scaffold-equivalent figure is exploratory only and is not wired into T0; the MReB 50% heterologous polymerization figure is explicitly excluded.
 
-These values must be materialized through existing profile-owned inputs and validated against ownership, regional partition, quantity basis and bootstrap constraints before strict Founder initialization. The original evidence boundaries remain in force: no geometry-derived repair deficit, no invented lipid species, and no claim that a comparator is an M1 measurement.
+The membrane, PG and carrier values are now materialized through the provisional typed builder and validated against exact catalog identities/versions, profile-scoped parameter ranges, regional partition and quantity basis during strict Founder initialization. The MReB composition, ATP reserve, acquired stock, genome, machinery and bootstrap constraints still require caller-supplied resolved values. The original evidence boundaries remain in force: no geometry-derived repair deficit, no invented lipid species, and no claim that a comparator is an M1 measurement.
 
 ## Scope
 
@@ -87,11 +87,11 @@ The scaffold-incorporated fraction remains unresolved. The non-scaffold fraction
 
 ## Reusable peptidoglycan carrier pool
 
-Undecaprenyl phosphate/pyrophosphate (UndP/UndPP) is the relevant C55 carrier family for PG precursor transport and assembly. The original structural baseline left the carrier amount unresolved. Under the user-approved 2026-12-12 estimate-and-test approach, the first-run candidate now uses 150,000 equivalents as a low-confidence whole-cell comparator hypothesis (see the provisional configuration). This is not a universal or permanent M1 default and is not yet wired into production T0 inputs.
+Undecaprenyl phosphate/pyrophosphate (UndP/UndPP) is the relevant C55 carrier family for PG precursor transport and assembly. The original structural baseline left the carrier amount unresolved. Under the user-approved 2026-12-12 estimate-and-test approach, the first-run candidate now uses 150,000 equivalents as a low-confidence whole-cell comparator hypothesis (see the provisional configuration). This is not a universal or permanent M1 default. It is now wired only as an explicit provisional caller-supplied T0 candidate, with the low-confidence evidence label retained.
 
 The M1 structural/readiness contract requires a positive carrier pool before a publishable founder can be initialized, but BCC98 leaves its quantitative amount unresolved. The coarse-grained catalog token `material:cg-undecaprenyl-carrier` is an identity candidate, not an inventory.
 
-**Implementation state:** the architecture-only builder still leaves `PeptidoglycanCarrierContents::Unresolved`. The strict initializer must receive an explicit caller-supplied carrier state and its provenance; it must not manufacture the 150,000-equivalent candidate as a hidden default. The provisional configuration selects 150,000 total equivalents with an explicit T0 partition only for the first experimental candidate.
+**Implementation state:** the architecture-only builder still leaves `PeptidoglycanCarrierContents::Unresolved`. The strict initializer must receive an explicit caller-supplied carrier state and its provenance; it must not manufacture the 150,000-equivalent candidate as a hidden default. The provisional structural builder selects 150,000 total equivalents with an explicit T0 partition only for the first experimental candidate. The architecture-only builder remains unresolved and never supplies this value as a hidden default.
 
 ## Initial structural state summary
 
@@ -159,7 +159,7 @@ This correction does not resolve the membrane-family ratio, PG carrier applicabi
 
 ## 2026-12-12 implementation alignment
 
-The structural baseline code no longer seeds PE/PG/CL counts, a geometry-scaled PG repeat-unit count, an MReB scaffold count, or a fixed 150,000-equivalent PG carrier pool. The strict builder now requires caller-supplied positive structure compositions, a conservative PG regional partition and a positive finite carrier pool. The architecture-only builder preserves the three structures with unresolved compositions. These changes align the implementation with BCC98, BCC203, BCC206–207 and the 7.11B.3N board decision; they do not select new biological quantities.
+The architecture-only structural baseline does not seed PE/PG/CL counts, a geometry-scaled PG repeat-unit count, an MReB scaffold count or a fixed carrier pool. The separate provisional T0 builder now accepts the user-approved first-run estimates for membrane family counts, PG mass and carrier pool, with matching parameter ranges and exact catalog checks. It still requires caller-supplied MReB composition and does not infer a scaffold amount. The architecture-only path remains unresolved and supplies no hidden defaults.
 
 ## 2026-12-12 provisional structural T0 integration
 
