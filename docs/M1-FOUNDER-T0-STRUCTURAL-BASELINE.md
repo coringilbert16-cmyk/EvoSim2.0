@@ -160,3 +160,13 @@ This correction does not resolve the membrane-family ratio, PG carrier applicabi
 ## 2026-12-12 implementation alignment
 
 The structural baseline code no longer seeds PE/PG/CL counts, a geometry-scaled PG repeat-unit count, an MReB scaffold count, or a fixed 150,000-equivalent PG carrier pool. The strict builder now requires caller-supplied positive structure compositions, a conservative PG regional partition and a positive finite carrier pool. The architecture-only builder preserves the three structures with unresolved compositions. These changes align the implementation with BCC98, BCC203, BCC206–207 and the 7.11B.3N board decision; they do not select new biological quantities.
+
+## 2026-12-12 provisional structural T0 integration
+
+The canonical material catalog now includes an explicit coarse-grained `material:cg-other-membrane-lipid-family` identity. The provisional builder assigns the 16.8-million membrane-lipid point as 11,256,000 PG-family equivalents plus 5,544,000 other-family equivalents; it does not invent a PE/cardiolipin split.
+
+The same builder creates the 32.8 fg nominal PG mass entry, allocates that exact parent quantity to the current `surface:whole` PG region, and partitions the 150,000-equivalent carrier pool as 150,000 available, zero engaged and zero recovery/recycling. The associated parameter-range builder supplies evidence-bearing ranges for both membrane families and PG mass, plus a 150,000 point candidate for the carrier (explicitly low confidence).
+
+The strict Founder initializer now checks that each actual structural inventory entry and the carrier total is covered by exactly one required range scoped to the selected profile and exact material ID/version. It checks quantity basis and interval membership. The range records remain accessible on the initialization result.
+
+**MReB remains unresolved.** The helper requires caller-supplied MReB composition and does not use the exploratory 716-equivalent cross-study calculation. The approved MReB reference still lacks a condition-matched scaffold fraction/organization, so the strict initializer correctly remains blocked until that evidence gate is resolved. These changes make the assignable structural quantities executable inputs; they do not claim a complete Founder or M1 pass.
