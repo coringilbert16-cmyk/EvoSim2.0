@@ -743,9 +743,10 @@ mod tests {
         assert_eq!(profile.required_transformation_dependencies().len(), 3);
         assert_eq!(profile.catalytic_capabilities().len(), 4);
         assert_eq!(profile.required_capabilities().len(), 4);
-        assert!(profile.required_machinery_classes().contains(
-            &FunctionalMachineryClass::Fm10NucleotideCofactorSupply
-        ));
+        assert_eq!(
+            profile.required_machinery_classes(),
+            &[FunctionalMachineryClass::Fm10NucleotideCofactorSupply]
+        );
     }
 
     #[test]
