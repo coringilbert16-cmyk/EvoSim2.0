@@ -2312,3 +2312,12 @@ The actual membrane-protein material/quantity, D1 capability instance/expression
 
 
 Exact-head CI run #48987430529 on a614d6953f1d9410865a99796dea30e1549e7952 passed formatting, Clippy with warnings denied, 658 workspace tests, GUI production build and browser smoke. The renderer still shows 721 authoritative patches and zero Founder organisms. This verifies software contracts, not production D1/D6 operation or M1 viability.
+
+
+## 2026-12-12 MReB provisional T0 assignment
+
+The first-run MReB-like scaffold now has a concrete evidence-bounded T0 candidate: 1,432 monomer-equivalents, with a profile-scoped range of 938–1,974. The value derives from 7.3 detected native E. coli polymers per cell × 500 nm mean contour length ÷ 5.1 nm axial spacing × two antiparallel strands; the sensitivity range propagates the 328–690 nm mutant-length bracket. The earlier 716 value counted one strand only and is superseded.
+
+The provisional structural-energy bundle creates the exact material identity/version entry and matching range, which the strict initializer validates. The separate 17,000-molecule total-cellular comparator is not seeded; no soluble MReB pool is initialized, avoiding a second owner. E. coli K-12 MReB is used only as a single-protein mechanism comparator for synthetic M1.
+
+This assigns a starting scaffold quantity, not filament organization or mechanical resistance. Bundle multiplicity, segment locations, pitch, cross-section, membrane attachment and load share remain unresolved. Do not derive strength from count alone.
