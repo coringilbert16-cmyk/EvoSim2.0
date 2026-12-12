@@ -141,3 +141,30 @@ This decision does not:
 - [Step 0.1 Configuration Implementation](STEP-0.1-CONFIGURATION-IMPLEMENTATION.md)
 - [Step 0.1 Quantity and Material Contracts](STEP-0.1-QUANTITY-MATERIAL-IMPLEMENTATION.md)
 - [Development Roadmap](DEVELOPMENT-ROADMAP.md)
+
+## First implementation slice — material-valued parameter ranges
+
+The first code increment reuses the existing `MaterialQuantityInterval` and adds `MaterialQuantityParameterRange` in `configuration.rs`. This is intentionally limited to biological parameters whose values are absolute material quantities (amount, mass or count).
+
+Each range retains:
+- a stable `ParameterId`;
+- typed minimum and maximum bounds through `MaterialQuantityInterval`;
+- canonical unit/basis checked against the interval;
+- the existing `ParameterProvenance`, including profile scope, source and rationale;
+- a distinct `ParameterEvidence` classification: direct measurement, literature comparator, model-derived or provisional estimate;
+- a required/optional marker.
+
+Evidence fields must be nonblank. In particular, provisional estimates require both a rationale and an uncertainty statement. A range can check whether a concrete material quantity lies within its bounds; this is only a configuration-bound check, not a functional viability test.
+
+A vector of these ranges participates in the existing `RunParameterSet` profile-scope and duplicate-ID validation. The type does not sample a value, infer a probability distribution, or silently turn a range into a concrete founder inventory.
+
+### Deliberate limits of this slice
+
+This is not yet the complete M1 parameter-space model:
+- it does not yet attach a selected realized value to a range as persistent founder metadata;
+- it does not yet express cross-parameter joint constraints;
+- it does not define intervals for non-material domains such as geometric dimensions or dimensionless composition fractions;
+- it does not decide which M1 quantities have defensible numerical endpoints;
+- it does not make any existing unresolved T0 quantity resolved.
+
+The next increment should define typed joint-constraint records for the actual M1 dependencies, reusing existing exact-sum, regional-allocation, geometry, capacity and energy validation wherever those contracts already exist. Only after that should founder initialization consume a selected point while preserving its range references.
