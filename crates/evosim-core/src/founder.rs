@@ -1,10 +1,10 @@
 //! Founder seed envelopes and non-publishing initialization assessment.
 //!
 //! This module composes the available aggregate founder-state domains and
-//! validates identity/spatial staging, but deliberately stops before
-//! publication. Acquired-material provenance, profile-requiredness and
-//! bootstrap feasibility remain unresolved; local state completeness is not
-//! proof of a viable or publishable M1 founder.
+//! validates identity/spatial staging before publication. The integrated
+//! assessment resolves profile and source-evidence gates only from explicit
+//! exact-version checks; the baseline-only assessment intentionally leaves
+//! those gates unresolved.
 
 use std::collections::{HashMap, HashSet};
 
@@ -2036,10 +2036,11 @@ fn validate_profile_target_demand_material_references(
     Ok(())
 }
 
-/// Integrated pre-publication assessment that evaluates the M1 baseline and
-/// exact run-pinned genome/profile/capability compatibility for the same
-/// founder batch. This closes a validation-integration gap without claiming
-/// that unresolved bootstrap feasibility or source evidence is satisfied.
+/// Integrated pre-publication assessment that evaluates the M1 baseline,
+/// exact run-pinned genome/profile/capability compatibility, and explicit
+/// material-source evidence for the same founder batch. Provisional source
+/// estimates may satisfy the evidence gate when their rationale and
+/// uncertainty are recorded; this assessment still does not publish founders.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IntegratedFounderBatchAssessment {
     baseline: FounderBatchAssessment,
@@ -2108,8 +2109,9 @@ pub fn assess_founder_batch_integrated(
         }
     }).collect();
 
-    // Resolve the bootstrap/profile gate only from the actual integrated checks.
-    // Source provenance remains a separate blocker until its evidence is supplied.
+    // Resolve each gate only from its own evidence: exact profile validation
+    // for bootstrap compatibility, and complete source records plus that same
+    // validation for source/profile compatibility.
     for ((report, profile_result), seed) in baseline.reports.iter_mut()
         .zip(&profile_results)
         .zip(seeds)
@@ -2122,8 +2124,7 @@ pub fn assess_founder_batch_integrated(
 }
 
 /// A successful exact-version profile check establishes requiredness and
-/// bootstrap compatibility for this seed. It does not establish scientific
-/// source provenance, which remains independently assessed.
+/// bootstrap compatibility for this seed.
 fn resolve_profile_bootstrap_gate(
     report: &mut FounderReadinessReport,
     profile_result: &Result<(), crate::founder_profile::FounderProfileError>,
