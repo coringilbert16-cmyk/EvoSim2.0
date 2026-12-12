@@ -2563,3 +2563,24 @@ See [M1 project-intent cross-artifact audit](research/M1-PROJECT-INTENT-CROSS-AR
 **Checklist effect:** no task is marked complete, reopened or scientifically reapproved by this audit. The next work is to resolve the MReB inventory conflict, review membrane composition applicability, preserve and close the approved D1 passive route, then continue production founder closure. Do not create a PTS implementation.
 
 **Board synchronization:** the authoritative tldraw board was located but the editor did not connect for read-back. No board edits were made. This roadmap addendum and repository audit are not declared board-synchronized; the live board must be read before the cross-artifact synchronization gate can close.
+
+
+## 2026-12-12 — Provisional Founder starting configuration
+
+The user approved an evidence-based estimate-and-test approach. The first provisional T0 candidate is recorded in [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md), with sources, assumptions, confidence and sensitivity values. This is a completed documentation/configuration-selection step only; it does not mean the values are wired into the production initializer or that M1 is demonstrated.
+
+**Newly assigned provisional values:** freshwater glucose field (10 nM nominal); ATP reserve (3.5 mM nominal and derived finite amount); membrane lipid count/headgroup split; PG whole-wall comparator thickness, cross-link index and mass estimate; MReB scaffold contour-equivalent estimate from native E. coli polymer imaging; finite UndP/UndPP carrier hypothesis; and wet PG mechanical comparator properties. The unsupported heterologous 50% MReB polymerization fraction is excluded.
+
+**Next implementation tasks, in dependency order:**
+- [ ] Bind the selected values and provenance to existing profile-owned M1 T0 inputs; add the coarse-grained other-lipid family identity without inventing acyl-chain species.
+- [ ] Derive and validate the exact PG regional partition from the existing body-geometry regions; preserve exact parent/region conservation.
+- [ ] Close the approved passive D1 realizer at the selected freshwater glucose level. Do not substitute PTS, proton symport or ATP-driven uptake.
+- [ ] Complete the finite D6 precursor/cofactor budget and compatible source path; reuse existing material and reaction machinery.
+- [ ] Supply the missing production capability definitions/instances, genome/R10 carrier and finite acquired stock.
+- [ ] Complete D3 product disposition and D7 PG assembly/turnover.
+- [ ] Calibrate and execute the existing transverse-bending damage model, then demonstrate finite D6/D7/D8 PG repair.
+- [ ] Initialize and publish one Founder into the existing 721-patch world; execute biology and render the actual Founder, structures, material state, damage and repair from authoritative Rust state.
+
+The browser/WASM environment bridge is already implemented and automated-browser-tested; the current page truthfully displays the 721-patch world and zero organisms. The remaining renderer work is Founder publication and visible organism/structure projection, not building the environment bridge again.
+
+M1 remains **NOT DEMONSTRATED**. The provisional values are hypotheses to test, not evidence of viability.
