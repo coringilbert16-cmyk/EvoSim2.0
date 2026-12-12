@@ -1,0 +1,123 @@
+# Repository Reorganization — Baseline Audit
+
+**Audit date:** 2026-12-12  
+**Audit branch:** `chore/repository-reorganization`  
+**Audit base:** `implementation/step-0-foundation` at `5398159f11e2c198c0e0fb16c0b447ce9e997282`  
+**Scope:** Repository organization, documentation navigation, Git branch/PR hygiene, and development workflow only.
+
+## Scope boundary
+
+This audit and its follow-up work are limited to repository organization. No M1 or founder implementation, scientific decisions, biological requirements, renderer behavior, or milestone acceptance work is authorized by this branch. Existing M1/founder code, research, branches, and PR #119 are preserved and left untouched.
+
+## 1. Baseline snapshot
+
+| Item | Observed state |
+|---|---|
+| Default branch | `main` |
+| Active implementation branch | `implementation/step-0-foundation` |
+| Active implementation head | `5398159f11e2c198c0e0fb16c0b447ce9e997282` |
+| Active branch CI | Latest observed run completed successfully |
+| Tracked paths on active branch | 327 |
+| Paths under `docs/` | 225 |
+| Branches before this audit branch was created | 104 |
+| Open pull requests | 1 (PR #119, draft) |
+| Existing cleanup documentation | `docs/REPOSITORY-CLEANUP.md` |
+| Existing cleanup branch | `cleanup/repository-simplification` |
+
+The active branch's latest observed CI run is [48969663606](https://github.com/coringilbert16-cmyk/EvoSim2.0/actions/runs/48969663606), which completed successfully. This is a baseline observation, not a new test run performed by this reorganization branch.
+
+## 2. Git branch inventory
+
+The 104 pre-audit branches are heavily accumulated around completed or historical work. Prefix counts:
+
+| Prefix | Count |
+|---|---:|
+| `m1/` | 51 |
+| `implementation/` | 27 |
+| `feature/` | 13 |
+| `audit/` | 2 |
+| `cleanup/` | 2 |
+| `research/` | 2 |
+| Other named prefixes | 6 |
+| Unprefixed (`main`) | 1 |
+| **Total** | **104** |
+
+This inventory is classification evidence only. A branch name, age, or apparent similarity does not prove that its unique commits are merged or disposable. No branch is deleted, rewritten, or merged by this audit.
+
+The existing `cleanup/repository-simplification` branch and `docs/REPOSITORY-CLEANUP.md` record are important prior work. Any new cleanup must build on that history rather than repeat or overwrite it.
+
+## 3. Default branch and active branch relationship
+
+The repository's default branch is `main`. The active implementation branch is substantially divergent from it:
+
+- Compare status: `diverged`.
+- Active implementation branch: 3,369 commits ahead of `main`.
+- Active implementation branch: 44 commits behind `main`.
+- The active branch tree contains 327 paths; the `main` tree contains 26 paths.
+
+**Disposition:** Do not merge the active implementation branch into `main`, retarget large pull requests, or change the default branch as part of structural cleanup. First establish an explicit integration/release strategy and understand the 44 commits on `main` that are not in the active branch. No branch topology changes are included in this audit.
+
+## 4. Open pull request inventory
+
+Only PR #119 is currently open:
+
+- Title: Add founder T0 structural baseline and authoritative renderer projection.
+- State: open draft.
+- Head: `implementation/step-0-foundation` at the audit base commit.
+- Base: `main`.
+- Changed files: 308.
+- Additions/deletions: 97,142 / 54.
+- GitHub reports the PR as not currently mergeable.
+
+PR #119 is outside this reorganization's scope. It is not modified, reviewed, retargeted, merged, closed, or otherwise acted on here. Its size and base-branch divergence are recorded only as repository integration risks that need a separately authorized decision.
+
+## 5. Current repository structure
+
+The active branch already has the principal software areas:
+
+- `crates/` — Rust simulation engine.
+- `web/` — interactive GUI.
+- `analysis/` — scientific analysis tools.
+- `control-center/` — desktop/local workflow application.
+- `docs/` — project specifications, records, research and guides.
+- `.github/`, `.githooks/`, and `scripts/` — automation and developer workflow.
+
+The repository therefore does not need a wholesale directory redesign. The clearest current imbalance is documentation density and navigation: 225 of 327 tracked paths are under `docs/`, while the code and application areas already have recognizable boundaries.
+
+## 6. Existing documentation and cleanup assets
+
+The repository already contains:
+- `docs/README.md` — documentation authority map and navigation.
+- `docs/DEVELOPMENT-ROADMAP.md` — implementation roadmap and checklist.
+- `docs/DECISION-STATUS-REGISTER.md` — decision status index.
+- `docs/TRACEABILITY-AND-SYNCHRONIZATION.md` — cross-artifact protocol.
+- `docs/research/README.md` — research archive index.
+- `docs/REPOSITORY-CLEANUP.md` — earlier cleanup record.
+
+These should be reused. Do not create competing status registers, roadmaps, or duplicate research indexes.
+
+## 7. Initial reorganization findings
+
+1. **Do not rebuild the directory structure.** Preserve the existing Rust, web, analysis, and desktop application boundaries.
+2. **Treat documentation navigation as the first structural target.** Review existing indexes and cleanup history before moving files.
+3. **Treat Git branch retirement as a separate evidence-based pass.** Each candidate needs ancestry/merge and unique-commit checks.
+4. **Keep `main` and the active implementation branch distinct until their divergence is understood.**
+5. **Do not use PR #119 as a repository-cleanup vehicle.** Its scope is separate and explicitly excluded.
+6. **Keep this reorganization on its own branch.** Do not commit cleanup changes onto the active implementation branch.
+
+## 8. Work not performed
+
+- No M1/founder code or documentation was edited.
+- No scientific or implementation decision was changed.
+- No existing branch was merged, deleted, or force-updated.
+- No pull request was modified.
+- No application or renderer files were moved.
+- No production code was changed.
+
+## 9. Next repository-only audit tasks
+
+1. Inspect the existing cleanup branch and compare it with its recorded cleanup commits.
+2. Inventory documentation by purpose and identify duplicate navigation/status surfaces without changing scientific content.
+3. Complete branch ancestry and unique-commit classification, preserving all unique work.
+4. Inspect CI, pull-request templates, hooks, and repository settings for workflow consistency.
+5. Propose a minimal, staged cleanup plan before moving or deleting anything.
