@@ -133,3 +133,12 @@ The existing `cleanup/repository-simplification` branch is not a simple unmerged
 The current CI workflow covers Rust formatting, Clippy, workspace tests, GUI build and browser tests. The PR template already enforces scientific traceability and cross-artifact reconciliation. These are useful existing controls and should be retained rather than replaced.
 
 A future workflow-only review should check whether formatting is invoked in check-only mode, whether dependency installation is reproducible, and whether the PR template offers an appropriate explicit not-applicable path for purely administrative changes. No workflow or template changes are made in this baseline pass.
+
+## 12. Exact duplicate branch tips
+
+The full branch list contains 105 branches after creating this audit branch (104 pre-existing plus this branch), with 102 distinct head commit SHAs. Two groups of pre-existing branches point to exactly identical commits:
+
+- `audit/dec04-balanced-closure-sync` and `audit/m1-integrated-closure-2026-12-04` share one head SHA.
+- `m1/issue-88-compose-source-catalog`, `m1/issue-88-multi-material-fields`, and `m1/issue-88-source-class-metadata` share another head SHA.
+
+Identical tips prove the branch contents/history are identical at their current heads; they do not by themselves prove that deleting a branch is operationally safe. These names are recorded for later PR/reference checks. No branches were deleted.
