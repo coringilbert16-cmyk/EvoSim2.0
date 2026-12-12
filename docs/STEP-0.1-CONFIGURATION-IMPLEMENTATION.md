@@ -246,3 +246,10 @@ See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-
 `configuration.rs` now defines `MaterialQuantityParameterRange`, which reuses `MaterialQuantityInterval` and the existing profile-scoped `ParameterProvenance`. It records a stable parameter ID, typed material bounds, evidence class, and required/optional status. Evidence classes distinguish direct measurement, literature comparator, model-derived and provisional estimate; each evidence record is validated for nonblank supporting detail. A provisional estimate requires both rationale and uncertainty.
 
 A range supports checking whether a concrete material quantity lies within its bounds and participates in the existing `RunParameterSet` profile/duplicate-ID checks. This does not sample, assign a distribution, prove viability, or yet retain a realized founder value as persistent metadata. Cross-parameter constraints and non-material parameter intervals remain subsequent work. See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md).
+
+
+## EVO-BIO-002 follow-up — material range contract coverage
+
+The integration test file tests/material_parameter_range_contract.rs adds focused coverage for the specialized material-range set: duplicate parameter IDs, mixed profile scopes, empty sets, incompatible realized-value bases, and validation of member evidence. These tests are authored but have not yet been executed on the current PR head.
+
+The active M1 structural layer already owns relevant coupled checks. In particular, PG regional allocations are validated as an exact partition of parent PG composition, and the PG carrier's total is derived from its separately owned available, engaged and recovery/recycling quantities. The range abstraction should reference and reuse these validators rather than duplicate their accounting rules. It does not yet perform a complete cross-domain parameter-space validation.
