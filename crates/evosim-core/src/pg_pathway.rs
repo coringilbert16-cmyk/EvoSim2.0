@@ -63,22 +63,6 @@ fn output(id: &str, material: &str, kind: TransformationOutputKind) -> Transform
     ).expect("static pathway output")
 }
 
-fn definition(
-    profile: &ProfileId,
-    id: &str,
-    purpose: &str,
-    inputs: Vec<TransformationInputPort>,
-    outputs: Vec<TransformationOutputPort>,
-) -> TransformationDefinition {
-    TransformationDefinition::new(
-        TransformationDefinitionId::new(id).expect("static transformation ID"),
-        1, profile.clone(), TransformationFunctionalCategory::Synthesis, purpose,
-        inputs, outputs, Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
-        TransformationAccountingRule::ConstituentBalancedConversion,
-        TransformationAtpSpecification::Neutral,
-    ).expect("static pathway definition")
-}
-
 fn definition_with_capabilities(
     profile: &ProfileId,
     id: &str,
