@@ -114,3 +114,10 @@ The implementation baseline has advanced, but the finite budget remains intentio
 The existing aspartate field remains unchanged and D4 remains disabled. No new environmental field, intracellular pool, cofactor occupancy, production mechanical calibration or reaction yield is approved by this checkpoint.
 
 **M1 remains NOT DEMONSTRATED.**
+
+
+## 2026-12-12 implementation update
+
+The earlier checkpoint's statement that no numerical glucose source was selected is superseded for the first M1 test candidate: a provisional 10 nM D-glucose field is now materialized as finite stock in all 721 patches, exact-version checked and rendered from Rust state. A provisional Glf-comparator passive-facilitated D1 rate law is implemented, but the scheduler still does not map ticks to physical duration and the production D1 capability instance remains open.
+
+This does not close the D6 bootstrap budget. The D6 pathway still requires explicit finite source quantities and executable routes for L-aspartate uptake, glutamate, pyruvate, succinyl-CoA, NADP+/NADPH and required cofactors, plus a closed ATP budget. The environmental glucose field is only a finite source; it is not intracellular stock, a D1 uptake event or a D6 precursor supply. No D6 production run or M1 viability is claimed.
