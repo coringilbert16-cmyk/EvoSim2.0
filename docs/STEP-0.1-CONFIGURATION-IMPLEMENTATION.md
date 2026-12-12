@@ -220,3 +220,22 @@ Implemented in `crates/evosim-core/src/configuration.rs` on the active Step 0.1 
 
 
 CI retry note — run 47441377925 was retried using GitHub's failed-job rerun. The second attempt again reported both Rust engine and GUI jobs failed with empty step records and no retrievable logs. The result remains indeterminate, not a diagnosed compile/test failure and not a pass. The available container also has no Rust toolchain, so independent `cargo test`/format verification could not be run in this session.
+
+
+## EVO-BIO-002 — biological parameter ranges and emergent viability (2026-12-12)
+
+The approved biological parameter-range principle applies to profile-scoped organism configuration as well as environmental model parameters, while preserving their distinct validation policies. Reuse the existing parameter/provenance infrastructure and typed quantity intervals where appropriate; do not create a parallel range framework.
+
+A biological parameter interval must retain canonical unit/basis, profile/configuration scope, evidence class, source, assumptions and uncertainty. It must not imply a probability distribution. A realized value used by one founder/run must retain a reference to the range specification from which it was selected. Correlated parameters require joint constraints or explicit configuration validation; independent endpoint checks are insufficient where combinations can violate composition, geometry, material, energy or capacity constraints.
+
+Do not reinterpret the existing environmental-configuration approval: environmental fields continue to enforce universal physical validity only. Functional or preferred biological ranges must not be added as environmental hard constraints under this decision. Functional viability is established by executing the biological operations and observing sustained essential function.
+
+Implementation order:
+1. Audit the existing parameter definitions, parameter values, provenance and quantity intervals.
+2. Extend existing types only for missing interval/evidence/joint-constraint semantics.
+3. Define evidence-backed ranges where support exists; leave unsupported quantities unresolved.
+4. Validate coupled constraints that already have approved governing rules.
+5. Instantiate a concrete founder point without discarding the full range metadata.
+6. Add adversarial tests before adding any random sampling/distribution behavior.
+
+See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). This decision does not select numeric values, sampling distributions, or an evolution algorithm.
