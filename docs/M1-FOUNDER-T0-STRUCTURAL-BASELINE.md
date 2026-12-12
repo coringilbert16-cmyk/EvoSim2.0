@@ -1,10 +1,10 @@
 # M1 Founder T0 Structural Baseline (provisional)
 
-Status: approved working baseline for the first visible M1 founder; values are estimates/model abstractions, not claims of exact strain-specific composition.
+Status: provisional structural baseline. Capsule geometry and the PG repeat-unit estimate are explicit model inputs; membrane-family quantities remain provisional reference allocations; MReB-like architecture is declared but its scaffold composition is unresolved. This document does not establish a publishable or M1-ready founder.
 
 ## Scope
 
-This baseline applies to the already selected capsule geometry: total length 2.0 µm, diameter 0.8 µm. The environmental model is 20 °C, pH 7.2 and freshwater-like. The reference organism used for structural evidence is *Escherichia coli* K-12. Evidence from laboratory E. coli strains is therefore a reference, not direct measurement of an organism adapted to the simulated environment.
+This baseline applies to the already selected capsule geometry: total length 2.0 µm, diameter 0.8 µm. The environmental model is 20 °C, pH 7.2 and freshwater-like. The founder is a synthetic monoderm, lactic-acid-bacterium-like heterotroph, not a reconstruction of *E. coli* K-12. Evidence from other organisms is admitted only for narrowly scoped traits with explicit provenance and applicability limits; it does not select the whole organism.
 
 The baseline is deliberately coarse-grained. Membrane lipid-family counts are not exact molecular-species counts. PG repeat-unit equivalents do not resolve glycan strand lengths, peptide crosslink topology, stem variants or carrier lifecycle. MreB molecule count does not establish polymerized fraction, filament geometry or mechanical resistance.
 
@@ -62,17 +62,32 @@ The model material ID `material:cg-peptidoglycan-repeat-unit` represents one dis
 
 Independent literature reports about 2.7–3.5 million GlcNAc-MurNAc-pentapeptide monomers per E. coli cell and a roughly 2.5 nm peptidoglycan layer; other growth-condition measurements report 2.4–5.6 million units per cell. Those values corroborate the order of magnitude, but are not substituted directly for this geometry-scaled estimate.
 
-## MreB cortical assembly
+## MReB-like cortical architecture
 
-MreB reference protein identity remains the existing catalog entry: E. coli K-12 MreB, 347 amino acids, 36,958 Da.
+The coarse architecture is an approved, discontinuous, membrane-proximal MReB-like cortical filament/patch network. This is a structural-family declaration, not a resolved material inventory or a claim of a continuous load-bearing shell.
 
-Published abundance estimates vary by strain, growth rate and method:
-- approximately 8,000 molecules per cell in one synthetic-cell/MreB reference;
-- approximately 17,000 molecules per slowly growing E. coli cell and 40,000 in rapidly growing cells in quantitative immunoblotting.
+### Profile-scoped reference identity and total pool
 
-Use 8,000 molecules as the initial low-end model allocation for this smaller (0.871 µm³) founder. This is a conservative starting scenario, not a measured value for the simulated cell. The current engine's internal-assembly representation assigns these 8,000 MreB molecule-equivalents to the MreB-like cortical network as a simplifying T0 structural allocation. The literature does not establish that all cellular MreB is polymerized or incorporated into the scaffold. Consequently, this allocation must carry an explicit model-assumption label, and must not be treated as experimentally established scaffold mass or as a calibrated mechanical resistance.
+The current profile uses the *E. coli* K-12 MreB identity as a narrowly scoped molecular reference:
+- Material ID: `material:ecoli-k12-mreb-protein`
+- Material-definition version: `1`
+- Protein length: 347 amino acids
+- Molecular mass: 36,958 Da
 
-The model inventory ID remains `material:ecoli-k12-mreb-protein`; quantity basis is `Count(8000)`. A sensitivity study should compare at least 4,000, 8,000 and 17,000 molecules. Until filament organization and load sharing are evidenced, mechanical strength remains a separate unresolved parameter.
+BCC206 selects approximately 17,000 total cellular MreB molecules per cell as a slow-growth reference estimate (approximately 1.04 fg total cellular protein). This value belongs to the profile's evidence/reference record. It is **not** a finite T0 founder inventory and must not be assigned wholesale or partially to the scaffold.
+
+### Scaffold composition and organization
+
+The scaffold-incorporated fraction remains unresolved. The non-scaffold fraction is consequently unresolved as well. BCC207 also leaves metric filament organization unresolved: no founder filament count, segment locations, lengths, pitch, cross-section, spacing, coverage or load share has been selected.
+
+Therefore:
+- retain the MReB-like architecture declaration;
+- represent its structure composition as `StructureComposition::Unresolved`;
+- do not create a positive scaffold material entry or regional material allocation;
+- do not infer scaffold mass, geometry, section modulus, resistance or mechanical load share;
+- block any composition-dependent operation and founder structural-readiness gate until the required quantities and geometry are supported by evidence.
+
+The material catalog's MReB definition remains an identity reference only. Catalog membership does not create cellular inventory.
 
 ## Reusable peptidoglycan carrier pool
 
@@ -93,9 +108,9 @@ This pool closes the local positive-carrier requirement for founder construction
 | Cytoplasmic membrane | coarse-grained CL | 837,758 | lipid molecule-equivalents |
 | PG sacculus | coarse-grained PG repeat unit | 2,010,619 | disaccharide-peptide repeat-unit equivalents |
 | PG carrier | coarse-grained UndP/UndPP carrier | 150,000 | carrier molecule-equivalents; all available at T0 by initialization convention |
-| Internal assembly | E. coli K-12 MreB protein | 8,000 | protein molecules; model allocation |
+| Internal assembly | MReB-like cortical architecture | unresolved | no positive scaffold inventory or metric geometry admitted |
 
-All six entries are preassembled biological founder material at T0, not abiotic environmental stock. The counts are finite and separately owned by their structure. Do not duplicate them in acquired-material or resource-pool inventories.
+The five positive material entries above are provisional/preassembled structural allocations, not abiotic environmental stock. They are separately owned and must not be duplicated in acquired-material or resource-pool inventories. The MReB-like architecture is declared separately with unresolved composition; it is not a sixth positive material inventory.
 
 ## Strict founder initializer contract
 
@@ -110,7 +125,7 @@ The caller must supply:
 - a living biological condition;
 - complete founder material provenance.
 
-The initializer creates the baseline UndP/UndPP carrier pool from the evidence-bounded 150,000 molecule-equivalent estimate, starts it all in the available state at T0, and checks it against the exact pinned material catalog. It verifies the profile catalog revision, required M1 structure declarations, all 12 required M1 machinery classes and an exact execution-ready capability definition for each class, binds the genome to the exact profile version, attaches the approved capsule geometry, and runs the existing founder-profile validator.
+The initializer creates the baseline UndP/UndPP carrier pool from the provisional 150,000 molecule-equivalent estimate, starts it all in the available state at T0, and checks it against the exact pinned material catalog. It declares the MReB-like architecture with unresolved composition and does not create a scaffold inventory. It verifies the profile catalog revision, required M1 structure declarations, all 12 required M1 machinery classes and an exact execution-ready capability definition for each class, binds the genome to the exact profile version, attaches the approved capsule geometry, and runs the existing founder-profile validator.
 
 It refuses to initialize when ATP is zero, acquired stock is absent/non-positive, the genome is compromised, the condition is not Living, the carrier pool is unresolved/non-positive, catalog versions mismatch, required profile declarations are absent, provenance does not match actual owners, or profile validation fails.
 
@@ -121,7 +136,7 @@ This is a local seed-construction gate, not a declaration of M1 success. The exi
 1. Exact acyl-chain molecular species and per-species PE/PG/CL distributions at 20 °C.
 2. Exact molecular formula/mass of each coarse-grained family token.
 3. PG peptide-stem composition, crosslink distribution, glycan strand lengths and wall thickness.
-4. MreB polymerized fraction, filament number/length/pitch, membrane attachment and RodZ/Rod-complex coupling.
+4. MreB scaffold-incorporated fraction, non-scaffold remainder, filament number/length/pitch, segment locations, membrane attachment and RodZ/Rod-complex coupling.
 5. Mechanical failure strengths, bending section moduli and load-sharing calibration.
 6. Full PG biosynthesis/turnover carrier identities and finite precursor stocks.
 7. Founder ATP, NADPH and other bootstrap resources. This document does not create those inventories.
@@ -144,3 +159,10 @@ The founder may be rendered with these explicitly estimated finite structural qu
 The 8,000-molecule MReB cortical-assembly allocation described above is **superseded and must not be treated as an accepted positive scaffold inventory**. BCC206 approves approximately 17,000 total cellular E. coli K-12 MreB molecules as a profile-scoped reference, but explicitly leaves the scaffold-incorporated fraction unresolved. Total abundance cannot be assigned wholesale or partially to the scaffold without evidence.
 
 The current source builder still assigns 8,000 molecules to the internal assembly. That is a code/documentation conflict and must be reconciled before the founder can pass strict initialization. The coarse MreB-like architecture remains approved; its positive constituent inventory, filament geometry and mechanical resistance do not.
+
+
+## 2026-12-12 implementation correction — unresolved MReB T0 composition
+
+The code-level 8,000-molecule scaffold allocation is removed. The structural builder now retains the approved MReB-like architecture with `StructureComposition::Unresolved`; it does not seed 8,000 or 17,000 molecules, or any other positive scaffold quantity. The existing founder structural-readiness contract explicitly blocks an unresolved required internal-assembly composition, and regression coverage verifies that the resulting structure aggregate is not locally resolved.
+
+This correction does not resolve the membrane-family ratio, PG carrier applicability, or MReB filament geometry. It does not make the founder publishable or demonstrate M1.

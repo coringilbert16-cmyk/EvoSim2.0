@@ -33,16 +33,13 @@ pub const M1_FOUNDER_PG_REPEAT_UNIT_COUNT: u64 = 2_010_619;
 /// Approximate whole-cell UndP/UndPP carrier pool from E. coli literature.
 pub const M1_FOUNDER_PG_CARRIER_COUNT: u64 = 150_000;
 
-/// Low-end working allocation from published whole-cell MreB abundance
-/// estimates. The assumption that this full count belongs to the cortical
-/// assembly is provisional and is not a measured polymerized fraction.
-pub const M1_FOUNDER_MREB_MOLECULE_COUNT: u64 = 8_000;
 
 pub const M1_FOUNDER_MEMBRANE_PE_ID: &str = "material:cg-phosphatidylethanolamine";
 pub const M1_FOUNDER_MEMBRANE_PG_ID: &str = "material:cg-phosphatidylglycerol";
 pub const M1_FOUNDER_MEMBRANE_CL_ID: &str = "material:cg-cardiolipin";
 pub const M1_FOUNDER_PG_REPEAT_UNIT_ID: &str = "material:cg-peptidoglycan-repeat-unit";
 pub const M1_FOUNDER_PG_CARRIER_ID: &str = "material:cg-undecaprenyl-carrier";
+/// Profile-scoped reference identity only; not a T0 scaffold inventory.
 pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
 
 fn count_entry(id: &str, count: u64) -> Result<MaterialInventoryEntry, MaterialDefinitionError> {
@@ -157,7 +154,7 @@ fn build_m1_founder_structures_inner(
         StructureId::new("structure:mreb-cortical-assembly").expect("static structure ID"),
         StructureKind::InternalAssembly,
         1,
-        StructureComposition::Present(mreb_assembly_material_entries()?),
+        mreb_assembly_composition(),
         StructuralIntegrity::Intact,
         StructuralFunction::Functional,
     )?
@@ -227,14 +224,12 @@ pub fn peptidoglycan_material_entries(
     )?])
 }
 
-/// Finite MreB molecular count assigned to the initial cortical-assembly
-/// model. Its polymerized fraction and organization remain uncertain.
-pub fn mreb_assembly_material_entries(
-) -> Result<Vec<MaterialInventoryEntry>, MaterialDefinitionError> {
-    Ok(vec![count_entry(
-        M1_FOUNDER_MREB_ID,
-        M1_FOUNDER_MREB_MOLECULE_COUNT,
-    )?])
+/// The approved MReB-like architecture has no evidenced scaffold quantity or
+/// metric organization yet. The ~17,000 molecule reference is total cellular
+/// abundance, not scaffold stock. Composition-dependent operations and founder
+/// structural readiness must remain blocked.
+pub fn mreb_assembly_composition() -> StructureComposition {
+    StructureComposition::Unresolved
 }
 
 #[cfg(test)]
@@ -288,6 +283,11 @@ mod tests {
             PeptidoglycanCarrierContents::Present(pool)
                 if pool.total().unwrap() == MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT)
         ));
+        let OrganismStructureContents::Present(strict_records) = strict_structures.structures() else {
+            panic!("strict T0 structure records are present");
+        };
+        assert!(matches!(strict_records[2].composition(), StructureComposition::Unresolved));
+        assert!(!strict_structures.is_locally_resolved());
 
         let structures = build_m1_founder_structures(&materials).unwrap();
         let OrganismStructureContents::Present(structures) = structures.structures() else {
@@ -331,14 +331,12 @@ mod tests {
             peptidoglycan_material_entries().unwrap()[0].quantity(),
             MaterialQuantity::Count(2_010_619),
         );
-        assert_eq!(
-            mreb_assembly_material_entries().unwrap()[0].quantity(),
-            MaterialQuantity::Count(8_000),
-        );
+        assert!(matches!(mreb_assembly_composition(), StructureComposition::Unresolved));
         let all = membrane.into_iter()
             .chain(peptidoglycan_material_entries().unwrap())
-            .chain(mreb_assembly_material_entries().unwrap())
             .collect::<Vec<_>>();
+        assert_eq!(all.len(), 4);
+        assert!(!all.iter().any(|entry| entry.material_id().as_str() == M1_FOUNDER_MREB_ID));
         for (index, entry) in all.iter().enumerate() {
             assert!(!all[..index].iter().any(|prior|
                 prior.material_id() == entry.material_id()
