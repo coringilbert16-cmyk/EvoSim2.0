@@ -2657,3 +2657,15 @@ The oxidative-PPP steps now have exact capability IDs and the correct FM10 machi
 **Boundary:** this closes pathway identity and capability definitions only. It does not establish executable D6 flux, finite source quantities, enzyme abundance, reaction extents or viability. Still missing finite sources include F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA and NADP+, plus Mg2+, PLP and Zn2+ cofactors. GlmU's UTP input has no connected synthesis/salvage route or assigned finite starting quantity. PG assembly beyond UDP-GlcNAc and meso-DAP (UDP-MurNAc-pentapeptide, lipid II, carrier cycling, translocation, polymerization and cross-linking) remains open.
 
 **ATP accounting correction:** the previously noted possible double debit is resolved by the existing runtime contract and regression test: ATP material stoichiometry plus its matching per-extent ATP specification debit the authoritative ATP reserve once and credit ADP once. This is software accounting verification only.
+
+
+### Verification — D6 profile integration code head 4063fc421bf1d9851c977dfec2a5fe581d1db495
+
+CI run #48986921512 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 655 tests passed, zero failed
+- GUI production build and Playwright browser smoke test
+- Browser: 721 authoritative SVG patches rendered, tick advanced 0→1, Founder count remained zero.
+
+This verifies the D1 kinetic primitive, D6 profile composition, structural parameter binding and renderer projection contracts. It does not establish an initialized Founder, production D6 flux, or M1 viability.
