@@ -118,19 +118,19 @@ Evidence:
 | Total cellular MReB reference pool | 17,000 molecules | Slow-growth E. coli K-12 comparator |
 | Detected cortical polymers | 7.3 per cell | Native E. coli MreB-msfGFP imaging comparator |
 | Filament contour length | 500 nm nominal | Native E. coli MreB-msfGFP imaging comparator |
-| Scaffold monomer equivalents | Approximately 716 | Derived from 7.3 × 500 nm / 5.1 nm axial spacing; single-protofilament contour equivalent |
-| Scaffold fraction of 17,000 total pool | Approximately 4.2% | Derived lower-bound working estimate, not a measured fraction |
-| Non-scaffold MReB | Approximately 16,284 molecules | Remainder of the one total pool; not a second copy |
-| Length sensitivity | 100–500 nm | Literature/model comparison; derived scaffold contour equivalents 143–716 |
-| Additional bundle allowance | Not included in nominal | Bundle multiplicity is not quantified; treat 716 as a conservative contour-equivalent estimate, not total polymer mass |
+| Scaffold monomer equivalents | 1,432 nominal | Derived from 7.3 × 500 nm / 5.1 nm axial spacing × two antiparallel strands |
+| Scaffold sensitivity | 938–1,974 monomer equivalents | Derived from 328–690 nm mutant-length range, two strands per detected polymer |
+| Scaffold fraction of 17,000 total-pool comparator | Approximately 8.4% | Cross-study derived fraction, not a direct measurement |
+| Soluble/non-scaffold MReB | Not initialized | The 17,000 total-pool comparator is not split into a soluble owner in this first T0 candidate |
+| Additional bundle allowance | Not separately quantified | Two-strand architecture is included; higher-order bundle multiplicity remains uncertain |
 | Protofilament diameter | 3.9 nm | Literature/model comparator |
 | Axial monomer spacing | 5.1 nm | Literature-derived structural estimate |
 | MReB Young’s modulus | 5 GPa | Model-derived actin-homolog comparator |
 | Whole-cell stiffness contribution | Approximately one half in an E. coli model | Comparator check only; not an M1 load-share coefficient |
 
-The nominal 716 scaffold monomer equivalents are an exploratory cross-study estimate derived from the native E. coli imaging comparator's 7.3 detected polymers per cell, 500 nm mean length and the 5.1 nm axial monomer spacing. The measured mean length had an 80% confidence interval of 490–510 nm; MreB mutants in the same study showed 328–690 nm mean polymer lengths, which supplies an exploratory sensitivity bracket. This assumes one protofilament per detected contour and therefore undercounts if the observed structures are bundles. It is a conservative first-run contour-equivalent estimate, not a measured M1 fraction. The 17,000-molecule total pool comes from a separate slow-growth E. coli reference. These distinct datasets are combined only as a low-confidence profile estimate; sensitivity must include the 469–987 contour-equivalent mutant-length bracket and a separate bundle-multiplicity uncertainty. Do not use the heterologous B. subtilis MreB/S2-cell report's “at least 50% polymerized” result as an M1 scaffold fraction; the 2026-12-12 evidence audit explicitly rejects that transfer.
+The first-run scaffold point is 1,432 monomer equivalents: 7.3 detected native E. coli polymers per cell × 500 nm mean contour length ÷ 5.1 nm axial spacing × two antiparallel strands. The native imaging study's mean length had an 80% confidence interval of 490–510 nm; mutant mean lengths of 328–690 nm provide the wider sensitivity bracket of 938–1,974 monomer equivalents after the two-strand conversion. The double-strand factor is supported by the structural evidence for antiparallel MreB filaments. This is a low-confidence cross-study model estimate, not a measured M1 fraction. The separate 17,000-molecule slow-growth E. coli total-pool comparator gives a derived scaffold fraction of about 8.4%, but the remaining soluble pool is deliberately not initialized in this first T0 candidate. The 2026-12-12 evidence audit rejects transfer of the heterologous B. subtilis “at least 50% polymerized” result to M1.
 
-**Initialization gate:** the current approved MReB profile reference deliberately leaves scaffold incorporation and filament organization unresolved. The 716 value is therefore retained as an exploratory sensitivity candidate only; it is not yet an admissible production M1FounderStructureT0Inputs inventory. Do not wire it into the Founder or derive mechanical resistance from it until the MReB evidence gate is explicitly closed. The total 17,000-cellular-pool comparator is not a substitute for a scaffold amount and must not be duplicated across owners.
+**Initialization status:** the provisional structural T0 builder now supplies a concrete MReB-like scaffold inventory of 1,432 count-equivalents and a profile-scoped range of 938–1,974, bound to the exact catalog material identity/version. The M1 profile reference still records the comparator's scaffold fraction as unresolved; the selected T0 point is a separate, explicit first-run assumption. No soluble MReB pool is initialized, avoiding a second owner for the same material identity. The two-strand architecture is included, but higher-order bundling and M1-specific organization remain uncertain. Do not derive mechanical resistance from molecule count alone.
 
 The model must preserve the discontinuous membrane-proximal network; it must not turn it into a continuous shell.
 
@@ -237,7 +237,7 @@ The nominal values form one coherent **candidate point**. Before production init
 **Values now assigned provisionally:** environmental glucose concentration and finite world total; ATP concentration and finite reserve amount; membrane lipid count and coarse headgroup allocation; PG thickness, cross-linking, mass estimate; MReB total/scaffold allocation and coarse filament geometry; PG carrier pool and initial partition.
 
 **Still required before this becomes a production T0 bundle:**
-1. Resolve a defensible provisional MReB scaffold composition and bounded organization from the existing comparator evidence, or explicitly record why the current evidence is insufficient. Do not infer load-bearing resistance from the molecule count alone.
+1. Validate the provisional 1,432-equivalent MReB scaffold and its 938–1,974 range in the strict Founder initializer. Higher-order bundle organization and mechanical resistance remain uncalibrated; do not infer load-bearing resistance from molecule count alone.
 2. Retain the existing exact material catalog/profile bindings for membrane, PG, carrier and the new ATP reserve parameter; preserve their evidence and uncertainty.
 3. Validate PG regional allocation against the actual profile-owned surface-region geometry, not just the current one-region equality fixture.
 4. Connect the provisional D1 passive-facilitated rate law to the scheduler's physical operation duration, validate M1 expression normalization, and compare predicted uptake against actual ATP-maintenance demand at 10 nM. Do not substitute PTS, proton symport or ATP-driven transport.
