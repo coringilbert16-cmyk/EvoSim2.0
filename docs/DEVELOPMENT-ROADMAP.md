@@ -2548,3 +2548,18 @@ Corrected the older founder/environment audit: a strict T0 constructor already e
 The accepted finite structural baseline is already wired into the constructor (membrane family counts, PG repeat units, 8,000 MreB model allocation and 150,000-equivalent PG carrier). Do not reopen those accepted working values unless new evidence requires it. The unselected startup ATP amount, acquired-stock identity/quantity and R10 genome-carrier identity remain genuine blockers. The integrated founder assessor also remains read-only and leaves source-provenance/profile-compatibility and profile-requiredness/bootstrap-feasibility unresolved. The current browser UI reports zero organisms and does not yet draw organism footprints/body geometry.
 
 Detailed current blocker map and ordered implementation plan: [M1 founder T0 readiness audit](research/M1-FOUNDER-T0-READINESS-AUDIT-2026-12-11.md). This is the next workstream after the environment-only browser milestone.
+
+
+## 2026-12-12 — M1 project-intent and code reconciliation audit
+
+See [M1 project-intent cross-artifact audit](research/M1-PROJECT-INTENT-CROSS-ARTIFACT-AUDIT-2026-12-12.md). This audit reconciles the governing M1 decisions with the current implementation and corrects the prior D1 PTS recommendation.
+
+**Scientific scope reaffirmed:** M1 is the approved synthetic monoderm, lactic-acid-bacterium-like heterotroph (AUD-117/AUD-119), not an E. coli K-12 reconstruction. D1 remains selective passive/facilitated whole-glucose transfer down an inward free-glucose activity gradient, no conversion and zero direct ATP effect (BCC57). D2 remains the separate aggregate homolactic transformation. BCC59's coarse-grained biology and M1/M2/M3 milestone boundaries remain governing.
+
+**Source conflict found:** `m1_founder_baseline.rs` still seeds 8,000 E. coli-reference MreB molecules into the MReB-like cortical assembly, while BCC206 explicitly leaves scaffold incorporation unresolved. The T0 readiness audit's characterization of 8,000 as accepted is superseded. The membrane's 75/20/5 PE/PG/cardiolipin ratio also needs applicability review against the approved lactic-acid-bacterium-like profile. No source values were changed in this audit.
+
+**Implementation status reaffirmed:** the strict founder T0 constructor exists; it lacks a complete production input bundle. The Rust/WASM browser displays the real 721-patch environment, but no founder is published/rendered and the browser Step advances the engine clock rather than executing biology. M1 remains **NOT DEMONSTRATED**.
+
+**Checklist effect:** no task is marked complete, reopened or scientifically reapproved by this audit. The next work is to resolve the MReB inventory conflict, review membrane composition applicability, preserve and close the approved D1 passive route, then continue production founder closure. Do not create a PTS implementation.
+
+**Board synchronization:** the authoritative tldraw board was located but the editor did not connect for read-back. No board edits were made. This roadmap addendum and repository audit are not declared board-synchronized; the live board must be read before the cross-artifact synchronization gate can close.
