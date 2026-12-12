@@ -624,13 +624,17 @@ impl ParameterEvidence {
     }
 }
 
-/// A profile-scoped interval for a material-valued biological parameter.
+/// A profile-scoped interval bound to one exact material identity/version.
+/// The owner is the existing structure/resource field that contains the
+/// MaterialInventoryEntry; this type does not create a second owner registry.
 /// It reuses MaterialQuantityInterval rather than introducing another
 /// quantity/range representation. The interval is not a distribution and
 /// membership does not establish functional viability.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MaterialQuantityParameterRange {
     id: ParameterId,
+    material_id: MaterialDefinitionId,
+    material_version: u32,
     interval: MaterialQuantityInterval,
     provenance: ParameterProvenance,
     evidence: ParameterEvidence,
@@ -640,11 +644,16 @@ pub struct MaterialQuantityParameterRange {
 impl MaterialQuantityParameterRange {
     pub fn new(
         id: ParameterId,
+        material_id: MaterialDefinitionId,
+        material_version: u32,
         interval: MaterialQuantityInterval,
         provenance: ParameterProvenance,
         evidence: ParameterEvidence,
         required: bool,
     ) -> Result<Self, ConfigurationError> {
+        if material_version == 0 {
+            return Err(ConfigurationError::ZeroMaterialVersion);
+        }
         let expected_unit = match interval.minimum().basis() {
             MaterialQuantityBasis::AmountOfSubstance => "mol",
             MaterialQuantityBasis::Mass => "kg",
@@ -657,17 +666,48 @@ impl MaterialQuantityParameterRange {
             });
         }
         evidence.validate()?;
-        Ok(Self { id, interval, provenance, evidence, required })
+        Ok(Self { id, material_id, material_version, interval, provenance, evidence, required })
     }
 
     pub fn id(&self) -> &ParameterId { &self.id }
+    pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
+    pub const fn material_version(&self) -> u32 { self.material_version }
     pub const fn interval(&self) -> MaterialQuantityInterval { self.interval }
     pub fn provenance(&self) -> &ParameterProvenance { &self.provenance }
     pub fn evidence(&self) -> &ParameterEvidence { &self.evidence }
     pub const fn is_required(&self) -> bool { self.required }
 
-    /// Check that a concrete founder/run value lies inside the configured
-    /// interval. This is a configuration-bound check, not a viability test.
+    /// Validate the actual owner inventory entry against this parameter's
+    /// exact material identity/version and configured quantity interval.
+    /// The caller supplies the entry from the relevant existing owner.
+    pub fn validate_inventory_entry(
+        &self,
+        entry: &MaterialInventoryEntry,
+    ) -> Result<(), ConfigurationError> {
+        if entry.material_id() != &self.material_id {
+            return Err(ConfigurationError::MaterialParameterIdentityMismatch {
+                parameter_id: self.id.clone(),
+                expected: self.material_id.clone(),
+                actual: entry.material_id().clone(),
+            });
+        }
+        if entry.material_version() != self.material_version {
+            return Err(ConfigurationError::MaterialParameterVersionMismatch {
+                parameter_id: self.id.clone(),
+                expected: self.material_version,
+                actual: entry.material_version(),
+            });
+        }
+        if !self.contains(entry.quantity())? {
+            return Err(ConfigurationError::MaterialParameterValueOutsideRange(
+                self.id.clone(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// Check a concrete value's dimensional basis and interval membership.
+    /// This is a configuration-bound check, not a viability test.
     pub fn contains(&self, value: MaterialQuantity) -> Result<bool, ConfigurationError> {
         if value.basis() != self.interval.minimum().basis() {
             return Err(ConfigurationError::UnitValueMismatch {
@@ -1205,6 +1245,17 @@ pub enum ConfigurationError {
     EmptySource,
     EmptyRationale,
     IncompleteParameterEvidence,
+    MaterialParameterIdentityMismatch {
+        parameter_id: ParameterId,
+        expected: MaterialDefinitionId,
+        actual: MaterialDefinitionId,
+    },
+    MaterialParameterVersionMismatch {
+        parameter_id: ParameterId,
+        expected: u32,
+        actual: u32,
+    },
+    MaterialParameterValueOutsideRange(ParameterId),
     UnitValueMismatch {
         declared: String,
         value: String,
@@ -1315,6 +1366,18 @@ impl fmt::Display for ConfigurationError {
             Self::IncompleteParameterEvidence => {
                 f.write_str("parameter evidence record is incomplete")
             }
+            Self::MaterialParameterIdentityMismatch { parameter_id, expected, actual } => write!(
+                f,
+                "parameter {parameter_id} expects material {expected}, but inventory contains {actual}"
+            ),
+            Self::MaterialParameterVersionMismatch { parameter_id, expected, actual } => write!(
+                f,
+                "parameter {parameter_id} expects material version {expected}, but inventory contains version {actual}"
+            ),
+            Self::MaterialParameterValueOutsideRange(id) => write!(
+                f,
+                "inventory quantity for material parameter {id} is outside its configured interval"
+            ),
             Self::UnitValueMismatch { declared, value } => write!(
                 f,
                 "declared unit {declared} does not match parameter value unit {value}"
@@ -1422,6 +1485,8 @@ mod tests {
         ).unwrap();
         let range = MaterialQuantityParameterRange::new(
             ParameterId::new("parameter:pg-material-range").unwrap(),
+            MaterialDefinitionId::new("material:pg-repeat").unwrap(),
+            1,
             interval,
             provenance(),
             ParameterEvidence::ModelDerived {
@@ -1434,6 +1499,8 @@ mod tests {
         assert!(!range.contains(MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap());
         assert!(MaterialQuantityParameterRange::new(
             ParameterId::new("parameter:missing-evidence").unwrap(),
+            MaterialDefinitionId::new("material:pg-repeat").unwrap(),
+            1,
             interval,
             provenance(),
             ParameterEvidence::ProvisionalEstimate {
@@ -1444,6 +1511,8 @@ mod tests {
         ).is_ok());
         assert_eq!(MaterialQuantityParameterRange::new(
             ParameterId::new("parameter:incomplete-evidence").unwrap(),
+            MaterialDefinitionId::new("material:pg-repeat").unwrap(),
+            1,
             interval,
             provenance(),
             ParameterEvidence::ProvisionalEstimate {
@@ -1466,6 +1535,8 @@ mod tests {
         ).unwrap();
         assert!(matches!(MaterialQuantityParameterRange::new(
             ParameterId::new("parameter:wrong-unit").unwrap(),
+            MaterialDefinitionId::new("material:pg-repeat").unwrap(),
+            1,
             interval,
             provenance,
             ParameterEvidence::ModelDerived {
