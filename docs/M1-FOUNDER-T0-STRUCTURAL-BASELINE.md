@@ -97,12 +97,12 @@ The M1 structural/readiness contract requires a positive carrier pool before a p
 
 | Owner | Architecture | T0 material composition | Status |
 |---|---|---|---|
-| Cytoplasmic membrane | Cytoplasmic membrane bilayer | Unresolved | No positive lipid inventory |
-| PG sacculus | Peptidoglycan sacculus shell | Unresolved | No positive repeat-unit inventory or regional allocation |
-| Internal assembly | MReB-like cortical filament network | Unresolved | No positive scaffold inventory or metric geometry |
-| PG carrier subsystem | Separate reusable carrier pool | Unresolved | Positive quantity required before strict initialization |
+| Cytoplasmic membrane | Cytoplasmic membrane bilayer | Provisional coarse-grained inventory assigned | 16.8 million lipid-family equivalents; exact species/acyl chains/protein allocation unresolved |
+| PG sacculus | Peptidoglycan sacculus shell | Provisional mass and region allocation assigned | 32.8 fg nominal mass candidate; exact polymer chemistry, thickness and areal density unresolved |
+| Internal assembly | MReB-like cortical filament network | Unresolved | No admissible positive scaffold inventory or metric geometry |
+| PG carrier subsystem | Separate reusable carrier pool | Provisional finite total assigned | 150,000-equivalent low-confidence point candidate; lifecycle/phosphorylation evidence unresolved |
 
-The architecture-only builder preserves these approved structures and their surface-condition region without inventing positive material quantities. It is a provisional representation, not a publishable founder.
+The architecture-only builder preserves these approved structures and their surface-condition region without inventing positive material quantities. A separate provisional T0 builder now supplies the membrane, PG and carrier candidates with matching evidence ranges; it deliberately leaves MReB caller-supplied and unresolved. The result is still not a publishable founder.
 
 ## Strict founder initializer contract
 
@@ -112,21 +112,21 @@ The caller must supply:
 - exact run, organism, profile and profile-version identifiers;
 - spatial placement;
 - a complete existing `OrganismMaterialState` with positive ATP reserve and positive finite acquired stock;
-- explicit `M1FounderStructureT0Inputs`: positive membrane composition, positive PG composition, an exact PG regional material partition, positive MReB scaffold composition, and a positive finite PG carrier pool;
+- explicit `M1FounderStructureT0Inputs` plus matching profile-scoped material parameter ranges: provisional positive membrane composition, positive PG composition, an exact PG regional material partition, resolved positive MReB scaffold composition, and a positive finite PG carrier pool;
 - intact heritable-information identity and carrier references;
 - execution-ready profile capability definitions, all required machinery realizers and exact capability instances;
 - a living biological condition;
 - complete founder material provenance.
 
-The strict structural builder rejects unresolved or non-positive structure compositions, missing PG regional allocations, and unresolved/absent/non-positive PG carrier stock. It does not substitute literature comparators or hidden defaults. The existing regional allocation constructor verifies that the regional sum exactly matches the parent PG composition.
+The strict structural builder rejects unresolved or non-positive structure compositions, missing PG regional allocations, and unresolved/absent/non-positive PG carrier stock. The provisional builder supplies only the user-approved first-run candidate values and the initializer validates every structural material/carrier quantity against exactly one required range with exact profile/material identity/version and interval membership. It does not substitute hidden defaults. The existing regional allocation constructor verifies that the regional sum exactly matches the parent PG composition.
 
 The initializer verifies exact profile and material catalog revisions, required M1 structure declarations, all 12 required M1 machinery classes and their execution-ready capability definitions, genome/profile binding, geometry and provenance. A successful local seed is still not an M1 demonstration: run-level world occupancy, bootstrap feasibility, biological operation execution, maintenance and renderer publication remain separate acceptance gates.
 
 ## Explicitly unresolved
 
-1. Effective membrane dry areal mass, lipid-family composition, PE/PG/CL ratio, exact acyl-chain species and membrane protein allocation.
-2. PG repeat-unit quantity, wall mass, thickness, areal density, bridge/cross-link occupancy and full muropeptide distribution.
-3. PG carrier quantity, phosphorylation-state split, engagement/recycling split and complete lifecycle route.
+1. Effective membrane dry areal mass, exact acyl-chain species, PE/CL species allocation and membrane protein allocation; the current 67% PG-family and 33% other-family counts are coarse provisional aggregates.
+2. Exact PG repeat-unit chemistry, wall mass calibration, thickness, areal density, bridge/cross-link occupancy and full muropeptide distribution; 32.8 fg is a model-derived candidate, not a measured M1 wall mass.
+3. PG carrier phosphorylation-state composition, real available/engaged/recycling fractions and complete lifecycle route; 150,000 total equivalents and the all-available T0 partition are provisional test inputs.
 4. MReB scaffold-incorporated fraction, non-scaffold remainder, filament count/length/locations, membrane attachment and mechanical contribution.
 5. Mechanical failure strengths, bending section moduli and load-sharing calibration.
 6. Full PG biosynthesis/turnover route, finite precursor stocks and machinery capacity.
