@@ -728,6 +728,12 @@ impl MaterialQuantityParameterRange {
         Ok(above_minimum && below_maximum)
     }
 
+    /// Validate this declared parameter's evidence for a run.
+    ///
+    /// This cannot detect an omitted required declaration: the selected
+    /// profile must compare its expected parameter IDs with the supplied set.
+    /// The required flag is retained as declaration metadata until that
+    /// profile-level completeness contract is connected.
     pub fn validate_for_run(&self) -> Result<(), ConfigurationError> {
         self.evidence.validate()?;
         Ok(())
