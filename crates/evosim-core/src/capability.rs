@@ -3062,4 +3062,109 @@ mod tests {
         );
     }
 
+    fn provisional_glf_comparator_rate_law(profile: &ProfileId) -> D1PassiveFacilitatedRateLaw {
+        let km = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(ConcentrationMolPerCubicMetre::new(4.1).unwrap()),
+            provenance(profile, "mol/m^3"),
+            profile,
+        ).unwrap();
+        let vmax = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MolarRatePerKilogramSecond::new(1.25e-3).unwrap()),
+            provenance(profile, "mol/(s*kg)"),
+            profile,
+        ).unwrap();
+        let km_evidence = ParameterEvidence::LiteratureComparator {
+            citation: "Weisser et al. (1995), Zymomonas mobilis Glf glucose transport kinetics".into(),
+            comparator: "Apparent glucose Km 4.1 mM for a Glf-like facilitated-diffusion system.".into(),
+            transfer_limitations: "Heterologous transporter/host conditions; not a measured M1 parameter. A separate monoderm Bifidobacterium facilitator comparator has still lower affinity.".into(),
+        };
+        let vmax_evidence = ParameterEvidence::LiteratureComparator {
+            citation: "Weisser et al. (1995), Glf-specific glucose uptake capacity at 15 C".into(),
+            comparator: "75 nmol/min/mg dry cell mass, converted to 1.25e-3 mol/(s*kg dry mass).".into(),
+            transfer_limitations: "Effective whole-cell comparator capacity includes expression and host context; no M1-specific transporter abundance or 20 C correction is assumed.".into(),
+        };
+        D1PassiveFacilitatedRateLaw::new(
+            "law:passive-facilitated-glucose",
+            1,
+            profile.clone(),
+            km,
+            vmax,
+            km_evidence,
+            vmax_evidence,
+        ).unwrap()
+    }
+
+    #[test]
+    fn passive_facilitated_glucose_law_computes_a_finite_10_nanomolar_flux() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let law = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        let amount = law.calculate_amount_for_conditions(
+            ConcentrationMolPerCubicMetre::new(1.0e-5).unwrap(),
+            ConcentrationMolPerCubicMetre::new(0.0).unwrap(),
+            &dry_mass,
+            1.0,
+            TimeSeconds::new(1.0).unwrap(),
+            AmountOfSubstanceMol::new(1.0e-17).unwrap(),
+        ).unwrap();
+
+        let amount_mol = amount.value().unwrap().value();
+        let expected = 1.25e-3 * 2.0e-16 * (1.0e-5 / (4.1 + 1.0e-5));
+        assert!((amount_mol - expected).abs() <= expected * 1.0e-12);
+        assert!(amount_mol > 0.0 && amount_mol < 1.0e-17);
+        assert!(amount.is_execution_ready());
+    }
+
+    #[test]
+    fn passive_facilitated_glucose_law_never_overdraws_finite_patch_stock() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let law = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        let amount = law.calculate_amount_for_conditions(
+            ConcentrationMolPerCubicMetre::new(1.0e-5).unwrap(),
+            ConcentrationMolPerCubicMetre::new(0.0).unwrap(),
+            &dry_mass,
+            1.0,
+            TimeSeconds::new(1.0e12).unwrap(),
+            AmountOfSubstanceMol::new(1.0e-17).unwrap(),
+        ).unwrap();
+
+        assert_eq!(amount.value().unwrap().value(), AmountOfSubstanceMol::new(1.0e-17).unwrap());
+    }
+
+    #[test]
+    fn passive_facilitated_glucose_law_rejects_a_reversed_concentration_gradient() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let law = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        assert_eq!(
+            law.calculate_amount_for_conditions(
+                ConcentrationMolPerCubicMetre::new(0.0).unwrap(),
+                ConcentrationMolPerCubicMetre::new(1.0e-5).unwrap(),
+                &dry_mass,
+                1.0,
+                TimeSeconds::new(1.0).unwrap(),
+                AmountOfSubstanceMol::new(1.0e-17).unwrap(),
+            ),
+            Err(D1KineticError::ConcentrationGradientNotInward)
+        );
+    }
+
 }
