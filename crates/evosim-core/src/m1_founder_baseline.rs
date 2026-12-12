@@ -81,9 +81,6 @@ pub fn m1_provisional_founder_atp_reserve(
     Ok((AtpReserve::new(amount), parameter))
 }
 
-/// Profile-scoped reference identity only; not a T0 scaffold inventory.
-pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
-
 #[derive(Debug)]
 pub enum M1FounderBaselineBuildError {
     PgCarrierUnresolved,
