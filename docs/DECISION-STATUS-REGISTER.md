@@ -2309,3 +2309,6 @@ Exact code-head CI run #48986921512 on 4063fc421bf1d9851c977dfec2a5fe581d1db495 
 The canonical M1 profile now includes the approved FM02 passive-glucose capability definition, pinned to the same response-law identity/version as the D1 kinetic primitive. It accepts exact glucose material version 1 and does not select PTS, proton symport or ATP-driven uptake. Duplicate caller-supplied FM02 definitions fail closed. The profile supplies FM02 plus the 15 curated FM06/FM10 catalytic definitions; nine other machinery capability definitions remain caller-supplied (25 required in total).
 
 The actual membrane-protein material/quantity, D1 capability instance/expression and physical tick-duration scheduling remain unresolved. This is a capability-definition integration, not a production transporter or M1 demonstration.
+
+
+Exact-head CI run #48987430529 on a614d6953f1d9410865a99796dea30e1549e7952 passed formatting, Clippy with warnings denied, 658 workspace tests, GUI production build and browser smoke. The renderer still shows 721 authoritative patches and zero Founder organisms. This verifies software contracts, not production D1/D6 operation or M1 viability.
