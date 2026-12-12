@@ -490,6 +490,8 @@ pub fn with_glucose_oxppp_nadph_pathway(
 ) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
     let definitions = glucose_oxppp_nadph_transformations(&profile_id);
+    let catalytic = m1_oxppp_catalytic_capabilities(&profile_id);
+    let profile = with_catalytic_machinery(profile, catalytic)?;
     let requirements = definitions.iter()
         .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
         .collect();
