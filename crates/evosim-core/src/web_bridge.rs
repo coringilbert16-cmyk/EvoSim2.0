@@ -58,6 +58,9 @@ fn initialize_reference_environment() -> Result<BrowserSimulation, String> {
         MaterialDefinitionId::new("material:chebi-29991-l-aspartate")
             .map_err(|error| error.to_string())?,
         1,
+        MaterialDefinitionId::new("material:glucose")
+            .map_err(|error| error.to_string())?,
+        1,
         &material_catalog,
     ).map_err(|error| error.to_string())?;
     let config = SimulationConfig::new(
