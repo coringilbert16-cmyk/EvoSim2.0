@@ -1101,6 +1101,40 @@ impl D1PassiveFacilitatedRateLaw {
         {
             return Err(D1KineticError::ResponseLawMismatch);
         }
+        let external_concentration = context.free_substrate.external()
+            .concentration_mol_per_m3().ok_or(D1KineticError::ConcentrationUnresolved)?;
+        let internal_concentration = context.free_substrate.internal()
+            .concentration_mol_per_m3().ok_or(D1KineticError::ConcentrationUnresolved)?;
+        let expression = context.instance.expression().relative_abundance()
+            .ok_or(D1KineticError::ExpressionNotExecutionReady)?;
+        let external_free_amount = context.free_substrate.external().amount()
+            .ok_or(D1KineticError::ExternalFreeAmountUnresolved)?;
+        self.calculate_amount_for_conditions(
+            ConcentrationMolPerCubicMetre::new(external_concentration)
+                .map_err(|_| D1KineticError::ConcentrationUnresolved)?,
+            ConcentrationMolPerCubicMetre::new(internal_concentration)
+                .map_err(|_| D1KineticError::ConcentrationUnresolved)?,
+            dry_mass,
+            expression,
+            duration,
+            external_free_amount,
+        )
+    }
+
+    /// Evaluate the reversible occupancy-difference law for a bounded
+    /// external/internal free-concentration pair. Focused kinetic tests use
+    /// this method; production D1 proposals should call calculate_amount,
+    /// which binds concentrations and law reference to a snapshot-pinned
+    /// D1 evaluation.
+    pub fn calculate_amount_for_conditions(
+        &self,
+        external_concentration: ConcentrationMolPerCubicMetre,
+        internal_concentration: ConcentrationMolPerCubicMetre,
+        dry_mass: &EvidenceValue<MassKg>,
+        expression_scale: f64,
+        duration: TimeSeconds,
+        external_free_amount: AmountOfSubstanceMol,
+    ) -> Result<EvidenceValue<AmountOfSubstanceMol>, D1KineticError> {
         if !dry_mass.is_execution_ready() {
             return Err(D1KineticError::DryMassNotExecutionReady);
         }
@@ -1117,31 +1151,27 @@ impl D1PassiveFacilitatedRateLaw {
         {
             return Err(D1KineticError::DurationNotPositive);
         }
-        let external_concentration = context.free_substrate.external()
-            .concentration_mol_per_m3().ok_or(D1KineticError::ConcentrationUnresolved)?;
-        let internal_concentration = context.free_substrate.internal()
-            .concentration_mol_per_m3().ok_or(D1KineticError::ConcentrationUnresolved)?;
-        if !external_concentration.is_finite() || !internal_concentration.is_finite() {
+        let external_concentration = external_concentration.value();
+        let internal_concentration = internal_concentration.value();
+        if !external_concentration.is_finite() || external_concentration < 0.0
+            || !internal_concentration.is_finite() || internal_concentration < 0.0
+        {
             return Err(D1KineticError::ConcentrationUnresolved);
         }
         if external_concentration <= internal_concentration {
             return Err(D1KineticError::ConcentrationGradientNotInward);
         }
+        if !expression_scale.is_finite() || expression_scale <= 0.0 {
+            return Err(D1KineticError::ExpressionNotExecutionReady);
+        }
         let km = self.km.value().ok_or(D1KineticError::ParameterNotExecutionReady)?.value();
         let occupancy_difference =
             external_concentration / (km + external_concentration)
                 - internal_concentration / (km + internal_concentration);
-        let expression = context.instance.expression().relative_abundance()
-            .ok_or(D1KineticError::ExpressionNotExecutionReady)?;
-        if !expression.is_finite() || expression <= 0.0 {
-            return Err(D1KineticError::ExpressionNotExecutionReady);
-        }
         let vmax = self.vmax_per_dry_mass.value()
             .ok_or(D1KineticError::ParameterNotExecutionReady)?.value();
-        let rate = vmax * dry_mass_value * expression * occupancy_difference;
-        let external_free_amount = context.free_substrate.external().amount()
-            .ok_or(D1KineticError::ExternalFreeAmountUnresolved)?.value();
-        let amount_value = (rate * duration.value()).min(external_free_amount);
+        let rate = vmax * dry_mass_value * expression_scale * occupancy_difference;
+        let amount_value = (rate * duration.value()).min(external_free_amount.value());
         if !amount_value.is_finite() || amount_value <= 0.0 {
             return Err(D1KineticError::RateNotFinite);
         }
@@ -1149,7 +1179,7 @@ impl D1PassiveFacilitatedRateLaw {
             .map_err(|_| D1KineticError::RateNotFinite)?;
         let rationale = format!(
             "Reversible facilitated-diffusion occupancy-difference model; Km={} mol/m^3; Vmax_specific={} mol/(s*kg); dry_mass={} kg; expression_scale={}; duration={} s; free concentration gradient {}→{} mol/m^3. Model equation is an explicit assumption, not a measured kinetic equation.",
-            km, vmax, dry_mass_value, expression, duration.value(),
+            km, vmax, dry_mass_value, expression_scale, duration.value(),
             external_concentration, internal_concentration,
         );
         let provenance = ParameterProvenance::new(
