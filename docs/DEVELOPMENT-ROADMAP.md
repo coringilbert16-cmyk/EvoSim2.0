@@ -2639,3 +2639,11 @@ CI run #48985908512 passed:
 - Playwright browser smoke: 721 authoritative patch groups, tick 0→1, glucose/aspartate layers and exact glucose quantities visible; Founder count zero.
 
 This verifies the implementation primitives and browser projection, not D1 production operation or M1 viability.
+
+## 2026-12-12 — Bind provisional ATP reserve to Founder T0
+
+The provisional 3.5 mM ATP concentration at the 200 fg nominal dry-mass point corresponds to 2.10 × 10⁻¹⁸ mol using the documented 0.600 fL intracellular aqueous volume. The M1 baseline now builds the authoritative `AtpReserve` and its profile-scoped `ConfigurationParameter` from the same typed value. The strict Founder initializer requires the parameter to be required and profile-matched, validates that its value exactly matches the organism's one ATP reserve, and retains the parameter with the initialized result. This is evidence/provenance binding, not a bootstrap-feasibility or self-maintenance pass.
+
+**Verification boundary:** focused tests cover the nominal reserve, wrong profile scope and mismatch against the authoritative ATP value. These changes are committed on PR #124; the current head still requires a fresh CI run before these new tests are treated as passing.
+
+**Next:** determine whether the existing MReB evidence is sufficient to select a bounded provisional scaffold composition for T0 without pretending it establishes load-bearing resistance. Keep the resistance calculation blocked until material/geometry evidence supports it.
