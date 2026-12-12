@@ -94,6 +94,7 @@ pub enum M1FounderInitializationError {
     StructuralCompositionUnresolved,
     ParameterRange(ConfigurationError),
     MissingStructuralParameterRange(MaterialDefinitionId),
+    DuplicateStructuralMaterialRange(MaterialDefinitionId),
     UnexpectedStructuralParameterRange(ParameterId),
     OptionalStructuralParameterRange(ParameterId),
     Baseline(M1FounderBaselineBuildError),
@@ -121,6 +122,7 @@ impl std::fmt::Display for M1FounderInitializationError {
             Self::StructuralCompositionUnresolved => f.write_str("M1 founder cannot initialize while a required structure composition or PG regional material partition is unresolved"),
             Self::ParameterRange(error) => write!(f, "M1 founder structural parameter ranges are invalid: {error}"),
             Self::MissingStructuralParameterRange(id) => write!(f, "M1 founder structural material {id} has no evidence-backed parameter range"),
+            Self::DuplicateStructuralMaterialRange(id) => write!(f, "M1 founder structural material {id} has more than one parameter range"),
             Self::UnexpectedStructuralParameterRange(id) => write!(f, "M1 founder structural parameter range {id} does not bind an actual structural or carrier inventory"),
             Self::OptionalStructuralParameterRange(id) => write!(f, "M1 founder required structural material range {id} is incorrectly marked optional"),
             Self::Baseline(error) => write!(f, "M1 founder structural baseline failed: {error}"),
@@ -333,8 +335,8 @@ fn validate_m1_founder_structural_parameter_ranges(
             ));
         }
         if matching.len() > 1 {
-            return Err(M1FounderInitializationError::ParameterRange(
-                ConfigurationError::DuplicateParameterId(matching[1].id().clone()),
+            return Err(M1FounderInitializationError::DuplicateStructuralMaterialRange(
+                entry.material_id().clone(),
             ));
         }
         let range = matching[0];
