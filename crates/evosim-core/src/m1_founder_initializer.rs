@@ -6,6 +6,7 @@
 //! inputs and resolved against the exact run-pinned catalogs.
 
 use crate::{
+    configuration::{ConfigurationError, MaterialQuantityParameterRange, RunParameterSet},
     capability::CapabilityInstanceState,
     body_geometry::OrganismBodyGeometry,
     environment::OrganismSpatialState,
@@ -14,9 +15,9 @@ use crate::{
     },
     founder_profile::{validate_founder_profile, FounderProfileError},
     identity::{
-        CatalogVersionId, OrganismId, ProfileId, RunId,
+        CatalogVersionId, MaterialDefinitionId, OrganismId, ParameterId, ProfileId, RunId,
     },
-    material::MaterialCatalog,
+    material::{MaterialCatalog, MaterialInventoryEntry},
     m1_founder_baseline::{
         build_m1_founder_structures_with_t0_inputs, m1_founder_body_geometry,
         M1FounderBaselineBuildError, M1FounderStructureT0Inputs,
@@ -26,9 +27,11 @@ use crate::{
         FunctionalRealizerState, GenomeProfileBinding, HeritableInformationState,
         InformationIntegrity, InformationStateError, OrganismConditionContents, OrganismConditionState, OrganismInformationContents,
         OrganismInformationState, OrganismMachineryState, OrganismMaterialState,
-        OrganismStateAggregate, OrganismStateAggregateError,
+        OrganismStateAggregate, OrganismStateAggregateError, OrganismStructureContents,
+        PeptidoglycanCarrierContents, StructureComposition,
     },
     profile::ProfileCatalog,
+    quantity::MaterialQuantity,
 };
 
 /// All biological values that are not derivable from the accepted geometric
@@ -42,6 +45,9 @@ pub struct M1FounderT0Inputs {
     pub spatial_state: OrganismSpatialState,
     pub materials: OrganismMaterialState,
     pub structural_inputs: M1FounderStructureT0Inputs,
+    /// Evidence-backed ranges that must cover every actual structural material
+    /// entry and the one finite PG carrier pool at initialization.
+    pub structural_parameter_ranges: Vec<MaterialQuantityParameterRange>,
     pub genome: HeritableInformationState,
     pub machinery_realizers: Vec<FunctionalRealizerState>,
     pub capability_instances: Vec<CapabilityInstanceState>,
@@ -56,12 +62,21 @@ pub struct M1FounderT0Inputs {
 pub struct M1FounderInitialization {
     seed: FounderSeedEnvelope,
     geometry: OrganismBodyGeometry,
+    structural_parameter_ranges: Vec<MaterialQuantityParameterRange>,
 }
 
 impl M1FounderInitialization {
     pub fn seed(&self) -> &FounderSeedEnvelope { &self.seed }
     pub fn geometry(&self) -> &OrganismBodyGeometry { &self.geometry }
+    pub fn structural_parameter_ranges(&self) -> &[MaterialQuantityParameterRange] {
+        &self.structural_parameter_ranges
+    }
     pub fn into_seed(self) -> FounderSeedEnvelope { self.seed }
+    pub fn into_seed_with_parameter_ranges(
+        self,
+    ) -> (FounderSeedEnvelope, Vec<MaterialQuantityParameterRange>) {
+        (self.seed, self.structural_parameter_ranges)
+    }
 }
 
 #[derive(Debug)]
@@ -78,6 +93,10 @@ pub enum M1FounderInitializationError {
     MissingM1MachineryClassDeclaration,
     MissingM1MachineryCapabilityDefinition,
     StructuralCompositionUnresolved,
+    ParameterRange(ConfigurationError),
+    MissingStructuralParameterRange(MaterialDefinitionId),
+    UnexpectedStructuralParameterRange(ParameterId),
+    OptionalStructuralParameterRange(ParameterId),
     Baseline(M1FounderBaselineBuildError),
     Machinery(FunctionalMachineryError),
     Information(InformationStateError),
@@ -101,6 +120,10 @@ impl std::fmt::Display for M1FounderInitializationError {
             Self::MissingM1MachineryClassDeclaration => f.write_str("selected profile does not declare every required M1 machinery class"),
             Self::MissingM1MachineryCapabilityDefinition => f.write_str("selected profile lacks an execution-ready required capability definition for one or more M1 machinery classes"),
             Self::StructuralCompositionUnresolved => f.write_str("M1 founder cannot initialize while a required structure composition or PG regional material partition is unresolved"),
+            Self::ParameterRange(error) => write!(f, "M1 founder structural parameter ranges are invalid: {error}"),
+            Self::MissingStructuralParameterRange(id) => write!(f, "M1 founder structural material {id} has no evidence-backed parameter range"),
+            Self::UnexpectedStructuralParameterRange(id) => write!(f, "M1 founder structural parameter range {id} does not bind an actual structural or carrier inventory"),
+            Self::OptionalStructuralParameterRange(id) => write!(f, "M1 founder required structural material range {id} is incorrectly marked optional"),
             Self::Baseline(error) => write!(f, "M1 founder structural baseline failed: {error}"),
             Self::Machinery(error) => write!(f, "M1 founder machinery construction failed: {error}"),
             Self::Information(error) => write!(f, "M1 founder information construction failed: {error}"),
@@ -194,6 +217,11 @@ pub fn initialize_m1_founder_t0(
     if !structures.is_locally_resolved() {
         return Err(M1FounderInitializationError::StructuralCompositionUnresolved);
     }
+    validate_m1_founder_structural_parameter_ranges(
+        &inputs.profile_id,
+        &inputs.structural_parameter_ranges,
+        &structures,
+    )?;
 
     let machinery = OrganismMachineryState::new(
         FunctionalMachineryContents::Present(inputs.machinery_realizers),
@@ -243,5 +271,92 @@ pub fn initialize_m1_founder_t0(
         inputs.profile_version,
     ).map_err(M1FounderInitializationError::Profile)?;
 
-    Ok(M1FounderInitialization { seed, geometry })
+    Ok(M1FounderInitialization {
+        seed,
+        geometry,
+        structural_parameter_ranges: inputs.structural_parameter_ranges,
+    })
+}
+
+/// Require one exact profile-scoped range for every structural material and
+/// the finite PG carrier pool. This validates the actual inventory quantities;
+/// it does not turn the ranges into a distribution or a viability criterion.
+fn validate_m1_founder_structural_parameter_ranges(
+    profile_id: &ProfileId,
+    ranges: &[MaterialQuantityParameterRange],
+    structures: &crate::organism::OrganismStructureState,
+) -> Result<(), M1FounderInitializationError> {
+    ranges.validate_for_run().map_err(M1FounderInitializationError::ParameterRange)?;
+    let range_profile = ranges.profile_id().map_err(M1FounderInitializationError::ParameterRange)?;
+    if range_profile != profile_id {
+        return Err(M1FounderInitializationError::ParameterRange(
+            ConfigurationError::ProfileScopeMismatch,
+        ));
+    }
+
+    let mut entries = Vec::new();
+    let OrganismStructureContents::Present(records) = structures.structures() else {
+        return Err(M1FounderInitializationError::StructuralCompositionUnresolved);
+    };
+    for structure in records {
+        let StructureComposition::Present(materials) = structure.composition() else {
+            return Err(M1FounderInitializationError::StructuralCompositionUnresolved);
+        };
+        entries.extend(materials.iter().cloned());
+    }
+    let PeptidoglycanCarrierContents::Present(carrier) = structures.pg_carrier() else {
+        return Err(M1FounderInitializationError::StructuralCompositionUnresolved);
+    };
+    entries.push(
+        MaterialInventoryEntry::new(
+            carrier.material_id().clone(),
+            carrier.material_version(),
+            carrier.total().map_err(|error|
+                M1FounderInitializationError::Baseline(
+                    M1FounderBaselineBuildError::Quantity(error),
+                )
+            )?,
+        ).map_err(|error|
+            M1FounderInitializationError::Baseline(
+                M1FounderBaselineBuildError::MaterialInventory(error),
+            )
+        )?,
+    );
+
+    for entry in &entries {
+        let matching: Vec<_> = ranges.iter().filter(|range|
+            range.material_id() == entry.material_id()
+                && range.material_version() == entry.material_version()
+        ).collect();
+        if matching.is_empty() {
+            return Err(M1FounderInitializationError::MissingStructuralParameterRange(
+                entry.material_id().clone(),
+            ));
+        }
+        if matching.len() > 1 {
+            return Err(M1FounderInitializationError::ParameterRange(
+                ConfigurationError::DuplicateParameterId(matching[1].id().clone()),
+            ));
+        }
+        let range = matching[0];
+        if !range.is_required() {
+            return Err(M1FounderInitializationError::OptionalStructuralParameterRange(
+                range.id().clone(),
+            ));
+        }
+        range.validate_inventory_entry(entry)
+            .map_err(M1FounderInitializationError::ParameterRange)?;
+    }
+
+    for range in ranges {
+        if !entries.iter().any(|entry|
+            range.material_id() == entry.material_id()
+                && range.material_version() == entry.material_version()
+        ) {
+            return Err(M1FounderInitializationError::UnexpectedStructuralParameterRange(
+                range.id().clone(),
+            ));
+        }
+    }
+    Ok(())
 }
