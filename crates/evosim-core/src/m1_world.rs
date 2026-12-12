@@ -679,4 +679,59 @@ mod tests {
         }).map(|amount| amount.value()).sum::<f64>();
         assert!((total - 2.196e-15).abs() < 1.0e-27);
     }
+    #[test]
+    fn provisional_glucose_field_is_finite_exact_versioned_and_uniform() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("catalog:m1-glucose-field-test").unwrap(),
+        ).unwrap();
+        let id = MaterialDefinitionId::new("material:glucose").unwrap();
+        let field = m1_reference_glucose_material_field(
+            id.clone(),
+            1,
+            WorldOrigin::new(0.0, 0.0).unwrap(),
+            &catalog,
+        ).unwrap();
+
+        assert_eq!(field.material_id(), &id);
+        assert_eq!(field.material_version(), 1);
+        assert_eq!(field.assignments().len(), M1_REFERENCE_WORLD_PATCH_COUNT);
+        assert_eq!(field.source_class(), MaterialSourceClass::EnvironmentalStock);
+        assert!(field.is_required());
+        let mut total = 0.0;
+        for assignment in field.assignments() {
+            let M1AqueousMaterialPatchState::Present(MaterialQuantity::Amount(amount)) =
+                assignment.state() else {
+                    panic!("provisional glucose field must contain finite present stock");
+                };
+            assert!((amount.value() - 1.0e-17).abs() < 1.0e-30);
+            total += amount.value();
+        }
+        assert!((total - 7.21e-15).abs() < 1.0e-27);
+    }
+
+    #[test]
+    fn glucose_field_rejects_a_catalog_identity_that_is_not_d_glucose() {
+        let id = MaterialDefinitionId::new("fixture:wrong-glucose-identity").unwrap();
+        let definition = MaterialDefinition::new(id.clone(), 1, "misidentified glucose")
+            .unwrap()
+            .with_composition(MaterialComposition::ChemicallyDefined(
+                ChemicalComposition::new("CHEBI:29991", None).unwrap(),
+            ));
+        let catalog = MaterialCatalog::new(
+            CatalogVersionId::new("catalog:m1-wrong-glucose-test").unwrap(),
+            vec![definition],
+            vec![],
+        ).unwrap();
+
+        assert!(matches!(
+            m1_reference_glucose_material_field(
+                id,
+                1,
+                WorldOrigin::new(0.0, 0.0).unwrap(),
+                &catalog,
+            ),
+            Err(M1ReferenceWorldError::MaterialChemicalIdentityMismatch { .. })
+        ));
+    }
+
 }
