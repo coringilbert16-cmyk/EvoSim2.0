@@ -3,7 +3,8 @@ use evosim_core::{
         ConfigurationError, MaterialQuantityParameterRange, ParameterEvidence,
         ParameterProvenance, RunParameterSet,
     },
-    identity::{ParameterId, ProfileId},
+    identity::{MaterialDefinitionId, ParameterId, ProfileId},
+    material::MaterialInventoryEntry,
     quantity::{
         AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval, MassKg,
     },
@@ -18,6 +19,8 @@ fn range(id: &str, profile: &str) -> MaterialQuantityParameterRange {
     .unwrap();
     MaterialQuantityParameterRange::new(
         ParameterId::new(id).unwrap(),
+        MaterialDefinitionId::new("material:range-target").unwrap(),
+        1,
         interval,
         ParameterProvenance::new(
             "mol",
@@ -87,4 +90,67 @@ fn material_range_membership_rejects_a_different_quantity_basis() {
 fn material_range_set_validates_each_member_evidence_record() {
     let valid = range("parameter:valid", "profile:test");
     assert!(vec![valid].validate_for_run().is_ok());
+}
+
+#[test]
+fn material_parameter_range_validates_exact_inventory_identity_version_and_value() {
+    let parameter = range("parameter:bound", "profile:test");
+    let entry = MaterialInventoryEntry::new(
+        MaterialDefinitionId::new("material:range-target").unwrap(),
+        1,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+    )
+    .unwrap();
+
+    assert!(parameter.validate_inventory_entry(&entry).is_ok());
+}
+
+#[test]
+fn material_parameter_range_rejects_a_different_material_identity() {
+    let parameter = range("parameter:bound", "profile:test");
+    let entry = MaterialInventoryEntry::new(
+        MaterialDefinitionId::new("material:other").unwrap(),
+        1,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+    )
+    .unwrap();
+
+    assert!(matches!(
+        parameter.validate_inventory_entry(&entry),
+        Err(ConfigurationError::MaterialParameterIdentityMismatch { .. })
+    ));
+}
+
+#[test]
+fn material_parameter_range_rejects_a_different_material_version() {
+    let parameter = range("parameter:bound", "profile:test");
+    let entry = MaterialInventoryEntry::new(
+        MaterialDefinitionId::new("material:range-target").unwrap(),
+        2,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+    )
+    .unwrap();
+
+    assert!(matches!(
+        parameter.validate_inventory_entry(&entry),
+        Err(ConfigurationError::MaterialParameterVersionMismatch { .. })
+    ));
+}
+
+#[test]
+fn material_parameter_range_rejects_a_bound_inventory_value_outside_interval() {
+    let parameter = range("parameter:bound", "profile:test");
+    let entry = MaterialInventoryEntry::new(
+        MaterialDefinitionId::new("material:range-target").unwrap(),
+        1,
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap()),
+    )
+    .unwrap();
+
+    assert_eq!(
+        parameter.validate_inventory_entry(&entry),
+        Err(ConfigurationError::MaterialParameterValueOutsideRange(
+            ParameterId::new("parameter:bound").unwrap()
+        ))
+    );
 }
