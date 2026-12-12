@@ -2299,3 +2299,7 @@ The earlier possible ATP double-debit concern is superseded: the existing runtim
 
 
 Exact code-head CI run #48986921512 on 4063fc421bf1d9851c977dfec2a5fe581d1db495 passed formatting, Clippy with warnings denied, 655 workspace tests, GUI build and browser smoke (721 authoritative patches, tick 0→1, Founder count zero). This verifies software contracts only; it does not establish production D6 flux or M1 viability.
+
+**ATP T0 binding (2026-12-12):** the nominal 3.5 mM ATP concentration and 0.600 fL intracellular-volume estimate produce a 2.10e-18 mol reserve. The code constructs the one authoritative organism ATP reserve and a profile-scoped provisional parameter from the same typed amount; strict Founder initialization rejects a profile mismatch or any difference from the actual ATP reserve. The combined `M1FounderStructuralEnergyT0Bundle` packages this ATP record with the exact-version membrane, PG and carrier inputs/ranges. This is a starting-state configuration contract, not proof of ATP bootstrap sufficiency or regeneration.
+
+**Verification boundary:** the ATP binding and combined structural-energy bundle passed Rust workspace checks and tests in CI run #48987136203 at code commit `6f81607a341a1dde6e3ea6f511a071262a779141`. The branch later advanced with additional capability-layer code not covered by that run. MReB scaffold composition remains unresolved; no Founder is initialized and M1 remains NOT DEMONSTRATED.
