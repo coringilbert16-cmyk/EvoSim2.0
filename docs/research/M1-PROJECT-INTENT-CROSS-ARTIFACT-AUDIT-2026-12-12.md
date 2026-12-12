@@ -171,3 +171,8 @@ Repository records cite the canonical board card IDs and prior board read-backs,
 6. Retry live-board read and crosswalk synchronization before declaring the documentation/board/checklist fully reconciled.
 
 No source-code changes, biological parameter changes, checklist completion changes or board edits were made by this audit.
+
+
+## 2026-12-12 implementation follow-through — structural inventory fail-closed correction
+
+The code-level structural inventory conflicts identified above are being corrected in two focused changes. PR #120 removes the unsupported 8,000-molecule MReB scaffold inventory and retains unresolved scaffold composition. The follow-on structural inventory correction removes the 75/20/5 membrane allocations, the geometry-scaled 2,010,619 PG repeat-unit allocation and the 150,000-equivalent PG carrier default. The architecture-only builder now preserves the approved membrane, PG and MReB structures with unresolved compositions and an unresolved carrier; the strict builder requires explicit positive profile-owned compositions, an exact PG regional partition and a positive carrier pool. These are implementation corrections, not new biological quantity decisions. CI is pending, and M1 remains NOT DEMONSTRATED.

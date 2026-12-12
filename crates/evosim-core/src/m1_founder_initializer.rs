@@ -18,8 +18,8 @@ use crate::{
     },
     material::MaterialCatalog,
     m1_founder_baseline::{
-        build_m1_founder_structures_with_pg_carrier, m1_founder_body_geometry,
-        m1_founder_pg_carrier_pool, M1FounderBaselineBuildError,
+        build_m1_founder_structures_with_t0_inputs, m1_founder_body_geometry,
+        M1FounderBaselineBuildError, M1FounderStructureT0Inputs,
     },
     organism::{
         FunctionalMachineryContents, FunctionalMachineryError,
@@ -41,6 +41,7 @@ pub struct M1FounderT0Inputs {
     pub organism_id: OrganismId,
     pub spatial_state: OrganismSpatialState,
     pub materials: OrganismMaterialState,
+    pub structural_inputs: M1FounderStructureT0Inputs,
     pub genome: HeritableInformationState,
     pub machinery_realizers: Vec<FunctionalRealizerState>,
     pub capability_instances: Vec<CapabilityInstanceState>,
@@ -76,6 +77,7 @@ pub enum M1FounderInitializationError {
     MissingM1StructureDeclaration,
     MissingM1MachineryClassDeclaration,
     MissingM1MachineryCapabilityDefinition,
+    StructuralCompositionUnresolved,
     Baseline(M1FounderBaselineBuildError),
     Machinery(FunctionalMachineryError),
     Information(InformationStateError),
@@ -98,6 +100,7 @@ impl std::fmt::Display for M1FounderInitializationError {
             Self::MissingM1StructureDeclaration => f.write_str("selected profile does not declare all required M1 founder structures and architectures"),
             Self::MissingM1MachineryClassDeclaration => f.write_str("selected profile does not declare every required M1 machinery class"),
             Self::MissingM1MachineryCapabilityDefinition => f.write_str("selected profile lacks an execution-ready required capability definition for one or more M1 machinery classes"),
+            Self::StructuralCompositionUnresolved => f.write_str("M1 founder cannot initialize while a required structure composition or PG regional material partition is unresolved"),
             Self::Baseline(error) => write!(f, "M1 founder structural baseline failed: {error}"),
             Self::Machinery(error) => write!(f, "M1 founder machinery construction failed: {error}"),
             Self::Information(error) => write!(f, "M1 founder information construction failed: {error}"),
@@ -185,11 +188,12 @@ pub fn initialize_m1_founder_t0(
         return Err(M1FounderInitializationError::MissingM1MachineryCapabilityDefinition);
     }
 
-    let pg_carrier = m1_founder_pg_carrier_pool()
-        .map_err(M1FounderInitializationError::Baseline)?;
-    let structures = build_m1_founder_structures_with_pg_carrier(
-        &inputs.materials, pg_carrier,
+    let structures = build_m1_founder_structures_with_t0_inputs(
+        &inputs.materials, inputs.structural_inputs,
     ).map_err(M1FounderInitializationError::Baseline)?;
+    if !structures.is_locally_resolved() {
+        return Err(M1FounderInitializationError::StructuralCompositionUnresolved);
+    }
 
     let machinery = OrganismMachineryState::new(
         FunctionalMachineryContents::Present(inputs.machinery_realizers),
