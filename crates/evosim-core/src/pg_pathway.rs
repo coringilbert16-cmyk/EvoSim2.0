@@ -116,6 +116,22 @@ fn catalytic_capability(
     transformations: &[&str],
     source: &str,
 ) -> CatalyticCapabilityDefinition {
+    catalytic_capability_with_class(
+        profile,
+        capability_id,
+        transformations,
+        source,
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+    )
+}
+
+fn catalytic_capability_with_class(
+    profile: &ProfileId,
+    capability_id: &str,
+    transformations: &[&str],
+    source: &str,
+    machinery_class: FunctionalMachineryClass,
+) -> CatalyticCapabilityDefinition {
     let references = transformations.iter().map(|id|
         CatalyticTransformationReference::new(
             TransformationDefinitionId::new(*id).expect("static transformation ID"), 1,
@@ -132,7 +148,7 @@ fn catalytic_capability(
     ).expect("static catalytic capability evidence");
     CatalyticCapabilityDefinition::new(
         CapabilityId::new(capability_id).expect("static enzyme capability ID"),
-        1, profile.clone(), FunctionalMachineryClass::Fm06ConstituentProcessing,
+        1, profile.clone(), machinery_class,
         evidence,
     ).expect("static catalytic capability definition")
 }
@@ -165,6 +181,38 @@ pub fn m1_pg_catalytic_capabilities(profile: &ProfileId) -> Vec<CatalyticCapabil
             &["mvs.pg.dape_n-succinyl-dap_desuccinylase"], "M1 mDAP pathway assignment; Rhea 22611 (DapE)"),
         catalytic_capability(profile, "capability:m1.dapf-catalysis",
             &["mvs.pg.dapf_ll_to_meso_dap_epimerization"], "Curated M1 mDAP pathway enzyme assignment (DapF)"),
+    ]
+}
+
+/// Named enzyme-to-reaction mappings for the oxidative PPP route that
+/// regenerates NADPH. These are identity contracts, not calibrated flux.
+pub fn m1_oxppp_catalytic_capabilities(profile: &ProfileId) -> Vec<CatalyticCapabilityDefinition> {
+    let class = FunctionalMachineryClass::Fm10NucleotideCofactorSupply;
+    vec![
+        catalytic_capability_with_class(
+            profile, "capability:m1.glucokinase-catalysis",
+            &["mvs.energy.glucokinase_glucose_6_phosphate"],
+            "M1 oxidative PPP assignment; glucokinase initiates glucose-6-phosphate supply.",
+            class,
+        ),
+        catalytic_capability_with_class(
+            profile, "capability:m1.zwf-catalysis",
+            &["mvs.energy.zwf_glucose_6_phosphate_dehydrogenase"],
+            "M1 oxidative PPP assignment; ZWF produces the first NADPH equivalent.",
+            class,
+        ),
+        catalytic_capability_with_class(
+            profile, "capability:m1.pgl-catalysis",
+            &["mvs.energy.pgl_6_phosphogluconolactonase"],
+            "M1 oxidative PPP assignment; PGL performs the lactone hydrolysis step.",
+            class,
+        ),
+        catalytic_capability_with_class(
+            profile, "capability:m1.gnd-catalysis",
+            &["mvs.energy.gnd_6_phosphogluconate_dehydrogenase"],
+            "M1 oxidative PPP assignment; GND produces the second NADPH equivalent.",
+            class,
+        ),
     ]
 }
 
