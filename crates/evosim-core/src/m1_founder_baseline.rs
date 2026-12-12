@@ -596,4 +596,41 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn provisional_structural_parameter_ranges_are_profile_scoped_and_evidence_complete() {
+        use crate::{configuration::RunParameterSet, identity::ProfileId};
+        let profile_id = ProfileId::new("profile:m1-provisional-ranges").unwrap();
+        let ranges = m1_provisional_founder_structural_parameter_ranges(
+            profile_id.clone(),
+            1,
+            1,
+            1,
+        ).unwrap();
+
+        assert_eq!(ranges.len(), 4);
+        assert_eq!(ranges.profile_id().unwrap(), &profile_id);
+        ranges.validate_for_run().unwrap();
+        assert!(ranges.iter().all(|range| range.is_required()));
+        assert!(ranges.iter().any(|range|
+            range.material_id().as_str() == M1_FOUNDER_MEMBRANE_PG_ID
+                && range.interval().minimum() == MaterialQuantity::Count(9_648_000)
+                && range.interval().maximum() == MaterialQuantity::Count(13_467_000)
+        ));
+        assert!(ranges.iter().any(|range|
+            range.material_id().as_str() == M1_FOUNDER_MEMBRANE_OTHER_ID
+                && range.interval().minimum() == MaterialQuantity::Count(4_752_000)
+                && range.interval().maximum() == MaterialQuantity::Count(6_633_000)
+        ));
+        assert!(ranges.iter().any(|range|
+            range.material_id().as_str() == M1_FOUNDER_PG_REPEAT_UNIT_ID
+                && range.interval().minimum() == MaterialQuantity::Mass(MassKg::new(1.72e-17).unwrap())
+                && range.interval().maximum() == MaterialQuantity::Mass(MassKg::new(4.71e-17).unwrap())
+        ));
+        assert!(ranges.iter().any(|range|
+            range.material_id().as_str() == M1_FOUNDER_PG_CARRIER_ID
+                && range.interval().minimum() == MaterialQuantity::Count(150_000)
+                && range.interval().maximum() == MaterialQuantity::Count(150_000)
+        ));
+    }
+
 }
