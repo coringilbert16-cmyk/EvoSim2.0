@@ -82,3 +82,42 @@ The structural baseline is not the present blocker. The profile/capability closu
 - A test fixture is not production biological evidence.
 - A successful clock step is not a biological process.
 - M1 remains **NOT DEMONSTRATED** until the founder is initialized, published, visible in the renderer, and the agreed biological operations execute and reconcile.
+
+
+## D1 implementation trace — follow-up audit
+
+The D1 path was traced directly through `SimulationState::commit_d1_acquisition` in `crates/evosim-core/src/lib.rs` and the public regression fixture in `d1_integration_tests.rs`.
+
+### What the production runtime already guarantees
+
+The commit method is not a generic inventory shortcut. Before it publishes a change, it checks:
+
+1. The proposal profile matches the active run profile and exact profile version is retained.
+2. The capability definition is present in that profile at the requested version.
+3. The proposed material is present in the run's exact material catalog/version.
+4. The capability is evidence-complete, belongs to FM02, explicitly accepts the proposed substrate, and its response-law ID/version matches the proposal.
+5. The operation uses the canonical transformation `mvs.glucose.selective_passive_uptake@v1`.
+6. That transformation is retained in the profile and requires the exact capability instance/definition binding.
+7. The evaluated proposal and resulting transaction pass the shared staging and atomic commit coordinator.
+
+The commit path also explicitly rejects unapproved phase-volume effects instead of silently inferring a volume change from molar uptake.
+
+### What the regression test does—and does not—prove
+
+The integration fixture enters the public `SimulationState` boundary and therefore gives valuable coverage of real owner accounting and atomic publication. However, its capability provenance is labelled `BCC74 integration fixture`, and the test's accepted substrate, response law, and transformation are fixture constructions. They are not an approved production FM02 parameter set.
+
+### Revised implementation decision
+
+**Do not write a new D1 engine.** The next implementation should be a narrowly scoped production profile/catalog composition and validation test around the existing D1 commit path. It can only be enabled after the following are pinned with evidence:
+
+- The actual M1 glucose-acquisition mechanism represented by the canonical *selective passive uptake* transformation (including which membrane boundary/porin step is abstracted and what is not represented).
+- The accepted glucose material identity/version and its extracellular phase/accessibility assumptions.
+- A profile-scoped, execution-ready response law and its supported domain. No numerical uptake rate or permeability is to be inferred from the test fixture.
+- The production transformation definition and capability-to-realizer/instance bindings.
+- A finite, provenance-backed glucose stock in the environment, followed by a debit/credit conservation test against the founder.
+
+The current code path's name and transaction success must not be interpreted as proof that the chosen biological transport mechanism or rate is experimentally established. Until those evidence items are supplied, D1 is **runtime-supported but not production-configured**.
+
+### Immediate next work item
+
+Resolve the biological meaning and evidence basis of `mvs.glucose.selective_passive_uptake@v1` before filling its production response law. In particular, determine whether the intended abstraction is outer-membrane porin passage plus inner-membrane facilitated transport, passive permeability, or a deliberately coarse-grained combined boundary. These are materially different models and should not be conflated.
