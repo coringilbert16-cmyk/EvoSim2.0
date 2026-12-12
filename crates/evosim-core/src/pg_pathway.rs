@@ -556,6 +556,45 @@ pub fn with_m1_pg_precursor_pathways(
         .with_required_transformation_dependencies(dependencies)
 }
 
+/// Compose the selected Glm/mDAP precursor chain with the existing oxidative
+/// PPP NADPH regeneration route and bind the three cross-pathway metabolite
+/// handoffs. This closes route identity only; source pools, reaction extents,
+/// enzyme abundance and physical timing remain separate runtime requirements.
+pub fn with_m1_d6_precursor_and_nadph_regeneration_pathways(
+    profile: ProfileDefinition,
+) -> Result<ProfileDefinition, ProfileCatalogError> {
+    let profile = with_m1_pg_precursor_pathways(profile)?;
+    let profile = with_glucose_oxppp_nadph_pathway(profile)?;
+    let mut dependencies = profile.required_transformation_dependencies().to_vec();
+    dependencies.extend([
+        TransformationDependency::new(
+            TransformationDefinitionId::new("mvs.energy.zwf_glucose_6_phosphate_dehydrogenase").unwrap(),
+            1,
+            "nadph",
+            TransformationDefinitionId::new("mvs.pg.asd_aspartate_semialdehyde_dehydrogenase").unwrap(),
+            1,
+            "nadph",
+        )?,
+        TransformationDependency::new(
+            TransformationDefinitionId::new("mvs.energy.gnd_6_phosphogluconate_dehydrogenase").unwrap(),
+            1,
+            "nadph",
+            TransformationDefinitionId::new("mvs.pg.dapb_htpa_reductase").unwrap(),
+            1,
+            "nadph",
+        )?,
+        TransformationDependency::new(
+            TransformationDefinitionId::new("mvs.pg.glms_udp_glcnac_precursor").unwrap(),
+            1,
+            "glutamate",
+            TransformationDefinitionId::new("mvs.pg.dapc_succinyl_dap_aminotransfer").unwrap(),
+            1,
+            "glutamate",
+        )?,
+    ]);
+    profile.with_required_transformation_dependencies(dependencies)
+}
+
 /// Add exact required Glm definitions and all three intermediate handoffs.
 pub fn with_glm_udp_glcnac_pathway(profile: ProfileDefinition) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
