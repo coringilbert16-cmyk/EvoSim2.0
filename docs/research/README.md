@@ -4,6 +4,10 @@ The research folder contains chronological Balanced Closure Cycle (BCC) records 
 
 **Current status authority:** [Decision Status Register](../DECISION-STATUS-REGISTER.md) · [Development Roadmap](../DEVELOPMENT-ROADMAP.md) · [Adaptive-Resolution Foundation Plan](../ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md)
 
+## Current M1 configuration artifact
+
+- [M1 Provisional Founder Starting Configuration v0.1](./M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md) — user-approved first-run estimate-and-test candidate with numerical values, sources, uncertainty, material/energy accounting boundaries and remaining execution gates. It is provisional and does not claim M1 viability.
+
 ## Numbered Balanced Closure Cycle records
 
 - [BALANCED-CLOSURE-CYCLE-01-GAP-INVENTORY](./BALANCED-CLOSURE-CYCLE-01-GAP-INVENTORY.md)
