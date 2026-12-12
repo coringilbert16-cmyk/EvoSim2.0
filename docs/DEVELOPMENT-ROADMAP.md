@@ -2626,3 +2626,16 @@ A profile-scoped passive-facilitated rate law now calculates the amount from mea
 The provisional comparator uses Weisser et al. (1995) Glf kinetics (Km 4.1 mM; Vmax 75 nmol/min/mg dry mass at 15 C). At 10 nM, 200 fg dry mass, relative expression 1.0 and a one-second operation, the model predicts about 6.10e-25 mol/s (0.37 molecules/s). This is a very low flux: about 20 days to import enough glucose to generate the nominal ATP reserve at 2 ATP/glucose, assuming constant external concentration and no other constraints. This is a model estimate, not a viability result. The Bifidobacterium passive-facilitator comparator has even lower affinity (Kt 14.8 ± 3.4 mM), reinforcing that the selected freshwater glucose concentration may be too low for known passive facilitators.
 
 **Still open:** the simulation clock currently advances integer ticks without physical duration. The rate-law primitive accepts explicit seconds, but the scheduler does not yet supply a duration per operation. M1 transporter expression normalization and a production D1 capability instance are also unresolved. Do not increase glucose concentration or substitute an active transporter without evidence and approval.
+
+
+### Verification — exact head f3273ded63a622f9c3fdf17fe4f31d27f8133b7a
+
+CI run #48985908512 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 651 tests passed, zero failed
+- WASM compilation/smoke
+- GUI production build
+- Playwright browser smoke: 721 authoritative patch groups, tick 0→1, glucose/aspartate layers and exact glucose quantities visible; Founder count zero.
+
+This verifies the implementation primitives and browser projection, not D1 production operation or M1 viability.
