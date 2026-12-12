@@ -58,9 +58,11 @@ pub fn build_m1_reference_material_catalog(
     )?;
     let base = extend_material_catalog_with_dap_e_zinc_candidate(&plp, catalog_version_id.clone())?;
 
-    // This is a profile-scoped molecular identity reference, not a claim that
-    // all cellular MreB is polymerized or incorporated into the scaffold.
-    // Sequence/mass and abundance evidence are documented in BCC206.
+    // This single-protein reference identity is used as a coarse-grained
+    // MReB-like subunit comparator for the provisional synthetic M1 scaffold.
+    // It is not a whole-organism template or an assertion of exact M1 sequence.
+    // The provisional scaffold count/range and transfer limits are documented
+    // in m1_founder_baseline.rs and BCC206. No soluble MReB pool is seeded.
     let mreb = MaterialDefinition::new(
         MaterialDefinitionId::new("material:ecoli-k12-mreb-protein").unwrap(),
         1,
