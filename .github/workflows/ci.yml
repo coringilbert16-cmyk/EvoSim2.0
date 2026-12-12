@@ -17,14 +17,14 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo fmt --all > cargo-fmt.log 2>&1
+          cargo fmt --all -- --check > cargo-fmt.log 2>&1
           fmt_status=$?
           cargo clippy --workspace --all-targets -- -D warnings > cargo-clippy.log 2>&1
           clippy_status=$?
           cargo test --workspace > cargo-test.log 2>&1
           test_status=$?
           {
-            echo "cargo fmt exit: $fmt_status"
+            echo "cargo fmt --check exit: $fmt_status"
             echo "cargo clippy exit: $clippy_status"
             echo "cargo test exit: $test_status"
           } > rust-check-summary.txt
